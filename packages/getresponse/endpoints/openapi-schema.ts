@@ -5,6 +5,7 @@ import type {
 	GetResponseOperationDefinition,
 } from './manifest';
 import { getresponseDefinitions, getresponseOperations } from './manifest';
+import { isGetResponsePagedOperation } from './paging';
 
 // `unknown` is necessary because raw OpenAPI documents contain arbitrary provider schema keywords.
 type OpenApiDocument = Record<string, unknown>;
@@ -16,10 +17,10 @@ function isRecord(value: unknown): value is OpenApiDocument {
 
 /**
  * `request` keeps the published contract for what a caller sends: required
- * fields, closed enums, patterns, and length and number limits. Objects keep
- * keys the spec doesn't list, so a field GetResponse adds before this plugin is
- * regenerated still reaches it; GetResponse ignores or refuses a key it doesn't know.
- * Objects the spec closes (`additionalProperties: false`) refuse extra keys.
+ * fields, closed enums, patterns, and length and number limits. Objects refuse
+ * keys the spec doesn't list, at every depth, so a misspelled key fails here
+ * instead of going out and being ignored; an object the spec lists no fields
+ * for takes any key.
  *
  * `response` parses what GetResponse sends: every field is optional and nullable,
  * enums are open and unknown fields pass through, so a field the provider adds
@@ -41,7 +42,7 @@ function unionOf(options: z.ZodType[]): z.ZodType {
 }
 
 /**
- * The spec's `pattern` as a RegExp (an E.164 number, a hex hash, a handle).
+ * The spec's `pattern` as a RegExp.
  * A pattern JavaScript can't compile is skipped rather than failing the whole
  * schema: GetResponse still checks it.
  */
@@ -453,10 +454,12 @@ function schemaFromOpenApi(
 							? propertySchema.optional()
 							: propertySchema.nullish();
 			}
-			// Unknown keys are kept (see SchemaMode), except in a request object the
-			// spec closes with `additionalProperties: false`.
+			// A request object refuses keys the spec doesn't list (a misspelled key
+			// would go out and be ignored); one the spec lists no fields for takes
+			// any key. A response keeps unknown keys (see SchemaMode).
 			let objectSchema =
-				strict && value.additionalProperties === false
+				strict &&
+				(value.additionalProperties === false || Object.keys(shape).length > 0)
 					? z.object(shape).strict()
 					: z.object(shape).passthrough();
 			// `anyOf: [{required: [a]}, {required: [b]}]` on a request: at least one
@@ -547,28 +550,33 @@ function buildOutputSchema(
 ): z.ZodType {
 	if (operation.response === 'empty') return GetResponseEmptyResponseSchema;
 	if (operation.response === 'file') return FileOutputSchema;
-	// The top-level response stays non-null: a null or empty body is malformed,
-	// unless the spec documents a bodiless 2xx for the route (`emptyOk`).
+	// The top-level response stays non-null: a null or empty body is malformed.
 	const schema = schemaFromOpenApi(
 		operation.output,
 		'response',
 		definitionCache,
 	);
-	const paging = operation.headerCursor;
-	if (paging) {
-		return z.object({
-			[paging.items]: schema.describe('This page of results.'),
-			nextCursor: z
-				.string()
-				.nullable()
-				.describe(
-					`Pass as ${paging.input} to read the next page; null on the last page.`,
-				),
-		});
-	}
-	return operation.emptyOk
-		? z.union([schema, GetResponseEmptyResponseSchema])
-		: schema;
+	return isGetResponsePagedOperation(operation.id) ? pageOf(schema) : schema;
+}
+
+/** A header-paged list: the documented page plus GetResponse's paging headers (see paging.ts). */
+function pageOf(items: z.ZodType): z.ZodType {
+	const count = (text: string) =>
+		z.number().int().nonnegative().optional().describe(text);
+	return z
+		.object({
+			items: items.describe('This page of the list.'),
+			currentPage: count(
+				"The page this is (GetResponse's `CurrentPage` header).",
+			),
+			totalPages: count(
+				'How many pages the list has at this `perPage` (`TotalPages` header).',
+			),
+			totalCount: count(
+				'How many items the list holds in all (`TotalCount` header).',
+			),
+		})
+		.strict();
 }
 
 export function getGetResponseOutputSchema(id: string): z.ZodType {
@@ -612,29 +620,14 @@ function lazyRecord(
 export const getresponseInputSchemas = lazyRecord(getGetResponseInputSchema);
 export const getresponseOutputSchemas = lazyRecord(getGetResponseOutputSchema);
 
-/**
- * - `path`, `query`, `header`: the named parameter.
- * - `body`: one field of the JSON body (the default).
- * - `rawBody`: the whole body (a JSON array or a file the route takes as-is).
- */
-export type GetResponseFieldLocation =
-	| 'path'
-	| 'query'
-	| 'header'
-	| 'body'
-	| 'rawBody';
+/** `path` and `query`: the named parameter. `body`: one field of the JSON body (the default). */
+export type GetResponseFieldLocation = 'path' | 'query' | 'body';
+
+const LOCATIONS: ReadonlySet<string> = new Set(['path', 'query', 'body']);
 
 export type GetResponseInputField = {
 	name: string;
 	in: GetResponseFieldLocation;
-	/** The name on the wire when the input renames it (a body field that clashes with a path id). */
-	wire: string;
-	/** The HTTP header a header field is sent as. */
-	header?: string;
-	/** A query list sent as one joined value (`include=chunks,memories`). */
-	join?: string;
-	/** A path value that may hold slashes (a file path): each segment is encoded on its own. */
-	slashes?: boolean;
 };
 
 const fieldCache = new Map<string, readonly GetResponseInputField[]>();
@@ -651,70 +644,17 @@ export function getresponseInputFields(
 		: {};
 	fields = Object.entries(properties).map(([name, property]) => {
 		const record = isRecord(property) ? property : {};
-		const location =
-			typeof record['x-corsair-in'] === 'string'
-				? (record['x-corsair-in'] as GetResponseFieldLocation)
-				: 'body';
-		return {
-			name,
-			in: location,
-			wire:
-				typeof record['x-corsair-name'] === 'string'
-					? record['x-corsair-name']
-					: name,
-			...(typeof record['x-corsair-header'] === 'string'
-				? { header: record['x-corsair-header'] }
-				: {}),
-			...(typeof record['x-corsair-join'] === 'string'
-				? { join: record['x-corsair-join'] }
-				: {}),
-			...(record['x-corsair-slashes'] === true ? { slashes: true } : {}),
-		};
+		const location = record['x-corsair-in'] ?? 'body';
+		// A location operations.ts doesn't send would drop the field silently.
+		if (typeof location !== 'string' || !LOCATIONS.has(location)) {
+			throw new Error(
+				`getresponse ${id}: ${name} is sent in ${String(location)}, which no route here uses`,
+			);
+		}
+		return { name, in: location as GetResponseFieldLocation };
 	});
 	fieldCache.set(id, fields);
 	return fields;
-}
-
-/**
- * The keys a caller chose inside map-shaped fields (metadata, filters by
- * key): customer data the transport can't tell from field names, so the
- * client scrubs them from error bodies too. Declared field names are not
- * collected.
- */
-// `unknown` because the walk pairs a validated value with its raw JSON Schema.
-export function customerMapKeys(
-	schema: unknown,
-	value: unknown,
-	depth = 0,
-): string[] {
-	if (depth > 10 || value === null || typeof value !== 'object') return [];
-	const options = alternatives(schema);
-	if (Array.isArray(value)) {
-		const items = options.find((option) => option.items !== undefined)?.items;
-		return value.flatMap((item) => customerMapKeys(items, item, depth + 1));
-	}
-	const keys: string[] = [];
-	for (const [key, inner] of Object.entries(value)) {
-		const declared = options.find(
-			(option) => isRecord(option.properties) && key in option.properties,
-		);
-		if (declared && isRecord(declared.properties)) {
-			for (const found of customerMapKeys(
-				declared.properties[key],
-				inner,
-				depth + 1,
-			))
-				keys.push(found);
-			continue;
-		}
-		keys.push(key);
-		const map = options.find((option) =>
-			isRecord(option.additionalProperties),
-		)?.additionalProperties;
-		for (const found of customerMapKeys(map, inner, depth + 1))
-			keys.push(found);
-	}
-	return keys;
 }
 
 /** Shown in place of a map key (a metadata key, a header name) in an issue path. */
@@ -750,11 +690,10 @@ export function maskedIssuePath(
 	let current: unknown = mode === 'input' ? operation.input : operation.output;
 	const parts: string[] = [];
 	let rest = path;
-	// A header-paged output wraps the documented list in `{ <items>, nextCursor }`.
-	const paging = mode === 'output' ? operation.headerCursor : undefined;
-	if (paging && (path[0] === paging.items || path[0] === 'nextCursor')) {
+	// A header-paged list wraps the documented list in `items` (see paging.ts).
+	if (mode === 'output' && isGetResponsePagedOperation(id) && path.length > 0) {
 		parts.push(String(path[0]));
-		if (path[0] === 'nextCursor') return parts.join('.');
+		if (path[0] !== 'items') return parts.join('.');
 		rest = path.slice(1);
 	}
 	for (const segment of rest) {

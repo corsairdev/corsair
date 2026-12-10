@@ -82,12 +82,6 @@ export type GetResponseRequest = {
 	 * is spent (R8), where waiting out Retry-After would hold the call for hours.
 	 */
 	singleAttempt?: boolean;
-	/**
-	 * Caller strings that aren't values the transport can see: map keys
-	 * (metadata keys) and file names. Scrubbed from error bodies like the
-	 * values sent.
-	 */
-	sensitive?: string[];
 };
 
 /**
@@ -328,15 +322,153 @@ export async function makeGetResponseRequest(
 				continue;
 			}
 			if (error instanceof ApiError) {
-				throw withoutRequestData(
-					error,
-					credential.key,
-					base,
-					options.sensitive,
-				);
+				throw withoutRequestData(error, credential.key, base);
 			}
 			throw error;
 		}
+	}
+}
+
+/** GetResponse's paging headers on a list page; see endpoints/paging.ts. */
+export type GetResponsePageHeaders = {
+	currentPage?: number;
+	totalPages?: number;
+	totalCount?: number;
+};
+
+function headerCount(headers: Headers, name: string): number | undefined {
+	const raw = headers.get(name)?.trim();
+	return raw && /^\d+$/.test(raw) ? Number(raw) : undefined;
+}
+
+/** The request URL as core's transport builds it: encoded path values, `name[key]=value` maps, repeated lists. */
+export function getresponseRequestUrl(
+	base: string,
+	options: GetResponseRequest,
+): string {
+	const path = options.path.replace(/\{(\w+)\}/g, (whole, name: string) =>
+		options.pathParameters?.[name] === undefined
+			? whole
+			: encodeGetResponsePathValue(options.pathParameters[name]),
+	);
+	const parts: string[] = [];
+	const add = (key: string, value: unknown) => {
+		if (value === undefined || value === null) return;
+		if (Array.isArray(value)) {
+			for (const item of value) add(key, item);
+		} else if (typeof value === 'object') {
+			for (const [inner, item] of Object.entries(value)) {
+				add(`${key}[${inner}]`, item);
+			}
+		} else {
+			parts.push(
+				`${encodeURIComponent(key)}=${encodeURIComponent(String(value))}`,
+			);
+		}
+	};
+	for (const [key, value] of Object.entries(options.query ?? {})) {
+		add(key, value);
+	}
+	return `${base}${path}${parts.length > 0 ? `?${parts.join('&')}` : ''}`;
+}
+
+/** A response body as core reads it: JSON by content type, else text; none when unreadable. */
+async function readGetResponseBody(response: Response): Promise<unknown> {
+	if (response.status === 204) return undefined;
+	const contentType = response.headers.get('content-type')?.toLowerCase();
+	const text = await response.text().catch(() => undefined);
+	if (text === undefined || !contentType) return undefined;
+	if (
+		contentType.startsWith('application/json') ||
+		contentType.startsWith('application/problem+json')
+	) {
+		try {
+			return JSON.parse(text);
+		} catch {
+			return undefined;
+		}
+	}
+	return text;
+}
+
+/**
+ * A list GET that keeps GetResponse's paging headers (`CurrentPage`,
+ * `TotalPages`, `TotalCount`), which core's transport drops. It is sent with
+ * `fetch` and otherwise matches `makeGetResponseRequest`: the same URL, auth
+ * and `X-Domain` headers and timeout, a 429 retried as
+ * `getResponseRetryWaitMs` allows (`X-RateLimit-Reset` read as seconds), and
+ * failures raised as the same scrubbed `ApiError`.
+ */
+export async function makeGetResponsePagedRequest(
+	ctx: GetResponseCallContext,
+	options: GetResponseRequest,
+): Promise<{ body: unknown; page: GetResponsePageHeaders }> {
+	if (!ctx.key) {
+		throw new AuthMissingError('getresponse', 'api_key');
+	}
+	if (options.method !== 'GET' || options.body !== undefined) {
+		throw new Error('GetResponse paging headers are read on GET routes only');
+	}
+	const credential = credentialOf(ctx);
+	const base = baseUrlOf(credential);
+	const config = configFor(base, credential);
+	const url = getresponseRequestUrl(base, options);
+	const requestOptions: ApiRequestOptions = {
+		method: 'GET',
+		url: options.path,
+		path: options.pathParameters,
+		query: options.query,
+		headers: options.headers,
+	};
+	for (let attempt = 1; ; attempt++) {
+		const response = await fetch(url, {
+			method: 'GET',
+			headers: { ...config.HEADERS, ...options.headers },
+			credentials: 'omit',
+			signal: AbortSignal.timeout(config.TIMEOUT),
+		});
+		const body = await readGetResponseBody(response);
+		if (response.ok) {
+			const page: GetResponsePageHeaders = {};
+			const currentPage = headerCount(response.headers, 'CurrentPage');
+			const totalPages = headerCount(response.headers, 'TotalPages');
+			const totalCount = headerCount(response.headers, 'TotalCount');
+			if (currentPage !== undefined) page.currentPage = currentPage;
+			if (totalPages !== undefined) page.totalPages = totalPages;
+			if (totalCount !== undefined) page.totalCount = totalCount;
+			return { body, page };
+		}
+		const reset = headerCount(response.headers, 'X-RateLimit-Reset');
+		const error = new ApiError(
+			requestOptions,
+			{
+				url,
+				ok: false,
+				status: response.status,
+				statusText: response.statusText,
+				body,
+			},
+			`GetResponse request failed with HTTP ${response.status}`,
+			// Rate-limit details on a 429 only, as core's transport records them.
+			response.status === 429
+				? {
+						retryAfter: reset === undefined ? undefined : reset * 1000,
+						rateLimitRemaining: headerCount(
+							response.headers,
+							'X-RateLimit-Remaining',
+						),
+						rateLimitLimit: headerCount(response.headers, 'X-RateLimit-Limit'),
+					}
+				: undefined,
+		);
+		const wait = options.singleAttempt
+			? undefined
+			: getResponseRetryWaitMs(error, attempt);
+		if (wait !== undefined) {
+			await new Promise((done) => setTimeout(done, wait));
+			continue;
+		}
+		throw withoutRequestData(error, credential.key, base);
 	}
 }
 
@@ -359,13 +491,9 @@ export function withoutRequestData(
 	error: ApiError,
 	key?: string,
 	base: string = GETRESPONSE_API_BASE,
-	sensitive: readonly string[] = [],
 ): ApiError {
 	const sent = [
 		...(key ? [{ text: key, wholeWord: false }] : []),
-		...sensitive
-			.filter((text) => text.length >= 1)
-			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
 		...sentStrings(error.request),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubSent(withoutEchoedValues(error.body), sent);
@@ -495,6 +623,18 @@ function getresponseReason(
 }
 
 /**
+ * An OAuth 2 error body (RFC 6749 section 5.2: `{ error, error_description }`),
+ * as an OAuth token or a Bearer check answers: the description with the code.
+ */
+// `unknown` because the body's fields are untrusted provider JSON.
+function oauthReason(fields: Record<string, unknown>): string | undefined {
+	const description = textOf(fields.error_description);
+	if (!description) return undefined;
+	const code = textOf(fields.error);
+	return code ? `${description} (${code})` : description;
+}
+
+/**
  * The reason in a GetResponse error body: `message`, `error` (a string or an object
  * with a message), `detail` (a string or a list of validation entries) or
  * `errors`. A bare text body counts unless it is an HTML page.
@@ -512,6 +652,7 @@ export function getresponseErrorMessage(
 			: {};
 	let reason =
 		getresponseReason(fields) ??
+		oauthReason(fields) ??
 		textOf(fields.message) ??
 		textOf(fields.error) ??
 		textOf(fields.detail) ??

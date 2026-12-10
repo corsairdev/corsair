@@ -42,7 +42,7 @@ await corsair.getresponse.api.abTests.cancel({ abTestId: 'A3r' });
 
 `abTests.chooseWinner`
 
-Choose A/B test winner. Sends the chosen winning variant to the rest of the list.
+Choose A/B test winner. Takes `abTestId`. Sends the chosen winning variant to the rest of the list.
 
 **Risk:** `destructive`
 
@@ -73,7 +73,7 @@ await corsair.getresponse.api.abTests.chooseWinner({ abTestId: 'A3r', variantId:
 
 `abTests.create`
 
-Create a new A/B test. Takes `name`, `campaign`, `fromField`, `replyTo`, `deliverySettings`, `flags`, `trackOpens`, `variants` and more Schedules a subject-line A/B test: the variants go to a sample of the list, then the winner to the rest.
+Create a new A/B test. Takes `name`, `campaign`, `fromField`, `replyTo`, `deliverySettings`, `flags`, `trackOpens`, `variants` and more. Schedules a subject-line A/B test: the variants go to a sample of the list, then the winner to the rest.
 
 **Risk:** `destructive`
 
@@ -357,7 +357,7 @@ await corsair.getresponse.api.abTests.delete({ abTestId: 'A3r' });
 
 `abTests.get`
 
-Get a single A/B test by ID. `fields` limits the answer to the fields you name (the ID always comes back).
+Get a single A/B test by ID. Takes `abTestId`.
 
 **Risk:** `read`
 
@@ -516,7 +516,7 @@ await corsair.getresponse.api.abTests.get({ abTestId: 'A3r' });
 
 `abTests.list`
 
-You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.
+The list of A/B tests. Returns one page as `{ items, currentPage, totalPages, totalCount }`: pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default). Takes `query[name]`, `query[stage]`, `query[abTestId]`, `query[campaignId]`, `sort[name]`, `sort[stage]` and more.
 
 **Risk:** `read`
 
@@ -542,10 +542,17 @@ await corsair.getresponse.api.abTests.list({});
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of the list. |
+| `currentPage` | `number` | No | The page this is (GetResponse's `CurrentPage` header). |
+| `totalPages` | `number` | No | How many pages the list has at this `perPage` (`TotalPages` header). |
+| `totalCount` | `number` | No | How many items the list holds in all (`TotalCount` header). |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="items full type">
 
 ```text
 {
@@ -588,6 +595,7 @@ await corsair.getresponse.api.abTests.list({});
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---

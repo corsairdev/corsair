@@ -5,12 +5,12 @@ import { resolveFileInput, toFileOutput } from 'corsair/http';
 import type { GetResponseRequest } from '../client';
 import {
 	GETRESPONSE_UPLOAD_MAX_BYTES,
+	makeGetResponsePagedRequest,
 	makeGetResponseRequest,
 } from '../client';
 import type { GetResponseContext } from '../index';
 import type { GetResponseOperationDefinition } from './manifest';
 import {
-	customerMapKeys,
 	getGetResponseInputSchema,
 	getGetResponseOutputSchema,
 	getresponseInputFields,
@@ -20,14 +20,15 @@ import {
 import type {
 	GetResponseOperationId,
 	GetResponseOperationInputs,
-	GetResponseOperationOutputs,
 } from './operation-types';
+import type { GetResponseOutputs } from './paging';
+import { isGetResponsePagedOperation } from './paging';
 
 export type GetResponseOperationEndpoint<Id extends GetResponseOperationId> =
 	CorsairEndpoint<
 		GetResponseContext,
 		GetResponseOperationInputs[Id],
-		GetResponseOperationOutputs[Id]
+		GetResponseOutputs[Id]
 	>;
 
 type Issue = {
@@ -121,13 +122,12 @@ async function buildForm(
 	operation: GetResponseOperationDefinition,
 	// `unknown` because the body fields are validated per operation.
 	body: Record<string, unknown>,
-	wire: (name: string) => string,
 ): Promise<FormData> {
 	const files = fileFields(operation);
 	const form = new FormData();
 	for (const [name, value] of Object.entries(body)) {
 		if (value === undefined || value === null) continue;
-		const key = wire(name);
+		const key = name;
 		if (files.has(name)) {
 			const list = Array.isArray(value) ? value : [value];
 			for (const item of list) {
@@ -186,6 +186,28 @@ export function fileNameFor(id: string, contentType?: string | null): string {
 	return `getresponse-${what}${extension ? `.${extension}` : ''}`;
 }
 
+/**
+ * Answer fields that hold a credential of the customer's own: the External
+ * Lexpad token GetResponse sends to their data endpoint (newsletter and
+ * autoresponder send settings). They're dropped from every answer, so the
+ * reads that return those messages stay reads (X6).
+ */
+const SECRET_FIELDS: ReadonlySet<string> = new Set(['dataSourceToken']);
+
+/** A JSON answer without the SECRET_FIELDS, at any depth. */
+// `unknown` because the answer was parsed by its output schema and has any shape.
+export function withoutSecretFields(value: unknown, depth = 0): unknown {
+	if (depth > 32 || value === null || typeof value !== 'object') return value;
+	if (Array.isArray(value)) {
+		return value.map((item) => withoutSecretFields(item, depth + 1));
+	}
+	return Object.fromEntries(
+		Object.entries(value)
+			.filter(([key]) => !SECRET_FIELDS.has(key))
+			.map(([key, inner]) => [key, withoutSecretFields(inner, depth + 1)]),
+	);
+}
+
 /** Marks a 2xx that came back without a body. */
 const EMPTY = Symbol('empty');
 
@@ -242,15 +264,9 @@ function isBinaryResponse(value: unknown): value is BinaryResponse {
 	);
 }
 
-/**
- * Query values: lists repeat the key (or go out as one joined value where
- * the spec says `explode: false`), maps go out as `name[key]=value`.
- */
+/** Query values: lists repeat the key, maps go out as `name[key]=value`. */
 // `unknown` because query values are validated scalars, lists or maps.
-export function queryValue(value: unknown, join?: string): unknown {
-	if (Array.isArray(value) && join !== undefined) {
-		return value.map(String).join(join);
-	}
+export function queryValue(value: unknown): unknown {
 	if (Array.isArray(value)) {
 		return value.map((item) =>
 			typeof item === 'object' && item !== null ? JSON.stringify(item) : item,
@@ -262,8 +278,7 @@ export function queryValue(value: unknown, join?: string): unknown {
 
 /**
  * One endpoint per manifest operation. The caller passes one flat object;
- * each named field goes to the path, query string or a header as the spec
- * says, and everything else is the request body.
+ * each named field goes to the path or the query string as the spec says, and everything else is the request body.
  */
 export function createGetResponseOperation<Id extends GetResponseOperationId>(
 	id: Id,
@@ -281,13 +296,10 @@ export function createGetResponseOperation<Id extends GetResponseOperationId>(
 		// `unknown` is necessary because the fields differ per operation; each was just validated.
 		const valid: Record<string, unknown> = { ...parsedInput.data };
 		const fields = getresponseInputFields(id);
-		const wireNames = new Map(fields.map((field) => [field.name, field.wire]));
-		const wire = (name: string) => wireNames.get(name) ?? name;
 
 		const pathParameters: Record<string, string> = {};
 		// `unknown` because query values are validated scalars or lists.
 		const query: Record<string, unknown> = {};
-		const headers: Record<string, string> = {};
 		for (const field of fields) {
 			if (field.in === 'body') continue;
 			const value = valid[field.name];
@@ -296,13 +308,10 @@ export function createGetResponseOperation<Id extends GetResponseOperationId>(
 			if (value === null) continue;
 			switch (field.in) {
 				case 'path':
-					pathParameters[field.wire] = String(value);
-					break;
-				case 'header':
-					headers[field.header ?? field.wire] = String(value);
+					pathParameters[field.name] = String(value);
 					break;
 				case 'query':
-					query[field.wire] = queryValue(value, field.join);
+					query[field.name] = queryValue(value);
 					break;
 			}
 		}
@@ -312,27 +321,23 @@ export function createGetResponseOperation<Id extends GetResponseOperationId>(
 			path: operation.path,
 			pathParameters,
 			query,
-			headers,
 			// A route that may answer with no body is read as bytes: core turns
 			// both an empty body and JSON it can't decode into `undefined`, and
 			// only the second is an error.
-			...(operation.emptyOk || operation.response === 'empty'
+			...(operation.response === 'empty'
 				? { responseType: 'binary' as const }
 				: {}),
 			...(operation.singleAttempt ? { singleAttempt: true } : {}),
-			sensitive: customerMapKeys(operation.input, parsedInput.data),
 		};
-		// Fields the vendor sets itself never go back, even when the caller passes an object it read.
-		for (const name of operation.serverSetFields ?? []) delete valid[name];
 		// `unknown` because each body field keeps its validated type.
 		const body: Record<string, unknown> = {};
 		for (const [name, value] of Object.entries(valid)) {
-			if (value !== undefined) body[wire(name)] = value;
+			if (value !== undefined) body[name] = value;
 		}
 		if (operation.request === 'json') {
 			request.body = body;
 		} else if (operation.request === 'multipart') {
-			request.body = await buildForm(operation, valid, wire);
+			request.body = await buildForm(operation, valid);
 		}
 
 		// `unknown` because the response is untrusted until the output schema parses it.
@@ -364,7 +369,12 @@ export function createGetResponseOperation<Id extends GetResponseOperationId>(
 			}
 			response = { success: true };
 		} else {
-			const result = await makeGetResponseRequest(ctx, request);
+			const paged = isGetResponsePagedOperation(id)
+				? await makeGetResponsePagedRequest(ctx, request)
+				: undefined;
+			const result = paged
+				? paged.body
+				: await makeGetResponseRequest(ctx, request);
 			// Core hands back a non-JSON body as a string; an HTML page there is a
 			// proxy or login page, never a GetResponse answer.
 			if (typeof result === 'string' && /^\s*<(!doctype|html)/i.test(result)) {
@@ -375,7 +385,8 @@ export function createGetResponseOperation<Id extends GetResponseOperationId>(
 			if (result === undefined) {
 				throw new Error(`GetResponse ${id} answered without a valid JSON body`);
 			}
-			response = result;
+			// A header-paged list keeps GetResponse's totals next to the page.
+			response = paged ? { items: result, ...paged.page } : result;
 		}
 
 		// The output schema is built from the documented response; a body that
@@ -394,6 +405,10 @@ export function createGetResponseOperation<Id extends GetResponseOperationId>(
 			{ operationId: id },
 			'completed',
 		);
-		return parsedOutput.data as GetResponseOperationOutputs[Id];
+		return (
+			operation.response === 'json'
+				? withoutSecretFields(parsedOutput.data)
+				: parsedOutput.data
+		) as GetResponseOutputs[Id];
 	};
 }

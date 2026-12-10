@@ -11,7 +11,7 @@ overviewNote: |
 
   GetResponse MAX accounts live on their own API host: set `environment` to `max-us` (api3.getresponse360.com) or `max-pl` (api3.getresponse360.pl) and `domain` to the account's custom domain, which goes out in the `X-Domain` header on every call. OAuth 2 (`oauth_2`) uses your own GetResponse app (registered at app.getresponse.com/authorizations) and covers standard accounts; MAX accounts connect with an API key.
 
-  "Campaigns" are GetResponse's contact lists. Lists return GetResponse's array for one page: pass `page` (from 1) and `perPage` (up to 1000, 100 by default) and stop at the first empty page, as GetResponse's docs advise. GetResponse allows 30,000 calls per 10 minutes, 80 per second and 10 at once per account; newsletters.create is capped at 256 calls a day.
+  "Campaigns" are GetResponse's contact lists. A list returns one page as `{ items, currentPage, totalPages, totalCount }`: `items` is GetResponse's array and the other three come from its `CurrentPage`, `TotalPages` and `TotalCount` headers. Pass `page` (from 1) and `perPage` (up to 1000, 100 by default); a page past the last one has no items. Filter a list with its `query[...]` fields (several combine with AND), sort it with its `sort[...]` fields (`ASC` or `DESC`, several allowed) and trim each item with `fields`. GetResponse allows 30,000 calls per 10 minutes, 80 per second and 10 at once per account; newsletters.create is capped at 256 calls a day.
 examples:
   read:
     path: contacts.list
@@ -55,7 +55,7 @@ apiExamples:
   accounts.updateBadge:
     args: {"status": "enabled"}
   accounts.updateBlocklist:
-    args: {"masks": ["jack@somedomain.com", "@spammer.net"]}
+    args: {"masks": ["jack@contoso.com", "@spammer.net"]}
   addresses.create:
     args: {"countryCode": "POL", "name": "some_shipping_address", "firstName": "John", "lastName": "Doe", "address1": "Arkonska 6", "city": "Gdansk", "zip": "80-387"}
   addresses.delete:
@@ -115,7 +115,7 @@ apiExamples:
   campaigns.update:
     args: {"campaignId": "3Va2e", "name": "spring_customers_2026"}
   campaigns.updateBlocklist:
-    args: {"campaignId": "3Va2e", "masks": ["jack@somedomain.com"]}
+    args: {"campaignId": "3Va2e", "masks": ["jack@contoso.com"]}
   carts.create:
     args: {"shopId": "pf3", "contactId": "pV3r", "totalPrice": 59.99, "currency": "USD", "selectedVariants": [{"variantId": "VTB", "quantity": 1, "price": 49.99, "priceTax": 59.99}]}
   carts.delete:
@@ -127,7 +127,7 @@ apiExamples:
   carts.update:
     args: {"shopId": "pf3", "cartId": "V", "totalPrice": 119.98, "selectedVariants": [{"variantId": "VTB", "quantity": 2, "price": 99.98, "priceTax": 119.98}]}
   categories.create:
-    args: {"shopId": "pf3", "name": "Headwear", "parentId": "amh", "isDefault": true, "url": "https://somedomain.com/category/446"}
+    args: {"shopId": "pf3", "name": "Headwear", "parentId": "amh", "isDefault": true, "url": "https://contoso.com/category/446"}
   categories.delete:
     args: {"shopId": "pf3", "categoryId": "C3s"}
   categories.get:
@@ -135,7 +135,7 @@ apiExamples:
   categories.list:
     args: {"shopId": "pf3"}
   categories.update:
-    args: {"shopId": "pf3", "categoryId": "C3s", "name": "Headwear", "parentId": "amh", "isDefault": true, "url": "https://somedomain.com/category/446"}
+    args: {"shopId": "pf3", "categoryId": "C3s", "name": "Headwear", "parentId": "amh", "isDefault": true, "url": "https://contoso.com/category/446"}
   clickTracks.get:
     args: {"clickTrackId": "C12t"}
   clickTracks.list:
@@ -233,7 +233,7 @@ apiExamples:
   images.upload:
     args: {"file": {"base64": "R0lGODlhAQABAAAAACw=", "filename": "spring-banner.gif", "contentType": "image/gif"}}
   imports.create:
-    args: {"campaignId": "3Va2e", "contacts": [["example@somedomain.com"]], "fieldMapping": ["email"]}
+    args: {"campaignId": "3Va2e", "contacts": [["jane.smith@contoso.com"]], "fieldMapping": ["email"]}
   imports.get:
     args: {"importId": "o6gE"}
   imports.list:
@@ -281,7 +281,7 @@ apiExamples:
   newsletters.sendDraft:
     args: {"messageId": "N", "sendSettings": {"selectedCampaigns": ["3Va2e"], "timeTravel": "false", "perfectTiming": "false"}}
   orders.create:
-    args: {"shopId": "pf3", "contactId": "pV3r", "orderUrl": "https://somedomain.com/orders/order446", "externalId": "DH71239", "totalPrice": 716, "currency": "PLN", "selectedVariants": [{"variantId": "VTB", "price": 840, "priceTax": 428, "quantity": 2}]}
+    args: {"shopId": "pf3", "contactId": "pV3r", "orderUrl": "https://contoso.com/orders/order446", "externalId": "DH71239", "totalPrice": 716, "currency": "PLN", "selectedVariants": [{"variantId": "VTB", "price": 840, "priceTax": 428, "quantity": 2}]}
   orders.delete:
     args: {"shopId": "pf3", "orderId": "fOh"}
   orders.get:
@@ -289,7 +289,7 @@ apiExamples:
   orders.list:
     args: {"shopId": "pf3"}
   orders.update:
-    args: {"shopId": "pf3", "orderId": "fOh", "contactId": "pV3r", "orderUrl": "https://somedomain.com/orders/order446", "externalId": "DH71239", "totalPrice": 716}
+    args: {"shopId": "pf3", "orderId": "fOh", "contactId": "pV3r", "orderUrl": "https://contoso.com/orders/order446", "externalId": "DH71239", "totalPrice": 716}
   popups.get:
     args: {"popupId": "ce84fabc-1349-4992-a2d7-0c44c5534128"}
   popups.getPerformance:
@@ -307,7 +307,7 @@ apiExamples:
   predefinedFields.update:
     args: {"predefinedFieldId": "6neM", "value": "my_new_value"}
   productVariants.create:
-    args: {"shopId": "pf3", "productId": "9I", "name": "Red Monster Cap", "url": "https://somedomain.com/products-variants/986", "sku": "SKU-1254-56-457-5689", "price": 20, "priceTax": 27.5}
+    args: {"shopId": "pf3", "productId": "9I", "name": "Red Monster Cap", "url": "https://contoso.com/products-variants/986", "sku": "SKU-1254-56-457-5689", "price": 20, "priceTax": 27.5}
   productVariants.delete:
     args: {"shopId": "pf3", "productId": "9I", "variantId": "VTB"}
   productVariants.get:
@@ -379,7 +379,7 @@ apiExamples:
   sms.listSenderNames:
     args: {}
   sms.send:
-    args: {"name": "New message", "content": "Sample SMS content", "recipientsType": "contacts"}
+    args: {"name": "New message", "content": "Sample SMS content", "recipientsType": "contacts", "sendSettings": {"senderNameId": "SnId", "contacts": {"phoneNumberCustomFieldId": "c2", "selectedCampaigns": ["cZx"]}}}
   smsAutomations.get:
     args: {"smsId": "N"}
   smsAutomations.list:
@@ -441,7 +441,7 @@ apiExamples:
   transactionalEmails.list:
     args: {}
   transactionalEmails.send:
-    args: {"fromField": {"fromFieldId": "TTzW"}, "recipients": {"to": {"email": "john.doe@acme.com"}}, "contentType": "direct"}
+    args: {"fromField": {"fromFieldId": "TTzW"}, "recipients": {"to": {"email": "john.doe@acme.com"}}, "contentType": "direct", "subject": "Order Confirmation - Example Shop", "content": {"plain": "Your order has been confirmed. Thank you for shopping with us!", "html": "<h1>Your order has been confirmed</h1><strong>Thank you for shopping with us!</strong>"}}
   webinars.get:
     args: {"webinarId": "yK6d"}
   webinars.list:

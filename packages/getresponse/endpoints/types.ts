@@ -3,16 +3,14 @@ import {
 	getresponseInputSchemas,
 	getresponseOutputSchemas,
 } from './openapi-schema';
-import type {
-	GetResponseOperationInputs,
-	GetResponseOperationOutputs,
-} from './operation-types';
+import type { GetResponseOperationInputs } from './operation-types';
+import type { GetResponseOutputs } from './paging';
 
 // Inputs and outputs of every operation, keyed by its Corsair name
 // (`abTests.cancel`, `abTests.chooseWinner`).
 
 export type GetResponseEndpointInputs = GetResponseOperationInputs;
-export type GetResponseEndpointOutputs = GetResponseOperationOutputs;
+export type GetResponseEndpointOutputs = GetResponseOutputs;
 
 export type {
 	GetResponseJsonValue,

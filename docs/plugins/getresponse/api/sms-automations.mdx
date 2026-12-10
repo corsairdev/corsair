@@ -12,7 +12,7 @@ Part of the [GetResponse API reference](/plugins/getresponse/api), which lists e
 
 `smsAutomations.get`
 
-Get a single automated SMS message by its ID. `fields` limits the answer to the fields you name (the ID always comes back).
+Get a single automated SMS message by its ID. Takes `smsId`.
 
 **Risk:** `read`
 
@@ -103,7 +103,7 @@ await corsair.getresponse.api.smsAutomations.get({ smsId: 'N' });
 
 `smsAutomations.list`
 
-You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.
+Get the list of automated SMS messages. Returns one page as `{ items, currentPage, totalPages, totalCount }`: pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default). Takes `query[name]`, `query[campaignId]`, `query[hasLinks]`, `sort[status]`, `sort[name]`, `sort[modifiedOn]` and more.
 
 **Risk:** `read`
 
@@ -134,36 +134,34 @@ await corsair.getresponse.api.smsAutomations.list({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `smsId` | `string \| null` | No | The automated SMS message ID |
-| `href` | `string \| null` | No | Direct hyperlink to a resource |
-| `name` | `string \| null` | No | The automated SMS message name |
-| `campaign` | `object \| null` | No | The campaign the SMS message is in |
-| `modifiedOn` | `string \| null` | No | The date the automated SMS message was last modified on, shown in `ISO 8601` date and time format. e.g. `2022-04-10T10:02:57+0000` |
-| `status` | `string \| null` | No | The status of of the automated SMS message |
-| `statistics` | `object \| null` | No | Automate SMS message statistics |
-| `senderName` | `string \| null` | No | The name of the sender of the automated SMS message |
-| `hasLinks` | `boolean \| null` | No | Information is the automated SMS message contains links |
+| `items` | `object` | Yes | This page of the list. |
+| `currentPage` | `number` | No | The page this is (GetResponse's `CurrentPage` header). |
+| `totalPages` | `number` | No | How many pages the list has at this `perPage` (`TotalPages` header). |
+| `totalCount` | `number` | No | How many items the list holds in all (`TotalCount` header). |
 
 <AccordionGroup>
-<Accordion title="campaign full type">
+<Accordion title="items full type">
 
 ```text
 {
-  campaignId?: string | null,
+  smsId?: string | null,
   href?: string | null,
-  name?: string | null | null
-} | null
-```
-</Accordion>
-
-<Accordion title="statistics full type">
-
-```text
-{
-  sent?: number | null,
-  delivered?: number | null,
-  clicks?: number | null
-} | null
+  name?: string | null,
+  campaign?: {
+    campaignId?: string | null,
+    href?: string | null,
+    name?: string | null | null
+  } | null,
+  modifiedOn?: string | null,
+  status?: string | null,
+  statistics?: {
+    sent?: number | null,
+    delivered?: number | null,
+    clicks?: number | null
+  } | null,
+  senderName?: string | null,
+  hasLinks?: boolean | null
+}
 ```
 </Accordion>
 </AccordionGroup>

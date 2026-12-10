@@ -31,6 +31,7 @@ await corsair.getresponse.api.customReports.create({
 | `name` | `string` | Yes | The custom report name |
 | `type` | `subscription_rejections \| message_stats \| unsubscribe_contacts_lists_report \| standard_subscriber_activity_report \| bounces \| account_summary_report \| user_activity \| list_summary_report \| isp_message_stats_report \| webinar_participants_report \| import_error_report \| message_clicks_report \| unconfirmed_contacts_stats_report \| transactional_email_bounce_report \| message_activity_report` | Yes | The custom report type |
 | `scheduling` | `object` | Yes | Parameters responsible for defining the reporting period |
+| `filters` | `object` | No | With type `message_activity_report`. Filters used to narrow down the report data |
 
 <AccordionGroup>
 <Accordion title="scheduling full type">
@@ -40,6 +41,16 @@ await corsair.getresponse.api.customReports.create({
   frequency: one_time,
   startDate: string,
   endDate: string
+}
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+  activityType: (click | open | send)[],
+  messageId: string[]
 }
 ```
 </Accordion>
@@ -59,13 +70,25 @@ await corsair.getresponse.api.customReports.create({
 | `files` | `object[] \| null` | No | Files that have been generated for the given report |
 | `createdAt` | `string \| null` | No | Custom report creation date |
 | `generatedAt` | `string \| null` | No | Custom report generation date |
+| `filters` | `object \| null` | No | With type `subscription_rejections`, `message_stats`, `unsubscribe_contacts_lists_report`, `standard_subscriber_activity_report`, `bounces`, `account_summary_report`, `user_activity`, `list_summary_report`, `isp_message_stats_report`, `webinar_participants_report`, `import_error_report`, `message_clicks_report`, `unconfirmed_contacts_stats_report`, `transactional_email_bounce_report`, `message_activity_report`. |
 
 <AccordionGroup>
 <Accordion title="scheduling full type">
 
 ```text
 {
-  frequency?: string | null
+  frequency?: string | null,
+  oneTime?: {
+    startDate?: string | null,
+    endDate?: string | null
+  } | {
+  } | null | null,
+  recurring?: {
+  } | null | {
+    dayOfMonth?: number | null | null,
+    dayOfWeek?: string | null | null,
+    hour?: number | null
+  } | null
 } | null
 ```
 </Accordion>
@@ -79,6 +102,17 @@ await corsair.getresponse.api.customReports.create({
   status?: string | null,
   expiresAt?: string | null
 }[] | null
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+} | {
+  activityType?: string[] | null,
+  messageId?: string[] | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -120,13 +154,25 @@ await corsair.getresponse.api.customReports.get({ customReportId: 'r7Kd' });
 | `files` | `object[] \| null` | No | Files that have been generated for the given report |
 | `createdAt` | `string \| null` | No | Custom report creation date |
 | `generatedAt` | `string \| null` | No | Custom report generation date |
+| `filters` | `object \| null` | No | With type `subscription_rejections`, `message_stats`, `unsubscribe_contacts_lists_report`, `standard_subscriber_activity_report`, `bounces`, `account_summary_report`, `user_activity`, `list_summary_report`, `isp_message_stats_report`, `webinar_participants_report`, `import_error_report`, `message_clicks_report`, `unconfirmed_contacts_stats_report`, `transactional_email_bounce_report`, `message_activity_report`. |
 
 <AccordionGroup>
 <Accordion title="scheduling full type">
 
 ```text
 {
-  frequency?: string | null
+  frequency?: string | null,
+  oneTime?: {
+    startDate?: string | null,
+    endDate?: string | null
+  } | {
+  } | null | null,
+  recurring?: {
+  } | null | {
+    dayOfMonth?: number | null | null,
+    dayOfWeek?: string | null | null,
+    hour?: number | null
+  } | null
 } | null
 ```
 </Accordion>
@@ -142,6 +188,17 @@ await corsair.getresponse.api.customReports.get({ customReportId: 'r7Kd' });
 }[] | null
 ```
 </Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+} | {
+  activityType?: string[] | null,
+  messageId?: string[] | null
+} | null
+```
+</Accordion>
 </AccordionGroup>
 
 
@@ -152,7 +209,7 @@ await corsair.getresponse.api.customReports.get({ customReportId: 'r7Kd' });
 
 `customReports.list`
 
-You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.
+Get a list of custom reports. Returns one page as `{ items, currentPage, totalPages, totalCount }`: pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default). Takes `query[name]`, `sort[name]`, `sort[frequency]`, `sort[generatedAt]`.
 
 **Risk:** `read`
 
@@ -174,10 +231,17 @@ await corsair.getresponse.api.customReports.list({});
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of the list. |
+| `currentPage` | `number` | No | The page this is (GetResponse's `CurrentPage` header). |
+| `totalPages` | `number` | No | How many pages the list has at this `perPage` (`TotalPages` header). |
+| `totalCount` | `number` | No | How many items the list holds in all (`TotalCount` header). |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="items full type">
 
 ```text
 {
@@ -191,6 +255,7 @@ await corsair.getresponse.api.customReports.list({});
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---

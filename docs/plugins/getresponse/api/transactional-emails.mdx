@@ -12,7 +12,7 @@ Part of the [GetResponse API reference](/plugins/getresponse/api), which lists e
 
 `transactionalEmails.get`
 
-Get transactional email details by transactional email ID. `fields` limits the answer to the fields you name (the ID always comes back).
+Get transactional email details by transactional email ID. Takes `transactionalEmailId`.
 
 **Risk:** `read`
 
@@ -136,7 +136,7 @@ await corsair.getresponse.api.transactionalEmails.get({ transactionalEmailId: 't
 
 `transactionalEmails.getStatistics`
 
-Get the overall statistics of transactional emails. `fields` limits the answer to the fields you name (the ID always comes back).
+Get the overall statistics of transactional emails. Takes `query[groupBy]`, `query[timeFrame][from]`, `query[timeFrame][to]`, `query[tagged]`, `query[tagId]`.
 
 **Risk:** `read`
 
@@ -182,7 +182,7 @@ await corsair.getresponse.api.transactionalEmails.getStatistics({ 'query[groupBy
 
 `transactionalEmails.list`
 
-You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.
+Get the list of transactional emails. Returns one page as `{ items, currentPage, totalPages, totalCount }`: pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default). Takes `query[sentOn][from]`, `query[sentOn][to]`, `query[tagged]`, `query[tagId]`.
 
 **Risk:** `read`
 
@@ -204,10 +204,17 @@ await corsair.getresponse.api.transactionalEmails.list({});
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of the list. |
+| `currentPage` | `number` | No | The page this is (GetResponse's `CurrentPage` header). |
+| `totalPages` | `number` | No | How many pages the list has at this `perPage` (`TotalPages` header). |
+| `totalCount` | `number` | No | How many items the list holds in all (`TotalCount` header). |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="items full type">
 
 ```text
 {
@@ -237,13 +244,14 @@ await corsair.getresponse.api.transactionalEmails.list({});
 </AccordionGroup>
 
 
+
 ---
 
 ## send
 
 `transactionalEmails.send`
 
-Send transactional email. Takes `fromField`, `replyTo`, `tag`, `recipients`, `contentType` Sends an email to the recipient right away.
+Send transactional email. Takes `fromField`, `replyTo`, `tag`, `recipients`, `contentType`, `subject`, `attachments`, `content` and more. Sends an email to the recipient right away.
 
 **Risk:** `destructive`
 
@@ -254,6 +262,8 @@ await corsair.getresponse.api.transactionalEmails.send({
 		to: { email: 'john.doe@acme.com' },
 	},
 	contentType: 'direct',
+	subject: 'Order Confirmation - Example Shop',
+	content: { plain: 'Your order has been confirmed. Thank you for shopping with us!', html: '<h1>Your order has been confirmed</h1><strong>Thank you for shopping with us!</strong>' },
 });
 ```
 
@@ -266,6 +276,10 @@ await corsair.getresponse.api.transactionalEmails.send({
 | `tag` | `object` | No | The tag ID used for statistical data collection |
 | `recipients` | `object` | Yes | A field containing the message recipients. You can enter up to 8 recipients. |
 | `contentType` | `direct \| template` | Yes | The message content type |
+| `subject` | `string` | No | With contentType `direct`. |
+| `attachments` | `object[]` | No | With contentType `direct`, `template`. |
+| `content` | `object` | No | With contentType `direct`. The message content. At least one field is required. The maximum combined size of plain text and HTML is 16MB |
+| `template` | `object` | No | With contentType `template`. The message template. At least templateId is required |
 
 <AccordionGroup>
 <Accordion title="fromField full type">
@@ -312,6 +326,38 @@ await corsair.getresponse.api.transactionalEmails.send({
     email: string,
     name?: string
   }[]
+}
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  fileName: string,
+  mimeType: string,
+  content: string
+}[]
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+{
+  plain?: string,
+  html?: string
+}
+```
+</Accordion>
+
+<Accordion title="template full type">
+
+```text
+{
+  templateId: string,
+  lexpad?: {
+  }
 }
 ```
 </Accordion>

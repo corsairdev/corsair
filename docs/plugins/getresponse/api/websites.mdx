@@ -12,7 +12,7 @@ Part of the [GetResponse API reference](/plugins/getresponse/api), which lists e
 
 `websites.get`
 
-Get a single Website by ID. `fields` limits the answer to the fields you name (the ID always comes back).
+Get a single Website by ID. Takes `websiteId`.
 
 **Risk:** `read`
 
@@ -80,7 +80,7 @@ await corsair.getresponse.api.websites.get({ websiteId: 'ce84fabc-1349-4992-a2d7
 
 `websites.getPerformance`
 
-Get details for website statistics. `fields` limits the answer to the fields you name (the ID always comes back).
+Get details for website statistics. Takes `query[date][from]`, `query[date][to]`, `query[location]`, `query[device]`, `query[page]`, `websiteId`.
 
 **Risk:** `read`
 
@@ -121,7 +121,7 @@ await corsair.getresponse.api.websites.getPerformance({ websiteId: 'ce84fabc-134
 
 `websites.list`
 
-You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.
+Get the list of websites. Returns one page as `{ items, currentPage, totalPages, totalCount }`: pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default). Takes `query[name]`, `query[status]`, `stats[from]`, `stats[to]`, `sort[name]`, `sort[createdAt]` and more.
 
 **Risk:** `read`
 
@@ -149,10 +149,17 @@ await corsair.getresponse.api.websites.list({});
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of the list. |
+| `currentPage` | `number` | No | The page this is (GetResponse's `CurrentPage` header). |
+| `totalPages` | `number` | No | How many pages the list has at this `perPage` (`TotalPages` header). |
+| `totalCount` | `number` | No | How many items the list holds in all (`TotalCount` header). |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="items full type">
 
 ```text
 {
@@ -174,6 +181,7 @@ await corsair.getresponse.api.websites.list({});
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---

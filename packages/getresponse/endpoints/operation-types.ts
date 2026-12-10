@@ -259,6 +259,9 @@ export type GetResponseAddressInput = {
 	company?: string;
 } & GetResponseCreateAndUpdateInput;
 
+/** How many hours to delay the message after a trigger occured, in the 0-23 format */
+export type GetResponseAutoresponderSendSettingsDelayInHoursInput = number;
+
 /** The days of the week to exclude from message sending (the message will be sent on the next non-excluded day after the trigger) */
 export type GetResponseAutoresponderSendSettingsExcludedDaysOfWeekInput = Array<
 	| 'Monday'
@@ -276,7 +279,14 @@ export type GetResponseAutoresponderSendSettingsInputInput = {
 	timeTravel?: GetResponseAutoresponderSendSettingsTimeTravelInput;
 	excludedDaysOfWeek?: GetResponseAutoresponderSendSettingsExcludedDaysOfWeekInput;
 	externalLexpad?: GetResponseExternalLexpadInput;
+	/** With type `delay`. */
+	delayInHours?: GetResponseAutoresponderSendSettingsDelayInHoursInput;
+	/** With type `custom`. */
+	sendAtHour?: GetResponseAutoresponderSendSettingsSendAtHourInput;
 };
+
+/** The specific hour on which the message will be sent, in the 0-23 format */
+export type GetResponseAutoresponderSendSettingsSendAtHourInput = number;
 
 /** Should the message be sent in the user's or the subscriber's time zone */
 export type GetResponseAutoresponderSendSettingsTimeTravelInput =
@@ -477,12 +487,257 @@ export type GetResponseConditionTypeInput = {
 		| 'sms_link_clicked'
 		| 'sms_link_not_clicked'
 		| 'custom_event';
+	/** With conditionType `name`, `email`, `custom`, `subscription_date`, `opened`, `not_opened`, `phase`, `last_send_date`, `last_click_date`, `last_open_date`, `clicked`, `not_clicked`, `sent`, `not_sent`, `geo`, `score`, `tag`, `goal`, `ecommerce_number_of_purchases`, `ecommerce_total_spent`,… */
+	operatorType?:
+		| 'string_operator'
+		| 'string_operator_list'
+		| 'string_operator'
+		| 'numeric_operator'
+		| 'date_operator'
+		| 'date_operator'
+		| 'message_operator'
+		| 'complex_message_operator'
+		| 'numeric_operator'
+		| 'numeric_operator'
+		| 'not_exists'
+		| 'exists'
+		| 'equal_operator';
+	/** With conditionType `name`, `email`, `custom`, `subscription_date`, `opened`, `not_opened`, `phase`, `last_send_date`, `last_click_date`, `last_open_date`, `clicked`, `not_clicked`, `sent`, `not_sent`, `geo`, `score`, `engagement_score`, `tag`, `goal`, `ecommerce_number_of_purchases`,… */
+	operator?:
+		| 'is'
+		| 'is_not'
+		| 'contains'
+		| 'not_contains'
+		| 'starts'
+		| 'ends'
+		| 'not_starts'
+		| 'not_ends'
+		| (
+				| GetResponseCustomFieldStringOperatorEnumInput
+				| GetResponseCustomFieldNumericOperatorEnumInput
+				| GetResponseCustomFieldDateOperatorEnumInput
+		  )
+		| 'date_to'
+		| 'date_from'
+		| 'specific_date'
+		| 'custom'
+		| GetResponseMessageTypeOperatorInput
+		| ('all' | GetResponseMessageTypeOperatorInput)
+		| (
+				| GetResponseRelationalNumericOperatorEnumInput
+				| 'assigned'
+				| 'not_assigned'
+		  )
+		| 'numeric_lt'
+		| 'numeric_gt'
+		| 'numeric_eq'
+		| 'numeric_not_eq'
+		| 'numeric_lt_eq'
+		| 'numeric_gt_eq'
+		| 'exists'
+		| 'not_exists'
+		| 'numeric_lt'
+		| 'numeric_gt'
+		| 'numeric_eq'
+		| 'numeric_not_eq'
+		| 'numeric_lt_eq'
+		| 'numeric_gt_eq'
+		| 'assigned'
+		| 'not_assigned'
+		| 'is'
+		| 'is_not'
+		| 'is'
+		| 'not_is';
+	/** With conditionType `name`, `email`, `custom`, `subscription_date`, `subscription_method`, `opened`, `not_opened`, `phase`, `last_send_date`, `last_click_date`, `last_open_date`, `not_clicked`, `sent`, `not_sent`, `geo`, `score`, `engagement_score`, `tag`, `goal`, `ecommerce_number_of_purchases`,… */
+	value?:
+		| string
+		| (
+				| GetResponseCustomFieldValueForStringOperatorTypesInput
+				| GetResponseCustomFieldValueForNumericOperatorTypeInput
+				| GetResponseCustomFieldValueForOperatorTypeDateAndOperatorSpecificDateInput
+				| GetResponseCustomFieldValueDateForOperatorTypeDateAndOperatorDateToOrDateFromInput
+				| GetResponseCustomFieldValueDateTimeForOperatorTypeDateAndOperatorDateToOrDateFromInput
+				| GetResponseCustomFieldValueForOperatorTypeDateAndOperatorCustomInput
+		  )
+		| (
+				| GetResponseSpecificDateTypeInput
+				| GetResponseSpecificDateTimeTypeInput
+				| GetResponseSpecificDateExtendedEnumInput
+				| GetResponseIntervalDateTypeInput
+		  )
+		| GetResponseJsonValue
+		| (GetResponseSpecificDateTypeInput | number)
+		| number
+		| (
+				| GetResponseSpecificDateTypeInput
+				| GetResponseIntervalDateTypeInput
+				| GetResponseSpecificDateExtendedEnumInput
+		  )
+		| (GetResponseSpecificDateTypeInput | GetResponseIntervalDateTypeInput);
+	/** With conditionType `custom`, `not_opened`, `webinar`, `clicked`, `not_clicked`, `geo`, `goal`, `ecommerce_number_of_purchases`, `ecommerce_total_spent`, `ecommerce_brand_purchased`. */
+	scope?:
+		| string
+		| 'country'
+		| 'country_code'
+		| 'region'
+		| 'city'
+		| 'longitude'
+		| 'latitude'
+		| 'postal_code'
+		| 'dma_code'
+		| ('all' | GetResponseJsonValue);
+	/** With conditionType `custom`, `ecommerce_product_purchased`. */
+	numberOfDays?: number;
+	/** With conditionType `custom`, `not_opened`, `not_clicked`, `ecommerce_product_purchased`, `ecommerce_abandoned_cart`. */
+	includeCurrentPeriod?: boolean;
+	/** With conditionType `subscription_method`. */
+	method?:
+		| 'webform'
+		| 'import'
+		| 'landing_page'
+		| 'api'
+		| 'email'
+		| 'panel'
+		| 'mobile'
+		| 'survey'
+		| 'sales'
+		| 'copy'
+		| 'leads'
+		| 'webinar'
+		| 'chat'
+		| 'website_builder_elegant'
+		| 'course'
+		| 'premium_newsletter';
+	/** With conditionType `subscription_method`. The property required for the webform subscription method. If it equals webforms, webformsv2 or popups, additonal property value is needed. */
+	webformType?: 'all' | 'webforms' | 'webformsv2' | 'popups';
+	/** With conditionType `not_opened`, `not_clicked`, `ecommerce_product_purchased`, `ecommerce_abandoned_cart`, `custom_event`. */
+	dateOperator?:
+		| 'date_from'
+		| 'never'
+		| 'today'
+		| 'yesterday'
+		| 'last_7_days'
+		| 'last_30_days'
+		| 'last_n_days'
+		| 'this_week'
+		| 'this_month'
+		| (
+				| GetResponseSpecificDateExtendedEnumInput
+				| 'all_time'
+				| 'date_to'
+				| 'date_from'
+				| 'custom'
+		  )
+		| 'date_from'
+		| 'anytime'
+		| 'never'
+		| 'today'
+		| 'yesterday'
+		| 'last_n_days'
+		| 'this_week'
+		| 'last_week'
+		| 'this_month'
+		| 'last_month'
+		| 'custom'
+		| (
+				| GetResponseSpecificDateExtendedEnumInput
+				| 'anytime'
+				| 'date_to'
+				| 'date_from'
+				| 'custom'
+		  );
+	/** With conditionType `webinar`. */
+	webinarCondition?: 'participated' | 'not_participated';
+	/** With conditionType `webinar`. */
+	contactType?: 'host' | 'listener' | 'presenter' | 'registrant' | 'all';
+	/** With conditionType `clicked`, `not_clicked`, `sms_link_clicked`, `sms_link_not_clicked`. */
+	clickTrackId?: ('all' | string) | ('all' | GetResponseJsonValue) | string;
+	/** With conditionType `gdpr`. The ID of the consent field. You can retrieve it using [this API call](https://apireference.getresponse.com/#operation/getGDPRFieldList). */
+	gdprFieldId?: string;
+	/** With conditionType `gdpr`. Specify whether you want to search for contacts who have given or not given consent. */
+	consentStatus?: 'given' | 'not_given';
+	/** With conditionType `gdpr`. Specify when consent was given or not given. Not providing this field is equivalent to using the `anytime` operator. */
+	consentDate?: {
+		/** This field allows you to specify how you want to narrow down the search results by date. */
+		operator: 'anytime' | 'date_to' | 'date_from';
+		/** Date in the `Y-m-d` format. Required with `date_to`, `date_from` operators. Prohibited with `anytime`. */
+		date?: string;
+	};
+	/** With conditionType `crm`. The pipeline identifier */
+	pipelineScope?: string;
+	/** With conditionType `crm`. */
+	stageScope?: 'all' | GetResponseJsonValue;
+	/** With conditionType `ecommerce_number_of_purchases`, `ecommerce_total_spent`, `custom_event`. */
+	date?:
+		| {
+				/** Set a date range operator */
+				operator:
+					| 'anytime'
+					| 'today'
+					| 'yesterday'
+					| 'last_n_days'
+					| 'this_week'
+					| 'last_week'
+					| 'this_month'
+					| 'last_month'
+					| 'last_2_months'
+					| 'custom';
+				/** Number of days, required for the `last_n_days` date operator */
+				numberOfDays?: number;
+				/** Flag determines if current day will be included into chosen range. This flag is required for `last_n_days` date operator */
+				includeCurrentPeriod?: boolean;
+				/** Date interval string compliant with ISO 8601, supported format: <start_date>/<end_date>, allowed only for `custom` date operator */
+				range?: GetResponseIntervalDateTypeInput;
+		  }
+		| (
+				| GetResponseSpecificDateTypeInput
+				| GetResponseSpecificDateTimeTypeInput
+				| GetResponseIntervalDateTypeInput
+		  );
+	/** With conditionType `ecommerce_total_spent`. The currency code according to ISO 4217, i.e. USD, GBP, PLN */
+	currency?: string;
+	/** With conditionType `ecommerce_product_purchased`, `ecommerce_abandoned_cart`. Limit the searched shops */
+	shopScope?: 'all' | GetResponseJsonValue;
+	/** With conditionType `ecommerce_product_purchased`. The product category */
+	categoryScope?: 'all' | GetResponseJsonValue;
+	/** With conditionType `ecommerce_product_purchased`. */
+	productScope?: 'all' | GetResponseJsonValue;
+	/** With conditionType `sms_sent`, `sms_link_clicked`, `sms_link_not_clicked`. The SMS message ID */
+	smsId?: string;
+	/** With conditionType `sms_sent`. Specify the delivery status. Omit this field if the delivery status is not relevant. */
+	deliveryStatus?: 'delivered' | 'undelivered' | 'any';
+	/** With conditionType `ecommerce_abandoned_cart`. Limit search by cart value */
+	cartValue?: {
+		/** The currency code according to ISO 4217, i.e. USD, GBP, PLN */
+		currency: string;
+		value: number;
+		operator:
+			| 'numeric_lt'
+			| 'numeric_gt'
+			| 'numeric_eq'
+			| 'numeric_not_eq'
+			| 'numeric_lt_eq'
+			| 'numeric_gt_eq';
+	};
+	/** With conditionType `ecommerce_abandoned_cart`. Date interval string compliant with ISO 8601, supported format: <start_date>/<end_date>, allowed only for `custom` date operator */
+	range?: GetResponseIntervalDateTypeInput;
+	/** With conditionType `custom_event`. The custom event identifier */
+	customEventId?: string;
+	/** With conditionType `custom_event`. Whether the custom event occurred or not */
+	occurrence?: 'occurred' | 'not_occurred';
 };
 
 export type GetResponseCreateAndUpdateInput = Record<
 	string,
 	GetResponseJsonValue
 >;
+
+export type GetResponseCustomDateRangeInput = {
+	/** The UTC date format */
+	from: string;
+	/** The UTC date format */
+	to: string;
+};
 
 export type GetResponseCustomEventAttributeInput = {
 	/** Unique name of attribute */
@@ -497,6 +752,15 @@ export type GetResponseCustomEventAttributeDetailsInput = Record<
 > &
 	GetResponseCustomEventAttributeInput;
 
+/** Allowed operators for `"operatorType":"date_operator"` */
+export type GetResponseCustomFieldDateOperatorEnumInput =
+	| 'date_to'
+	| 'date_from'
+	| 'custom'
+	| 'specific_date'
+	| 'assigned'
+	| 'not_assigned';
+
 export type GetResponseCustomFieldFormatEnumInput =
 	| 'text'
 	| 'textarea'
@@ -504,6 +768,30 @@ export type GetResponseCustomFieldFormatEnumInput =
 	| 'checkbox'
 	| 'single_select'
 	| 'multi_select';
+
+/** Allowed operators for `"operatorType":"numeric_operator"` */
+export type GetResponseCustomFieldNumericOperatorEnumInput =
+	| 'numeric_lt'
+	| 'numeric_gt'
+	| 'numeric_eq'
+	| 'numeric_not_eq'
+	| 'numeric_lt_eq'
+	| 'numeric_gt_eq'
+	| "assigned'"
+	| 'not_assigned';
+
+/** Allowed operators for `"operatorType":"string_operator"` and `"operatorType":"string_operator_list"` */
+export type GetResponseCustomFieldStringOperatorEnumInput =
+	| 'is'
+	| 'is_not'
+	| 'contains'
+	| 'not_contains'
+	| 'starts'
+	| 'ends'
+	| 'not_starts'
+	| 'not_ends'
+	| 'assigned'
+	| 'not_assigned';
 
 export type GetResponseCustomFieldTypeEnumInput =
 	| 'string'
@@ -516,6 +804,47 @@ export type GetResponseCustomFieldTypeEnumInput =
 	| 'gender'
 	| 'ip'
 	| 'url';
+
+/** Date string formatted as yyyy-mm-dd, allowed only for `"operatorType":"date_operator"` with `"operator":"date_to"` or `"operator":"date_from"` */
+export type GetResponseCustomFieldValueDateForOperatorTypeDateAndOperatorDateToOrDateFromInput =
+	GetResponseSpecificDateTypeInput;
+
+/** Date time string compliant with ISO 8601, allowed only for `"operatorType":"date_operator"` with `"operator":"date_to"` or `"operator":"date_from"` */
+export type GetResponseCustomFieldValueDateTimeForOperatorTypeDateAndOperatorDateToOrDateFromInput =
+	GetResponseSpecificDateTimeTypeInput;
+
+/** Any number, allowed only for `"operatorType":"numeric_operator"` */
+export type GetResponseCustomFieldValueForNumericOperatorTypeInput = string;
+
+/** Date interval string compliant with ISO 8601, supported format: <start_date>/<end_date>, allowed only for `"operatorType":"date_operator"` with `"operator":"custom"` */
+export type GetResponseCustomFieldValueForOperatorTypeDateAndOperatorCustomInput =
+	GetResponseIntervalDateTypeInput;
+
+/** Allowed values for `"operatorType":"date_operator"` with `"operator":"specific_date"` */
+export type GetResponseCustomFieldValueForOperatorTypeDateAndOperatorSpecificDateInput =
+	| 'today'
+	| 'yesterday'
+	| 'last_7_days'
+	| 'last_30_days'
+	| 'last_n_days'
+	| 'this_week'
+	| 'last_week'
+	| 'this_month'
+	| 'last_month'
+	| 'last_2_months';
+
+/** Any string, allowed only for `"operatorType":"string_operator"` and `"operatorType":"string_operator_list"` */
+export type GetResponseCustomFieldValueForStringOperatorTypesInput = string;
+
+export type GetResponseCustomReportFilterActivityTypeInput = {
+	/** Types of activities included in the report */
+	activityType: Array<GetResponseMessageActivityReportActivityTypesEnumInput>;
+};
+
+export type GetResponseCustomReportFilterMessageIdInput = {
+	/** Message IDs included in the report */
+	messageId: Array<string>;
+};
 
 export type GetResponseDateOrDateTimeInput = string;
 
@@ -543,6 +872,14 @@ export type GetResponseFromFieldReferenceInput = {
 	/** The 'From' address ID */
 	fromFieldId: string;
 };
+
+/** The date interval string compliant with ISO 8601, supported format: <start_date>/<end_date> */
+export type GetResponseIntervalDateTypeInput = string;
+
+export type GetResponseMessageActivityReportActivityTypesEnumInput =
+	| 'click'
+	| 'open'
+	| 'send';
 
 /** The message content. */
 export type GetResponseMessageContentInput = {
@@ -583,6 +920,13 @@ export type GetResponseMessageSendSettingSelectedSegmentsInput = Array<string>;
 /** The list of suppression IDs to exclude subscribers. */
 export type GetResponseMessageSendSettingSelectedSuppressionsInput =
 	Array<string>;
+
+/** The type of message. */
+export type GetResponseMessageTypeOperatorInput =
+	| 'autoresponder'
+	| 'newsletter'
+	| 'splittest'
+	| 'automation';
 
 export type GetResponseNewAddressInput = GetResponseAddressInput;
 
@@ -678,6 +1022,15 @@ export type GetResponseNewsletterSendSettingsDetailsInput = {
 	};
 };
 
+/** The relational operators. */
+export type GetResponseRelationalNumericOperatorEnumInput =
+	| 'numeric_lt'
+	| 'numeric_gt'
+	| 'numeric_eq'
+	| 'numeric_not_eq'
+	| 'numeric_lt_eq'
+	| 'numeric_gt_eq';
+
 export type GetResponseRssNewsletterSendSettingsDetailsInput = {
 	/** When to send the message */
 	frequency: string;
@@ -691,6 +1044,19 @@ export type GetResponseRssNewsletterSendSettingsDetailsInput = {
 	excludedCampaigns?: GetResponseMessageSendSettingExcludedCampaignsInput;
 	excludedSegments?: GetResponseMessageSendSettingExcludedSegmentsInput;
 	selectedContacts?: GetResponseMessageSendSettingSelectedContactsInput;
+	/** With frequency `daily`, `weekly`, `monthly`. The hour when the message should be sent */
+	sendAtHour?: number;
+	/** With frequency `weekly`. The day of the week when the message should be sent */
+	sendAtWeekDay?:
+		| 'Monday'
+		| 'Tuesday'
+		| 'Wednesday'
+		| 'Thursday'
+		| 'Friday'
+		| 'Saturday'
+		| 'Sunday';
+	/** With frequency `monthly`. The day of the month when the message should be sent or 31 representing last day of month */
+	sendAtMonthDay?: GetResponseJsonValue | 31;
 };
 
 export type GetResponseSearchContactSectionInput = {
@@ -716,9 +1082,34 @@ export type GetResponseSearchContactSectionInput = {
 		| 'last_month'
 		| 'last_2_months'
 		| 'custom';
+	/** With subscriptionDate `custom`. */
+	customDate?: GetResponseCustomDateRangeInput;
 };
 
 export type GetResponseSortOrderEnumInput = 'ASC' | 'DESC';
+
+/** The specific date. */
+export type GetResponseSpecificDateEnumInput =
+	| 'today'
+	| 'yesterday'
+	| 'last_7_days'
+	| 'last_30_days'
+	| 'last_n_days'
+	| 'this_week'
+	| 'last_week'
+	| 'this_month'
+	| 'last_month';
+
+/** The specific date. */
+export type GetResponseSpecificDateExtendedEnumInput =
+	| GetResponseSpecificDateEnumInput
+	| 'last_2_months';
+
+/** The date time string compliant with ISO 8601 */
+export type GetResponseSpecificDateTimeTypeInput = string;
+
+/** The date formatted as yyyy-mm-dd */
+export type GetResponseSpecificDateTypeInput = string;
 
 export type GetResponseStatusEnumInput = 'enabled' | 'disabled';
 
@@ -727,6 +1118,15 @@ export type GetResponseStringBooleanEnumInput = 'true' | 'false';
 export type GetResponseTimeZoneInput = {
 	/** Time zone ID: [Link to resource](https://apireference.getresponse.com/#operation/getTimezones) */
 	timeZoneId: number;
+};
+
+export type GetResponseTransactionalEmailAttachmentInput = {
+	/** The attachment file name */
+	fileName: string;
+	/** The MIME attachment type */
+	mimeType: string;
+	/** The base64-encoded attachment */
+	content: string;
 };
 
 export type GetResponseTransactionalEmailRecipientInput = {
@@ -1582,6 +1982,131 @@ export type GetResponseClickTrackResource = {
 
 export type GetResponseConditionType = {
 	conditionType?: string | null;
+	/** With conditionType `name`, `email`, `custom`, `subscription_date`, `opened`, `not_opened`, `phase`, `last_send_date`, `last_click_date`, `last_open_date`, `clicked`, `not_clicked`, `sent`, `not_sent`, `geo`, `score`, `tag`, `goal`, `ecommerce_number_of_purchases`, `ecommerce_total_spent`,… */
+	operatorType?: string | null;
+	/** With conditionType `name`, `email`, `custom`, `subscription_date`, `opened`, `not_opened`, `phase`, `last_send_date`, `last_click_date`, `last_open_date`, `clicked`, `not_clicked`, `sent`, `not_sent`, `geo`, `score`, `engagement_score`, `tag`, `goal`, `ecommerce_number_of_purchases`,… */
+	operator?:
+		| (
+				| string
+				| (
+						| GetResponseCustomFieldStringOperatorEnum
+						| GetResponseCustomFieldNumericOperatorEnum
+						| GetResponseCustomFieldDateOperatorEnum
+				  )
+				| GetResponseMessageTypeOperator
+				| (string | GetResponseMessageTypeOperator)
+				| (GetResponseRelationalNumericOperatorEnum | string)
+		  )
+		| null;
+	/** With conditionType `name`, `email`, `custom`, `subscription_date`, `subscription_method`, `opened`, `not_opened`, `phase`, `last_send_date`, `last_click_date`, `last_open_date`, `not_clicked`, `sent`, `not_sent`, `geo`, `score`, `engagement_score`, `tag`, `goal`, `ecommerce_number_of_purchases`,… */
+	value?:
+		| (
+				| string
+				| (
+						| GetResponseCustomFieldValueForStringOperatorTypes
+						| GetResponseCustomFieldValueForNumericOperatorType
+						| GetResponseCustomFieldValueForOperatorTypeDateAndOperatorSpecificDate
+						| GetResponseCustomFieldValueDateForOperatorTypeDateAndOperatorDateToOrDateFrom
+						| GetResponseCustomFieldValueDateTimeForOperatorTypeDateAndOperatorDateToOrDateFrom
+						| GetResponseCustomFieldValueForOperatorTypeDateAndOperatorCustom
+				  )
+				| (
+						| GetResponseSpecificDateType
+						| GetResponseSpecificDateTimeType
+						| GetResponseSpecificDateExtendedEnum
+						| GetResponseIntervalDateType
+				  )
+				| GetResponseJsonValue
+				| (GetResponseSpecificDateType | number)
+				| number
+				| (
+						| GetResponseSpecificDateType
+						| GetResponseIntervalDateType
+						| GetResponseSpecificDateExtendedEnum
+				  )
+				| (GetResponseSpecificDateType | GetResponseIntervalDateType)
+		  )
+		| null;
+	/** With conditionType `custom`, `not_opened`, `webinar`, `clicked`, `not_clicked`, `geo`, `goal`, `ecommerce_number_of_purchases`, `ecommerce_total_spent`, `ecommerce_brand_purchased`. */
+	scope?: (string | (string | GetResponseJsonValue)) | null;
+	/** With conditionType `custom`, `ecommerce_product_purchased`. */
+	numberOfDays?: number | null;
+	/** With conditionType `custom`, `not_opened`, `not_clicked`, `ecommerce_product_purchased`, `ecommerce_abandoned_cart`. */
+	includeCurrentPeriod?: boolean | null;
+	/** With conditionType `subscription_method`. */
+	method?: string | null;
+	/** With conditionType `subscription_method`. The property required for the webform subscription method. If it equals webforms, webformsv2 or popups, additonal property value is needed. */
+	webformType?: string | null;
+	/** With conditionType `not_opened`, `not_clicked`, `ecommerce_product_purchased`, `ecommerce_abandoned_cart`, `custom_event`. */
+	dateOperator?:
+		| (string | (GetResponseSpecificDateExtendedEnum | string))
+		| null;
+	/** With conditionType `webinar`. */
+	webinarCondition?: string | null;
+	/** With conditionType `webinar`. */
+	contactType?: string | null;
+	/** With conditionType `clicked`, `not_clicked`, `sms_link_clicked`, `sms_link_not_clicked`. */
+	clickTrackId?: (string | (string | GetResponseJsonValue) | string) | null;
+	/** With conditionType `gdpr`. The ID of the consent field. You can retrieve it using [this API call](https://apireference.getresponse.com/#operation/getGDPRFieldList). */
+	gdprFieldId?: string | null;
+	/** With conditionType `gdpr`. Specify whether you want to search for contacts who have given or not given consent. */
+	consentStatus?: string | null;
+	/** With conditionType `gdpr`. Specify when consent was given or not given. Not providing this field is equivalent to using the `anytime` operator. */
+	consentDate?: {
+		/** This field allows you to specify how you want to narrow down the search results by date. */
+		operator?: string | null;
+		/** Date in the `Y-m-d` format. Required with `date_to`, `date_from` operators. Prohibited with `anytime`. */
+		date?: string | null;
+	} | null;
+	/** With conditionType `crm`. The pipeline identifier */
+	pipelineScope?: string | null;
+	/** With conditionType `crm`. */
+	stageScope?: (string | GetResponseJsonValue) | null;
+	/** With conditionType `ecommerce_number_of_purchases`, `ecommerce_total_spent`, `custom_event`. */
+	date?:
+		| (
+				| {
+						/** Set a date range operator */
+						operator?: string | null;
+						/** Number of days, required for the `last_n_days` date operator */
+						numberOfDays?: number | null;
+						/** Flag determines if current day will be included into chosen range. This flag is required for `last_n_days` date operator */
+						includeCurrentPeriod?: boolean | null;
+						/** Date interval string compliant with ISO 8601, supported format: <start_date>/<end_date>, allowed only for `custom` date operator */
+						range?: GetResponseIntervalDateType | null;
+				  }
+				| (
+						| GetResponseSpecificDateType
+						| GetResponseSpecificDateTimeType
+						| GetResponseIntervalDateType
+				  )
+		  )
+		| null;
+	/** With conditionType `ecommerce_total_spent`. The currency code according to ISO 4217, i.e. USD, GBP, PLN */
+	currency?: string | null;
+	/** With conditionType `ecommerce_product_purchased`, `ecommerce_abandoned_cart`. Limit the searched shops */
+	shopScope?: (string | GetResponseJsonValue) | null;
+	/** With conditionType `ecommerce_product_purchased`. The product category */
+	categoryScope?: (string | GetResponseJsonValue) | null;
+	/** With conditionType `ecommerce_product_purchased`. */
+	productScope?: (string | GetResponseJsonValue) | null;
+	/** With conditionType `sms_sent`, `sms_link_clicked`, `sms_link_not_clicked`. The SMS message ID */
+	smsId?: string | null;
+	/** With conditionType `sms_sent`. Specify the delivery status. Omit this field if the delivery status is not relevant. */
+	deliveryStatus?: string | null;
+	/** With conditionType `ecommerce_abandoned_cart`. Limit search by cart value */
+	cartValue?: {
+		/** The currency code according to ISO 4217, i.e. USD, GBP, PLN */
+		currency?: string | null;
+		value?: number | null;
+		operator?: string | null;
+	} | null;
+	/** With conditionType `ecommerce_abandoned_cart`. Date interval string compliant with ISO 8601, supported format: <start_date>/<end_date>, allowed only for `custom` date operator */
+	range?: GetResponseIntervalDateType | null;
+	/** With conditionType `custom_event`. The custom event identifier */
+	customEventId?: string | null;
+	/** With conditionType `custom_event`. Whether the custom event occurred or not */
+	occurrence?: string | null;
 };
 
 export type GetResponseContact = {
@@ -1716,6 +2241,13 @@ export type GetResponseCreateAndUpdate = {
 	updatedOn?: string | null;
 };
 
+export type GetResponseCustomDateRange = {
+	/** The UTC date format */
+	from?: string | null;
+	/** The UTC date format */
+	to?: string | null;
+};
+
 export type GetResponseCustomEvent = {
 	/** Unique name of custom event */
 	name?: string | null;
@@ -1764,7 +2296,13 @@ export type GetResponseCustomField = {
 	values?: Array<string> | null;
 };
 
+/** Allowed operators for `"operatorType":"date_operator"` */
+export type GetResponseCustomFieldDateOperatorEnum = string;
+
 export type GetResponseCustomFieldFormatEnum = string;
+
+/** Allowed operators for `"operatorType":"numeric_operator"` */
+export type GetResponseCustomFieldNumericOperatorEnum = string;
 
 export type GetResponseCustomFieldReference = {
 	customFieldId?: string | null;
@@ -1793,7 +2331,32 @@ export type GetResponseCustomFieldResponse = {
 	values?: Array<string> | null;
 };
 
+/** Allowed operators for `"operatorType":"string_operator"` and `"operatorType":"string_operator_list"` */
+export type GetResponseCustomFieldStringOperatorEnum = string;
+
 export type GetResponseCustomFieldTypeEnum = string;
+
+/** Date string formatted as yyyy-mm-dd, allowed only for `"operatorType":"date_operator"` with `"operator":"date_to"` or `"operator":"date_from"` */
+export type GetResponseCustomFieldValueDateForOperatorTypeDateAndOperatorDateToOrDateFrom =
+	GetResponseSpecificDateType;
+
+/** Date time string compliant with ISO 8601, allowed only for `"operatorType":"date_operator"` with `"operator":"date_to"` or `"operator":"date_from"` */
+export type GetResponseCustomFieldValueDateTimeForOperatorTypeDateAndOperatorDateToOrDateFrom =
+	GetResponseSpecificDateTimeType;
+
+/** Any number, allowed only for `"operatorType":"numeric_operator"` */
+export type GetResponseCustomFieldValueForNumericOperatorType = string;
+
+/** Date interval string compliant with ISO 8601, supported format: <start_date>/<end_date>, allowed only for `"operatorType":"date_operator"` with `"operator":"custom"` */
+export type GetResponseCustomFieldValueForOperatorTypeDateAndOperatorCustom =
+	GetResponseIntervalDateType;
+
+/** Allowed values for `"operatorType":"date_operator"` with `"operator":"specific_date"` */
+export type GetResponseCustomFieldValueForOperatorTypeDateAndOperatorSpecificDate =
+	string;
+
+/** Any string, allowed only for `"operatorType":"string_operator"` and `"operatorType":"string_operator_list"` */
+export type GetResponseCustomFieldValueForStringOperatorTypes = string;
 
 export type GetResponseCustomReport = {
 	/** The custom report ID */
@@ -1807,6 +2370,8 @@ export type GetResponseCustomReport = {
 	createdAt?: string | null;
 	generatedAt?: string | null;
 };
+
+export type GetResponseCustomReportDaysOfWeekEnum = string;
 
 export type GetResponseCustomReportDetails = {
 	/** The custom report ID */
@@ -1834,15 +2399,61 @@ export type GetResponseCustomReportDetails = {
 	createdAt?: string | null;
 	/** Custom report generation date */
 	generatedAt?: string | null;
+	/** With type `subscription_rejections`, `message_stats`, `unsubscribe_contacts_lists_report`, `standard_subscriber_activity_report`, `bounces`, `account_summary_report`, `user_activity`, `list_summary_report`, `isp_message_stats_report`, `webinar_participants_report`, `import_error_report`,… */
+	filters?:
+		| (
+				| Record<string, GetResponseJsonValue>
+				| (GetResponseCustomReportFilterActivityType &
+						GetResponseCustomReportFilterMessageId)
+		  )
+		| null;
 };
 
 export type GetResponseCustomReportFileStatusesEnum = string;
+
+export type GetResponseCustomReportFilterActivityType = {
+	/** Types of activities included in the report */
+	activityType?: Array<GetResponseMessageActivityReportActivityTypesEnum> | null;
+};
+
+export type GetResponseCustomReportFilterMessageId = {
+	/** Message IDs included in the report */
+	messageId?: Array<string> | null;
+};
 
 export type GetResponseCustomReportFrequenciesEnum = string;
 
 export type GetResponseCustomReportScheduling = {
 	/** The custom report frequency */
 	frequency?: GetResponseCustomReportFrequenciesEnum | null;
+	/** With frequency `one_time`, `daily`, `weekly`, `monthly`. */
+	oneTime?:
+		| (
+				| {
+						/** Start date of the range for which the report was generated */
+						startDate?: string | null;
+						/** End date of the range for which the report was generated */
+						endDate?: string | null;
+				  }
+				| Record<string, GetResponseJsonValue>
+				| null
+		  )
+		| null;
+	/** With frequency `one_time`, `daily`, `weekly`, `monthly`. */
+	recurring?:
+		| (
+				| Record<string, GetResponseJsonValue>
+				| null
+				| {
+						/** The day of the month on which the report is generated */
+						dayOfMonth?: number | null;
+						/** The day of the week on which the report is generated */
+						dayOfWeek?: GetResponseCustomReportDaysOfWeekEnum | null;
+						/** The hour at which the report is generated, in the 0-23 format */
+						hour?: number | null;
+				  }
+		  )
+		| null;
 };
 
 export type GetResponseCustomReportTypesEnum = string;
@@ -2138,6 +2749,9 @@ export type GetResponseIndustryTagProperties = {
 	description?: string | null;
 };
 
+/** The date interval string compliant with ISO 8601, supported format: <start_date>/<end_date> */
+export type GetResponseIntervalDateType = string;
+
 export type GetResponseLandingPage = {
 	/** The landing page meta description property */
 	metaDescription?: string | null;
@@ -2269,6 +2883,8 @@ export type GetResponseLpsStats = {
 	thumbnailUrl?: string | null;
 };
 
+export type GetResponseMessageActivityReportActivityTypesEnum = string;
+
 /** The message content. */
 export type GetResponseMessageContent = {
 	/** The message content in HTML */
@@ -2323,6 +2939,9 @@ export type GetResponseMessageStatisticsListElement = {
 	bounced?: number | null;
 	complaints?: number | null;
 };
+
+/** The type of message. */
+export type GetResponseMessageTypeOperator = string;
 
 export type GetResponseMetaField = GetResponseBaseMetaField &
 	GetResponseCreateAndUpdate;
@@ -2667,6 +3286,9 @@ export type GetResponseQuota = {
 	usage?: number | null;
 };
 
+/** The relational operators. */
+export type GetResponseRelationalNumericOperatorEnum = string;
+
 export type GetResponseRemovalsByDatesStatisticsList =
 	Array<GetResponseCampaignRemovalsStatisticsList>;
 
@@ -2756,6 +3378,12 @@ export type GetResponseRssNewsletterSendSettingsDetails = {
 	excludedCampaigns?: GetResponseMessageSendSettingExcludedCampaigns | null;
 	excludedSegments?: GetResponseMessageSendSettingExcludedSegments | null;
 	selectedContacts?: GetResponseMessageSendSettingSelectedContacts | null;
+	/** With frequency `daily`, `weekly`, `monthly`. The hour when the message should be sent */
+	sendAtHour?: number | null;
+	/** With frequency `weekly`. The day of the week when the message should be sent */
+	sendAtWeekDay?: string | null;
+	/** With frequency `monthly`. The day of the month when the message should be sent or 31 representing last day of month */
+	sendAtMonthDay?: (GetResponseJsonValue | number) | null;
 };
 
 export type GetResponseRssNewsletterSendSettingsListing = {
@@ -2770,6 +3398,12 @@ export type GetResponseRssNewsletterSendSettingsListing = {
 	selectedSuppressions?: GetResponseMessageSendSettingSelectedSuppressions | null;
 	excludedCampaigns?: GetResponseMessageSendSettingExcludedCampaigns | null;
 	excludedSegments?: GetResponseMessageSendSettingExcludedSegments | null;
+	/** With frequency `daily`, `weekly`, `monthly`. */
+	sendAtHour?: number | null;
+	/** With frequency `weekly`. The day of the week when the message should be sent */
+	sendAtWeekDay?: string | null;
+	/** With frequency `monthly`. The day of the month when the message should be sent or 31 representing last day of month */
+	sendAtMonthDay?: number | null;
 };
 
 export type GetResponseSearchContactSection = {
@@ -2782,6 +3416,8 @@ export type GetResponseSearchContactSection = {
 	conditions?: Array<GetResponseConditionType> | null;
 	/** Matches the matching period */
 	subscriptionDate?: string | null;
+	/** With subscriptionDate `custom`. */
+	customDate?: GetResponseCustomDateRange | null;
 };
 
 export type GetResponseSearchContactsConditionsDetails = {
@@ -2907,7 +3543,7 @@ export type GetResponseSmsDetails = {
 			excludedSegments?: GetResponseMessageSendSettingExcludedSegments | null;
 			/** The list of contact IDs. */
 			selectedContacts?: Array<string> | null;
-			/** Custom Field ID which was used to select contact's phone number. ID reffers to custom field resource [Custom field details](#operation/getCustomFieldById). */
+			/** Custom Field ID which was used to select contact's phone number. See customFields.get. */
 			phoneNumberCustomFieldId?: string | null;
 		} | null;
 		/** The details of recipients whose numbers are imported (recipientsType = \"importedNumbers\"). If the recipient is in your GetResponse contacts, the property is null. */
@@ -3045,6 +3681,20 @@ export type GetResponseSmsStats = {
 		} | null;
 	} | null;
 };
+
+/** The specific date. */
+export type GetResponseSpecificDateEnum = string;
+
+/** The specific date. */
+export type GetResponseSpecificDateExtendedEnum =
+	| GetResponseSpecificDateEnum
+	| string;
+
+/** The date time string compliant with ISO 8601 */
+export type GetResponseSpecificDateTimeType = string;
+
+/** The date formatted as yyyy-mm-dd */
+export type GetResponseSpecificDateType = string;
 
 export type GetResponseSplittest = {
 	/** A/B test ID */
@@ -4380,6 +5030,9 @@ export type GetResponseOperationInputs = {
 			/** The end of the period for which the report will be generated */
 			endDate: string;
 		};
+		/** With type `message_activity_report`. Filters used to narrow down the report data */
+		filters?: GetResponseCustomReportFilterActivityTypeInput &
+			GetResponseCustomReportFilterMessageIdInput;
 	};
 	'customReports.get': {
 		/** The custom report ID */
@@ -5632,6 +6285,34 @@ export type GetResponseOperationInputs = {
 		content: string;
 		/** The recipient type. To send a text message to contacts in your list, select `contacts`. To message contacts who are not in any of your lists, select `importedNumbers` */
 		recipientsType: 'contacts' | 'importedNumbers';
+		/** With recipientsType `contacts`, `importedNumbers`. */
+		sendSettings:
+			| {
+					/** ID of the sender name used to send SMS message. Sender name IDs come from sms.listSenderNames. If the field is not provided, the default sender name ID will be used. */
+					senderNameId?: string;
+					/** The filter that determines message recipients. To target entire contact lists, use `selectedCampaigns`. To choose specific individuals from your lists, use `selectedContacts`. You can choose one or the other, but not both at a time. */
+					contacts: {
+						/** ID of the custom field used to select recipients' phone numbers */
+						phoneNumberCustomFieldId?: string;
+						/** IDs of campaigns (contact lists) a text message is sent to. <b>Note:</b> `selectedCampaigns` and `selectedContacts` filters can't be combined. */
+						selectedCampaigns?: Array<string>;
+						/** IDs of campaigns (contact lists) excluded from receiving your text message */
+						excludedCampaigns?: Array<string>;
+						/** IDs of the contacts the text message will be sent to. <b>Note:</b> `selectedContacts` and `selectedCampaigns` filters can't be combined. */
+						selectedContacts?: Array<string>;
+					};
+			  }
+			| {
+					/** ID of the sender name used to send SMS message. Sender name IDs come from sms.listSenderNames. If the field is not provided, the default sender name ID will be used. */
+					senderNameId?: string;
+					/** Phone numbers to send the message to */
+					importedNumbers?: Array<{
+						/** Recipient's phone number */
+						phone: string;
+						/** Recipient's country in ISO 3166-1 alpha-2 */
+						countryCode: string;
+					}>;
+			  };
 	};
 	'smsAutomations.get': {
 		/** List of fields that should be returned. Id is always returned. Fields should be separated by comma */
@@ -5909,6 +6590,22 @@ export type GetResponseOperationInputs = {
 		recipients: GetResponseTransactionalEmailRecipientsInput;
 		/** The message content type */
 		contentType: 'direct' | 'template';
+		/** With contentType `direct`. */
+		subject?: string;
+		/** With contentType `direct`, `template`. */
+		attachments?: Array<GetResponseTransactionalEmailAttachmentInput>;
+		/** With contentType `direct`. The message content. At least one field is required. The maximum combined size of plain text and HTML is 16MB */
+		content?: {
+			plain?: string;
+			html?: string;
+		};
+		/** With contentType `template`. The message template. At least templateId is required */
+		template?: {
+			/** Transactional emails template identifier */
+			templateId: string;
+			/** Transactional email lexpad */
+			lexpad?: Record<string, GetResponseJsonValue>;
+		};
 	};
 	'webinars.get': {
 		/** List of fields that should be returned. Id is always returned. Fields should be separated by comma */

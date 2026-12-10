@@ -12,7 +12,7 @@ Part of the [GetResponse API reference](/plugins/getresponse/api), which lists e
 
 `images.list`
 
-Get images list. Pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default); a page past the last one comes back as an empty list.
+Get images list. Returns one page as `{ items, currentPage, totalPages, totalCount }`: pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default).
 
 **Risk:** `read`
 
@@ -30,10 +30,17 @@ await corsair.getresponse.api.images.list({});
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of the list. |
+| `currentPage` | `number` | No | The page this is (GetResponse's `CurrentPage` header). |
+| `totalPages` | `number` | No | How many pages the list has at this `perPage` (`TotalPages` header). |
+| `totalCount` | `number` | No | How many items the list holds in all (`TotalCount` header). |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="items full type">
 
 ```text
 {
@@ -50,13 +57,14 @@ await corsair.getresponse.api.images.list({});
 </AccordionGroup>
 
 
+
 ---
 
 ## upload
 
 `images.upload`
 
-Upload image. Takes `file` The uploaded image is served from a public URL anyone can open.
+Upload image. Takes `file`. The uploaded image is served from a public URL anyone can open.
 
 **Risk:** `destructive`
 

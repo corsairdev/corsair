@@ -12,7 +12,7 @@ Part of the [GetResponse API reference](/plugins/getresponse/api), which lists e
 
 `contacts.create`
 
-Create a new contact. Takes `ipAddress`, `openTrackingConsent`, `name`, `campaign`, `email`, `dayOfCycle`, `scoring`, `tags` and more Adding a contact to a list starts its autoresponders (day 0) and "subscribed" workflows, and sends the confirmation email on double opt-in lists.
+Create a new contact. Takes `ipAddress`, `openTrackingConsent`, `name`, `campaign`, `email`, `dayOfCycle`, `scoring`, `tags` and more. Adding a contact to a list starts its autoresponders (day 0) and "subscribed" workflows, and sends the confirmation email on double opt-in lists.
 
 **Risk:** `destructive`
 
@@ -85,7 +85,7 @@ await corsair.getresponse.api.contacts.create({
 
 `contacts.createMany`
 
-This endpoint lets you create multiple contacts in one request. Note This endpoint is subject to special limits and throttling. You can make 80 calls per time frame (10 minutes) and only 1 call per second. The allowed batch size is 1000 contacts. For more information, check our API Docs. Adds many contacts at once; each one starts its list's autoresponders and "subscribed" workflows, and gets the confirmation email on double opt-in lists.
+This endpoint lets you create multiple contacts in one request. Note This endpoint is subject to special limits and throttling. You can make 80 calls per time frame (10 minutes) and only 1 call per second. The allowed batch size is 1000 contacts. Adds many contacts at once; each one starts its list's autoresponders and "subscribed" workflows, and gets the confirmation email on double opt-in lists.
 
 **Risk:** `destructive`
 
@@ -142,7 +142,7 @@ await corsair.getresponse.api.contacts.createMany({
 
 `contacts.delete`
 
-Delete a contact by contact ID. The deletion is permanent.
+Delete a contact by contact ID. Takes `messageId`, `ipAddress`, `contactId`.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -278,7 +278,7 @@ await corsair.getresponse.api.contacts.get({ contactId: 'pV3r' });
 
 `contacts.list`
 
-You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.
+Get contact list. Returns one page as `{ items, currentPage, totalPages, totalCount }`: pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default). Takes `query[email]`, `query[name]`, `query[campaignId]`, `query[origin]`, `query[createdOn][from]`, `query[createdOn][to]` and more.
 
 **Risk:** `read`
 
@@ -310,10 +310,17 @@ await corsair.getresponse.api.contacts.list({});
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of the list. |
+| `currentPage` | `number` | No | The page this is (GetResponse's `CurrentPage` header). |
+| `totalPages` | `number` | No | How many pages the list has at this `perPage` (`TotalPages` header). |
+| `totalCount` | `number` | No | How many items the list holds in all (`TotalCount` header). |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="items full type">
 
 ```text
 {
@@ -340,6 +347,7 @@ await corsair.getresponse.api.contacts.list({});
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---
@@ -369,10 +377,17 @@ await corsair.getresponse.api.contacts.listActivities({ contactId: 'pV3r' });
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of the list. |
+| `currentPage` | `number` | No | The page this is (GetResponse's `CurrentPage` header). |
+| `totalPages` | `number` | No | How many pages the list has at this `perPage` (`TotalPages` header). |
+| `totalCount` | `number` | No | How many items the list holds in all (`TotalCount` header). |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="items full type">
 
 ```text
 {
@@ -394,6 +409,7 @@ await corsair.getresponse.api.contacts.listActivities({ contactId: 'pV3r' });
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---

@@ -12,7 +12,7 @@ Part of the [GetResponse API reference](/plugins/getresponse/api), which lists e
 
 `newsletters.cancel`
 
-Using this method, you can cancel the sending of the newsletter. It will also turn the newsletter into a draft. Stops sending a queued newsletter and turns it back into a draft (newsletters.sendDraft sends it again).
+Using this method, you can cancel the sending of the newsletter. It will also turn the newsletter into a draft. It stops a send that is under way; newsletters.sendDraft can send the draft again. The External Lexpad token (`dataSourceToken`) is left out of the answer.
 
 **Risk:** `destructive`
 
@@ -167,7 +167,7 @@ await corsair.getresponse.api.newsletters.cancel({ newsletterId: 'N' });
 
 `newsletters.create`
 
-This method creates a new newsletter and puts it in a queue to send. NOTE: This method has a limit of 256 calls per day. Creates a newsletter and puts it in the sending queue (a `draft` type only saves it).
+This method creates a new newsletter and puts it in a queue to send. NOTE: This method has a limit of 256 calls per day. Creates a newsletter and puts it in the sending queue (a `draft` type only saves it). The External Lexpad token (`dataSourceToken`) is left out of the answer.
 
 **Risk:** `destructive`
 
@@ -419,7 +419,7 @@ await corsair.getresponse.api.newsletters.create({
 
 `newsletters.delete`
 
-Delete newsletter. The deletion is permanent.
+Delete newsletter. Takes `newsletterId`.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -449,7 +449,7 @@ await corsair.getresponse.api.newsletters.delete({ newsletterId: 'N' });
 
 `newsletters.get`
 
-Get a single newsletter by its ID. `fields` limits the answer to the fields you name (the ID always comes back).
+Get a single newsletter by its ID. Takes `newsletterId`. The External Lexpad token (`dataSourceToken`) is left out of the answer.
 
 **Risk:** `read`
 
@@ -605,7 +605,7 @@ await corsair.getresponse.api.newsletters.get({ newsletterId: 'N' });
 
 `newsletters.getStatistics`
 
-This makes it possible to easily fetch statistics for a single newsletter. You can group the data hourly, daily, monthly and as a total sum. Remember that all statistics date ranges are given in standard UTC period type objects. (See ISO 8601 standard). You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.
+This makes it possible to easily fetch statistics for a single newsletter. You can group the data hourly, daily, monthly and as a total sum. Remember that all statistics date ranges are given in standard UTC period type objects. (See ISO 8601 standard).
 
 **Risk:** `read`
 
@@ -627,10 +627,17 @@ await corsair.getresponse.api.newsletters.getStatistics({ newsletterId: 'N' });
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of the list. |
+| `currentPage` | `number` | No | The page this is (GetResponse's `CurrentPage` header). |
+| `totalPages` | `number` | No | How many pages the list has at this `perPage` (`TotalPages` header). |
+| `totalCount` | `number` | No | How many items the list holds in all (`TotalCount` header). |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="items full type">
 
 ```text
 {
@@ -656,13 +663,14 @@ await corsair.getresponse.api.newsletters.getStatistics({ newsletterId: 'N' });
 </AccordionGroup>
 
 
+
 ---
 
 ## getThumbnail
 
 `newsletters.getThumbnail`
 
-Get newsletter thumbnail.
+Get newsletter thumbnail. Takes `size`, `newsletterId`.
 
 **Risk:** `read`
 
@@ -699,7 +707,7 @@ await corsair.getresponse.api.newsletters.getThumbnail({ newsletterId: 'N' });
 
 `newsletters.list`
 
-You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.
+Get the newsletter list. Returns one page as `{ items, currentPage, totalPages, totalCount }`: pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default). Takes `query[subject]`, `query[name]`, `query[status]`, `query[createdOn][from]`, `query[createdOn][to]`, `query[sendOn][from]` and more.
 
 **Risk:** `read`
 
@@ -728,10 +736,17 @@ await corsair.getresponse.api.newsletters.list({});
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of the list. |
+| `currentPage` | `number` | No | The page this is (GetResponse's `CurrentPage` header). |
+| `totalPages` | `number` | No | How many pages the list has at this `perPage` (`TotalPages` header). |
+| `totalCount` | `number` | No | How many items the list holds in all (`TotalCount` header). |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="items full type">
 
 ```text
 {
@@ -770,13 +785,14 @@ await corsair.getresponse.api.newsletters.list({});
 </AccordionGroup>
 
 
+
 ---
 
 ## listStatistics
 
 `newsletters.listStatistics`
 
-This makes it possible to fetch newsletter statistics based on the list of campaign or newsletter IDs (you can pass them in the query parameter - see the description below). Remember that all the statistics date ranges are returned in standard UTC period type objects. (See ISO 8601 standard). You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.
+This makes it possible to fetch newsletter statistics based on the list of campaign or newsletter IDs (you can pass them in the query parameter - see the description below). Remember that all the statistics date ranges are returned in standard UTC period type objects. (See ISO 8601 standard).
 
 **Risk:** `read`
 
@@ -799,10 +815,17 @@ await corsair.getresponse.api.newsletters.listStatistics({});
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of the list. |
+| `currentPage` | `number` | No | The page this is (GetResponse's `CurrentPage` header). |
+| `totalPages` | `number` | No | How many pages the list has at this `perPage` (`TotalPages` header). |
+| `totalCount` | `number` | No | How many items the list holds in all (`TotalCount` header). |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="items full type">
 
 ```text
 {
@@ -828,13 +851,14 @@ await corsair.getresponse.api.newsletters.listStatistics({});
 </AccordionGroup>
 
 
+
 ---
 
 ## sendDraft
 
 `newsletters.sendDraft`
 
-Send the newsletter draft. Takes `sendSettings` Sends a saved draft newsletter to its recipients.
+Send the newsletter draft. Takes `sendSettings`. Sends a saved draft newsletter to its recipients. The External Lexpad token (`dataSourceToken`) is left out of the answer.
 
 **Risk:** `destructive`
 

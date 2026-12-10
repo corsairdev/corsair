@@ -630,12 +630,12 @@ export const getresponseEndpointMeta = {
 	'abTests.chooseWinner': {
 		riskLevel: 'destructive',
 		description:
-			'Choose A/B test winner. Sends the chosen winning variant to the rest of the list.',
+			'Choose A/B test winner. Takes `abTestId`. Sends the chosen winning variant to the rest of the list.',
 	},
 	'abTests.create': {
 		riskLevel: 'destructive',
 		description:
-			'Create a new A/B test. Takes `name`, `campaign`, `fromField`, `replyTo`, `deliverySettings`, `flags`, `trackOpens`, `variants` and more Schedules a subject-line A/B test: the variants go to a sample of the list, then the winner to the rest.',
+			'Create a new A/B test. Takes `name`, `campaign`, `fromField`, `replyTo`, `deliverySettings`, `flags`, `trackOpens`, `variants` and more. Schedules a subject-line A/B test: the variants go to a sample of the list, then the winner to the rest.',
 	},
 	'abTests.delete': {
 		riskLevel: 'destructive',
@@ -645,18 +645,16 @@ export const getresponseEndpointMeta = {
 	},
 	'abTests.get': {
 		riskLevel: 'read',
-		description:
-			'Get a single A/B test by ID. `fields` limits the answer to the fields you name (the ID always comes back).',
+		description: 'Get a single A/B test by ID. Takes `abTestId`.',
 	},
 	'abTests.list': {
 		riskLevel: 'read',
 		description:
-			'You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.',
+			'The list of A/B tests. Returns one page as `{ items, currentPage, totalPages, totalCount }`: pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default). Takes `query[name]`, `query[stage]`, `query[abTestId]`, `query[campaignId]`, `sort[name]`, `sort[stage]` and more.',
 	},
 	'accounts.get': {
 		riskLevel: 'read',
-		description:
-			'Account information. `fields` limits the answer to the fields you name (the ID always comes back).',
+		description: 'Account information.',
 	},
 	'accounts.getBadge': {
 		riskLevel: 'read',
@@ -664,17 +662,16 @@ export const getresponseEndpointMeta = {
 	},
 	'accounts.getBilling': {
 		riskLevel: 'read',
-		description:
-			'Billing information. `fields` limits the answer to the fields you name (the ID always comes back).',
+		description: 'Billing information.',
 	},
 	'accounts.getBlocklist': {
 		riskLevel: 'read',
-		description: 'Returns account blocklist masks.',
+		description: 'Returns account blocklist masks. Takes `query[mask]`.',
 	},
 	'accounts.getSendingLimits': {
 		riskLevel: 'read',
 		description:
-			'Send limits. `fields` limits the answer to the fields you name (the ID always comes back).',
+			"Returns the account's email sending limits: for each time frame (`timeFrame`, in seconds) how many sends it allows (`limit`) and how many it has used (`used`).",
 	},
 	'accounts.listIndustries': {
 		riskLevel: 'read',
@@ -683,7 +680,7 @@ export const getresponseEndpointMeta = {
 	'accounts.listLoginHistory': {
 		riskLevel: 'read',
 		description:
-			'History of logins. Pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default); a page past the last one comes back as an empty list.',
+			'History of logins. Returns one page as `{ items, currentPage, totalPages, totalCount }`: pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default).',
 	},
 	'accounts.listTimezones': {
 		riskLevel: 'read',
@@ -692,36 +689,35 @@ export const getresponseEndpointMeta = {
 	'accounts.update': {
 		riskLevel: 'write',
 		description:
-			'Update account. Takes `firstName`, `lastName`, `companyName`, `phone`, `state`, `city`, `street`, `zipCode` and more',
+			'Update account. Takes `firstName`, `lastName`, `companyName`, `phone`, `state`, `city`, `street`, `zipCode` and more.',
 	},
 	'accounts.updateBadge': {
 		riskLevel: 'write',
-		description: 'Turn on/off the GetResponse Badge. Takes `status`, `type`',
+		description: 'Turn on/off the GetResponse Badge. Takes `status`, `type`.',
 	},
 	'accounts.updateBlocklist': {
 		riskLevel: 'destructive',
 		description:
-			'Update account blocklist. Takes `masks` Adds or removes blocked addresses and domains for the whole account.',
+			'Update account blocklist. Takes `masks`. Adds or removes blocked addresses and domains for the whole account.',
 	},
 	'addresses.create': {
 		riskLevel: 'write',
 		description:
-			'Create address. Takes `countryCode`, `name`, `firstName`, `lastName`, `address1`, `address2`, `city`, `zip` and more',
+			'Create address. Takes `countryCode`, `name`, `firstName`, `lastName`, `address1`, `address2`, `city`, `zip` and more.',
 	},
 	'addresses.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete address. The deletion is permanent.',
+		description: 'Delete address. Takes `addressId`.',
 	},
 	'addresses.get': {
 		riskLevel: 'read',
-		description:
-			'Get an address by ID. `fields` limits the answer to the fields you name (the ID always comes back).',
+		description: 'Get an address by ID. Takes `addressId`.',
 	},
 	'addresses.list': {
 		riskLevel: 'read',
 		description:
-			"Sending a GET request to this URL returns collection of address resources. You can narrow down the list of resources by passing proper query parameters (the list of which you can find below in the request params section). You can basically search by: * name * firstName * lastName * address1 * address2 * city * zip * province * provinceCode * phone * company * createdOn The `name` field can be a pattern and we'll try to match this phrase. You can specify which page of the results you want and how many results per page to display. You can also specify the sort-order using one or more of the allowed fields (listed below in the request params section).",
+			"Sending a GET request to this URL returns collection of address resources. You can basically search by: * name * firstName * lastName * address1 * address2 * city * zip * province * provinceCode * phone * company * createdOn The `name` field can be a pattern and we'll try to match this phrase. You can specify which page of the results you want and how many results per page to display. You can also specify the sort-order using one or more of the allowed fields (listed below in the request params section). Last but not least, you can even specify which fields from a resource you want to get.",
 	},
 	'addresses.update': {
 		riskLevel: 'write',
@@ -731,46 +727,47 @@ export const getresponseEndpointMeta = {
 	'autoresponders.create': {
 		riskLevel: 'destructive',
 		description:
-			'The action-based autoresponder feature has been migrated over to marketing automation. Your existing autoresponders are now converted into workflows. You can no longer create and update action-based autoresponders using our API. This request allows you to create an autoresponder. Remember to select the proper `sendSettings` - depending on `type` you need to fill corresponding setting (eg. if you selected type `delay`, then you MUST fill `delayInHours` field). An enabled autoresponder emails every contact that reaches its cycle day.',
+			'The action-based autoresponder feature has been migrated over to marketing automation. Your existing autoresponders are now converted into workflows. You can no longer create and update action-based autoresponders through the API. This request allows you to create an autoresponder. Remember to select the proper `sendSettings` - depending on `type` you need to fill corresponding setting (eg. if you selected type `delay`, then you MUST fill `delayInHours` field). An enabled autoresponder emails every contact that reaches its cycle day. The External Lexpad token (`dataSourceToken`) is left out of the answer.',
 	},
 	'autoresponders.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete autoresponder. The deletion is permanent.',
+		description: 'Delete autoresponder. Takes `autoresponderId`.',
 	},
 	'autoresponders.get': {
 		riskLevel: 'read',
 		description:
-			'Get a single autoresponder by its ID. `fields` limits the answer to the fields you name (the ID always comes back).',
+			'Get a single autoresponder by its ID. Takes `autoresponderId`. The External Lexpad token (`dataSourceToken`) is left out of the answer.',
 	},
 	'autoresponders.getStatistics': {
 		riskLevel: 'read',
 		description:
-			'This requst returns the statistics summary for a single given autoresponder. As in all statistics, you can change the date and time range (hourly daily monthly or total). Keep in mind that all statistics date ranges are given in standard UTC period type objects. (See ISO 8601 standard) (https://app.getresponse.com/statistics.html?t=followup#total). You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.',
+			'This requst returns the statistics summary for a single given autoresponder. As in all statistics, you can change the date and time range (hourly daily monthly or total). Keep in mind that all statistics date ranges are given in standard UTC period type objects. (See ISO 8601 standard) (https://app.getresponse.com/statistics.html?t=followup#total).',
 	},
 	'autoresponders.getThumbnail': {
 		riskLevel: 'read',
-		description: 'Get the autoresponder thumbnail.',
+		description:
+			'Get the autoresponder thumbnail. Takes `size`, `autoresponderId`.',
 	},
 	'autoresponders.list': {
 		riskLevel: 'read',
 		description:
-			'You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.',
+			'Get the list of autoresponders. Returns one page as `{ items, currentPage, totalPages, totalCount }`: pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default). Takes `query[subject]`, `query[name]`, `query[status]`, `query[createdOn][from]`, `query[createdOn][to]`, `query[campaignId]` and more.',
 	},
 	'autoresponders.listStatistics': {
 		riskLevel: 'read',
 		description:
-			'This returns the statistics summary for selected autoresponders. You can select them by specifying the autoresponder or campaign IDs. As in all statistics, you can change the date and time range (hourly daily monthly or total). Keep in mind that all statistics date ranges are given in standard UTC period type objects. (See ISO 8601 standard) (https://app.getresponse.com/statistics.html?t=followup#total). You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.',
+			'This returns the statistics summary for selected autoresponders. You can select them by specifying the autoresponder or campaign IDs. As in all statistics, you can change the date and time range (hourly daily monthly or total). Keep in mind that all statistics date ranges are given in standard UTC period type objects. (See ISO 8601 standard) (https://app.getresponse.com/statistics.html?t=followup#total).',
 	},
 	'autoresponders.update': {
 		riskLevel: 'destructive',
 		description:
-			'The action-based autoresponder feature has been migrated over to marketing automation. Your existing autoresponders are now converted into workflows. You can no longer create and update action-based autoresponders using our API. This method allows you to update an autoresponder. The same rules as in creating an autoresponder apply. Can enable an autoresponder or change what it sends to contacts on its cycle day.',
+			'The action-based autoresponder feature has been migrated over to marketing automation. Your existing autoresponders are now converted into workflows. You can no longer create and update action-based autoresponders through the API. This method allows you to update an autoresponder. The same rules as in creating an autoresponder apply. Can enable an autoresponder or change what it sends to contacts on its cycle day. The External Lexpad token (`dataSourceToken`) is left out of the answer.',
 	},
 	'callbacks.disable': {
 		riskLevel: 'destructive',
 		description:
-			'Disable callbacks. The deletion is permanent. Stops callback deliveries for the whole account.',
+			'Disable callbacks. Stops callback deliveries for the whole account.',
 	},
 	'callbacks.get': {
 		riskLevel: 'destructive',
@@ -780,7 +777,7 @@ export const getresponseEndpointMeta = {
 	'callbacks.update': {
 		riskLevel: 'destructive',
 		description:
-			'Enable or update callbacks configuration. Takes `url`, `actions` Sends contact events (subscribe, open, click, unsubscribe) to the URL you set.',
+			'Enable or update callbacks configuration. Takes `url`, `actions`. Sends contact events (subscribe, open, click, unsubscribe) to the URL you set.',
 	},
 	'campaigns.create': {
 		riskLevel: 'write',
@@ -799,7 +796,8 @@ export const getresponseEndpointMeta = {
 	},
 	'campaigns.getBlocklist': {
 		riskLevel: 'read',
-		description: 'Returns campaign blocklist masks.',
+		description:
+			'Returns campaign blocklist masks. Takes `query[mask]`, `campaignId`.',
 	},
 	'campaigns.getListSizeStatistics': {
 		riskLevel: 'read',
@@ -831,13 +829,11 @@ export const getresponseEndpointMeta = {
 	},
 	'campaigns.list': {
 		riskLevel: 'read',
-		description:
-			'Returns a list of campaigns (contact lists). You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.',
+		description: 'Returns a list of campaigns (contact lists).',
 	},
 	'campaigns.listContacts': {
 		riskLevel: 'read',
-		description:
-			'Provides all contacts from a single campaign. You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.',
+		description: 'Provides all contacts from a single campaign.',
 	},
 	'campaigns.update': {
 		riskLevel: 'write',
@@ -857,7 +853,7 @@ export const getresponseEndpointMeta = {
 	'carts.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete cart. The deletion is permanent.',
+		description: 'Delete cart. Takes `shopId`, `cartId`.',
 	},
 	'carts.get': {
 		riskLevel: 'read',
@@ -867,7 +863,7 @@ export const getresponseEndpointMeta = {
 	'carts.list': {
 		riskLevel: 'read',
 		description:
-			'Sending a GET request to this URL returns a collection of cart resources that belong to the given shop. You can narrow down the list of resources by passing proper query parameters (the list of which you can find below in the request params section). You can basically search by: * externalId * createdOn You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.',
+			'Sending a GET request to this URL returns a collection of cart resources that belong to the given shop. You can basically search by: * externalId * createdOn',
 	},
 	'carts.update': {
 		riskLevel: 'destructive',
@@ -882,7 +878,7 @@ export const getresponseEndpointMeta = {
 	'categories.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete category. The deletion is permanent.',
+		description: 'Delete category. Takes `shopId`, `categoryId`.',
 	},
 	'categories.get': {
 		riskLevel: 'read',
@@ -892,7 +888,7 @@ export const getresponseEndpointMeta = {
 	'categories.list': {
 		riskLevel: 'read',
 		description:
-			"Sending a GET request to this URL returns a collection of category resources that belong to the given shop. You can narrow down the list of resources by passing proper query parameters (the list of which you can find below in the request params section). You can basically search by: *name * createdOn * parentId The `name` fields can be a pattern and we'll try to match this phrase. The `parentId` will search for sub-categories of a given parent category. You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.",
+			"Sending a GET request to this URL returns a collection of category resources that belong to the given shop. You can basically search by: *name * createdOn * parentId The `name` fields can be a pattern and we'll try to match this phrase. The `parentId` will search for sub-categories of a given parent category.",
 	},
 	'categories.update': {
 		riskLevel: 'write',
@@ -902,27 +898,28 @@ export const getresponseEndpointMeta = {
 	'clickTracks.get': {
 		riskLevel: 'read',
 		description:
-			'Get click tracked link details by click track ID. `fields` limits the answer to the fields you name (the ID always comes back).',
+			'Get click tracked link details by click track ID. Takes `clickTrackId`.',
 	},
 	'clickTracks.list': {
 		riskLevel: 'read',
 		description:
-			'You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.',
+			'Get click tracked links list. Returns one page as `{ items, currentPage, totalPages, totalCount }`: pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default). Takes `query[createdOn][from]`, `query[createdOn][to]`, `sort[createdOn]`.',
 	},
 	'contacts.create': {
 		riskLevel: 'destructive',
 		description:
-			'Create a new contact. Takes `ipAddress`, `openTrackingConsent`, `name`, `campaign`, `email`, `dayOfCycle`, `scoring`, `tags` and more Adding a contact to a list starts its autoresponders (day 0) and "subscribed" workflows, and sends the confirmation email on double opt-in lists.',
+			'Create a new contact. Takes `ipAddress`, `openTrackingConsent`, `name`, `campaign`, `email`, `dayOfCycle`, `scoring`, `tags` and more. Adding a contact to a list starts its autoresponders (day 0) and "subscribed" workflows, and sends the confirmation email on double opt-in lists.',
 	},
 	'contacts.createMany': {
 		riskLevel: 'destructive',
 		description:
-			'This endpoint lets you create multiple contacts in one request. Note This endpoint is subject to special limits and throttling. You can make 80 calls per time frame (10 minutes) and only 1 call per second. The allowed batch size is 1000 contacts. For more information, check our API Docs. Adds many contacts at once; each one starts its list\'s autoresponders and "subscribed" workflows, and gets the confirmation email on double opt-in lists.',
+			'This endpoint lets you create multiple contacts in one request. Note This endpoint is subject to special limits and throttling. You can make 80 calls per time frame (10 minutes) and only 1 call per second. The allowed batch size is 1000 contacts. Adds many contacts at once; each one starts its list\'s autoresponders and "subscribed" workflows, and gets the confirmation email on double opt-in lists.',
 	},
 	'contacts.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete a contact by contact ID. The deletion is permanent.',
+		description:
+			'Delete a contact by contact ID. Takes `messageId`, `ipAddress`, `contactId`.',
 	},
 	'contacts.get': {
 		riskLevel: 'read',
@@ -932,7 +929,7 @@ export const getresponseEndpointMeta = {
 	'contacts.list': {
 		riskLevel: 'read',
 		description:
-			'You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.',
+			'Get contact list. Returns one page as `{ items, currentPage, totalPages, totalCount }`: pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default). Takes `query[email]`, `query[name]`, `query[campaignId]`, `query[origin]`, `query[createdOn][from]`, `query[createdOn][to]` and more.',
 	},
 	'contacts.listActivities': {
 		riskLevel: 'read',
@@ -961,28 +958,27 @@ export const getresponseEndpointMeta = {
 	},
 	'customEvents.create': {
 		riskLevel: 'write',
-		description: 'Create custom event. Takes `name`, `attributes`',
+		description: 'Create custom event. Takes `name`, `attributes`.',
 	},
 	'customEvents.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Delete a custom event by custom event ID. The deletion is permanent.',
+			'Delete a custom event by custom event ID. Takes `customEventId`.',
 	},
 	'customEvents.get': {
 		riskLevel: 'read',
-		description:
-			'Get custom events by custom event ID. `fields` limits the answer to the fields you name (the ID always comes back).',
+		description: 'Get custom events by custom event ID. Takes `customEventId`.',
 	},
 	'customEvents.list': {
 		riskLevel: 'read',
 		description:
-			'You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.',
+			'Get a list of custom events. Returns one page as `{ items, currentPage, totalPages, totalCount }`: pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default). Takes `query[name]`, `query[hasAttributes]`, `sort[name]`.',
 	},
 	'customEvents.trigger': {
 		riskLevel: 'destructive',
 		description:
-			'Trigger a custom event. Takes `name`, `attributes` Triggers the custom event for a contact, which starts the workflows that listen for it.',
+			'Trigger a custom event. Takes `name`, `attributes`. Triggers the custom event for a contact, which starts the workflows that listen for it.',
 	},
 	'customEvents.update': {
 		riskLevel: 'write',
@@ -992,13 +988,13 @@ export const getresponseEndpointMeta = {
 	'customFields.create': {
 		riskLevel: 'write',
 		description:
-			'Create a custom field. Takes `name`, `type`, `format`, `hidden`, `values`',
+			'Create a custom field. Takes `name`, `type`, `format`, `hidden`, `values`.',
 	},
 	'customFields.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Delete a single custom field definition. The deletion is permanent.',
+			'Delete a single custom field definition. Takes `customFieldId`.',
 	},
 	'customFields.get': {
 		riskLevel: 'read',
@@ -1007,7 +1003,7 @@ export const getresponseEndpointMeta = {
 	'customFields.list': {
 		riskLevel: 'read',
 		description:
-			'You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.',
+			'Get a list of custom fields. Returns one page as `{ items, currentPage, totalPages, totalCount }`: pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default). Takes `query[name]`, `sort[name]`.',
 	},
 	'customFields.update': {
 		riskLevel: 'write',
@@ -1027,32 +1023,31 @@ export const getresponseEndpointMeta = {
 	'customReports.list': {
 		riskLevel: 'read',
 		description:
-			'You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.',
+			'Get a list of custom reports. Returns one page as `{ items, currentPage, totalPages, totalCount }`: pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default). Takes `query[name]`, `sort[name]`, `sort[frequency]`, `sort[generatedAt]`.',
 	},
 	'ecommerce.getPerformanceStatistics': {
 		riskLevel: 'read',
 		description:
-			'Get the ecommerce general performance statistics. `fields` limits the answer to the fields you name (the ID always comes back).',
+			'Get the ecommerce general performance statistics. Takes `query[orderDate][from]`, `query[orderDate][to]`, `query[shopId]`.',
 	},
 	'ecommerce.getRevenueStatistics': {
 		riskLevel: 'read',
 		description:
-			'Get the ecommerce revenue statistics. `fields` limits the answer to the fields you name (the ID always comes back).',
+			'Get the ecommerce revenue statistics. Takes `query[orderDate][from]`, `query[orderDate][to]`, `query[shopId]`.',
 	},
 	'files.create': {
 		riskLevel: 'destructive',
 		description:
-			'Create a file. Takes `content`, `name`, `extension`, `folder` The file is served from a public URL anyone can open.',
+			'Create a file. Takes `content`, `name`, `extension`, `folder`. The file is served from a public URL anyone can open.',
 	},
 	'files.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete file by file ID. The deletion is permanent.',
+		description: 'Delete file by file ID. Takes `fileId`.',
 	},
 	'files.get': {
 		riskLevel: 'read',
-		description:
-			'Get file by ID. `fields` limits the answer to the fields you name (the ID always comes back).',
+		description: 'Get file by ID. Takes `fileId`.',
 	},
 	'files.getQuota': {
 		riskLevel: 'read',
@@ -1061,80 +1056,77 @@ export const getresponseEndpointMeta = {
 	'files.list': {
 		riskLevel: 'read',
 		description:
-			"By default, you can only search files in the root directory. To search for files in all folders, use the parameter `query[allFolders]=true`. To search for files in a specified folder, use the parameter `query[folderId]=`. Note: these two parameters can't be used together. You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.",
+			"By default, you can only search files in the root directory. To search for files in all folders, use the parameter `query[allFolders]=true`. To search for files in a specified folder, use the parameter `query[folderId]=`. Note: these two parameters can't be used together.",
 	},
 	'folders.create': {
 		riskLevel: 'write',
-		description: 'Create a folder. Takes `name`',
+		description: 'Create a folder. Takes `name`.',
 	},
 	'folders.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete folder by folder ID. The deletion is permanent.',
+		description: 'Delete folder by folder ID. Takes `folderId`.',
 	},
 	'folders.list': {
 		riskLevel: 'read',
 		description:
-			'You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.',
+			'Get the list of folders. Returns one page as `{ items, currentPage, totalPages, totalCount }`: pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default). Takes `query[name]`, `sort[name]`, `sort[size]`, `sort[createdOn]`.',
 	},
 	'forms.get': {
 		riskLevel: 'read',
-		description:
-			'Get form by ID. `fields` limits the answer to the fields you name (the ID always comes back).',
+		description: 'Get form by ID. Takes `formId`.',
 	},
 	'forms.list': {
 		riskLevel: 'read',
 		description:
-			'You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.',
+			'Get the list of forms. Returns one page as `{ items, currentPage, totalPages, totalCount }`: pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default). Takes `query[name]`, `query[createdOn][from]`, `query[createdOn][to]`, `query[campaignId]`, `query[status]`, `sort[createdOn]` and more.',
 	},
 	'forms.listVariants': {
 		riskLevel: 'read',
-		description:
-			'Get the list of form variants (A/B tests). `fields` limits the answer to the fields you name (the ID always comes back).',
+		description: 'Get the list of form variants (A/B tests). Takes `formId`.',
 	},
 	'fromFields.create': {
 		riskLevel: 'destructive',
 		description:
-			"Create 'From' address. Takes `email`, `name` GetResponse emails the new address a confirmation link before it can be used.",
+			"Create 'From' address. Takes `email`, `name`. GetResponse emails the new address a confirmation link before it can be used.",
 	},
 	'fromFields.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: "Delete 'From' address. The deletion is permanent.",
+		description:
+			"Delete 'From' address. Takes `fromFieldIdToReplaceWith`, `fromFieldId`.",
 	},
 	'fromFields.get': {
 		riskLevel: 'read',
-		description:
-			"Get a single 'From' address by ID. `fields` limits the answer to the fields you name (the ID always comes back).",
+		description: "Get a single 'From' address by ID. Takes `fromFieldId`.",
 	},
 	'fromFields.list': {
 		riskLevel: 'read',
 		description:
-			'You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.',
+			"Get the list of 'From' addresses. Returns one page as `{ items, currentPage, totalPages, totalCount }`: pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default). Takes `query[email]`, `query[name]`, `query[isDefault]`, `query[isActive]`, `sort[createdOn]`.",
 	},
 	'fromFields.setDefault': {
 		riskLevel: 'write',
-		description: "Set a 'From' address as default.",
+		description: "Set a 'From' address as default. Takes `fromFieldId`.",
 	},
 	'gdprFields.get': {
 		riskLevel: 'read',
-		description:
-			'Get GDPR Field details. `fields` limits the answer to the fields you name (the ID always comes back).',
+		description: 'Get GDPR Field details. Takes `gdprFieldId`.',
 	},
 	'gdprFields.list': {
 		riskLevel: 'read',
 		description:
-			'Get the GDPR fields list. Pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default); a page past the last one comes back as an empty list.',
+			'Get the GDPR fields list. Returns one page as `{ items, currentPage, totalPages, totalCount }`: pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default). Takes `sort[name]`, `sort[createdOn]`.',
 	},
 	'images.list': {
 		riskLevel: 'read',
 		description:
-			'Get images list. Pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default); a page past the last one comes back as an empty list.',
+			'Get images list. Returns one page as `{ items, currentPage, totalPages, totalCount }`: pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default).',
 	},
 	'images.upload': {
 		riskLevel: 'destructive',
 		description:
-			'Upload image. Takes `file` The uploaded image is served from a public URL anyone can open.',
+			'Upload image. Takes `file`. The uploaded image is served from a public URL anyone can open.',
 	},
 	'imports.create': {
 		riskLevel: 'destructive',
@@ -1143,28 +1135,26 @@ export const getresponseEndpointMeta = {
 	},
 	'imports.get': {
 		riskLevel: 'read',
-		description:
-			'Get import details by ID. `fields` limits the answer to the fields you name (the ID always comes back).',
+		description: 'Get import details by ID. Takes `importId`.',
 	},
 	'imports.list': {
 		riskLevel: 'read',
 		description:
-			'You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.',
+			'Get a list of imports. Returns one page as `{ items, currentPage, totalPages, totalCount }`: pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default). Takes `query[campaignId]`, `query[createdOn][from]`, `query[createdOn][to]`, `sort[createdOn]`, `sort[finishedOn]`, `sort[campaignName]` and more.',
 	},
 	'landingPages.get': {
 		riskLevel: 'read',
-		description:
-			'Get a single landing page by ID. `fields` limits the answer to the fields you name (the ID always comes back).',
+		description: 'Get a single landing page by ID. Takes `lpsId`.',
 	},
 	'landingPages.getPerformance': {
 		riskLevel: 'read',
 		description:
-			'Get details for landing page statistics. `fields` limits the answer to the fields you name (the ID always comes back).',
+			'Get details for landing page statistics. Takes `query[date][from]`, `query[date][to]`, `query[location]`, `query[device]`, `query[page]`, `lpsId`.',
 	},
 	'landingPages.list': {
 		riskLevel: 'read',
 		description:
-			'You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.',
+			'Get the list of landing pages. Returns one page as `{ items, currentPage, totalPages, totalCount }`: pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default). Takes `query[name]`, `query[status]`, `stats[from]`, `stats[to]`, `sort[name]`, `sort[createdAt]` and more.',
 	},
 	'legacyForms.get': {
 		riskLevel: 'read',
@@ -1172,18 +1162,16 @@ export const getresponseEndpointMeta = {
 	},
 	'legacyForms.list': {
 		riskLevel: 'read',
-		description:
-			'Get the list of Legacy Forms. You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.',
+		description: 'Get the list of Legacy Forms.',
 	},
 	'legacyLandingPages.get': {
 		riskLevel: 'read',
-		description:
-			'Get single landing page by ID. `fields` limits the answer to the fields you name (the ID always comes back).',
+		description: 'Get single landing page by ID. Takes `landingPageId`.',
 	},
 	'legacyLandingPages.list': {
 		riskLevel: 'read',
 		description:
-			'You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.',
+			'Get a list of landing pages. Returns one page as `{ items, currentPage, totalPages, totalCount }`: pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default). Takes `query[domain]`, `query[status]`, `query[subdomain]`, `query[metaTitle]`, `query[userDomain]`, `query[campaignId]` and more.',
 	},
 	'metaFields.create': {
 		riskLevel: 'write',
@@ -1193,7 +1181,7 @@ export const getresponseEndpointMeta = {
 	'metaFields.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete meta field. The deletion is permanent.',
+		description: 'Delete meta field. Takes `shopId`, `metaFieldId`.',
 	},
 	'metaFields.get': {
 		riskLevel: 'read',
@@ -1203,7 +1191,7 @@ export const getresponseEndpointMeta = {
 	'metaFields.list': {
 		riskLevel: 'read',
 		description:
-			'Sending a GET request to this URL returns a collection of meta field resources that belong to the given shop. You can narrow down the list of resources by passing proper query parameters (the list of which you can find below in the request params section). You can basically search by: * name * value * description * createdOn You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.',
+			'Sending a GET request to this URL returns a collection of meta field resources that belong to the given shop. You can basically search by: * name * value * description * createdOn',
 	},
 	'metaFields.update': {
 		riskLevel: 'write',
@@ -1213,46 +1201,46 @@ export const getresponseEndpointMeta = {
 	'newsletters.cancel': {
 		riskLevel: 'destructive',
 		description:
-			'Using this method, you can cancel the sending of the newsletter. It will also turn the newsletter into a draft. Stops sending a queued newsletter and turns it back into a draft (newsletters.sendDraft sends it again).',
+			'Using this method, you can cancel the sending of the newsletter. It will also turn the newsletter into a draft. It stops a send that is under way; newsletters.sendDraft can send the draft again. The External Lexpad token (`dataSourceToken`) is left out of the answer.',
 	},
 	'newsletters.create': {
 		riskLevel: 'destructive',
 		description:
-			'This method creates a new newsletter and puts it in a queue to send. NOTE: This method has a limit of 256 calls per day. Creates a newsletter and puts it in the sending queue (a `draft` type only saves it).',
+			'This method creates a new newsletter and puts it in a queue to send. NOTE: This method has a limit of 256 calls per day. Creates a newsletter and puts it in the sending queue (a `draft` type only saves it). The External Lexpad token (`dataSourceToken`) is left out of the answer.',
 	},
 	'newsletters.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete newsletter. The deletion is permanent.',
+		description: 'Delete newsletter. Takes `newsletterId`.',
 	},
 	'newsletters.get': {
 		riskLevel: 'read',
 		description:
-			'Get a single newsletter by its ID. `fields` limits the answer to the fields you name (the ID always comes back).',
+			'Get a single newsletter by its ID. Takes `newsletterId`. The External Lexpad token (`dataSourceToken`) is left out of the answer.',
 	},
 	'newsletters.getStatistics': {
 		riskLevel: 'read',
 		description:
-			'This makes it possible to easily fetch statistics for a single newsletter. You can group the data hourly, daily, monthly and as a total sum. Remember that all statistics date ranges are given in standard UTC period type objects. (See ISO 8601 standard). You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.',
+			'This makes it possible to easily fetch statistics for a single newsletter. You can group the data hourly, daily, monthly and as a total sum. Remember that all statistics date ranges are given in standard UTC period type objects. (See ISO 8601 standard).',
 	},
 	'newsletters.getThumbnail': {
 		riskLevel: 'read',
-		description: 'Get newsletter thumbnail.',
+		description: 'Get newsletter thumbnail. Takes `size`, `newsletterId`.',
 	},
 	'newsletters.list': {
 		riskLevel: 'read',
 		description:
-			'You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.',
+			'Get the newsletter list. Returns one page as `{ items, currentPage, totalPages, totalCount }`: pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default). Takes `query[subject]`, `query[name]`, `query[status]`, `query[createdOn][from]`, `query[createdOn][to]`, `query[sendOn][from]` and more.',
 	},
 	'newsletters.listStatistics': {
 		riskLevel: 'read',
 		description:
-			'This makes it possible to fetch newsletter statistics based on the list of campaign or newsletter IDs (you can pass them in the query parameter - see the description below). Remember that all the statistics date ranges are returned in standard UTC period type objects. (See ISO 8601 standard). You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.',
+			'This makes it possible to fetch newsletter statistics based on the list of campaign or newsletter IDs (you can pass them in the query parameter - see the description below). Remember that all the statistics date ranges are returned in standard UTC period type objects. (See ISO 8601 standard).',
 	},
 	'newsletters.sendDraft': {
 		riskLevel: 'destructive',
 		description:
-			'Send the newsletter draft. Takes `sendSettings` Sends a saved draft newsletter to its recipients.',
+			'Send the newsletter draft. Takes `sendSettings`. Sends a saved draft newsletter to its recipients. The External Lexpad token (`dataSourceToken`) is left out of the answer.',
 	},
 	'orders.create': {
 		riskLevel: 'destructive',
@@ -1262,7 +1250,7 @@ export const getresponseEndpointMeta = {
 	'orders.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete order. The deletion is permanent.',
+		description: 'Delete order. Takes `shopId`, `orderId`.',
 	},
 	'orders.get': {
 		riskLevel: 'read',
@@ -1272,7 +1260,7 @@ export const getresponseEndpointMeta = {
 	'orders.list': {
 		riskLevel: 'read',
 		description:
-			"Sending a GET request to this URL returns a collection of order resources that belong to the given shop. You can narrow down the list of resources by passing proper query parameters (the list of which you can find below in the request params section). You can basically search by: * description * status * externalId * processedAt The `description` fields can be a pattern and we'll try to match this phrase. You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.",
+			"Sending a GET request to this URL returns a collection of order resources that belong to the given shop. You can basically search by: * description * status * externalId * processedAt The `description` fields can be a pattern and we'll try to match this phrase.",
 	},
 	'orders.update': {
 		riskLevel: 'destructive',
@@ -1281,18 +1269,17 @@ export const getresponseEndpointMeta = {
 	},
 	'popups.get': {
 		riskLevel: 'read',
-		description:
-			'Get a single form or popup by ID. `fields` limits the answer to the fields you name (the ID always comes back).',
+		description: 'Get a single form or popup by ID. Takes `popupId`.',
 	},
 	'popups.getPerformance': {
 		riskLevel: 'read',
 		description:
-			'Get statistics for a single form or popup. `fields` limits the answer to the fields you name (the ID always comes back).',
+			'Get statistics for a single form or popup. Takes `query[date][from]`, `query[date][to]`, `query[location]`, `query[device]`, `popupId`.',
 	},
 	'popups.list': {
 		riskLevel: 'read',
 		description:
-			'You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.',
+			'Get the list of forms and popups. Returns one page as `{ items, currentPage, totalPages, totalCount }`: pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default). Takes `query[name]`, `query[status]`, `stats[from]`, `stats[to]`, `sort[name]`, `sort[status]` and more.',
 	},
 	'predefinedFields.create': {
 		riskLevel: 'write',
@@ -1301,7 +1288,7 @@ export const getresponseEndpointMeta = {
 	'predefinedFields.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete a predefined field. The deletion is permanent.',
+		description: 'Delete a predefined field. Takes `predefinedFieldId`.',
 	},
 	'predefinedFields.get': {
 		riskLevel: 'read',
@@ -1310,7 +1297,7 @@ export const getresponseEndpointMeta = {
 	'predefinedFields.list': {
 		riskLevel: 'read',
 		description:
-			'You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.',
+			'Get the predefined fields list. Returns one page as `{ items, currentPage, totalPages, totalCount }`: pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default). Takes `sort[name]`, `query[name]`, `query[campaignId]`.',
 	},
 	'predefinedFields.update': {
 		riskLevel: 'write',
@@ -1325,7 +1312,8 @@ export const getresponseEndpointMeta = {
 	'productVariants.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete product variant. The deletion is permanent.',
+		description:
+			'Delete product variant. Takes `shopId`, `productId`, `variantId`.',
 	},
 	'productVariants.get': {
 		riskLevel: 'read',
@@ -1335,7 +1323,7 @@ export const getresponseEndpointMeta = {
 	'productVariants.list': {
 		riskLevel: 'read',
 		description:
-			"Sending a GET request to this URL returns a collection of product variant resources that belong to the given shop and product. You can narrow down the list of resources by passing proper query parameters (the list of which you can find below in the request params section). You can basically search by: * name * sku * description The `description` fields can be a pattern and we'll try to match this phrase.",
+			"Sending a GET request to this URL returns a collection of product variant resources that belong to the given shop and product. You can basically search by: * name * sku * description The `description` fields can be a pattern and we'll try to match this phrase.",
 	},
 	'productVariants.update': {
 		riskLevel: 'write',
@@ -1350,7 +1338,7 @@ export const getresponseEndpointMeta = {
 	'products.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete product. The deletion is permanent.',
+		description: 'Delete product. Takes `shopId`, `productId`.',
 	},
 	'products.get': {
 		riskLevel: 'read',
@@ -1360,7 +1348,7 @@ export const getresponseEndpointMeta = {
 	'products.list': {
 		riskLevel: 'read',
 		description:
-			'Sending a GET request to this URL returns a collection of product resources that belong to the given shop. You can narrow down the list of resources by passing proper query parameters (the list of which you can find below in the request params section). You can basically search by: * name * vendor * category * categoryId * externalId * variantName * metaFieldNames * metaFieldValues * createdOn The `metaFieldNames` and `metaFieldValues` fields can be a list of values separated by a comma [,]. You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`.',
+			'Sending a GET request to this URL returns a collection of product resources that belong to the given shop. You can basically search by: * name * vendor * category * categoryId * externalId * variantName * metaFieldNames * metaFieldValues * createdOn The `metaFieldNames` and `metaFieldValues` fields can be a list of values separated by a comma [,].',
 	},
 	'products.update': {
 		riskLevel: 'write',
@@ -1380,32 +1368,31 @@ export const getresponseEndpointMeta = {
 	'rssNewsletters.create': {
 		riskLevel: 'destructive',
 		description:
-			'Create RSS newsletter. Takes `flags`, `rssFeedUrl`, `subject`, `name`, `status`, `editor`, `fromField`, `replyTo` and more An enabled RSS newsletter emails the list whenever the feed has new items.',
+			'Create RSS newsletter. Takes `flags`, `rssFeedUrl`, `subject`, `name`, `status`, `editor`, `fromField`, `replyTo` and more. An enabled RSS newsletter emails the list whenever the feed has new items.',
 	},
 	'rssNewsletters.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete RSS newsletter. The deletion is permanent.',
+		description: 'Delete RSS newsletter. Takes `rssNewsletterId`.',
 	},
 	'rssNewsletters.get': {
 		riskLevel: 'read',
-		description:
-			'Get RSS newsletter by ID. `fields` limits the answer to the fields you name (the ID always comes back).',
+		description: 'Get RSS newsletter by ID. Takes `rssNewsletterId`.',
 	},
 	'rssNewsletters.getStatistics': {
 		riskLevel: 'read',
 		description:
-			'You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.',
+			'Get RSS newsletter statistics by ID. Returns one page as `{ items, currentPage, totalPages, totalCount }`: pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default). Takes `query[groupBy]`, `query[createdOn][from]`, `query[createdOn][to]`, `rssNewsletterId`.',
 	},
 	'rssNewsletters.list': {
 		riskLevel: 'read',
 		description:
-			'You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.',
+			'Get the list of RSS newsletters. Returns one page as `{ items, currentPage, totalPages, totalCount }`: pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default). Takes `query[subject]`, `query[status]`, `query[createdOn][from]`, `query[createdOn][to]`, `query[campaignId]`, `sort[createdOn]`.',
 	},
 	'rssNewsletters.listStatistics': {
 		riskLevel: 'read',
 		description:
-			'You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.',
+			'The statistics for all RSS newsletters. Returns one page as `{ items, currentPage, totalPages, totalCount }`: pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default). Takes `query[groupBy]`, `query[rssNewsletterId]`, `query[campaignId]`, `query[createdOn][from]`, `query[createdOn][to]`.',
 	},
 	'rssNewsletters.update': {
 		riskLevel: 'destructive',
@@ -1420,7 +1407,7 @@ export const getresponseEndpointMeta = {
 	'searchContacts.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete search contacts. The deletion is permanent.',
+		description: 'Delete search contacts. Takes `searchContactId`.',
 	},
 	'searchContacts.get': {
 		riskLevel: 'read',
@@ -1429,7 +1416,7 @@ export const getresponseEndpointMeta = {
 	'searchContacts.list': {
 		riskLevel: 'read',
 		description:
-			'Makes it possible to retrieve a collection of short representations of search-contact (known as custom filters in the panel). Every item represents a basic filter object. You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.',
+			'Makes it possible to retrieve a collection of short representations of search-contact (known as custom filters in the panel). Every item represents a basic filter object.',
 	},
 	'searchContacts.listContacts': {
 		riskLevel: 'read',
@@ -1465,7 +1452,7 @@ export const getresponseEndpointMeta = {
 	'shops.list': {
 		riskLevel: 'read',
 		description:
-			"Sending a GET request to this URL returns a collection of shop resources. You can narrow down the list of resources by passing proper query parameters (the list of which you can find below in the request params section). You can basically search by: * name The `name` fields can be a pattern and we'll try to match this phrase. You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.",
+			"Sending a GET request to this URL returns a collection of shop resources. You can basically search by: * name The `name` fields can be a pattern and we'll try to match this phrase.",
 	},
 	'shops.update': {
 		riskLevel: 'write',
@@ -1474,23 +1461,21 @@ export const getresponseEndpointMeta = {
 	},
 	'sms.get': {
 		riskLevel: 'read',
-		description:
-			'Get a single SMS message by its ID. `fields` limits the answer to the fields you name (the ID always comes back).',
+		description: 'Get a single SMS message by its ID. Takes `smsId`.',
 	},
 	'sms.getStatistics': {
 		riskLevel: 'read',
 		description:
-			'Get details for the SMS message statistics. `fields` limits the answer to the fields you name (the ID always comes back).',
+			'Get details for the SMS message statistics. Takes `query[createdOn][from]`, `query[createdOn][to]`, `smsId`.',
 	},
 	'sms.list': {
 		riskLevel: 'read',
 		description:
-			'You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.',
+			'Get the list of SMS messages. Returns one page as `{ items, currentPage, totalPages, totalCount }`: pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default). Takes `query[type]`, `query[name]`, `query[sendingStatus]`, `query[campaignId]`, `query[hasLinks]`, `sort[sendingStatus]` and more.',
 	},
 	'sms.listSenderNames': {
 		riskLevel: 'read',
-		description:
-			'You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.',
+		description: 'Get a list of SMS sender names. Takes `query[status]`.',
 	},
 	'sms.send': {
 		riskLevel: 'destructive',
@@ -1499,13 +1484,12 @@ export const getresponseEndpointMeta = {
 	},
 	'smsAutomations.get': {
 		riskLevel: 'read',
-		description:
-			'Get a single automated SMS message by its ID. `fields` limits the answer to the fields you name (the ID always comes back).',
+		description: 'Get a single automated SMS message by its ID. Takes `smsId`.',
 	},
 	'smsAutomations.list': {
 		riskLevel: 'read',
 		description:
-			'You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.',
+			'Get the list of automated SMS messages. Returns one page as `{ items, currentPage, totalPages, totalCount }`: pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default). Takes `query[name]`, `query[campaignId]`, `query[hasLinks]`, `sort[status]`, `sort[name]`, `sort[modifiedOn]` and more.',
 	},
 	'splitTests.get': {
 		riskLevel: 'read',
@@ -1513,8 +1497,7 @@ export const getresponseEndpointMeta = {
 	},
 	'splitTests.list': {
 		riskLevel: 'read',
-		description:
-			'The list of A/B tests. You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.',
+		description: 'The list of A/B tests.',
 	},
 	'subscriptionConfirmations.listBodies': {
 		riskLevel: 'read',
@@ -1527,37 +1510,38 @@ export const getresponseEndpointMeta = {
 			'Sending GET request to this url, returns collection of SUBSCRIPTION CONFIRMATIONS subjects. Language code used in url must be in ISO 639-1 Language Code Standard.',
 	},
 	'suppressions.create': {
-		riskLevel: 'write',
-		description: 'Creates a new suppression list. Takes `name`, `masks`',
+		riskLevel: 'destructive',
+		description:
+			'Creates a new suppression list. Takes `name`, `masks`. Messages sent with this suppression list skip every address and domain in it.',
 	},
 	'suppressions.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a given suppression list by ID. The deletion is permanent.',
+			'Deletes a given suppression list by ID. Takes `suppressionId`.',
 	},
 	'suppressions.get': {
 		riskLevel: 'read',
-		description: 'Get a suppression list by ID.',
+		description: 'Get a suppression list by ID. Takes `suppressionId`.',
 	},
 	'suppressions.list': {
 		riskLevel: 'read',
 		description:
-			'Get suppression lists. Pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default); a page past the last one comes back as an empty list.',
+			'Get suppression lists. Returns one page as `{ items, currentPage, totalPages, totalCount }`: pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default). Takes `query[name]`, `query[createdOn][from]`, `query[createdOn][to]`, `sort[name]`, `sort[createdOn]`.',
 	},
 	'suppressions.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update a suppression list by ID. Takes `name`, `masks`; fields you leave out keep their values.',
+			'Update a suppression list by ID. Takes `name`, `masks`; fields you leave out keep their values. Changes which addresses and domains messages sent with this suppression list skip.',
 	},
 	'tags.create': {
 		riskLevel: 'write',
-		description: 'Add a new tag. Takes `name`',
+		description: 'Add a new tag. Takes `name`.',
 	},
 	'tags.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete tag by ID. The deletion is permanent.',
+		description: 'Delete tag by ID. Takes `tagId`.',
 	},
 	'tags.get': {
 		riskLevel: 'read',
@@ -1565,8 +1549,7 @@ export const getresponseEndpointMeta = {
 	},
 	'tags.list': {
 		riskLevel: 'read',
-		description:
-			'Provides a list of tags. You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.',
+		description: 'Provides a list of tags.',
 	},
 	'taxes.create': {
 		riskLevel: 'write',
@@ -1576,7 +1559,7 @@ export const getresponseEndpointMeta = {
 	'taxes.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Delete tax by ID. The deletion is permanent.',
+		description: 'Delete tax by ID. Takes `shopId`, `taxId`.',
 	},
 	'taxes.get': {
 		riskLevel: 'read',
@@ -1586,7 +1569,7 @@ export const getresponseEndpointMeta = {
 	'taxes.list': {
 		riskLevel: 'read',
 		description:
-			'Sending GET request to this URL returns a collection of tax resources that belong to the given shop. You can narrow down the list of resources by passing proper query parameters (the list of which you can find below, in the request params section). You can basically search by: * name * createdOn You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.',
+			'Sending GET request to this URL returns a collection of tax resources that belong to the given shop. You can narrow down the list of resources by passing proper query parameters (the list of which you can find below, in the request params section). You can basically search by: * name * createdOn',
 	},
 	'taxes.update': {
 		riskLevel: 'write',
@@ -1596,7 +1579,7 @@ export const getresponseEndpointMeta = {
 	'tracking.get': {
 		riskLevel: 'read',
 		description:
-			'With code snippets you will be able to track Purchases, Abandoned carts, and Visited URLs. Find more in our Help Center.',
+			'With code snippets you will be able to track Purchases, Abandoned carts, and Visited URLs.',
 	},
 	'tracking.listFacebookPixels': {
 		riskLevel: 'read',
@@ -1611,17 +1594,17 @@ export const getresponseEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Delete transactional email template. The deletion is permanent.',
+			'Delete transactional email template. Takes `transactionalEmailTemplateId`.',
 	},
 	'transactionalEmailTemplates.get': {
 		riskLevel: 'read',
 		description:
-			'Get a single template by ID. `fields` limits the answer to the fields you name (the ID always comes back).',
+			'Get a single template by ID. Takes `transactionalEmailTemplateId`.',
 	},
 	'transactionalEmailTemplates.list': {
 		riskLevel: 'read',
 		description:
-			'You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.',
+			'Get the list of transactional email templates. Returns one page as `{ items, currentPage, totalPages, totalCount }`: pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default). Takes `query[subject]`, `sort[createdOn]`, `sort[subject]`.',
 	},
 	'transactionalEmailTemplates.update': {
 		riskLevel: 'write',
@@ -1631,47 +1614,45 @@ export const getresponseEndpointMeta = {
 	'transactionalEmails.get': {
 		riskLevel: 'read',
 		description:
-			'Get transactional email details by transactional email ID. `fields` limits the answer to the fields you name (the ID always comes back).',
+			'Get transactional email details by transactional email ID. Takes `transactionalEmailId`.',
 	},
 	'transactionalEmails.getStatistics': {
 		riskLevel: 'read',
 		description:
-			'Get the overall statistics of transactional emails. `fields` limits the answer to the fields you name (the ID always comes back).',
+			'Get the overall statistics of transactional emails. Takes `query[groupBy]`, `query[timeFrame][from]`, `query[timeFrame][to]`, `query[tagged]`, `query[tagId]`.',
 	},
 	'transactionalEmails.list': {
 		riskLevel: 'read',
 		description:
-			'You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.',
+			'Get the list of transactional emails. Returns one page as `{ items, currentPage, totalPages, totalCount }`: pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default). Takes `query[sentOn][from]`, `query[sentOn][to]`, `query[tagged]`, `query[tagId]`.',
 	},
 	'transactionalEmails.send': {
 		riskLevel: 'destructive',
 		description:
-			'Send transactional email. Takes `fromField`, `replyTo`, `tag`, `recipients`, `contentType` Sends an email to the recipient right away.',
+			'Send transactional email. Takes `fromField`, `replyTo`, `tag`, `recipients`, `contentType`, `subject`, `attachments`, `content` and more. Sends an email to the recipient right away.',
 	},
 	'webinars.get': {
 		riskLevel: 'read',
-		description:
-			'Get a webinar by ID. `fields` limits the answer to the fields you name (the ID always comes back).',
+		description: 'Get a webinar by ID. Takes `webinarId`.',
 	},
 	'webinars.list': {
 		riskLevel: 'read',
 		description:
-			'You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.',
+			'Get a list of webinars. Returns one page as `{ items, currentPage, totalPages, totalCount }`: pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default). Takes `query[name]`, `query[campaignId]`, `query[status]`, `sort[name]`, `sort[createdOn]`, `sort[startsOn]` and more.',
 	},
 	'websites.get': {
 		riskLevel: 'read',
-		description:
-			'Get a single Website by ID. `fields` limits the answer to the fields you name (the ID always comes back).',
+		description: 'Get a single Website by ID. Takes `websiteId`.',
 	},
 	'websites.getPerformance': {
 		riskLevel: 'read',
 		description:
-			'Get details for website statistics. `fields` limits the answer to the fields you name (the ID always comes back).',
+			'Get details for website statistics. Takes `query[date][from]`, `query[date][to]`, `query[location]`, `query[device]`, `query[page]`, `websiteId`.',
 	},
 	'websites.list': {
 		riskLevel: 'read',
 		description:
-			'You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.',
+			'Get the list of websites. Returns one page as `{ items, currentPage, totalPages, totalCount }`: pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default). Takes `query[name]`, `query[status]`, `stats[from]`, `stats[to]`, `sort[name]`, `sort[createdAt]` and more.',
 	},
 	'workflows.get': {
 		riskLevel: 'read',

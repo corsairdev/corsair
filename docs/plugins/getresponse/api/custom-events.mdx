@@ -12,7 +12,7 @@ Part of the [GetResponse API reference](/plugins/getresponse/api), which lists e
 
 `customEvents.create`
 
-Create custom event. Takes `name`, `attributes`
+Create custom event. Takes `name`, `attributes`.
 
 **Risk:** `write`
 
@@ -72,7 +72,7 @@ await corsair.getresponse.api.customEvents.create({ name: 'sample_custom_event' 
 
 `customEvents.delete`
 
-Delete a custom event by custom event ID. The deletion is permanent.
+Delete a custom event by custom event ID. Takes `customEventId`.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -102,7 +102,7 @@ await corsair.getresponse.api.customEvents.delete({ customEventId: 'hp2' });
 
 `customEvents.get`
 
-Get custom events by custom event ID. `fields` limits the answer to the fields you name (the ID always comes back).
+Get custom events by custom event ID. Takes `customEventId`.
 
 **Risk:** `read`
 
@@ -150,7 +150,7 @@ await corsair.getresponse.api.customEvents.get({ customEventId: 'hp2' });
 
 `customEvents.list`
 
-You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.
+Get a list of custom events. Returns one page as `{ items, currentPage, totalPages, totalCount }`: pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default). Takes `query[name]`, `query[hasAttributes]`, `sort[name]`.
 
 **Risk:** `read`
 
@@ -171,10 +171,17 @@ await corsair.getresponse.api.customEvents.list({});
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of the list. |
+| `currentPage` | `number` | No | The page this is (GetResponse's `CurrentPage` header). |
+| `totalPages` | `number` | No | How many pages the list has at this `perPage` (`TotalPages` header). |
+| `totalCount` | `number` | No | How many items the list holds in all (`TotalCount` header). |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="items full type">
 
 ```text
 {
@@ -193,13 +200,14 @@ await corsair.getresponse.api.customEvents.list({});
 </AccordionGroup>
 
 
+
 ---
 
 ## trigger
 
 `customEvents.trigger`
 
-Trigger a custom event. Takes `name`, `attributes` Triggers the custom event for a contact, which starts the workflows that listen for it.
+Trigger a custom event. Takes `name`, `attributes`. Triggers the custom event for a contact, which starts the workflows that listen for it.
 
 **Risk:** `destructive`
 

@@ -12,9 +12,9 @@ Part of the [GetResponse API reference](/plugins/getresponse/api), which lists e
 
 `suppressions.create`
 
-Creates a new suppression list. Takes `name`, `masks`
+Creates a new suppression list. Takes `name`, `masks`. Messages sent with this suppression list skip every address and domain in it.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.getresponse.api.suppressions.create({ name: 'suppression-name' });
@@ -47,7 +47,7 @@ await corsair.getresponse.api.suppressions.create({ name: 'suppression-name' });
 
 `suppressions.delete`
 
-Deletes a given suppression list by ID. The deletion is permanent.
+Deletes a given suppression list by ID. Takes `suppressionId`.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -77,7 +77,7 @@ await corsair.getresponse.api.suppressions.delete({ suppressionId: 'pypF' });
 
 `suppressions.get`
 
-Get a suppression list by ID.
+Get a suppression list by ID. Takes `suppressionId`.
 
 **Risk:** `read`
 
@@ -111,7 +111,7 @@ await corsair.getresponse.api.suppressions.get({ suppressionId: 'pypF' });
 
 `suppressions.list`
 
-Get suppression lists. Pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default); a page past the last one comes back as an empty list.
+Get suppression lists. Returns one page as `{ items, currentPage, totalPages, totalCount }`: pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default). Takes `query[name]`, `query[createdOn][from]`, `query[createdOn][to]`, `sort[name]`, `sort[createdOn]`.
 
 **Risk:** `read`
 
@@ -134,10 +134,17 @@ await corsair.getresponse.api.suppressions.list({});
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of the list. |
+| `currentPage` | `number` | No | The page this is (GetResponse's `CurrentPage` header). |
+| `totalPages` | `number` | No | How many pages the list has at this `perPage` (`TotalPages` header). |
+| `totalCount` | `number` | No | How many items the list holds in all (`TotalCount` header). |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="items full type">
 
 ```text
 {
@@ -151,15 +158,16 @@ await corsair.getresponse.api.suppressions.list({});
 </AccordionGroup>
 
 
+
 ---
 
 ## update
 
 `suppressions.update`
 
-Update a suppression list by ID. Takes `name`, `masks`; fields you leave out keep their values.
+Update a suppression list by ID. Takes `name`, `masks`; fields you leave out keep their values. Changes which addresses and domains messages sent with this suppression list skip.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.getresponse.api.suppressions.update({

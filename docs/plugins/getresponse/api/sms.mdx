@@ -12,7 +12,7 @@ Part of the [GetResponse API reference](/plugins/getresponse/api), which lists e
 
 `sms.get`
 
-Get a single SMS message by its ID. `fields` limits the answer to the fields you name (the ID always comes back).
+Get a single SMS message by its ID. Takes `smsId`.
 
 **Risk:** `read`
 
@@ -137,7 +137,7 @@ await corsair.getresponse.api.sms.get({ smsId: 'N' });
 
 `sms.getStatistics`
 
-Get details for the SMS message statistics. `fields` limits the answer to the fields you name (the ID always comes back).
+Get details for the SMS message statistics. Takes `query[createdOn][from]`, `query[createdOn][to]`, `smsId`.
 
 **Risk:** `read`
 
@@ -217,7 +217,7 @@ await corsair.getresponse.api.sms.getStatistics({ smsId: 'N' });
 
 `sms.list`
 
-You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.
+Get the list of SMS messages. Returns one page as `{ items, currentPage, totalPages, totalCount }`: pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default). Takes `query[type]`, `query[name]`, `query[sendingStatus]`, `query[campaignId]`, `query[hasLinks]`, `sort[sendingStatus]` and more.
 
 **Risk:** `read`
 
@@ -251,63 +251,47 @@ await corsair.getresponse.api.sms.list({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `smsId` | `string \| null` | No | The SMS message ID |
-| `href` | `string \| null` | No | Direct hyperlink to a resource |
-| `name` | `string \| null` | No | The SMS message name |
-| `campaign` | `object \| null` | No | The SMS message campaign |
-| `modifiedOn` | `string \| null` | No | The date the SMS message was last modified on, shown in `ISO 8601` date and time format. e.g. `2022-04-10T10:02:57+0000` |
-| `type` | `string \| null` | No | The SMS message type |
-| `sendOn` | `object \| null` | No | SMS message send date details |
-| `recipientsType` | `string \| null` | No | Type of SMS message recipients |
-| `senderName` | `string \| null` | No | The SMS message sender name |
-| `content` | `string \| null` | No | The SMS message content |
-| `sendMetrics` | `object \| null` | No | Information about sending process |
-| `statistics` | `object \| null` | No | Message statistics |
+| `items` | `object` | Yes | This page of the list. |
+| `currentPage` | `number` | No | The page this is (GetResponse's `CurrentPage` header). |
+| `totalPages` | `number` | No | How many pages the list has at this `perPage` (`TotalPages` header). |
+| `totalCount` | `number` | No | How many items the list holds in all (`TotalCount` header). |
 
 <AccordionGroup>
-<Accordion title="campaign full type">
+<Accordion title="items full type">
 
 ```text
 {
-  campaignId?: string | null,
+  smsId?: string | null,
   href?: string | null,
-  name?: string | null | null
-} | null
-```
-</Accordion>
-
-<Accordion title="sendOn full type">
-
-```text
-{
-  date?: string | null,
-  timeZone?: {
-    timeZoneId?: number | null,
-    timeZoneName?: string | null,
-    timeZoneOffset?: string | null
+  name?: string | null,
+  campaign?: {
+    campaignId?: string | null,
+    href?: string | null,
+    name?: string | null | null
+  } | null,
+  modifiedOn?: string | null,
+  type?: string | null,
+  sendOn?: {
+    date?: string | null,
+    timeZone?: {
+      timeZoneId?: number | null,
+      timeZoneName?: string | null,
+      timeZoneOffset?: string | null
+    } | null
+  } | null | null,
+  recipientsType?: string | null,
+  senderName?: string | null,
+  content?: string | null,
+  sendMetrics?: {
+    progress?: string | null,
+    status?: string | null
+  } | null,
+  statistics?: {
+    sent?: number | null,
+    delivered?: number | null,
+    clicks?: number | null
   } | null
-} | null | null
-```
-</Accordion>
-
-<Accordion title="sendMetrics full type">
-
-```text
-{
-  progress?: string | null,
-  status?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="statistics full type">
-
-```text
-{
-  sent?: number | null,
-  delivered?: number | null,
-  clicks?: number | null
-} | null
+}
 ```
 </Accordion>
 </AccordionGroup>
@@ -320,7 +304,7 @@ await corsair.getresponse.api.sms.list({});
 
 `sms.listSenderNames`
 
-You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.
+Get a list of SMS sender names. Takes `query[status]`.
 
 **Risk:** `read`
 
@@ -365,7 +349,18 @@ Sends a new SMS (text) message to a list of recipients Sends a text message to t
 **Risk:** `destructive`
 
 ```ts
-await corsair.getresponse.api.sms.send({ name: 'New message', content: 'Sample SMS content', recipientsType: 'contacts' });
+await corsair.getresponse.api.sms.send({
+	name: 'New message',
+	content: 'Sample SMS content',
+	recipientsType: 'contacts',
+	sendSettings: {
+		senderNameId: 'SnId',
+		contacts: {
+			phoneNumberCustomFieldId: 'c2',
+			selectedCampaigns: ['cZx'],
+		},
+	},
+});
 ```
 
 **Input**
@@ -375,6 +370,30 @@ await corsair.getresponse.api.sms.send({ name: 'New message', content: 'Sample S
 | `name` | `string` | Yes | The SMS message name |
 | `content` | `string` | Yes | The SMS message content |
 | `recipientsType` | `contacts \| importedNumbers` | Yes | The recipient type. To send a text message to contacts in your list, select `contacts`. To message contacts who are not in any of your lists, select `importedNumbers` |
+| `sendSettings` | `object` | Yes | With recipientsType `contacts`, `importedNumbers`. |
+
+<AccordionGroup>
+<Accordion title="sendSettings full type">
+
+```text
+{
+  senderNameId?: string,
+  contacts: {
+    phoneNumberCustomFieldId?: string,
+    selectedCampaigns?: string[],
+    excludedCampaigns?: string[],
+    selectedContacts?: string[]
+  }
+} | {
+  senderNameId?: string,
+  importedNumbers?: {
+    phone: string,
+    countryCode: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 

@@ -4,6 +4,7 @@
 import { ApiError } from 'corsair/http';
 import { bindGetResponseCredential } from './client';
 import { createGetResponseOperation } from './endpoints';
+import { getresponseEndpointMeta } from './endpoints/catalog';
 import type { GetResponseContext } from './index';
 
 const KEY = 'gr-test-key-4b9e1d';
@@ -112,7 +113,7 @@ const VALIDATION = {
 	context: {
 		validationType: 'searchFilter[query]',
 		fieldName: 'name',
-		originalName: 'lorem-ipsum',
+		originalName: 'spring-banner',
 		errorDescription: 'Not allowed search field',
 	},
 	uuid: '77dabfd1-1fa7-4f9f-8d3f-487b4403e3aa',
@@ -154,22 +155,35 @@ describe('GetResponse API v3, literal docs examples', () => {
 		expect(sent[0]?.headers.get('x-domain')).toBeNull();
 	});
 
-	it('pages the contact list with page/perPage and a `query[email]` filter', async () => {
-		respond([200, [CONTACT]], [200, []]);
+	it('pages the contact list with page/perPage and a `query[email]` filter, keeping the paging headers', async () => {
+		respond(
+			[200, [CONTACT], { CurrentPage: '1', TotalPages: '1', TotalCount: '1' }],
+			[200, [], { CurrentPage: '2', TotalPages: '1', TotalCount: '1' }],
+		);
 		const list = createGetResponseOperation('contacts.list');
 		const first = await list(context(), {
 			'query[email]': 'john.doe@contoso.com',
 			page: 1,
 			perPage: 100,
 		});
-		expect(first).toEqual([expect.objectContaining({ contactId: 'pV3r' })]);
+		expect(first).toEqual({
+			items: [expect.objectContaining({ contactId: 'pV3r' })],
+			currentPage: 1,
+			totalPages: 1,
+			totalCount: 1,
+		});
 		// A page past the last one is an empty list, not an error.
 		const past = await list(context(), {
 			'query[email]': 'john.doe@contoso.com',
 			page: 2,
 			perPage: 100,
 		});
-		expect(past).toEqual([]);
+		expect(past).toEqual({
+			items: [],
+			currentPage: 2,
+			totalPages: 1,
+			totalCount: 1,
+		});
 		expect(sent.map((call) => call.url.pathname)).toEqual([
 			'/v3/contacts',
 			'/v3/contacts',
@@ -255,7 +269,7 @@ describe('GetResponse API v3, literal docs examples', () => {
 		respond([400, VALIDATION]);
 		const error = await failure(
 			createGetResponseOperation('contacts.list')(context(), {
-				'query[name]': 'lorem-ipsum',
+				'query[name]': 'spring-banner',
 			}),
 		);
 		expect(error.status).toBe(400);
@@ -278,7 +292,7 @@ describe('GetResponse API v3, literal docs examples', () => {
 			context(),
 			{},
 		);
-		expect(contacts).toHaveLength(1);
+		expect(contacts.items).toHaveLength(1);
 		expect(sent).toHaveLength(2);
 		expect(Date.now() - started).toBeGreaterThanOrEqual(900);
 	});
@@ -386,5 +400,283 @@ describe('GetResponse MAX and OAuth credentials', () => {
 			'Bearer oauth-access-token-1f9',
 		);
 		expect(sent[0]?.headers.get('x-auth-token')).toBeNull();
+	});
+});
+
+describe('GetResponse uploads, files and nested bodies (literal routes and bodies)', () => {
+	it('uploads an image as multipart/form-data with one `file` part', async () => {
+		respond([
+			201,
+			{
+				imageId: '123456',
+				originalImageUrl:
+					'https://multimedia.getresponse.com/getresponse-hUXzv/photos/123456.gif',
+				size: '1234567',
+				name: 'spring-banner',
+				thumbnailUrl:
+					'https://us-re.gr-cdn.com/114x/https://multimedia.getresponse.com/getresponse-hUXzv/photos/123456.jpg',
+				url: 'https://multimedia.getresponse.com/getresponse-hUXzv/photos/123456.jpg',
+				extension: 'gif',
+			},
+		]);
+		const image = await createGetResponseOperation('images.upload')(context(), {
+			file: {
+				base64: 'R0lGODlhAQABAAAAACw=',
+				filename: 'spring-banner.gif',
+				contentType: 'image/gif',
+			},
+		});
+		expect(image).toMatchObject({ imageId: '123456' });
+		expect(sent[0]?.method).toBe('POST');
+		expect(sent[0]?.url.href).toBe('https://api.getresponse.com/v3/multimedia');
+		const form = sent[0]?.body as FormData;
+		expect(form).toBeInstanceOf(FormData);
+		expect([...form.keys()]).toEqual(['file']);
+		const file = form.get('file') as File;
+		expect(file.name).toBe('spring-banner.gif');
+		expect(file.type).toBe('image/gif');
+		expect(Buffer.from(await file.arrayBuffer()).toString('base64')).toBe(
+			'R0lGODlhAQABAAAAACw=',
+		);
+		// fetch writes the multipart boundary itself.
+		expect(sent[0]?.headers.get('content-type') ?? '').not.toContain(
+			'application/json',
+		);
+	});
+
+	it("returns a newsletter's thumbnail as a file", async () => {
+		const png = new Uint8Array([
+			0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
+		]);
+		jest.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+			sent.push({
+				url: new URL(String(input instanceof Request ? input.url : input)),
+				method: String(init?.method ?? 'GET'),
+				headers: new Headers(init?.headers),
+				body: init?.body,
+			});
+			return new Response(png, {
+				status: 200,
+				headers: { 'content-type': 'image/png' },
+			});
+		});
+		const thumbnail = await createGetResponseOperation(
+			'newsletters.getThumbnail',
+		)(context(), { newsletterId: 'N' });
+		expect(sent[0]?.method).toBe('GET');
+		expect(sent[0]?.url.href).toBe(
+			'https://api.getresponse.com/v3/newsletters/N/thumbnail',
+		);
+		expect(thumbnail).toMatchObject({ contentType: 'image/png' });
+		expect(JSON.stringify(thumbnail)).toContain(
+			'getresponse-newsletters-get-thumbnail',
+		);
+	});
+
+	it("leaves the External Lexpad token out of a newsletter it reads (the customer's own credential)", async () => {
+		respond([
+			200,
+			{
+				newsletterId: 'N',
+				href: 'https://api.getresponse.com/v3/newsletters/N',
+				name: 'New message',
+				type: 'broadcast',
+				status: 'enabled',
+				subject: 'Annual report',
+				campaign: { campaignId: 'C', name: 'Promo campaign' },
+				sendSettings: {
+					selectedCampaigns: ['V'],
+					timeTravel: 'true',
+					perfectTiming: 'false',
+					externalLexpad: {
+						dataSourceUrl: 'https://data.contoso.com/lexpad',
+						dataSourceToken: 'lexpad-token-9f2c41',
+					},
+				},
+			},
+		]);
+		const newsletter = await createGetResponseOperation('newsletters.get')(
+			context(),
+			{ newsletterId: 'N' },
+		);
+		expect(sent[0]?.url.href).toBe(
+			'https://api.getresponse.com/v3/newsletters/N',
+		);
+		expect(newsletter).toMatchObject({
+			newsletterId: 'N',
+			sendSettings: {
+				externalLexpad: { dataSourceUrl: 'https://data.contoso.com/lexpad' },
+			},
+		});
+		expect(JSON.stringify(newsletter)).not.toContain('lexpad-token-9f2c41');
+		expect(JSON.stringify(newsletter)).not.toContain('dataSourceToken');
+	});
+
+	// Route, method and exact JSON body for each nested-body write, from the docs'
+	// field examples; the answer is the documented shape with its id.
+	it.each([
+		[
+			'transactionalEmails.send',
+			'/v3/transactional-emails',
+			{
+				fromField: { fromFieldId: 'TTzW' },
+				recipients: { to: { email: 'john.doe@acme.com' } },
+				contentType: 'direct',
+				subject: 'Order Confirmation - Example Shop',
+				content: {
+					plain:
+						'Your order has been confirmed. Thank you for shopping with us!',
+					html: '<h1>Your order has been confirmed</h1><strong>Thank you for shopping with us!</strong>',
+				},
+			},
+			{},
+			[201, { transactionalEmailId: 'tRe4i' }],
+		],
+		[
+			'sms.send',
+			'/v3/sms',
+			{
+				name: 'New message',
+				content: 'Sample SMS content',
+				recipientsType: 'contacts',
+				sendSettings: {
+					senderNameId: 'SnId',
+					contacts: {
+						phoneNumberCustomFieldId: 'c2',
+						selectedCampaigns: ['cZx'],
+					},
+				},
+			},
+			{},
+			[201, { smsId: 'N', name: 'New message', recipientsType: 'contacts' }],
+		],
+		[
+			'imports.create',
+			'/v3/imports',
+			{
+				campaignId: '3Va2e',
+				fieldMapping: ['email'],
+				contacts: [['jane.doe@contoso.com']],
+			},
+			{},
+			[201, { importId: 'o6gE', status: 'uploaded' }],
+		],
+		[
+			'orders.create',
+			'/v3/shops/pf3/orders',
+			{
+				contactId: 'pV3r',
+				totalPrice: 716,
+				currency: 'PLN',
+				selectedVariants: [
+					{ variantId: 'VTB', price: 840, priceTax: 428, quantity: 2 },
+				],
+			},
+			{ shopId: 'pf3' },
+			[201, { orderId: 'fOh', totalPrice: 716, currency: 'PLN' }],
+		],
+		[
+			'contacts.upsertCustomFields',
+			'/v3/contacts/pV3r/custom-fields',
+			{ customFieldValues: [{ customFieldId: 'pas', value: ['18-35'] }] },
+			{ contactId: 'pV3r' },
+			[200, [{ customFieldId: 'pas', name: 'age', value: ['18-35'] }]],
+		],
+		[
+			'customEvents.trigger',
+			'/v3/custom-events/trigger',
+			{ name: 'lesson_finished', contactId: 'pV3r' },
+			{},
+			[202, undefined],
+		],
+	] as const)(
+		'%s posts to %s with exactly its body',
+		async (id, path, body, pathArgs, [status, reply]) => {
+			respond([status, reply]);
+			await createGetResponseOperation(id)(context(), {
+				...pathArgs,
+				...body,
+			} as never);
+			expect(sent).toHaveLength(1);
+			expect(sent[0]?.method).toBe('POST');
+			const url = sent[0]?.url;
+			expect(`${url?.origin}${url?.pathname}`).toBe(
+				`https://api.getresponse.com${path}`,
+			);
+			expect(JSON.parse(String(sent[0]?.body))).toEqual(body);
+		},
+	);
+});
+
+describe('GetResponse inputs and OAuth errors', () => {
+	it('refuses an unknown key at the top and inside a nested body object, sending nothing (Y36)', async () => {
+		respond([202, undefined]);
+		const create = createGetResponseOperation('contacts.create');
+		await expect(
+			create(context(), {
+				email: 'jane.smith@contoso.com',
+				campaign: { campaignId: 'V' },
+				extra: 1,
+			} as never),
+		).rejects.toThrow(/Invalid input/);
+		await expect(
+			create(context(), {
+				email: 'jane.smith@contoso.com',
+				campaign: { campaignId: 'V', extra: 1 },
+			} as never),
+		).rejects.toThrow(/Invalid input/);
+		expect(sent).toHaveLength(0);
+	});
+
+	it('keeps the description of an OAuth 2 error body (RFC 6749 shape)', async () => {
+		respond([
+			401,
+			{
+				error: 'invalid_token',
+				error_description: 'The access token provided is invalid',
+			},
+		]);
+		await expect(
+			createGetResponseOperation('accounts.get')(context(), {}),
+		).rejects.toThrow(
+			'GetResponse 401: The access token provided is invalid (invalid_token)',
+		);
+	});
+});
+
+describe('GetResponse risk levels', () => {
+	const meta = getresponseEndpointMeta as Record<
+		string,
+		{ riskLevel: string; irreversible?: boolean }
+	>;
+
+	it("asks before reading callbacks: their URL can carry the receiver's secret (X6)", () => {
+		expect(meta['callbacks.get']?.riskLevel).toBe('destructive');
+	});
+
+	it('rates suppression lists like the blocklists: both stop mail to addresses (X46)', () => {
+		for (const id of [
+			'suppressions.create',
+			'suppressions.update',
+			'accounts.updateBlocklist',
+			'campaigns.updateBlocklist',
+		]) {
+			expect([id, meta[id]?.riskLevel]).toEqual([id, 'destructive']);
+		}
+	});
+
+	it('rates the contact search POST a read', () => {
+		expect(meta['searchContacts.search']?.riskLevel).toBe('read');
+	});
+
+	it('a cancelled newsletter goes back to drafts; a cancelled A/B test is gone (X76)', () => {
+		expect(meta['newsletters.cancel']).toMatchObject({
+			riskLevel: 'destructive',
+		});
+		expect(meta['newsletters.cancel']?.irreversible).not.toBe(true);
+		expect(meta['abTests.cancel']).toMatchObject({
+			riskLevel: 'destructive',
+			irreversible: true,
+		});
 	});
 });

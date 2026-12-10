@@ -10,6 +10,7 @@ import {
 	getGetResponseOutputSchema,
 } from './endpoints/openapi-schema';
 import { GETRESPONSE_OPERATION_IDS } from './endpoints/operation-types';
+import { isGetResponsePagedOperation } from './endpoints/paging';
 
 const ids = getresponseOperations.map((operation) => operation.id);
 const OPERATION_COUNT = 218;
@@ -73,8 +74,7 @@ describe('getresponse-manifest.json', () => {
 				const wire = match[1];
 				const declared = Object.entries(properties).some(
 					([name, schema]) =>
-						schema['x-corsair-in'] === 'path' &&
-						(schema['x-corsair-name'] ?? name) === wire,
+						schema['x-corsair-in'] === 'path' && name === wire,
 				);
 				if (!declared) loose.push(`${operation.id}: {${wire}} undeclared`);
 			}
@@ -98,9 +98,9 @@ describe('schemas', () => {
 	});
 
 	it('requires path parameters and refuses unknown keys on body-less routes', () => {
-		let checked = 0;
-		for (const operation of getresponseOperations) {
-			if (operation.request !== 'none') continue;
+		const bodyless = getresponseOperations.filter((o) => o.request === 'none');
+		expect(bodyless).toHaveLength(153);
+		for (const operation of bodyless) {
 			const schema = getGetResponseInputSchema(operation.id);
 			if (/\{[\w.-]+\}/.test(operation.path)) {
 				expect(schema.safeParse({}).success).toBe(false);
@@ -109,34 +109,47 @@ describe('schemas', () => {
 			expect(result.error?.issues.map((issue) => issue.code)).toContain(
 				'unrecognized_keys',
 			);
-			checked++;
 		}
-		expect(checked).toBeGreaterThan(0);
 	});
 
 	it('parses JSON responses leniently: unknown fields pass', () => {
-		const failed: string[] = [];
-		let checked = 0;
-		for (const operation of getresponseOperations) {
-			if (operation.response !== 'json') continue;
+		const objects = getresponseOperations.filter((operation) => {
 			const output = operation.output ?? {};
 			const resolved =
 				typeof output.$ref === 'string'
 					? (getresponseDefinitions[output.$ref] ?? {})
 					: output;
-			if (resolved.type !== 'object' || !resolved.properties) continue;
-			checked++;
-			const parsed = getGetResponseOutputSchema(operation.id).safeParse({
-				__added_later__: { nested: true },
-			});
-			if (!parsed.success) failed.push(operation.id);
-			else
-				expect(parsed.data).toMatchObject({
-					__added_later__: { nested: true },
-				});
-		}
+			return (
+				operation.response === 'json' &&
+				resolved.type === 'object' &&
+				Boolean(resolved.properties)
+			);
+		});
+		expect(objects).toHaveLength(41);
+		const failed = objects
+			.map((operation) => ({
+				id: operation.id,
+				paged: isGetResponsePagedOperation(operation.id),
+				parsed: getGetResponseOutputSchema(operation.id).safeParse(
+					// A header-paged list carries the documented answer in `items`.
+					isGetResponsePagedOperation(operation.id)
+						? { items: { __added_later__: { nested: true } } }
+						: { __added_later__: { nested: true } },
+				),
+			}))
+			.filter(
+				({ paged, parsed }) =>
+					!parsed.success ||
+					JSON.stringify(
+						(
+							(paged
+								? (parsed.data as { items: unknown }).items
+								: parsed.data) as Record<string, unknown>
+						).__added_later__,
+					) !== '{"nested":true}',
+			)
+			.map(({ id }) => id);
 		expect(failed).toEqual([]);
-		expect(checked).toBeGreaterThan(0);
 	});
 });
 
@@ -152,19 +165,6 @@ describe('risk levels (R8)', () => {
 			)
 			.map((o) => o.id);
 		expect(wrong).toEqual([]);
-	});
-
-	it('marks every GET read except callbacks.get (X6)', () => {
-		const gets = getresponseOperations.filter((o) => o.method === 'GET');
-		expect(gets.length).toBeGreaterThan(0);
-		const wrong = gets
-			.filter(
-				(o) =>
-					getresponseEndpointMeta[o.id as keyof typeof getresponseEndpointMeta]
-						.riskLevel !== 'read',
-			)
-			.map((o) => o.id);
-		expect(wrong).toEqual(['callbacks.get']);
 	});
 
 	it('rates every non-GET operation above read, except the listed POST reads', () => {

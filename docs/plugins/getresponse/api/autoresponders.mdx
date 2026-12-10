@@ -12,7 +12,7 @@ Part of the [GetResponse API reference](/plugins/getresponse/api), which lists e
 
 `autoresponders.create`
 
-The action-based autoresponder feature has been migrated over to marketing automation. Your existing autoresponders are now converted into workflows. You can no longer create and update action-based autoresponders using our API. This request allows you to create an autoresponder. Remember to select the proper `sendSettings` - depending on `type` you need to fill corresponding setting (eg. if you selected type `delay`, then you MUST fill `delayInHours` field). An enabled autoresponder emails every contact that reaches its cycle day.
+The action-based autoresponder feature has been migrated over to marketing automation. Your existing autoresponders are now converted into workflows. You can no longer create and update action-based autoresponders through the API. This request allows you to create an autoresponder. Remember to select the proper `sendSettings` - depending on `type` you need to fill corresponding setting (eg. if you selected type `delay`, then you MUST fill `delayInHours` field). An enabled autoresponder emails every contact that reaches its cycle day. The External Lexpad token (`dataSourceToken`) is left out of the answer.
 
 **Risk:** `destructive`
 
@@ -59,7 +59,9 @@ await corsair.getresponse.api.autoresponders.create({
   externalLexpad?: {
     dataSourceUrl: string,
     dataSourceToken?: string | null
-  }
+  },
+  delayInHours?: number,
+  sendAtHour?: number
 }
 ```
 </Accordion>
@@ -240,7 +242,7 @@ await corsair.getresponse.api.autoresponders.create({
 
 `autoresponders.delete`
 
-Delete autoresponder. The deletion is permanent.
+Delete autoresponder. Takes `autoresponderId`.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -270,7 +272,7 @@ await corsair.getresponse.api.autoresponders.delete({ autoresponderId: 'Q' });
 
 `autoresponders.get`
 
-Get a single autoresponder by its ID. `fields` limits the answer to the fields you name (the ID always comes back).
+Get a single autoresponder by its ID. Takes `autoresponderId`. The External Lexpad token (`dataSourceToken`) is left out of the answer.
 
 **Risk:** `read`
 
@@ -421,7 +423,7 @@ await corsair.getresponse.api.autoresponders.get({ autoresponderId: 'Q' });
 
 `autoresponders.getStatistics`
 
-This requst returns the statistics summary for a single given autoresponder. As in all statistics, you can change the date and time range (hourly daily monthly or total). Keep in mind that all statistics date ranges are given in standard UTC period type objects. (See ISO 8601 standard) (https://app.getresponse.com/statistics.html?t=followup#total). You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.
+This requst returns the statistics summary for a single given autoresponder. As in all statistics, you can change the date and time range (hourly daily monthly or total). Keep in mind that all statistics date ranges are given in standard UTC period type objects. (See ISO 8601 standard) (https://app.getresponse.com/statistics.html?t=followup#total).
 
 **Risk:** `read`
 
@@ -443,10 +445,17 @@ await corsair.getresponse.api.autoresponders.getStatistics({ autoresponderId: 'Q
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of the list. |
+| `currentPage` | `number` | No | The page this is (GetResponse's `CurrentPage` header). |
+| `totalPages` | `number` | No | How many pages the list has at this `perPage` (`TotalPages` header). |
+| `totalCount` | `number` | No | How many items the list holds in all (`TotalCount` header). |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="items full type">
 
 ```text
 {
@@ -472,13 +481,14 @@ await corsair.getresponse.api.autoresponders.getStatistics({ autoresponderId: 'Q
 </AccordionGroup>
 
 
+
 ---
 
 ## getThumbnail
 
 `autoresponders.getThumbnail`
 
-Get the autoresponder thumbnail.
+Get the autoresponder thumbnail. Takes `size`, `autoresponderId`.
 
 **Risk:** `read`
 
@@ -515,7 +525,7 @@ await corsair.getresponse.api.autoresponders.getThumbnail({ autoresponderId: 'Q'
 
 `autoresponders.list`
 
-You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.
+Get the list of autoresponders. Returns one page as `{ items, currentPage, totalPages, totalCount }`: pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default). Takes `query[subject]`, `query[name]`, `query[status]`, `query[createdOn][from]`, `query[createdOn][to]`, `query[campaignId]` and more.
 
 **Risk:** `read`
 
@@ -546,10 +556,17 @@ await corsair.getresponse.api.autoresponders.list({});
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of the list. |
+| `currentPage` | `number` | No | The page this is (GetResponse's `CurrentPage` header). |
+| `totalPages` | `number` | No | How many pages the list has at this `perPage` (`TotalPages` header). |
+| `totalCount` | `number` | No | How many items the list holds in all (`TotalCount` header). |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="items full type">
 
 ```text
 {
@@ -611,13 +628,14 @@ await corsair.getresponse.api.autoresponders.list({});
 </AccordionGroup>
 
 
+
 ---
 
 ## listStatistics
 
 `autoresponders.listStatistics`
 
-This returns the statistics summary for selected autoresponders. You can select them by specifying the autoresponder or campaign IDs. As in all statistics, you can change the date and time range (hourly daily monthly or total). Keep in mind that all statistics date ranges are given in standard UTC period type objects. (See ISO 8601 standard) (https://app.getresponse.com/statistics.html?t=followup#total). You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.
+This returns the statistics summary for selected autoresponders. You can select them by specifying the autoresponder or campaign IDs. As in all statistics, you can change the date and time range (hourly daily monthly or total). Keep in mind that all statistics date ranges are given in standard UTC period type objects. (See ISO 8601 standard) (https://app.getresponse.com/statistics.html?t=followup#total).
 
 **Risk:** `read`
 
@@ -640,10 +658,17 @@ await corsair.getresponse.api.autoresponders.listStatistics({});
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of the list. |
+| `currentPage` | `number` | No | The page this is (GetResponse's `CurrentPage` header). |
+| `totalPages` | `number` | No | How many pages the list has at this `perPage` (`TotalPages` header). |
+| `totalCount` | `number` | No | How many items the list holds in all (`TotalCount` header). |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="items full type">
 
 ```text
 {
@@ -669,13 +694,14 @@ await corsair.getresponse.api.autoresponders.listStatistics({});
 </AccordionGroup>
 
 
+
 ---
 
 ## update
 
 `autoresponders.update`
 
-The action-based autoresponder feature has been migrated over to marketing automation. Your existing autoresponders are now converted into workflows. You can no longer create and update action-based autoresponders using our API. This method allows you to update an autoresponder. The same rules as in creating an autoresponder apply. Can enable an autoresponder or change what it sends to contacts on its cycle day.
+The action-based autoresponder feature has been migrated over to marketing automation. Your existing autoresponders are now converted into workflows. You can no longer create and update action-based autoresponders through the API. This method allows you to update an autoresponder. The same rules as in creating an autoresponder apply. Can enable an autoresponder or change what it sends to contacts on its cycle day. The External Lexpad token (`dataSourceToken`) is left out of the answer.
 
 **Risk:** `destructive`
 
@@ -717,7 +743,9 @@ await corsair.getresponse.api.autoresponders.update({
   externalLexpad?: {
     dataSourceUrl: string,
     dataSourceToken?: string | null
-  }
+  },
+  delayInHours?: number,
+  sendAtHour?: number
 }
 ```
 </Accordion>

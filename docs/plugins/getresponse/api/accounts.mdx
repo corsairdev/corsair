@@ -12,7 +12,7 @@ Part of the [GetResponse API reference](/plugins/getresponse/api), which lists e
 
 `accounts.get`
 
-Account information. `fields` limits the answer to the fields you name (the ID always comes back).
+Account information.
 
 **Risk:** `read`
 
@@ -113,7 +113,7 @@ await corsair.getresponse.api.accounts.getBadge({});
 
 `accounts.getBilling`
 
-Billing information. `fields` limits the answer to the fields you name (the ID always comes back).
+Billing information.
 
 **Risk:** `read`
 
@@ -175,7 +175,7 @@ await corsair.getresponse.api.accounts.getBilling({});
 
 `accounts.getBlocklist`
 
-Returns account blocklist masks.
+Returns account blocklist masks. Takes `query[mask]`.
 
 **Risk:** `read`
 
@@ -205,7 +205,7 @@ await corsair.getresponse.api.accounts.getBlocklist({});
 
 `accounts.getSendingLimits`
 
-Send limits. `fields` limits the answer to the fields you name (the ID always comes back).
+Returns the account's email sending limits: for each time frame (`timeFrame`, in seconds) how many sends it allows (`limit`) and how many it has used (`used`).
 
 **Risk:** `read`
 
@@ -261,10 +261,17 @@ await corsair.getresponse.api.accounts.listIndustries({});
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of the list. |
+| `currentPage` | `number` | No | The page this is (GetResponse's `CurrentPage` header). |
+| `totalPages` | `number` | No | How many pages the list has at this `perPage` (`TotalPages` header). |
+| `totalCount` | `number` | No | How many items the list holds in all (`TotalCount` header). |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="items full type">
 
 ```text
 {
@@ -277,13 +284,14 @@ await corsair.getresponse.api.accounts.listIndustries({});
 </AccordionGroup>
 
 
+
 ---
 
 ## listLoginHistory
 
 `accounts.listLoginHistory`
 
-History of logins. Pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default); a page past the last one comes back as an empty list.
+History of logins. Returns one page as `{ items, currentPage, totalPages, totalCount }`: pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default).
 
 **Risk:** `read`
 
@@ -301,10 +309,17 @@ await corsair.getresponse.api.accounts.listLoginHistory({});
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of the list. |
+| `currentPage` | `number` | No | The page this is (GetResponse's `CurrentPage` header). |
+| `totalPages` | `number` | No | How many pages the list has at this `perPage` (`TotalPages` header). |
+| `totalCount` | `number` | No | How many items the list holds in all (`TotalCount` header). |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="items full type">
 
 ```text
 {
@@ -316,6 +331,7 @@ await corsair.getresponse.api.accounts.listLoginHistory({});
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---
@@ -363,7 +379,7 @@ await corsair.getresponse.api.accounts.listTimezones({});
 
 `accounts.update`
 
-Update account. Takes `firstName`, `lastName`, `companyName`, `phone`, `state`, `city`, `street`, `zipCode` and more
+Update account. Takes `firstName`, `lastName`, `companyName`, `phone`, `state`, `city`, `street`, `zipCode` and more.
 
 **Risk:** `write`
 
@@ -453,7 +469,7 @@ await corsair.getresponse.api.accounts.update({
 
 `accounts.updateBadge`
 
-Turn on/off the GetResponse Badge. Takes `status`, `type`
+Turn on/off the GetResponse Badge. Takes `status`, `type`.
 
 **Risk:** `write`
 
@@ -484,13 +500,13 @@ await corsair.getresponse.api.accounts.updateBadge({ status: 'enabled' });
 
 `accounts.updateBlocklist`
 
-Update account blocklist. Takes `masks` Adds or removes blocked addresses and domains for the whole account.
+Update account blocklist. Takes `masks`. Adds or removes blocked addresses and domains for the whole account.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.getresponse.api.accounts.updateBlocklist({
-	masks: ['jack@somedomain.com', '@spammer.net'],
+	masks: ['jack@contoso.com', '@spammer.net'],
 });
 ```
 

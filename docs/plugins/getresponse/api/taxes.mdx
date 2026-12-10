@@ -49,7 +49,7 @@ await corsair.getresponse.api.taxes.create({ shopId: 'pf3', name: 'VAT', rate: 2
 
 `taxes.delete`
 
-Delete tax by ID. The deletion is permanent.
+Delete tax by ID. Takes `shopId`, `taxId`.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -117,7 +117,7 @@ await corsair.getresponse.api.taxes.get({ shopId: 'pf3', taxId: 'Sk' });
 
 `taxes.list`
 
-Sending GET request to this URL returns a collection of tax resources that belong to the given shop. You can narrow down the list of resources by passing proper query parameters (the list of which you can find below, in the request params section). You can basically search by: * name * createdOn You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.
+Sending GET request to this URL returns a collection of tax resources that belong to the given shop. You can narrow down the list of resources by passing proper query parameters (the list of which you can find below, in the request params section). You can basically search by: * name * createdOn
 
 **Risk:** `read`
 
@@ -140,10 +140,17 @@ await corsair.getresponse.api.taxes.list({ shopId: 'pf3' });
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of the list. |
+| `currentPage` | `number` | No | The page this is (GetResponse's `CurrentPage` header). |
+| `totalPages` | `number` | No | How many pages the list has at this `perPage` (`TotalPages` header). |
+| `totalCount` | `number` | No | How many items the list holds in all (`TotalCount` header). |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="items full type">
 
 ```text
 {
@@ -157,6 +164,7 @@ await corsair.getresponse.api.taxes.list({ shopId: 'pf3' });
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---

@@ -12,7 +12,7 @@ Part of the [GetResponse API reference](/plugins/getresponse/api), which lists e
 
 `folders.create`
 
-Create a folder. Takes `name`
+Create a folder. Takes `name`.
 
 **Risk:** `write`
 
@@ -51,7 +51,7 @@ await corsair.getresponse.api.folders.create({ name: 'sample folder' });
 
 `folders.delete`
 
-Delete folder by folder ID. The deletion is permanent.
+Delete folder by folder ID. Takes `folderId`.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -81,7 +81,7 @@ await corsair.getresponse.api.folders.delete({ folderId: 'Pa5' });
 
 `folders.list`
 
-You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.
+Get the list of folders. Returns one page as `{ items, currentPage, totalPages, totalCount }`: pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default). Takes `query[name]`, `sort[name]`, `sort[size]`, `sort[createdOn]`.
 
 **Risk:** `read`
 
@@ -103,10 +103,17 @@ await corsair.getresponse.api.folders.list({});
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of the list. |
+| `currentPage` | `number` | No | The page this is (GetResponse's `CurrentPage` header). |
+| `totalPages` | `number` | No | How many pages the list has at this `perPage` (`TotalPages` header). |
+| `totalCount` | `number` | No | How many items the list holds in all (`TotalCount` header). |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="items full type">
 
 ```text
 {
@@ -118,6 +125,7 @@ await corsair.getresponse.api.folders.list({});
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---

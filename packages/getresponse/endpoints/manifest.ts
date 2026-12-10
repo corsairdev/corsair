@@ -28,23 +28,10 @@ const OperationSchema = z
 		request: z.enum(['json', 'multipart', 'none']),
 		/** `json`: a JSON body. `file`: bytes returned as a Files output. `empty`: a 2xx with no body. */
 		response: z.enum(['json', 'file', 'empty']),
-		/** A JSON route that may also answer with no body. */
-		emptyOk: z.literal(true).optional(),
 		/** The content types a `file` route documents. */
 		fileTypes: z.array(z.string()).optional(),
-		/** Body fields the vendor sets itself (readOnly): dropped before sending. */
-		serverSetFields: z.array(z.string()).optional(),
 		/** A route whose 429 means a daily quota is spent: sent once, never retried. */
 		singleAttempt: z.literal(true).optional(),
-		/**
-		 * A JSON list route that sends its next-page token only in a response
-		 * header: the output is `{ <items>: [...], nextCursor }`, and the
-		 * token goes back in the `input` field.
-		 */
-		headerCursor: z
-			.object({ header: z.string(), items: z.string(), input: z.string() })
-			.strict()
-			.optional(),
 		input: OpenApiSchemaDocument,
 		output: OpenApiSchemaDocument.optional(),
 	})

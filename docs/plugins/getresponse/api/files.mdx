@@ -12,7 +12,7 @@ Part of the [GetResponse API reference](/plugins/getresponse/api), which lists e
 
 `files.create`
 
-Create a file. Takes `content`, `name`, `extension`, `folder` The file is served from a public URL anyone can open.
+Create a file. Takes `content`, `name`, `extension`, `folder`. The file is served from a public URL anyone can open.
 
 **Risk:** `destructive`
 
@@ -92,7 +92,7 @@ await corsair.getresponse.api.files.create({
 
 `files.delete`
 
-Delete file by file ID. The deletion is permanent.
+Delete file by file ID. Takes `fileId`.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -122,7 +122,7 @@ await corsair.getresponse.api.files.delete({ fileId: '6Yh' });
 
 `files.get`
 
-Get file by ID. `fields` limits the answer to the fields you name (the ID always comes back).
+Get file by ID. Takes `fileId`.
 
 **Risk:** `read`
 
@@ -210,7 +210,7 @@ await corsair.getresponse.api.files.getQuota({});
 
 `files.list`
 
-By default, you can only search files in the root directory. To search for files in all folders, use the parameter `query[allFolders]=true`. To search for files in a specified folder, use the parameter `query[folderId]=`. Note: these two parameters can't be used together. You can filter the resource using criteria specified as `query[*]`. You can provide multiple criteria, to use AND logic. You can sort the resource using parameters specified as `sort[*]`. You can specify multiple fields to sort by.
+By default, you can only search files in the root directory. To search for files in all folders, use the parameter `query[allFolders]=true`. To search for files in a specified folder, use the parameter `query[folderId]=`. Note: these two parameters can't be used together.
 
 **Risk:** `read`
 
@@ -235,10 +235,17 @@ await corsair.getresponse.api.files.list({});
 
 
 
-**Output:** `object[]`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of the list. |
+| `currentPage` | `number` | No | The page this is (GetResponse's `CurrentPage` header). |
+| `totalPages` | `number` | No | How many pages the list has at this `perPage` (`TotalPages` header). |
+| `totalCount` | `number` | No | How many items the list holds in all (`TotalCount` header). |
 
 <AccordionGroup>
-<Accordion title="Output full type">
+<Accordion title="items full type">
 
 ```text
 {
@@ -262,6 +269,7 @@ await corsair.getresponse.api.files.list({});
 ```
 </Accordion>
 </AccordionGroup>
+
 
 
 ---

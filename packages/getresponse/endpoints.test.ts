@@ -11,7 +11,6 @@ import {
 	getresponseDefinitions,
 	getresponseOperations,
 } from './endpoints/manifest';
-import { customerMapKeys } from './endpoints/openapi-schema';
 import { queryValue } from './endpoints/operations';
 import type { GetResponseContext } from './index';
 
@@ -148,14 +147,8 @@ describe('every operation', () => {
 				// `unknown` because property schemas are raw JSON Schema documents.
 				Record<string, unknown>
 			>;
-			const byWire = new Map(
-				Object.entries(properties).map(([name, schema]) => [
-					(schema['x-corsair-name'] as string | undefined) ?? name,
-					name,
-				]),
-			);
 			const route = operation.path.replace(/\{(\w+)\}/g, (_, wire: string) =>
-				encodeURIComponent(String(args[byWire.get(wire) ?? wire])),
+				encodeURIComponent(String(args[wire])),
 			);
 			expect(url.host).toBe(base.host);
 			expect(decodeURIComponent(url.pathname)).toBe(
@@ -167,9 +160,7 @@ describe('every operation', () => {
 				const body = JSON.parse(String(calls[0]?.body ?? '{}'));
 				for (const [name, value] of Object.entries(args)) {
 					const where = properties[name]?.['x-corsair-in'] ?? 'body';
-					const wire =
-						(properties[name]?.['x-corsair-name'] as string | undefined) ??
-						name;
+					const wire = name;
 					if (where === 'body') {
 						// Every body field of the example goes out as sent.
 						expect([wire, body[wire]]).toEqual([wire, value]);
@@ -191,10 +182,8 @@ describe('every operation', () => {
 					!Array.isArray(value)
 				)
 					continue;
-				const wire =
-					(properties[name]?.['x-corsair-name'] as string | undefined) ?? name;
-				const join = properties[name]?.['x-corsair-join'] as string | undefined;
-				const sent = queryValue(value, join);
+				const wire = name;
+				const sent = queryValue(value);
 				expect([wire, url.searchParams.getAll(wire)]).toEqual([
 					wire,
 					(Array.isArray(sent) ? sent : [sent]).map(String),
@@ -253,10 +242,7 @@ describe('requests', () => {
 describe('responses', () => {
 	it('refuses an object route that answers a list', async () => {
 		const operation = getresponseOperations.find(
-			(o) =>
-				o.response === 'json' &&
-				!o.emptyOk &&
-				resolveSchema(o.output).type === 'object',
+			(o) => o.response === 'json' && resolveSchema(o.output).type === 'object',
 		);
 		assert.ok(operation);
 		reply(200, [1, 2]);
@@ -340,7 +326,7 @@ describe('errors', () => {
 		expect(text).toContain('[email] is already a member');
 	});
 
-	it('scrubs file names and map keys the caller chose', () => {
+	it('scrubs the file names and form values the caller sent', () => {
 		const form = new FormData();
 		form.append('note', 'quarterly plan');
 		form.append(
@@ -366,28 +352,10 @@ describe('errors', () => {
 			},
 			'x',
 		);
-		const clean = withoutRequestData(error, KEY, GETRESPONSE_API_BASE, [
-			'bob@northwindlabs.co',
-		]);
+		const clean = withoutRequestData(error, KEY);
 		expect(clean.message).not.toContain('alice@northwindlabs.co');
 		expect(clean.message).not.toContain('bob@northwindlabs.co');
 		expect(clean.message).not.toContain('quarterly plan');
-	});
-
-	it('finds the keys a caller chose inside map fields', () => {
-		const schema = {
-			type: 'object',
-			properties: {
-				name: { type: 'string' },
-				metadata: { type: 'object', additionalProperties: { type: 'string' } },
-			},
-		};
-		expect(
-			customerMapKeys(schema, {
-				name: 'x',
-				metadata: { 'carol@northwindlabs.co': 'y' },
-			}),
-		).toEqual(['carol@northwindlabs.co']);
 	});
 
 	it('sends a single-attempt request once, even on a 429', async () => {
