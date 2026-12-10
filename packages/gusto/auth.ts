@@ -56,6 +56,36 @@ export function gustoEnvironmentOf(options?: {
 	return parseGustoEnvironment(options?.environment) ?? 'production';
 }
 
+/**
+ * Gusto's reason for a failed token_info call: an OAuth `{ error,
+ * error_description }` body or an API `{ errors: [{ category, message }] }`
+ * body, else the status text. The body carries no token.
+ */
+async function tokenInfoReason(response: Response): Promise<string> {
+	const text = await response.text().catch(() => '');
+	try {
+		const body = JSON.parse(text) as {
+			error?: unknown;
+			error_description?: unknown;
+			errors?: { category?: unknown; message?: unknown }[];
+		};
+		if (typeof body.error === 'string') {
+			return typeof body.error_description === 'string'
+				? `${body.error_description} (${body.error})`
+				: body.error;
+		}
+		const first = Array.isArray(body.errors) ? body.errors[0] : undefined;
+		if (first && typeof first.message === 'string') {
+			return typeof first.category === 'string'
+				? `${first.message} (${first.category})`
+				: first.message;
+		}
+	} catch {
+		// Not JSON: the status text below.
+	}
+	return response.statusText || 'no reason given';
+}
+
 /** Waits before the 2nd and 3rd token_info attempt. */
 const TOKEN_INFO_RETRY_MS = [1000, 2000];
 
@@ -64,8 +94,10 @@ const TOKEN_INFO_RETRY_MS = [1000, 2000];
  * `resource.uuid` when `resource.type` is `Company`): webhook events name it
  * as `resource_uuid`. Gusto's token response carries no company id, so this
  * asks the API. Core keeps an account's previous company link when this
- * answers null, so a 429, a 5xx or a network failure is tried twice more
- * before giving up.
+ * answers null, so a 429, a 5xx or a network failure is tried twice more.
+ * A lookup that still fails throws with Gusto's status, code and description
+ * (Y75), which core logs, instead of failing silently.
+ * A token that isn't for a company (a system token) links nothing.
  */
 export function createGustoTenantLinkResolver(
 	environment: GustoEnvironment,
@@ -75,6 +107,7 @@ export function createGustoTenantLinkResolver(
 		const accessToken = tokens.access_token;
 		if (!accessToken) return null;
 		for (let attempt = 0; ; attempt++) {
+			let failure: Error;
 			let retryable = false;
 			try {
 				const response = await fetch(
@@ -97,11 +130,17 @@ export function createGustoTenantLinkResolver(
 					return uuid ? { linkType: 'company_uuid', externalId: uuid } : null;
 				}
 				retryable = response.status === 429 || response.status >= 500;
-			} catch {
+				failure = new Error(
+					`Gusto token_info ${response.status}: ${await tokenInfoReason(response)}`,
+				);
+			} catch (error) {
 				retryable = true;
+				failure = new Error(
+					`Gusto token_info could not be reached: ${error instanceof Error ? error.message : 'network error'}`,
+				);
 			}
 			const wait = retryMs[attempt];
-			if (!retryable || wait === undefined) return null;
+			if (!retryable || wait === undefined) throw failure;
 			await new Promise((resolve) => setTimeout(resolve, wait));
 		}
 	};

@@ -733,7 +733,7 @@ export const gustoEndpointMeta = {
 	'payrollSyncs.create': {
 		riskLevel: 'destructive',
 		description:
-			"Initiate a payroll sync for a company. A payroll sync takes approved time sheet data and syncs it to the company's payroll. Asynchronous processing This endpoint triggers an asynchronous operation — the response will return immediately with a status of `pending` while the sync processes in the background. **To track completion:** Subscribe (via POST /v1/webhook_subscriptions) to `PayrollSync` webhook events. Gusto scope: payroll_syncs:write.",
+			"Initiate a payroll sync for a company. A payroll sync takes approved time sheet data and syncs it to the company's payroll. Asynchronous processing This endpoint triggers an asynchronous operation — the response will return immediately with a status of `pending` while the sync processes in the background. To track completion, read the sync with payrollSyncs.get, or receive `PayrollSync` webhook events (the subscription is set up in the Gusto Developer Portal or with Gusto's webhook subscription API, which takes the app's system access token). Gusto scope: payroll_syncs:write.",
 	},
 	'payrollSyncs.get': {
 		riskLevel: 'read',
@@ -911,9 +911,9 @@ export const gustoEndpointMeta = {
 			'Get all time off requests, past and present, for a company. In order to reduce the number of time off requests returned in a single response, or to retrieve time off requests from a time period of interest, you may use the `start_date` and `end_date` parameters. You may provide both or either parameters to scope the returned data. For example: `?start_date=2019-01-01` Returns all time off requests where the request start date is equal to or after January 1, 2019. `?end_date=2019-01-01` Returns all time off requests where the request end date is equal to or before January 1, 2019. Gusto scope: time_off_requests:read.',
 	},
 	'timeSheetBatches.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create or update up to 500 time sheets for a company in one request. Set `batch_action` to `create` to create new time sheets, or to `update` to update existing time sheets. One action applies to the whole batch. Gusto validates every time sheet when it receives the request. If one time sheet is invalid, Gusto rejects the whole batch with a 422 response and processes no time sheets. Gusto also rejects the batch if two time sheets for the same employee or contractor have overlapping shifts. Asynchronous processing This endpoint triggers an asynchronous operation—the response will return immediately with a status of `pending` while the batch processes in the background. A batch can also mark time sheets approved or rejected. Hours reach payroll only when someone syncs them in Gusto or calls payrollSyncs.create, which needs approval. Gusto scope: time_sheet:write.',
+			'Create or update up to 500 time sheets for a company in one request. Set `batch_action` to `create` to create new time sheets, or to `update` to update existing time sheets. One action applies to the whole batch. Gusto validates every time sheet when it receives the request. If one time sheet is invalid, Gusto rejects the whole batch with a 422 response and processes no time sheets. Gusto also rejects the batch if two time sheets for the same employee or contractor have overlapping shifts. Asynchronous processing This endpoint triggers an asynchronous operation—the response will return immediately with a status of `pending` while the batch processes in the background. A batch can mark time sheets approved, and approved hours are what payrollSyncs.create pays, so the call needs approval. The single time sheet routes take no status. Gusto scope: time_sheet:write.',
 	},
 	'timeSheetBatches.get': {
 		riskLevel: 'read',

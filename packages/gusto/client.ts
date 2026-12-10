@@ -132,6 +132,9 @@ export const GUSTO_MAX_RETRIES = 3;
 /** The longest wait before a retry; a longer `Retry-After` fails at once. */
 export const GUSTO_MAX_RETRY_WAIT_MS = 60_000;
 
+/** The longest the 429 waits of one call may add up to (Y64). */
+export const GUSTO_MAX_TOTAL_RETRY_WAIT_MS = 60_000;
+
 /**
  * The wait before retrying a failed call, or undefined when it must not be
  * retried: not a 429, out of retries, a wait past a minute.
@@ -139,10 +142,14 @@ export const GUSTO_MAX_RETRY_WAIT_MS = 60_000;
 export function gustoRetryWaitMs(
 	error: ApiError,
 	attempt: number,
+	waited = 0,
 ): number | undefined {
 	if (error.status !== 429 || attempt > GUSTO_MAX_RETRIES) return undefined;
 	const wait = error.retryAfter ?? 1000 * 2 ** (attempt - 1);
-	return wait > GUSTO_MAX_RETRY_WAIT_MS ? undefined : wait;
+	return wait > GUSTO_MAX_RETRY_WAIT_MS ||
+		waited + wait > GUSTO_MAX_TOTAL_RETRY_WAIT_MS
+		? undefined
+		: wait;
 }
 
 function mediaTypeFor(options: GustoRequest): string | undefined {
@@ -173,6 +180,7 @@ export async function makeGustoRequest(
 		mediaType: mediaTypeFor(options),
 		...(options.responseType ? { responseType: options.responseType } : {}),
 	};
+	let waited = 0;
 	for (let attempt = 1; ; attempt++) {
 		try {
 			return await request<unknown>(config, requestOptions, {
@@ -181,10 +189,11 @@ export async function makeGustoRequest(
 		} catch (error) {
 			const wait =
 				error instanceof ApiError
-					? gustoRetryWaitMs(error, attempt)
+					? gustoRetryWaitMs(error, attempt, waited)
 					: undefined;
 			if (wait !== undefined) {
 				await new Promise((done) => setTimeout(done, wait));
+				waited += wait;
 				continue;
 			}
 			if (error instanceof ApiError) {
@@ -279,6 +288,7 @@ export async function makeGustoPagedRequest(
 	};
 	const headers: Record<string, string> = { ...config.HEADERS };
 	if (options.body !== undefined) headers['Content-Type'] = 'application/json';
+	let waited = 0;
 	for (let attempt = 1; ; attempt++) {
 		const response = await fetch(url, {
 			method: options.method,
@@ -309,9 +319,10 @@ export async function makeGustoPagedRequest(
 				response.statusText || `HTTP ${response.status}`,
 				retryAfter === undefined ? undefined : { retryAfter },
 			);
-			const wait = gustoRetryWaitMs(error, attempt);
+			const wait = gustoRetryWaitMs(error, attempt, waited);
 			if (wait !== undefined) {
 				await new Promise((done) => setTimeout(done, wait));
+				waited += wait;
 				continue;
 			}
 			throw withoutRequestData(error, ctx.key, base, options.plain);

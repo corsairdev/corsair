@@ -138,6 +138,55 @@ function resolve(value: unknown): unknown {
  * when a member is not a plain object.
  */
 // `unknown` because allOf members are raw provider JSON Schema documents, resolved and checked below.
+/** JSON Schema types of a schema, when it names any. */
+function typesOf(value: OpenApiDocument): Set<string> | undefined {
+	if (typeof value.type === 'string') return new Set([value.type]);
+	if (Array.isArray(value.type)) {
+		return new Set(value.type.filter((type) => typeof type === 'string'));
+	}
+	return undefined;
+}
+
+/**
+ * Whether two schemas for one field disagree on its type anywhere (a string
+ * here, a number there, or inside a list's items or an object's fields). An
+ * intersection of those takes no value at all (Y74), so they merge to a union.
+ */
+// `unknown` because both are raw provider JSON Schema values.
+function typesConflict(left: unknown, right: unknown, depth = 0): boolean {
+	const a = resolve(left);
+	const b = resolve(right);
+	if (depth > 12 || !isRecord(a) || !isRecord(b)) return false;
+	const aTypes = typesOf(a);
+	const bTypes = typesOf(b);
+	if (aTypes && bTypes) {
+		const numeric = (types: Set<string>) =>
+			types.has('number') || types.has('integer');
+		const shared =
+			[...aTypes].some((type) => bTypes.has(type)) ||
+			(numeric(aTypes) && numeric(bTypes));
+		if (!shared) return true;
+	}
+	if (
+		a.items !== undefined &&
+		b.items !== undefined &&
+		typesConflict(a.items, b.items, depth + 1)
+	) {
+		return true;
+	}
+	if (isRecord(a.properties) && isRecord(b.properties)) {
+		for (const [name, schema] of Object.entries(a.properties)) {
+			if (
+				name in b.properties &&
+				typesConflict(schema, b.properties[name], depth + 1)
+			) {
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
 function mergeAllOf(members: unknown[]): OpenApiDocument | undefined {
 	// `unknown` is necessary because merged property schemas are provider JSON Schema values.
 	const properties: Record<string, unknown> = {};
@@ -170,8 +219,12 @@ function mergeAllOf(members: unknown[]): OpenApiDocument | undefined {
 			for (const [name, schema] of Object.entries(part.properties)) {
 				// A property two members both declare must satisfy both, so neither
 				// member's constraints (a minimum, an enum) are lost.
-				properties[name] =
-					name in properties ? { allOf: [properties[name], schema] } : schema;
+				// A field typed differently by two members (Y74) takes either.
+				properties[name] = !(name in properties)
+					? schema
+					: typesConflict(properties[name], schema)
+						? { anyOf: [properties[name], schema] }
+						: { allOf: [properties[name], schema] };
 			}
 		}
 		if (Array.isArray(part.required)) {

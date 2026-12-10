@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { gustoErrorMessage } from './client';
 import { createGustoOperation } from './endpoints';
 import { gustoEndpointMeta } from './endpoints/catalog';
+import { gustoOperationFor } from './endpoints/openapi-schema';
 import type { GustoContext } from './index';
 import { gusto } from './index';
 
@@ -402,13 +403,14 @@ describe('risk levels (Y29, Y38)', () => {
 		}
 	});
 
-	it('rates single and batch time sheet writes the same (payrollSyncs.create moves hours to payroll)', () => {
-		for (const id of [
-			'timeSheets.create',
-			'timeSheets.update',
-			'timeSheetBatches.create',
-		] as const) {
+	it('needs approval for a batch that can approve time sheets (X43); single time sheets take no status', () => {
+		expect(gustoEndpointMeta['timeSheetBatches.create'].riskLevel).toBe(
+			'destructive',
+		);
+		for (const id of ['timeSheets.create', 'timeSheets.update'] as const) {
 			expect(gustoEndpointMeta[id].riskLevel).toBe('write');
+			const properties = gustoOperationFor(id).input.properties ?? {};
+			expect(Object.keys(properties)).not.toContain('status');
 		}
 	});
 

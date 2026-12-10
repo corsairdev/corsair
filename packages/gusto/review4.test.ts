@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ApiError } from 'corsair/http';
 import { createGustoTenantLinkResolver } from './auth';
-import { gustoRetryAfterMs } from './client';
+import { gustoRetryAfterMs, gustoRetryWaitMs } from './client';
 import { createGustoOperation } from './endpoints';
 import { gustoManifest } from './endpoints/manifest';
 import {
@@ -244,8 +244,14 @@ describe('company lookup after sign-in', () => {
 		expect(spy).toHaveBeenCalledTimes(2);
 	});
 
-	it('gives up at once on an answer that will not change (a 401)', async () => {
-		const spy = answer([401, { error: 'invalid_token' }]);
+	it("gives up at once on a 401 and keeps Gusto's code and description (Y75)", async () => {
+		const spy = answer([
+			401,
+			{
+				error: 'invalid_token',
+				error_description: 'The access token is invalid',
+			},
+		]);
 		await expect(
 			createGustoTenantLinkResolver(
 				'production',
@@ -253,8 +259,36 @@ describe('company lookup after sign-in', () => {
 			)({
 				access_token: 'access-token-1',
 			} as never),
-		).resolves.toBeNull();
+		).rejects.toThrow(
+			'Gusto token_info 401: The access token is invalid (invalid_token)',
+		);
 		expect(spy).toHaveBeenCalledTimes(1);
+	});
+
+	it('says why after the last retry instead of returning nothing', async () => {
+		const spy = answer(
+			[
+				503,
+				{ errors: [{ category: 'server_error', message: 'Try again later' }] },
+			],
+			[
+				503,
+				{ errors: [{ category: 'server_error', message: 'Try again later' }] },
+			],
+			[
+				503,
+				{ errors: [{ category: 'server_error', message: 'Try again later' }] },
+			],
+		);
+		await expect(
+			createGustoTenantLinkResolver(
+				'production',
+				[0, 0],
+			)({
+				access_token: 'access-token-1',
+			} as never),
+		).rejects.toThrow('Gusto token_info 503: Try again later (server_error)');
+		expect(spy).toHaveBeenCalledTimes(3);
 	});
 });
 
@@ -266,25 +300,29 @@ describe('response contracts', () => {
 		),
 	) as Record<string, { body: Record<string, unknown> }[]>;
 
-	it("parses a payroll whose employees have deductions, as a number or Gusto's older decimal string", () => {
-		const payroll = examples['payrolls.get']?.[0]?.body ?? {};
-		const schema = getGustoResponseBodySchema('payrolls.get');
-		for (const amount of [25, '25.00']) {
-			// The client's "" -> null walk runs first, as on every answer (Y35).
-			const parsed = schema.safeParse(
-				gustoEmptyAsNull(schema, {
-					...payroll,
-					employee_compensations: [
-						{
-							employee_uuid: EMPLOYEE,
-							deductions: [{ name: '401k', amount, amount_type: 'fixed' }],
-						},
-					],
-				}),
-			);
-			expect(parsed.error?.issues).toBeUndefined();
-		}
-	});
+	it.each(['payrolls.get', 'payrolls.update', 'payrolls.prepare'])(
+		"%s parses employees with deductions, as a number or Gusto's older decimal string (Y74)",
+		(id) => {
+			const payroll =
+				examples[id]?.[0]?.body ?? examples['payrolls.get']?.[0]?.body ?? {};
+			const schema = getGustoResponseBodySchema(id);
+			for (const amount of [25, '25.00']) {
+				// The client's "" -> null walk runs first, as on every answer (Y35).
+				const parsed = schema.safeParse(
+					gustoEmptyAsNull(schema, {
+						...payroll,
+						employee_compensations: [
+							{
+								employee_uuid: EMPLOYEE,
+								deductions: [{ name: '401k', amount, amount_type: 'fixed' }],
+							},
+						],
+					}),
+				);
+				expect(parsed.error?.issues).toBeUndefined();
+			}
+		},
+	);
 
 	it("types the grouped contractor's id as the UUID string Gusto sends", () => {
 		const summary = gustoManifest.definitions['Contractor-Payment-Summary'] as {
@@ -303,5 +341,82 @@ describe('response contracts', () => {
 		expect(schema.safeParse(gustoEmptyAsNull(schema, grouped)).success).toBe(
 			true,
 		);
+	});
+});
+
+describe('secret-looking answer fields (Y27 addendum)', () => {
+	// otp, pin, passcode, password, signature, and names ending in key, token or
+	// secret, at any depth and in every union member.
+	const SECRET_NAME =
+		/(^|_)(otp|pin|passcode|password|signature)($|_)|(key|token|secret)s?$/i;
+	// None of these is a credential: an error category name, the caller's own
+	// batch idempotency key, label keys, and a timestamp.
+	const KNOWN = [
+		'error_key',
+		'idempotency_key',
+		'key',
+		'last_password_resent_at',
+	];
+
+	it('finds only the known non-secret fields in any answer', () => {
+		const found = new Set<string>();
+		const definitions = gustoManifest.definitions as Record<string, unknown>;
+		// `unknown` because the schema is a raw JSON Schema node.
+		const visit = (node: unknown, seen: readonly string[]) => {
+			if (typeof node !== 'object' || node === null) return;
+			const schema = node as Record<string, unknown>;
+			if (typeof schema.$ref === 'string') {
+				const name = schema.$ref.split('/').pop() ?? '';
+				if (seen.includes(name)) return;
+				visit(definitions[name], [...seen, name]);
+				return;
+			}
+			for (const key of ['allOf', 'anyOf', 'oneOf'] as const) {
+				const members = schema[key];
+				if (Array.isArray(members)) {
+					for (const member of members) visit(member, seen);
+				}
+			}
+			const properties = schema.properties;
+			if (typeof properties === 'object' && properties !== null) {
+				for (const [name, inner] of Object.entries(properties)) {
+					if (SECRET_NAME.test(name)) found.add(name);
+					visit(inner, seen);
+				}
+			}
+			visit(schema.items, seen);
+			visit(schema.additionalProperties, seen);
+		};
+		for (const operation of gustoManifest.operations) {
+			visit((operation as { output?: unknown }).output, []);
+		}
+		expect([...found].sort()).toEqual(KNOWN);
+	});
+});
+
+describe('total 429 wait (Y64)', () => {
+	function tooMany(retryAfter?: number) {
+		return new ApiError(
+			{
+				method: 'GET',
+				url: '/v1/companies/{company_id}/employees',
+			} as ConstructorParameters<typeof ApiError>[0],
+			{
+				url: 'https://api.gusto.com/v1/companies/x/employees',
+				ok: false,
+				status: 429,
+				statusText: 'Too Many Requests',
+				body: undefined,
+			},
+			'Gusto 429',
+			retryAfter === undefined ? undefined : { retryAfter },
+		);
+	}
+
+	it('stops retrying once the waits of one call would pass a minute', () => {
+		expect(gustoRetryWaitMs(tooMany(40_000), 1, 0)).toBe(40_000);
+		expect(gustoRetryWaitMs(tooMany(40_000), 2, 40_000)).toBeUndefined();
+		expect(gustoRetryWaitMs(tooMany(), 3, 3000)).toBe(4000);
+		expect(gustoRetryWaitMs(tooMany(), 3, 57_000)).toBeUndefined();
 	});
 });
