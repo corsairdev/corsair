@@ -1381,14 +1381,27 @@ describe('review 6 rules (Y106, Y117)', () => {
 	afterEach(() => jest.restoreAllMocks());
 
 	it("keeps the whole reason when a value with no letter or digit was sent under an identifier and a person's name (Y106)", async () => {
-		const reason =
-			"Subscriber ' ' not found - check name ' ' and ad_tracking '-'";
+		// An identifier: the email is checked as an address before it is sent
+		// (Y103), so a blank id goes under the split test component id, the
+		// one free-text id in the reference.
+		const missing = "Component ' ' not found - check ' ' and '-'";
+		respond([404, errorBody(missing, 'NotFoundError')]);
+		await expect(
+			op('webFormSplitTests.getComponent')(context(), {
+				accountId: 123,
+				listId: 456,
+				splitTestId: 789,
+				splitTestComponentId: ' ',
+			}),
+		).rejects.toThrow(`AWeber 404: ${missing} (NotFoundError)`);
+		// A person's name.
+		const reason = "Subscriber not found - check name ' ' and ad_tracking '-'";
 		respond([400, errorBody(reason, 'BadRequestError')]);
 		await expect(
 			op('subscribers.updateByEmail')(context(), {
 				accountId: 123,
 				listId: 456,
-				subscriber_email: ' ',
+				subscriber_email: 'user@example.com',
 				name: ' ',
 				ad_tracking: '-',
 			}),
@@ -1421,6 +1434,131 @@ describe('review 6 rules (Y106, Y117)', () => {
 		// with it: a secret that holds one never shows in part.
 		expect(error.message).toBe(
 			'AWeber 400: Notes [REDACTED] and tracking [REDACTED] refused for [email]; see help.aweber.com (BadRequestError)',
+		);
+	});
+});
+
+describe('rules Y103, Y105, Y115 (12-10)', () => {
+	afterEach(() => jest.restoreAllMocks());
+
+	it('answers `{ success: true }` to an empty 2xx, on a write and a read (Y105)', async () => {
+		respond([200, undefined]);
+		await expect(
+			op('customFields.update')(context(), {
+				accountId: 123,
+				listId: 456,
+				customFieldId: 7,
+				name: 'Favorite color',
+			}),
+		).resolves.toEqual({ success: true });
+		jest.restoreAllMocks();
+		respond([204, undefined]);
+		await expect(
+			op('lists.get')(context(), { accountId: 123, listId: 456 }),
+		).resolves.toEqual({ success: true });
+		expect(sent.map((request) => request.method)).toEqual(['PATCH', 'GET']);
+	});
+
+	it("refuses an input that breaks the spec's format before sending it (Y103)", async () => {
+		respond([200, { entries: [], start: 0, total_size: 0 }]);
+		await expect(
+			op('subscribers.find')(context(), {
+				accountId: 123,
+				listId: 456,
+				subscribed_after: 'yesterday',
+			}),
+		).rejects.toThrow('Invalid date: expected YYYY-MM-DD');
+		await expect(
+			op('subscribers.find')(context(), {
+				accountId: 123,
+				listId: 456,
+				subscribed_before: '2026-02-30',
+			}),
+		).rejects.toThrow('Invalid date: expected YYYY-MM-DD');
+		await expect(
+			op('broadcasts.schedule')(context(), {
+				accountId: 123,
+				listId: 456,
+				broadcastId: 789,
+				scheduled_for: 'tomorrow 9am',
+			}),
+		).rejects.toThrow('Invalid date-time');
+		await expect(
+			op('landingPages.get')(context(), {
+				accountId: 123,
+				listId: 456,
+				landingPageId: '12345',
+			}),
+		).rejects.toThrow('Invalid UUID');
+		await expect(
+			op('subscribers.create')(context(), {
+				accountId: 123,
+				listId: 456,
+				email: 'pat',
+			}),
+		).rejects.toThrow('Invalid email address');
+		await expect(
+			op('subscribers.move')(context(), {
+				accountId: 123,
+				listId: 456,
+				subscriberId: 789,
+				list_link: 'lists/457',
+			}),
+		).rejects.toThrow('Invalid URL: expected an absolute URL');
+		expect(sent).toHaveLength(0);
+		// The documented forms are sent, the reference's spaced date-time too.
+		await op('subscribers.find')(context(), {
+			accountId: 123,
+			listId: 456,
+			subscribed_after: '2026-12-01',
+		});
+		expect(sent[0]?.url.searchParams.get('subscribed_after')).toBe(
+			'2026-12-01',
+		);
+		jest.restoreAllMocks();
+		respond([
+			200,
+			{ self_link: `${BASE}/accounts/123/lists/456/broadcasts/789` },
+		]);
+		await op('broadcasts.schedule')(context(), {
+			accountId: 123,
+			listId: 456,
+			broadcastId: 789,
+			scheduled_for: '2017-07-18 16:53:02-04:00',
+		});
+		expect(String(sent[1]?.body)).toBe(
+			'scheduled_for=2017-07-18+16%3A53%3A02-04%3A00',
+		);
+	});
+
+	it('scrubs a key on a sent link on its own when AWeber echoes it apart from the link, as sent or encoded (Y115)', () => {
+		const error = withoutRequestData(
+			new ApiError(
+				{
+					method: 'POST',
+					url: '/accounts/1/lists/2/subscribers',
+					body: {
+						email: 'user@example.com',
+						misc_notes:
+							'https://hooks.contoso.com/in?campaign=spring&secret=my%20long%20passphrase',
+					},
+				},
+				{
+					url: `${BASE}/accounts/1/lists/2/subscribers`,
+					ok: false,
+					status: 400,
+					statusText: 'Bad Request',
+					body: errorBody(
+						'Notes parameter secret=my long passphrase (my%20long%20passphrase) is not allowed for campaign spring',
+						'BadRequestError',
+					),
+				},
+				'Bad Request',
+			),
+			KEY,
+		);
+		expect(error.message).toBe(
+			'AWeber 400: Notes parameter secret=[REDACTED] ([REDACTED]) is not allowed for campaign spring (BadRequestError)',
 		);
 	});
 });

@@ -78,6 +78,8 @@ export type AWeberWebhookKey = {
 	secret: string;
 	clientId?: string;
 	accountUuid?: string;
+	/** The tenant stored no account UUID: its deliveries can't be told apart (Y104). */
+	unlinked?: true;
 };
 
 export function bindAWeberWebhookKey(key: AWeberWebhookKey): string {
@@ -97,6 +99,7 @@ export function aweberWebhookKeyOf(value: string): AWeberWebhookKey {
 			...(typeof parsed.accountUuid === 'string' && parsed.accountUuid
 				? { accountUuid: parsed.accountUuid }
 				: {}),
+			...(parsed.unlinked === true ? { unlinked: true as const } : {}),
 		};
 	} catch {
 		return { secret: '' };
@@ -289,6 +292,19 @@ function splitEvents(data: readonly { event: string }[]): {
 	return { events, unhandled };
 }
 
+/**
+ * A signed delivery for an account this tenant didn't store (Y104): answered
+ * 200, since AWeber "may retry the message or stop sending webhooks entirely"
+ * on a non-2xx, and with no handler data, so no hook runs and no tenant (not
+ * the default one) gets another account's events.
+ */
+const UNROUTED = {
+	success: false,
+	statusCode: 200,
+	error:
+		'Unrouted AWeber delivery: its account is not the one this tenant stored (store it with keys.set_account_uuid, accounts.get `uuid`)',
+} as const;
+
 const subscriberEvents: CorsairWebhook<
 	AWeberContext,
 	unknown,
@@ -298,7 +314,9 @@ const subscriberEvents: CorsairWebhook<
 	// `AWeber-Signature` and `Date`.
 	match: (request) => isDelivery(request),
 	handler: async (ctx, request) => {
-		const { secret, clientId, accountUuid } = aweberWebhookKeyOf(ctx.key ?? '');
+		const { secret, clientId, accountUuid, unlinked } = aweberWebhookKeyOf(
+			ctx.key ?? '',
+		);
 		if (
 			request.hubVerified !== true &&
 			!verifyAWeberSignature(request, secret)
@@ -325,15 +343,15 @@ const subscriberEvents: CorsairWebhook<
 				error: 'AWeber delivery for another app',
 			};
 		}
-		// The signature names the app, not the account: a delivery sent to this
-		// tenant (`?tenantId=`) must be for the account it stored (account_uuid).
-		if (accountUuid && deliveryAccountOf(parsed.data) !== accountUuid) {
-			return {
-				success: false,
-				statusCode: 401,
-				error: 'AWeber delivery for another account',
-			};
-		}
+		// The signature names the app, not the account (Y104): a delivery is this
+		// tenant's only when it names the account the tenant stored
+		// (`account_uuid`). One that reached it by `?tenantId=`, or fell to the
+		// default tenant because no tenant stored its account, is parked. A
+		// tenant with no account stored takes only what Hub routed itself.
+		const own = accountUuid
+			? deliveryAccountOf(parsed.data) === accountUuid
+			: unlinked !== true || request.hubVerified === true;
+		if (!own) return UNROUTED;
 		const deliveryId = header(request.headers, DELIVERY_HEADER)?.trim();
 		return {
 			success: true,

@@ -52,6 +52,13 @@ export type AWeberPluginOptions = {
 	 * integration's `webhook_secret`.
 	 */
 	webhookSecret?: string;
+	/**
+	 * The AWeber account UUID (accounts.get `uuid`) whose webhook deliveries
+	 * the default tenant takes, in place of its stored `account_uuid`. An app
+	 * without a database needs it: there is nowhere to store one. A delivery
+	 * for any other account is parked as unrouted (Y104).
+	 */
+	accountUuid?: string;
 	hooks?: InternalAWeberPlugin['hooks'];
 	webhookHooks?: InternalAWeberPlugin['webhookHooks'];
 	errorHandlers?: CorsairErrorHandler;
@@ -191,16 +198,23 @@ export function aweber<const T extends AWeberPluginOptions>(
 						: ((await stored('webhook_secret')) ?? '');
 				const clientId = await stored('client_id');
 				// The account this tenant connected: a delivery for another account
-				// is refused even when it reaches this tenant by `?tenantId=`.
+				// is parked even when it reaches this tenant by `?tenantId=` (Y104).
 				const accountKeys =
 					ctx.keys && 'get_account_uuid' in ctx.keys ? ctx.keys : undefined;
-				const accountUuid = accountKeys
-					? await tryGetStoredKey(async () => accountKeys.get_account_uuid())
-					: undefined;
+				const accountUuid =
+					isDefaultTenant && options.accountUuid
+						? options.accountUuid
+						: accountKeys
+							? await tryGetStoredKey(async () =>
+									accountKeys.get_account_uuid(),
+								)
+							: undefined;
 				return bindAWeberWebhookKey({
 					secret,
 					...(clientId ? { clientId } : {}),
-					...(accountUuid ? { accountUuid } : {}),
+					// No account stored: its deliveries can't be told from another
+					// account's, so they are parked (Y104).
+					...(accountUuid ? { accountUuid } : { unlinked: true }),
 				});
 			}
 			if (source !== 'endpoint') return '';

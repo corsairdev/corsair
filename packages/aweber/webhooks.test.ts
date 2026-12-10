@@ -341,7 +341,7 @@ describe('subscribers.events', () => {
 		}
 	});
 
-	it('refuses a delivery for another account than the tenant stored', async () => {
+	it('parks a delivery for another account than the tenant stored: 200, so AWeber keeps sending (Y104)', async () => {
 		const added = examples['subscriber.added'] as { body: string };
 		const key = bindAWeberWebhookKey({
 			secret: '',
@@ -351,8 +351,8 @@ describe('subscribers.events', () => {
 			deliver({}, added.body, key, { hubVerified: true }),
 		).resolves.toMatchObject({
 			success: false,
-			statusCode: 401,
-			error: 'AWeber delivery for another account',
+			statusCode: 200,
+			error: expect.stringContaining('Unrouted AWeber delivery'),
 		});
 	});
 

@@ -1,5 +1,6 @@
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { aweberTenantLinkDeps } from './auth';
 import { withoutRequestData } from './client';
 import { aweberEndpointMeta } from './endpoints/catalog';
 import { aweberOperations } from './endpoints/manifest';
@@ -207,9 +208,11 @@ describe('webhook key (Y37: the Verification Key belongs to the app)', () => {
 		const forDefault = aweberWebhookKeyOf(
 			await keyBuilderOf(plugin)({ tenantId: 'default', keys }, 'webhook'),
 		);
+		// No account UUID stored: the key says so, and its deliveries are parked (Y104).
 		expect(forDefault).toEqual({
 			secret: 'option-verification-key',
 			clientId: 'aweber-client-id',
+			unlinked: true,
 		});
 		const forAcme = aweberWebhookKeyOf(
 			await keyBuilderOf(plugin)({ tenantId: 'acme', keys }, 'webhook'),
@@ -217,6 +220,7 @@ describe('webhook key (Y37: the Verification Key belongs to the app)', () => {
 		expect(forAcme).toEqual({
 			secret: 'integration-verification-key',
 			clientId: 'aweber-client-id',
+			unlinked: true,
 		});
 	});
 
@@ -226,12 +230,16 @@ describe('webhook key (Y37: the Verification Key belongs to the app)', () => {
 			keyBuilderOf(aweber())({ tenantId: 'acme', keys }, 'webhook').then(
 				aweberWebhookKeyOf,
 			),
-		).resolves.toEqual({ secret: '', clientId: 'aweber-client-id' });
+		).resolves.toEqual({
+			secret: '',
+			clientId: 'aweber-client-id',
+			unlinked: true,
+		});
 		await expect(
 			keyBuilderOf(aweber())({ tenantId: 'acme' }, 'webhook').then(
 				aweberWebhookKeyOf,
 			),
-		).resolves.toEqual({ secret: '' });
+		).resolves.toEqual({ secret: '', unlinked: true });
 	});
 });
 
@@ -266,8 +274,8 @@ describe('tenant link after sign-in', () => {
 		);
 	});
 
-	it('stores nothing on a failed read or a value that is not a UUID', async () => {
-		jest
+	it('fails loudly, naming the repair, on a refused read or a value that is not a UUID; no token stores nothing', async () => {
+		const fetchMock = jest
 			.spyOn(globalThis, 'fetch')
 			.mockResolvedValueOnce(
 				new Response(
@@ -289,11 +297,101 @@ describe('tenant link after sign-in', () => {
 			);
 		await expect(
 			resolveAWeberTenantLink({ access_token: 't' } as never),
-		).resolves.toBeNull();
+		).rejects.toThrow(
+			"AWeber: couldn't read the account UUID after sign-in (accounts answered 401). This account's webhook deliveries are parked as unrouted until keys.set_account_uuid stores it (accounts.get `uuid`) or the account reconnects.",
+		);
+		// A 401 is not tried again.
+		expect(fetchMock).toHaveBeenCalledTimes(1);
 		await expect(
 			resolveAWeberTenantLink({ access_token: 't' } as never),
-		).resolves.toBeNull();
+		).rejects.toThrow('(accounts held no account UUID)');
 		await expect(resolveAWeberTenantLink({} as never)).resolves.toBeNull();
+	});
+
+	describe('retries (Y104)', () => {
+		const ACCOUNTS = JSON.stringify({
+			entries: [{ id: 123, uuid: 'b619e767-9de6-43b7-a914-9a8d77a08ee5' }],
+			start: 0,
+			total_size: 1,
+		});
+		let waits: number[] = [];
+		beforeEach(() => {
+			waits = [];
+			aweberTenantLinkDeps.wait = async (ms) => {
+				waits.push(ms);
+			};
+		});
+		afterEach(() => {
+			aweberTenantLinkDeps.wait = (ms) =>
+				new Promise((done) => setTimeout(done, ms));
+		});
+
+		it("tries a 503 and AWeber's 403 rate limit again, 1 then 2 seconds apart, and stores the UUID", async () => {
+			const fetchMock = jest
+				.spyOn(globalThis, 'fetch')
+				.mockResolvedValueOnce(
+					new Response('Service Unavailable', { status: 503 }),
+				)
+				.mockResolvedValueOnce(
+					new Response(
+						JSON.stringify({
+							error: {
+								status: 403,
+								message: 'Rate Limit Error',
+								type: 'ForbiddenError',
+							},
+						}),
+						{ status: 403 },
+					),
+				)
+				.mockResolvedValueOnce(new Response(ACCOUNTS, { status: 200 }));
+			await expect(
+				resolveAWeberTenantLink({ access_token: 't' } as never),
+			).resolves.toEqual({
+				linkType: 'account_uuid',
+				externalId: 'b619e767-9de6-43b7-a914-9a8d77a08ee5',
+			});
+			expect(fetchMock).toHaveBeenCalledTimes(3);
+			expect(waits).toEqual([1000, 2000]);
+		});
+
+		it('tries a dropped connection again', async () => {
+			jest
+				.spyOn(globalThis, 'fetch')
+				.mockRejectedValueOnce(new TypeError('fetch failed'))
+				.mockResolvedValueOnce(new Response(ACCOUNTS, { status: 200 }));
+			await expect(
+				resolveAWeberTenantLink({ access_token: 't' } as never),
+			).resolves.toMatchObject({ linkType: 'account_uuid' });
+			expect(waits).toEqual([1000]);
+		});
+
+		it('gives up after three tries with the last reason, and never retries a 403 that is not the rate limit', async () => {
+			const fetchMock = jest
+				.spyOn(globalThis, 'fetch')
+				.mockResolvedValue(new Response('Bad Gateway', { status: 502 }));
+			await expect(
+				resolveAWeberTenantLink({ access_token: 't' } as never),
+			).rejects.toThrow('(accounts answered 502)');
+			expect(fetchMock).toHaveBeenCalledTimes(3);
+			fetchMock.mockReset();
+			fetchMock.mockResolvedValue(
+				new Response(
+					JSON.stringify({
+						error: {
+							status: 403,
+							message: 'Account on hold',
+							type: 'ForbiddenError',
+						},
+					}),
+					{ status: 403 },
+				),
+			);
+			await expect(
+				resolveAWeberTenantLink({ access_token: 't' } as never),
+			).rejects.toThrow('(accounts answered 403)');
+			expect(fetchMock).toHaveBeenCalledTimes(1);
+		});
 	});
 });
 

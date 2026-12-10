@@ -269,6 +269,8 @@ export function createAWeberOperation<Id extends AWeberOperationId>(
 		// such an answer is an error.
 		const wrote = operation.method !== 'GET';
 		let landed: string | undefined;
+		// Set for an empty 2xx on a JSON route: its answer is `{ success: true }` (Y105).
+		let emptyAnswer = false;
 		if (AWEBER_LOCATION_OPERATIONS.has(id)) {
 			// The 201/202 body is empty; the record's URL is in `Location`.
 			// Read as bytes: core puts the header in the body's place, so only the
@@ -313,17 +315,19 @@ export function createAWeberOperation<Id extends AWeberOperationId>(
 			// proxy or login page, never a AWeber answer.
 			const html =
 				typeof result === 'string' && /^\s*<(!doctype|html)/i.test(result);
-			if (html || result === undefined) {
-				const problem = html
-					? 'it answered with an HTML page, not JSON'
-					: 'it answered without a valid JSON body';
+			// An empty 2xx (a 204, or a 200 with no body) is success on every
+			// route (Y105). Core reads an empty body, and JSON it can't parse, as
+			// `undefined`; AWeber's JSON answers parse.
+			emptyAnswer = result === undefined || result === '';
+			if (html) {
+				const problem = 'it answered with an HTML page, not JSON';
 				if (!wrote) throw new Error(`AWeber ${id}: ${problem}`);
 				landed = problem;
 			}
-			response = result;
+			response = emptyAnswer ? { success: true } : result;
 		}
 
-		if (landed === undefined) {
+		if (landed === undefined && !emptyAnswer) {
 			// The output schema is built from the documented response; a read whose
 			// body doesn't match it is an error, never replaced with a default.
 			const parsedOutput = getAWeberOutputSchema(id).safeParse(response);

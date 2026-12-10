@@ -40,45 +40,76 @@ export function accountUuidOf(value: unknown): string | undefined {
 	return typeof value === 'string' && UUID.test(value) ? value : undefined;
 }
 
+/** The sign-in lookup's failure: it names the repair. */
+class UnroutedAccountError extends Error {
+	override name = 'UnroutedAccountError';
+}
+
+/**
+ * Says why the account has no `account_uuid` (its webhooks are parked as
+ * unrouted) and how to repair it. The reason holds no token or account data.
+ */
+function unrouted(reason: string): UnroutedAccountError {
+	return new UnroutedAccountError(
+		`AWeber: couldn't read the account UUID after sign-in (${reason}). This account's webhook deliveries are parked as unrouted until keys.set_account_uuid stores it (accounts.get \`uuid\`) or the account reconnects.`,
+	);
+}
+
+/** Waits between the sign-in lookup's tries; tests replace it. */
+export const aweberTenantLinkDeps: { wait: (ms: number) => Promise<void> } = {
+	wait: (ms) => new Promise((done) => setTimeout(done, ms)),
+};
+
+/** Tries of the sign-in lookup: a 429, a 5xx, AWeber's 403 rate limit or a dropped connection is tried again. */
+const LOOKUP_TRIES = 3;
+
 /**
  * After a sign-in, reads the connected account's UUID (accounts.list holds a
  * single entry for the AWeber customer account) and stores it as the
  * account's `account_uuid`, the id every webhook delivery names in `account`.
+ * A 429, a 5xx, AWeber's 403 "Rate Limit Error" or a dropped connection is
+ * tried again, three tries at most, 1 then 2 seconds apart (Y104). Then it
+ * fails with the reason and the repair; core logs that and the connection
+ * stays, and until the UUID is stored this account's deliveries are parked as
+ * unrouted, never handed to another tenant or the default one.
  */
 export async function resolveAWeberTenantLink(
 	tokens: TokenResponse,
 ): Promise<WebhookTenantMatch | null> {
 	const accessToken = tokens.access_token;
 	if (!accessToken) return null;
-	try {
-		const response = await fetch(`${AWEBER_API_BASE}/accounts`, {
-			headers: {
-				Accept: 'application/json',
-				Authorization: `Bearer ${accessToken}`,
-			},
-			credentials: 'omit',
-			signal: AbortSignal.timeout(10_000),
-		});
-		if (!response.ok) return unrouted(`accounts answered ${response.status}`);
-		const body = (await response.json()) as {
-			entries?: { uuid?: unknown }[];
-		};
-		const uuid = accountUuidOf(body.entries?.[0]?.uuid);
-		return uuid
-			? { linkType: AWEBER_TENANT_LINK, externalId: uuid }
-			: unrouted('accounts held no account UUID');
-	} catch (error) {
-		return unrouted(error instanceof Error ? error.name : 'the call failed');
+	for (let attempt = 1; ; attempt++) {
+		let reason: string;
+		let retryable: boolean;
+		try {
+			const response = await fetch(`${AWEBER_API_BASE}/accounts`, {
+				headers: {
+					Accept: 'application/json',
+					Authorization: `Bearer ${accessToken}`,
+				},
+				credentials: 'omit',
+				signal: AbortSignal.timeout(10_000),
+			});
+			if (response.ok) {
+				const body = (await response.json()) as {
+					entries?: { uuid?: unknown }[];
+				};
+				const uuid = accountUuidOf(body.entries?.[0]?.uuid);
+				if (uuid) return { linkType: AWEBER_TENANT_LINK, externalId: uuid };
+				throw unrouted('accounts held no account UUID');
+			}
+			reason = `accounts answered ${response.status}`;
+			retryable =
+				response.status === 429 ||
+				response.status >= 500 ||
+				(response.status === 403 && /rate limit/i.test(await response.text()));
+		} catch (error) {
+			if (error instanceof UnroutedAccountError) throw error;
+			// A dropped connection or a timeout: the error's name only, never its text.
+			reason = error instanceof Error ? error.name : 'the call failed';
+			retryable = true;
+		}
+		if (!retryable || attempt >= LOOKUP_TRIES) throw unrouted(reason);
+		await aweberTenantLinkDeps.wait(1000 * 2 ** (attempt - 1));
 	}
-}
-
-/**
- * Says why the account has no `account_uuid` (its webhooks can't route) and
- * how to repair it. The reason holds no token or account data.
- */
-function unrouted(reason: string): null {
-	console.warn(
-		`AWeber: couldn't read the account UUID after sign-in (${reason}). Webhooks for this account won't route until it is set with keys.set_account_uuid (accounts.get \`uuid\`) or the account reconnects.`,
-	);
-	return null;
 }

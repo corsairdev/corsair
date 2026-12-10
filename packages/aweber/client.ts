@@ -667,6 +667,34 @@ const TRANSPORT_HEADERS = new Set([
 ]);
 
 /**
+ * The values of a sent link's key parameters (`secret`, `token`, `sig`,
+ * `key`, `code`, `auth`, any credential name), as sent and percent-encoded.
+ * Anything that isn't an http(s) link has none.
+ */
+function linkKeyValues(value: string): string[] {
+	if (!/^https?:\/\/\S+$/i.test(value)) return [];
+	let url: URL;
+	try {
+		url = new URL(value);
+	} catch {
+		return [];
+	}
+	const keys: string[] = [];
+	for (const [name, key] of url.searchParams) {
+		if (
+			!key ||
+			!(isSecretName(name) || /^(?:key|sig|code|auth)$/i.test(name))
+		) {
+			continue;
+		}
+		keys.push(key);
+		const encoded = encodeURIComponent(key);
+		if (encoded !== key) keys.push(encoded);
+	}
+	return keys;
+}
+
+/**
  * Every string this call sent (JSON body, query values, path values, caller
  * headers), longest first, so a message that quotes one back loses it while
  * keeping its reason.
@@ -694,6 +722,11 @@ function sentStrings(request: ApiError['request']): SentString[] {
 				// when any of its occurrences needs that (a long secret).
 				const wholeWord = !secret || value.length < WHOLE_WORD_BELOW;
 				found.set(value, (found.get(value) ?? true) && wholeWord);
+			}
+			// A key on a sent link (`?secret=`) is a credential of its own (Y115):
+			// an echo of it alone, reordered or percent-encoded, goes too.
+			for (const key of linkKeyValues(value)) {
+				visit(key, depth + 1, true, sentBody);
 			}
 			return;
 		}

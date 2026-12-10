@@ -187,7 +187,7 @@ describe('two AWeber accounts on one webhook URL (Y53)', () => {
 		}
 	});
 
-	it("refuses a delivery sent to a tenant (`?tenantId=`) for another tenant's account", async () => {
+	it("parks a delivery sent to a tenant (`?tenantId=`) for another tenant's account: 200, no hook (Y104)", async () => {
 		const seen: string[] = [];
 		const { corsair, testDb } = await twoTenants(seen);
 		try {
@@ -199,8 +199,8 @@ describe('two AWeber accounts on one webhook URL (Y53)', () => {
 			).resolves.toMatchObject({
 				response: {
 					success: false,
-					statusCode: 401,
-					error: 'AWeber delivery for another account',
+					statusCode: 200,
+					error: expect.stringContaining('Unrouted AWeber delivery'),
 				},
 			});
 			const acme = deliveryFor('acme');
@@ -211,5 +211,98 @@ describe('two AWeber accounts on one webhook URL (Y53)', () => {
 		} finally {
 			testDb.cleanup();
 		}
+	});
+});
+
+describe('deliveries no tenant stored (Y104)', () => {
+	const STRANGER = '9a3e1f20-7b6c-4d2e-8f10-5c4b3a291e07';
+
+	function deliveryForAccount(uuid: string) {
+		const { headers, body } = deliveryFor('acme');
+		const other = body.replaceAll(UUIDS.acme, uuid);
+		const message = `date:${headers.date}\n${other}`.replace(
+			/[ \t\n\r\v\f]+$/,
+			'',
+		);
+		headers['aweber-signature'] = `sha256=${createHmac(
+			'sha256',
+			Buffer.from(APP_KEY, 'base64'),
+		)
+			.update(message)
+			.digest('hex')}`;
+		return { headers, body: other };
+	}
+
+	it('parks a signed delivery for an account no tenant stored: it falls to the default tenant, which takes nothing (200, no hook)', async () => {
+		const seen: string[] = [];
+		const { corsair, testDb } = await twoTenants(seen);
+		try {
+			// The default tenant exists (as after setup) and stored no account.
+			const now = new Date();
+			await testDb.db
+				.insertInto('corsair_accounts')
+				.values({
+					id: 'aweber-account-default',
+					created_at: now,
+					updated_at: now,
+					tenant_id: 'default',
+					integration_id: 'aweber-integration',
+					config: {},
+					dek: undefined,
+				} as never)
+				.execute();
+			const { headers, body } = deliveryForAccount(STRANGER);
+			await expect(
+				processWebhook(corsair, headers, body),
+			).resolves.toMatchObject({
+				plugin: 'aweber',
+				action: 'subscribers.events',
+				response: {
+					success: false,
+					statusCode: 200,
+					error: expect.stringContaining('keys.set_account_uuid'),
+				},
+			});
+			expect(seen).toEqual([]);
+		} finally {
+			testDb.cleanup();
+		}
+	});
+
+	it('lets an app without a database name the default tenant account with `accountUuid`, and parks every other account', async () => {
+		const seen: string[] = [];
+		const after = async () => {
+			seen.push('default');
+		};
+		const hooks = { subscribers: { events: { after } } };
+		const named = createCorsair({
+			plugins: [
+				aweber({
+					webhookSecret: APP_KEY,
+					accountUuid: UUIDS.acme,
+					webhookHooks: hooks,
+				}),
+			],
+		});
+		const acme = deliveryFor('acme');
+		await expect(
+			processWebhook(named, acme.headers, acme.body),
+		).resolves.toMatchObject({
+			response: { success: true },
+		});
+		const globex = deliveryFor('globex');
+		await expect(
+			processWebhook(named, globex.headers, globex.body),
+		).resolves.toMatchObject({ response: { success: false, statusCode: 200 } });
+		// Without the option the default tenant stored no account: nothing is handed on.
+		const unnamed = createCorsair({
+			plugins: [aweber({ webhookSecret: APP_KEY, webhookHooks: hooks })],
+		});
+		await expect(
+			processWebhook(unnamed, acme.headers, acme.body),
+		).resolves.toMatchObject({
+			response: { success: false, statusCode: 200 },
+		});
+		expect(seen).toEqual(['default']);
 	});
 });
