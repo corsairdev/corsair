@@ -51,6 +51,7 @@ export const LEADSFORGE_OPERATION_IDS = [
 	'maps.listOwnerJobs',
 	'maps.listOwnerResults',
 	'maps.listResults',
+	'maps.startOwnerEnrichment',
 	'maps.startSearch',
 	'salesNavigator.count',
 	'salesNavigator.getJob',
@@ -818,7 +819,7 @@ export type LeadsforgeOperationInputs = {
 		icpFilters?: Array<LeadsforgeFollowersICPFilterInput>;
 		jobTitles?: Array<string>;
 		levels?: Array<string>;
-		/** Limit is required: credits are reserved up front, so we never guess "all followers" into a 50k-sized reservation. */
+		/** Limit is required: credits are reserved up front, so Leadsforge does not guess "all followers" into a 50k-sized reservation. */
 		limit: number;
 		states?: Array<string>;
 	};
@@ -907,6 +908,15 @@ export type LeadsforgeOperationInputs = {
 		offset?: number;
 		/** Page size (max 200, default 50) */
 		limit?: number;
+	};
+	'maps.startOwnerEnrichment': {
+		businessIDs: string[];
+		searchJobID: string;
+		maxResults: number;
+		wantEmail?: boolean;
+		wantPhone?: boolean;
+		clientRequestID?: string;
+		idempotencyKey?: string;
 	};
 	'maps.startSearch': {
 		/** Idempotency key - if a job with this key already exists in your account, the existing job is returned as is; use a new key to start a new job */
@@ -1057,6 +1067,7 @@ export type LeadsforgeOperationOutputs = {
 	'maps.listOwnerJobs': LeadsforgeMapsOwnerJobsListResponse;
 	'maps.listOwnerResults': LeadsforgeMapsOwnerJobResultsResponse;
 	'maps.listResults': LeadsforgeMapsSearchJobResultsResponse;
+	'maps.startOwnerEnrichment': LeadsforgeMapsOwnerJobResponse;
 	'maps.startSearch': LeadsforgeMapsSearchJobResponse;
 	'salesNavigator.count': LeadsforgeSalesNavCountResponse;
 	'salesNavigator.getJob': LeadsforgeSalesNavJobResponse;

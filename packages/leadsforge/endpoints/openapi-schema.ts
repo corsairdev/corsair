@@ -15,10 +15,8 @@ function isRecord(value: unknown): value is OpenApiDocument {
 
 /**
  * `request` keeps the published contract for what a caller sends: required
- * fields, closed enums, patterns, and length and number limits. Objects keep
- * keys the spec doesn't list, so a field Leadsforge adds before this plugin is
- * regenerated still reaches it; Leadsforge ignores or refuses a key it doesn't know.
- * Objects the spec closes (`additionalProperties: false`) refuse extra keys.
+ * fields, closed enums, patterns, and size limits. Request objects reject
+ * unknown fields.
  *
  * `response` parses what Leadsforge sends: every field is optional and nullable,
  * enums are open and unknown fields pass through, so a field the provider adds
@@ -387,10 +385,9 @@ function schemaFromOpenApi(
 			}
 			// Unknown keys are kept (see SchemaMode), except in a request object the
 			// spec closes with `additionalProperties: false`.
-			let objectSchema =
-				strict && value.additionalProperties === false
-					? z.object(shape).strict()
-					: z.object(shape).passthrough();
+			let objectSchema = strict
+				? z.object(shape).strict()
+				: z.object(shape).passthrough();
 			// `anyOf: [{required: [a]}, {required: [b]}]` on a request: at least one
 			// of those fields must be set.
 			const alternatives = strict ? requiredAlternatives(value.anyOf) : [];

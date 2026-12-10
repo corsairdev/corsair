@@ -89,6 +89,9 @@ export async function sendLeadsforge(
 	};
 	if (body) headers['Content-Type'] = 'application/json';
 	if (idempotencyKey) headers['Idempotency-Key'] = idempotencyKey;
+	const retryJob = idempotencyKey
+		? `Reuse the idempotency key by sending idempotencyKey ${idempotencyKey} when retrying. You can also find the job by clientRequestID if you supplied it.`
+		: undefined;
 
 	for (let attempt = 0; ; attempt++) {
 		let response: Response;
@@ -102,7 +105,9 @@ export async function sendLeadsforge(
 			});
 		} catch {
 			throw new Error(
-				'Leadsforge request ended before a response. For a job start, reuse its idempotency key when retrying.',
+				['Leadsforge request ended before a response.', retryJob]
+					.filter(Boolean)
+					.join(' '),
 			);
 		}
 		const retryAfter = retryAfterMs(response.headers.get('Retry-After'));
@@ -138,11 +143,16 @@ export async function sendLeadsforge(
 					.filter((item): item is string => typeof item === 'string')
 					.map(redact)
 			: undefined;
-		const suffix =
+		const suffix = [
 			message ??
-			(response.status === 503
-				? 'Service unavailable or timed out. Reuse the idempotency key when retrying a job start.'
-				: undefined);
+				(response.status === 503
+					? 'Service unavailable or timed out.'
+					: undefined),
+			code ? `(${code})` : undefined,
+			response.status >= 500 ? retryJob : undefined,
+		]
+			.filter(Boolean)
+			.join(' ');
 		throw new ApiError(
 			{ method, url: route },
 			{
@@ -153,6 +163,9 @@ export async function sendLeadsforge(
 				body: {
 					message,
 					code,
+					...(response.status >= 500 && idempotencyKey
+						? { idempotencyKey }
+						: {}),
 					...(validations ? { data: { validations } } : {}),
 				},
 			},

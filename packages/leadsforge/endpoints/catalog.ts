@@ -58,6 +58,7 @@ export const leadsforgeEndpointsNested = {
 		listOwnerJobs: op('maps.listOwnerJobs'),
 		listOwnerResults: op('maps.listOwnerResults'),
 		listResults: op('maps.listResults'),
+		startOwnerEnrichment: op('maps.startOwnerEnrichment'),
 		startSearch: op('maps.startSearch'),
 	},
 	salesNavigator: {
@@ -127,6 +128,9 @@ export const leadsforgeEndpointSchemas = {
 	'maps.listOwnerJobs': leadsforgeSchemaEntry('maps.listOwnerJobs'),
 	'maps.listOwnerResults': leadsforgeSchemaEntry('maps.listOwnerResults'),
 	'maps.listResults': leadsforgeSchemaEntry('maps.listResults'),
+	'maps.startOwnerEnrichment': leadsforgeSchemaEntry(
+		'maps.startOwnerEnrichment',
+	),
 	'maps.startSearch': leadsforgeSchemaEntry('maps.startSearch'),
 	'salesNavigator.count': leadsforgeSchemaEntry('salesNavigator.count'),
 	'salesNavigator.getJob': leadsforgeSchemaEntry('salesNavigator.getJob'),
@@ -146,7 +150,7 @@ export const leadsforgeEndpointMeta = {
 	'account.getBalance': {
 		riskLevel: 'read',
 		description:
-			"Returns the available credits, the credits currently reserved by running requests and jobs, and your account's own per-unit prices for email, phone and LinkedIn enrichment, lookalike companies, company followers, maps discovery and maps owner email and phone. Prices are set per account, so read them here rather than assuming defaults. availableCredits is capped by the API key owner's own credit limit and does not subtract reservedCredits. reservedCredits covers the whole account, so availableCredits minus reservedCredits is an estimate of what you can spend right now. Searches, counts and lookalike previews past their monthly free allowance cost a fixed price per call, not listed here. No input.",
+			"Returns the available credits, the credits currently reserved by running requests and jobs, and your account's own per-unit prices for email, phone and LinkedIn enrichment, lookalike companies, company followers, maps discovery and maps owner email and phone. Prices are set per account, so read them here rather than assuming defaults. availableCredits is capped by the API key owner's own credit limit and does not subtract reservedCredits. reservedCredits covers the whole account, so availableCredits minus reservedCredits is an estimate of what you can spend right now. Searches, counts and lookalike previews past their monthly free allowance cost a fixed price per call, not listed here.",
 	},
 	'enrichment.findEmail': {
 		riskLevel: 'read',
@@ -161,7 +165,7 @@ export const leadsforgeEndpointMeta = {
 	'enrichment.getJob': {
 		riskLevel: 'read',
 		description:
-			'Returns the status and counters of an enrichment job: status is in_progress, then completed, or failed when it could not finish (a job in which every person failed still ends completed). processed counts the people handled so far, succeeded those with a value found, and failed every person without a value, so people whose value was simply not found count as failed too; the status of each result tells not_found from failed. When a job fails, people it had not reached count as processed and failed but get no result and no webhook, so the results list has fewer entries than total. consumedCredits is set when the job finishes and is absent while it is 0; reservedCredits stays at the amount held at start. Poll it until the status is final, then read GET /enrichment/jobs/{jobID}/results. Requires the job ID returned when the job was created.',
+			'Returns the status and counters of an enrichment job: status is in_progress, then completed, or failed when it could not finish (a job in which every person failed still ends completed). processed counts the people handled so far, succeeded those with a value found, and failed every person without a value, so people whose value was simply not found count as failed too; the status of each result tells not_found from failed. When a job fails, people it had not reached count as processed and failed but get no result and no webhook, so the results list has fewer entries than total. consumedCredits is set when the job finishes and is absent while it is 0; reservedCredits stays at the amount held at start. Poll it until the status is final, then read enrichment.listResults. Requires the job ID returned when the job was created.',
 	},
 	'enrichment.listJobs': {
 		riskLevel: 'read',
@@ -171,7 +175,7 @@ export const leadsforgeEndpointMeta = {
 	'enrichment.listResults': {
 		riskLevel: 'read',
 		description:
-			"Pages through the per-person results of an enrichment job, each with status succeeded, failed or not_found and the echoed input. On succeeded the found value is in payload: payload.email (email jobs), payload.phoneNumber (phone jobs) or payload.linkedinURL (LinkedIn jobs); payload is absent on not_found and failed, and a failed result carries the reason in error. person holds the matched person's name, job title, company and location when known; for a person we could not match it carries only the name and company you sent, or is absent. total counts the results recorded so far. Requires the job ID and limit (1-500).",
+			"Pages through the per-person results of an enrichment job, each with status succeeded, failed or not_found and the echoed input. On succeeded the found value is in payload: payload.email (email jobs), payload.phoneNumber (phone jobs) or payload.linkedinURL (LinkedIn jobs); payload is absent on not_found and failed, and a failed result carries the reason in error. person holds the matched person's name, job title, company and location when known; for a person Leadsforge could not match it carries only the name and company you sent, or is absent. total counts the results recorded so far. Requires the job ID and limit (1-500).",
 	},
 	'enrichment.startEmails': {
 		riskLevel: 'destructive',
@@ -196,17 +200,17 @@ export const leadsforgeEndpointMeta = {
 	'followers.listCountries': {
 		riskLevel: 'read',
 		description:
-			'Returns the country values accepted by countries on POST /company-followers/search. No input.',
+			'Returns the country values accepted by countries on followers.start.',
 	},
 	'followers.listDepartments': {
 		riskLevel: 'read',
 		description:
-			'Returns the department values accepted by departments on POST /company-followers/search. No input.',
+			'Returns the department values accepted by departments on followers.start.',
 	},
 	'followers.listJobTitles': {
 		riskLevel: 'read',
 		description:
-			'Pages through the job title values accepted by jobTitles on POST /company-followers/search; search narrows the list. page starts at 1, page_size is 1-20; if page or page_size is missing, the whole list is returned unpaged.',
+			'Pages through the job title values accepted by jobTitles on followers.start; search narrows the list. page starts at 1, page_size is 1-20; if page or page_size is missing, the whole list is returned unpaged.',
 	},
 	'followers.listJobs': {
 		riskLevel: 'read',
@@ -216,12 +220,12 @@ export const leadsforgeEndpointMeta = {
 	'followers.listLevels': {
 		riskLevel: 'read',
 		description:
-			'Returns the seniority level values accepted by levels on POST /company-followers/search. No input.',
+			'Returns the seniority level values accepted by levels on followers.start.',
 	},
 	'followers.listMetros': {
 		riskLevel: 'read',
 		description:
-			'Returns the metro area values accepted by metros on POST /company-followers/search. No input.',
+			'Returns the metro area values accepted by metros on followers.start.',
 	},
 	'followers.listResults': {
 		riskLevel: 'read',
@@ -231,7 +235,7 @@ export const leadsforgeEndpointMeta = {
 	'followers.listStates': {
 		riskLevel: 'read',
 		description:
-			'Returns the state and region values accepted by states on POST /company-followers/search. No input.',
+			'Returns the state and region values accepted by states on followers.start.',
 	},
 	'followers.start': {
 		riskLevel: 'destructive',
@@ -266,27 +270,27 @@ export const leadsforgeEndpointMeta = {
 	'lookalikes.listDepartments': {
 		riskLevel: 'read',
 		description:
-			'Returns the department values that POST /search accepts in leadDepartments (the same list as GET /search/filters/departments), to target people at lookalike companies. No input.',
+			'Returns the department values that search.findPeople accepts in leadDepartments (the same list as GET /search/filters/departments), to target people at lookalike companies.',
 	},
 	'lookalikes.listEmployeeRanges': {
 		riskLevel: 'read',
 		description:
-			'Returns the employee range values accepted by employeeRanges on POST /lookalikes/search and POST /lookalikes/preview. No input.',
+			'Returns the employee range values accepted by employeeRanges on POST /lookalikes/search and POST /lookalikes/preview.',
 	},
 	'lookalikes.listFundingStages': {
 		riskLevel: 'read',
 		description:
-			'Returns the funding stage values accepted by fundingStages on /lookalikes/preview and /lookalikes/search. Case is ignored and spaces and hyphens count as underscores, so "Series A" and "series-a" both mean series_a. No input.',
+			'Returns the funding stage values accepted by fundingStages on /lookalikes/preview and /lookalikes/search. Case is ignored and spaces and hyphens count as underscores, so "Series A" and "series-a" both mean series_a.',
 	},
 	'lookalikes.listLocations': {
 		riskLevel: 'read',
 		description:
-			'Returns the country ISO 3166-1 alpha-2 codes and region IDs accepted by locations on POST /lookalikes/search and POST /lookalikes/preview; send each as {"type": "country" or "region", "id": ...}. The order of the list is not significant. No input.',
+			'Returns the country ISO 3166-1 alpha-2 codes and region IDs accepted by locations on POST /lookalikes/search and POST /lookalikes/preview; send each as {"type": "country" or "region", "id": ...}. The order of the list is not significant.',
 	},
 	'lookalikes.listSeniorities': {
 		riskLevel: 'read',
 		description:
-			'Returns the seniority values that POST /search accepts in leadSeniorities (the same list as GET /search/filters/seniorities), to target people at lookalike companies. No input.',
+			'Returns the seniority values that search.findPeople accepts in leadSeniorities (the same list as GET /search/filters/seniorities), to target people at lookalike companies.',
 	},
 	'lookalikes.preview': {
 		riskLevel: 'read',
@@ -311,7 +315,7 @@ export const leadsforgeEndpointMeta = {
 	'maps.listCategories': {
 		riskLevel: 'read',
 		description:
-			'Returns the Google Maps category names accepted by categories on POST /maps-discovery/search, which restricts results to these categories. Search free text with keywords instead. No input.',
+			'Returns the Google Maps category names accepted by categories on maps.startSearch, which restricts results to these categories. Search free text with keywords instead.',
 	},
 	'maps.listJobs': {
 		riskLevel: 'read',
@@ -331,7 +335,12 @@ export const leadsforgeEndpointMeta = {
 	'maps.listResults': {
 		riskLevel: 'read',
 		description:
-			'Pages through the businesses found by a search job. Read the results once the job status is final. Requires the job ID; limit is up to 200 and defaults to 50, offset is up to 5000. Pass businessIDs from here to POST /maps-discovery/enrich-owners.',
+			'Pages through the businesses found by a search job. Read the results once the job status is final. Requires the job ID; limit is up to 200 and defaults to 50, offset is up to 5000. Pass businessIDs from this page to maps.startOwnerEnrichment.',
+	},
+	'maps.startOwnerEnrichment': {
+		riskLevel: 'destructive',
+		description:
+			'Find owners for up to 25 businesses from one Maps search. Provide at least one of wantEmail or wantPhone. For each business needing a fresh search, reserves maxResults times the sum of mapsOwnerEmailPrice and mapsOwnerPhonePrice for the requested channels. Missing contact data for previously found owners is processed separately, so consumedCredits can exceed reservedCredits. A concurrent owner job on the same search returns 409. Poll maps.getOwnerJob and maps.listOwnerResults.',
 	},
 	'maps.startSearch': {
 		riskLevel: 'destructive',
@@ -360,42 +369,42 @@ export const leadsforgeEndpointMeta = {
 	'search.findPeople': {
 		riskLevel: 'read',
 		description:
-			'Start a search for people matching the requested filters, with up to 100 results per page. Each successful cursor page consumes a separate search allowance unit or incurs the account’s fixed per-search charge once the allowance is used. The cursor is valid for 20 minutes, with up to 1,000 people per search.',
+			'Start a search for people matching the requested filters, with up to 1,000 results per page. Larger pages use fewer charged page requests for the same number of results. Each successful cursor page consumes a separate search allowance unit or incurs the account’s fixed per-search charge once the allowance is used. The cursor is valid for 20 minutes, with up to 1,000 people per search.',
 	},
 	'search.listCompanyTypes': {
 		riskLevel: 'read',
 		description:
-			'Returns the company type values accepted by companyTypes on POST /search; send the id. The list is unordered. UNKNOWN selects companies with no type on record; in exclude it keeps only companies that have one. No input.',
+			'Returns the company type values accepted by companyTypes on search.findPeople; send the id. The list is unordered. UNKNOWN selects companies with no type on record; in exclude it keeps only companies that have one.',
 	},
 	'search.listDepartments': {
 		riskLevel: 'read',
 		description:
-			'Returns the department values accepted by leadDepartments on POST /search. No input.',
+			'Returns the department values accepted by leadDepartments on search.findPeople.',
 	},
 	'search.listFundingTypes': {
 		riskLevel: 'read',
 		description:
-			'Returns the funding type values accepted by companyFundingRounds on POST /search; send the id. An unknown id is rejected with 400, so take ids from this list. The list is unordered. UNKNOWN selects companies with no funding on record; in exclude it keeps only companies that have one. No input.',
+			'Returns the funding type values accepted by companyFundingRounds on search.findPeople; send the id. An unknown id is rejected with 400, so take ids from this list. The list is unordered. UNKNOWN selects companies with no funding on record; in exclude it keeps only companies that have one.',
 	},
 	'search.listIndustries': {
 		riskLevel: 'read',
 		description:
-			'Searches the industry values accepted by companyIndustries on POST /search. Use the values as returned. Requires limit (1-100); search narrows the list.',
+			'Searches the industry values accepted by companyIndustries on search.findPeople. Use the values as returned. Requires limit (1-100); search narrows the list.',
 	},
 	'search.listRevenueRanges': {
 		riskLevel: 'read',
 		description:
-			'Returns the revenue range values accepted by companyRevenueRanges on POST /search; send the value. No input.',
+			'Returns the revenue range values accepted by companyRevenueRanges on search.findPeople; send the value.',
 	},
 	'search.listSeniorities': {
 		riskLevel: 'read',
 		description:
-			'Returns the seniority values accepted by leadSeniorities on POST /search. No input.',
+			'Returns the seniority values accepted by leadSeniorities on search.findPeople.',
 	},
 	'search.suggestLocations': {
 		riskLevel: 'read',
 		description:
-			'Resolves a location string (e.g. a foreign or misspelled region name) to location values that work in the leadLocations filter. Returns region-level suggestions ranked by relevance; only values that actually match people are returned. Use it to normalize location values before POST /search or POST /search/count instead of guessing a value that silently matches nothing. Send the location string in search; without it the list is empty. limit defaults to 5 and is capped at 25.',
+			'Resolves a location string (e.g. a foreign or misspelled region name) to location values that work in the leadLocations filter. Returns region-level suggestions ranked by relevance; only values that actually match people are returned. Use it to normalize location values before search.findPeople or search.findPeople/count instead of guessing a value that silently matches nothing. Send the location string in search; without it the list is empty. limit defaults to 5 and is capped at 25.',
 	},
 } as const satisfies RequiredPluginEndpointMeta<
 	typeof leadsforgeEndpointsNested

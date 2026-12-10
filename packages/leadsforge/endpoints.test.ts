@@ -1,6 +1,8 @@
 import { leadsforgeEndpointsNested as api } from './endpoints/catalog';
+import { getLeadsforgeOutputSchema } from './endpoints/openapi-schema';
 import type { LeadsforgeContext } from './index';
 import { leadsforge } from './index';
+import responseExamples from './response-examples.json';
 
 const key = 'mock-leadsforge-key';
 const context = { key, options: {} } as LeadsforgeContext;
@@ -84,10 +86,10 @@ it('sends the documented nested search filters and pages by cursor only', async 
 
 it('counts filtered leads without a per-page limit', async () => {
 	const filters = { companyDomains: { include: ['salesforge.ai'] } };
-	reply({ total: 42 });
+	reply({ totalCount: 42, warnings: [] });
 	await expect(
 		api.search.countPeople(context, filters),
-	).resolves.toHaveProperty('total', 42);
+	).resolves.toHaveProperty('totalCount', 42);
 	expectRequest('/v1/search/count', 'POST', filters);
 });
 
@@ -156,11 +158,11 @@ it.each([
 
 it('sends domains and filters to both lookalike endpoints', async () => {
 	const domains = { domains: ['salesforge.ai'], employeeRanges: ['11-50'] };
-	reply({ companies: [], total: 0 });
+	reply({ companies: [], page: 1, totalCount: 0, totalPages: 0 });
 	await api.lookalikes.preview(context, domains);
 	expectRequest('/v1/lookalikes/preview', 'POST', domains);
 	const page = { ...domains, page: 1, pageSize: 10 };
-	reply({ companies: [], total: 0 });
+	reply({ companies: [], page: 1, totalCount: 0, totalPages: 0 });
 	await api.lookalikes.search(context, {
 		...page,
 		idempotencyKey: 'lookalikes-1',
@@ -215,8 +217,10 @@ it('starts a maps discovery job and retains the job result count', async () => {
 it('counts and starts a Sales Navigator search only with an explicit limit', async () => {
 	const salesnavUrl =
 		'https://www.linkedin.com/sales/search/people?keywords=cto';
-	reply({ total: 42 });
-	await api.salesNavigator.count(context, { salesnavUrl });
+	reply({ count: 42 });
+	await expect(
+		api.salesNavigator.count(context, { salesnavUrl }),
+	).resolves.toHaveProperty('count', 42);
 	expectRequest('/v1/salesnav/total-count', 'POST', { salesnavUrl });
 	reply({ jobID, status: 'in_progress' }, 202);
 	await api.salesNavigator.start(context, { salesnavUrl, limit: 20 });
@@ -326,3 +330,89 @@ it('preserves a documented error code that happens to match a request value', as
 		},
 	});
 });
+
+it('starts owner enrichment with capped business IDs and a generated idempotency key', async () => {
+	const args = {
+		searchJobID: '5f1c2e3a-0b1d-4c2e-9f3a-1b2c3d4e5f60',
+		businessIDs: ['3c1a2b4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d'],
+		maxResults: 3,
+		wantEmail: true,
+	};
+	reply(
+		{ jobID: '7c2e4a1b-9d3f-4e6a-8b5c-0f1e2d3c4b5a', status: 'in_progress' },
+		202,
+	);
+	await expect(
+		api.maps.startOwnerEnrichment(context, args),
+	).resolves.toHaveProperty('jobID');
+	expectRequest('/v1/maps-discovery/enrich-owners', 'POST', args);
+	expect(fetchMock.mock.calls[0]?.[1]?.headers).toMatchObject({
+		'Idempotency-Key': expect.stringMatching(/^[a-f0-9-]{36}$/),
+	});
+	await expect(
+		api.maps.startOwnerEnrichment(context, {
+			...args,
+			businessIDs: Array.from({ length: 26 }, () => args.businessIDs[0]!),
+		}),
+	).rejects.toThrow('<=25');
+	expect(fetchMock).toHaveBeenCalledTimes(1);
+});
+
+it('returns the generated job idempotency key on an ambiguous network failure', async () => {
+	fetchMock.mockRejectedValueOnce(new Error('timeout'));
+	const error = await api.enrichment
+		.startEmails(context, { people: [{ linkedinURL }] })
+		.catch((failure: Error) => failure);
+	const headers = new Headers(fetchMock.mock.calls[0]?.[1]?.headers);
+	const sent = headers.get('Idempotency-Key');
+	expect(sent).toMatch(/^[a-f0-9-]{36}$/);
+	expect((error as Error).message).toContain(`idempotencyKey ${sent}`);
+});
+
+it('reports cursor misuse and accepted input fields before sending anything', async () => {
+	await expect(
+		api.search.findPeople(context, { cursor: 'cursor', limit: 100 }),
+	).rejects.toThrow('Send only the cursor when paging an existing search');
+	const error = await api.search
+		.findPeople(context, { leadJobTitle: ['CEO'] } as never)
+		.catch((failure: Error) => failure);
+	expect((error as Error).message).toContain('this operation takes');
+	expect((error as Error).message).not.toContain('leadJobTitle:');
+	expect(fetchMock).not.toHaveBeenCalled();
+});
+
+it('preserves a 429 Retry-After beyond the wait cap', async () => {
+	reply({ message: 'rate limited', code: 'rate_limited' }, 429, {
+		'Retry-After': '120',
+	});
+	await expect(api.search.countPeople(context, {})).rejects.toMatchObject({
+		status: 429,
+		retryAfter: 120000,
+	});
+	expect(fetchMock).toHaveBeenCalledTimes(1);
+});
+
+it('parses a response for every route using the vendor field examples', () => {
+	expect(responseExamples).toHaveLength(52);
+	for (const { id, body } of responseExamples)
+		expect(
+			getLeadsforgeOutputSchema(id).safeParse(body).error?.issues ?? [],
+		).toEqual([]);
+});
+
+it('backs off on a concurrent-job 429 without Retry-After and retains the job key', async () => {
+	reply({ message: 'Too many concurrent jobs', code: 'rate_limited' }, 429);
+	reply(
+		{ jobID: '7c2e4a1b-9d3f-4e6a-8b5c-0f1e2d3c4b5a', status: 'in_progress' },
+		202,
+	);
+	await expect(
+		api.enrichment.startEmails(context, { people: [{ linkedinURL }] }),
+	).resolves.toHaveProperty('jobID');
+	expect(fetchMock).toHaveBeenCalledTimes(2);
+	expect(
+		new Headers(fetchMock.mock.calls[0]?.[1]?.headers).get('Idempotency-Key'),
+	).toBe(
+		new Headers(fetchMock.mock.calls[1]?.[1]?.headers).get('Idempotency-Key'),
+	);
+}, 10_000);

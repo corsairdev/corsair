@@ -302,7 +302,7 @@ await corsair.leadsforge.api.search.countPeople({
 
 `search.findPeople`
 
-Start a search for people matching the requested filters, with up to 100 results per page. Each successful cursor page consumes a separate search allowance unit or incurs the account’s fixed per-search charge once the allowance is used. The cursor is valid for 20 minutes, with up to 1,000 people per search.
+Start a search for people matching the requested filters, with up to 1,000 results per page. Larger pages use fewer charged page requests for the same number of results. Each successful cursor page consumes a separate search allowance unit or incurs the account’s fixed per-search charge once the allowance is used. The cursor is valid for 20 minutes, with up to 1,000 people per search.
 
 **Risk:** `read`
 
@@ -631,7 +631,7 @@ await corsair.leadsforge.api.search.findPeople({
 
 `search.listCompanyTypes`
 
-Returns the company type values accepted by companyTypes on POST /search; send the id. The list is unordered. UNKNOWN selects companies with no type on record; in exclude it keeps only companies that have one. No input.
+Returns the company type values accepted by companyTypes on search.findPeople; send the id. The list is unordered. UNKNOWN selects companies with no type on record; in exclude it keeps only companies that have one.
 
 **Risk:** `read`
 
@@ -663,7 +663,7 @@ await corsair.leadsforge.api.search.listCompanyTypes({});
 
 `search.listDepartments`
 
-Returns the department values accepted by leadDepartments on POST /search. No input.
+Returns the department values accepted by leadDepartments on search.findPeople.
 
 **Risk:** `read`
 
@@ -688,7 +688,7 @@ await corsair.leadsforge.api.search.listDepartments({});
 
 `search.listFundingTypes`
 
-Returns the funding type values accepted by companyFundingRounds on POST /search; send the id. An unknown id is rejected with 400, so take ids from this list. The list is unordered. UNKNOWN selects companies with no funding on record; in exclude it keeps only companies that have one. No input.
+Returns the funding type values accepted by companyFundingRounds on search.findPeople; send the id. An unknown id is rejected with 400, so take ids from this list. The list is unordered. UNKNOWN selects companies with no funding on record; in exclude it keeps only companies that have one.
 
 **Risk:** `read`
 
@@ -720,7 +720,7 @@ await corsair.leadsforge.api.search.listFundingTypes({});
 
 `search.listIndustries`
 
-Searches the industry values accepted by companyIndustries on POST /search. Use the values as returned. Requires limit (1-100); search narrows the list.
+Searches the industry values accepted by companyIndustries on search.findPeople. Use the values as returned. Requires limit (1-100); search narrows the list.
 
 **Risk:** `read`
 
@@ -758,7 +758,7 @@ await corsair.leadsforge.api.search.listIndustries({ limit: 1 });
 
 `search.listRevenueRanges`
 
-Returns the revenue range values accepted by companyRevenueRanges on POST /search; send the value. No input.
+Returns the revenue range values accepted by companyRevenueRanges on search.findPeople; send the value.
 
 **Risk:** `read`
 
@@ -795,7 +795,7 @@ await corsair.leadsforge.api.search.listRevenueRanges({});
 
 `search.listSeniorities`
 
-Returns the seniority values accepted by leadSeniorities on POST /search. No input.
+Returns the seniority values accepted by leadSeniorities on search.findPeople.
 
 **Risk:** `read`
 
@@ -820,12 +820,12 @@ await corsair.leadsforge.api.search.listSeniorities({});
 
 `search.suggestLocations`
 
-Resolves a location string (e.g. a foreign or misspelled region name) to location values that work in the leadLocations filter. Returns region-level suggestions ranked by relevance; only values that actually match people are returned. Use it to normalize location values before POST /search or POST /search/count instead of guessing a value that silently matches nothing. Send the location string in search; without it the list is empty. limit defaults to 5 and is capped at 25.
+Resolves a location string (e.g. a foreign or misspelled region name) to location values that work in the leadLocations filter. Returns region-level suggestions ranked by relevance; only values that actually match people are returned. Use it to normalize location values before search.findPeople or search.findPeople/count instead of guessing a value that silently matches nothing. Send the location string in search; without it the list is empty. limit defaults to 5 and is capped at 25.
 
 **Risk:** `read`
 
 ```ts
-await corsair.leadsforge.api.search.suggestLocations({ search: 'New York' });
+await corsair.leadsforge.api.search.suggestLocations({ search: 'Cataluna, Spain' });
 ```
 
 **Input**

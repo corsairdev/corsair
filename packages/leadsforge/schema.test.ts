@@ -12,7 +12,7 @@ import {
 import { LEADSFORGE_OPERATION_IDS } from './endpoints/operation-types';
 
 const ids = leadsforgeOperations.map((operation) => operation.id);
-const OPERATION_COUNT = 51;
+const OPERATION_COUNT = 52;
 
 describe('leadsforge-manifest.json', () => {
 	it('matches the manifest schema', () => {
@@ -97,13 +97,17 @@ describe('schemas', () => {
 		expect(failed).toEqual([]);
 	});
 
-	it('requires path parameters and refuses unknown keys on body-less routes', () => {
+	it('requires path parameters and refuses unknown input keys', () => {
+		const pathOperations = leadsforgeOperations.filter((operation) =>
+			/\{[\w.-]+\}/.test(operation.path),
+		);
+		expect(pathOperations.length).toBeGreaterThan(0);
+		for (const operation of pathOperations)
+			expect(getLeadsforgeInputSchema(operation.id).safeParse({}).success).toBe(
+				false,
+			);
 		for (const operation of leadsforgeOperations) {
-			if (operation.request !== 'none') continue;
 			const schema = getLeadsforgeInputSchema(operation.id);
-			if (/\{[\w.-]+\}/.test(operation.path)) {
-				expect(schema.safeParse({}).success).toBe(false);
-			}
 			const result = schema.safeParse({ __not_a_field__: 1 });
 			expect(result.error?.issues.map((issue) => issue.code)).toContain(
 				'unrecognized_keys',

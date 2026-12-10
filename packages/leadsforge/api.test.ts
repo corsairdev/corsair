@@ -1,7 +1,10 @@
 import { leadsforgeEndpointsNested as api } from './endpoints/catalog';
 import type { LeadsforgeContext } from './index';
 
-const key = process.env.LEADSFORGE_API_KEY;
+const key =
+	process.env.CORSAIR_PLUGIN_LIVE === '1'
+		? process.env.LEADSFORGE_API_KEY
+		: undefined;
 const live = key ? it : it.skip;
 if (!key)
 	process.stderr.write(
