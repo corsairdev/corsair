@@ -1548,7 +1548,7 @@ export const avalaraEndpointMeta = {
 	'accounts.get': {
 		riskLevel: 'read',
 		description:
-			"Get the account object identified by this URL. You may use the '$include' parameter to fetch additional nested data: * Subscriptions * Users",
+			"Get the account object identified by this URL. You may use the 'include' parameter to fetch additional nested data: * Subscriptions * Users",
 	},
 	'accounts.getConfiguration': {
 		riskLevel: 'read',
@@ -1562,7 +1562,7 @@ export const avalaraEndpointMeta = {
 	'accounts.list': {
 		riskLevel: 'read',
 		description:
-			'List all account objects that can be seen by the current user. This API lists all accounts you are allowed to see. In general, most users will only be able to see their own account. You may specify one or more of the following values in the `$include` parameter to fetch additional nested data, using commas to separate multiple values: * Subscriptions * Users For more information about filtering in REST, please see the documentation at http://developer.avalara.com/avatax/filtering-in-rest/ .',
+			'List all account objects that can be seen by the current user. This API lists all accounts you are allowed to see. In general, most users will only be able to see their own account. You may specify one or more of the following values in the `include` parameter to fetch additional nested data, using commas to separate multiple values: * Subscriptions * Users For more information about filtering in REST, please see the documentation at http://developer.avalara.com/avatax/filtering-in-rest/ .',
 	},
 	'accounts.listLicenseKeys': {
 		riskLevel: 'read',
@@ -1660,12 +1660,12 @@ export const avalaraEndpointMeta = {
 	'batches.list': {
 		riskLevel: 'read',
 		description:
-			'List all batch objects attached to the specified company. A batch object is a large collection of API calls stored in a compact file. Paginate results using the `$top`, `$skip`, and `$orderby` parameters. Use `batches.get` to retrieve the results, or check the status, of an individual batch. When a batch is created, it is added to the AvaTax Batch Queue and will be processed as quickly as possible in the order it was received. To check the status of a batch, fetch the batch and retrieve the results of the batch operation.',
+			'List all batch objects attached to the specified company. A batch object is a large collection of API calls stored in a compact file. Paginate results using the `top`, `skip`, and `orderBy` parameters. Use `batches.get` to retrieve the results, or check the status, of an individual batch. When a batch is created, it is added to the AvaTax Batch Queue and will be processed as quickly as possible in the order it was received. To check the status of a batch, fetch the batch and retrieve the results of the batch operation.',
 	},
 	'batches.listAll': {
 		riskLevel: 'read',
 		description:
-			'Get multiple batch objects across all companies. A batch object is a large collection of API calls stored in a compact file. Paginate results using the `$top`, `$skip`, and `$orderby` parameters. When a batch is created, it is added to the AvaTax Batch Queue and will be processed as quickly as possible in the order it was received. To check the status of a batch, fetch the batch and retrieve the results of the batch operation. Because the batch system processes with a degree of concurrency, and because of batch sizes in the queue vary, AvaTax API is unable to accurately predict when a batch will complete. If high performance processing is required, please use the `transactions.create` API.',
+			'Get multiple batch objects across all companies. A batch object is a large collection of API calls stored in a compact file. Paginate results using the `top`, `skip`, and `orderBy` parameters. When a batch is created, it is added to the AvaTax Batch Queue and will be processed as quickly as possible in the order it was received. To check the status of a batch, fetch the batch and retrieve the results of the batch operation. Because the batch system processes with a degree of concurrency, and because of batch sizes in the queue vary, AvaTax API is unable to accurately predict when a batch will complete. If high performance processing is required, please use the `transactions.create` API.',
 	},
 	'certExpressInvites.create': {
 		riskLevel: 'destructive',
@@ -1701,7 +1701,7 @@ export const avalaraEndpointMeta = {
 	'certificates.deletePoNumbers': {
 		riskLevel: 'destructive',
 		description:
-			'Delete one or more purchase order numbers from this certificate. Send the PO number id returned by `$include=po_numbers`, or the PO number itself when that value appears only once on the certificate. When the same PO number is stored more than once, delete by id. Needs one of these Avalara subscriptions: AvaTaxPro, ECMEssentials, ECMPro, ECMPremium, VEMPro, VEMPremium, ECMProComms, ECMPremiumComms.',
+			'Delete one or more purchase order numbers from this certificate. Send the PO number id returned by `include=po_numbers`, or the PO number itself when that value appears only once on the certificate. When the same PO number is stored more than once, delete by id. Needs one of these Avalara subscriptions: AvaTaxPro, ECMEssentials, ECMPro, ECMPremium, VEMPro, VEMPremium, ECMProComms, ECMPremiumComms.',
 	},
 	'certificates.downloadImage': {
 		riskLevel: 'read',
@@ -1711,7 +1711,7 @@ export const avalaraEndpointMeta = {
 	'certificates.get': {
 		riskLevel: 'read',
 		description:
-			"Get the current certificate identified by this URL. A certificate is a document stored in either AvaTax Exemptions or CertCapture. The certificate document can contain information about a customer's eligibility for exemption from sales or use taxes based on criteria you specify when you store the certificate. To view or manage your certificates directly, please log onto the administrative website for the product you purchased. You can use the `$include` parameter to fetch the following additional objects for expansion: * customers - Retrieves the list of customers linked to the certificate. * po_numbers - Retrieves all PO numbers tied to the certificate. Needs one of these Avalara subscriptions: AvaTaxPro, ECMEssentials, ECMPro, ECMPremium, VEMPro, VEMPremium, ECMProComms, ECMPremiumComms.",
+			"Get the current certificate identified by this URL. A certificate is a document stored in either AvaTax Exemptions or CertCapture. The certificate document can contain information about a customer's eligibility for exemption from sales or use taxes based on criteria you specify when you store the certificate. To view or manage your certificates directly, please log onto the administrative website for the product you purchased. You can use the `include` parameter to fetch the following additional objects for expansion: * customers - Retrieves the list of customers linked to the certificate. * po_numbers - Retrieves all PO numbers tied to the certificate. Needs one of these Avalara subscriptions: AvaTaxPro, ECMEssentials, ECMPro, ECMPremium, VEMPro, VEMPremium, ECMProComms, ECMPremiumComms.",
 	},
 	'certificates.getSetup': {
 		riskLevel: 'read',
@@ -1731,7 +1731,7 @@ export const avalaraEndpointMeta = {
 	'certificates.list': {
 		riskLevel: 'read',
 		description:
-			"List all certificates recorded by a company A certificate is a document stored in either AvaTax Exemptions or CertCapture. The certificate document can contain information about a customer's eligibility for exemption from sales or use taxes based on criteria you specify when you store the certificate. To view or manage your certificates directly, please log onto the administrative website for the product you purchased. You can use the `$include` parameter to fetch the following additional objects for expansion: * customers - Retrieves the list of customers linked to the certificate. * po_numbers - Retrieves all PO numbers tied to the certificate. Needs one of these Avalara subscriptions: AvaTaxPro, ECMEssentials, ECMPro, ECMPremium, VEMPro, VEMPremium, ECMProComms, ECMPremiumComms.",
+			"List all certificates recorded by a company A certificate is a document stored in either AvaTax Exemptions or CertCapture. The certificate document can contain information about a customer's eligibility for exemption from sales or use taxes based on criteria you specify when you store the certificate. To view or manage your certificates directly, please log onto the administrative website for the product you purchased. You can use the `include` parameter to fetch the following additional objects for expansion: * customers - Retrieves the list of customers linked to the certificate. * po_numbers - Retrieves all PO numbers tied to the certificate. Needs one of these Avalara subscriptions: AvaTaxPro, ECMEssentials, ECMPro, ECMPremium, VEMPro, VEMPremium, ECMProComms, ECMPremiumComms.",
 	},
 	'certificates.listAttributes': {
 		riskLevel: 'read',
@@ -1781,7 +1781,7 @@ export const avalaraEndpointMeta = {
 	'certificates.update': {
 		riskLevel: 'destructive',
 		description:
-			"Replace the certificate identified by this URL with a new one. A certificate is a document stored in either AvaTax Exemptions or CertCapture. The certificate document can contain information about a customer's eligibility for exemption from sales or use taxes based on criteria you specify when you store the certificate. To view or manage your certificates directly, please log onto the administrative website for the product you purchased. Needs one of these Avalara subscriptions: AvaTaxPro, ECMEssentials, ECMPro, ECMPremium, VEMPro, VEMPremium, ECMProComms, ECMPremiumComms. Needs approval: AvaTax replaces the whole record with what you send, so a field left out is cleared. Read the record first and send it back with your changes.",
+			"Replace the certificate identified by this URL with a new one. A certificate is a document stored in either AvaTax Exemptions or CertCapture. The certificate document can contain information about a customer's eligibility for exemption from sales or use taxes based on criteria you specify when you store the certificate. To view or manage your certificates directly, please log onto the administrative website for the product you purchased. Needs one of these Avalara subscriptions: AvaTaxPro, ECMEssentials, ECMPro, ECMPremium, VEMPro, VEMPremium, ECMProComms, ECMPremiumComms. Needs approval: AvaTax replaces the whole record with what you send, so a field left out is cleared. Read the record first and send it back with your changes, leaving out the fields AvaTax sets itself, which this input refuses: `originalFilename`, `documentExists`, `verified`, `isSingleCertificate`, `status`, `ecmStatus`, `createdDate`, `pageCount` and `exposureZoneName`.",
 	},
 	'certificates.updateCustomFields': {
 		riskLevel: 'write',
@@ -1857,7 +1857,7 @@ export const avalaraEndpointMeta = {
 	'companies.get': {
 		riskLevel: 'read',
 		description:
-			"Get the company object identified by this URL. You may specify one or more of the following values in the '$include' parameter to fetch additional nested data, using commas to separate multiple values: * Contacts * Items * Locations * Nexus * Settings * TaxCodes * TaxRules * UPC * Parameters",
+			"Get the company object identified by this URL. You may specify one or more of the following values in the 'include' parameter to fetch additional nested data, using commas to separate multiple values: * Contacts * Items * Locations * Nexus * Settings * TaxCodes * TaxRules * UPC * Parameters",
 	},
 	'companies.getConfiguration': {
 		riskLevel: 'read',
@@ -1891,7 +1891,7 @@ export const avalaraEndpointMeta = {
 	'companies.list': {
 		riskLevel: 'read',
 		description:
-			'Get multiple company objects. You may specify one or more of the following values in the `$include` parameter to fetch additional nested data, using commas to separate multiple values: * Contacts * Items * Locations * Nexus * Settings * TaxCodes * TaxRules * UPC * Parameters',
+			'Get multiple company objects. You may specify one or more of the following values in the `include` parameter to fetch additional nested data, using commas to separate multiple values: * Contacts * Items * Locations * Nexus * Settings * TaxCodes * TaxRules * UPC * Parameters',
 	},
 	'companies.listAchEntryDetails': {
 		riskLevel: 'read',
@@ -1926,7 +1926,7 @@ export const avalaraEndpointMeta = {
 	'companies.listVatNumbers': {
 		riskLevel: 'read',
 		description:
-			"Retrieve all VAT Numbers associated with this company. A VAT Number represents a customer's VAT identification number that has been validated through ELR against the relevant tax authority (VIES for EU/NI, ABR for Australia, GSTN for India, Israel Tax Authority for Israel). Search for specific records using the `$filter` parameter.",
+			"Retrieve all VAT Numbers associated with this company. A VAT Number represents a customer's VAT identification number that has been validated through ELR against the relevant tax authority (VIES for EU/NI, ABR for Australia, GSTN for India, Israel Tax Authority for Israel). Search for specific records using the `filter` parameter.",
 	},
 	'companies.setConfiguration': {
 		riskLevel: 'destructive',
@@ -1936,7 +1936,7 @@ export const avalaraEndpointMeta = {
 	'companies.update': {
 		riskLevel: 'destructive',
 		description:
-			"Replace the existing company object at this URL with an updated object. A `CompanyModel` represents a single corporation or individual that is registered to handle transactional taxes. All data from the existing object will be replaced with data in the object you PUT. When calling `companies.update`, you are permitted to update the company itself. Updates to the nested objects such as contacts, locations, or settings are not permitted. To update the nested objects To set a field's value to `null`, you may either set its value to `null` or omit that field from the object you PUT. Company names and codes can't contain `;`, `\\` or `|`. Needs approval: `isActive: false` stops the company's transactions, and `isReportingEntity`, `isTest` and `inProgress` decide whether Avalara prepares its tax returns. Needs approval: AvaTax replaces the whole record with what you send, so a field left out is cleared. Read the record first and send it back with your changes.",
+			"Replace the existing company object at this URL with an updated object. A `CompanyModel` represents a single corporation or individual that is registered to handle transactional taxes. All data from the existing object will be replaced with data in the object you PUT. When calling `companies.update`, you are permitted to update the company itself. Updates to the nested objects such as contacts, locations, or settings are not permitted. To update the nested objects To set a field's value to `null`, you may either set its value to `null` or omit that field from the object you PUT. Company names and codes can't contain `;`, `\\` or `|`. Needs approval: `isActive: false` stops the company's transactions, and `isReportingEntity`, `isTest` and `inProgress` decide whether Avalara prepares its tax returns. Needs approval: AvaTax replaces the whole record with what you send, so a field left out is cleared. Read the record first and send it back with your changes, leaving out the fields AvaTax sets itself, which this input refuses: `createdDate`, `createdUserId`, `modifiedDate`, `modifiedUserId`, `nonReportingChildCompanies`, `exemptCerts`, `parameters` and `supplierandcustomers`.",
 	},
 	'companies.updateParameterDetail': {
 		riskLevel: 'destructive',
@@ -1946,7 +1946,7 @@ export const avalaraEndpointMeta = {
 	'companies.updateVatNumber': {
 		riskLevel: 'destructive',
 		description:
-			'Replace the existing VAT number record with the data in the object you PUT. Only `vatNumber`, `businessName`, and `country` fields can be updated. The validation-related fields (`vatNumberStatus`, `registeredBusinessName`, `businessNameStatus`, `validationDate`, `validationSource`) are managed by the system and are refreshed automatically: every successful PUT re-triggers a synchronous VAT validation through ELR against the relevant tax authority (VIES for EU/NI, ABR for Australia, GSTN for India, Israel Tax Authority for Israel). This makes "Fix" flows work as expected — correcting an invalid VAT number immediately updates its status. Needs approval: AvaTax replaces the whole record with what you send, so a field left out is cleared. Read the record first and send it back with your changes.',
+			'Replace the existing VAT number record with the data in the object you PUT. Only `vatNumber`, `businessName`, and `country` fields can be updated. The validation-related fields (`vatNumberStatus`, `registeredBusinessName`, `businessNameStatus`, `validationDate`, `validationSource`) are managed by the system and are refreshed automatically: every successful PUT re-triggers a synchronous VAT validation through ELR against the relevant tax authority (VIES for EU/NI, ABR for Australia, GSTN for India, Israel Tax Authority for Israel). This makes "Fix" flows work as expected — correcting an invalid VAT number immediately updates its status. Needs approval: AvaTax replaces the whole record with what you send, so a field left out is cleared. Read the record first and send it back with your changes, leaving out the fields AvaTax sets itself, which this input refuses: `vatNumberStatus`, `registeredBusinessName`, `businessNameStatus`, `validationDate`, `validationSource`, `createdDate` and `modifiedDate`.',
 	},
 	'companies.validateVatNumber': {
 		riskLevel: 'read',
@@ -2004,7 +2004,7 @@ export const avalaraEndpointMeta = {
 	'contacts.update': {
 		riskLevel: 'destructive',
 		description:
-			"Replace the existing contact object at this URL with an updated object. A 'contact' is a person associated with a company who is designated to handle certain responsibilities of a tax collecting and filing entity. All data from the existing object will be replaced with data in the object you PUT. To set a field's value to null, you may either set its value to null or omit that field from the object you post. Needs approval: AvaTax replaces the whole record with what you send, so a field left out is cleared. Read the record first and send it back with your changes.",
+			"Replace the existing contact object at this URL with an updated object. A 'contact' is a person associated with a company who is designated to handle certain responsibilities of a tax collecting and filing entity. All data from the existing object will be replaced with data in the object you PUT. To set a field's value to null, you may either set its value to null or omit that field from the object you post. Needs approval: AvaTax replaces the whole record with what you send, so a field left out is cleared. Read the record first and send it back with your changes, leaving out the fields AvaTax sets itself, which this input refuses: `createdDate`, `createdUserId`, `modifiedDate` and `modifiedUserId`.",
 	},
 	'costCenters.bulkUpload': {
 		riskLevel: 'write',
@@ -2059,12 +2059,12 @@ export const avalaraEndpointMeta = {
 	'currencyRoundingRules.list': {
 		riskLevel: 'read',
 		description:
-			"Lists all account-specific currency rounding rules for this account. Only rules created for this account are returned. When no rule exists for a currency on a transaction's tax date, the tax engine automatically applies the Avalara system default for that currency; if no system default exists, standard decimal precision is used (no rounding). Each rule's `precision` is `0` (whole currency unit) or `2` (standard decimal cents). Paginate your results using the `$top`, `$skip`, and `$orderBy` parameters.",
+			"Lists all account-specific currency rounding rules for this account. Only rules created for this account are returned. When no rule exists for a currency on a transaction's tax date, the tax engine automatically applies the Avalara system default for that currency; if no system default exists, standard decimal precision is used (no rounding). Each rule's `precision` is `0` (whole currency unit) or `2` (standard decimal cents). Paginate your results using the `top`, `skip`, and `orderBy` parameters.",
 	},
 	'currencyRoundingRules.update': {
 		riskLevel: 'destructive',
 		description:
-			'Replace the existing currency rounding rule at this URL with an updated object. All data from the existing object will be replaced with data in the object you PUT. Needs approval: the rule changes how AvaTax rounds tax in that currency on every future transaction. Needs approval: AvaTax replaces the whole record with what you send, so a field left out is cleared. Read the record first and send it back with your changes.',
+			'Replace the existing currency rounding rule at this URL with an updated object. All data from the existing object will be replaced with data in the object you PUT. Needs approval: the rule changes how AvaTax rounds tax in that currency on every future transaction. Needs approval: AvaTax replaces the whole record with what you send, so a field left out is cleared. Read the record first and send it back with your changes, leaving out the fields AvaTax sets itself, which this input refuses: `createdDate`, `createdUserId`, `modifiedDate` and `modifiedUserId`.',
 	},
 	'customRules.create': {
 		riskLevel: 'destructive',
@@ -2219,7 +2219,7 @@ export const avalaraEndpointMeta = {
 	'customers.update': {
 		riskLevel: 'destructive',
 		description:
-			'Replace the customer object at this URL with a new record. A customer object defines information about a person or business that purchases products from your company. When you create a tax transaction in AvaTax, you can use the `customerCode` from this record in your `transactions.create` API call. AvaTax will search for this `customerCode` value and identify any certificates linked to this `customer` object. If any certificate applies to the transaction, AvaTax will record the appropriate elements of the transaction as exempt and link it to the `certificate`. Needs one of these Avalara subscriptions: AvaTaxPro, ECMEssentials, ECMPro, ECMPremium, VEMPro, VEMPremium, ECMProComms, ECMPremiumComms. Needs approval: AvaTax replaces the whole record with what you send, so a field left out is cleared. Read the record first and send it back with your changes.',
+			'Replace the customer object at this URL with a new record. A customer object defines information about a person or business that purchases products from your company. When you create a tax transaction in AvaTax, you can use the `customerCode` from this record in your `transactions.create` API call. AvaTax will search for this `customerCode` value and identify any certificates linked to this `customer` object. If any certificate applies to the transaction, AvaTax will record the appropriate elements of the transaction as exempt and link it to the `certificate`. Needs one of these Avalara subscriptions: AvaTaxPro, ECMEssentials, ECMPro, ECMPremium, VEMPro, VEMPremium, ECMProComms, ECMPremiumComms. Needs approval: AvaTax replaces the whole record with what you send, so a field left out is cleared. Read the record first and send it back with your changes, leaving out the fields AvaTax sets itself, which this input refuses: `id`, `lastTransaction`, `createdDate`, `modifiedDate` and `isoCode`.',
 	},
 	'customers.updateCustomFields': {
 		riskLevel: 'write',
@@ -2292,7 +2292,7 @@ export const avalaraEndpointMeta = {
 	'definitions.listCertificateProductExemptionCategories': {
 		riskLevel: 'read',
 		description:
-			"List the product exemption categories defined by a company either specified by the user or the user's default company. A product exemption category groups the tax codes an exemption certificate can be limited to. A certificate limited to one or more categories is only exempt for transaction lines whose tax code belongs to one of those categories. Categories are configured in the exemption certificate management portal and are identified by name. To see the categories a certificate is limited to, specify `$include=product_exemptions` when calling `certificates.get` or `certificates.list`.",
+			"List the product exemption categories defined by a company either specified by the user or the user's default company. A product exemption category groups the tax codes an exemption certificate can be limited to. A certificate limited to one or more categories is only exempt for transaction lines whose tax code belongs to one of those categories. Categories are configured in the exemption certificate management portal and are identified by name. To see the categories a certificate is limited to, specify `include=product_exemptions` when calling `certificates.get` or `certificates.list`.",
 	},
 	'definitions.listClassificationParametersUsage': {
 		riskLevel: 'read',
@@ -2342,7 +2342,7 @@ export const avalaraEndpointMeta = {
 	'definitions.listCurrencyRoundingRuleDefaults': {
 		riskLevel: 'read',
 		description:
-			'Lists the Avalara system default currency rounding rules - the rounding Avalara applies to a currency when an account has no rule of its own. Only currencies in this list may have an account-specific `AccountCurrencyRoundingRuleModel` created for them. Paginate your results using the `$top`, `$skip`, and `$orderBy` parameters.',
+			'Lists the Avalara system default currency rounding rules - the rounding Avalara applies to a currency when an account has no rule of its own. Only currencies in this list may have an account-specific `AccountCurrencyRoundingRuleModel` created for them. Paginate your results using the `top`, `skip`, and `orderBy` parameters.',
 	},
 	'definitions.listEntityUseCodes': {
 		riskLevel: 'read',
@@ -2352,7 +2352,7 @@ export const avalaraEndpointMeta = {
 	'definitions.listExchangeRateProviderDefinitions': {
 		riskLevel: 'read',
 		description:
-			"Returns one row per (provider, frequency) pair that AvaTax currently offers, so a provider available at more than one frequency appears more than once. Read this list before creating an ExchangeRateProviderConfig: the providerCode and frequency on that request must name a pair returned here. The pair also determines the configuration's currency, which is why baseCurrency is returned but never supplied. Only pairs whose mapping, provider and frequency are all active are listed. Search for specific objects using the criteria in the `$filter` parameter. Paginate your results using the `$top` and `$skip` parameters, and sort them using `$orderBy`.",
+			"Returns one row per (provider, frequency) pair that AvaTax currently offers, so a provider available at more than one frequency appears more than once. Read this list before creating an ExchangeRateProviderConfig: the providerCode and frequency on that request must name a pair returned here. The pair also determines the configuration's currency, which is why baseCurrency is returned but never supplied. Only pairs whose mapping, provider and frequency are all active are listed. Search for specific objects using the criteria in the `filter` parameter. Paginate your results using the `top` and `skip` parameters, and sort them using `orderBy`.",
 	},
 	'definitions.listFilingFrequencies': {
 		riskLevel: 'read',
@@ -3080,7 +3080,7 @@ export const avalaraEndpointMeta = {
 	'items.listClassifications': {
 		riskLevel: 'read',
 		description:
-			'List classifications for an item. A classification is the code for a product in a particular tax system. Classifications enable an item to be used in multiple tax systems which may have different tax rates for a product. When an item is used in a transaction, the applicable classification will be used to determine the appropriate tax rate. Search for specific objects using the criteria in the `$filter` classification; full documentation is available on Filtering in REST . Paginate your results using the `$top`, `$skip`, and `$orderby` classifications.',
+			'List classifications for an item. A classification is the code for a product in a particular tax system. Classifications enable an item to be used in multiple tax systems which may have different tax rates for a product. When an item is used in a transaction, the applicable classification will be used to determine the appropriate tax rate. Search for specific objects using the criteria in the `filter` classification; full documentation is available on Filtering in REST . Paginate your results using the `top`, `skip`, and `orderBy` classifications.',
 	},
 	'items.listCustomParameters': {
 		riskLevel: 'read',
@@ -3120,7 +3120,7 @@ export const avalaraEndpointMeta = {
 	'items.update': {
 		riskLevel: 'destructive',
 		description:
-			'Replace the existing `Item` object at this URL with an updated object. Items are a way of separating your tax calculation process from your tax configuration details. If you choose, you can provide `itemCode` values for each `transactions.create` API call rather than specifying tax codes, parameters, descriptions, and other data fields. AvaTax will automatically look up each `itemCode` and apply the correct tax codes and parameters from the item table instead. This allows your `transactions.create` call to be as simple as possible, and your tax compliance team can manage your item catalog and adjust the tax behavior of items without having to modify your software. Needs approval: AvaTax replaces the whole record with what you send, so a field left out is cleared. Read the record first and send it back with your changes.',
+			'Replace the existing `Item` object at this URL with an updated object. Items are a way of separating your tax calculation process from your tax configuration details. If you choose, you can provide `itemCode` values for each `transactions.create` API call rather than specifying tax codes, parameters, descriptions, and other data fields. AvaTax will automatically look up each `itemCode` and apply the correct tax codes and parameters from the item table instead. This allows your `transactions.create` call to be as simple as possible, and your tax compliance team can manage your item catalog and adjust the tax behavior of items without having to modify your software. Needs approval: AvaTax replaces the whole record with what you send, so a field left out is cleared. Read the record first and send it back with your changes, leaving out the fields AvaTax sets itself, which this input refuses: `createdDate`, `createdUserId`, `modifiedDate` and `modifiedUserId`.',
 	},
 	'items.updateClassification': {
 		riskLevel: 'write',
@@ -3203,12 +3203,12 @@ export const avalaraEndpointMeta = {
 	'jobs.get': {
 		riskLevel: 'read',
 		description:
-			'Retrieve a single job by its unique ID. A job represents construction or project work that exemption certificates can be associated with. Each job can contain one or more phases, and each phase can contain one or more tasks. You can use the `$include` parameter to fetch the following additional objects for expansion: * phases - Retrieves the list of phases for this job. * tasks - Retrieves the list of tasks within each phase. Tasks are nested under phases, so requesting `tasks` will also expand `phases`. Needs one of these Avalara subscriptions: AvaTaxPro, ECMEssentials, ECMPro, ECMPremium, VEMPro, VEMPremium, ECMProComms, ECMPremiumComms.',
+			'Retrieve a single job by its unique ID. A job represents construction or project work that exemption certificates can be associated with. Each job can contain one or more phases, and each phase can contain one or more tasks. You can use the `include` parameter to fetch the following additional objects for expansion: * phases - Retrieves the list of phases for this job. * tasks - Retrieves the list of tasks within each phase. Tasks are nested under phases, so requesting `tasks` will also expand `phases`. Needs one of these Avalara subscriptions: AvaTaxPro, ECMEssentials, ECMPro, ECMPremium, VEMPro, VEMPremium, ECMProComms, ECMPremiumComms.',
 	},
 	'jobs.list': {
 		riskLevel: 'read',
 		description:
-			'List all jobs recorded by a company. A job represents construction or project work that exemption certificates can be associated with. Each job can contain one or more phases, and each phase can contain one or more tasks. You can use the `$include` parameter to fetch the following additional objects for expansion: * phases - Retrieves the list of phases for each job. * tasks - Retrieves the list of tasks within each phase. Tasks are nested under phases, so requesting `tasks` will also expand `phases`. Needs one of these Avalara subscriptions: AvaTaxPro, ECMEssentials, ECMPro, ECMPremium, VEMPro, VEMPremium, ECMProComms, ECMPremiumComms.',
+			'List all jobs recorded by a company. A job represents construction or project work that exemption certificates can be associated with. Each job can contain one or more phases, and each phase can contain one or more tasks. You can use the `include` parameter to fetch the following additional objects for expansion: * phases - Retrieves the list of phases for each job. * tasks - Retrieves the list of tasks within each phase. Tasks are nested under phases, so requesting `tasks` will also expand `phases`. Needs one of these Avalara subscriptions: AvaTaxPro, ECMEssentials, ECMPro, ECMPremium, VEMPro, VEMPremium, ECMProComms, ECMPremiumComms.',
 	},
 	'jobs.update': {
 		riskLevel: 'write',
@@ -3252,7 +3252,7 @@ export const avalaraEndpointMeta = {
 	'jurisdictionOverrides.update': {
 		riskLevel: 'destructive',
 		description:
-			'Replace the existing jurisdictionoverride object at this URL with an updated object. Needs approval: an override picks the taxing jurisdiction AvaTax uses for the address in every future calculation. Needs approval: AvaTax replaces the whole record with what you send, so a field left out is cleared. Read the record first and send it back with your changes.',
+			'Replace the existing jurisdictionoverride object at this URL with an updated object. Needs approval: an override picks the taxing jurisdiction AvaTax uses for the address in every future calculation. Needs approval: AvaTax replaces the whole record with what you send, so a field left out is cleared. Read the record first and send it back with your changes, leaving out the fields AvaTax sets itself, which this input refuses: `country`, `createdDate`, `createdUserId`, `modifiedDate`, `modifiedUserId` and `boundaryLevel`.',
 	},
 	'locations.create': {
 		riskLevel: 'write',
@@ -3262,7 +3262,7 @@ export const avalaraEndpointMeta = {
 	'locations.createParameters': {
 		riskLevel: 'destructive',
 		description:
-			'Add parameters to a location. Some locations can be taxed differently depending on the properties of that location. In AvaTax, these tax-affecting properties are called "parameters". A parameter added to a location will be used by default in tax calculation but will not show on the transaction line referencing the location. A parameter specified on a transaction line will override a location parameter if they share the same parameter name. To see available parameters for this location, call `/api/v2/definitions/parameters?$filter=attributeType eq Company` Some parameters are only available for use if you have subscribed to specific AvaTax services. Needs approval: these are tax-affecting properties AvaTax uses by default in every future tax calculation for the record.',
+			'Add parameters to a location. Some locations can be taxed differently depending on the properties of that location. In AvaTax, these tax-affecting properties are called "parameters". A parameter added to a location will be used by default in tax calculation but will not show on the transaction line referencing the location. A parameter specified on a transaction line will override a location parameter if they share the same parameter name. To see available parameters for this location, call `/api/v2/definitions/parameters?filter=attributeType eq Company` Some parameters are only available for use if you have subscribed to specific AvaTax services. Needs approval: these are tax-affecting properties AvaTax uses by default in every future tax calculation for the record.',
 	},
 	'locations.delete': {
 		riskLevel: 'destructive',
@@ -3276,7 +3276,7 @@ export const avalaraEndpointMeta = {
 	'locations.get': {
 		riskLevel: 'read',
 		description:
-			"Get the location object identified by this URL. An 'Location' represents a physical address where a company does business. Many taxing authorities require that you define a list of all locations where your company does business. These locations may require additional custom configuration or tax registration with these authorities. For more information on metadata requirements, see the '/api/v2/definitions/locationquestions' API. You may specify one or more of the following values in the `$include` parameter to fetch additional nested data, using commas to separate multiple values: * LocationSettings * parameters",
+			"Get the location object identified by this URL. An 'Location' represents a physical address where a company does business. Many taxing authorities require that you define a list of all locations where your company does business. These locations may require additional custom configuration or tax registration with these authorities. For more information on metadata requirements, see the '/api/v2/definitions/locationquestions' API. You may specify one or more of the following values in the `include` parameter to fetch additional nested data, using commas to separate multiple values: * LocationSettings * parameters",
 	},
 	'locations.getParameter': {
 		riskLevel: 'read',
@@ -3286,12 +3286,12 @@ export const avalaraEndpointMeta = {
 	'locations.list': {
 		riskLevel: 'read',
 		description:
-			"List all location objects defined for this company. An 'Location' represents a physical address where a company does business. Many taxing authorities require that you define a list of all locations where your company does business. These locations may require additional custom configuration or tax registration with these authorities. For more information on metadata requirements, see the '/api/v2/definitions/locationquestions' API. You may specify one or more of the following values in the `$include` parameter to fetch additional nested data, using commas to separate multiple values: * LocationSettings * parameters",
+			"List all location objects defined for this company. An 'Location' represents a physical address where a company does business. Many taxing authorities require that you define a list of all locations where your company does business. These locations may require additional custom configuration or tax registration with these authorities. For more information on metadata requirements, see the '/api/v2/definitions/locationquestions' API. You may specify one or more of the following values in the `include` parameter to fetch additional nested data, using commas to separate multiple values: * LocationSettings * parameters",
 	},
 	'locations.listAll': {
 		riskLevel: 'read',
 		description:
-			"Get multiple location objects across all companies. An 'Location' represents a physical address where a company does business. Many taxing authorities require that you define a list of all locations where your company does business. These locations may require additional custom configuration or tax registration with these authorities. For more information on metadata requirements, see the '/api/v2/definitions/locationquestions' API. You may specify one or more of the following values in the `$include` parameter to fetch additional nested data, using commas to separate multiple values: * LocationSettings * parameters",
+			"Get multiple location objects across all companies. An 'Location' represents a physical address where a company does business. Many taxing authorities require that you define a list of all locations where your company does business. These locations may require additional custom configuration or tax registration with these authorities. For more information on metadata requirements, see the '/api/v2/definitions/locationquestions' API. You may specify one or more of the following values in the `include` parameter to fetch additional nested data, using commas to separate multiple values: * LocationSettings * parameters",
 	},
 	'locations.listParameters': {
 		riskLevel: 'read',
@@ -3301,7 +3301,7 @@ export const avalaraEndpointMeta = {
 	'locations.update': {
 		riskLevel: 'destructive',
 		description:
-			"Replace the existing location object at this URL with an updated object. All data from the existing object will be replaced with data in the object you PUT. To set a field's value to null, you may either set its value to null or omit that field from the object you post. Needs approval: AvaTax replaces the whole record with what you send, so a field left out is cleared. Read the record first and send it back with your changes.",
+			"Replace the existing location object at this URL with an updated object. All data from the existing object will be replaced with data in the object you PUT. To set a field's value to null, you may either set its value to null or omit that field from the object you post. Needs approval: AvaTax replaces the whole record with what you send, so a field left out is cleared. Read the record first and send it back with your changes, leaving out the fields AvaTax sets itself, which this input refuses: `lastTransactionDate`, `createdDate`, `createdUserId`, `modifiedDate`, `modifiedUserId` and `parameters`.",
 	},
 	'locations.updateParameter': {
 		riskLevel: 'destructive',
@@ -3341,12 +3341,12 @@ export const avalaraEndpointMeta = {
 	'multiDocument.getByCode': {
 		riskLevel: 'read',
 		description:
-			'Get the current MultiDocument transaction identified by this URL. If this transaction was adjusted, the return value of this API will be the current transaction with this code. You may specify one or more of the following values in the `$include` parameter to fetch additional nested data, using commas to separate multiple values: * Lines * Details (implies lines) * Summary (implies details) * Addresses * SummaryOnly (omit lines and details - reduces API response size) * LinesOnly (omit details - reduces API response size) Needs one of these Avalara subscriptions: AvaTaxPro.',
+			'Get the current MultiDocument transaction identified by this URL. If this transaction was adjusted, the return value of this API will be the current transaction with this code. You may specify one or more of the following values in the `include` parameter to fetch additional nested data, using commas to separate multiple values: * Lines * Details (implies lines) * Summary (implies details) * Addresses * SummaryOnly (omit lines and details - reduces API response size) * LinesOnly (omit details - reduces API response size) Needs one of these Avalara subscriptions: AvaTaxPro.',
 	},
 	'multiDocument.list': {
 		riskLevel: 'read',
 		description:
-			'List all MultiDocument transactions within this account. This endpoint is limited to returning 1,000 MultiDocument transactions at a time. To retrieve more than 1,000 MultiDocument transactions, please use the pagination features of the API. You may specify one or more of the following values in the `$include` parameter to fetch additional nested data, using commas to separate multiple values: * Lines * Details (implies lines) * Summary (implies details) * Addresses * SummaryOnly (omit lines and details - reduces API response size) * LinesOnly (omit details - reduces API response size) Needs one of these Avalara subscriptions: AvaTaxPro.',
+			'List all MultiDocument transactions within this account. This endpoint is limited to returning 1,000 MultiDocument transactions at a time. To retrieve more than 1,000 MultiDocument transactions, please use the pagination features of the API. You may specify one or more of the following values in the `include` parameter to fetch additional nested data, using commas to separate multiple values: * Lines * Details (implies lines) * Summary (implies details) * Addresses * SummaryOnly (omit lines and details - reduces API response size) * LinesOnly (omit details - reduces API response size) Needs one of these Avalara subscriptions: AvaTaxPro.',
 	},
 	'multiDocument.refund': {
 		riskLevel: 'destructive',
@@ -3371,7 +3371,7 @@ export const avalaraEndpointMeta = {
 	'nexus.createParameters': {
 		riskLevel: 'destructive',
 		description:
-			'Add parameters to the nexus. Some tax calculation and reporting are different depending on the properties of the nexus, such as isRemoteSeller. In AvaTax, these tax-affecting properties are called "parameters". A parameter added to a nexus will be used by default in tax calculation but will not show on the transaction line referencing the nexus. A parameter specified on a transaction line will override a nexus parameter if they share the same parameter name. To see available parameters for this item, call `/api/v2/definitions/parameters?$filter=attributeType eq Nexus` Some parameters are only available for use if you have subscribed to specific AvaTax services. Needs approval: these are tax-affecting properties AvaTax uses by default in every future tax calculation for the record.',
+			'Add parameters to the nexus. Some tax calculation and reporting are different depending on the properties of the nexus, such as isRemoteSeller. In AvaTax, these tax-affecting properties are called "parameters". A parameter added to a nexus will be used by default in tax calculation but will not show on the transaction line referencing the nexus. A parameter specified on a transaction line will override a nexus parameter if they share the same parameter name. To see available parameters for this item, call `/api/v2/definitions/parameters?filter=attributeType eq Nexus` Some parameters are only available for use if you have subscribed to specific AvaTax services. Needs approval: these are tax-affecting properties AvaTax uses by default in every future tax calculation for the record.',
 	},
 	'nexus.declareByAddress': {
 		riskLevel: 'destructive',
@@ -3396,7 +3396,7 @@ export const avalaraEndpointMeta = {
 	'nexus.get': {
 		riskLevel: 'read',
 		description:
-			"Get the nexus object identified by this URL. The concept of Nexus indicates a place where your company is legally obligated to collect and remit transactional taxes. The legal requirements for nexus may vary per country and per jurisdiction; please seek advice from your accountant or lawyer prior to declaring nexus. You may specify one or more of the following values in the '$include' parameter to fetch additional nested data, using commas to separate multiple values: The `localNexusTypeId` field can be null. Treat null as `Selected`, the same as the Tax Calculation Service does. * Parameters",
+			"Get the nexus object identified by this URL. The concept of Nexus indicates a place where your company is legally obligated to collect and remit transactional taxes. The legal requirements for nexus may vary per country and per jurisdiction; please seek advice from your accountant or lawyer prior to declaring nexus. You may specify one or more of the following values in the 'include' parameter to fetch additional nested data, using commas to separate multiple values: The `localNexusTypeId` field can be null. Treat null as `Selected`, the same as the Tax Calculation Service does. * Parameters",
 	},
 	'nexus.getByFormCode': {
 		riskLevel: 'read',
@@ -3411,17 +3411,17 @@ export const avalaraEndpointMeta = {
 	'nexus.list': {
 		riskLevel: 'read',
 		description:
-			"List all nexus objects defined for this company. The concept of Nexus indicates a place where your company is legally obligated to collect and remit transactional taxes. The legal requirements for nexus may vary per country and per jurisdiction; please seek advice from your accountant or lawyer prior to declaring nexus. You may specify one or more of the following values in the '$include' parameter to fetch additional nested data, using commas to separate multiple values: The `localNexusTypeId` field can be null. Treat null as `Selected`, the same as the Tax Calculation Service does. * Parameters",
+			"List all nexus objects defined for this company. The concept of Nexus indicates a place where your company is legally obligated to collect and remit transactional taxes. The legal requirements for nexus may vary per country and per jurisdiction; please seek advice from your accountant or lawyer prior to declaring nexus. You may specify one or more of the following values in the 'include' parameter to fetch additional nested data, using commas to separate multiple values: The `localNexusTypeId` field can be null. Treat null as `Selected`, the same as the Tax Calculation Service does. * Parameters",
 	},
 	'nexus.listAll': {
 		riskLevel: 'read',
 		description:
-			"Get multiple nexus objects across all companies. The concept of Nexus indicates a place where your company is legally obligated to collect and remit transactional taxes. The legal requirements for nexus may vary per country and per jurisdiction; please seek advice from your accountant or lawyer prior to declaring nexus. You may specify one or more of the following values in the '$include' parameter to fetch additional nested data, using commas to separate multiple values: The `localNexusTypeId` field can be null. Treat null as `Selected`, the same as the Tax Calculation Service does. * Parameters",
+			"Get multiple nexus objects across all companies. The concept of Nexus indicates a place where your company is legally obligated to collect and remit transactional taxes. The legal requirements for nexus may vary per country and per jurisdiction; please seek advice from your accountant or lawyer prior to declaring nexus. You may specify one or more of the following values in the 'include' parameter to fetch additional nested data, using commas to separate multiple values: The `localNexusTypeId` field can be null. Treat null as `Selected`, the same as the Tax Calculation Service does. * Parameters",
 	},
 	'nexus.listByTaxTypeGroup': {
 		riskLevel: 'read',
 		description:
-			"List all nexus objects defined for this company filtered by TaxTypeGroup. The concept of Nexus indicates a place where your company is legally obligated to collect and remit transactional taxes. The legal requirements for nexus may vary per country and per jurisdiction; please seek advice from your accountant or lawyer prior to declaring nexus. You may specify one or more of the following values in the '$include' parameter to fetch additional nested data, using commas to separate multiple values: * Parameters",
+			"List all nexus objects defined for this company filtered by TaxTypeGroup. The concept of Nexus indicates a place where your company is legally obligated to collect and remit transactional taxes. The legal requirements for nexus may vary per country and per jurisdiction; please seek advice from your accountant or lawyer prior to declaring nexus. You may specify one or more of the following values in the 'include' parameter to fetch additional nested data, using commas to separate multiple values: * Parameters",
 	},
 	'nexus.listParameters': {
 		riskLevel: 'read',
@@ -3431,7 +3431,7 @@ export const avalaraEndpointMeta = {
 	'nexus.update': {
 		riskLevel: 'destructive',
 		description:
-			'Replace the existing nexus declaration object at this URL with an updated object. The concept of Nexus indicates a place where your company is legally obligated to collect and remit transactional taxes. The legal requirements for nexus may vary per country and per jurisdiction; please seek advice from your accountant or lawyer prior to declaring nexus. To create a nexus declaration for your company, you must first call the Definitions API `definitions.listNexus` to obtain a list of Avalara-defined nexus. Once you have determined which nexus you wish to declare, you should customize only the user-selectable fields in this object. Needs approval: nexus decides where AvaTax charges tax on every future transaction ("a place where your company is legally obligated to collect and remit transactional taxes"; AvaTax asks you to seek advice from your accountant or lawyer before declaring it). Needs approval: AvaTax replaces the whole record with what you send, so a field left out is cleared. Read the record first and send it back with your changes.',
+			'Replace the existing nexus declaration object at this URL with an updated object. The concept of Nexus indicates a place where your company is legally obligated to collect and remit transactional taxes. The legal requirements for nexus may vary per country and per jurisdiction; please seek advice from your accountant or lawyer prior to declaring nexus. To create a nexus declaration for your company, you must first call the Definitions API `definitions.listNexus` to obtain a list of Avalara-defined nexus. Once you have determined which nexus you wish to declare, you should customize only the user-selectable fields in this object. Needs approval: nexus decides where AvaTax charges tax on every future transaction ("a place where your company is legally obligated to collect and remit transactional taxes"; AvaTax asks you to seek advice from your accountant or lawyer before declaring it). Needs approval: AvaTax replaces the whole record with what you send, so a field left out is cleared. Read the record first and send it back with your changes, leaving out the fields AvaTax sets itself, which this input refuses: `shortName`, `signatureCode`, `stateAssignedNo`, `streamlinedSalesTax`, `isSSTActive`, `createdDate`, `createdUserId`, `modifiedDate`, `modifiedUserId`, `taxName`, `parameters` and `taxableNexus`.',
 	},
 	'nexus.updateParameter': {
 		riskLevel: 'destructive',
@@ -3471,7 +3471,7 @@ export const avalaraEndpointMeta = {
 	'notifications.list': {
 		riskLevel: 'read',
 		description:
-			"List all notifications. A notification is a message from Avalara that may have relevance to your business. You may want to regularly review notifications and then dismiss them when you are certain that you have addressed any relevant concerns raised by this notification. An example of a notification would be a message about new software, or a change to AvaTax that may affect you, or a potential issue with your company's tax profile. You may search for specific objects using the criteria in the `$filter` parameter; full documentation is available on Filtering in REST .",
+			"List all notifications. A notification is a message from Avalara that may have relevance to your business. You may want to regularly review notifications and then dismiss them when you are certain that you have addressed any relevant concerns raised by this notification. An example of a notification would be a message about new software, or a change to AvaTax that may affect you, or a potential issue with your company's tax profile. You may search for specific objects using the criteria in the `filter` parameter; full documentation is available on Filtering in REST .",
 	},
 	'registrar.listServiceTypes': {
 		riskLevel: 'read',
@@ -3541,7 +3541,7 @@ export const avalaraEndpointMeta = {
 	'settings.update': {
 		riskLevel: 'destructive',
 		description:
-			'Replace the existing setting object at this URL with an updated object. The company settings system is a metadata system that you can use to store extra information about a company. Your integration or connector could use this data storage to keep track of preference information, reminders, or any other storage that would need to persist even if the customer uninstalls your application. A setting can refer to any type of data you need to remember about this company object. When creating this object, you may define your own `set`, `name`, and `value` parameters. To define your own values, please choose a `set` name that begins with `X-` to indicate an extension. Needs approval: AvaTax replaces the whole record with what you send, so a field left out is cleared. Read the record first and send it back with your changes.',
+			'Replace the existing setting object at this URL with an updated object. The company settings system is a metadata system that you can use to store extra information about a company. Your integration or connector could use this data storage to keep track of preference information, reminders, or any other storage that would need to persist even if the customer uninstalls your application. A setting can refer to any type of data you need to remember about this company object. When creating this object, you may define your own `set`, `name`, and `value` parameters. To define your own values, please choose a `set` name that begins with `X-` to indicate an extension. Needs approval: AvaTax replaces the whole record with what you send, so a field left out is cleared. Read the record first and send it back with your changes, leaving out the fields AvaTax sets itself, which this input refuses: `createdDate`, `createdUserId`, `modifiedDate` and `modifiedUserId`.',
 	},
 	'subscriptions.get': {
 		riskLevel: 'read',
@@ -3585,7 +3585,7 @@ export const avalaraEndpointMeta = {
 	'taxCodes.update': {
 		riskLevel: 'destructive',
 		description:
-			"Replace the existing taxcode object at this URL with an updated object. A 'TaxCode' represents a uniquely identified type of product, good, or service. Avalara supports correct tax rates and taxability rules for all TaxCodes in all supported jurisdictions. If you identify your products by tax code in your 'Create Transaction' API calls, Avalara will correctly calculate tax rates and taxability rules for this product in all supported jurisdictions. All data from the existing object will be replaced with data in the object you PUT. To set a field's value to null, you may either set its value to null or omit that field from the object you post. Needs approval: AvaTax replaces the whole record with what you send, so a field left out is cleared. Read the record first and send it back with your changes.",
+			"Replace the existing taxcode object at this URL with an updated object. A 'TaxCode' represents a uniquely identified type of product, good, or service. Avalara supports correct tax rates and taxability rules for all TaxCodes in all supported jurisdictions. If you identify your products by tax code in your 'Create Transaction' API calls, Avalara will correctly calculate tax rates and taxability rules for this product in all supported jurisdictions. All data from the existing object will be replaced with data in the object you PUT. To set a field's value to null, you may either set its value to null or omit that field from the object you post. Needs approval: AvaTax replaces the whole record with what you send, so a field left out is cleared. Read the record first and send it back with your changes, leaving out the fields AvaTax sets itself, which this input refuses: `isPhysical`, `createdDate`, `createdUserId`, `modifiedDate` and `modifiedUserId`.",
 	},
 	'taxContent.buildFile': {
 		riskLevel: 'read',
@@ -3615,7 +3615,7 @@ export const avalaraEndpointMeta = {
 	'taxContent.listVatRates': {
 		riskLevel: 'read',
 		description:
-			'Returns VAT/GST rates for the specified country. JurisdictionTypeId is always \'CNT\' (Country) for this API. Returns a FetchResult with Rate, DisplayName (formatted as " ( )"), and other fields. Supports $filter, $top, $skip, and $orderBy query parameters.',
+			'Returns VAT/GST rates for the specified country. JurisdictionTypeId is always \'CNT\' (Country) for this API. Returns a FetchResult with Rate, DisplayName (formatted as " ( )"), and other fields. Supports filter, top, skip, and orderBy query parameters.',
 	},
 	'taxRules.create': {
 		riskLevel: 'destructive',
@@ -3655,7 +3655,7 @@ export const avalaraEndpointMeta = {
 	'taxRules.update': {
 		riskLevel: 'destructive',
 		description:
-			'Replace the existing custom tax rule object at this URL with an updated object. A tax rule represents a rule that changes the default AvaTax behavior for a product or jurisdiction. Custom tax rules can be used to change the taxability of an item, to change the tax base of an item, or to change the tax rate charged when selling an item. Tax rules can also change tax behavior depending on the `entityUseCode` value submitted with the transaction. You can create custom tax rules to customize the behavior of AvaTax to match specific rules that are custom to your business. Needs approval: a tax rule changes the taxability of an item or the rate charged on every future transaction it matches. Needs approval: AvaTax replaces the whole record with what you send, so a field left out is cleared. Read the record first and send it back with your changes.',
+			'Replace the existing custom tax rule object at this URL with an updated object. A tax rule represents a rule that changes the default AvaTax behavior for a product or jurisdiction. Custom tax rules can be used to change the taxability of an item, to change the tax base of an item, or to change the tax rate charged when selling an item. Tax rules can also change tax behavior depending on the `entityUseCode` value submitted with the transaction. You can create custom tax rules to customize the behavior of AvaTax to match specific rules that are custom to your business. Needs approval: a tax rule changes the taxability of an item or the rate charged on every future transaction it matches. Needs approval: AvaTax replaces the whole record with what you send, so a field left out is cleared. Read the record first and send it back with your changes, leaving out the fields AvaTax sets itself, which this input refuses: `createdDate`, `createdUserId`, `modifiedDate` and `modifiedUserId`.',
 	},
 	'transactions.addLines': {
 		riskLevel: 'destructive',
@@ -3730,7 +3730,7 @@ export const avalaraEndpointMeta = {
 	'transactions.list': {
 		riskLevel: 'read',
 		description:
-			'List all transactions attached to this company. This endpoint is limited to returning 1,000 transactions at a time maximum. When listing transactions, you must specify a `date` range filter. If you do not specify a `$filter` that includes a `date` field criteria, the query will default to looking at only those transactions with `date` in the past 30 days. Needs one of these Avalara subscriptions: AvaTaxPro, BasicReturns.',
+			'List all transactions attached to this company. This endpoint is limited to returning 1,000 transactions at a time maximum. When listing transactions, you must specify a `date` range filter. If you do not specify a `filter` that includes a `date` field criteria, the query will default to looking at only those transactions with `date` in the past 30 days. Needs one of these Avalara subscriptions: AvaTaxPro, BasicReturns.',
 	},
 	'transactions.listVarianceReports': {
 		riskLevel: 'read',
@@ -3755,7 +3755,7 @@ export const avalaraEndpointMeta = {
 	'transactions.unvoid': {
 		riskLevel: 'destructive',
 		description:
-			'Unvoids a voided transaction You may specify one or more of the following values in the `$include` parameter to fetch additional nested data, using commas to separate multiple values: * Lines * Details (implies lines) * AccountPayableSalesTaxDetails (implies lines - only for Account Payable transaction) * Summary (implies details) * Addresses * SummaryOnly (omit lines and details - reduces API response size) * LinesOnly (omit details - reduces API response size) * TaxDetailsByTaxType - Includes the aggregated tax, exempt tax, taxable and non-taxable for each tax type returned in the transaction summary. Needs one of these Avalara subscriptions: AvaTaxPro, BasicReturns.',
+			'Unvoids a voided transaction You may specify one or more of the following values in the `include` parameter to fetch additional nested data, using commas to separate multiple values: * Lines * Details (implies lines) * AccountPayableSalesTaxDetails (implies lines - only for Account Payable transaction) * Summary (implies details) * Addresses * SummaryOnly (omit lines and details - reduces API response size) * LinesOnly (omit details - reduces API response size) * TaxDetailsByTaxType - Includes the aggregated tax, exempt tax, taxable and non-taxable for each tax type returned in the transaction summary. Needs one of these Avalara subscriptions: AvaTaxPro, BasicReturns.',
 	},
 	'transactions.verify': {
 		riskLevel: 'write',
@@ -3795,7 +3795,7 @@ export const avalaraEndpointMeta = {
 	'upcs.update': {
 		riskLevel: 'destructive',
 		description:
-			"Replace the existing UPC object at this URL with an updated object. A UPC represents a single UPC code in your catalog and matches this product to the tax code identified by this UPC. All data from the existing object will be replaced with data in the object you PUT. To set a field's value to null, you may either set its value to null or omit that field from the object you post. Needs one of these Avalara subscriptions: AvaUpc. Needs approval: AvaTax replaces the whole record with what you send, so a field left out is cleared. Read the record first and send it back with your changes.",
+			"Replace the existing UPC object at this URL with an updated object. A UPC represents a single UPC code in your catalog and matches this product to the tax code identified by this UPC. All data from the existing object will be replaced with data in the object you PUT. To set a field's value to null, you may either set its value to null or omit that field from the object you post. Needs one of these Avalara subscriptions: AvaUpc. Needs approval: AvaTax replaces the whole record with what you send, so a field left out is cleared. Read the record first and send it back with your changes, leaving out the fields AvaTax sets itself, which this input refuses: `createdDate`, `createdUserId`, `modifiedDate` and `modifiedUserId`.",
 	},
 	'userDefinedFields.delete': {
 		riskLevel: 'destructive',
@@ -3826,7 +3826,7 @@ export const avalaraEndpointMeta = {
 	'users.get': {
 		riskLevel: 'read',
 		description:
-			'Get the user object identified by this URL. A user represents one person with access privileges to make API calls and work with a specific account. You may specify one or more of the following values in the `$include` parameter to fetch additional nested data, using commas to separate multiple values: * FetchDeleted',
+			'Get the user object identified by this URL. A user represents one person with access privileges to make API calls and work with a specific account. You may specify one or more of the following values in the `include` parameter to fetch additional nested data, using commas to separate multiple values: * FetchDeleted',
 	},
 	'users.getEntitlements': {
 		riskLevel: 'read',
@@ -3836,7 +3836,7 @@ export const avalaraEndpointMeta = {
 	'users.list': {
 		riskLevel: 'read',
 		description:
-			'List all user objects attached to this account. A user represents one person with access privileges to make API calls and work with a specific account. When an API is called using a legacy AvaTax License Key, the API log entry is recorded as being performed by a special user attached to that license key. By default, this API will not return a listing of license key users. Users with registrar-level security may call this API to list license key users. You may specify one or more of the following values in the `$include` parameter to fetch additional nested data, using commas to separate multiple values: * FetchDeleted',
+			'List all user objects attached to this account. A user represents one person with access privileges to make API calls and work with a specific account. When an API is called using a legacy AvaTax License Key, the API log entry is recorded as being performed by a special user attached to that license key. By default, this API will not return a listing of license key users. Users with registrar-level security may call this API to list license key users. You may specify one or more of the following values in the `include` parameter to fetch additional nested data, using commas to separate multiple values: * FetchDeleted',
 	},
 	'users.listAll': {
 		riskLevel: 'read',
@@ -3846,7 +3846,7 @@ export const avalaraEndpointMeta = {
 	'users.update': {
 		riskLevel: 'destructive',
 		description:
-			"Replace the existing user object at this URL with an updated object. A user represents one person with access privileges to make API calls and work with a specific account. All data from the existing object will be replaced with data in the object you PUT. To set a field's value to null, you may either set its value to null or omit that field from the object you post. Needs approval: AvaTax replaces the whole record with what you send, so a field left out is cleared. Read the record first and send it back with your changes.",
+			"Replace the existing user object at this URL with an updated object. A user represents one person with access privileges to make API calls and work with a specific account. All data from the existing object will be replaced with data in the object you PUT. To set a field's value to null, you may either set its value to null or omit that field from the object you post. Needs approval: AvaTax replaces the whole record with what you send, so a field left out is cleared. Read the record first and send it back with your changes, leaving out the fields AvaTax sets itself, which this input refuses: `createdDate` and `modifiedDate`.",
 	},
 	'utilities.getMySubscription': {
 		riskLevel: 'read',
@@ -3866,7 +3866,7 @@ export const avalaraEndpointMeta = {
 	'vendorCertificates.list': {
 		riskLevel: 'read',
 		description:
-			"List all certificates recorded by a company A certificate is a document stored in either AvaTax Exemptions or CertCapture. The certificate document can contain information about a vendor's eligibility for exemption from sales or use taxes based on criteria you specify when you store the certificate. To view or manage your certificates directly, please log onto the administrative website for the product you purchased. You can use the `$include` parameter to fetch the following additional objects for expansion: * customers - Retrieves the list of vendors linked to the certificate. * po_numbers - Retrieves all PO numbers tied to the certificate. Needs one of these Avalara subscriptions: AvaTaxPro, ECMEssentials, ECMPro, ECMPremium, VEMPro, VEMPremium, ECMProComms, ECMPremiumComms.",
+			"List all certificates recorded by a company A certificate is a document stored in either AvaTax Exemptions or CertCapture. The certificate document can contain information about a vendor's eligibility for exemption from sales or use taxes based on criteria you specify when you store the certificate. To view or manage your certificates directly, please log onto the administrative website for the product you purchased. You can use the `include` parameter to fetch the following additional objects for expansion: * customers - Retrieves the list of vendors linked to the certificate. * po_numbers - Retrieves all PO numbers tied to the certificate. Needs one of these Avalara subscriptions: AvaTaxPro, ECMEssentials, ECMPro, ECMPremium, VEMPro, VEMPremium, ECMProComms, ECMPremiumComms.",
 	},
 	'vendors.create': {
 		riskLevel: 'write',
@@ -3896,6 +3896,6 @@ export const avalaraEndpointMeta = {
 	'vendors.update': {
 		riskLevel: 'destructive',
 		description:
-			'Replace the vendor object with a new record. A vendor object defines information about a person or business that you purchase products from. When you create a tax transaction in AvaTax, you can use the `vendorCode` from this record. AvaTax will search for this `vendorCode` value and identify any certificates linked to this vendor object. Needs one of these Avalara subscriptions: AvaTaxPro, ECMEssentials, ECMPro, ECMPremium, VEMPro, VEMPremium, ECMProComms, ECMPremiumComms. Needs approval: AvaTax replaces the whole record with what you send, so a field left out is cleared. Read the record first and send it back with your changes.',
+			'Replace the vendor object with a new record. A vendor object defines information about a person or business that you purchase products from. When you create a tax transaction in AvaTax, you can use the `vendorCode` from this record. AvaTax will search for this `vendorCode` value and identify any certificates linked to this vendor object. Needs one of these Avalara subscriptions: AvaTaxPro, ECMEssentials, ECMPro, ECMPremium, VEMPro, VEMPremium, ECMProComms, ECMPremiumComms. Needs approval: AvaTax replaces the whole record with what you send, so a field left out is cleared. Read the record first and send it back with your changes, leaving out the fields AvaTax sets itself, which this input refuses: `id`, `lastTransaction`, `createdDate`, `modifiedDate` and `isoCode`.',
 	},
 } as const satisfies RequiredPluginEndpointMeta<typeof avalaraEndpointsNested>;

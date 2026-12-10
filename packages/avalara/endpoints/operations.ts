@@ -270,7 +270,7 @@ function landedWrite(
 	return {
 		landed: true,
 		status: '2xx',
-		note: `Avalara answered ${id} with a 2xx, so the write is done, but the answer was ${why}. Don't send it again: read the record to check it.`,
+		note: `Avalara (or a proxy in front of it) answered ${id} with a 2xx, so the write most likely went through, but the answer was ${why}. Don't send it again: read the record to check it.`,
 		answer: typeof answer === 'string' ? answer.slice(0, 2000) : answer,
 	};
 }

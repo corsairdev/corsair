@@ -278,7 +278,7 @@ describe('items.patch (JSON Patch)', () => {
 	});
 });
 
-const PDF = Buffer.from('%PDF-1.4 resale certificate Harbor Coffee');
+const PDF = Buffer.from('%PDF-1.4 resale certificate Dr. Bob Example');
 const PNG = Buffer.from('89504e470d0a1a0a', 'hex');
 
 describe('file uploads (multipart)', () => {
@@ -2315,7 +2315,7 @@ const LIST_BODIES: ReadonlyArray<
 					userName: 'dana.okafor',
 					firstName: 'Dana',
 					lastName: 'Okafor',
-					email: 'dana.okafor@harborcoffee.co',
+					email: 'dr.bob.example@example.org',
 					postalCode: '98110',
 					securityRoleId: 'AccountUser',
 					passwordStatus: 'UserCanChange',
@@ -2334,7 +2334,7 @@ const LIST_BODIES: ReadonlyArray<
 				userName: 'dana.okafor',
 				firstName: 'Dana',
 				lastName: 'Okafor',
-				email: 'dana.okafor@harborcoffee.co',
+				email: 'dr.bob.example@example.org',
 				postalCode: '98110',
 				securityRoleId: 'AccountUser',
 				passwordStatus: 'UserCanChange',

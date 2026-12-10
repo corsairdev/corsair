@@ -768,6 +768,65 @@ const ISO_CODE_KEY =
 const SELECTOR_VALUE =
 	/^[-+]?\$?[A-Za-z_][\w$.]*(?:[\s:]+(?:asc|desc))?(?:\s*,\s*[-+]?\$?[A-Za-z_][\w$.]*(?:[\s:]+(?:asc|desc))?)*$/i;
 
+/** Y101b: every property name in this plugin's schemas, lower-cased; built once. */
+let schemaFieldNames: Set<string> | undefined;
+
+function fieldNames(): Set<string> {
+	if (schemaFieldNames) return schemaFieldNames;
+	const names = new Set<string>();
+	const seen = new Set<unknown>();
+	// `unknown` because the walk covers raw JSON Schema documents.
+	const walk = (node: unknown, depth: number): void => {
+		if (depth > 60 || typeof node !== 'object' || node === null) return;
+		if (seen.has(node)) return;
+		seen.add(node);
+		if (Array.isArray(node)) {
+			for (const item of node) walk(item, depth + 1);
+			return;
+		}
+		const properties = (node as Record<string, unknown>).properties;
+		if (isRecord(properties)) {
+			for (const key of Object.keys(properties)) names.add(key.toLowerCase());
+		}
+		for (const inner of Object.values(node)) walk(inner, depth + 1);
+	};
+	walk(avalaraDefinitions, 0);
+	walk(avalaraOperations, 0);
+	schemaFieldNames = names;
+	return names;
+}
+
+/**
+ * Y101b: a selector value the vendor may quote back. Each token must name a
+ * field: a property in this plugin's schemas, or a word in the selector
+ * field's own description. A single word a caller pasted there ("Rivera") is
+ * not one, so it is scrubbed.
+ */
+function namesFields(value: string, options: OpenApiDocument[]): boolean {
+	if (!SELECTOR_VALUE.test(value)) return false;
+	const described = new Set(
+		options
+			.flatMap((option) =>
+				typeof option.description === 'string'
+					? (option.description.match(/[A-Za-z_][\w$]*/g) ?? [])
+					: [],
+			)
+			.map((word) => word.toLowerCase()),
+	);
+	const known = fieldNames();
+	return value.split(',').every((part) =>
+		part
+			.trim()
+			.replace(/[\s:]+(?:asc|desc)$/i, '')
+			.replace(/^[-+]?\$?/, '')
+			.split('.')
+			.every((segment) => {
+				const word = segment.toLowerCase();
+				return known.has(word) || described.has(word);
+			}),
+	);
+}
+
 /** Input fields whose values are field names or sort orders the vendor quotes back. */
 const FIELD_NAME_KEY =
 	/^\$?(sort|sortBy|sort_by|order|orderBy|order_by|include|fields|expand|select|groupBy|group_by|direction)$/i;
@@ -799,7 +858,7 @@ export function plainSentValues(
 				(Array.isArray(option.enum) && option.enum.includes(value)) ||
 				option.const === value,
 		);
-		if (listed || (fieldName && SELECTOR_VALUE.test(value))) return [value];
+		if (listed || (fieldName && namesFields(value, options))) return [value];
 		others.add(value);
 		return [];
 	}
@@ -812,7 +871,7 @@ export function plainSentValues(
 		if (
 			fieldName &&
 			value.every(
-				(item) => typeof item === 'string' && SELECTOR_VALUE.test(item),
+				(item) => typeof item === 'string' && namesFields(item, options),
 			)
 		) {
 			found.push(value.join(','));

@@ -257,9 +257,9 @@ describe('requests', () => {
 		expect(
 			baseUrlOf({
 				key: KEY,
-				options: { baseUrl: 'https://avatax-proxy.harborcoffee.co/' },
+				options: { baseUrl: 'https://avatax-proxy.example.org/' },
 			}),
-		).toBe('https://avatax-proxy.harborcoffee.co');
+		).toBe('https://avatax-proxy.example.org');
 		expect(() =>
 			baseUrlOf({ key: KEY, options: { baseUrl: 'file:///etc/passwd' } }),
 		).toThrow('https URL');
@@ -267,7 +267,7 @@ describe('requests', () => {
 		expect(() =>
 			baseUrlOf({
 				key: KEY,
-				options: { baseUrl: 'http://avatax-proxy.harborcoffee.co' },
+				options: { baseUrl: 'http://avatax-proxy.example.org' },
 			}),
 		).toThrow('https URL');
 		expect(
@@ -332,7 +332,7 @@ describe('errors', () => {
 				method: 'POST',
 				url: '/api/v2/companies/{companyId}/customers',
 				path: { companyId: 'C-1042' },
-				body: { name: 'Harbor Coffee Roasters' },
+				body: { name: 'Dr. Bob Example' },
 			},
 			{
 				url: `${AVALARA_API_BASE}/api/v2/companies/C-1042/customers`,
@@ -340,14 +340,14 @@ describe('errors', () => {
 				status: 422,
 				statusText: 'Unprocessable',
 				body: {
-					detail: `customer Harbor Coffee Roasters for C-1042 refused with ${KEY}`,
+					detail: `customer Dr. Bob Example for C-1042 refused with ${KEY}`,
 				},
 			},
 			'x',
 		);
 		const clean = withoutRequestData(error, KEY);
 		const text = JSON.stringify(clean.body);
-		expect(text).not.toContain('Harbor Coffee Roasters');
+		expect(text).not.toContain('Dr. Bob Example');
 		expect(text).not.toContain('C-1042');
 		expect(text).not.toContain(KEY);
 		expect(clean.url).toBe(
@@ -385,11 +385,8 @@ describe('errors', () => {
 
 	it('scrubs file names and the account ID', () => {
 		const form = new FormData();
-		form.append('note', 'resale certificate for Harbor Coffee');
-		form.append(
-			'file',
-			new File([new Uint8Array([1])], 'ap@harborcoffee.co.pdf'),
-		);
+		form.append('note', 'resale certificate for Dr. Bob Example');
+		form.append('file', new File([new Uint8Array([1])], 'bob@example.org.pdf'));
 		const error = new ApiError(
 			{
 				method: 'POST',
@@ -404,7 +401,7 @@ describe('errors', () => {
 				statusText: 'Bad',
 				body: {
 					message:
-						'ap@harborcoffee.co.pdf rejected; account 2001234567 unknown; resale certificate for Harbor Coffee',
+						'bob@example.org.pdf rejected; account 2001234567 unknown; resale certificate for Dr. Bob Example',
 				},
 			},
 			'x',
@@ -412,7 +409,7 @@ describe('errors', () => {
 		const clean = withoutRequestData(error, KEY, AVALARA_API_BASE, [
 			ACCOUNT_ID,
 		]);
-		expect(clean.message).not.toContain('ap@harborcoffee.co');
+		expect(clean.message).not.toContain('bob@example.org');
 		expect(clean.message).not.toContain(ACCOUNT_ID);
 		expect(clean.message).not.toContain('resale certificate');
 	});

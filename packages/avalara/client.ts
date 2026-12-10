@@ -443,10 +443,14 @@ export function withoutRequestData(
 ): ApiError {
 	const plainValues = new Set(plain);
 	const sent = [
-		...(key ? [{ text: key, wholeWord: false }] : []),
+		...(key ? [{ text: key, wholeWord: false, secret: true }] : []),
 		...sensitive
 			.filter((text) => text.length >= 1)
-			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
+			.map((text) => ({
+				text,
+				wholeWord: text.length < WHOLE_WORD_BELOW,
+				secret: true,
+			})),
 		...sentStrings(error.request).filter((item) => !plainValues.has(item.text)),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubSent(withoutEchoedValues(error.body), sent);
@@ -726,7 +730,8 @@ const IDENTIFIER_KEY = /(?:^ids?|Ids?|IDs?|_ids?)$/;
 /** Y98: keys whose number values identify something (`accountNumber`, `invoiceNo`). */
 const NUMBERED_KEY = /(?:Number|number|No|_no)$/;
 
-type SentString = { text: string; wholeWord: boolean };
+/** A string to scrub; `secret` ones (the key, credentials) are scrubbed even inside the vendor's own spans (Y117). */
+type SentString = { text: string; wholeWord: boolean; secret?: boolean };
 
 /**
  * Every string this call sent (JSON body, query values, path values), longest
@@ -827,10 +832,23 @@ const EMAIL =
 const VENDOR_DOMAIN = 'avalara.com';
 
 /**
+ * Y117: the local parts of the vendor's role addresses (`support@`), the
+ * only addresses at its domain kept in its messages.
+ */
+const VENDOR_ROLE =
+	/^(?:support|help|api|apisupport|developer|developers|devsupport|noreply|no-reply|donotreply|security|privacy|billing|payments|info|partners|integrations)$/i;
+
+/** Y117: labels of the vendor's own hosts (`developer.`, `api-sb.`), kept whole with its domain. */
+const VENDOR_LABEL =
+	/^(?:www|api|app|apps|docs|developer|developers|documentation|help|support|status|community|sandbox|stage|staging|prod|production|gateway|sso|auth|login|oauth|rest|sandbox-rest|api-p|api-sb|cdn|kb|knowledge)$/i;
+
+/**
  * Where the vendor's own addresses and hosts (`support@avalara.com`,
- * `developer.avalara.com`) sit in `text`: each place the domain ends a
- * word, back over the host and the address's local part (254 characters at
- * most, so a long text is still read once).
+ * `developer.avalara.com`) sit in `text`. Y117: only the vendor's exact
+ * span, each edge anchored: the domain must end the host (never
+ * `avalara.com.evil.net`), labels before it count only from VENDOR_LABEL,
+ * and a local part only when it is a role (VENDOR_ROLE). Each scan back is
+ * bounded, so a long text is still read once.
  */
 function vendorRanges(text: string): { start: number; end: number }[] {
 	const lower = text.toLowerCase();
@@ -841,23 +859,50 @@ function vendorRanges(text: string): { start: number; end: number }[] {
 		at = lower.indexOf(VENDOR_DOMAIN, at + VENDOR_DOMAIN.length)
 	) {
 		const end = at + VENDOR_DOMAIN.length;
-		if (/[A-Za-z0-9-]/.test(text[end] ?? '')) continue;
-		if (at > 0 && /[A-Za-z0-9-]/.test(text[at - 1] ?? '')) continue;
+		if (/[A-Za-z0-9_-]/.test(text[end] ?? '')) continue;
+		if (text[end] === '.' && /[A-Za-z0-9]/.test(text[end + 1] ?? '')) continue;
+		if (at > 0 && /[A-Za-z0-9_-]/.test(text[at - 1] ?? '')) continue;
 		let start = at;
-		while (
-			start > 0 &&
-			at - start < 254 &&
-			/[A-Za-z0-9.@_%+-]/.test(text[start - 1] ?? '')
-		) {
-			start--;
+		while (text[start - 1] === '.') {
+			let label = start - 1;
+			while (
+				label > 0 &&
+				start - 1 - label < 63 &&
+				/[A-Za-z0-9-]/.test(text[label - 1] ?? '')
+			) {
+				label--;
+			}
+			if (!VENDOR_LABEL.test(text.slice(label, start - 1))) break;
+			start = label;
+		}
+		if (text[start - 1] === '@') {
+			let local = start - 1;
+			while (
+				local > 0 &&
+				start - 1 - local < 64 &&
+				/[A-Za-z0-9._%+-]/.test(text[local - 1] ?? '')
+			) {
+				local--;
+			}
+			if (VENDOR_ROLE.test(text.slice(local, start - 1))) start = local;
 		}
 		ranges.push({ start, end });
 	}
 	return ranges;
 }
 
-/** The vendor's own addresses (support@, help@...), kept in its error text (Y49). */
-const VENDOR_ADDRESS = /@(?:[A-Za-z0-9-]+\.)*avalara\.com$/i;
+/** Y49/Y117: an address the vendor's text names that is one of its role addresses. */
+function isVendorAddress(address: string): boolean {
+	const at = address.lastIndexOf('@');
+	if (!VENDOR_ROLE.test(address.slice(0, at))) return false;
+	const host = address.slice(at + 1).toLowerCase();
+	if (host === VENDOR_DOMAIN) return true;
+	if (!host.endsWith(`.${VENDOR_DOMAIN}`)) return false;
+	return host
+		.slice(0, -VENDOR_DOMAIN.length - 1)
+		.split('.')
+		.every((label) => VENDOR_LABEL.test(label));
+}
 
 /**
  * A phone number: `+` and 7 to 15 digits, or ten digits written
@@ -888,7 +933,7 @@ function scrubText(text: string, sent: SentString[]): string {
 	const marks: { start: number; end: number; label: string }[] = [];
 	for (const [pattern, label] of UNSENT) {
 		for (const match of text.matchAll(pattern)) {
-			if (pattern === EMAIL && VENDOR_ADDRESS.test(match[0])) continue;
+			if (pattern === EMAIL && isVendorAddress(match[0])) continue;
 			const at = match.index ?? 0;
 			marks.push({
 				start: at + (match[1]?.length ?? 0),
@@ -897,10 +942,23 @@ function scrubText(text: string, sent: SentString[]): string {
 			});
 		}
 	}
-	// Y97: a sent value inside the vendor's own address or host leaves it whole.
+	// Y97/Y117: the vendor's own address or host stays whole, and only that
+	// span: the rest of a sent value that overlaps it is still redacted, and a
+	// credential is redacted even inside it.
 	const vendor = vendorRanges(text);
-	const outsideVendor = (start: number, end: number) =>
-		vendor.every((range) => end <= range.start || start >= range.end);
+	const mark = (start: number, end: number, secret: boolean) => {
+		let from = start;
+		if (!secret) {
+			for (const range of vendor) {
+				if (range.end <= from || range.start >= end) continue;
+				if (range.start > from) {
+					marks.push({ start: from, end: range.start, label: REDACTED });
+				}
+				from = Math.max(from, range.end);
+			}
+		}
+		if (from < end) marks.push({ start: from, end, label: REDACTED });
+	};
 	for (const item of sent) {
 		// Y91: indexOf('') never moves past its start, and an empty whole-word
 		// pattern matches at every word boundary.
@@ -912,8 +970,7 @@ function scrubText(text: string, sent: SentString[]): string {
 			);
 			for (const match of text.matchAll(pattern)) {
 				const at = match.index ?? 0;
-				if (!outsideVendor(at, at + match[0].length)) continue;
-				marks.push({ start: at, end: at + match[0].length, label: REDACTED });
+				mark(at, at + match[0].length, item.secret === true);
 			}
 			continue;
 		}
@@ -922,8 +979,7 @@ function scrubText(text: string, sent: SentString[]): string {
 			at !== -1;
 			at = text.indexOf(item.text, at + item.text.length)
 		) {
-			if (!outsideVendor(at, at + item.text.length)) continue;
-			marks.push({ start: at, end: at + item.text.length, label: REDACTED });
+			mark(at, at + item.text.length, item.secret === true);
 		}
 	}
 	// Earliest first, and the longest of those, so a run starts on its outermost mark.

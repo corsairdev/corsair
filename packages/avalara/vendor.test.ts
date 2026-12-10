@@ -13,7 +13,7 @@ import {
 	avalaraTimeoutMs,
 	encodeAvalaraPathValue,
 } from './client';
-import { createAvalaraOperation } from './endpoints';
+import { createAvalaraOperation, getAvalaraInputSchema } from './endpoints';
 import { avalaraEndpointMeta } from './endpoints/catalog';
 import { errorHandlers } from './error-handlers';
 import type { AvalaraContext } from './index';
@@ -129,7 +129,7 @@ describe('credentials', () => {
 
 	it('refuses an account ID that is not numeric', () => {
 		expect(() =>
-			avalaraCredentialOf({ key: KEY, options: { accountId: 'harbor' } }),
+			avalaraCredentialOf({ key: KEY, options: { accountId: 'DEFAULT' } }),
 		).toThrow('Avalara account ID must be the numeric AvaTax account ID');
 	});
 
@@ -280,6 +280,25 @@ describe('the Basic credential in errors', () => {
 		const { message, body } = error as ApiError;
 		expect(`${message} ${JSON.stringify(body)}`).not.toContain(encoded);
 	});
+
+	it('scrubs it inside an avalara.com host too (Y117, CodeRabbit client.ts:925)', async () => {
+		const encoded = basic(ACCOUNT_ID, KEY).replace(/^Basic /, '');
+		respond([
+			[
+				502,
+				{ message: `Upstream could not reach https://${encoded}.avalara.com/` },
+			],
+		]);
+		const error = await createAvalaraOperation('utilities.ping')(
+			context(KEY, { accountId: ACCOUNT_ID }),
+			{},
+		).catch((caught: unknown) => caught);
+		expect(error).toBeInstanceOf(ApiError);
+		const { message, body } = error as ApiError;
+		const text = `${message} ${JSON.stringify(body)}`;
+		expect(text).not.toContain(encoded);
+		expect(text).toContain('.avalara.com/');
+	});
 });
 
 describe('path codes', () => {
@@ -290,10 +309,10 @@ describe('path codes', () => {
 		respond([[200, { id: 1, code: 'INV/2026' }]]);
 		await createAvalaraOperation('transactions.getByCode')(
 			context(KEY, { accountId: ACCOUNT_ID }),
-			{ companyCode: 'HARBOR', transactionCode: 'INV/2026' } as never,
+			{ companyCode: 'DEFAULT', transactionCode: 'INV/2026' } as never,
 		);
 		expect(sent[0]?.url).toBe(
-			`${AVALARA_API_BASE}/api/v2/companies/HARBOR/transactions/INV_-ava2f-_2026`,
+			`${AVALARA_API_BASE}/api/v2/companies/DEFAULT/transactions/INV_-ava2f-_2026`,
 		);
 	});
 });
@@ -330,7 +349,7 @@ describe('error reasons (Y10, Y30)', () => {
 		const error = await failure(
 			createAvalaraOperation('transactions.getByCode')(
 				context(KEY, { accountId: ACCOUNT_ID }),
-				{ companyCode: 'HARBOR', transactionCode: 'INV-1042' } as never,
+				{ companyCode: 'DEFAULT', transactionCode: 'INV-1042' } as never,
 			),
 		);
 		expect(error).toBeInstanceOf(ApiError);
@@ -416,7 +435,7 @@ describe('error reasons (Y10, Y30)', () => {
 					error: {
 						code: 'InvalidDocumentTypeToFetch',
 						message:
-							"Document type 'SalesOrder' cannot be fetched for customer HARBOR-7781.",
+							"Document type 'SalesOrder' cannot be fetched for customer DEFAULT.",
 						target: 'IncorrectData',
 					},
 				},
@@ -426,7 +445,7 @@ describe('error reasons (Y10, Y30)', () => {
 			createAvalaraOperation('transactions.getByCodeAndType')(
 				context(KEY, { accountId: ACCOUNT_ID }),
 				{
-					companyCode: 'HARBOR-7781',
+					companyCode: 'DEFAULT',
 					transactionCode: 'INV-1042',
 					documentType: 'SalesOrder',
 				} as never,
@@ -434,7 +453,7 @@ describe('error reasons (Y10, Y30)', () => {
 		);
 		const message = error.message;
 		expect(message).toContain("Document type 'SalesOrder' cannot be fetched");
-		expect(message).not.toContain('HARBOR-7781');
+		expect(message).not.toContain('DEFAULT');
 	});
 
 	it('keeps every word of the reason except the company code it sent (Y79)', async () => {
@@ -447,7 +466,7 @@ describe('error reasons (Y10, Y30)', () => {
 					error: {
 						code: 'InvalidDocumentTypeToFetch',
 						message:
-							"Document type 'SalesOrder' cannot be fetched for company HARBOR-7781.",
+							"Document type 'SalesOrder' cannot be fetched for company DEFAULT.",
 						target: 'IncorrectData',
 					},
 				},
@@ -457,7 +476,7 @@ describe('error reasons (Y10, Y30)', () => {
 			createAvalaraOperation('transactions.getByCodeAndType')(
 				context(KEY, { accountId: ACCOUNT_ID }),
 				{
-					companyCode: 'HARBOR-7781',
+					companyCode: 'DEFAULT',
 					transactionCode: 'INV-1042',
 					documentType: 'SalesOrder',
 				} as never,
@@ -474,12 +493,12 @@ describe('input errors keep zod reasons (Y47)', () => {
 		const error = await failure(
 			createAvalaraOperation('companies.get')(
 				context(KEY, { accountId: ACCOUNT_ID }),
-				{ id: 'harbor' } as never,
+				{ id: 'DEFAULT' } as never,
 			),
 		);
 		expect(error.message).toContain('Invalid input for avalara companies.get');
 		expect(error.message).toContain('id: Invalid input: expected number');
-		expect(error.message).not.toContain('harbor');
+		expect(error.message).not.toContain('DEFAULT');
 		expect(sent).toHaveLength(0);
 	});
 
@@ -489,7 +508,7 @@ describe('input errors keep zod reasons (Y47)', () => {
 				context(KEY, { accountId: ACCOUNT_ID }),
 				{
 					...{ type: 'SalesOrder', companyCode: 'DEFAULT', date: '2026-12-10' },
-					customerCode: 'HARBOR',
+					customerCode: 'ABC',
 					lines: [{ amount: 15, secretNote: 'Dana Okafor' }],
 				} as never,
 			),
@@ -523,7 +542,7 @@ describe('answer masks (rule 15, Y44, Y50)', () => {
 				{
 					id: 9,
 					companyId: 12345,
-					customerCode: 'HARBOR',
+					customerCode: 'ABC',
 					taxpayerIdNumber: '12-3456789',
 					vendors: [{ id: 3, taxPayerIdNumber: '98-7654321' }],
 				},
@@ -531,7 +550,7 @@ describe('answer masks (rule 15, Y44, Y50)', () => {
 		]);
 		const customer = await createAvalaraOperation('customers.get')(
 			context(KEY, { accountId: ACCOUNT_ID }),
-			{ companyId: 12345, customerCode: 'HARBOR' },
+			{ companyId: 12345, customerCode: 'ABC' },
 		);
 		expect(JSON.stringify(customer)).not.toContain('3456789');
 		expect(customer.taxpayerIdNumber).toBe('****6789');
@@ -540,7 +559,7 @@ describe('answer masks (rule 15, Y44, Y50)', () => {
 	it('drops CertExpress request links from reads and from the create answer', async () => {
 		const invitation = {
 			id: 41,
-			recipient: 'ap@harborcoffee.co',
+			recipient: 'bob@example.org',
 			requestLink: 'https://app.certexpress.com/?a=XYZ&token=abc',
 			deliveryMethod: 'Email',
 		};
@@ -569,9 +588,9 @@ describe('answer masks (rule 15, Y44, Y50)', () => {
 		).toBe('https://bucket.s3.amazonaws.com/a.pdf');
 		expect(
 			withoutLinkCredentials(
-				'https://hook:pa55@harborcoffee.co/avalara?access_key=k1',
+				'https://hook:pa55@example.org/avalara?access_key=k1',
 			),
-		).toBe('https://harborcoffee.co/avalara');
+		).toBe('https://example.org/avalara');
 		expect(withoutLinkCredentials('/api/v2/companies?$top=10&$skip=10')).toBe(
 			'/api/v2/companies?$top=10&$skip=10',
 		);
@@ -701,6 +720,35 @@ describe('answer masks (rule 15, Y44, Y50)', () => {
 		// Cut short, so it can't be masked: left out rather than returned whole.
 		expect(customerRow?.responseBody).toBe(AVALARA_UNPARSED_BODY);
 		expect(pingRow?.responseBody).toBe('OK');
+	});
+});
+
+describe('descriptions an agent acts on (CodeRabbit #3301 docs threads)', () => {
+	it("names the inputs, never AvaTax's `$` query names", () => {
+		for (const [id, meta] of Object.entries(avalaraEndpointMeta)) {
+			const text = String(meta.description ?? '');
+			expect([id, /\$(top|skip|filter|orderby|include)\b/i.test(text)]).toEqual(
+				[id, false],
+			);
+		}
+		expect(avalaraEndpointMeta['batches.list'].description).toContain('`top`');
+	});
+
+	it('names the read-only fields a replace refuses, and the input refuses them', () => {
+		const note = String(avalaraEndpointMeta['certificates.update'].description);
+		expect(note).toContain('`originalFilename`');
+		expect(note).toContain('`verified`');
+		const issues = getAvalaraInputSchema('certificates.update').safeParse({
+			companyId: 12345,
+			id: 1,
+			originalFilename: 'resale-certificate-2026.pdf',
+			verified: true,
+		});
+		expect(issues.success).toBe(false);
+		expect(JSON.stringify(issues.error?.issues)).toContain('originalFilename');
+		const contact = String(avalaraEndpointMeta['contacts.update'].description);
+		expect(contact).toContain('`createdDate`');
+		expect(contact).not.toContain('`companyId`');
 	});
 });
 
