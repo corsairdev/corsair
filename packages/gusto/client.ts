@@ -590,6 +590,9 @@ const WHOLE_WORD_BELOW = 6;
  */
 const SHORT_TEXT_BELOW = 3;
 
+/** A number written as text: `40000.00`, `-74.006`, `40,000`. */
+const NUMERIC_TEXT = /^[-+]?\d[\d,]*(?:\.\d+)?$/;
+
 /** Name segments that mark a secret or contact field wherever they appear. */
 const SECRET_SEGMENTS = new Set([
 	'password',
@@ -755,6 +758,9 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		// Deep enough for any request body a route takes; still bounded.
 		if (depth > 64 || value === undefined || value === null) return;
 		if (typeof value === 'string') {
+			// A number written as text (an amount "40000.00", a count) is no more
+			// caller data than the number itself (Y98).
+			if (!secret && NUMERIC_TEXT.test(value)) return;
 			if (
 				value.length > 0 &&
 				(secret || value.length >= SHORT_TEXT_BELOW) &&
@@ -778,12 +784,10 @@ function sentStrings(request: ApiError['request']): SentString[] {
 			}
 			return;
 		}
-		// Any number in the body is customer data (a field value of 7500); in the query
-		// (page sizes, limits) only five digits or more, or under a secret-looking key.
-		if (
-			typeof value === 'number' &&
-			(secret || sentBody || Math.abs(value) >= 10_000)
-		) {
+		// A number is scrubbed only where it names something: an id or
+		// secret-looking field, or a path value. Amounts, counts, rates and
+		// coordinates stay readable in the reason (Y98).
+		if (typeof value === 'number' && secret) {
 			const text = String(value);
 			if (!found.has(text)) found.set(text, true);
 			return;
@@ -843,6 +847,30 @@ const UNSENT: readonly (readonly [RegExp, string])[] = [
 ];
 
 /**
+ * Where the vendor's own support addresses and domains sit in a text (Y97):
+ * `support@<domain>`, `<domain>` and its subdomains (`help.<domain>`).
+ */
+function supportSpans(text: string): { start: number; end: number }[] {
+	const spans: { start: number; end: number }[] = [];
+	for (const match of text.matchAll(EMAIL)) {
+		if (!isSupportAddress(match[0])) continue;
+		const at = match.index ?? 0;
+		spans.push({ start: at, end: at + match[0].length });
+	}
+	for (const domain of GUSTO_SUPPORT_DOMAINS) {
+		const pattern = new RegExp(
+			`(?<![A-Za-z0-9-])(?:[A-Za-z0-9-]+\\.)*${escapeRegExp(domain)}(?![A-Za-z0-9-])`,
+			'gi',
+		);
+		for (const match of text.matchAll(pattern)) {
+			const at = match.index ?? 0;
+			spans.push({ start: at, end: at + match[0].length });
+		}
+	}
+	return spans;
+}
+
+/**
  * Marks every sent string and every UNSENT match on the text as it came
  * back, then replaces each run of overlapping marks once, with the label of
  * its outermost mark. A sent value that holds an email still matches in
@@ -861,6 +889,12 @@ function scrubText(text: string, sent: SentString[]): string {
 			});
 		}
 	}
+	// The vendor's support address and domain stay even when the call sent the
+	// same text: a sent value wholly inside one is not marked (Y97). A longer
+	// sent value that holds the address is still marked in full.
+	const own = supportSpans(text);
+	const inOwn = (start: number, end: number) =>
+		own.some((span) => start >= span.start && end <= span.end);
 	for (const item of sent) {
 		// An empty string matches at every index and never advances (Y91).
 		if (!item.text) continue;
@@ -871,6 +905,7 @@ function scrubText(text: string, sent: SentString[]): string {
 			);
 			for (const match of text.matchAll(pattern)) {
 				const at = match.index ?? 0;
+				if (inOwn(at, at + match[0].length)) continue;
 				marks.push({ start: at, end: at + match[0].length, label: REDACTED });
 			}
 			continue;
@@ -880,6 +915,7 @@ function scrubText(text: string, sent: SentString[]): string {
 			at !== -1;
 			at = text.indexOf(item.text, at + item.text.length)
 		) {
+			if (inOwn(at, at + item.text.length)) continue;
 			marks.push({ start: at, end: at + item.text.length, label: REDACTED });
 		}
 	}
