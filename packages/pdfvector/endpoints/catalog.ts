@@ -81,7 +81,7 @@ export const pdfvectorEndpointMeta = {
 	'academic.parse': {
 		riskLevel: 'destructive',
 		description:
-			'Resolve an academic paper URL or identifier to a public PDF URL, parse the PDF, and return markdown using the same model tiers as document.parse. When the first copy cannot be downloaded (for example a publisher that blocks automated downloads), other open-access copies are tried: arXiv, PubMed Central, and repository copies listed by OpenAlex; pdfURL in the response is the copy that was parsed. Returns NOT_FOUND when the paper cannot be found or no public PDF is available. PDF Vector charges up to 8 credits per page at the highest model tier.',
+			'Resolve an academic paper URL or identifier to a public PDF URL, parse the PDF, and return markdown using the same model tiers as document.parse. When the first copy cannot be downloaded (for example a publisher that blocks automated downloads), other open-access copies are tried: arXiv, PubMed Central, and repository copies listed by OpenAlex; pdfURL in the response is the copy that was parsed. Returns NOT_FOUND when the paper cannot be found or no public PDF is available. PDF Vector charges up to 8 credits per page at the highest model tier, up to 2,000 pages and 16,000 credits per call.',
 	},
 	'academic.search': {
 		riskLevel: 'read',
