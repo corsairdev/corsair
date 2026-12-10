@@ -16,7 +16,7 @@ pnpm add @corsair-dev/sumble
 | `contactLists.create` | `sumble.api.contactLists.create` | `write` | Create a contact list. |
 | `contactLists.get` | `sumble.api.contactLists.get` | `read` | Get contact list details. Costs 1 credit for each contact returned. |
 | `contactLists.list` | `sumble.api.contactLists.list` | `read` | List contact lists. Costs 1 credit for each contact list returned. |
-| `conversations.get` | `sumble.api.conversations.get` | `read` | Read the durable transcript, generated files, and credit stats. Free. Returns messages from `message_offset` on, up to about 60,000 characters of message text. Pass `next_message_offset` back to read the rest. Only the owner can read a conversation here, including when it is shared in the web app. Missing conversations and other users' conversations return the same 404. Historical messages may have no credit accounting. |
+| `conversations.get` | `sumble.api.conversations.get` | `read` | Read the durable transcript and its credit usage. Free. Returns messages from `message_offset` on, up to about 60,000 characters of message text. Pass `next_message_offset` back to read the rest. Only the owner can read a conversation here, including when it is shared in the web app. Missing conversations and other users' conversations return the same 404. Historical messages may have no credit accounting. |
 | `conversations.list` | `sumble.api.conversations.list` | `read` | Return 30 conversations per page, most recently updated first. Free. |
 | `documentation.search` | `sumble.api.documentation.search` | `read` | Search the documentation corpus and return whole-page matches. Free. |
 | `events.get` | `sumble.api.events.get` | `read` | One event with every person Sumble matched to it, best fit to your ICP first, and every company its site lists as a sponsor. The filters narrow the people and sponsors as they do on `POST /events`, except `person_ids`, which only search takes. People are paginated with `limit` (default and maximum 100) and `offset`; `total_people` counts them across pages. Every page carries all the matching sponsors. |
@@ -52,7 +52,7 @@ pnpm add @corsair-dev/sumble
 
 ## Auth
 
-Auth: API key. Corsair prompts your tenant for credentials on first use.
+Store the API key for the tenant or pass it to `sumble({ key })` for the default tenant. First-use credential prompts require a configured Corsair connect link.
 
 ## Webhooks
 

@@ -68,7 +68,7 @@ export type SumbleEntitySelectionInput = {
 	metrics: Array<string>;
 	/** `technology_category` only (required there, disallowed elsewhere). `aggregate` rolls the category up into one set of counts; `exploded` decomposes into per-component-technology counts. */
 	granularity?: 'aggregate' | null;
-	/** Scopes job_post_count, job_post_used_count, team_count, and people_count to activity since this date (YYYY-MM-DD). Does not affect people_count_growth_1y. No-rollup metrics are all-time only: with `since` set they are excluded from `metrics: "all"` and rejected if requested explicitly. */
+	/** Scopes job_post_count, job_post_used_count, team_count, and people_count to activity since this date (YYYY-MM-DD). Does not affect people_count_growth_1y. No-rollup metrics are all-time only: list the metric names explicitly and omit those metrics when using `since`. */
 	since?: string | null;
 };
 
@@ -698,7 +698,7 @@ export type SumbleContactListResponse = {
 	credits_used?: number | null;
 	credits_remaining?: number | null;
 	list_info?: SumbleContactListSummary | null;
-	/** Person rows. Empty when `file` is present because the file contains these rows. */
+	/** Person rows. */
 	people?: Array<SumbleContactListPerson> | null;
 };
 
@@ -713,7 +713,7 @@ export type SumbleContactListsResponse = {
 	id?: string | null;
 	credits_used?: number | null;
 	credits_remaining?: number | null;
-	/** Saved contact lists. Empty when `file` is present because the file contains these rows. */
+	/** Saved contact lists. */
 	contact_lists?: Array<SumbleContactListSummary> | null;
 };
 
@@ -797,7 +797,7 @@ export type SumbleEnrichJobsResponse = {
 	id?: string | null;
 	credits_used?: number | null;
 	credits_remaining?: number | null;
-	/** Jobs returned by the request. Empty when `file_name` was provided; download the rows from `file` instead. */
+	/** Jobs returned by the request. */
 	jobs?: Array<SumbleJobRow> | null;
 	/** List mode only: how many input entries matched a Sumble job. */
 	matched_count?: number | null;
@@ -809,7 +809,7 @@ export type SumbleEnrichOrganizationsResponse = {
 	id?: string | null;
 	credits_used?: number | null;
 	credits_remaining?: number | null;
-	/** Organizations returned by the request. Empty when `file_name` was provided; download the rows from `file` instead. */
+	/** Organizations returned by the request. */
 	organizations?: Array<SumbleResultRow> | null;
 	matched_count?: number | null;
 	total?: number | null;
@@ -820,13 +820,13 @@ export type SumbleEnrichPeopleResponse = {
 	id?: string | null;
 	credits_used?: number | null;
 	credits_remaining?: number | null;
-	/** (v8 only) Id of the async request. Poll POST /people with this id to retrieve the status and result. */
+	/** ID of the async request. Poll POST /people with this id to retrieve the status and result. */
 	request_id?: string | null;
-	/** (v8 only) Request status: pending, running, succeeded, or failed. Null on the synchronous (<= v7) endpoint. */
+	/** Request status: pending, running, succeeded, or failed. Null on the synchronous (<= v7) endpoint. */
 	status?: string | null;
 	/** (v8 only) Why the request failed. Set only when status is failed. */
 	error?: SumbleAsyncJobError | null;
-	/** People returned by the request. Empty when `file_name` was provided; download the rows from `file` instead. */
+	/** People returned by the request. */
 	people?: Array<SumblePersonRow> | null;
 	/** List mode only: how many input entries resolved to a Sumble person. */
 	matched_count?: number | null;
@@ -1016,7 +1016,7 @@ export type SumbleGetTechnologiesResponse = {
 	id?: string | null;
 	credits_used?: number | null;
 	credits_remaining?: number | null;
-	/** Matching technologies. When `file` is present, the file contains these rows instead of including them inline. */
+	/** Matching technologies. */
 	technologies?: Array<SumbleAppSchemasPaidApiTechnologiesGetTechnologiesResponseTechDetails> | null;
 	total_count?: number | null;
 };
@@ -1133,7 +1133,7 @@ export type SumbleLookupProjectsResponse = {
 	credits_used?: number | null;
 	credits_remaining?: number | null;
 	matched_count?: number | null;
-	/** One match per input project. When `file` is present, the file contains these rows instead of including them inline. */
+	/** One match per input project. */
 	results?: Array<SumbleAppSchemasPaidApiProjectsLookupProjectsResponseLookupResult> | null;
 };
 
@@ -1142,7 +1142,7 @@ export type SumbleLookupTechnologiesResponse = {
 	credits_used?: number | null;
 	credits_remaining?: number | null;
 	matched_count?: number | null;
-	/** One match per input technology. When `file` is present, the file contains these rows instead of including them inline. */
+	/** One match per input technology. */
 	results?: Array<SumbleAppSchemasPaidApiTechnologiesLookupTechnologiesResponseLookupResult> | null;
 };
 
@@ -1151,7 +1151,7 @@ export type SumbleLookupTechnologyCategoriesResponse = {
 	credits_used?: number | null;
 	credits_remaining?: number | null;
 	matched_count?: number | null;
-	/** One match per input category. When `file` is present, the file contains these rows instead of including them inline. */
+	/** One match per input category. */
 	results?: Array<SumbleAppSchemasPaidApiTechnologiesLookupTechnologyCategoriesResponseLookupResult> | null;
 };
 
@@ -1160,7 +1160,7 @@ export type SumbleLookupTitlesResponse = {
 	credits_used?: number | null;
 	credits_remaining?: number | null;
 	matched_count?: number | null;
-	/** One classification per input title. When `file` is present, the file contains these rows instead of including them inline. */
+	/** One classification per input title. */
 	results?: Array<SumbleAppSchemasPaidApiJobsLookupTitlesResponseLookupResult> | null;
 };
 
@@ -1209,7 +1209,7 @@ export type SumbleOrganizationListResponse = {
 	credits_used?: number | null;
 	credits_remaining?: number | null;
 	list_info?: SumbleOrganizationListSummary | null;
-	/** Organization rows. Empty when `file` is present because the file contains these rows. */
+	/** Organization rows. */
 	organizations?: Array<SumbleOrganizationListOrganization> | null;
 };
 
@@ -1236,7 +1236,7 @@ export type SumbleOrganizationListsResponse = {
 	id?: string | null;
 	credits_used?: number | null;
 	credits_remaining?: number | null;
-	/** Saved organization lists. Empty when `file` is present because the file contains these rows. */
+	/** Saved organization lists. */
 	organization_lists?: Array<SumbleOrganizationListSummary> | null;
 };
 
@@ -1266,7 +1266,7 @@ export type SumbleOrganizationTechStackResponse = {
 	credits_remaining?: number | null;
 	organization_id?: number | null;
 	organization_slug?: string | null;
-	/** The confirmed-used tech stack. Empty when `file` is present because the file contains these rows. */
+	/** The confirmed-used tech stack. */
 	business_functions?: Array<SumbleOrganizationTechStackBusinessFunction> | null;
 };
 
@@ -1403,7 +1403,7 @@ export type SumblePrioritySignalsResponse = {
 	id?: string | null;
 	credits_used?: number | null;
 	credits_remaining?: number | null;
-	/** Matching priority signals. Empty when `file` is present because the file contains these rows. */
+	/** Matching priority signals. */
 	priority_signals?: Array<SumblePrioritySignal> | null;
 };
 
@@ -1514,7 +1514,7 @@ export type SumbleSearchSignalsResponse = {
 	id?: string | null;
 	credits_used?: number | null;
 	credits_remaining?: number | null;
-	/** Matching signals. Empty when `file` is present because the file contains these rows. */
+	/** Matching signals. */
 	signals?: Array<SumbleSignal> | null;
 };
 
@@ -1650,7 +1650,7 @@ export type SumbleSignalConfigHealthResponse = {
 };
 
 export type SumbleSignalConfigsResponse = {
-	/** Matching signal configs. Empty when `file` is present because the file contains these rows. */
+	/** Matching signal configs. */
 	signal_configs?: Array<SumbleSignalConfig> | null;
 	/** Explains when the account has no signal configs or a requested `signal_config_ids` value is not visible. Otherwise the REST API omits this field and MCP returns it as null. */
 	message?: string | null;
@@ -1666,7 +1666,7 @@ export type SumbleSignalsResponse = {
 	id?: string | null;
 	credits_used?: number | null;
 	credits_remaining?: number | null;
-	/** Organization signals. Empty when `file` is present because the file contains these rows. */
+	/** Organization signals. */
 	signals?: Array<SumbleSignal> | null;
 };
 
@@ -2049,7 +2049,7 @@ export type SumbleOperationInputs = {
 		order_by_column?: 'person_score' | 'start_date' | 'job_level' | null;
 		/** Sort direction; DESC when omitted. */
 		order_by_direction?: 'ASC' | 'DESC' | null;
-		/** (v8 only) Id of a previously started async request (returned by the kickoff call). Provide this alone to poll for the status and result. */
+		/** ID of a previously started async request (returned by the kickoff call). Provide this alone to poll for the status and result. */
 		request_id?: string | null;
 	};
 	'projects.lookup': {

@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import type {
+	BeforeHookResult,
 	CorsairWebhook,
 	RawWebhookRequest,
 	WebhookRequest,
@@ -7,7 +8,7 @@ import type {
 } from 'corsair/core';
 import { firstString, readBodyRecord } from 'corsair/core';
 import { z } from 'zod';
-import type { SumbleContext } from '../index';
+import type { InternalSumblePlugin, SumbleContext } from '../index';
 
 export function matchSumbleTenantWebhook(
 	request: RawWebhookRequest,
@@ -130,4 +131,35 @@ export function matchSumbleWebhook(request: RawWebhookRequest) {
 			event.match(request),
 		)
 	);
+}
+
+type Hooks = InternalSumblePlugin['webhookHooks'];
+type Before = (
+	ctx: SumbleContext,
+	request: WebhookRequest,
+) =>
+	| BeforeHookResult<SumbleContext, WebhookRequest>
+	| Promise<BeforeHookResult<SumbleContext, WebhookRequest>>;
+
+function guardHook<T extends { before?: Before }>(hook: T | undefined) {
+	const before = hook?.before;
+	if (!before) return hook;
+	return {
+		...hook,
+		before(ctx: SumbleContext, request: WebhookRequest) {
+			if (request.hubVerified || verifySumbleSignature(request, ctx.key))
+				return before(ctx, request);
+			return { ctx, args: request, continue: true as const };
+		},
+	};
+}
+
+export function protectSumbleWebhookHooks(hooks: Hooks): Hooks {
+	if (!hooks?.signals) return hooks;
+	return {
+		signals: {
+			rawCreated: guardHook(hooks.signals.rawCreated),
+			priorityCreated: guardHook(hooks.signals.priorityCreated),
+		},
+	};
 }

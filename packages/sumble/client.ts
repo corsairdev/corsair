@@ -83,7 +83,7 @@ export async function sendSumble(
 	body: Record<string, unknown> | undefined,
 	input: Record<string, unknown>,
 	retryTimedOut: boolean,
-): Promise<unknown> {
+): Promise<{ data: unknown; status: number }> {
 	if (!key) throw new AuthMissingError('sumble', 'api_key');
 	if (!/^[\x21-\x7e]+$/.test(key))
 		throw new Error('Sumble API key contains invalid characters');
@@ -127,10 +127,17 @@ export async function sendSumble(
 				);
 		}
 		if (response.ok) {
-			if (response.status === 202 && retryAfter !== undefined) {
-				return { ...asErrorRecord(data), retryAfterSeconds: retryAfter / 1000 };
-			}
-			return sanitizeResponse(data);
+			const cleaned = sanitizeResponse(data);
+			return {
+				status: response.status,
+				data:
+					response.status === 202 && retryAfter !== undefined
+						? {
+								...asErrorRecord(cleaned),
+								retryAfterSeconds: retryAfter / 1000,
+							}
+						: cleaned,
+			};
 		}
 		const details = errorDetails(data, key, input);
 		throw new ApiError(

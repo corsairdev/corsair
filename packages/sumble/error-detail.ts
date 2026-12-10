@@ -5,6 +5,7 @@ export function redactProviderText(key: string, sent: Record<string, unknown>) {
 		const safe = value.toWellFormed();
 		return [
 			value,
+			JSON.stringify(value).slice(1, -1),
 			encodeURIComponent(safe),
 			new URLSearchParams({ value: safe }).toString().slice(6),
 		];
@@ -32,20 +33,24 @@ export function redactProviderText(key: string, sent: Record<string, unknown>) {
 	for (const [name, value] of Object.entries(sent)) visit(value, name);
 	const escape = (value: string) =>
 		value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-	const parts = [...values]
-		.sort((a, b) => b.length - a.length)
-		.map((value) =>
-			value.length < 6
-				? `(?<![\\p{L}\\p{N}])${escape(value)}(?![\\p{L}\\p{N}])`
-				: escape(value),
+	const sorted = [...values].sort((a, b) => b.length - a.length);
+	const literals = sorted.filter((value) => value.length >= 6);
+	const short = sorted
+		.filter((value) => value.length < 6)
+		.map(
+			(value) =>
+				new RegExp(
+					`(?<![\\p{L}\\p{N}])${escape(value)}(?![\\p{L}\\p{N}])`,
+					'gu',
+				),
 		);
-	const pattern = parts.length ? new RegExp(parts.join('|'), 'gu') : undefined;
 	return (input: string) => {
 		let text = input;
 		if (key)
 			for (const encoding of encodings(key))
 				text = text.split(encoding).join('[REDACTED]');
-		if (pattern) text = text.replace(pattern, '[REDACTED]');
+		for (const value of literals) text = text.replaceAll(value, '[REDACTED]');
+		for (const pattern of short) text = text.replace(pattern, '[REDACTED]');
 		return text
 			.replace(/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/g, '[REDACTED]')
 			.replace(

@@ -26,6 +26,7 @@ import { SumbleSchema } from './schema';
 import {
 	matchSumbleTenantWebhook,
 	matchSumbleWebhook,
+	protectSumbleWebhookHooks,
 	sumbleWebhookSchemas,
 	sumbleWebhooksNested,
 } from './webhooks';
@@ -109,7 +110,7 @@ export function sumble<const T extends SumblePluginOptions>(
 		hooks: options.hooks,
 		endpoints: sumbleEndpointsNested,
 		webhooks: sumbleWebhooksNested,
-		webhookHooks: options.webhookHooks,
+		webhookHooks: protectSumbleWebhookHooks(options.webhookHooks),
 		webhookSchemas: sumbleWebhookSchemas,
 		authConfig: sumbleAuthConfig,
 		endpointMeta: sumbleEndpointMeta,

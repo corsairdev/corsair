@@ -452,6 +452,17 @@ export function getSumbleInputSchema(
 			// `unknown` because each cached request schema has its own fields.
 			Record<string, unknown>
 		>;
+		if (id === 'jobs.query') {
+			schema = schema.superRefine((input, ctx) => {
+				const filter = input.filter;
+				if (isRecord(filter) && filter.query != null && filter.search != null)
+					ctx.addIssue({
+						code: 'custom',
+						path: ['filter'],
+						message: 'Use one job search mode',
+					});
+			});
+		}
 		inputSchemaCache.set(id, schema);
 	}
 	return schema;
@@ -461,7 +472,14 @@ function buildOutputSchema(operation: SumbleOperationDefinition): z.ZodType {
 	return schemaFromOpenApi(operation.output, 'response', definitionCache);
 }
 
-export function getSumbleOutputSchema(id: string): z.ZodType {
+export function getSumbleOutputSchema(id: string, status?: number): z.ZodType {
+	if (id === 'organizations.getIntelligenceBrief' && status !== undefined) {
+		const ref =
+			status === 202
+				? 'IntelligenceBriefPendingResponse'
+				: 'IntelligenceBriefResponse';
+		return schemaFromOpenApi({ $ref: ref }, 'response', definitionCache);
+	}
 	let schema = outputSchemaCache.get(id);
 	if (!schema) {
 		schema = buildOutputSchema(sumbleOperationFor(id));

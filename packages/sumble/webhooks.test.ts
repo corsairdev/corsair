@@ -120,3 +120,33 @@ it('routes by the webhook configuration ID and refuses another tenant’s signin
 		processWebhook(corsair, sign(raw, otherSecret), raw, { tenantId: 'us' }),
 	).resolves.toMatchObject({ response: { success: true } });
 });
+
+it('rejects the signature before running any application webhook hooks', async () => {
+	const before = jest.fn((ctx, args) => ({
+		ctx,
+		args,
+		continue: true as const,
+	}));
+	const after = jest.fn();
+	const corsair = createCorsair({
+		plugins: [
+			sumble({
+				webhookSecret: secret,
+				webhookHooks: { signals: { rawCreated: { before, after } } },
+			}),
+		],
+	});
+	const raw = JSON.stringify(
+		fixtures.find((event) => event.type === 'signal.raw.created'),
+	);
+	await expect(
+		processWebhook(corsair, sign(raw, otherSecret), raw),
+	).resolves.toMatchObject({ response: { statusCode: 401 } });
+	expect(before).not.toHaveBeenCalled();
+	expect(after).not.toHaveBeenCalled();
+	await expect(processWebhook(corsair, sign(raw), raw)).resolves.toMatchObject({
+		response: { success: true },
+	});
+	expect(before).toHaveBeenCalledTimes(1);
+	expect(after).toHaveBeenCalledTimes(1);
+});

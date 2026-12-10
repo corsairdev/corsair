@@ -51,7 +51,7 @@ export function createSumbleOperation<Id extends SumbleOperationId>(
 		if (
 			id === 'people.enrich' &&
 			values.request_id != null &&
-			Object.keys(values).length !== 1
+			Object.values(values).filter((value) => value !== undefined).length !== 1
 		) {
 			throw new Error('Poll Sumble with request_id by itself');
 		}
@@ -83,7 +83,7 @@ export function createSumbleOperation<Id extends SumbleOperationId>(
 			}
 			if (field.in === 'body') body[field.wire] = value;
 		}
-		const output = await sendSumble(
+		const { data, status } = await sendSumble(
 			ctx.key,
 			operation.method,
 			operation.path,
@@ -93,7 +93,7 @@ export function createSumbleOperation<Id extends SumbleOperationId>(
 			values,
 			sumbleEndpointMeta[id].riskLevel === 'read',
 		);
-		const result = getSumbleOutputSchema(id).safeParse(output);
+		const result = getSumbleOutputSchema(id, status).safeParse(data);
 		if (!result.success) {
 			const field = maskedIssuePath(
 				id,

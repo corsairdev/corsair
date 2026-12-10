@@ -148,7 +148,7 @@ export const sumbleEndpointMeta = {
 	'conversations.get': {
 		riskLevel: 'read',
 		description:
-			"Read the durable transcript, generated files, and credit stats. Free. Returns messages from `message_offset` on, up to about 60,000 characters of message text. Pass `next_message_offset` back to read the rest. Only the owner can read a conversation here, including when it is shared in the web app. Missing conversations and other users' conversations return the same 404. Historical messages may have no credit accounting.",
+			"Read the durable transcript and its credit usage. Free. Returns messages from `message_offset` on, up to about 60,000 characters of message text. Pass `next_message_offset` back to read the rest. Only the owner can read a conversation here, including when it is shared in the web app. Missing conversations and other users' conversations return the same 404. Historical messages may have no credit accounting.",
 	},
 	'conversations.list': {
 		riskLevel: 'read',

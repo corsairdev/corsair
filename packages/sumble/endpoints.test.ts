@@ -288,17 +288,187 @@ it('preserves validation locations, types and messages without unsafe input echo
 	});
 });
 
-const testKey = process.env.SUMBLE_API_KEY;
-(testKey ? it : it.skip)(
-	'runs a free live Sumble documentation search',
-	async () => {
-		jest.restoreAllMocks();
-		const live = createCorsair({ plugins: [sumble({ key: testKey })] }).sumble;
-		await expect(
-			live.api.documentation.search({
-				query: 'organization filters',
-				limit: 1,
-			}),
-		).resolves.toHaveProperty('results');
-	},
-);
+it('retains pending status and timing while dropping download fields', async () => {
+	fetchMock.mockImplementationOnce(
+		wire(
+			'GET',
+			'/v9/organizations/1726684/intelligence-brief',
+			{
+				organization_id: 1726684,
+				status: 'pending',
+				download_url: 'https://cdn.example.test/signed',
+			},
+			undefined,
+			{ status: 202, headers: { 'Retry-After': '12' } },
+		),
+	);
+	const result = await api.organizations.getIntelligenceBrief({
+		organization_id: 1726684,
+	});
+	expect(result).toMatchObject({ retryAfterSeconds: 12, status: 'pending' });
+	expect(result).not.toHaveProperty('download_url');
+});
+
+it('checks the completed brief type on a 200 response', async () => {
+	fetchMock.mockImplementationOnce(
+		wire('GET', '/v9/organizations/1726684/intelligence-brief', { body: 42 }),
+	);
+	await expect(
+		api.organizations.getIntelligenceBrief({ organization_id: 1726684 }),
+	).rejects.toThrow(/Invalid Sumble response/);
+});
+
+it('ignores an undefined field when polling person enrichment', async () => {
+	const request_id = 'd84b8f9a-4cd3-4937-91a1-aa0f57f073fc';
+	fetchMock.mockImplementationOnce(
+		wire(
+			'POST',
+			'/v9/people',
+			{ request_id, status: 'pending' },
+			{ request_id },
+		),
+	);
+	await expect(
+		api.people.enrich({ request_id, limit: undefined }),
+	).resolves.toHaveProperty('status', 'pending');
+});
+
+it('rejects mixed structured and plain-language job queries locally', async () => {
+	await expect(
+		api.jobs.query({
+			filter: {
+				query: { query: 'country:US' },
+				search: { query: 'engineering' },
+			},
+			select: {},
+		}),
+	).rejects.toThrow(/Invalid Sumble input/);
+	expect(fetchMock).not.toHaveBeenCalled();
+});
+
+it('does not expose the JSON-escaped content of a support message', async () => {
+	const message = 'The contact "Jane Doe" is duplicated';
+	fetchMock.mockImplementationOnce(
+		wire(
+			'POST',
+			'/v9/support',
+			{ detail: `Invalid message: ${JSON.stringify(message)}` },
+			{ message },
+			{ status: 400 },
+		),
+	);
+	await expect(api.support.submitRequest({ message })).rejects.toMatchObject({
+		status: 400,
+		message: 'Sumble HTTP 400: Invalid message: "[REDACTED]"',
+	});
+});
+
+it('lists conversation summaries with a next page', async () => {
+	const response = { conversations: [], next_page: 2 };
+	fetchMock.mockImplementationOnce(
+		wire('GET', '/v9/conversations?page=1', response),
+	);
+	await expect(api.conversations.list({ page: 1 })).resolves.toEqual(response);
+});
+
+it('reads an event with its selected people', async () => {
+	const body = {
+		filter: { job_functions: ['Engineering'], job_levels: ['VP', 'Director'] },
+	};
+	fetchMock.mockImplementationOnce(
+		wire(
+			'POST',
+			'/v9/events/6',
+			{
+				id: 'evt-6',
+				event: { id: 6 },
+				total_people: 0,
+				credits_used: 0,
+				credits_remaining: 50,
+			},
+			body,
+		),
+	);
+	await expect(
+		api.events.get({ event_id: 6, ...body }),
+	).resolves.toHaveProperty('event.id', 6);
+});
+
+it('searches for events with location and sorting filters', async () => {
+	const body = {
+		filter: { locations: ['US:California'] },
+		order_by_column: 'date' as const,
+	};
+	fetchMock.mockImplementationOnce(
+		wire(
+			'POST',
+			'/v9/events',
+			{
+				id: 'events-1',
+				events: [],
+				total: 0,
+				has_icp: false,
+				credits_used: 0,
+				credits_remaining: 50,
+			},
+			body,
+		),
+	);
+	await expect(api.events.search(body)).resolves.toHaveProperty('events', []);
+});
+
+it('sends a data correction to the documented support endpoint', async () => {
+	const body = {
+		url: 'https://sumble.com/orgs/vanta',
+		message: 'The company name on this page is outdated.',
+	};
+	fetchMock.mockImplementationOnce(
+		wire(
+			'POST',
+			'/v9/support/data-quality',
+			{ message: 'Request received' },
+			body,
+		),
+	);
+	await expect(api.support.reportDataQuality(body)).resolves.toHaveProperty(
+		'message',
+		'Request received',
+	);
+});
+
+it('sends a support request to the documented route', async () => {
+	const body = { message: 'Where can I review my API credit usage?' };
+	fetchMock.mockImplementationOnce(
+		wire('POST', '/v9/support', { message: 'Request received' }, body),
+	);
+	await expect(api.support.submitRequest(body)).resolves.toHaveProperty(
+		'message',
+		'Request received',
+	);
+});
+
+it('queries teams using organization and attribute filters', async () => {
+	const body = {
+		filter: { organization_ids: [1726684] },
+		select: { attributes: ['jobs_count' as const] },
+		limit: 10,
+	};
+	fetchMock.mockImplementationOnce(
+		wire(
+			'POST',
+			'/v9/teams',
+			{
+				id: 'teams-1',
+				teams: [],
+				total: 0,
+				credits_used: 0,
+				credits_remaining: 50,
+			},
+			body,
+		),
+	);
+	await expect(api.teams.query(body)).resolves.toHaveProperty(
+		'credits_remaining',
+		50,
+	);
+});
