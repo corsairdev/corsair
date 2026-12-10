@@ -195,6 +195,11 @@ export type OutreachHttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 export type OutreachRequest = {
 	method: OutreachHttpMethod;
+	/**
+	 * Names and allowed values the operation's schema declares: an error that
+	 * quotes one back keeps it (they are never the caller's data).
+	 */
+	plain?: ReadonlySet<string>;
 	/** The route with `{name}` placeholders, filled from `pathParameters`. */
 	path: string;
 	pathParameters?: Record<string, string>;
@@ -323,7 +328,7 @@ export async function makeOutreachRequest(
 				continue;
 			}
 			if (error instanceof ApiError) {
-				throw withoutRequestData(error, ctx.key, base);
+				throw withoutRequestData(error, ctx.key, base, options.plain);
 			}
 			throw error;
 		}
@@ -349,10 +354,13 @@ export function withoutRequestData(
 	error: ApiError,
 	key?: string,
 	base: string = OUTREACH_API_BASE,
+	plain: ReadonlySet<string> = new Set(),
 ): ApiError {
 	const sent = [
 		...(key ? [{ text: key, wholeWord: false }] : []),
-		...sentStrings(error.request),
+		...sentStrings(error.request).filter(
+			({ text }) => !isPlainValue(text, plain),
+		),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubSent(withoutEchoedValues(jsonText(error.body)), sent);
 	const message = outreachErrorMessage(
@@ -910,4 +918,15 @@ export function withoutCredentials(answer: unknown): unknown {
 		document.included = document.included.map(withoutCredentialFields);
 	}
 	return document;
+}
+
+/**
+ * A sent string that is only names or allowed values from the operation's schema (`name`,
+ * `-updated_at`, `created_at,name`): the vendor's reason may quote it, and it is never data.
+ */
+function isPlainValue(text: string, plain: ReadonlySet<string>): boolean {
+	if (plain.size === 0 || text.length === 0) return false;
+	return text
+		.split(',')
+		.every((part) => plain.has(part.trim().replace(/^[-+]/, '')));
 }

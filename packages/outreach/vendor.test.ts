@@ -587,7 +587,11 @@ describe('inputs', () => {
 			// `never` because the refused value is the point of the test.
 			attributes: { action: 'meeting' } as never,
 		}).catch((caught: unknown) => caught);
-		expect((error as Error).message).toContain('attributes.action: invalid');
+		// zod's reason names the allowed values, never the value sent (Y47).
+		expect((error as Error).message).toContain(
+			'attributes.action: Invalid option: expected one of',
+		);
+		expect((error as Error).message).not.toContain('meeting');
 		await create(context(), { attributes: { action: 'in_person' } });
 		expect(sent).toHaveLength(1);
 	});

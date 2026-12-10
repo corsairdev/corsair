@@ -7,6 +7,7 @@ import {
 	outreachRetryWaitMs,
 	withoutRequestData,
 } from './client';
+import { outreachPlainValues } from './endpoints/openapi-schema';
 
 const KEY = 'outreach-test-token-5d81c0';
 
@@ -146,6 +147,35 @@ describe('scrubbing (X64, Y11)', () => {
 		);
 		expect(error.message).toBe(
 			"Outreach 422: validationError: /data/attributes/firstName: firstName '[REDACTED]' and title '[REDACTED]' cannot be combined.",
+		);
+	});
+
+	it('keeps a sort field and enum value the reason quotes, scrubbing the name sent (Y49)', () => {
+		const error = withoutRequestData(
+			failed(
+				400,
+				{
+					method: 'GET',
+					url: '/prospects',
+					query: { sort: '-updatedAt', 'filter[firstName]': 'Sally' },
+				},
+				{
+					errors: [
+						{
+							id: 'invalidSort',
+							title: 'Invalid sort',
+							detail:
+								"Sort '-updatedAt' cannot be used with firstName 'Sally'.",
+						},
+					],
+				},
+			),
+			KEY,
+			OUTREACH_API_BASE,
+			outreachPlainValues('prospects.list'),
+		);
+		expect(error.message).toBe(
+			"Outreach 400: invalidSort: Sort '-updatedAt' cannot be used with firstName '[REDACTED]'.",
 		);
 	});
 

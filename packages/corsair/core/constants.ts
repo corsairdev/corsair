@@ -705,7 +705,6 @@ export const BaseProviders = [
 	'oura',
 	'outline',
 	'outlook',
-	'outreach',
 	'pagerduty',
 	'pandadoc',
 	'paradym',
@@ -1803,7 +1802,6 @@ export const ProviderDisplayNames = {
 	oura: 'Oura',
 	outline: 'Outline',
 	outlook: 'Outlook',
-	outreach: 'Outreach',
 	pagerduty: 'PagerDuty',
 	pandadoc: 'PandaDoc',
 	paradym: 'Paradym',
@@ -2908,7 +2906,6 @@ export type AllProviders =
 	| 'oura'
 	| 'outline'
 	| 'outlook'
-	| 'outreach'
 	| 'pagerduty'
 	| 'pandadoc'
 	| 'paradym'

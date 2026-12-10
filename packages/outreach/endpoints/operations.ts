@@ -16,6 +16,7 @@ import {
 	maskedIssuePath,
 	outreachInputFields,
 	outreachOperationFor,
+	outreachPlainValues,
 } from './openapi-schema';
 import type {
 	OutreachOperationId,
@@ -66,7 +67,7 @@ export function describeIssues(
 									}`
 								: ''
 						}`
-					: (issue.code ?? 'invalid value').replaceAll('_', ' ');
+					: issue.message;
 			return `${where}: ${message}`;
 		})
 		.join('; ');
@@ -184,6 +185,7 @@ export function createOutreachOperation<Id extends OutreachOperationId>(
 
 		const request: OutreachRequest = {
 			method: operation.method,
+			plain: outreachPlainValues(id),
 			path: operation.path,
 			pathParameters,
 			query,

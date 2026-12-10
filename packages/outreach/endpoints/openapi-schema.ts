@@ -743,3 +743,59 @@ function withinBounds(number: number, value: OpenApiDocument): boolean {
 		return false;
 	return true;
 }
+
+const plainCache = new Map<string, ReadonlySet<string>>();
+
+/**
+ * The property names and allowed values (enum members, constants) the operation's input and
+ * output schemas declare. An error that quotes one back keeps it (BATCH-Y Y49): "sort must be
+ * one of: name, updated_at" says what to send next, and none of them is the caller's data.
+ */
+export function outreachPlainValues(id: string): ReadonlySet<string> {
+	let plain = plainCache.get(id);
+	if (plain) return plain;
+	const found = new Set<string>();
+	const seen = new Set<string>();
+	// `unknown` because the walk goes through raw provider JSON Schema documents.
+	const walk = (value: unknown, depth: number) => {
+		if (depth > 40) return;
+		if (Array.isArray(value)) {
+			for (const item of value) walk(item, depth + 1);
+			return;
+		}
+		if (!isRecord(value)) return;
+		if (typeof value.$ref === 'string') {
+			if (seen.has(value.$ref)) return;
+			seen.add(value.$ref);
+			walk(outreachDefinitions[value.$ref], depth + 1);
+			return;
+		}
+		for (const member of [
+			...(Array.isArray(value.enum) ? value.enum : []),
+			value.const,
+		]) {
+			if (typeof member === 'string' && member.length > 0) found.add(member);
+		}
+		if (isRecord(value.properties)) {
+			for (const [name, property] of Object.entries(value.properties)) {
+				found.add(name);
+				walk(property, depth + 1);
+			}
+		}
+		for (const key of [
+			'items',
+			'additionalProperties',
+			'oneOf',
+			'anyOf',
+			'allOf',
+		]) {
+			walk(value[key], depth + 1);
+		}
+	};
+	const operation = outreachOperationFor(id);
+	walk(operation.input, 0);
+	walk(operation.output, 0);
+	plain = found;
+	plainCache.set(id, plain);
+	return plain;
+}
