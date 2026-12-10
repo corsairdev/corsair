@@ -364,6 +364,66 @@
       }
     },
     {
+      "id": "assets.upload",
+      "method": "POST",
+      "path": "/api/asset/assets",
+      "tag": "Other",
+      "summary": "Upload a character asset",
+      "request": "multipart",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "group_id": {
+            "type": "string",
+            "description": "Active CometAPI group ID."
+          },
+          "asset_type": {
+            "type": "string",
+            "enum": ["image", "video", "audio"],
+            "description": "Asset media type."
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "Optional asset name."
+          },
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "description": "Local file source."
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^https://",
+            "description": "Public HTTPS source URL."
+          },
+          "data": {
+            "type": "string",
+            "description": "Base64 or data URI source."
+          }
+        },
+        "required": ["group_id", "asset_type"]
+      },
+      "output": {
+        "type": "object",
+        "required": ["success", "message", "data"],
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "Whether the request succeeded."
+          },
+          "message": {
+            "type": "string",
+            "description": "Status or error message."
+          },
+          "data": {
+            "$ref": "AssetsUpload_AssetView"
+          }
+        }
+      }
+    },
+    {
       "id": "chat.create",
       "timeoutMs": 600000,
       "method": "POST",
@@ -1069,7 +1129,7 @@
                 },
                 "parts": {
                   "type": "array",
-                  "description": "Content blocks — text prompts and/or inline image data.",
+                  "description": "Content blocks \u2014 text prompts and/or inline image data.",
                   "items": {
                     "type": "object",
                     "properties": {
@@ -1100,7 +1160,7 @@
           },
           "generationConfig": {
             "type": "object",
-            "description": "Controls generation behavior — output modalities, image resolution, background transparency, thinking, etc.",
+            "description": "Controls generation behavior \u2014 output modalities, image resolution, background transparency, thinking, etc.",
             "properties": {
               "responseModalities": {
                 "type": "array",
@@ -1184,7 +1244,7 @@
                     },
                     "parts": {
                       "type": "array",
-                      "description": "Response parts — may contain text, images, intermediate thought parts, or a mix of these. Skip image parts where `thought` is `true` when saving the final output.",
+                      "description": "Response parts \u2014 may contain text, images, intermediate thought parts, or a mix of these. Skip image parts where `thought` is `true` when saving the final output.",
                       "items": {
                         "type": "object",
                         "properties": {
@@ -1657,6 +1717,83 @@
       }
     },
     {
+      "id": "images.editGrok",
+      "method": "POST",
+      "path": "/v1/images/edits",
+      "tag": "Other",
+      "summary": "Edit images with Grok",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string",
+            "description": "The Grok image model ID. See the [Models page](/overview/models) for available model IDs.",
+            "enum": ["grok-imagine-image", "grok-imagine-image-quality"]
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "description": "A text instruction that describes the requested edit."
+          },
+          "image": {
+            "$ref": "ImagesEditGrok_ImageInput",
+            "description": "One source image. Use this field instead of `images`."
+          },
+          "images": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 3,
+            "description": "Two or three source images. Use this field instead of `image`.",
+            "items": {
+              "$ref": "ImagesEditGrok_ImageInput"
+            }
+          },
+          "n": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "default": 1,
+            "description": "The number of edited images to generate. Use an integer from 1 through 10."
+          },
+          "aspect_ratio": {
+            "type": "string",
+            "enum": [
+              "1:1",
+              "3:4",
+              "4:3",
+              "16:9",
+              "2:3",
+              "3:2",
+              "9:19.5",
+              "19.5:9",
+              "9:20",
+              "20:9",
+              "1:2"
+            ],
+            "description": "The output shape for a multi-image edit."
+          },
+          "resolution": {
+            "type": "string",
+            "enum": ["1k", "2k"],
+            "description": "The requested output resolution."
+          },
+          "response_format": {
+            "type": "string",
+            "enum": ["url", "b64_json"],
+            "default": "url",
+            "description": "The image representation in each response item. Use `url` for a temporary download URL or `b64_json` for Base64-encoded image bytes."
+          }
+        },
+        "required": ["model", "prompt"]
+      },
+      "output": {
+        "$ref": "ImagesEditGrok_ImageResponse"
+      },
+      "timeoutMs": 300000
+    },
+    {
       "id": "images.generate",
       "timeoutMs": 300000,
       "method": "POST",
@@ -2077,7 +2214,7 @@
           },
           "duration": {
             "type": "integer",
-            "description": "Duration of the generated audio in seconds. Range: 3.0–10.0, supports one decimal place."
+            "description": "Duration of the generated audio in seconds. Range: 3.0\u201310.0, supports one decimal place."
           },
           "external_task_id": {
             "type": "string",
@@ -2148,11 +2285,11 @@
           },
           "video_id": {
             "type": "string",
-            "description": "ID of a Kling-generated video. Only videos created within the last 30 days with a duration of 3–20 seconds are supported. Mutually exclusive with `video_url` — exactly one must be provided."
+            "description": "ID of a Kling-generated video. Only videos created within the last 30 days with a duration of 3\u201320 seconds are supported. Mutually exclusive with `video_url` \u2014 exactly one must be provided."
           },
           "video_url": {
             "type": "string",
-            "description": "Accessible URL of the source video. Accepted formats: MP4, MOV. Max 100 MB, 720p or 1080p resolution, duration 3–20 seconds. Mutually exclusive with `video_id` — exactly one must be provided."
+            "description": "Accessible URL of the source video. Accepted formats: MP4, MOV. Max 100 MB, 720p or 1080p resolution, duration 3\u201320 seconds. Mutually exclusive with `video_id` \u2014 exactly one must be provided."
           }
         }
       },
@@ -2218,7 +2355,7 @@
           },
           "voice_speed": {
             "type": "number",
-            "description": "Speech rate multiplier. Range 0.8–2.0 (one decimal place). Values outside this range are clamped automatically."
+            "description": "Speech rate multiplier. Range 0.8\u20132.0 (one decimal place). Values outside this range are clamped automatically."
           }
         },
         "required": ["text", "voice_id", "voice_language"]
@@ -4127,7 +4264,7 @@
           },
           "cfg_scale": {
             "type": "number",
-            "description": "Prompt adherence strength. Higher values follow the prompt more closely. Range: 0–1."
+            "description": "Prompt adherence strength. Higher values follow the prompt more closely. Range: 0\u20131."
           },
           "duration": {
             "type": "string",
@@ -4382,7 +4519,7 @@
           },
           "cfg_scale": {
             "type": "number",
-            "description": "Prompt adherence strength. Higher values follow the prompt more closely. Range: 0–1."
+            "description": "Prompt adherence strength. Higher values follow the prompt more closely. Range: 0\u20131."
           },
           "mode": {
             "type": "string",
@@ -6087,11 +6224,11 @@
           },
           "instructions": {
             "type": "string",
-            "description": "A system (or developer) message inserted into the model's context. When used with `previous_response_id`, instructions from the previous response are not carried over — this makes it easy to swap system messages between turns."
+            "description": "A system (or developer) message inserted into the model's context. When used with `previous_response_id`, instructions from the previous response are not carried over \u2014 this makes it easy to swap system messages between turns."
           },
           "background": {
             "type": "boolean",
-            "description": "Whether to run the model response in the background. Background responses do not return output directly — you retrieve the result later via the response ID."
+            "description": "Whether to run the model response in the background. Background responses do not return output directly \u2014 you retrieve the result later via the response ID."
           },
           "context_management": {
             "type": "array",
@@ -6207,7 +6344,7 @@
           },
           "safety_identifier": {
             "type": "string",
-            "description": "A stable identifier for your end-users, used to help detect policy violations. Should be a hashed username or email — do not send identifying information directly.",
+            "description": "A stable identifier for your end-users, used to help detect policy violations. Should be a hashed username or email \u2014 do not send identifying information directly.",
             "maxLength": 64
           },
           "service_tier": {
@@ -8900,6 +9037,7 @@
     },
     {
       "id": "speech.create",
+      "timeoutMs": 300000,
       "method": "POST",
       "path": "/v1/audio/speech",
       "tag": "Other",
@@ -8956,6 +9094,7 @@
     },
     {
       "id": "transcriptions.create",
+      "timeoutMs": 300000,
       "method": "POST",
       "path": "/v1/audio/transcriptions",
       "tag": "Other",
@@ -9012,6 +9151,7 @@
     },
     {
       "id": "translations.create",
+      "timeoutMs": 300000,
       "method": "POST",
       "path": "/v1/audio/translations",
       "tag": "Other",
@@ -9065,7 +9205,7 @@
     {
       "id": "usage.get",
       "method": "GET",
-      "path": "/api/usage/token",
+      "path": "/api/usage/token/",
       "tag": "Other",
       "summary": "Get current API key",
       "request": "none",
@@ -9167,6 +9307,7 @@
     },
     {
       "id": "videos.generate",
+      "maxUploadBytes": 20971520,
       "method": "POST",
       "path": "/v1/videos",
       "tag": "Other",
@@ -9219,7 +9360,7 @@
             ]
           },
           "first_frame": {
-            "description": "Opening-frame image as one publicly accessible HTTPS URL or one PNG or JPEG file. Keep each file at or below 20 MiB (20 × 1024 × 1024 bytes). Send the field once, using either a URL or a file. Pair with last_frame to set both boundaries. Keep frame inputs separate from input_reference.",
+            "description": "Opening-frame image as one publicly accessible HTTPS URL or one PNG or JPEG file. Keep each file at or below 20 MiB (20 \u00d7 1024 \u00d7 1024 bytes). Send the field once, using either a URL or a file. Pair with last_frame to set both boundaries. Keep frame inputs separate from input_reference.",
             "anyOf": [
               {
                 "type": "string",
@@ -9232,7 +9373,7 @@
             ]
           },
           "last_frame": {
-            "description": "Closing-frame image as one publicly accessible HTTPS URL or one PNG or JPEG file. Keep each file at or below 20 MiB (20 × 1024 × 1024 bytes). Send the field once, using either a URL or a file. To specify the closing image through this endpoint, send last_frame together with first_frame. Keep frame inputs separate from input_reference.",
+            "description": "Closing-frame image as one publicly accessible HTTPS URL or one PNG or JPEG file. Keep each file at or below 20 MiB (20 \u00d7 1024 \u00d7 1024 bytes). Send the field once, using either a URL or a file. To specify the closing image through this endpoint, send last_frame together with first_frame. Keep frame inputs separate from input_reference.",
             "anyOf": [
               {
                 "type": "string",
@@ -9250,6 +9391,672 @@
       },
       "output": {
         "$ref": "ApiVideoFlux-3Create_Flux3VideoTask"
+      }
+    },
+    {
+      "id": "videos.generateHappyHorse",
+      "method": "POST",
+      "path": "/v1/videos",
+      "tag": "Other",
+      "summary": "Create a HappyHorse video task",
+      "request": "multipart",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string",
+            "description": "HappyHorse model ID for this endpoint.",
+            "enum": ["happyhorse-1.0", "happyhorse-1.1"]
+          },
+          "prompt": {
+            "type": "string",
+            "description": "Text prompt that describes the video to generate. For image inputs, describe the motion and visual details to preserve."
+          },
+          "seconds": {
+            "type": "integer",
+            "minimum": 3,
+            "maximum": 15,
+            "default": 5,
+            "description": "Requested clip duration in whole seconds. Send an integer from 3 through 15 as a form field. The default is 5."
+          },
+          "size": {
+            "type": "string",
+            "description": "Output size as an exact WxH value. Use one of the documented size values for the selected HappyHorse model. For first-frame requests, size selects the resolution tier; the image determines the framing and aspect ratio."
+          },
+          "input_reference": {
+            "description": "Reference images for reference-to-video. Send 1\u20139 publicly accessible HTTPS image URLs or 1\u20139 uploaded image files by repeating input_reference once per image. Use only URLs or only files within this field; do not join URLs with commas. Reference images guide subjects and visual details. CometAPI preserves image order. Use JPEG, JPG, PNG, or WEBP images with a shortest side of at least 400 px. Each reference image must be at or below 10 MB for happyhorse-1.0 or 20 MB for happyhorse-1.1. These model limits apply to both image URLs and uploaded files. The input_reference file upload limit is 20 MiB (20 x 1024 x 1024 bytes) per file. Keep uploads within the model limit as well. Keep this field separate from first_frame.",
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^https://",
+                "description": "One publicly accessible HTTPS image URL."
+              },
+              {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 9,
+                "items": {
+                  "type": "string",
+                  "pattern": "^https://",
+                  "description": "One publicly accessible HTTPS image URL."
+                }
+              },
+              {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 9,
+                "items": {
+                  "type": "string",
+                  "format": "binary",
+                  "description": "One uploaded reference image file."
+                }
+              }
+            ]
+          },
+          "first_frame": {
+            "description": "Opening-frame image as one publicly accessible HTTPS URL or one image file. Send this field once, using either a URL or a file. Use JPEG, JPG, PNG, or WEBP images up to 20 MB. Do not combine first_frame with input_reference.",
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^https://"
+              },
+              {
+                "type": "string",
+                "format": "binary"
+              }
+            ]
+          }
+        },
+        "required": ["model", "prompt"]
+      },
+      "output": {
+        "$ref": "VideosGenerateHappyHorse_HappyHorseVideoTask"
+      }
+    },
+    {
+      "id": "videos.generateMiniMaxH3",
+      "method": "POST",
+      "path": "/v1/videos",
+      "tag": "Other",
+      "summary": "Create a MiniMax H3 video task",
+      "request": "multipart",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string",
+            "default": "minimax-h3",
+            "description": "Model ID for the video task. Use minimax-h3 for 768P or 2K, or minimax-h3-max for 480P or 768P. Choose size from the matching model table.",
+            "enum": ["minimax-h3", "minimax-h3-max"]
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Text that describes the scene, motion, camera behavior, and visual details that the video should preserve.",
+            "default": "A paper boat glides across a still pond, daylight, locked camera, no text."
+          },
+          "seconds": {
+            "type": "integer",
+            "minimum": 5,
+            "maximum": 15,
+            "default": 5,
+            "description": "Requested clip duration in whole seconds. Use an integer from 5 through 15. The default is 5."
+          },
+          "size": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*x[1-9][0-9]*$",
+            "description": "Requested size in WxH form. For text and reference-media requests, size selects the resolution tier and framing aspect ratio. With first or last frames, size selects the resolution tier. Use the matching model table: minimax-h3 uses 768P or 2K; minimax-h3-max uses 480P or 768P. For example, use 1344x768 for H3 at 768P, 864x480 for H3-Max at 480P, or 1360x768 for H3-Max at 768P. The service can normalize the final output dimensions."
+          },
+          "input_reference": {
+            "description": "PNG or JPEG reference images. Repeat input_reference with one publicly accessible HTTPS image URL or uploaded image file per field. Send up to nine reference images, whether you use URLs or uploaded files. Use all URLs or all files within this field. Do not combine URLs into a comma-separated value. Keep each uploaded image at or below 20 MiB. Do not combine this field with first_frame or last_frame. Across images, videos, and audio, send at most 12 reference inputs. Each reference video or audio clip must be 2\u201315 seconds; keep the combined video duration and combined audio duration at or below 15 seconds each. Submit images in the order you want to reference them in the prompt.",
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^https://",
+                "description": "One publicly accessible HTTPS image URL."
+              },
+              {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 9,
+                "items": {
+                  "type": "string",
+                  "pattern": "^https://",
+                  "description": "One publicly accessible HTTPS reference image URL."
+                }
+              },
+              {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 9,
+                "items": {
+                  "type": "string",
+                  "format": "binary",
+                  "description": "One uploaded reference image file."
+                }
+              }
+            ]
+          },
+          "reference_videos": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 3,
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(https://|data:video/mp4;base64,)"
+                },
+                {
+                  "type": "string",
+                  "format": "binary"
+                }
+              ]
+            },
+            "description": "Reference video inputs. Repeat reference_videos with a direct publicly accessible HTTPS MP4 URL or an uploaded MP4 file. Use only text values or only files within this field. Each uploaded file can be up to 50 MiB. Send no more than three video inputs. A complete data:video/mp4;base64,... URI is also accepted as a text value. Use MP4 with H.264 video; an AAC audio track is optional. Do not combine this field with first_frame or last_frame. Across images, videos, and audio, send at most 12 reference inputs. Each reference video or audio clip must be 2\u201315 seconds; keep the combined video duration and combined audio duration at or below 15 seconds each."
+          },
+          "reference_audios": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 3,
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^https://"
+                },
+                {
+                  "type": "string",
+                  "format": "binary"
+                }
+              ]
+            },
+            "description": "Reference audio inputs. Repeat reference_audios with a direct publicly accessible HTTPS MP3 URL or an uploaded MP3 file. Use only text values or only files within this field. Each uploaded file can be up to 15 MiB. Send no more than three audio inputs. Pair reference audio with at least one reference image. Do not combine this field with first_frame or last_frame. Across images, videos, and audio, send at most 12 reference inputs. Each reference video or audio clip must be 2\u201315 seconds; keep the combined video duration and combined audio duration at or below 15 seconds each."
+          },
+          "first_frame": {
+            "description": "Opening frame input as one direct publicly accessible HTTPS PNG URL or one uploaded PNG file at or below 20 MiB (20 x 1024 x 1024 bytes). Do not combine frame fields with reference media fields.",
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^https://"
+              },
+              {
+                "type": "string",
+                "format": "binary"
+              }
+            ]
+          },
+          "last_frame": {
+            "description": "Optional ending frame input, used with first_frame, as one direct publicly accessible HTTPS PNG URL or one uploaded PNG file at or below 20 MiB (20 x 1024 x 1024 bytes). Do not combine frame fields with reference media fields.",
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^https://"
+              },
+              {
+                "type": "string",
+                "format": "binary"
+              }
+            ]
+          }
+        },
+        "required": ["model", "prompt"]
+      },
+      "output": {
+        "$ref": "VideosGenerateMiniMaxH3_MiniMaxH3VideoTask"
+      }
+    },
+    {
+      "id": "videos.generateOmni",
+      "method": "POST",
+      "path": "/v1/videos",
+      "tag": "Other",
+      "summary": "Create an Omni video task",
+      "request": "multipart",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string",
+            "description": "Omni model ID for this endpoint. Use omni-fast for text-to-video and image-to-video."
+          },
+          "prompt": {
+            "type": "string",
+            "description": "Text prompt that describes the video to generate. For image-to-video, focus on motion and name the reference content that should be preserved."
+          },
+          "input_reference": {
+            "type": "string",
+            "format": "binary",
+            "description": "One PNG reference image uploaded as a multipart file. Optional for text-to-video and required for image-to-video. This contract does not define URL input, other image formats, multiple references, or a file-size limit."
+          },
+          "seconds": {
+            "type": "string",
+            "description": "Requested clip duration in seconds. The completed video can use a different duration."
+          },
+          "aspect_ratio": {
+            "type": "string",
+            "description": "Output aspect ratio preference. 16:9 and 9:16 are the most predictable; 1:1 can be accepted but may render as landscape.",
+            "enum": ["16:9", "9:16", "1:1"],
+            "default": "16:9"
+          },
+          "resolution": {
+            "type": "string",
+            "description": "Output resolution preference. Start with 720p. A request for 1080p can render at 720p."
+          }
+        },
+        "required": ["model", "prompt"]
+      },
+      "output": {
+        "$ref": "VideosGenerateOmni_OmniVideoTask"
+      }
+    },
+    {
+      "id": "videos.generateOmniJson",
+      "method": "POST",
+      "path": "/v1/videos",
+      "tag": "Other",
+      "summary": "Create an Omni video task",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string",
+            "description": "Omni model ID for video-to-video. Confirm that the model ID is visible to your API key with GET /v1/models."
+          },
+          "prompt": {
+            "type": "string",
+            "description": "Text instructions that describe the requested edit and the source content that the result should preserve."
+          },
+          "video": {
+            "type": "string",
+            "description": "Reference MP4 as a data URL. Prefix the MP4 file bytes encoded as base64 with data:video/mp4;base64,. This field determines the source video to edit."
+          },
+          "seconds": {
+            "type": "string",
+            "description": "Requested clip duration in seconds. Start with 4 for an inline MP4 edit."
+          },
+          "aspect_ratio": {
+            "type": "string",
+            "description": "Output aspect ratio preference. 16:9 and 9:16 are the most predictable; 1:1 can be accepted but may render as landscape.",
+            "enum": ["16:9", "9:16", "1:1"],
+            "default": "16:9"
+          },
+          "resolution": {
+            "type": "string",
+            "description": "Output resolution preference. Start with 720p. 1080p can be accepted but current production output may normalize to 720p."
+          }
+        },
+        "required": ["model", "prompt", "video"]
+      },
+      "output": {
+        "$ref": "VideosGenerateOmniJson_OmniVideoTask"
+      }
+    },
+    {
+      "id": "videos.generateSeedance",
+      "method": "POST",
+      "path": "/v1/videos",
+      "tag": "Other",
+      "summary": "Create a Seedance video task",
+      "request": "multipart",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "description": "Text prompt that describes the video. Required. When using reference images, describe what each image should control, such as the subject from @Image1, the secondary object from @Image2, and the background or style from @Image3. Also state the action, camera motion, visual style, and scene."
+          },
+          "model": {
+            "type": "string",
+            "description": "Seedance model ID. Use one of the exact values below. Aliases such as seedance-mini are not accepted.",
+            "enum": [
+              "seedance-2-5",
+              "doubao-seedance-2-0",
+              "doubao-seedance-2-0-fast",
+              "doubao-seedance-2-0-mini",
+              "doubao-seedance-1-5-pro",
+              "doubao-seedance-1-0-pro"
+            ]
+          },
+          "seconds": {
+            "type": "integer",
+            "description": "Video duration in seconds. Seedance 2.5 accepts 4 to 30. Seedance 2.0, Seedance 2.0 Fast, and Seedance 2.0 Mini accept 4 to 15. Seedance 1.5 Pro accepts 4 to 12, and Seedance 1.0 Pro accepts 2 to 10. The default is 5.",
+            "minimum": 2,
+            "maximum": 30,
+            "default": 5
+          },
+          "size": {
+            "type": "string",
+            "description": "Output size as an exact WxH value. For Seedance 2.5 text-to-video and image-to-video, use 854x480, 752x560, 640x640, 560x752, 480x854, or 992x432 for 480p; use 1280x720, 1112x834, 960x960, 834x1112, 720x1280, or 1470x630 for 720p. For Seedance 2.0 Mini, use 864x496, 752x560, 640x640, 560x752, 496x864, or 992x432 for 480p; use the same documented 720p values. The standard Seedance 2.0 model also accepts its documented 4K values.",
+            "pattern": "^[1-9]\\d{2,3}x[1-9]\\d{2,3}$"
+          },
+          "input_reference": {
+            "description": "Reference images or a CometAPI character asset. Repeat input_reference with one publicly accessible HTTPS image URL, one uploaded image file, or one asset:// reference per field. Use only URLs, asset references, or files within a request. Keep each uploaded image at or below 20 MiB. Seedance 2.0, Fast, and Mini allow up to nine image URLs or files and 12 reference inputs in total. Seedance 2.5 allows up to 30 image URLs or files and 50 reference inputs in total. For Seedance 1.0 Pro and 1.5 Pro, send one URL or one file. Submit images in the order you want to reference them in the prompt.",
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^https://",
+                "description": "One publicly accessible HTTPS image URL."
+              },
+              {
+                "type": "string",
+                "pattern": "^asset://",
+                "description": "A CometAPI character asset reference in the form asset://<ASSET_ID>. Use this form with Seedance 2.5 after the asset status is active."
+              },
+              {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 30,
+                "items": {
+                  "type": "string",
+                  "pattern": "^https://",
+                  "description": "One publicly accessible HTTPS image URL."
+                }
+              },
+              {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 30,
+                "items": {
+                  "type": "string",
+                  "format": "binary",
+                  "description": "One uploaded reference image file."
+                }
+              }
+            ]
+          },
+          "reference_videos": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 10,
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^https://"
+                },
+                {
+                  "type": "string",
+                  "format": "binary"
+                }
+              ]
+            },
+            "description": "Reference video inputs for Seedance 2.0, Fast, Mini, and 2.5. Repeat reference_videos with a publicly accessible HTTPS MP4 URL or an uploaded MP4 file. Use only URLs or only files within this field. Each file can be up to 50 MiB. Seedance 2.0, Fast, and Mini allow up to three video inputs and 12 reference inputs in total. Seedance 2.5 allows up to ten video URLs or five uploaded video files, with 50 reference inputs in total. For standard Seedance 2.0 (doubao-seedance-2-0), URL and uploaded references must have a combined video duration of 2 to 15 seconds and a total video size under 50 MB. Each reference video must have a resolution of approximately 480p (640x640) to 720p (834x1112). These media limits apply in addition to the 50 MiB per-file upload limit."
+          },
+          "reference_audios": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 10,
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^https://"
+                },
+                {
+                  "type": "string",
+                  "format": "binary"
+                }
+              ]
+            },
+            "description": "Reference audio inputs for Seedance 2.0, Fast, Mini, and 2.5. Repeat reference_audios with a publicly accessible HTTPS MP3 URL or an uploaded MP3 file. Use only URLs or only files within this field. Each file can be up to 15 MiB. Seedance 2.0, Fast, and Mini allow up to three audio inputs and 12 reference inputs in total. Seedance 2.5 allows up to ten audio URLs or five uploaded audio files, with 50 reference inputs in total. Pair audio with at least one reference image or video. For standard Seedance 2.0 (doubao-seedance-2-0), URL and uploaded audio references must have a combined duration at or below 15 seconds, with each audio file at or below 15 MB. These media limits apply in addition to the 15 MiB per-file upload limit."
+          }
+        },
+        "required": ["prompt", "model"]
+      },
+      "output": {
+        "$ref": "VideosGenerateSeedance_CreateVideoResponse"
+      }
+    },
+    {
+      "id": "videos.generateVeo",
+      "method": "POST",
+      "path": "/v1/videos",
+      "tag": "Other",
+      "summary": "Create a Veo 3.1 video task",
+      "request": "multipart",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string",
+            "description": "Veo 3.1 model ID. Use veo3.1-fast for the default route or veo3.1 when you specifically need the standard model.",
+            "enum": ["veo3.1-fast", "veo3.1"]
+          },
+          "prompt": {
+            "type": "string",
+            "description": "Text prompt for the video job."
+          },
+          "seconds": {
+            "type": "integer",
+            "description": "Requested clip duration in whole seconds. Send 4, 6, or 8 as a form field.",
+            "enum": [4, 6, 8],
+            "default": 4
+          },
+          "size": {
+            "type": "string",
+            "description": "Supported WxH size values: 1280x720, 720x1280, 1920x1080, 3840x2160. Default is 1280x720."
+          },
+          "input_reference": {
+            "type": "string",
+            "format": "binary",
+            "description": "One image file that sets the opening frame for image-to-video. Send input_reference once with one file. Use prompt to describe the motion and camera behavior that follow."
+          }
+        },
+        "required": ["model", "prompt"]
+      },
+      "output": {
+        "$ref": "VideosGenerateVeo_VeoVideoTask"
+      }
+    },
+    {
+      "id": "videos.generateVidu",
+      "method": "POST",
+      "path": "/v1/videos",
+      "tag": "Other",
+      "summary": "Create a Vidu video task",
+      "request": "multipart",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string",
+            "description": "Vidu model ID for this route: viduq3 or viduq3-turbo for text-to-video and image-to-video, or viduq4-preview for image-to-video and reference-to-video. Choose an available model from the Models page."
+          },
+          "prompt": {
+            "type": "string",
+            "description": "Text prompt that describes the video to generate. For image-to-video, describe the motion and camera behavior that should animate the reference image. For viduq4-preview reference-to-video, refer to reference images as @1, @2, and so on, in the order of the input_reference fields. Up to 5000 characters for viduq4-preview."
+          },
+          "seconds": {
+            "type": "string",
+            "description": "Requested clip duration in seconds, sent as an integer string. Use 1 through 16 for viduq3 and viduq3-turbo, or 3 through 16 for viduq4-preview. Default is 5."
+          },
+          "size": {
+            "type": "string",
+            "description": "Output size as WxH. Supported WxH size values for viduq3 and viduq3-turbo: 960x528, 1280x720, 1920x1080. Supported WxH size values for viduq4-preview: 1280x720, 720x1280, 960x960, 1104x816, 816x1104. Default is 1280x720. For viduq4-preview reference-to-video, size sets the frame shape. For viduq4-preview image-to-video, the output keeps the aspect ratio of the input image."
+          },
+          "input_reference": {
+            "description": "Reference images. For Q3 image-to-video, upload one image file up to 20 MB. For viduq4-preview image-to-video, send one image file or one publicly accessible HTTPS image URL. For viduq4-preview reference-to-video, send 2-12 publicly accessible HTTPS image URLs by repeating input_reference once per image. Use PNG, JPEG, or WEBP images. Omit this field for text-to-video.",
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "binary",
+                "description": "One uploaded reference image file."
+              },
+              {
+                "type": "string",
+                "pattern": "^https://",
+                "description": "One publicly accessible HTTPS image URL."
+              },
+              {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 12,
+                "items": {
+                  "type": "string",
+                  "pattern": "^https://",
+                  "description": "One publicly accessible HTTPS image URL."
+                }
+              }
+            ]
+          },
+          "reference_audios": {
+            "description": "Voice references for viduq4-preview reference-to-video. Send up to 3 publicly accessible HTTPS URLs of MP3 clips, each 3-12 seconds long, by repeating reference_audios once per clip. Send at least one input_reference image in the same request.",
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^https://",
+                "description": "One publicly accessible HTTPS MP3 URL."
+              },
+              {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 3,
+                "items": {
+                  "type": "string",
+                  "pattern": "^https://",
+                  "description": "One publicly accessible HTTPS MP3 URL."
+                }
+              }
+            ]
+          }
+        },
+        "required": ["model", "prompt"]
+      },
+      "output": {
+        "$ref": "VideosGenerateVidu_ViduVideoTask"
+      }
+    },
+    {
+      "id": "videos.generateWan",
+      "method": "POST",
+      "path": "/v1/videos",
+      "tag": "Other",
+      "summary": "Create a Wan video task",
+      "request": "multipart",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string",
+            "description": "Wan model ID: wan2.6, wan2.7, wan3.0, or wan3.0-prime. Wan 3.0 and Wan 3.0 Prime use the same public request fields, task flow, and media limits; use the exact model ID wan3.0-prime when targeting Prime. Use wan2.6 for text or reference-video input. Use wan2.7 for text, image/video references, or frame inputs. Wan 3.0 and Wan 3.0 Prime also support reference audio."
+          },
+          "prompt": {
+            "type": "string",
+            "description": "Text prompt that describes the video to generate. Describe the appearance and motion to preserve from references, or the transition between first_frame and last_frame. For wan2.6 video references, use @Video1, @Video2, and @Video3 in input order."
+          },
+          "seconds": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 30,
+            "description": "Requested output duration in whole seconds. Send an explicit integer. For wan2.6 reference-to-video, use 5 or 10; text-to-video also accepts 15. For wan2.7 reference-to-video, use 2 through 10; text and frame inputs accept 2 through 15. For wan3.0 and wan3.0-prime, use 2 through 30. Default is 5."
+          },
+          "size": {
+            "type": "string",
+            "description": "Supported WxH size values. For wan3.0 and wan3.0-prime, 480p: 832x480, 480x832, 624x624, 704x528, 528x704; 720p: 1280x720, 720x1280, 960x960, 1088x832, 832x1088; 1080p: 1920x1080, 1080x1920, 1440x1440, 1632x1248, 1248x1632. For wan2.6: 1280x720, 720x1280, 1088x832, 832x1088, 1920x1080, 1080x1920, 1440x1440, 1632x1248, 1248x1632. For wan2.7: 1280x720, 720x1280, 1920x1080, 1080x1920, 1440x1440. Default is 1920x1080. For Wan 2.7 frame inputs, the opening image determines the aspect ratio; size selects the output resolution tier."
+          },
+          "input_reference": {
+            "description": "PNG or JPEG reference images for wan2.7, wan3.0, and wan3.0-prime. Repeat input_reference with one publicly accessible HTTPS image URL or uploaded image file per field. Use all URLs or all files within this field. Do not combine URLs into a comma-separated value. A single URL or file uses the image-to-video workflow. Each image can be up to 20 MB. For wan3.0 and wan3.0-prime, send at most 10 reference images, whether you use URLs or uploaded files. Image and video references can share a request; reference audio requires wan3.0 or wan3.0-prime. Submit frame inputs separately. Omit for text-to-video and wan2.6 reference-to-video. Submit images in the order you want to reference them in the prompt.",
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^https://",
+                "description": "One publicly accessible HTTPS image URL."
+              },
+              {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "pattern": "^https://",
+                  "description": "One publicly accessible HTTPS reference image URL."
+                }
+              },
+              {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "format": "binary",
+                  "description": "One uploaded reference image file."
+                }
+              }
+            ]
+          },
+          "reference_videos": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^https://"
+                },
+                {
+                  "type": "string",
+                  "format": "binary"
+                }
+              ]
+            },
+            "description": "Reference videos for wan2.6, wan2.7, wan3.0, and wan3.0-prime. Repeat reference_videos with publicly accessible HTTPS URLs or uploaded MP4 files with H.264 video. Use one input type within this field: all URLs or all files. For wan2.6, send 1 to 3 clips, each 2 to 30 seconds and up to 30 MB, with at least 16 fps; omit image, audio, and frame fields. For wan2.7, combine video references with image references. For wan3.0 and wan3.0-prime, send at most 5 clips totaling at most 15 seconds, with at least 16 fps. Video uploads are limited to 5 files, each at most 50 MiB (50 x 1024 x 1024 bytes); the lower wan2.6 limits still apply. Submit frame inputs separately."
+          },
+          "reference_audios": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^https://"
+                },
+                {
+                  "type": "string",
+                  "format": "binary"
+                }
+              ]
+            },
+            "description": "Reference audio for wan3.0 and wan3.0-prime, combined with image or video references. Repeat reference_audios with publicly accessible HTTPS MP3 URLs or uploaded MP3 files. Use one input type within this field: all URLs or all files. Send at most 5 audio references totaling at most 15 seconds, counted separately from reference video duration. Audio uploads are limited to 5 files, each at most 15 MiB (15 x 1024 x 1024 bytes). Submit frame inputs separately. Omit for wan2.6 and wan2.7."
+          },
+          "first_frame": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^https://"
+              },
+              {
+                "type": "string",
+                "format": "binary"
+              }
+            ],
+            "description": "Opening frame for wan2.7, wan3.0, and wan3.0-prime, as one publicly accessible HTTPS PNG or JPEG URL or one uploaded PNG or JPEG file. Use first_frame alone or add last_frame to guide the ending. Submit frame inputs in a separate request from input_reference, reference_videos, and reference_audios. Omit for wan2.6. For Wan 2.7 frame inputs, the opening image determines the aspect ratio; size selects the output resolution tier."
+          },
+          "last_frame": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^https://"
+              },
+              {
+                "type": "string",
+                "format": "binary"
+              }
+            ],
+            "description": "Ending frame for wan2.7, wan3.0, and wan3.0-prime, as one publicly accessible HTTPS PNG or JPEG URL or one uploaded PNG or JPEG file. Use with first_frame to guide the ending. Submit frame inputs in a separate request from input_reference, reference_videos, and reference_audios. Omit for wan2.6. For Wan 2.7 frame inputs, the opening image determines the aspect ratio; size selects the output resolution tier."
+          }
+        },
+        "required": ["model", "prompt"]
+      },
+      "output": {
+        "$ref": "VideosGenerateWan_WanVideoTask"
       }
     },
     {
@@ -10687,6 +11494,560 @@
           "description": "Per-second price when the model is billed by generated or processed duration. Null means per-second pricing is not listed."
         }
       }
+    },
+    "AssetsUpload_AssetView": {
+      "type": "object",
+      "required": ["id", "group_id", "asset_type", "status", "created_at"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "CometAPI asset ID."
+        },
+        "group_id": {
+          "type": "string",
+          "description": "Owning group ID."
+        },
+        "name": {
+          "type": "string",
+          "description": "Optional asset name."
+        },
+        "asset_type": {
+          "type": "string",
+          "enum": ["image", "video", "audio"],
+          "description": "Asset media type."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["processing", "active", "failed"],
+          "description": "Asset processing status."
+        },
+        "fail_reason": {
+          "type": "string",
+          "description": "Sanitized failure reason when processing fails."
+        },
+        "created_at": {
+          "type": "integer",
+          "description": "Creation time as a Unix timestamp in seconds."
+        }
+      }
+    },
+    "ImagesEditGrok_ImageInput": {
+      "description": "A source image represented by `url` or the compatibility alias `image_url`.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": "false",
+          "required": ["url"],
+          "properties": {
+            "url": {
+              "type": "string",
+              "description": "A public image URL or a data URI such as `data:image/png;base64,<your-image-base64>`."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": "false",
+          "required": ["image_url"],
+          "properties": {
+            "image_url": {
+              "type": "string",
+              "description": "A compatibility alias for `url`. Supply a public image URL or a data URI."
+            }
+          }
+        }
+      ]
+    },
+    "ImagesEditGrok_ImageResponse": {
+      "type": "object",
+      "additionalProperties": "false",
+      "required": ["data", "usage"],
+      "properties": {
+        "data": {
+          "type": "array",
+          "minItems": 1,
+          "description": "The edited images.",
+          "items": {
+            "type": "object",
+            "additionalProperties": "false",
+            "required": ["mime_type"],
+            "oneOf": [
+              {
+                "required": ["url"]
+              },
+              {
+                "required": ["b64_json"]
+              }
+            ],
+            "properties": {
+              "url": {
+                "type": "string",
+                "description": "A temporary image URL when `response_format` is `url`."
+              },
+              "b64_json": {
+                "type": "string",
+                "description": "Base64-encoded image bytes when `response_format` is `b64_json`."
+              },
+              "mime_type": {
+                "type": "string",
+                "description": "The media type of the edited image."
+              }
+            }
+          }
+        },
+        "usage": {
+          "type": "object",
+          "required": ["cost_in_usd_ticks"],
+          "additionalProperties": "false",
+          "description": "Usage details for the request.",
+          "properties": {
+            "cost_in_usd_ticks": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "The request cost in USD ticks."
+            }
+          }
+        }
+      }
+    },
+    "VideosGenerateHappyHorse_HappyHorseVideoTask": {
+      "type": "object",
+      "required": ["id", "object", "model", "status", "progress", "created_at"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Task ID. Use this value with retrieve and content endpoints."
+        },
+        "task_id": {
+          "type": "string",
+          "description": "Compatibility alias for id when present."
+        },
+        "object": {
+          "type": "string",
+          "description": "Object type. Video tasks return video."
+        },
+        "model": {
+          "type": "string",
+          "description": "Model ID used for the task."
+        },
+        "status": {
+          "type": "string",
+          "description": "Task lifecycle status. Poll until the value is completed, failed, or error.",
+          "enum": ["queued", "in_progress", "completed", "failed", "error"]
+        },
+        "progress": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Task progress as a coarse percentage."
+        },
+        "created_at": {
+          "type": "integer",
+          "description": "Task creation time as a Unix timestamp in seconds."
+        },
+        "completed_at": {
+          "type": "integer",
+          "description": "Task completion time as a Unix timestamp in seconds. This field appears on completed tasks."
+        },
+        "video_url": {
+          "type": "string",
+          "description": "Temporary video delivery URL. This field appears on completed tasks."
+        },
+        "error": {
+          "type": "object",
+          "description": "Failure details. This field appears when the task fails.",
+          "additionalProperties": "true"
+        }
+      },
+      "additionalProperties": "true"
+    },
+    "VideosGenerateMiniMaxH3_MiniMaxH3VideoTask": {
+      "type": "object",
+      "required": ["id", "object", "model", "status", "progress", "created_at"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Task ID. Use this value as task_id in retrieve and content requests."
+        },
+        "task_id": {
+          "type": "string",
+          "description": "Compatibility alias for id. This field can be omitted from retrieve responses."
+        },
+        "object": {
+          "type": "string",
+          "const": "video",
+          "description": "Object type for the asynchronous video task."
+        },
+        "model": {
+          "type": "string",
+          "description": "Model ID that the task uses.",
+          "enum": ["minimax-h3", "minimax-h3-max"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["queued", "in_progress", "completed", "failed"],
+          "description": "Task lifecycle status. Poll until the value is completed or failed."
+        },
+        "progress": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Task progress as a coarse percentage."
+        },
+        "created_at": {
+          "type": "integer",
+          "description": "Task creation time as a Unix timestamp in seconds."
+        },
+        "completed_at": {
+          "type": "integer",
+          "description": "Unix timestamp returned by the platform. Use status, not this field, to decide when polling can stop."
+        },
+        "expires_at": {
+          "type": "integer",
+          "description": "Result expiration time as a Unix timestamp in seconds when the task provides one."
+        },
+        "video_url": {
+          "type": "string",
+          "description": "Video delivery URL. This field appears on completed tasks."
+        },
+        "error": {
+          "type": "object",
+          "description": "Failure details. This field appears when the task fails.",
+          "properties": {
+            "message": {
+              "type": "string",
+              "description": "Human-readable failure description."
+            },
+            "code": {
+              "type": "string",
+              "description": "Failure code when the task provides one."
+            }
+          },
+          "additionalProperties": "true"
+        }
+      },
+      "additionalProperties": "true"
+    },
+    "VideosGenerateOmniJson_OmniVideoTask": {
+      "type": "object",
+      "required": ["id", "object", "model", "status", "progress", "created_at"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Task ID. Use this value with retrieve and content endpoints."
+        },
+        "task_id": {
+          "type": "string",
+          "description": "Compatibility alias for id when present."
+        },
+        "object": {
+          "type": "string",
+          "description": "Object type. Video tasks return video."
+        },
+        "model": {
+          "type": "string",
+          "description": "Model ID used for the task."
+        },
+        "status": {
+          "type": "string",
+          "description": "Task lifecycle status. Poll until the value is completed, failed, or error.",
+          "enum": ["queued", "in_progress", "completed", "failed", "error"]
+        },
+        "progress": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Task progress as a coarse percentage."
+        },
+        "created_at": {
+          "type": "integer",
+          "description": "Task creation time as a Unix timestamp in seconds."
+        },
+        "completed_at": {
+          "type": "integer",
+          "description": "Task completion time as a Unix timestamp in seconds. This field appears on completed tasks."
+        },
+        "video_url": {
+          "type": "string",
+          "description": "Temporary video delivery URL. This field appears on completed tasks."
+        },
+        "error": {
+          "type": "object",
+          "description": "Failure details. This field appears when the task fails.",
+          "properties": {
+            "code": {
+              "type": "string",
+              "description": "Provider or CometAPI error code."
+            },
+            "message": {
+              "type": "string",
+              "description": "Human-readable failure reason."
+            },
+            "type": {
+              "type": "string",
+              "description": "Error category when returned."
+            }
+          },
+          "additionalProperties": "true"
+        }
+      },
+      "additionalProperties": "true"
+    },
+    "VideosGenerateOmni_OmniVideoTask": {
+      "type": "object",
+      "required": ["id", "object", "model", "status", "progress", "created_at"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Task ID. Use this value with retrieve and content endpoints."
+        },
+        "task_id": {
+          "type": "string",
+          "description": "Compatibility alias for id when present."
+        },
+        "object": {
+          "type": "string",
+          "description": "Object type. Video tasks return video."
+        },
+        "model": {
+          "type": "string",
+          "description": "Model ID used for the task."
+        },
+        "status": {
+          "type": "string",
+          "description": "Task lifecycle status. Poll until the value is completed, failed, or error.",
+          "enum": ["queued", "in_progress", "completed", "failed", "error"]
+        },
+        "progress": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Task progress as a coarse percentage."
+        },
+        "created_at": {
+          "type": "integer",
+          "description": "Task creation time as a Unix timestamp in seconds."
+        },
+        "completed_at": {
+          "type": "integer",
+          "description": "Task completion time as a Unix timestamp in seconds. This field appears on completed tasks."
+        },
+        "video_url": {
+          "type": "string",
+          "description": "Temporary video delivery URL. This field appears on completed tasks."
+        },
+        "error": {
+          "type": "object",
+          "description": "Failure details. This field appears when the task fails.",
+          "properties": {
+            "code": {
+              "type": "string",
+              "description": "Provider or CometAPI error code."
+            },
+            "message": {
+              "type": "string",
+              "description": "Human-readable failure reason."
+            },
+            "type": {
+              "type": "string",
+              "description": "Error category when returned."
+            }
+          },
+          "additionalProperties": "true"
+        }
+      },
+      "additionalProperties": "true"
+    },
+    "VideosGenerateSeedance_CreateVideoResponse": {
+      "type": "object",
+      "required": ["id", "object", "model", "status", "progress", "created_at"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Task id. Use it as the path parameter for GET /v1/videos/{id}."
+        },
+        "task_id": {
+          "type": "string",
+          "description": "Alias of id returned for compatibility. The value matches id."
+        },
+        "object": {
+          "type": "string",
+          "description": "Object type, always video."
+        },
+        "model": {
+          "type": "string",
+          "description": "Echo of the requested model id."
+        },
+        "status": {
+          "type": "string",
+          "description": "Initial task status. Newly created tasks are returned as queued.",
+          "enum": ["queued", "in_progress", "completed", "failed", "error"]
+        },
+        "progress": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Completion percentage. 0 at creation."
+        },
+        "created_at": {
+          "type": "integer",
+          "description": "Task creation time as a Unix timestamp in seconds."
+        }
+      },
+      "additionalProperties": "true"
+    },
+    "VideosGenerateVeo_VeoVideoTask": {
+      "type": "object",
+      "required": ["id", "object", "model", "status", "progress", "created_at"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Task ID. Use this value with retrieve and content endpoints."
+        },
+        "task_id": {
+          "type": "string",
+          "description": "Compatibility alias for id when present."
+        },
+        "object": {
+          "type": "string",
+          "description": "Object type. Video tasks return video."
+        },
+        "model": {
+          "type": "string",
+          "description": "Model ID used for the task."
+        },
+        "status": {
+          "type": "string",
+          "description": "Task lifecycle status. Poll until the value is completed, failed, or error.",
+          "enum": ["queued", "in_progress", "completed", "failed", "error"]
+        },
+        "progress": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Task progress as a coarse percentage."
+        },
+        "created_at": {
+          "type": "integer",
+          "description": "Task creation time as a Unix timestamp in seconds."
+        },
+        "completed_at": {
+          "type": "integer",
+          "description": "Task completion time as a Unix timestamp in seconds. This field appears on completed tasks."
+        },
+        "video_url": {
+          "type": "string",
+          "description": "Temporary video delivery URL. This field appears on completed tasks."
+        },
+        "error": {
+          "type": "object",
+          "description": "Failure details. This field appears when the task fails.",
+          "additionalProperties": "true"
+        }
+      },
+      "additionalProperties": "true"
+    },
+    "VideosGenerateVidu_ViduVideoTask": {
+      "type": "object",
+      "required": ["id", "object", "model", "status", "progress", "created_at"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Task ID. Use this value with retrieve and content endpoints."
+        },
+        "task_id": {
+          "type": "string",
+          "description": "Compatibility alias for id when present."
+        },
+        "object": {
+          "type": "string",
+          "description": "Object type. Video tasks return video."
+        },
+        "model": {
+          "type": "string",
+          "description": "Model ID used for the task, such as viduq3-turbo or viduq4-preview."
+        },
+        "status": {
+          "type": "string",
+          "description": "Task lifecycle status. Poll until the value is completed, failed, or error.",
+          "enum": ["queued", "in_progress", "completed", "failed", "error"]
+        },
+        "progress": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Task progress as a coarse percentage."
+        },
+        "created_at": {
+          "type": "integer",
+          "description": "Task creation time as a Unix timestamp in seconds."
+        },
+        "completed_at": {
+          "type": "integer",
+          "description": "Task completion time as a Unix timestamp in seconds. This field appears on completed tasks."
+        },
+        "video_url": {
+          "type": "string",
+          "description": "Temporary video delivery URL. This field appears on completed tasks."
+        },
+        "error": {
+          "type": "object",
+          "description": "Failure details. This field appears when the task fails.",
+          "additionalProperties": "true"
+        }
+      },
+      "additionalProperties": "true"
+    },
+    "VideosGenerateWan_WanVideoTask": {
+      "type": "object",
+      "required": ["id", "object", "model", "status", "progress", "created_at"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Task ID. Use this value with retrieve and content endpoints."
+        },
+        "task_id": {
+          "type": "string",
+          "description": "Compatibility alias for id when present."
+        },
+        "object": {
+          "type": "string",
+          "description": "Object type. Video tasks return video."
+        },
+        "model": {
+          "type": "string",
+          "description": "Model ID used for the task."
+        },
+        "status": {
+          "type": "string",
+          "description": "Task lifecycle status. Poll until the value is completed, failed, or error.",
+          "enum": ["queued", "in_progress", "completed", "failed", "error"]
+        },
+        "progress": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Task progress as a coarse percentage."
+        },
+        "created_at": {
+          "type": "integer",
+          "description": "Task creation time as a Unix timestamp in seconds."
+        },
+        "completed_at": {
+          "type": "integer",
+          "description": "Task completion time as a Unix timestamp in seconds. This field appears on completed tasks."
+        },
+        "video_url": {
+          "type": "string",
+          "description": "Temporary video delivery URL. This field appears on completed tasks."
+        },
+        "error": {
+          "type": "object",
+          "description": "Failure details. This field appears when the task fails.",
+          "additionalProperties": "true"
+        }
+      },
+      "additionalProperties": "true"
     }
   }
 }

@@ -17,6 +17,7 @@ export const cometapiEndpointsNested = {
 		startVerification: op('assetGroups.startVerification'),
 	},
 	assets: {
+		upload: op('assets.upload'),
 		create: op('assets.create'),
 		get: op('assets.get'),
 		list: op('assets.list'),
@@ -40,6 +41,7 @@ export const cometapiEndpointsNested = {
 		get: op('grokVideos.get'),
 	},
 	images: {
+		editGrok: op('images.editGrok'),
 		edit: op('images.edit'),
 		generate: op('images.generate'),
 		get: op('images.get'),
@@ -129,6 +131,14 @@ export const cometapiEndpointsNested = {
 		get: op('usage.get'),
 	},
 	videos: {
+		generateWan: op('videos.generateWan'),
+		generateVidu: op('videos.generateVidu'),
+		generateVeo: op('videos.generateVeo'),
+		generateSeedance: op('videos.generateSeedance'),
+		generateOmniJson: op('videos.generateOmniJson'),
+		generateOmni: op('videos.generateOmni'),
+		generateMiniMaxH3: op('videos.generateMiniMaxH3'),
+		generateHappyHorse: op('videos.generateHappyHorse'),
 		download: op('videos.download'),
 		generate: op('videos.generate'),
 		get: op('videos.get'),
@@ -136,6 +146,16 @@ export const cometapiEndpointsNested = {
 } as const;
 
 export const cometapiEndpointSchemas = {
+	'assets.upload': cometapiSchemaEntry('assets.upload'),
+	'images.editGrok': cometapiSchemaEntry('images.editGrok'),
+	'videos.generateHappyHorse': cometapiSchemaEntry('videos.generateHappyHorse'),
+	'videos.generateMiniMaxH3': cometapiSchemaEntry('videos.generateMiniMaxH3'),
+	'videos.generateOmni': cometapiSchemaEntry('videos.generateOmni'),
+	'videos.generateOmniJson': cometapiSchemaEntry('videos.generateOmniJson'),
+	'videos.generateSeedance': cometapiSchemaEntry('videos.generateSeedance'),
+	'videos.generateVeo': cometapiSchemaEntry('videos.generateVeo'),
+	'videos.generateVidu': cometapiSchemaEntry('videos.generateVidu'),
+	'videos.generateWan': cometapiSchemaEntry('videos.generateWan'),
 	'assetGroups.create': cometapiSchemaEntry('assetGroups.create'),
 	'assetGroups.get': cometapiSchemaEntry('assetGroups.get'),
 	'assetGroups.getVerification': cometapiSchemaEntry(
@@ -251,6 +271,55 @@ export const cometapiEndpointSchemas = {
 } satisfies RequiredPluginEndpointSchemas<typeof cometapiEndpointsNested>;
 
 export const cometapiEndpointMeta = {
+	'assets.upload': {
+		riskLevel: 'destructive',
+		description: 'Upload an asset from a file to a Seedance asset group.',
+	},
+	'images.editGrok': {
+		riskLevel: 'destructive',
+		description:
+			'Edit an image with Grok using its JSON image and prompt fields. The selected model charges per generation.',
+	},
+	'videos.generateHappyHorse': {
+		riskLevel: 'destructive',
+		description:
+			'Submit a HappyHorse video generation and return the task. The model charges for each generation or video second.',
+	},
+	'videos.generateMiniMaxH3': {
+		riskLevel: 'destructive',
+		description:
+			'Submit a MiniMaxH3 video generation and return the task. The model charges for each generation or video second.',
+	},
+	'videos.generateOmni': {
+		riskLevel: 'destructive',
+		description:
+			'Submit a Omni video generation and return the task. The model charges for each generation or video second.',
+	},
+	'videos.generateOmniJson': {
+		riskLevel: 'destructive',
+		description:
+			'Submit an Omni video generation with JSON inputs and return the task. The model charges for each generation or video second.',
+	},
+	'videos.generateSeedance': {
+		riskLevel: 'destructive',
+		description:
+			'Submit a Seedance video generation and return the task. The model charges for each generation or video second.',
+	},
+	'videos.generateVeo': {
+		riskLevel: 'destructive',
+		description:
+			'Submit a Veo video generation and return the task. The model charges for each generation or video second.',
+	},
+	'videos.generateVidu': {
+		riskLevel: 'destructive',
+		description:
+			'Submit a Vidu video generation and return the task. The model charges for each generation or video second.',
+	},
+	'videos.generateWan': {
+		riskLevel: 'destructive',
+		description:
+			'Submit a Wan video generation and return the task. The model charges for each generation or video second.',
+	},
 	'assetGroups.create': {
 		riskLevel: 'destructive',
 		description:
@@ -282,29 +351,29 @@ export const cometapiEndpointMeta = {
 			'Upload one image, video, or audio source to an active group. A real-person group accepts image assets only. Provide exactly one source field. For image assets, use JPEG, PNG, WebP, TIFF, GIF, HEIC, or HEIF, keep each image under 30 MB, keep both dimensions between 300 and 6000 pixels, and keep the width-to-height aspect ratio between 0.4 and 2.5.',
 	},
 	'assets.get': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
 			'Read an asset that belongs to the authenticated account. Wait until status is active before using asset:// in a Seedance request.',
 	},
 	'assets.list': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
 			'List assets that belong to the authenticated account. Filter by group or processing status.',
 	},
 	'chat.create': {
 		riskLevel: 'destructive',
 		description:
-			'Send conversation messages through the OpenAI-compatible Chat Completions API.',
+			'Input and output tokens are billed at the selected model rate. Cap the generated tokens with max_completion_tokens. The n parameter multiplies generation. A timed-out request may still be charged. Check usage.get.',
 	},
 	'embeddings.create': {
 		riskLevel: 'destructive',
 		description:
-			'Use CometAPI POST /v1/embeddings to create vector embeddings for text input with a selected embedding model.',
+			'Create embeddings for the supplied inputs. Input tokens are billed at the model rate.',
 	},
 	'flux.generate': {
 		riskLevel: 'destructive',
 		description:
-			'Generate an image with a native BFL-format request. Set the JSON boolean `async` to `false` to wait for the finished image in this response. A successful synchronous response contains `status: "Ready"` and `result.sample`. Set `async` to `true` or omit it to submit asynchronously, then poll `GET /flux/v1/get_result?id=...` with the top-level response `id`.',
+			'Generate an image using Flux. The model charges per generation. A timed-out request may still be charged. Check usage.get.',
 	},
 	'flux.get': {
 		riskLevel: 'destructive',
@@ -314,32 +383,32 @@ export const cometapiEndpointMeta = {
 	'gemini.generateContent': {
 		riskLevel: 'destructive',
 		description:
-			'Generate and edit images with Gemini Nano Banana models via CometAPI — supports gemini-nano-banana-3, up to 8K resolution, transparent backgrounds, multi-turn editing, and Thinking.',
+			'Generate text or images with Gemini using the selected model. Billing depends on input and output. A timed-out request may still be charged. Check usage.get.',
 	},
 	'grokVideos.edit': {
 		riskLevel: 'destructive',
 		description:
-			'Start a Grok video editing job from a source MP4 and a natural-language edit instruction. Poll the same query endpoint used by video generation.',
+			'Start a Grok video editing job from a source MP4 and a natural-language edit instruction. Poll the same query endpoint used by video generation. The selected model charges per generation or second. Check usage.get for the balance.',
 	},
 	'grokVideos.generate': {
 		riskLevel: 'destructive',
 		description:
-			'Start a Grok Imagine Video 1.5 job. Save the returned `request_id`, then poll the result endpoint until the top-level status reaches a terminal state.',
+			'Start a Grok Imagine Video 1.5 job. Save the returned `request_id`, then poll the result endpoint until the top-level status reaches a terminal state. The selected model charges per generation or second. Check usage.get for the balance.',
 	},
 	'grokVideos.get': {
 		riskLevel: 'destructive',
 		description:
-			'Use the `request_id` from a generation or edit request to query the top-level task status. The final video URL is temporary.',
+			'Use the `request_id` from a generation or edit request to query the top-level task status. The final video URL is temporary. The selected model charges per generation or second. Check usage.get for the balance.',
 	},
 	'images.edit': {
 		riskLevel: 'destructive',
 		description:
-			'Upload one or more source images, optionally include a mask, and request an edited result with a text instruction.',
+			'Edit an image using the selected model. The model charges per generation. A timed-out request may still be charged. Check usage.get.',
 	},
 	'images.generate': {
 		riskLevel: 'destructive',
 		description:
-			'Generate images from a text prompt using OpenAI-compatible request shapes on CometAPI. For the latest model-specific output controls and parameter support, refer to the OpenAI image generation guide: https://developers.openai.com/api/docs/guides/image-generation.',
+			'Generate images using the selected model. Charges depend on the model, image size and count. Check usage.get if a request times out.',
 	},
 	'images.get': {
 		riskLevel: 'destructive',
@@ -349,27 +418,27 @@ export const cometapiEndpointMeta = {
 	'klingAudio.generateFromText': {
 		riskLevel: 'destructive',
 		description:
-			'Submit a text prompt and duration, then poll the returned task id through the generic Kling query route.',
+			'Submit a text prompt and duration, then poll the returned task id through the generic Kling query route. The selected model charges per generation or second. Check usage.get for the balance.',
 	},
 	'klingAudio.generateFromVideo': {
 		riskLevel: 'destructive',
 		description:
-			'Submit either a Kling `video_id` or an accessible `video_url`, then poll the returned task id through the generic Kling query route.',
+			'Submit either a Kling `video_id` or an accessible `video_url`, then poll the returned task id through the generic Kling query route. The selected model charges per generation or second. Check usage.get for the balance.',
 	},
 	'klingAudio.synthesize': {
 		riskLevel: 'destructive',
 		description:
-			'Call Kling TTS via CometAPI POST /kling/v1/audio/tts to convert text to speech with multilingual voices, plus fixes for voice_id not found errors.',
+			'Call Kling TTS via CometAPI POST /kling/v1/audio/tts to convert text to speech with multilingual voices, plus fixes for voice_id not found errors. The selected model charges per generation or second. Check usage.get for the balance.',
 	},
 	'klingImages.expand': {
 		riskLevel: 'destructive',
 		description:
-			'Use Kling Image Expansion API via CometAPI to expand images beyond their original borders with controllable outpainting.',
+			'Use Kling Image Expansion API via CometAPI to expand images beyond their original borders with controllable outpainting. The selected model charges per generation or second. Check usage.get for the balance.',
 	},
 	'klingImages.generate': {
 		riskLevel: 'destructive',
 		description:
-			'Generate images with Kling via CometAPI: POST /kling/v1/images/generations supports prompt-driven image creation and image-reference generation.',
+			'Generate images with Kling via CometAPI: POST /kling/v1/images/generations supports prompt-driven image creation and image-reference generation. The selected model charges per generation or second. Check usage.get for the balance.',
 	},
 	'klingImages.generateFromImages': {
 		riskLevel: 'destructive',
@@ -379,136 +448,137 @@ export const cometapiEndpointMeta = {
 	'klingImages.generateOmni': {
 		riskLevel: 'destructive',
 		description:
-			'Create an asynchronous Kling Omni Image task. Poll `GET /kling/v1/images/omni-image/{task_id}` until the task reaches a terminal state.',
+			'Create an asynchronous Kling Omni Image task. Poll `GET /kling/v1/images/omni-image/{task_id}` until the task reaches a terminal state. The selected model charges per generation or second. Check usage.get for the balance.',
 	},
 	'klingImages.getOmni': {
 		riskLevel: 'destructive',
 		description:
-			'Get the status and result of a Kling Omni Image task by `task_id`. Use the `task_id` returned by `POST /kling/v1/images/omni-image`.',
+			'Get the status and result of a Kling Omni Image task by `task_id`. Use the `task_id` returned by `POST /kling/v1/images/omni-image`. The selected model charges per generation or second. Check usage.get for the balance.',
 	},
 	'klingModelRoutes.controlMotion': {
 		riskLevel: 'destructive',
 		description:
-			'Animate a character image with movement from a reference video. Save the returned task ID for status queries.',
+			'Animate a character image with movement from a reference video. Save the returned task ID for status queries. The selected model charges per generation or second. Check usage.get for the balance.',
 	},
 	'klingModelRoutes.generateFromImage': {
 		riskLevel: 'destructive',
 		description:
-			'Submit a source image with optional motion text, then receive a task ID for retrieving the generated video.',
+			'Submit a source image with optional motion text, then receive a task ID for retrieving the generated video. The selected model charges per generation or second. Check usage.get for the balance.',
 	},
 	'klingModelRoutes.generateFromText': {
 		riskLevel: 'destructive',
 		description:
-			'Submit a prompt and receive a task ID for retrieving the generated video.',
+			'Submit a prompt and receive a task ID for retrieving the generated video. The selected model charges per generation or second. Check usage.get for the balance.',
 	},
 	'klingModelRoutes.generateOmni': {
 		riskLevel: 'destructive',
 		description:
-			'Submit video inputs and save the returned task ID for status queries.',
+			'Submit video inputs and save the returned task ID for status queries. The selected model charges per generation or second. Check usage.get for the balance.',
 	},
 	'klingModelRoutes.get': {
 		riskLevel: 'destructive',
 		description:
-			'Retrieve the status and outputs for a task created through a Kling model route by its task ID.',
+			'Retrieve the status and outputs for a task created through a Kling model route by its task ID. The selected model charges per generation or second. Check usage.get for the balance.',
 	},
 	'klingTasks.get': {
 		riskLevel: 'destructive',
 		description:
-			'The example uses `videos/text2video`; substitute the action segments that match your task type, such as `images/generations` or `audio/text-to-audio`.',
+			'Get a Kling task by operation group, action and task ID. The selected model charges per generation or second. Check usage.get for the balance.',
 	},
 	'klingVideos.addSelection': {
 		riskLevel: 'destructive',
 		description:
-			'Place normalized point coordinates on a chosen frame within the current session.',
+			'Place normalized point coordinates on a chosen frame within the current session. The selected model charges per generation or second. Check usage.get for the balance.',
 	},
 	'klingVideos.animateAvatar': {
 		riskLevel: 'destructive',
 		description:
-			'Submit one avatar image and exactly one audio source. Poll the returned task id through the generic Kling query route.',
+			'Submit one avatar image and exactly one audio source. Poll the returned task id through the generic Kling query route. The selected model charges per generation or second. Check usage.get for the balance.',
 	},
 	'klingVideos.applyEffects': {
 		riskLevel: 'destructive',
 		description:
-			'Submit an `effect_scene` plus a provider-specific `input` object. `callback_url` and `external_task_id` are optional.',
+			'Submit an `effect_scene` plus a provider-specific `input` object. `callback_url` and `external_task_id` are optional. The selected model charges per generation or second. Check usage.get for the balance.',
 	},
 	'klingVideos.clearSelection': {
 		riskLevel: 'destructive',
 		description:
-			'Clear active element selections in Kling multimodal video editing via CometAPI POST /kling/v1/videos/multi-elements/clear-selection for clean edits.',
+			'Clear active element selections in Kling multimodal video editing via CometAPI POST /kling/v1/videos/multi-elements/clear-selection for clean edits. The selected model charges per generation or second. Check usage.get for the balance.',
 	},
 	'klingVideos.controlMotion': {
 		riskLevel: 'destructive',
 		description:
-			'Submit a character image and a reference motion video. The response contains a task ID that you can use for status queries.',
+			'Submit a character image and a reference motion video. The response contains a task ID that you can use for status queries. The selected model charges per generation or second. Check usage.get for the balance.',
 	},
 	'klingVideos.deleteSelection': {
 		riskLevel: 'destructive',
 		description:
-			'Use Kling Delete Video Selection API to remove selected elements from a multi-elements video edit via CometAPI, supporting multimodal video workflows.',
+			'Use Kling Delete Video Selection API to remove selected elements from a multi-elements video edit via CometAPI, supporting multimodal video workflows. The selected model charges per generation or second. Check usage.get for the balance.',
 	},
 	'klingVideos.editElements': {
 		riskLevel: 'destructive',
 		description:
-			'Send the `session_id`, `edit_mode`, and final edit prompt after the selection area has already been prepared.',
+			'Send the `session_id`, `edit_mode`, and final edit prompt after the selection area has already been prepared. The selected model charges per generation or second. Check usage.get for the balance.',
 	},
 	'klingVideos.extend': {
 		riskLevel: 'destructive',
-		description: 'Only videos from supported generation types can be extended.',
+		description:
+			'Extend an existing Kling video and return the new task. The model charges per generation.',
 	},
 	'klingVideos.generateFromImage': {
 		riskLevel: 'destructive',
 		description:
-			'Submit one source image and receive a task id for later polling.',
+			'Submit one source image and receive a task id for later polling. The selected model charges per generation or second. Check usage.get for the balance.',
 	},
 	'klingVideos.generateFromImages': {
 		riskLevel: 'destructive',
 		description:
-			'Submit 2 to 4 images plus a motion prompt and receive a task id for later polling.',
+			'Submit 2 to 4 images plus a motion prompt and receive a task id for later polling. The selected model charges per generation or second. Check usage.get for the balance.',
 	},
 	'klingVideos.generateFromText': {
 		riskLevel: 'destructive',
 		description:
-			'Generate videos from text prompts with Kling via CometAPI POST /kling/v1/videos/text2video, then track task status and retrieve results by task ID.',
+			'Generate videos from text prompts with Kling via CometAPI POST /kling/v1/videos/text2video, then track task status and retrieve results by task ID. The selected model charges per generation or second. Check usage.get for the balance.',
 	},
 	'klingVideos.generateOmni': {
 		riskLevel: 'destructive',
 		description:
-			'Use CometAPI POST /kling/v1/videos/omni-video to create Kling O1 video tasks and track status with the Omni query route.',
+			'Use CometAPI POST /kling/v1/videos/omni-video to create Kling O1 video tasks and track status with the Omni query route. The selected model charges per generation or second. Check usage.get for the balance.',
 	},
 	'klingVideos.getOmni': {
 		riskLevel: 'destructive',
 		description:
-			'Use CometAPI GET /kling/v1/videos/omni-video/{task_id} to get Kling Omni video task status and results by task_id.',
+			'Use CometAPI GET /kling/v1/videos/omni-video/{task_id} to get Kling Omni video task status and results by task_id. The selected model charges per generation or second. Check usage.get for the balance.',
 	},
 	'klingVideos.identifyFace': {
 		riskLevel: 'destructive',
 		description:
-			'Use Kling Lip-Sync API (POST /kling/v1/videos/identify-face) to detect faces in a video and drive accurate lip-sync video generation workflows.',
+			'Use Kling Lip-Sync API (POST /kling/v1/videos/identify-face) to detect faces in a video and drive accurate lip-sync video generation workflows. The selected model charges per generation or second. Check usage.get for the balance.',
 	},
 	'klingVideos.initializeSelection': {
 		riskLevel: 'destructive',
 		description:
-			'Send exactly one source: either `video_id` from a completed Kling video task, or `video_url` for an already-hosted video. The response opens the session used by later selection-editing calls.',
+			'Send exactly one source: either `video_id` from a completed Kling video task, or `video_url` for an already-hosted video. The response opens the session used by later selection-editing calls. The selected model charges per generation or second. Check usage.get for the balance.',
 	},
 	'klingVideos.previewSelection': {
 		riskLevel: 'destructive',
 		description:
-			'Use the Preview Selected Video Area endpoint to render a fast preview for chosen regions in Kling multimodal video edits via CometAPI.',
+			'Use the Preview Selected Video Area endpoint to render a fast preview for chosen regions in Kling multimodal video edits via CometAPI. The selected model charges per generation or second. Check usage.get for the balance.',
 	},
 	'klingVideos.recognizeImage': {
 		riskLevel: 'destructive',
 		description:
-			'Submit one image and receive recognition flags such as head, face, cloth, or object segmentation presence.',
+			'Submit one image and receive recognition flags such as head, face, cloth, or object segmentation presence. The selected model charges per generation or second. Check usage.get for the balance.',
 	},
 	'klingVideos.syncLips': {
 		riskLevel: 'destructive',
 		description:
-			'Submit the `session_id` returned by face identification plus one or more `face_choose` mappings that connect target faces to audio segments.',
+			'Submit the `session_id` returned by face identification plus one or more `face_choose` mappings that connect target faces to audio segments. The selected model charges per generation or second. Check usage.get for the balance.',
 	},
 	'messages.create': {
 		riskLevel: 'destructive',
 		description:
-			'Send Claude requests in the Anthropic Messages format. The examples cover text and image input, conversation history, adaptive thinking, client tools, prompt caching, streaming, and server tools.',
+			'Generate an Anthropic Messages API response. Input and output tokens are billed at the model rate. Set max_tokens for the generated token cap. A timed-out request may still be charged. Check usage.get.',
 	},
 	'models.list': {
 		riskLevel: 'read',
@@ -523,92 +593,92 @@ export const cometapiEndpointMeta = {
 	'replicate.createPrediction': {
 		riskLevel: 'destructive',
 		description:
-			'Submit a prediction request using a model id in the path and a provider-specific `input` object in the body.',
+			'Submit a prediction request using a model id in the path and a provider-specific `input` object in the body. The selected model charges per generation or second. Check usage.get for the balance.',
 	},
 	'replicate.getPrediction': {
 		riskLevel: 'destructive',
 		description:
-			'Use the prediction id returned by the create endpoint. Keep polling until `output` is populated or `error` is not null.',
+			'Use the prediction id returned by the create endpoint. Keep polling until `output` is populated or `error` is not null. The selected model charges per generation or second. Check usage.get for the balance.',
 	},
 	'responses.create': {
 		riskLevel: 'destructive',
 		description:
-			'Send text, images, files, or conversation history to a model with the Responses API.',
+			'Input and output tokens are billed at the model rate. Use max_output_tokens to cap generation. A timed-out request may still be charged. Check usage.get.',
 	},
 	'runway.animateCharacter': {
 		riskLevel: 'destructive',
 		description:
-			'Submit the request and save the returned id. Retrieve task details to read the status and output URLs.',
+			'Submit the request and save the returned id. Retrieve task details to read the status and output URLs. The selected model charges per generation or second. Check usage.get for the balance.',
 	},
 	'runway.dubVoice': {
 		riskLevel: 'destructive',
 		description:
-			'Translate spoken audio into a target language with the Runway API. Save the returned id and retrieve the task to obtain its output.',
+			'Translate spoken audio into a target language with the Runway API. Save the returned id and retrieve the task to obtain its output. The selected model charges per generation or second. Check usage.get for the balance.',
 	},
 	'runway.generateFromImage': {
 		riskLevel: 'destructive',
 		description:
-			'Submit a JSON request and save the returned id. Use GET /runwayml/v1/tasks/{id} to retrieve the result.',
+			'Submit a JSON request and save the returned id. Use GET /runwayml/v1/tasks/{id} to retrieve the result. The selected model charges per generation or second. Check usage.get for the balance.',
 	},
 	'runway.generateFromText': {
 		riskLevel: 'destructive',
 		description:
-			'Submit a JSON request and save the returned id. Use GET /runwayml/v1/tasks/{id} to retrieve the result.',
+			'Submit a JSON request and save the returned id. Use GET /runwayml/v1/tasks/{id} to retrieve the result. The selected model charges per generation or second. Check usage.get for the balance.',
 	},
 	'runway.generateImage': {
 		riskLevel: 'destructive',
 		description:
-			'Submit a JSON request and save the returned id. Use GET /runwayml/v1/tasks/{id} to retrieve the result.',
+			'Submit a JSON request and save the returned id. Use GET /runwayml/v1/tasks/{id} to retrieve the result. The selected model charges per generation or second. Check usage.get for the balance.',
 	},
 	'runway.generateSound': {
 		riskLevel: 'destructive',
 		description:
-			'Generate sound effects or audio scenes from a text prompt with the Runway API. Save the returned id and retrieve the task to obtain its output.',
+			'Generate sound effects or audio scenes from a text prompt with the Runway API. Save the returned id and retrieve the task to obtain its output. The selected model charges per generation or second. Check usage.get for the balance.',
 	},
 	'runway.get': {
 		riskLevel: 'destructive',
 		description:
-			'Retrieve a task created through /runwayml/v1 using an API key from the same CometAPI account. A newly created task may not yet include status.',
+			'Retrieve a task created through /runwayml/v1 using an API key from the same CometAPI account. A newly created task may not yet include status. The selected model charges per generation or second. Check usage.get for the balance.',
 	},
 	'runway.isolateVoice': {
 		riskLevel: 'destructive',
 		description:
-			'Separate speech from background audio with the Runway API. Save the returned id and retrieve the task to obtain its output.',
+			'Separate speech from background audio with the Runway API. Save the returned id and retrieve the task to obtain its output. The selected model charges per generation or second. Check usage.get for the balance.',
 	},
 	'runway.synthesizeSpeech': {
 		riskLevel: 'destructive',
 		description:
-			'Convert text into speech with a preset voice or reference audio using the Runway API. Save the returned id and retrieve the task to obtain its output.',
+			'Convert text into speech with a preset voice or reference audio using the Runway API. Save the returned id and retrieve the task to obtain its output. The selected model charges per generation or second. Check usage.get for the balance.',
 	},
 	'runway.transformSpeech': {
 		riskLevel: 'destructive',
 		description:
-			'Convert recorded dialogue into a selected voice with the Runway API. Save the returned id and retrieve the task to obtain its output.',
+			'Convert recorded dialogue into a selected voice with the Runway API. Save the returned id and retrieve the task to obtain its output. The selected model charges per generation or second. Check usage.get for the balance.',
 	},
 	'runway.transformVideo': {
 		riskLevel: 'destructive',
 		description:
-			'Submit the request and save the returned id. Retrieve task details to read the status and output URLs.',
+			'Submit the request and save the returned id. Retrieve task details to read the status and output URLs. The selected model charges per generation or second. Check usage.get for the balance.',
 	},
 	'runway.upscale': {
 		riskLevel: 'destructive',
 		description:
-			'Submit the request and save the returned id. Retrieve task details to read the status and output URLs.',
+			'Submit the request and save the returned id. Retrieve task details to read the status and output URLs. The selected model charges per generation or second. Check usage.get for the balance.',
 	},
 	'speech.create': {
 		riskLevel: 'destructive',
 		description:
-			'Use CometAPI POST /v1/audio/speech to convert text into audio with a selected text-to-speech model and output format.',
+			'Synthesize speech from text at the selected model rate. A timed-out request may still be charged. Check usage.get.',
 	},
 	'transcriptions.create': {
 		riskLevel: 'destructive',
 		description:
-			'Use CometAPI POST /v1/audio/transcriptions to transcribe audio into text with a selected transcription model and response format.',
+			'Transcribe an audio file at the selected model rate. A timed-out request may still be charged. Check usage.get.',
 	},
 	'translations.create': {
 		riskLevel: 'destructive',
 		description:
-			'Use CometAPI POST /v1/audio/translations to translate spoken audio into English text with a selected translation model and response format.',
+			'Translate speech in an audio file to English at the selected model rate. A timed-out request may still be charged. Check usage.get.',
 	},
 	'usage.get': {
 		riskLevel: 'read',
@@ -618,16 +688,16 @@ export const cometapiEndpointMeta = {
 	'videos.download': {
 		riskLevel: 'destructive',
 		description:
-			'Download the generated MP4 file after a Flux 3 video task reaches completed status.',
+			'Download the finished video from the shared videos API as bytes. The selected model charges per generation or second. Check usage.get for the balance.',
 	},
 	'videos.generate': {
 		riskLevel: 'destructive',
 		description:
-			'Create a Flux 3 video from text, one reference image URL, or opening and closing frames.',
+			'Create a Flux 3 video from text, one reference image URL, or opening and closing frames. The selected model charges per generation or second. Check usage.get for the balance.',
 	},
 	'videos.get': {
 		riskLevel: 'destructive',
 		description:
-			'Read the state of a Flux 3 video task that was created through POST /v1/videos.',
+			'Get the status of a video task from the shared videos API. The selected model charges per generation or second. Check usage.get for the balance.',
 	},
 } as const satisfies RequiredPluginEndpointMeta<typeof cometapiEndpointsNested>;

@@ -1,7 +1,7 @@
 ---
 title: "CometAPI API: Videos"
 sidebarTitle: "Videos"
-description: "CometAPI API reference for Videos: 3 `cometapi.api.*` operations with input and output types."
+description: "CometAPI API reference for Videos: 11 `cometapi.api.*` operations with input and output types."
 ---
 
 <Info>
@@ -12,7 +12,7 @@ Part of the [CometAPI API reference](/plugins/cometapi/api), which lists every o
 
 `videos.download`
 
-Download the generated MP4 file after a Flux 3 video task reaches completed status.
+Download the finished video from the shared videos API as bytes. The selected model charges per generation or second. Check usage.get for the balance.
 
 **Risk:** `destructive`
 
@@ -48,12 +48,12 @@ await corsair.cometapi.api.videos.download({ task_id: '<task_id>' });
 
 `videos.generate`
 
-Create a Flux 3 video from text, one reference image URL, or opening and closing frames.
+Create a Flux 3 video from text, one reference image URL, or opening and closing frames. The selected model charges per generation or second. Check usage.get for the balance.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.cometapi.api.videos.generate({ model: 'flux-3', prompt: 'A quiet cedar forest at sunrise' });
+await corsair.cometapi.api.videos.generate({ model: 'flux-3', prompt: 'A quiet cedar forest at sunrise', seconds: 5 });
 ```
 
 **Input**
@@ -134,11 +134,729 @@ string | string | {
 
 ---
 
+## generateHappyHorse
+
+`videos.generateHappyHorse`
+
+Submit a HappyHorse video generation and return the task. The model charges for each generation or video second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.videos.generateHappyHorse({ model: 'happyhorse-1.0', prompt: 'A quiet cedar forest at sunrise' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `happyhorse-1.0 \| happyhorse-1.1` | Yes | HappyHorse model ID for this endpoint. |
+| `prompt` | `string` | Yes | Text prompt that describes the video to generate. For image inputs, describe the motion and visual details to preserve. |
+| `seconds` | `number` | No | Requested clip duration in whole seconds. Send an integer from 3 through 15 as a form field. The default is 5. |
+| `size` | `string` | No | Output size as an exact WxH value. Use one of the documented size values for the selected HappyHorse model. For first-frame requests, size selects the resolution tier; the image determines the framing and aspect ratio. |
+| `input_reference` | `string \| string[] \| object[]` | No | Reference images for reference-to-video. Send 1–9 publicly accessible HTTPS image URLs or 1–9 uploaded image files by repeating input_reference once per image. Use only URLs or only files within this field; do not join URLs with commas. Reference images guide subjects and visual details. CometAPI preserves image order. Use JPEG, JPG, PNG, or WEBP images with a shortest side of at least 400 px. Each reference image must be at or below 10 MB for happyhorse-1.0 or 20 MB for happyhorse-1.1. These model limits apply to both image URLs and uploaded files. The input_reference file upload limit is 20 MiB (20 x 1024 x 1024 bytes) per file. Keep uploads within the model limit as well. Keep this field separate from first_frame. |
+| `first_frame` | `string \| object \| custom` | No | Opening-frame image as one publicly accessible HTTPS URL or one image file. Send this field once, using either a URL or a file. Use JPEG, JPG, PNG, or WEBP images up to 20 MB. Do not combine first_frame with input_reference. |
+
+<AccordionGroup>
+<Accordion title="input_reference full type">
+
+```text
+string | string[] | (string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom)[]
+```
+</Accordion>
+
+<Accordion title="first_frame full type">
+
+```text
+string | string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Task ID. Use this value with retrieve and content endpoints. |
+| `task_id` | `string \| null` | No | Compatibility alias for id when present. |
+| `object` | `string \| null` | No | Object type. Video tasks return video. |
+| `model` | `string \| null` | No | Model ID used for the task. |
+| `status` | `string \| null` | No | Task lifecycle status. Poll until the value is completed, failed, or error. |
+| `progress` | `number \| null` | No | Task progress as a coarse percentage. |
+| `created_at` | `number \| null` | No | Task creation time as a Unix timestamp in seconds. |
+| `completed_at` | `number \| null` | No | Task completion time as a Unix timestamp in seconds. This field appears on completed tasks. |
+| `video_url` | `string \| null` | No | Temporary video delivery URL. This field appears on completed tasks. |
+| `error` | `object \| null` | No | Failure details. This field appears when the task fails. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## generateMiniMaxH3
+
+`videos.generateMiniMaxH3`
+
+Submit a MiniMaxH3 video generation and return the task. The model charges for each generation or video second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.videos.generateMiniMaxH3({ model: 'minimax-h3', prompt: 'A quiet cedar forest at sunrise' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `minimax-h3 \| minimax-h3-max` | Yes | Model ID for the video task. Use minimax-h3 for 768P or 2K, or minimax-h3-max for 480P or 768P. Choose size from the matching model table. |
+| `prompt` | `string` | Yes | Text that describes the scene, motion, camera behavior, and visual details that the video should preserve. |
+| `seconds` | `number` | No | Requested clip duration in whole seconds. Use an integer from 5 through 15. The default is 5. |
+| `size` | `string` | No | Requested size in WxH form. For text and reference-media requests, size selects the resolution tier and framing aspect ratio. With first or last frames, size selects the resolution tier. Use the matching model table: minimax-h3 uses 768P or 2K; minimax-h3-max uses 480P or 768P. For example, use 1344x768 for H3 at 768P, 864x480 for H3-Max at 480P, or 1360x768 for H3-Max at 768P. The service can normalize the final output dimensions. |
+| `input_reference` | `string \| string[] \| object[]` | No | PNG or JPEG reference images. Repeat input_reference with one publicly accessible HTTPS image URL or uploaded image file per field. Send up to nine reference images, whether you use URLs or uploaded files. Use all URLs or all files within this field. Do not combine URLs into a comma-separated value. Keep each uploaded image at or below 20 MiB. Do not combine this field with first_frame or last_frame. Across images, videos, and audio, send at most 12 reference inputs. Each reference video or audio clip must be 2–15 seconds; keep the combined video duration and combined audio duration at or below 15 seconds each. Submit images in the order you want to reference them in the prompt. |
+| `reference_videos` | `object[]` | No | Reference video inputs. Repeat reference_videos with a direct publicly accessible HTTPS MP4 URL or an uploaded MP4 file. Use only text values or only files within this field. Each uploaded file can be up to 50 MiB. Send no more than three video inputs. A complete data:video/mp4;base64,... URI is also accepted as a text value. Use MP4 with H.264 video; an AAC audio track is optional. Do not combine this field with first_frame or last_frame. Across images, videos, and audio, send at most 12 reference inputs. Each reference video or audio clip must be 2–15 seconds; keep the combined video duration and combined audio duration at or below 15 seconds each. |
+| `reference_audios` | `object[]` | No | Reference audio inputs. Repeat reference_audios with a direct publicly accessible HTTPS MP3 URL or an uploaded MP3 file. Use only text values or only files within this field. Each uploaded file can be up to 15 MiB. Send no more than three audio inputs. Pair reference audio with at least one reference image. Do not combine this field with first_frame or last_frame. Across images, videos, and audio, send at most 12 reference inputs. Each reference video or audio clip must be 2–15 seconds; keep the combined video duration and combined audio duration at or below 15 seconds each. |
+| `first_frame` | `string \| object \| custom` | No | Opening frame input as one direct publicly accessible HTTPS PNG URL or one uploaded PNG file at or below 20 MiB (20 x 1024 x 1024 bytes). Do not combine frame fields with reference media fields. |
+| `last_frame` | `string \| object \| custom` | No | Optional ending frame input, used with first_frame, as one direct publicly accessible HTTPS PNG URL or one uploaded PNG file at or below 20 MiB (20 x 1024 x 1024 bytes). Do not combine frame fields with reference media fields. |
+
+<AccordionGroup>
+<Accordion title="input_reference full type">
+
+```text
+string | string[] | (string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom)[]
+```
+</Accordion>
+
+<Accordion title="reference_videos full type">
+
+```text
+(string | string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom)[]
+```
+</Accordion>
+
+<Accordion title="reference_audios full type">
+
+```text
+(string | string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom)[]
+```
+</Accordion>
+
+<Accordion title="first_frame full type">
+
+```text
+string | string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="last_frame full type">
+
+```text
+string | string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Task ID. Use this value as task_id in retrieve and content requests. |
+| `task_id` | `string \| null` | No | Compatibility alias for id. This field can be omitted from retrieve responses. |
+| `object` | `string \| null` | No | Object type for the asynchronous video task. |
+| `model` | `string \| null` | No | Model ID that the task uses. |
+| `status` | `string \| null` | No | Task lifecycle status. Poll until the value is completed or failed. |
+| `progress` | `number \| null` | No | Task progress as a coarse percentage. |
+| `created_at` | `number \| null` | No | Task creation time as a Unix timestamp in seconds. |
+| `completed_at` | `number \| null` | No | Unix timestamp returned by the platform. Use status, not this field, to decide when polling can stop. |
+| `expires_at` | `number \| null` | No | Result expiration time as a Unix timestamp in seconds when the task provides one. |
+| `video_url` | `string \| null` | No | Video delivery URL. This field appears on completed tasks. |
+| `error` | `object \| null` | No | Failure details. This field appears when the task fails. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  message?: string | null,
+  code?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## generateOmni
+
+`videos.generateOmni`
+
+Submit a Omni video generation and return the task. The model charges for each generation or video second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.videos.generateOmni({ model: 'omni-fast', prompt: 'A quiet cedar forest at sunrise.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | Omni model ID for this endpoint. Use omni-fast for text-to-video and image-to-video. |
+| `prompt` | `string` | Yes | Text prompt that describes the video to generate. For image-to-video, focus on motion and name the reference content that should be preserved. |
+| `input_reference` | `string \| object \| custom` | No | One PNG reference image uploaded as a multipart file. Optional for text-to-video and required for image-to-video. This contract does not define URL input, other image formats, multiple references, or a file-size limit. |
+| `seconds` | `string` | No | Requested clip duration in seconds. The completed video can use a different duration. |
+| `aspect_ratio` | `16:9 \| 9:16 \| 1:1` | No | Output aspect ratio preference. 16:9 and 9:16 are the most predictable; 1:1 can be accepted but may render as landscape. |
+| `resolution` | `string` | No | Output resolution preference. Start with 720p. A request for 1080p can render at 720p. |
+
+<AccordionGroup>
+<Accordion title="input_reference full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Task ID. Use this value with retrieve and content endpoints. |
+| `task_id` | `string \| null` | No | Compatibility alias for id when present. |
+| `object` | `string \| null` | No | Object type. Video tasks return video. |
+| `model` | `string \| null` | No | Model ID used for the task. |
+| `status` | `string \| null` | No | Task lifecycle status. Poll until the value is completed, failed, or error. |
+| `progress` | `number \| null` | No | Task progress as a coarse percentage. |
+| `created_at` | `number \| null` | No | Task creation time as a Unix timestamp in seconds. |
+| `completed_at` | `number \| null` | No | Task completion time as a Unix timestamp in seconds. This field appears on completed tasks. |
+| `video_url` | `string \| null` | No | Temporary video delivery URL. This field appears on completed tasks. |
+| `error` | `object \| null` | No | Failure details. This field appears when the task fails. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## generateOmniJson
+
+`videos.generateOmniJson`
+
+Submit an Omni video generation with JSON inputs and return the task. The model charges for each generation or video second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.videos.generateOmniJson({ model: 'omni-fast-v2v', prompt: 'Change the lighting to sunrise.', video: 'https://example.com/source.mp4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | Omni model ID for video-to-video. Confirm that the model ID is visible to your API key with GET /v1/models. |
+| `prompt` | `string` | Yes | Text instructions that describe the requested edit and the source content that the result should preserve. |
+| `video` | `string` | Yes | Reference MP4 as a data URL. Prefix the MP4 file bytes encoded as base64 with data:video/mp4;base64,. This field determines the source video to edit. |
+| `seconds` | `string` | No | Requested clip duration in seconds. Start with 4 for an inline MP4 edit. |
+| `aspect_ratio` | `16:9 \| 9:16 \| 1:1` | No | Output aspect ratio preference. 16:9 and 9:16 are the most predictable; 1:1 can be accepted but may render as landscape. |
+| `resolution` | `string` | No | Output resolution preference. Start with 720p. 1080p can be accepted but current production output may normalize to 720p. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Task ID. Use this value with retrieve and content endpoints. |
+| `task_id` | `string \| null` | No | Compatibility alias for id when present. |
+| `object` | `string \| null` | No | Object type. Video tasks return video. |
+| `model` | `string \| null` | No | Model ID used for the task. |
+| `status` | `string \| null` | No | Task lifecycle status. Poll until the value is completed, failed, or error. |
+| `progress` | `number \| null` | No | Task progress as a coarse percentage. |
+| `created_at` | `number \| null` | No | Task creation time as a Unix timestamp in seconds. |
+| `completed_at` | `number \| null` | No | Task completion time as a Unix timestamp in seconds. This field appears on completed tasks. |
+| `video_url` | `string \| null` | No | Temporary video delivery URL. This field appears on completed tasks. |
+| `error` | `object \| null` | No | Failure details. This field appears when the task fails. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## generateSeedance
+
+`videos.generateSeedance`
+
+Submit a Seedance video generation and return the task. The model charges for each generation or video second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.videos.generateSeedance({ prompt: 'A quiet cedar forest at sunrise', model: 'seedance-2-5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompt` | `string` | Yes | Text prompt that describes the video. Required. When using reference images, describe what each image should control, such as the subject from @Image1, the secondary object from @Image2, and the background or style from @Image3. Also state the action, camera motion, visual style, and scene. |
+| `model` | `seedance-2-5 \| doubao-seedance-2-0 \| doubao-seedance-2-0-fast \| doubao-seedance-2-0-mini \| doubao-seedance-1-5-pro \| doubao-seedance-1-0-pro` | Yes | Seedance model ID. Use one of the exact values below. Aliases such as seedance-mini are not accepted. |
+| `seconds` | `number` | No | Video duration in seconds. Seedance 2.5 accepts 4 to 30. Seedance 2.0, Seedance 2.0 Fast, and Seedance 2.0 Mini accept 4 to 15. Seedance 1.5 Pro accepts 4 to 12, and Seedance 1.0 Pro accepts 2 to 10. The default is 5. |
+| `size` | `string` | No | Output size as an exact WxH value. For Seedance 2.5 text-to-video and image-to-video, use 854x480, 752x560, 640x640, 560x752, 480x854, or 992x432 for 480p; use 1280x720, 1112x834, 960x960, 834x1112, 720x1280, or 1470x630 for 720p. For Seedance 2.0 Mini, use 864x496, 752x560, 640x640, 560x752, 496x864, or 992x432 for 480p; use the same documented 720p values. The standard Seedance 2.0 model also accepts its documented 4K values. |
+| `input_reference` | `string \| string[] \| object[]` | No | Reference images or a CometAPI character asset. Repeat input_reference with one publicly accessible HTTPS image URL, one uploaded image file, or one asset:// reference per field. Use only URLs, asset references, or files within a request. Keep each uploaded image at or below 20 MiB. Seedance 2.0, Fast, and Mini allow up to nine image URLs or files and 12 reference inputs in total. Seedance 2.5 allows up to 30 image URLs or files and 50 reference inputs in total. For Seedance 1.0 Pro and 1.5 Pro, send one URL or one file. Submit images in the order you want to reference them in the prompt. |
+| `reference_videos` | `object[]` | No | Reference video inputs for Seedance 2.0, Fast, Mini, and 2.5. Repeat reference_videos with a publicly accessible HTTPS MP4 URL or an uploaded MP4 file. Use only URLs or only files within this field. Each file can be up to 50 MiB. Seedance 2.0, Fast, and Mini allow up to three video inputs and 12 reference inputs in total. Seedance 2.5 allows up to ten video URLs or five uploaded video files, with 50 reference inputs in total. For standard Seedance 2.0 (doubao-seedance-2-0), URL and uploaded references must have a combined video duration of 2 to 15 seconds and a total video size under 50 MB. Each reference video must have a resolution of approximately 480p (640x640) to 720p (834x1112). These media limits apply in addition to the 50 MiB per-file upload limit. |
+| `reference_audios` | `object[]` | No | Reference audio inputs for Seedance 2.0, Fast, Mini, and 2.5. Repeat reference_audios with a publicly accessible HTTPS MP3 URL or an uploaded MP3 file. Use only URLs or only files within this field. Each file can be up to 15 MiB. Seedance 2.0, Fast, and Mini allow up to three audio inputs and 12 reference inputs in total. Seedance 2.5 allows up to ten audio URLs or five uploaded audio files, with 50 reference inputs in total. Pair audio with at least one reference image or video. For standard Seedance 2.0 (doubao-seedance-2-0), URL and uploaded audio references must have a combined duration at or below 15 seconds, with each audio file at or below 15 MB. These media limits apply in addition to the 15 MiB per-file upload limit. |
+
+<AccordionGroup>
+<Accordion title="input_reference full type">
+
+```text
+string | string | string[] | (string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom)[]
+```
+</Accordion>
+
+<Accordion title="reference_videos full type">
+
+```text
+(string | string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom)[]
+```
+</Accordion>
+
+<Accordion title="reference_audios full type">
+
+```text
+(string | string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Task id. Use it as the path parameter for GET /v1/videos/&#123;id&#125;. |
+| `task_id` | `string \| null` | No | Alias of id returned for compatibility. The value matches id. |
+| `object` | `string \| null` | No | Object type, always video. |
+| `model` | `string \| null` | No | Echo of the requested model id. |
+| `status` | `string \| null` | No | Initial task status. Newly created tasks are returned as queued. |
+| `progress` | `number \| null` | No | Completion percentage. 0 at creation. |
+| `created_at` | `number \| null` | No | Task creation time as a Unix timestamp in seconds. |
+
+
+
+---
+
+## generateVeo
+
+`videos.generateVeo`
+
+Submit a Veo video generation and return the task. The model charges for each generation or video second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.videos.generateVeo({ model: 'veo3.1-fast', prompt: 'A quiet cedar forest at sunrise' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `veo3.1-fast \| veo3.1` | Yes | Veo 3.1 model ID. Use veo3.1-fast for the default route or veo3.1 when you specifically need the standard model. |
+| `prompt` | `string` | Yes | Text prompt for the video job. |
+| `seconds` | `4 \| 6 \| 8` | No | Requested clip duration in whole seconds. Send 4, 6, or 8 as a form field. |
+| `size` | `string` | No | Supported WxH size values: 1280x720, 720x1280, 1920x1080, 3840x2160. Default is 1280x720. |
+| `input_reference` | `string \| object \| custom` | No | One image file that sets the opening frame for image-to-video. Send input_reference once with one file. Use prompt to describe the motion and camera behavior that follow. |
+
+<AccordionGroup>
+<Accordion title="input_reference full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Task ID. Use this value with retrieve and content endpoints. |
+| `task_id` | `string \| null` | No | Compatibility alias for id when present. |
+| `object` | `string \| null` | No | Object type. Video tasks return video. |
+| `model` | `string \| null` | No | Model ID used for the task. |
+| `status` | `string \| null` | No | Task lifecycle status. Poll until the value is completed, failed, or error. |
+| `progress` | `number \| null` | No | Task progress as a coarse percentage. |
+| `created_at` | `number \| null` | No | Task creation time as a Unix timestamp in seconds. |
+| `completed_at` | `number \| null` | No | Task completion time as a Unix timestamp in seconds. This field appears on completed tasks. |
+| `video_url` | `string \| null` | No | Temporary video delivery URL. This field appears on completed tasks. |
+| `error` | `object \| null` | No | Failure details. This field appears when the task fails. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## generateVidu
+
+`videos.generateVidu`
+
+Submit a Vidu video generation and return the task. The model charges for each generation or video second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.videos.generateVidu({ model: 'viduq3-turbo', prompt: 'A quiet cedar forest at sunrise.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | Vidu model ID for this route: viduq3 or viduq3-turbo for text-to-video and image-to-video, or viduq4-preview for image-to-video and reference-to-video. Choose an available model from the Models page. |
+| `prompt` | `string` | Yes | Text prompt that describes the video to generate. For image-to-video, describe the motion and camera behavior that should animate the reference image. For viduq4-preview reference-to-video, refer to reference images as @1, @2, and so on, in the order of the input_reference fields. Up to 5000 characters for viduq4-preview. |
+| `seconds` | `string` | No | Requested clip duration in seconds, sent as an integer string. Use 1 through 16 for viduq3 and viduq3-turbo, or 3 through 16 for viduq4-preview. Default is 5. |
+| `size` | `string` | No | Output size as WxH. Supported WxH size values for viduq3 and viduq3-turbo: 960x528, 1280x720, 1920x1080. Supported WxH size values for viduq4-preview: 1280x720, 720x1280, 960x960, 1104x816, 816x1104. Default is 1280x720. For viduq4-preview reference-to-video, size sets the frame shape. For viduq4-preview image-to-video, the output keeps the aspect ratio of the input image. |
+| `input_reference` | `string \| object \| custom \| string[]` | No | Reference images. For Q3 image-to-video, upload one image file up to 20 MB. For viduq4-preview image-to-video, send one image file or one publicly accessible HTTPS image URL. For viduq4-preview reference-to-video, send 2-12 publicly accessible HTTPS image URLs by repeating input_reference once per image. Use PNG, JPEG, or WEBP images. Omit this field for text-to-video. |
+| `reference_audios` | `string \| string[]` | No | Voice references for viduq4-preview reference-to-video. Send up to 3 publicly accessible HTTPS URLs of MP3 clips, each 3-12 seconds long, by repeating reference_audios once per clip. Send at least one input_reference image in the same request. |
+
+<AccordionGroup>
+<Accordion title="input_reference full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom | string | string[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Task ID. Use this value with retrieve and content endpoints. |
+| `task_id` | `string \| null` | No | Compatibility alias for id when present. |
+| `object` | `string \| null` | No | Object type. Video tasks return video. |
+| `model` | `string \| null` | No | Model ID used for the task, such as viduq3-turbo or viduq4-preview. |
+| `status` | `string \| null` | No | Task lifecycle status. Poll until the value is completed, failed, or error. |
+| `progress` | `number \| null` | No | Task progress as a coarse percentage. |
+| `created_at` | `number \| null` | No | Task creation time as a Unix timestamp in seconds. |
+| `completed_at` | `number \| null` | No | Task completion time as a Unix timestamp in seconds. This field appears on completed tasks. |
+| `video_url` | `string \| null` | No | Temporary video delivery URL. This field appears on completed tasks. |
+| `error` | `object \| null` | No | Failure details. This field appears when the task fails. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## generateWan
+
+`videos.generateWan`
+
+Submit a Wan video generation and return the task. The model charges for each generation or video second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.videos.generateWan({ model: 'wan3.0', prompt: 'A quiet cedar forest at sunrise.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | Wan model ID: wan2.6, wan2.7, wan3.0, or wan3.0-prime. Wan 3.0 and Wan 3.0 Prime use the same public request fields, task flow, and media limits; use the exact model ID wan3.0-prime when targeting Prime. Use wan2.6 for text or reference-video input. Use wan2.7 for text, image/video references, or frame inputs. Wan 3.0 and Wan 3.0 Prime also support reference audio. |
+| `prompt` | `string` | Yes | Text prompt that describes the video to generate. Describe the appearance and motion to preserve from references, or the transition between first_frame and last_frame. For wan2.6 video references, use @Video1, @Video2, and @Video3 in input order. |
+| `seconds` | `number` | No | Requested output duration in whole seconds. Send an explicit integer. For wan2.6 reference-to-video, use 5 or 10; text-to-video also accepts 15. For wan2.7 reference-to-video, use 2 through 10; text and frame inputs accept 2 through 15. For wan3.0 and wan3.0-prime, use 2 through 30. Default is 5. |
+| `size` | `string` | No | Supported WxH size values. For wan3.0 and wan3.0-prime, 480p: 832x480, 480x832, 624x624, 704x528, 528x704; 720p: 1280x720, 720x1280, 960x960, 1088x832, 832x1088; 1080p: 1920x1080, 1080x1920, 1440x1440, 1632x1248, 1248x1632. For wan2.6: 1280x720, 720x1280, 1088x832, 832x1088, 1920x1080, 1080x1920, 1440x1440, 1632x1248, 1248x1632. For wan2.7: 1280x720, 720x1280, 1920x1080, 1080x1920, 1440x1440. Default is 1920x1080. For Wan 2.7 frame inputs, the opening image determines the aspect ratio; size selects the output resolution tier. |
+| `input_reference` | `string \| string[] \| object[]` | No | PNG or JPEG reference images for wan2.7, wan3.0, and wan3.0-prime. Repeat input_reference with one publicly accessible HTTPS image URL or uploaded image file per field. Use all URLs or all files within this field. Do not combine URLs into a comma-separated value. A single URL or file uses the image-to-video workflow. Each image can be up to 20 MB. For wan3.0 and wan3.0-prime, send at most 10 reference images, whether you use URLs or uploaded files. Image and video references can share a request; reference audio requires wan3.0 or wan3.0-prime. Submit frame inputs separately. Omit for text-to-video and wan2.6 reference-to-video. Submit images in the order you want to reference them in the prompt. |
+| `reference_videos` | `object[]` | No | Reference videos for wan2.6, wan2.7, wan3.0, and wan3.0-prime. Repeat reference_videos with publicly accessible HTTPS URLs or uploaded MP4 files with H.264 video. Use one input type within this field: all URLs or all files. For wan2.6, send 1 to 3 clips, each 2 to 30 seconds and up to 30 MB, with at least 16 fps; omit image, audio, and frame fields. For wan2.7, combine video references with image references. For wan3.0 and wan3.0-prime, send at most 5 clips totaling at most 15 seconds, with at least 16 fps. Video uploads are limited to 5 files, each at most 50 MiB (50 x 1024 x 1024 bytes); the lower wan2.6 limits still apply. Submit frame inputs separately. |
+| `reference_audios` | `object[]` | No | Reference audio for wan3.0 and wan3.0-prime, combined with image or video references. Repeat reference_audios with publicly accessible HTTPS MP3 URLs or uploaded MP3 files. Use one input type within this field: all URLs or all files. Send at most 5 audio references totaling at most 15 seconds, counted separately from reference video duration. Audio uploads are limited to 5 files, each at most 15 MiB (15 x 1024 x 1024 bytes). Submit frame inputs separately. Omit for wan2.6 and wan2.7. |
+| `first_frame` | `string \| object \| custom` | No | Opening frame for wan2.7, wan3.0, and wan3.0-prime, as one publicly accessible HTTPS PNG or JPEG URL or one uploaded PNG or JPEG file. Use first_frame alone or add last_frame to guide the ending. Submit frame inputs in a separate request from input_reference, reference_videos, and reference_audios. Omit for wan2.6. For Wan 2.7 frame inputs, the opening image determines the aspect ratio; size selects the output resolution tier. |
+| `last_frame` | `string \| object \| custom` | No | Ending frame for wan2.7, wan3.0, and wan3.0-prime, as one publicly accessible HTTPS PNG or JPEG URL or one uploaded PNG or JPEG file. Use with first_frame to guide the ending. Submit frame inputs in a separate request from input_reference, reference_videos, and reference_audios. Omit for wan2.6. For Wan 2.7 frame inputs, the opening image determines the aspect ratio; size selects the output resolution tier. |
+
+<AccordionGroup>
+<Accordion title="input_reference full type">
+
+```text
+string | string[] | (string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom)[]
+```
+</Accordion>
+
+<Accordion title="reference_videos full type">
+
+```text
+(string | string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom)[]
+```
+</Accordion>
+
+<Accordion title="reference_audios full type">
+
+```text
+(string | string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom)[]
+```
+</Accordion>
+
+<Accordion title="first_frame full type">
+
+```text
+string | string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="last_frame full type">
+
+```text
+string | string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Task ID. Use this value with retrieve and content endpoints. |
+| `task_id` | `string \| null` | No | Compatibility alias for id when present. |
+| `object` | `string \| null` | No | Object type. Video tasks return video. |
+| `model` | `string \| null` | No | Model ID used for the task. |
+| `status` | `string \| null` | No | Task lifecycle status. Poll until the value is completed, failed, or error. |
+| `progress` | `number \| null` | No | Task progress as a coarse percentage. |
+| `created_at` | `number \| null` | No | Task creation time as a Unix timestamp in seconds. |
+| `completed_at` | `number \| null` | No | Task completion time as a Unix timestamp in seconds. This field appears on completed tasks. |
+| `video_url` | `string \| null` | No | Temporary video delivery URL. This field appears on completed tasks. |
+| `error` | `object \| null` | No | Failure details. This field appears when the task fails. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## get
 
 `videos.get`
 
-Read the state of a Flux 3 video task that was created through POST /v1/videos.
+Get the status of a video task from the shared videos API. The selected model charges per generation or second. Check usage.get for the balance.
 
 **Risk:** `destructive`
 

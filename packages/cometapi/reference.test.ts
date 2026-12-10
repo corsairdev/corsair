@@ -48,7 +48,7 @@ it('reads usage with the workspace bearer key and preserves entitlement data', a
 		.mockResolvedValueOnce(Response.json(usage));
 	expect(await api().usage.get({})).toEqual(usage);
 	expect(fetch.mock.calls[0]?.[0]).toBe(
-		'https://api.cometapi.com/api/usage/token',
+		'https://api.cometapi.com/api/usage/token/',
 	);
 	expect(
 		new Headers(fetch.mock.calls[0]?.[1]?.headers).get('authorization'),
@@ -114,7 +114,11 @@ it('identifies an invalid API key and keeps the provider reason', async () => {
 	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
 		Response.json(
 			{
-				error: { message: 'Invalid API key', type: 'authentication_error' },
+				error: {
+					code: '',
+					message: 'invalid token (request id: example-request)',
+					type: 'cometapi_error',
+				},
 			},
 			{ status: 401 },
 		),
@@ -124,7 +128,9 @@ it('identifies an invalid API key and keeps the provider reason', async () => {
 		.catch((value: unknown) => value);
 	expect(error).toMatchObject({
 		status: 401,
-		message: expect.stringContaining('Invalid API key'),
+		message: expect.stringContaining(
+			'invalid token (request id: example-request)',
+		),
 	});
 	expect(errorHandlers.AUTH_ERROR.match(error as Error)).toBe(true);
 });
@@ -275,4 +281,113 @@ it('redacts caller-defined metadata keys from validation locations', async () =>
 			],
 		},
 	});
+});
+
+it('keeps the schema keywords and missing property from the gateway validation error', async () => {
+	const message =
+		"Invalid schema for response_format 'receipt': In context=(), 'required' is required to be supplied and to be an array including every key in properties. Missing 'receipt_number'.";
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json(
+			{
+				error: {
+					code: 'invalid_json_schema',
+					type: 'invalid_request_error',
+					param: 'response_format',
+					message,
+				},
+				request_id: 'example-request',
+			},
+			{ status: 400 },
+		),
+	);
+	await expect(
+		api().chat.create({
+			model: 'gpt-6-astra',
+			messages: [{ role: 'user', content: 'Read the receipt.' }],
+			response_format: {
+				type: 'json_schema',
+				json_schema: {
+					name: 'receipt',
+					strict: true,
+					schema: {
+						type: 'object',
+						properties: { receipt_number: { type: 'string' } },
+						required: [],
+					},
+				},
+			},
+		}),
+	).rejects.toThrow(
+		"'required' is required to be supplied and to be an array including every key in properties. Missing 'receipt_number'. (invalid_json_schema) request ID example-request",
+	);
+});
+
+it('sends Seedance asset IDs, public URLs and local files in the documented multipart representation', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ id: 'video_example', status: 'queued' }),
+		)
+		.mockResolvedValueOnce(
+			Response.json({ id: 'video_example_2', status: 'queued' }),
+		)
+		.mockResolvedValueOnce(
+			Response.json({ id: 'asset_example', status: 'active' }),
+		);
+	const client = api();
+	const input = {
+		model: 'seedance-2-5' as const,
+		prompt: 'A person enters a quiet cedar forest.',
+	};
+	await client.videos.generateSeedance({
+		...input,
+		input_reference: 'asset://asset_example',
+	});
+	await client.videos.generateSeedance({
+		...input,
+		input_reference: [
+			'https://example.com/one.png',
+			'https://example.com/two.png',
+		],
+	});
+	await client.assets.upload({
+		group_id: 'group_example',
+		asset_type: 'image',
+		file: {
+			base64: 'iVBORw0KGgo=',
+			filename: 'source.png',
+			contentType: 'image/png',
+		},
+	});
+	expect(fetch.mock.calls.map(([url]) => url)).toEqual([
+		'https://api.cometapi.com/v1/videos',
+		'https://api.cometapi.com/v1/videos',
+		'https://api.cometapi.com/api/asset/assets',
+	]);
+	const form = (index: number) =>
+		fetch.mock.calls[index]?.[1]?.body as FormData;
+	expect(form(0).get('input_reference')).toBe('asset://asset_example');
+	expect(form(1).getAll('input_reference')).toEqual([
+		'https://example.com/one.png',
+		'https://example.com/two.png',
+	]);
+	expect(form(2).get('file')).toMatchObject({
+		type: 'image/png',
+		name: 'source.png',
+	});
+});
+
+it('refuses an oversized Flux video frame without submitting a metered request', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch');
+	const pixel = new Blob([new Uint8Array(20 * 1024 * 1024 + 1)], {
+		type: 'image/png',
+	});
+	await expect(
+		api().videos.generate({
+			model: 'flux-3',
+			prompt: 'Daybreak',
+			first_frame: pixel,
+		}),
+	).rejects.toThrow(/limit|large|bytes/i);
+	expect(fetch).not.toHaveBeenCalled();
 });

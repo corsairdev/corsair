@@ -12,7 +12,7 @@ import {
 import { COMETAPI_OPERATION_IDS } from './endpoints/operation-types';
 
 const ids = cometapiOperations.map((operation) => operation.id);
-const OPERATION_COUNT = 76;
+const OPERATION_COUNT = 86;
 
 describe('cometapi-manifest.json', () => {
 	it('matches the manifest schema', () => {
@@ -28,7 +28,7 @@ describe('cometapi-manifest.json', () => {
 		const routes = new Set(
 			cometapiOperations.map((o) => `${o.method} ${o.path}`),
 		);
-		expect(routes.size).toBe(OPERATION_COUNT);
+		expect(routes.size).toBe(76);
 	});
 
 	it('resolves every schema reference', () => {

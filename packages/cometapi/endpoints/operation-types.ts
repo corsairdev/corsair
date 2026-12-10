@@ -15,6 +15,16 @@ export type CometApiJsonValue =
 	| { [key: string]: CometApiJsonValue | undefined };
 
 export const COMETAPI_OPERATION_IDS = [
+	'assets.upload',
+	'images.editGrok',
+	'videos.generateHappyHorse',
+	'videos.generateMiniMaxH3',
+	'videos.generateOmni',
+	'videos.generateOmniJson',
+	'videos.generateSeedance',
+	'videos.generateVeo',
+	'videos.generateVidu',
+	'videos.generateWan',
 	'assetGroups.create',
 	'assetGroups.get',
 	'assetGroups.getVerification',
@@ -717,7 +727,423 @@ export type CometApiModelsPricing = {
 	per_second?: number | null;
 } | null;
 
+export type CometApiImagesEditGrokImageInputInput =
+	| {
+			/** A public image URL or a data URI such as `data:image/png;base64,<your-image-base64>`. */
+			url: string;
+	  }
+	| {
+			/** A compatibility alias for `url`. Supply a public image URL or a data URI. */
+			image_url: string;
+	  };
+
+export type CometApiAssetsUploadAssetView = {
+	/** CometAPI asset ID. */
+	id?: string | null;
+	/** Owning group ID. */
+	group_id?: string | null;
+	/** Optional asset name. */
+	name?: string | null;
+	/** Asset media type. */
+	asset_type?: string | null;
+	/** Asset processing status. */
+	status?: string | null;
+	/** Sanitized failure reason when processing fails. */
+	fail_reason?: string | null;
+	/** Creation time as a Unix timestamp in seconds. */
+	created_at?: number | null;
+};
+
+export type CometApiImagesEditGrokImageResponse = {
+	/** The edited images. */
+	data?: Array<{
+		/** A temporary image URL when `response_format` is `url`. */
+		url?: string | null;
+		/** Base64-encoded image bytes when `response_format` is `b64_json`. */
+		b64_json?: string | null;
+		/** The media type of the edited image. */
+		mime_type?: string | null;
+	}> | null;
+	/** Usage details for the request. */
+	usage?: {
+		/** The request cost in USD ticks. */
+		cost_in_usd_ticks?: number | null;
+	} | null;
+};
+
+export type CometApiVideosGenerateHappyHorseHappyHorseVideoTask = {
+	/** Task ID. Use this value with retrieve and content endpoints. */
+	id?: string | null;
+	/** Compatibility alias for id when present. */
+	task_id?: string | null;
+	/** Object type. Video tasks return video. */
+	object?: string | null;
+	/** Model ID used for the task. */
+	model?: string | null;
+	/** Task lifecycle status. Poll until the value is completed, failed, or error. */
+	status?: string | null;
+	/** Task progress as a coarse percentage. */
+	progress?: number | null;
+	/** Task creation time as a Unix timestamp in seconds. */
+	created_at?: number | null;
+	/** Task completion time as a Unix timestamp in seconds. This field appears on completed tasks. */
+	completed_at?: number | null;
+	/** Temporary video delivery URL. This field appears on completed tasks. */
+	video_url?: string | null;
+	/** Failure details. This field appears when the task fails. */
+	error?: Record<string, CometApiJsonValue> | null;
+};
+
+export type CometApiVideosGenerateMiniMaxH3MiniMaxH3VideoTask = {
+	/** Task ID. Use this value as task_id in retrieve and content requests. */
+	id?: string | null;
+	/** Compatibility alias for id. This field can be omitted from retrieve responses. */
+	task_id?: string | null;
+	/** Object type for the asynchronous video task. */
+	object?: string | null;
+	/** Model ID that the task uses. */
+	model?: string | null;
+	/** Task lifecycle status. Poll until the value is completed or failed. */
+	status?: string | null;
+	/** Task progress as a coarse percentage. */
+	progress?: number | null;
+	/** Task creation time as a Unix timestamp in seconds. */
+	created_at?: number | null;
+	/** Unix timestamp returned by the platform. Use status, not this field, to decide when polling can stop. */
+	completed_at?: number | null;
+	/** Result expiration time as a Unix timestamp in seconds when the task provides one. */
+	expires_at?: number | null;
+	/** Video delivery URL. This field appears on completed tasks. */
+	video_url?: string | null;
+	/** Failure details. This field appears when the task fails. */
+	error?: {
+		/** Human-readable failure description. */
+		message?: string | null;
+		/** Failure code when the task provides one. */
+		code?: string | null;
+	} | null;
+};
+
+export type CometApiVideosGenerateOmniJsonOmniVideoTask = {
+	/** Task ID. Use this value with retrieve and content endpoints. */
+	id?: string | null;
+	/** Compatibility alias for id when present. */
+	task_id?: string | null;
+	/** Object type. Video tasks return video. */
+	object?: string | null;
+	/** Model ID used for the task. */
+	model?: string | null;
+	/** Task lifecycle status. Poll until the value is completed, failed, or error. */
+	status?: string | null;
+	/** Task progress as a coarse percentage. */
+	progress?: number | null;
+	/** Task creation time as a Unix timestamp in seconds. */
+	created_at?: number | null;
+	/** Task completion time as a Unix timestamp in seconds. This field appears on completed tasks. */
+	completed_at?: number | null;
+	/** Temporary video delivery URL. This field appears on completed tasks. */
+	video_url?: string | null;
+	/** Failure details. This field appears when the task fails. */
+	error?: {
+		/** Provider or CometAPI error code. */
+		code?: string | null;
+		/** Human-readable failure reason. */
+		message?: string | null;
+		/** Error category when returned. */
+		type?: string | null;
+	} | null;
+};
+
+export type CometApiVideosGenerateOmniOmniVideoTask = {
+	/** Task ID. Use this value with retrieve and content endpoints. */
+	id?: string | null;
+	/** Compatibility alias for id when present. */
+	task_id?: string | null;
+	/** Object type. Video tasks return video. */
+	object?: string | null;
+	/** Model ID used for the task. */
+	model?: string | null;
+	/** Task lifecycle status. Poll until the value is completed, failed, or error. */
+	status?: string | null;
+	/** Task progress as a coarse percentage. */
+	progress?: number | null;
+	/** Task creation time as a Unix timestamp in seconds. */
+	created_at?: number | null;
+	/** Task completion time as a Unix timestamp in seconds. This field appears on completed tasks. */
+	completed_at?: number | null;
+	/** Temporary video delivery URL. This field appears on completed tasks. */
+	video_url?: string | null;
+	/** Failure details. This field appears when the task fails. */
+	error?: {
+		/** Provider or CometAPI error code. */
+		code?: string | null;
+		/** Human-readable failure reason. */
+		message?: string | null;
+		/** Error category when returned. */
+		type?: string | null;
+	} | null;
+};
+
+export type CometApiVideosGenerateSeedanceCreateVideoResponse = {
+	/** Task id. Use it as the path parameter for GET /v1/videos/{id}. */
+	id?: string | null;
+	/** Alias of id returned for compatibility. The value matches id. */
+	task_id?: string | null;
+	/** Object type, always video. */
+	object?: string | null;
+	/** Echo of the requested model id. */
+	model?: string | null;
+	/** Initial task status. Newly created tasks are returned as queued. */
+	status?: string | null;
+	/** Completion percentage. 0 at creation. */
+	progress?: number | null;
+	/** Task creation time as a Unix timestamp in seconds. */
+	created_at?: number | null;
+};
+
+export type CometApiVideosGenerateVeoVeoVideoTask = {
+	/** Task ID. Use this value with retrieve and content endpoints. */
+	id?: string | null;
+	/** Compatibility alias for id when present. */
+	task_id?: string | null;
+	/** Object type. Video tasks return video. */
+	object?: string | null;
+	/** Model ID used for the task. */
+	model?: string | null;
+	/** Task lifecycle status. Poll until the value is completed, failed, or error. */
+	status?: string | null;
+	/** Task progress as a coarse percentage. */
+	progress?: number | null;
+	/** Task creation time as a Unix timestamp in seconds. */
+	created_at?: number | null;
+	/** Task completion time as a Unix timestamp in seconds. This field appears on completed tasks. */
+	completed_at?: number | null;
+	/** Temporary video delivery URL. This field appears on completed tasks. */
+	video_url?: string | null;
+	/** Failure details. This field appears when the task fails. */
+	error?: Record<string, CometApiJsonValue> | null;
+};
+
+export type CometApiVideosGenerateViduViduVideoTask = {
+	/** Task ID. Use this value with retrieve and content endpoints. */
+	id?: string | null;
+	/** Compatibility alias for id when present. */
+	task_id?: string | null;
+	/** Object type. Video tasks return video. */
+	object?: string | null;
+	/** Model ID used for the task, such as viduq3-turbo or viduq4-preview. */
+	model?: string | null;
+	/** Task lifecycle status. Poll until the value is completed, failed, or error. */
+	status?: string | null;
+	/** Task progress as a coarse percentage. */
+	progress?: number | null;
+	/** Task creation time as a Unix timestamp in seconds. */
+	created_at?: number | null;
+	/** Task completion time as a Unix timestamp in seconds. This field appears on completed tasks. */
+	completed_at?: number | null;
+	/** Temporary video delivery URL. This field appears on completed tasks. */
+	video_url?: string | null;
+	/** Failure details. This field appears when the task fails. */
+	error?: Record<string, CometApiJsonValue> | null;
+};
+
+export type CometApiVideosGenerateWanWanVideoTask = {
+	/** Task ID. Use this value with retrieve and content endpoints. */
+	id?: string | null;
+	/** Compatibility alias for id when present. */
+	task_id?: string | null;
+	/** Object type. Video tasks return video. */
+	object?: string | null;
+	/** Model ID used for the task. */
+	model?: string | null;
+	/** Task lifecycle status. Poll until the value is completed, failed, or error. */
+	status?: string | null;
+	/** Task progress as a coarse percentage. */
+	progress?: number | null;
+	/** Task creation time as a Unix timestamp in seconds. */
+	created_at?: number | null;
+	/** Task completion time as a Unix timestamp in seconds. This field appears on completed tasks. */
+	completed_at?: number | null;
+	/** Temporary video delivery URL. This field appears on completed tasks. */
+	video_url?: string | null;
+	/** Failure details. This field appears when the task fails. */
+	error?: Record<string, CometApiJsonValue> | null;
+};
+
 export type CometApiOperationInputs = {
+	'assets.upload': {
+		/** Active CometAPI group ID. */
+		group_id: string;
+		/** Asset media type. */
+		asset_type: 'image' | 'video' | 'audio';
+		/** Optional asset name. */
+		name?: string;
+		/** Local file source. */
+		file?: FileInput;
+		/** Public HTTPS source URL. */
+		url?: string;
+		/** Base64 or data URI source. */
+		data?: string;
+	};
+	'images.editGrok': {
+		/** The Grok image model ID. See the [Models page](/overview/models) for available model IDs. */
+		model: 'grok-imagine-image' | 'grok-imagine-image-quality';
+		/** A text instruction that describes the requested edit. */
+		prompt: string;
+		/** One source image. Use this field instead of `images`. */
+		image?: CometApiImagesEditGrokImageInputInput;
+		/** Two or three source images. Use this field instead of `image`. */
+		images?: Array<CometApiImagesEditGrokImageInputInput>;
+		/** The number of edited images to generate. Use an integer from 1 through 10. */
+		n?: number;
+		/** The output shape for a multi-image edit. */
+		aspect_ratio?:
+			| '1:1'
+			| '3:4'
+			| '4:3'
+			| '16:9'
+			| '2:3'
+			| '3:2'
+			| '9:19.5'
+			| '19.5:9'
+			| '9:20'
+			| '20:9'
+			| '1:2';
+		/** The requested output resolution. */
+		resolution?: '1k' | '2k';
+		/** The image representation in each response item. Use `url` for a temporary download URL or `b64_json` for Base64-encoded image bytes. */
+		response_format?: 'url' | 'b64_json';
+	};
+	'videos.generateHappyHorse': {
+		/** HappyHorse model ID for this endpoint. */
+		model: 'happyhorse-1.0' | 'happyhorse-1.1';
+		/** Text prompt that describes the video to generate. For image inputs, describe the motion and visual details to preserve. */
+		prompt: string;
+		/** Requested clip duration in whole seconds. Send an integer from 3 through 15 as a form field. The default is 5. */
+		seconds?: number;
+		/** Output size as an exact WxH value. Use one of the documented size values for the selected HappyHorse model. For first-frame requests, size selects the resolution tier; the image determines the framing and aspect ratio. */
+		size?: string;
+		/** Reference images for reference-to-video. Send 1–9 publicly accessible HTTPS image URLs or 1–9 uploaded image files by repeating input_reference once per image. Use only URLs or only files within this field; do not join URLs with commas. Reference images guide subjects and visual details.… */
+		input_reference?: string | Array<string> | Array<FileInput>;
+		/** Opening-frame image as one publicly accessible HTTPS URL or one image file. Send this field once, using either a URL or a file. Use JPEG, JPG, PNG, or WEBP images up to 20 MB. Do not combine first_frame with input_reference. */
+		first_frame?: string | FileInput;
+	};
+	'videos.generateMiniMaxH3': {
+		/** Model ID for the video task. Use minimax-h3 for 768P or 2K, or minimax-h3-max for 480P or 768P. Choose size from the matching model table. */
+		model: 'minimax-h3' | 'minimax-h3-max';
+		/** Text that describes the scene, motion, camera behavior, and visual details that the video should preserve. */
+		prompt: string;
+		/** Requested clip duration in whole seconds. Use an integer from 5 through 15. The default is 5. */
+		seconds?: number;
+		/** Requested size in WxH form. For text and reference-media requests, size selects the resolution tier and framing aspect ratio. With first or last frames, size selects the resolution tier. Use the matching model table: minimax-h3 uses 768P or 2K; minimax-h3-max uses 480P or 768P. For example, use… */
+		size?: string;
+		/** PNG or JPEG reference images. Repeat input_reference with one publicly accessible HTTPS image URL or uploaded image file per field. Send up to nine reference images, whether you use URLs or uploaded files. Use all URLs or all files within this field. Do not combine URLs into a comma-separated… */
+		input_reference?: string | Array<string> | Array<FileInput>;
+		/** Reference video inputs. Repeat reference_videos with a direct publicly accessible HTTPS MP4 URL or an uploaded MP4 file. Use only text values or only files within this field. Each uploaded file can be up to 50 MiB. Send no more than three video inputs. A complete data:video/mp4;base64,... URI is… */
+		reference_videos?: Array<string | FileInput>;
+		/** Reference audio inputs. Repeat reference_audios with a direct publicly accessible HTTPS MP3 URL or an uploaded MP3 file. Use only text values or only files within this field. Each uploaded file can be up to 15 MiB. Send no more than three audio inputs. Pair reference audio with at least one… */
+		reference_audios?: Array<string | FileInput>;
+		/** Opening frame input as one direct publicly accessible HTTPS PNG URL or one uploaded PNG file at or below 20 MiB (20 x 1024 x 1024 bytes). Do not combine frame fields with reference media fields. */
+		first_frame?: string | FileInput;
+		/** Optional ending frame input, used with first_frame, as one direct publicly accessible HTTPS PNG URL or one uploaded PNG file at or below 20 MiB (20 x 1024 x 1024 bytes). Do not combine frame fields with reference media fields. */
+		last_frame?: string | FileInput;
+	};
+	'videos.generateOmni': {
+		/** Omni model ID for this endpoint. Use omni-fast for text-to-video and image-to-video. */
+		model: string;
+		/** Text prompt that describes the video to generate. For image-to-video, focus on motion and name the reference content that should be preserved. */
+		prompt: string;
+		/** One PNG reference image uploaded as a multipart file. Optional for text-to-video and required for image-to-video. This contract does not define URL input, other image formats, multiple references, or a file-size limit. */
+		input_reference?: FileInput;
+		/** Requested clip duration in seconds. The completed video can use a different duration. */
+		seconds?: string;
+		/** Output aspect ratio preference. 16:9 and 9:16 are the most predictable; 1:1 can be accepted but may render as landscape. */
+		aspect_ratio?: '16:9' | '9:16' | '1:1';
+		/** Output resolution preference. Start with 720p. A request for 1080p can render at 720p. */
+		resolution?: string;
+	};
+	'videos.generateOmniJson': {
+		/** Omni model ID for video-to-video. Confirm that the model ID is visible to your API key with GET /v1/models. */
+		model: string;
+		/** Text instructions that describe the requested edit and the source content that the result should preserve. */
+		prompt: string;
+		/** Reference MP4 as a data URL. Prefix the MP4 file bytes encoded as base64 with data:video/mp4;base64,. This field determines the source video to edit. */
+		video: string;
+		/** Requested clip duration in seconds. Start with 4 for an inline MP4 edit. */
+		seconds?: string;
+		/** Output aspect ratio preference. 16:9 and 9:16 are the most predictable; 1:1 can be accepted but may render as landscape. */
+		aspect_ratio?: '16:9' | '9:16' | '1:1';
+		/** Output resolution preference. Start with 720p. 1080p can be accepted but current production output may normalize to 720p. */
+		resolution?: string;
+	};
+	'videos.generateSeedance': {
+		/** Text prompt that describes the video. Required. When using reference images, describe what each image should control, such as the subject from @Image1, the secondary object from @Image2, and the background or style from @Image3. Also state the action, camera motion, visual style, and scene. */
+		prompt: string;
+		/** Seedance model ID. Use one of the exact values below. Aliases such as seedance-mini are not accepted. */
+		model:
+			| 'seedance-2-5'
+			| 'doubao-seedance-2-0'
+			| 'doubao-seedance-2-0-fast'
+			| 'doubao-seedance-2-0-mini'
+			| 'doubao-seedance-1-5-pro'
+			| 'doubao-seedance-1-0-pro';
+		/** Video duration in seconds. Seedance 2.5 accepts 4 to 30. Seedance 2.0, Seedance 2.0 Fast, and Seedance 2.0 Mini accept 4 to 15. Seedance 1.5 Pro accepts 4 to 12, and Seedance 1.0 Pro accepts 2 to 10. The default is 5. */
+		seconds?: number;
+		/** Output size as an exact WxH value. For Seedance 2.5 text-to-video and image-to-video, use 854x480, 752x560, 640x640, 560x752, 480x854, or 992x432 for 480p; use 1280x720, 1112x834, 960x960, 834x1112, 720x1280, or 1470x630 for 720p. For Seedance 2.0 Mini, use 864x496, 752x560, 640x640, 560x752,… */
+		size?: string;
+		/** Reference images or a CometAPI character asset. Repeat input_reference with one publicly accessible HTTPS image URL, one uploaded image file, or one asset:// reference per field. Use only URLs, asset references, or files within a request. Keep each uploaded image at or below 20 MiB. Seedance… */
+		input_reference?: string | Array<string> | Array<FileInput>;
+		/** Reference video inputs for Seedance 2.0, Fast, Mini, and 2.5. Repeat reference_videos with a publicly accessible HTTPS MP4 URL or an uploaded MP4 file. Use only URLs or only files within this field. Each file can be up to 50 MiB. Seedance 2.0, Fast, and Mini allow up to three video inputs and 12… */
+		reference_videos?: Array<string | FileInput>;
+		/** Reference audio inputs for Seedance 2.0, Fast, Mini, and 2.5. Repeat reference_audios with a publicly accessible HTTPS MP3 URL or an uploaded MP3 file. Use only URLs or only files within this field. Each file can be up to 15 MiB. Seedance 2.0, Fast, and Mini allow up to three audio inputs and 12… */
+		reference_audios?: Array<string | FileInput>;
+	};
+	'videos.generateVeo': {
+		/** Veo 3.1 model ID. Use veo3.1-fast for the default route or veo3.1 when you specifically need the standard model. */
+		model: 'veo3.1-fast' | 'veo3.1';
+		/** Text prompt for the video job. */
+		prompt: string;
+		/** Requested clip duration in whole seconds. Send 4, 6, or 8 as a form field. */
+		seconds?: 4 | 6 | 8;
+		/** Supported WxH size values: 1280x720, 720x1280, 1920x1080, 3840x2160. Default is 1280x720. */
+		size?: string;
+		/** One image file that sets the opening frame for image-to-video. Send input_reference once with one file. Use prompt to describe the motion and camera behavior that follow. */
+		input_reference?: FileInput;
+	};
+	'videos.generateVidu': {
+		/** Vidu model ID for this route: viduq3 or viduq3-turbo for text-to-video and image-to-video, or viduq4-preview for image-to-video and reference-to-video. Choose an available model from the Models page. */
+		model: string;
+		/** Text prompt that describes the video to generate. For image-to-video, describe the motion and camera behavior that should animate the reference image. For viduq4-preview reference-to-video, refer to reference images as @1, @2, and so on, in the order of the input_reference fields. Up to 5000… */
+		prompt: string;
+		/** Requested clip duration in seconds, sent as an integer string. Use 1 through 16 for viduq3 and viduq3-turbo, or 3 through 16 for viduq4-preview. Default is 5. */
+		seconds?: string;
+		/** Output size as WxH. Supported WxH size values for viduq3 and viduq3-turbo: 960x528, 1280x720, 1920x1080. Supported WxH size values for viduq4-preview: 1280x720, 720x1280, 960x960, 1104x816, 816x1104. Default is 1280x720. For viduq4-preview reference-to-video, size sets the frame shape. For… */
+		size?: string;
+		/** Reference images. For Q3 image-to-video, upload one image file up to 20 MB. For viduq4-preview image-to-video, send one image file or one publicly accessible HTTPS image URL. For viduq4-preview reference-to-video, send 2-12 publicly accessible HTTPS image URLs by repeating input_reference once… */
+		input_reference?: FileInput | string | Array<string>;
+		/** Voice references for viduq4-preview reference-to-video. Send up to 3 publicly accessible HTTPS URLs of MP3 clips, each 3-12 seconds long, by repeating reference_audios once per clip. Send at least one input_reference image in the same request. */
+		reference_audios?: string | Array<string>;
+	};
+	'videos.generateWan': {
+		/** Wan model ID: wan2.6, wan2.7, wan3.0, or wan3.0-prime. Wan 3.0 and Wan 3.0 Prime use the same public request fields, task flow, and media limits; use the exact model ID wan3.0-prime when targeting Prime. Use wan2.6 for text or reference-video input. Use wan2.7 for text, image/video references,… */
+		model: string;
+		/** Text prompt that describes the video to generate. Describe the appearance and motion to preserve from references, or the transition between first_frame and last_frame. For wan2.6 video references, use @Video1, @Video2, and @Video3 in input order. */
+		prompt: string;
+		/** Requested output duration in whole seconds. Send an explicit integer. For wan2.6 reference-to-video, use 5 or 10; text-to-video also accepts 15. For wan2.7 reference-to-video, use 2 through 10; text and frame inputs accept 2 through 15. For wan3.0 and wan3.0-prime, use 2 through 30. Default is 5. */
+		seconds?: number;
+		/** Supported WxH size values. For wan3.0 and wan3.0-prime, 480p: 832x480, 480x832, 624x624, 704x528, 528x704; 720p: 1280x720, 720x1280, 960x960, 1088x832, 832x1088; 1080p: 1920x1080, 1080x1920, 1440x1440, 1632x1248, 1248x1632. For wan2.6: 1280x720, 720x1280, 1088x832, 832x1088, 1920x1080,… */
+		size?: string;
+		/** PNG or JPEG reference images for wan2.7, wan3.0, and wan3.0-prime. Repeat input_reference with one publicly accessible HTTPS image URL or uploaded image file per field. Use all URLs or all files within this field. Do not combine URLs into a comma-separated value. A single URL or file uses the… */
+		input_reference?: string | Array<string> | Array<FileInput>;
+		/** Reference videos for wan2.6, wan2.7, wan3.0, and wan3.0-prime. Repeat reference_videos with publicly accessible HTTPS URLs or uploaded MP4 files with H.264 video. Use one input type within this field: all URLs or all files. For wan2.6, send 1 to 3 clips, each 2 to 30 seconds and up to 30 MB,… */
+		reference_videos?: Array<string | FileInput>;
+		/** Reference audio for wan3.0 and wan3.0-prime, combined with image or video references. Repeat reference_audios with publicly accessible HTTPS MP3 URLs or uploaded MP3 files. Use one input type within this field: all URLs or all files. Send at most 5 audio references totaling at most 15 seconds,… */
+		reference_audios?: Array<string | FileInput>;
+		/** Opening frame for wan2.7, wan3.0, and wan3.0-prime, as one publicly accessible HTTPS PNG or JPEG URL or one uploaded PNG or JPEG file. Use first_frame alone or add last_frame to guide the ending. Submit frame inputs in a separate request from input_reference, reference_videos, and… */
+		first_frame?: string | FileInput;
+		/** Ending frame for wan2.7, wan3.0, and wan3.0-prime, as one publicly accessible HTTPS PNG or JPEG URL or one uploaded PNG or JPEG file. Use with first_frame to guide the ending. Submit frame inputs in a separate request from input_reference, reference_videos, and reference_audios. Omit for wan2.6.… */
+		last_frame?: string | FileInput;
+	};
 	'assetGroups.create': {
 		/** Group name. */
 		name: string;
@@ -2499,6 +2925,22 @@ export type CometApiOperationInputs = {
 };
 
 export type CometApiOperationOutputs = {
+	'assets.upload': {
+		/** Whether the request succeeded. */
+		success?: boolean | null;
+		/** Status or error message. */
+		message?: string | null;
+		data?: CometApiAssetsUploadAssetView | null;
+	};
+	'images.editGrok': CometApiImagesEditGrokImageResponse;
+	'videos.generateHappyHorse': CometApiVideosGenerateHappyHorseHappyHorseVideoTask;
+	'videos.generateMiniMaxH3': CometApiVideosGenerateMiniMaxH3MiniMaxH3VideoTask;
+	'videos.generateOmni': CometApiVideosGenerateOmniOmniVideoTask;
+	'videos.generateOmniJson': CometApiVideosGenerateOmniJsonOmniVideoTask;
+	'videos.generateSeedance': CometApiVideosGenerateSeedanceCreateVideoResponse;
+	'videos.generateVeo': CometApiVideosGenerateVeoVeoVideoTask;
+	'videos.generateVidu': CometApiVideosGenerateViduViduVideoTask;
+	'videos.generateWan': CometApiVideosGenerateWanWanVideoTask;
 	'assetGroups.create': {
 		/** Whether the request succeeded. */
 		success?: boolean | null;

@@ -84,6 +84,23 @@ function isFileValue(value: unknown): value is FileInput | Blob {
 	);
 }
 
+function hasWireType(
+	schema: unknown,
+	matches: (node: Record<string, unknown>) => boolean,
+): boolean {
+	if (!schema || typeof schema !== 'object' || Array.isArray(schema))
+		return false;
+	const node = schema as Record<string, unknown>;
+	return (
+		matches(node) ||
+		hasWireType(node.items, matches) ||
+		[
+			...(Array.isArray(node.anyOf) ? node.anyOf : []),
+			...(Array.isArray(node.oneOf) ? node.oneOf : []),
+		].some((item) => hasWireType(item, matches))
+	);
+}
+
 /** Top-level input fields that hold a file. */
 export function fileFields(
 	operation: CometApiOperationDefinition,
@@ -92,18 +109,8 @@ export function fileFields(
 	const properties = operation.input.properties;
 	if (typeof properties !== 'object' || properties === null) return names;
 	for (const [name, schema] of Object.entries(properties)) {
-		if (typeof schema !== 'object' || schema === null) continue;
-		// `unknown` because a property schema is raw provider JSON Schema.
-		const record = schema as Record<string, unknown>;
-		const items = record.items as Record<string, unknown> | undefined;
-		if (
-			record.format === 'binary' ||
-			items?.format === 'binary' ||
-			(Array.isArray(record.anyOf) &&
-				record.anyOf.some((member) => member?.format === 'binary'))
-		) {
+		if (hasWireType(schema, (node) => node.format === 'binary'))
 			names.add(name);
-		}
 	}
 	return names;
 }
@@ -119,7 +126,7 @@ async function bytesOf(value: unknown, maxBytes = COMETAPI_UPLOAD_MAX_BYTES) {
 /**
  * The multipart form for an upload route. Each file field is turned into bytes
  * with core's `resolveFileInput` (a public URL is downloaded, base64 is
- * decoded) before the form is built; a bare string in a file field is a URL.
+ * decoded) before the form is built. Where the vendor accepts a URL or asset reference, a bare string stays a form value.
  * Other values go as text (objects and lists as JSON).
  */
 async function buildForm(
@@ -128,6 +135,9 @@ async function buildForm(
 	body: Record<string, unknown>,
 	wire: (name: string) => string,
 ): Promise<FormData> {
+	const schemas = operation.input.properties as
+		| Record<string, unknown>
+		| undefined;
 	const files = fileFields(operation);
 	const form = new FormData();
 	for (const [name, value] of Object.entries(body)) {
@@ -137,9 +147,11 @@ async function buildForm(
 			const list = Array.isArray(value) ? value : [value];
 			for (const item of list) {
 				if (
-					operation.id === 'videos.generate' &&
-					(name === 'first_frame' || name === 'last_frame') &&
-					typeof item === 'string'
+					typeof item === 'string' &&
+					hasWireType(
+						schemas?.[name],
+						(schema) => schema.type === 'string' && schema.format !== 'binary',
+					)
 				) {
 					form.append(key, item);
 				} else if (isFileValue(item) || typeof item === 'string') {
