@@ -853,6 +853,7 @@ export const BaseProviders = [
 	'searchapi',
 	'securitytrails',
 	'segment',
+	'segmetrics',
 	'semanticscholar',
 	'semrush',
 	'sendbird',
@@ -1950,6 +1951,7 @@ export const ProviderDisplayNames = {
 	searchapi: 'SearchAPI',
 	securitytrails: 'SecurityTrails',
 	segment: 'Segment',
+	segmetrics: 'SegMetrics',
 	semanticscholar: 'Semantic Scholar',
 	semrush: 'Semrush',
 	sendbird: 'Sendbird',
@@ -3054,6 +3056,7 @@ export type AllProviders =
 	| 'searchapi'
 	| 'securitytrails'
 	| 'segment'
+	| 'segmetrics'
 	| 'semanticscholar'
 	| 'semrush'
 	| 'sendbird'
