@@ -53,6 +53,47 @@ function patternOf(value: unknown): RegExp | undefined {
 /** A number written as a digit string ("100", "9.5"). */
 const NUMERIC_STRING = /^-?\d+(\.\d+)?$/;
 
+/** The string formats request schemas check (Y103), with the message a refused value gets. */
+const FORMATS: Record<
+	string,
+	{ test: (text: string) => boolean; message: string }
+> = {
+	uuid: {
+		test: (text) =>
+			/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+				text,
+			),
+		message: 'Invalid UUID: expected 8-4-4-4-12 hex digits',
+	},
+	date: {
+		test: (text) =>
+			/^\d{4}-\d{2}-\d{2}$/.test(text) && !Number.isNaN(Date.parse(text)),
+		message: 'Invalid date: expected YYYY-MM-DD',
+	},
+	'date-time': {
+		test: (text) =>
+			/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})$/i.test(
+				text,
+			) && !Number.isNaN(Date.parse(text)),
+		message:
+			'Invalid date-time: expected ISO 8601 with a time zone, such as 2026-12-10T09:30:00Z',
+	},
+	email: {
+		test: (text) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text),
+		message: 'Invalid email address',
+	},
+	uri: {
+		test: (text) => {
+			try {
+				return Boolean(new URL(text));
+			} catch {
+				return false;
+			}
+		},
+		message: 'Invalid URL',
+	},
+};
+
 function withDescription(schema: z.ZodType, value: OpenApiDocument) {
 	return typeof value.description === 'string'
 		? schema.describe(value.description)
@@ -300,6 +341,14 @@ function schemaFromOpenApi(
 			}
 			cache.set(cacheKey, schema);
 		}
+		// A `const` or `enum` next to the `$ref` narrows it (`$ref: type,
+		// const: MANUAL` on one union member): a request must match the
+		// narrower set, or the wrong member of a union would accept it.
+		if (strict && ('const' in value || Array.isArray(value.enum))) {
+			const members =
+				'const' in value ? [value.const] : (value.enum as unknown[]);
+			schema = enumSchema(members);
+		}
 		return value.nullable === true ? schema.nullable() : schema;
 	}
 
@@ -404,6 +453,19 @@ function schemaFromOpenApi(
 		}
 		const pattern = strict ? patternOf(value.pattern) : undefined;
 		if (pattern) stringSchema = stringSchema.regex(pattern);
+		// Y103: the spec's format is checked before the call, so `start:
+		// "yesterday"` or a v1 integer id never reaches Alpaca.
+		const format =
+			strict && typeof value.format === 'string'
+				? FORMATS[value.format]
+				: undefined;
+		if (format) {
+			const message =
+				typeof value['x-corsair-message'] === 'string'
+					? value['x-corsair-message']
+					: format.message;
+			stringSchema = stringSchema.refine(format.test, { message });
+		}
 		schema = stringSchema;
 		// The string member of a `["integer", "string"]` field (a page size) carries
 		// the field's range too: a digit string gets the same bounds as the number.
@@ -575,6 +637,55 @@ export function getAlpacaOutputSchema(id: string): z.ZodType {
 	return schema;
 }
 
+/**
+ * What a write resolves with when it landed (2xx) but the answer isn't the
+ * documented shape (Y90): see `AlpacaLandedWrite` in operation-types.ts.
+ */
+const landedWriteSchema = z.union([
+	z.object({
+		success: z.literal(true),
+		status: z.number(),
+		// `unknown` because the body is whatever Alpaca answered.
+		body: z.unknown().optional(),
+	}),
+	z.object({
+		status: z.number(),
+		// `unknown` because the body is whatever Alpaca answered.
+		body: z.unknown(),
+		schemaMismatch: z.string(),
+	}),
+]);
+
+/** An empty 2xx answer (Y105), or the documented 204 with its reason. */
+const noDataSchema = z.object({
+	noData: z.literal(true),
+	status: z.number().optional(),
+	reason: z.string().optional(),
+});
+
+const resultSchemaCache = new Map<string, z.ZodType>();
+
+/**
+ * The schema of what an operation resolves with: the documented answer, and
+ * for a write also the landed-write shapes. The provider's answer itself is
+ * still checked against the documented schema alone (operations.ts).
+ */
+export function getAlpacaResultSchema(id: string): z.ZodType {
+	let schema = resultSchemaCache.get(id);
+	if (!schema) {
+		const operation = alpacaOperationFor(id);
+		const output = getAlpacaOutputSchema(id);
+		const answer =
+			operation.response === 'json' ? z.union([output, noDataSchema]) : output;
+		schema =
+			operation.retrySafe === true || operation.response === 'file'
+				? answer
+				: z.union([answer, landedWriteSchema]);
+		resultSchemaCache.set(id, schema);
+	}
+	return schema;
+}
+
 /** `input` and `output` are getters, so a schema is built only when something reads it. */
 export function alpacaSchemaEntry(id: string): {
 	readonly input: z.ZodType;
@@ -606,6 +717,9 @@ function lazyRecord(
 /** Every operation's schemas by id. Reading a key builds that schema (then cached). */
 export const alpacaInputSchemas = lazyRecord(getAlpacaInputSchema);
 export const alpacaOutputSchemas = lazyRecord(getAlpacaOutputSchema);
+
+/** What each operation resolves with, landed-write shapes included (`getAlpacaResultSchema`). */
+export const alpacaResultSchemas = lazyRecord(getAlpacaResultSchema);
 
 /**
  * - `path`, `query`: the named parameter.
@@ -703,7 +817,7 @@ export function alpacaFieldsAt(
 
 /** Inputs whose values are field names or sort orders a vendor quotes back. */
 const FIELD_NAME_KEY =
-	/^\$?(sort|sortBy|sort_by|order|orderBy|order_by|include|fields|expand|select|groupBy|group_by|direction|\w*Mask|\w*_mask)$/i;
+	/^\$?(sort|sortBy|sort_by|order|orderBy|order_by|include|fields|expand|select|groupBy|group_by|direction|sortOrder|sort_order|requiredFields?|\w*Mask|\w*_mask)$/i;
 
 /**
  * Values the caller sent that are not customer data: members of a declared

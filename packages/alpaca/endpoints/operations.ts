@@ -128,6 +128,15 @@ function queryValue(value: unknown, join?: string): unknown {
 	return value;
 }
 
+/** A percent-encoded name; a stray `%` keeps the raw text instead of throwing. */
+function safeDecode(text: string): string {
+	try {
+		return decodeURIComponent(text);
+	} catch {
+		return text;
+	}
+}
+
 /**
  * One endpoint per manifest operation. The caller passes one flat object;
  * each named field goes to the path or the query string as the spec says,
@@ -212,7 +221,7 @@ export function createAlpacaOperation<Id extends AlpacaOperationId>(
 				disposition,
 			)?.[1];
 			const filename = named
-				? decodeURIComponent(named).split(/[\\/]/).pop()
+				? safeDecode(named).split(/[\\/]/).pop()
 				: undefined;
 			const file = toFileOutput(
 				answer.bytes ?? new Uint8Array(),
@@ -251,6 +260,10 @@ export function createAlpacaOperation<Id extends AlpacaOperationId>(
 						status: answer.status,
 						...(answer.body === undefined ? {} : { body: answer.body }),
 					});
+				}
+				// Y105: an empty 2xx (a day with no data) is an answer, not an error.
+				if (answer.body === undefined) {
+					return done({ noData: true, status: answer.status });
 				}
 				// The body itself stays out of the message: it can hold user data.
 				throw new Error(`Alpaca ${id} answered without a valid JSON body`);

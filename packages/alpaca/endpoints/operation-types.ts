@@ -132,6 +132,20 @@ export const ALPACA_OPERATION_IDS = [
 ] as const;
 
 /**
+ * An empty 2xx answer (Y105: a day with no data), or the documented 204 with its reason.
+ */
+export type AlpacaNoData = { noData: true; status?: number; reason?: string };
+
+/** A documented answer, or no data; the answer's fields read as undefined on the no-data side. */
+export type AlpacaOrNoData<T> = T extends readonly unknown[]
+	? T | AlpacaNoData
+	:
+			| T
+			| (AlpacaNoData & {
+					[K in Exclude<keyof T, keyof AlpacaNoData>]?: undefined;
+			  });
+
+/**
  * A write Alpaca accepted (2xx) whose answer isn't the documented shape: no
  * body, a body on a route documented without one, or a body the output schema
  * refused (`schemaMismatch` says how). The write still happened (Y90).
@@ -3750,44 +3764,48 @@ export type AlpacaOperationInputs = {
 };
 
 export type AlpacaOperationOutputs = {
-	'locates.list': AlpacaListLocatesResponse;
-	'locates.create': AlpacaLocate | AlpacaLandedWrite;
-	'locates.get': AlpacaLocate;
-	'locates.listQuotes': AlpacaListLocateQuotesResponse;
-	'account.get': AlpacaAccount;
-	'accountActivities.list': Array<
-		AlpacaTradingActivities | AlpacaNonTradeActivities
+	'locates.list': AlpacaOrNoData<AlpacaListLocatesResponse>;
+	'locates.create': AlpacaOrNoData<AlpacaLocate> | AlpacaLandedWrite;
+	'locates.get': AlpacaOrNoData<AlpacaLocate>;
+	'locates.listQuotes': AlpacaOrNoData<AlpacaListLocateQuotesResponse>;
+	'account.get': AlpacaOrNoData<AlpacaAccount>;
+	'accountActivities.list': AlpacaOrNoData<
+		Array<AlpacaTradingActivities | AlpacaNonTradeActivities>
 	>;
-	'accountActivities.listByType': Array<
-		AlpacaTradingActivities | AlpacaNonTradeActivities
+	'accountActivities.listByType': AlpacaOrNoData<
+		Array<AlpacaTradingActivities | AlpacaNonTradeActivities>
 	>;
-	'accountConfigurations.get': AlpacaAccountConfigurations;
+	'accountConfigurations.get': AlpacaOrNoData<AlpacaAccountConfigurations>;
 	'accountConfigurations.update':
-		| AlpacaAccountConfigurations
+		| AlpacaOrNoData<AlpacaAccountConfigurations>
 		| AlpacaLandedWrite;
-	'portfolioHistory.get': AlpacaPortfolioHistory;
-	'assets.list': Array<AlpacaAssets>;
-	'assets.get': AlpacaAssets;
-	'calendar.listUs': AlpacaLegacyPublicCalendarResp;
-	'clock.getUs': AlpacaLegacyClock;
-	'optionContracts.list': AlpacaOptionContractsResponse;
-	'optionContracts.get': AlpacaOptionContract;
-	'orders.list': Array<AlpacaOrder>;
-	'orders.create': AlpacaOrder | AlpacaLandedWrite;
-	'orders.cancelAll': Array<AlpacaCanceledOrderResponse> | AlpacaLandedWrite;
-	'orders.get': AlpacaOrder;
-	'orders.replace': AlpacaOrder | AlpacaLandedWrite;
+	'portfolioHistory.get': AlpacaOrNoData<AlpacaPortfolioHistory>;
+	'assets.list': AlpacaOrNoData<Array<AlpacaAssets>>;
+	'assets.get': AlpacaOrNoData<AlpacaAssets>;
+	'calendar.listUs': AlpacaOrNoData<AlpacaLegacyPublicCalendarResp>;
+	'clock.getUs': AlpacaOrNoData<AlpacaLegacyClock>;
+	'optionContracts.list': AlpacaOrNoData<AlpacaOptionContractsResponse>;
+	'optionContracts.get': AlpacaOrNoData<AlpacaOptionContract>;
+	'orders.list': AlpacaOrNoData<Array<AlpacaOrder>>;
+	'orders.create': AlpacaOrNoData<AlpacaOrder> | AlpacaLandedWrite;
+	'orders.cancelAll':
+		| AlpacaOrNoData<Array<AlpacaCanceledOrderResponse>>
+		| AlpacaLandedWrite;
+	'orders.get': AlpacaOrNoData<AlpacaOrder>;
+	'orders.replace': AlpacaOrNoData<AlpacaOrder> | AlpacaLandedWrite;
 	'orders.cancel':
 		| {
 				/** Alpaca accepted the call; it answered with no body. */
 				success: true;
 		  }
 		| AlpacaLandedWrite;
-	'orders.getByClientOrderId': AlpacaOrder;
-	'positions.list': Array<AlpacaPosition>;
-	'positions.closeAll': Array<AlpacaPositionClosedResponse> | AlpacaLandedWrite;
-	'positions.get': AlpacaPosition;
-	'positions.close': AlpacaOrder | AlpacaLandedWrite;
+	'orders.getByClientOrderId': AlpacaOrNoData<AlpacaOrder>;
+	'positions.list': AlpacaOrNoData<Array<AlpacaPosition>>;
+	'positions.closeAll':
+		| AlpacaOrNoData<Array<AlpacaPositionClosedResponse>>
+		| AlpacaLandedWrite;
+	'positions.get': AlpacaOrNoData<AlpacaPosition>;
+	'positions.close': AlpacaOrNoData<AlpacaOrder> | AlpacaLandedWrite;
 	'positions.doNotExercise':
 		| {
 				/** Alpaca accepted the call; it answered with no body. */
@@ -3800,17 +3818,21 @@ export type AlpacaOperationOutputs = {
 				success: true;
 		  }
 		| AlpacaLandedWrite;
-	'tokenization.mint': AlpacaTokenizationMintResponse | AlpacaLandedWrite;
-	'tokenization.listRequests': Array<AlpacaTokenizationRequest>;
-	'tokenization.getRequest': AlpacaTokenizationRequest;
-	'tokenization.getRequestByClientRequestId': AlpacaTokenizationRequest;
-	'wallets.list': AlpacaCryptoWallet;
-	'wallets.estimateTransferFee': AlpacaWalletFeeEstimateResponse;
-	'walletTransfers.list': AlpacaCryptoTransfer;
-	'walletTransfers.get': AlpacaCryptoTransfer;
-	'wallets.searchVasps': AlpacaSearchVASPsResponse;
-	'whitelistedAddresses.list': AlpacaWhitelistedAddress;
-	'whitelistedAddresses.create': AlpacaWhitelistedAddress | AlpacaLandedWrite;
+	'tokenization.mint':
+		| AlpacaOrNoData<AlpacaTokenizationMintResponse>
+		| AlpacaLandedWrite;
+	'tokenization.listRequests': AlpacaOrNoData<Array<AlpacaTokenizationRequest>>;
+	'tokenization.getRequest': AlpacaOrNoData<AlpacaTokenizationRequest>;
+	'tokenization.getRequestByClientRequestId': AlpacaOrNoData<AlpacaTokenizationRequest>;
+	'wallets.list': AlpacaOrNoData<AlpacaCryptoWallet>;
+	'wallets.estimateTransferFee': AlpacaOrNoData<AlpacaWalletFeeEstimateResponse>;
+	'walletTransfers.list': AlpacaOrNoData<AlpacaCryptoTransfer>;
+	'walletTransfers.get': AlpacaOrNoData<AlpacaCryptoTransfer>;
+	'wallets.searchVasps': AlpacaOrNoData<AlpacaSearchVASPsResponse>;
+	'whitelistedAddresses.list': AlpacaOrNoData<AlpacaWhitelistedAddress>;
+	'whitelistedAddresses.create':
+		| AlpacaOrNoData<AlpacaWhitelistedAddress>
+		| AlpacaLandedWrite;
 	'whitelistedAddresses.delete':
 		| {
 				/** Alpaca accepted the call; it answered with no body. */
@@ -3823,86 +3845,90 @@ export type AlpacaOperationOutputs = {
 				success: true;
 		  }
 		| AlpacaLandedWrite;
-	'watchlists.list': Array<AlpacaWatchlistWithoutAsset>;
-	'watchlists.create': AlpacaWatchlist | AlpacaLandedWrite;
-	'watchlists.get': AlpacaWatchlist;
-	'watchlists.addAsset': AlpacaWatchlist | AlpacaLandedWrite;
-	'watchlists.update': AlpacaWatchlist | AlpacaLandedWrite;
+	'watchlists.list': AlpacaOrNoData<Array<AlpacaWatchlistWithoutAsset>>;
+	'watchlists.create': AlpacaOrNoData<AlpacaWatchlist> | AlpacaLandedWrite;
+	'watchlists.get': AlpacaOrNoData<AlpacaWatchlist>;
+	'watchlists.addAsset': AlpacaOrNoData<AlpacaWatchlist> | AlpacaLandedWrite;
+	'watchlists.update': AlpacaOrNoData<AlpacaWatchlist> | AlpacaLandedWrite;
 	'watchlists.delete':
 		| {
 				/** Alpaca accepted the call; it answered with no body. */
 				success: true;
 		  }
 		| AlpacaLandedWrite;
-	'watchlists.removeAsset': AlpacaWatchlist | AlpacaLandedWrite;
-	'watchlists.getByName': AlpacaWatchlist;
-	'watchlists.addAssetByName': AlpacaWatchlist | AlpacaLandedWrite;
-	'watchlists.updateByName': AlpacaWatchlist | AlpacaLandedWrite;
+	'watchlists.removeAsset': AlpacaOrNoData<AlpacaWatchlist> | AlpacaLandedWrite;
+	'watchlists.getByName': AlpacaOrNoData<AlpacaWatchlist>;
+	'watchlists.addAssetByName':
+		| AlpacaOrNoData<AlpacaWatchlist>
+		| AlpacaLandedWrite;
+	'watchlists.updateByName':
+		| AlpacaOrNoData<AlpacaWatchlist>
+		| AlpacaLandedWrite;
 	'watchlists.deleteByName':
 		| {
 				/** Alpaca accepted the call; it answered with no body. */
 				success: true;
 		  }
 		| AlpacaLandedWrite;
-	'calendar.list': AlpacaPublicCalendarResp;
-	'clock.list': AlpacaClockResp;
-	'fixedIncome.latestPrices': AlpacaFixedIncomeLatestPricesResp;
-	'fixedIncome.latestQuotes': AlpacaFixedIncomeLatestQuotesResp;
+	'calendar.list': AlpacaOrNoData<AlpacaPublicCalendarResp>;
+	'clock.list': AlpacaOrNoData<AlpacaClockResp>;
+	'fixedIncome.latestPrices': AlpacaOrNoData<AlpacaFixedIncomeLatestPricesResp>;
+	'fixedIncome.latestQuotes': AlpacaOrNoData<AlpacaFixedIncomeLatestQuotesResp>;
 	'logos.get': FileOutput;
-	'news.list': AlpacaNewsResp;
-	'options.bars': AlpacaOptionBarsResp;
-	'options.conditions': AlpacaOptionConditions;
-	'options.exchanges': AlpacaOptionExchanges;
-	'options.latestQuotes': AlpacaOptionLatestQuotesResp;
-	'options.snapshots': AlpacaOptionSnapshotsResp;
-	'options.chain': AlpacaOptionSnapshotsResp;
-	'options.trades': AlpacaOptionTradesResp;
-	'options.latestTrades': AlpacaOptionLatestTradesResp;
-	'screener.movers': AlpacaMoversResp;
-	'screener.mostActives': AlpacaMostActivesResp;
-	'crypto.bars': AlpacaCryptoBarsResp;
-	'crypto.latestBars': AlpacaCryptoLatestBarsResp;
-	'crypto.latestOrderbooks': AlpacaCryptoLatestOrderbooksResp;
-	'crypto.latestQuotes': AlpacaCryptoLatestQuotesResp;
-	'crypto.latestTrades': AlpacaCryptoLatestTradesResp;
-	'crypto.quotes': AlpacaCryptoQuotesResp;
-	'crypto.snapshots': AlpacaCryptoSnapshotsResp;
-	'crypto.trades': AlpacaCryptoTradesResp;
-	'corporateActions.list': AlpacaCorporateActionsResp;
-	'eventContracts.bars': AlpacaEventContractBarsResp;
-	'eventContracts.listCategories': AlpacaEventContractCategories;
-	'eventContracts.listContracts': AlpacaEventContractContractsPage;
-	'eventContracts.listEvents': AlpacaEventContractEventsPage;
-	'eventContracts.latestBars': AlpacaEventContractLatestBarsResp;
-	'eventContracts.latestQuotes': AlpacaEventContractLatestQuotesResp;
-	'eventContracts.latestTrades': AlpacaEventContractLatestTradesResp;
-	'eventContracts.quotes': AlpacaEventContractQuotesResp;
-	'eventContracts.listSeries': AlpacaEventContractSeriesPage;
-	'eventContracts.snapshots': AlpacaEventContractSnapshotsResp;
-	'eventContracts.trades': AlpacaEventContractTradesResp;
-	'stocks.symbolAuctions': AlpacaStockAuctionsRespSingle;
-	'stocks.symbolBars': AlpacaStockBarsRespSingle;
-	'stocks.symbolLatestBar': AlpacaStockLatestBarsRespSingle;
-	'stocks.symbolQuotes': AlpacaStockQuotesRespSingle;
-	'stocks.symbolLatestQuote': AlpacaStockLatestQuotesRespSingle;
-	'stocks.symbolSnapshot': AlpacaStockSnapshotsRespSingle;
-	'stocks.symbolTrades': AlpacaStockTradesRespSingle;
-	'stocks.symbolLatestTrade': AlpacaStockLatestTradesRespSingle;
-	'stocks.auctions': AlpacaStockAuctionsResp;
-	'stocks.bars': AlpacaStockBarsResp;
-	'stocks.latestBars': AlpacaStockLatestBarsResp;
-	'stocks.conditions': AlpacaStockConditions;
-	'stocks.exchanges': AlpacaStockExchanges;
-	'stocks.quotes': AlpacaStockQuotesResp;
-	'stocks.latestQuotes': AlpacaStockLatestQuotesResp;
-	'stocks.snapshots': AlpacaStockSnapshotsResp;
-	'stocks.trades': AlpacaStockTradesResp;
-	'stocks.latestTrades': AlpacaStockLatestTradesResp;
-	'internationalStocks.bars': AlpacaStockV3BarsResp;
-	'internationalStocks.latestBars': AlpacaStockV3LatestBarsResp;
-	'internationalStocks.latestQuotes': AlpacaStockV3LatestQuotesResp;
-	'internationalStocks.latestTrades': AlpacaStockV3LatestTradesResp;
-	'internationalStocks.quotes': AlpacaStockV3QuotesResp;
-	'internationalStocks.snapshots': AlpacaStockV3SnapshotsResp;
-	'internationalStocks.trades': AlpacaStockV3TradesResp;
+	'news.list': AlpacaOrNoData<AlpacaNewsResp>;
+	'options.bars': AlpacaOrNoData<AlpacaOptionBarsResp>;
+	'options.conditions': AlpacaOrNoData<AlpacaOptionConditions>;
+	'options.exchanges': AlpacaOrNoData<AlpacaOptionExchanges>;
+	'options.latestQuotes': AlpacaOrNoData<AlpacaOptionLatestQuotesResp>;
+	'options.snapshots': AlpacaOrNoData<AlpacaOptionSnapshotsResp>;
+	'options.chain': AlpacaOrNoData<AlpacaOptionSnapshotsResp>;
+	'options.trades': AlpacaOrNoData<AlpacaOptionTradesResp>;
+	'options.latestTrades': AlpacaOrNoData<AlpacaOptionLatestTradesResp>;
+	'screener.movers': AlpacaOrNoData<AlpacaMoversResp>;
+	'screener.mostActives': AlpacaOrNoData<AlpacaMostActivesResp>;
+	'crypto.bars': AlpacaOrNoData<AlpacaCryptoBarsResp>;
+	'crypto.latestBars': AlpacaOrNoData<AlpacaCryptoLatestBarsResp>;
+	'crypto.latestOrderbooks': AlpacaOrNoData<AlpacaCryptoLatestOrderbooksResp>;
+	'crypto.latestQuotes': AlpacaOrNoData<AlpacaCryptoLatestQuotesResp>;
+	'crypto.latestTrades': AlpacaOrNoData<AlpacaCryptoLatestTradesResp>;
+	'crypto.quotes': AlpacaOrNoData<AlpacaCryptoQuotesResp>;
+	'crypto.snapshots': AlpacaOrNoData<AlpacaCryptoSnapshotsResp>;
+	'crypto.trades': AlpacaOrNoData<AlpacaCryptoTradesResp>;
+	'corporateActions.list': AlpacaOrNoData<AlpacaCorporateActionsResp>;
+	'eventContracts.bars': AlpacaOrNoData<AlpacaEventContractBarsResp>;
+	'eventContracts.listCategories': AlpacaOrNoData<AlpacaEventContractCategories>;
+	'eventContracts.listContracts': AlpacaOrNoData<AlpacaEventContractContractsPage>;
+	'eventContracts.listEvents': AlpacaOrNoData<AlpacaEventContractEventsPage>;
+	'eventContracts.latestBars': AlpacaOrNoData<AlpacaEventContractLatestBarsResp>;
+	'eventContracts.latestQuotes': AlpacaOrNoData<AlpacaEventContractLatestQuotesResp>;
+	'eventContracts.latestTrades': AlpacaOrNoData<AlpacaEventContractLatestTradesResp>;
+	'eventContracts.quotes': AlpacaOrNoData<AlpacaEventContractQuotesResp>;
+	'eventContracts.listSeries': AlpacaOrNoData<AlpacaEventContractSeriesPage>;
+	'eventContracts.snapshots': AlpacaOrNoData<AlpacaEventContractSnapshotsResp>;
+	'eventContracts.trades': AlpacaOrNoData<AlpacaEventContractTradesResp>;
+	'stocks.symbolAuctions': AlpacaOrNoData<AlpacaStockAuctionsRespSingle>;
+	'stocks.symbolBars': AlpacaOrNoData<AlpacaStockBarsRespSingle>;
+	'stocks.symbolLatestBar': AlpacaOrNoData<AlpacaStockLatestBarsRespSingle>;
+	'stocks.symbolQuotes': AlpacaOrNoData<AlpacaStockQuotesRespSingle>;
+	'stocks.symbolLatestQuote': AlpacaOrNoData<AlpacaStockLatestQuotesRespSingle>;
+	'stocks.symbolSnapshot': AlpacaOrNoData<AlpacaStockSnapshotsRespSingle>;
+	'stocks.symbolTrades': AlpacaOrNoData<AlpacaStockTradesRespSingle>;
+	'stocks.symbolLatestTrade': AlpacaOrNoData<AlpacaStockLatestTradesRespSingle>;
+	'stocks.auctions': AlpacaOrNoData<AlpacaStockAuctionsResp>;
+	'stocks.bars': AlpacaOrNoData<AlpacaStockBarsResp>;
+	'stocks.latestBars': AlpacaOrNoData<AlpacaStockLatestBarsResp>;
+	'stocks.conditions': AlpacaOrNoData<AlpacaStockConditions>;
+	'stocks.exchanges': AlpacaOrNoData<AlpacaStockExchanges>;
+	'stocks.quotes': AlpacaOrNoData<AlpacaStockQuotesResp>;
+	'stocks.latestQuotes': AlpacaOrNoData<AlpacaStockLatestQuotesResp>;
+	'stocks.snapshots': AlpacaOrNoData<AlpacaStockSnapshotsResp>;
+	'stocks.trades': AlpacaOrNoData<AlpacaStockTradesResp>;
+	'stocks.latestTrades': AlpacaOrNoData<AlpacaStockLatestTradesResp>;
+	'internationalStocks.bars': AlpacaOrNoData<AlpacaStockV3BarsResp>;
+	'internationalStocks.latestBars': AlpacaOrNoData<AlpacaStockV3LatestBarsResp>;
+	'internationalStocks.latestQuotes': AlpacaOrNoData<AlpacaStockV3LatestQuotesResp>;
+	'internationalStocks.latestTrades': AlpacaOrNoData<AlpacaStockV3LatestTradesResp>;
+	'internationalStocks.quotes': AlpacaOrNoData<AlpacaStockV3QuotesResp>;
+	'internationalStocks.snapshots': AlpacaOrNoData<AlpacaStockV3SnapshotsResp>;
+	'internationalStocks.trades': AlpacaOrNoData<AlpacaStockV3TradesResp>;
 };

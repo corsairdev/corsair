@@ -160,6 +160,7 @@ export {
 	createAlpacaOperation,
 	getAlpacaInputSchema,
 	getAlpacaOutputSchema,
+	getAlpacaResultSchema,
 } from './endpoints';
 export type {
 	AlpacaEndpointInputs,
