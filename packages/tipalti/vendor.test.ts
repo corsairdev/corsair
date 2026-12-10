@@ -331,3 +331,64 @@ describe('review 3 rules (Y43, Y47, Y49)', () => {
 		expect(error.message).not.toContain('Harbor Coffee Roasters');
 	});
 });
+
+describe('review 4 rules (Y64, Y79)', () => {
+	it('gives up once the retries would wait more than 60 s in all (Y64)', async () => {
+		jest.useFakeTimers({
+			doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'],
+		});
+		try {
+			const quota = {
+				Content:
+					'API calls quota exceeded! The maximum number of requests allowed: 1500 per 1m',
+			};
+			respond([
+				[429, quota, { 'retry-after': '40' }],
+				[429, quota, { 'retry-after': '40' }],
+			]);
+			const call = failure(
+				createTipaltiOperation('payments.list')(context(), {}),
+			);
+			await jest.advanceTimersByTimeAsync(40_000);
+			expect((await call).message).toBe(`Tipalti 429: ${quota.Content}`);
+			// 40 s waited once; a second 40 s wait would pass 60 s in all.
+			expect(sent).toHaveLength(2);
+		} finally {
+			jest.useRealTimers();
+		}
+	});
+
+	it('keeps every word of the reason except the company name it sent (Y79)', async () => {
+		// `BLOCKED` is sent and is a word of Tipalti's sentence (an enum value, kept, Y49), and
+		// `US` is sent too; only the payee's company name may go.
+		respond([
+			[
+				400,
+				{
+					errors: [
+						{
+							code: 'PYEE-100021',
+							message:
+								'Status BLOCKED requires a status reason for US payee Harbor Coffee Roasters',
+							parameter: 'statusReason',
+						},
+					],
+					traceId: 'ab12c3456d7890123efg4h56ijk789lm',
+				},
+			],
+		]);
+		const error = await failure(
+			createTipaltiOperation('payees.update')(context(), {
+				id: PAYEE_ID,
+				status: 'BLOCKED',
+				contactInformation: {
+					companyName: 'Harbor Coffee Roasters',
+					beneficiaryCountryCode: 'US',
+				},
+			}),
+		);
+		expect(error.message).toBe(
+			'Tipalti 400: PYEE-100021: Status BLOCKED requires a status reason for US payee [REDACTED] (parameter statusReason) (trace ab12c3456d7890123efg4h56ijk789lm)',
+		);
+	});
+});

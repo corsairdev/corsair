@@ -382,6 +382,35 @@ describe('the token exchange (client credentials)', () => {
 		expect(sent[0]?.url).toBe('https://sso.tipalti.com/connect/token');
 	});
 
+	it('mints a new token after Tipalti refuses the cached one (Y63)', async () => {
+		respond(
+			{ body: { access_token: 'at-revoked', expires_in: 3600 } },
+			{ status: 401, body: undefined },
+			{ body: { access_token: 'at-fresh', expires_in: 3600 } },
+		);
+		const plugin = tipalti();
+		const build = () =>
+			keyBuilder(plugin)(
+				{
+					tenantId: 'refused',
+					meteredOperationId: 'payees.list',
+					keys: stored(null, 'refused'),
+				},
+				'endpoint',
+			);
+		const first = await build();
+		await expect(
+			createTipaltiOperation('payees.list')(context(first), {}),
+		).rejects.toThrow('Tipalti 401');
+		// Without the 401 this would still be the cached `at-revoked` for an hour.
+		expect(JSON.parse(await build()).accessToken).toBe('at-fresh');
+		expect(sent.map((call) => new URL(call.url).pathname)).toEqual([
+			'/connect/token',
+			'/api/v1/payees',
+			'/connect/token',
+		]);
+	});
+
 	it('names the missing scope and keeps the client secret out of the message', async () => {
 		respond({ status: 400, body: { error: 'invalid_scope' } });
 		const plugin = tipalti();

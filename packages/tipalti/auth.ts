@@ -194,9 +194,19 @@ async function mintToken(credential: TipaltiClientCredential): Promise<Token> {
 export function createTipaltiTokenResolver() {
 	const cache = new Map<
 		string,
-		{ credential: TipaltiClientCredential; next: Promise<Token> }
+		{
+			credential: TipaltiClientCredential;
+			next: Promise<Token>;
+			token?: string;
+		}
 	>();
-	return async function resolve(
+	/** Drops a token Tipalti refused (401 or 403), so the next call mints a new one (Y63). */
+	function forget(accessToken: string) {
+		for (const [slot, entry] of cache) {
+			if (entry.token === accessToken) cache.delete(slot);
+		}
+	}
+	async function resolve(
 		tenant: string,
 		credential: TipaltiClientCredential,
 	): Promise<string> {
@@ -211,7 +221,11 @@ export function createTipaltiTokenResolver() {
 				// Another call may already have started the replacement: join it.
 				if (cache.get(slot) !== cached) continue;
 			}
-			const entry = { credential, next: mintToken(credential) };
+			const entry: {
+				credential: TipaltiClientCredential;
+				next: Promise<Token>;
+				token?: string;
+			} = { credential, next: mintToken(credential) };
 			cache.delete(slot);
 			cache.set(slot, entry);
 			if (cache.size > MAX_CACHED_TOKENS) {
@@ -219,13 +233,16 @@ export function createTipaltiTokenResolver() {
 				if (oldest !== undefined) cache.delete(oldest);
 			}
 			try {
-				return (await entry.next).accessToken;
+				const token = await entry.next;
+				entry.token = token.accessToken;
+				return token.accessToken;
 			} catch (error) {
 				if (cache.get(slot) === entry) cache.delete(slot);
 				throw error;
 			}
 		}
-	};
+	}
+	return Object.assign(resolve, { forget });
 }
 
 /**
@@ -289,6 +306,17 @@ const MISSING =
 
 /** Shared by every plugin instance in the process. */
 const tipaltiTokens = createTipaltiTokenResolver();
+
+/**
+ * A token Tipalti refused (revoked, or the app's secret rotated) leaves the
+ * cache, so the next call mints a new one instead of reusing it until it
+ * expires (Y63). Tipalti's reference lists "401 Unauthorized" and "403
+ * Forbidden" with no further meaning, so both drop the token: a new one costs
+ * one exchange.
+ */
+export function forgetTipaltiToken(accessToken: string): void {
+	tipaltiTokens.forget(accessToken);
+}
 
 /**
  * The credential one call takes: an access token for the route's scope (or

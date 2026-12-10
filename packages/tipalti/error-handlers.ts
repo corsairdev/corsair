@@ -1,7 +1,5 @@
 import type { CorsairErrorHandler } from 'corsair/core';
 import { ApiError } from 'corsair/http';
-import { tipaltiEndpointMeta } from './endpoints/catalog';
-import { tipaltiOperations } from './endpoints/manifest';
 
 // Tipalti errors keep their code (e.g. PAYE-100004), message and parameter and drop the request data.
 // The status is the signal; the message text is a fallback for an error that
@@ -14,22 +12,12 @@ function status(error: Error): number | undefined {
 	return error instanceof ApiError ? error.status : undefined;
 }
 
-/** Routes that only read, whatever their method (a search sent as POST). */
-const READ_ROUTES = new Set(
-	tipaltiOperations
-		.filter(
-			(operation) =>
-				tipaltiEndpointMeta[operation.id as keyof typeof tipaltiEndpointMeta]
-					?.riskLevel === 'read',
-		)
-		.map((operation) => `${operation.method} ${operation.path}`),
-);
-
-function isRead(error: Error): boolean {
-	if (!(error instanceof ApiError)) return false;
-	const method = error.request?.method;
-	if (method === 'GET') return true;
-	return READ_ROUTES.has(`${method} ${error.request?.url}`);
+/**
+ * A 5xx is sent again on GETs only (Y61, Y67): a second POST, PUT, PATCH or
+ * DELETE could act twice, whatever the operation's risk level.
+ */
+function isRetrySafe(error: Error): boolean {
+	return error instanceof ApiError && error.request?.method === 'GET';
 }
 
 export const errorHandlers = {
@@ -87,10 +75,10 @@ export const errorHandlers = {
 			const code = status(error);
 			return code !== undefined && code >= 500;
 		},
-		// Only reads are retried: a write may already have happened, and
+		// Only GETs and the listed lookups are retried: a write may already have happened, and
 		// Tipalti documents no idempotency keys.
 		handler: async (error: Error) =>
-			isRead(error)
+			isRetrySafe(error)
 				? { maxRetries: 2, retryStrategy: 'exponential_backoff' as const }
 				: { maxRetries: 0 },
 	},
