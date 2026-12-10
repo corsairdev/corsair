@@ -3,7 +3,7 @@ import type { CorsairEndpoint } from 'corsair/core';
 import { logEventFromContext } from 'corsair/core';
 import { sendLeadsforge } from '../client';
 import type { LeadsforgeContext } from '../index';
-import { errorEchoInput } from './error-echo-input';
+import { errorEchoInput, inputFieldsAt } from './error-echo-input';
 import {
 	getLeadsforgeInputSchema,
 	getLeadsforgeOutputSchema,
@@ -22,31 +22,54 @@ type InputIssue = {
 	path: readonly PropertyKey[];
 	message: string;
 	keys?: readonly string[];
+	errors?: readonly (readonly InputIssue[])[];
 };
+
+function mostSpecificIssues(issues: readonly InputIssue[]): InputIssue[] {
+	return issues.flatMap((issue) => {
+		if (issue.code !== 'invalid_union' || !issue.errors?.length) return [issue];
+		const ranked = issue.errors.map(mostSpecificIssues).sort((a, b) => {
+			const score = (branch: InputIssue[]) =>
+				branch.reduce(
+					(sum, child) =>
+						sum +
+						(child.message.includes('received undefined')
+							? -10
+							: child.path.length + 1),
+					0,
+				);
+			return score(b) - score(a);
+		});
+		return (ranked[0] ?? [issue]).map((child) => ({
+			...child,
+			path: [...issue.path, ...child.path],
+		}));
+	});
+}
 
 function describeInputIssues(
 	id: string,
 	issues: readonly InputIssue[],
 ): string {
-	return issues
+	const schema = leadsforgeOperationFor(id).input;
+	return mostSpecificIssues(issues)
 		.slice(0, 3)
 		.map((issue) => {
 			const where = maskedIssuePath(id, issue.path, 'input') || 'input';
 			const unknown = issue.keys?.length ?? 0;
+			if (issue.code === 'unrecognized_keys') {
+				const accepted = inputFieldsAt(schema, issue.path);
+				const fields = accepted.length
+					? '; ' +
+						(issue.path.length ? `${where} takes ` : 'this operation takes ') +
+						accepted.join(', ')
+					: '';
+				return `${where}: ${unknown} unknown field${unknown === 1 ? '' : 's'}${fields}`;
+			}
 			const message =
-				issue.code === 'unrecognized_keys'
-					? `${unknown} unknown field${unknown === 1 ? '' : 's'}${
-							issue.path.length === 0
-								? `; this operation takes ${
-										leadsforgeInputFields(id)
-											.map((field) => field.name)
-											.join(', ') || 'no fields'
-									}`
-								: ''
-						}`
-					: issue.message.length > 400
-						? `${issue.message.slice(0, 400)}… (see the input schema for details)`
-						: issue.message;
+				issue.message.length > 400
+					? `${issue.message.slice(0, 400)}… (see the input schema for details)`
+					: issue.message;
 			return `${where}: ${message}`;
 		})
 		.join('; ');
@@ -97,14 +120,22 @@ export function createLeadsforgeOperation<Id extends LeadsforgeOperationId>(
 			}
 			if (field.in === 'body') body[field.wire] = value;
 		}
-		if (!idempotencyKey && fields.some((field) => field.in === 'header'))
-			idempotencyKey = randomUUID();
+		const generatedKey =
+			!idempotencyKey && fields.some((field) => field.in === 'header');
+		if (generatedKey) idempotencyKey = randomUUID();
+		const idempotencyRecovery = idempotencyKey
+			? generatedKey
+				? `Reuse the idempotency key by sending idempotencyKey ${idempotencyKey} when retrying.`
+				: 'Retry with the same idempotencyKey you sent.'
+			: undefined;
 		const output = await sendLeadsforge(ctx.key, {
 			method: operation.method as 'GET' | 'POST',
 			route: operation.path,
 			path,
 			query,
 			idempotencyKey,
+			idempotencyRecovery,
+			generatedKey,
 			body:
 				operation.request === 'json' && !query.has('cursor') ? body : undefined,
 			input: errorEchoInput(values, operation.input),
@@ -117,7 +148,7 @@ export function createLeadsforgeOperation<Id extends LeadsforgeOperationId>(
 				'output',
 			);
 			throw new Error(
-				`Invalid Leadsforge response for ${id}${field ? ` at ${field}` : ''}`,
+				`Invalid Leadsforge response for ${id}${field ? ` at ${field}` : ''}${idempotencyRecovery ? `. ${idempotencyRecovery}` : ''}`,
 			);
 		}
 		if (ctx.database)
@@ -127,6 +158,10 @@ export function createLeadsforgeOperation<Id extends LeadsforgeOperationId>(
 				{ operationId: id },
 				'completed',
 			);
-		return result.data as LeadsforgeOperationOutputs[Id];
+		return (
+			generatedKey && idempotencyKey
+				? { ...(result.data as Record<string, unknown>), idempotencyKey }
+				: result.data
+		) as LeadsforgeOperationOutputs[Id];
 	};
 }

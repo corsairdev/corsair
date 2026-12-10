@@ -260,7 +260,9 @@ it('retries a 429 rejection with the same idempotency key, then stops on an empt
 		}),
 	).rejects.toMatchObject({
 		status: 503,
-		message: expect.stringContaining('Reuse the idempotency key'),
+		message: expect.stringContaining(
+			'Retry with the same idempotencyKey you sent.',
+		),
 	});
 	expect(fetchMock).toHaveBeenCalledTimes(2);
 	for (const [, request] of fetchMock.mock.calls) {
@@ -416,3 +418,54 @@ it('backs off on a concurrent-job 429 without Retry-After and retains the job ke
 		new Headers(fetchMock.mock.calls[1]?.[1]?.headers).get('Idempotency-Key'),
 	);
 }, 10_000);
+
+it.each(['{', '[]'])(
+	'returns a retry key when a 202 body cannot be used: %s',
+	async (body) => {
+		fetchMock.mockResolvedValueOnce(new Response(body, { status: 202 }));
+		const error = await api.enrichment
+			.startEmails(context, { people: [{ linkedinURL }] })
+			.catch((failure: Error) => failure);
+		const sent = new Headers(fetchMock.mock.calls[0]?.[1]?.headers).get(
+			'Idempotency-Key',
+		);
+		expect(sent).toMatch(/^[a-f0-9-]{36}$/);
+		expect((error as Error).message).toContain(`idempotencyKey ${sent}`);
+		expect(fetchMock).toHaveBeenCalledTimes(1);
+	},
+);
+
+it('returns the generated idempotency key on success', async () => {
+	reply({ jobID, status: 'in_progress' }, 202);
+	const result = await api.enrichment.startEmails(context, {
+		people: [{ linkedinURL }],
+	});
+	const sent = new Headers(fetchMock.mock.calls[0]?.[1]?.headers).get(
+		'Idempotency-Key',
+	);
+	expect(result.idempotencyKey).toBe(sent);
+});
+
+it('does not expose a caller-supplied idempotency key when the body is invalid', async () => {
+	fetchMock.mockResolvedValueOnce(new Response('{', { status: 202 }));
+	const error = await api.enrichment
+		.startEmails(context, {
+			people: [{ linkedinURL }],
+			idempotencyKey: 'caller-private-retry-key',
+		})
+		.catch((failure: Error) => failure);
+	expect((error as Error).message).toContain(
+		'Retry with the same idempotencyKey you sent.',
+	);
+	expect((error as Error).message).not.toContain('caller-private-retry-key');
+});
+
+it('keeps enum guidance and a bare ten-digit code in a vendor reason', async () => {
+	reply(
+		{ message: 'Status may be completed or failed. Reference 1234567890.' },
+		400,
+	);
+	await expect(
+		api.enrichment.listJobs(context, { limit: 10, status: 'completed' }),
+	).rejects.toThrow('Status may be completed or failed. Reference 1234567890.');
+});

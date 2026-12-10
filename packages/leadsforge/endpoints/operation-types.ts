@@ -1035,9 +1035,15 @@ export type LeadsforgeOperationOutputs = {
 	'enrichment.getJob': LeadsforgeEnrichmentJobResponse;
 	'enrichment.listJobs': LeadsforgeEnrichmentJobsListResponse;
 	'enrichment.listResults': LeadsforgeEnrichmentJobResultsResponse;
-	'enrichment.startEmails': LeadsforgeEnrichmentJobResponse;
-	'enrichment.startLinkedIn': LeadsforgeEnrichmentJobResponse;
-	'enrichment.startPhones': LeadsforgeEnrichmentJobResponse;
+	'enrichment.startEmails': LeadsforgeEnrichmentJobResponse & {
+		idempotencyKey?: string;
+	};
+	'enrichment.startLinkedIn': LeadsforgeEnrichmentJobResponse & {
+		idempotencyKey?: string;
+	};
+	'enrichment.startPhones': LeadsforgeEnrichmentJobResponse & {
+		idempotencyKey?: string;
+	};
 	'followers.getJob': LeadsforgeCompanyFollowersJobResponse;
 	'followers.listCountries': LeadsforgeFollowersCountriesResponse;
 	'followers.listDepartments': LeadsforgeFollowersDepartmentsResponse;
@@ -1047,19 +1053,25 @@ export type LeadsforgeOperationOutputs = {
 	'followers.listMetros': LeadsforgeFollowersMetrosResponse;
 	'followers.listResults': LeadsforgeCompanyFollowersResultsResponse;
 	'followers.listStates': LeadsforgeFollowersStatesResponse;
-	'followers.start': LeadsforgeCompanyFollowersJobResponse;
+	'followers.start': LeadsforgeCompanyFollowersJobResponse & {
+		idempotencyKey?: string;
+	};
 	'followersV2.draftFilters': LeadsforgeCompanyFollowersFiltersDraftResponse;
 	'followersV2.getJob': LeadsforgeFollowersV2JobResponse;
 	'followersV2.listFilters': LeadsforgeCompanyFollowersCatalogResponse;
 	'followersV2.listResults': LeadsforgeFollowersV2ResultsResponse;
-	'followersV2.start': LeadsforgeFollowersV2JobResponse;
+	'followersV2.start': LeadsforgeFollowersV2JobResponse & {
+		idempotencyKey?: string;
+	};
 	'lookalikes.listDepartments': LeadsforgeDepartmentsResponse;
 	'lookalikes.listEmployeeRanges': LeadsforgeEmployeeRangesResponse;
 	'lookalikes.listFundingStages': LeadsforgeFundingStagesResponse;
 	'lookalikes.listLocations': LeadsforgeLookalikesLocationsResponse;
 	'lookalikes.listSeniorities': LeadsforgeSenioritiesResponse;
 	'lookalikes.preview': LeadsforgeLookalikesPreviewResponse;
-	'lookalikes.search': LeadsforgeLookalikesSearchResponse;
+	'lookalikes.search': LeadsforgeLookalikesSearchResponse & {
+		idempotencyKey?: string;
+	};
 	'maps.getJob': LeadsforgeMapsSearchJobResponse;
 	'maps.getOwnerJob': LeadsforgeMapsOwnerJobResponse;
 	'maps.listCategories': LeadsforgeMapsCategoriesResponse;
@@ -1067,11 +1079,17 @@ export type LeadsforgeOperationOutputs = {
 	'maps.listOwnerJobs': LeadsforgeMapsOwnerJobsListResponse;
 	'maps.listOwnerResults': LeadsforgeMapsOwnerJobResultsResponse;
 	'maps.listResults': LeadsforgeMapsSearchJobResultsResponse;
-	'maps.startOwnerEnrichment': LeadsforgeMapsOwnerJobResponse;
-	'maps.startSearch': LeadsforgeMapsSearchJobResponse;
+	'maps.startOwnerEnrichment': LeadsforgeMapsOwnerJobResponse & {
+		idempotencyKey?: string;
+	};
+	'maps.startSearch': LeadsforgeMapsSearchJobResponse & {
+		idempotencyKey?: string;
+	};
 	'salesNavigator.count': LeadsforgeSalesNavCountResponse;
 	'salesNavigator.getJob': LeadsforgeSalesNavJobResponse;
-	'salesNavigator.start': LeadsforgeSalesNavJobResponse;
+	'salesNavigator.start': LeadsforgeSalesNavJobResponse & {
+		idempotencyKey?: string;
+	};
 	'search.countPeople': LeadsforgeSearchCountResponse;
 	'search.findPeople': LeadsforgeSearchPeopleResponse;
 	'search.listCompanyTypes': Array<LeadsforgeSearchCompanyType>;

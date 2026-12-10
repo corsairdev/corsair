@@ -4,7 +4,6 @@ import { ApiError } from 'corsair/http';
 import { asErrorRecord, redactProviderText } from './error-detail';
 
 const BASE_URL = 'https://api.leadsforge.ai/public';
-const MAX_RETRY_WAIT_MS = 60_000;
 
 const ERROR_CODES = new Set([
 	'bad_request',
@@ -50,7 +49,7 @@ function cleanResponse(value: unknown, key: string): unknown {
 		Object.entries(value)
 			.filter(
 				([name]) =>
-					!/^(?:api_?key|authorization|access_?token|password|secret|webhook_?(?:url|attempt))$/i.test(
+					!/^(?:api_?key|authorization|access_?token|password|secret|idempotency_?key|webhook_?(?:url|attempt))$/i.test(
 						name,
 					),
 			)
@@ -64,6 +63,8 @@ type LeadsforgeRequest = {
 	path: string;
 	query: URLSearchParams;
 	idempotencyKey?: string;
+	idempotencyRecovery?: string;
+	generatedKey?: boolean;
 	body?: Record<string, unknown>;
 	input: Record<string, unknown>;
 };
@@ -76,6 +77,8 @@ export async function sendLeadsforge(
 		path,
 		query,
 		idempotencyKey,
+		idempotencyRecovery: retryJob,
+		generatedKey,
 		body,
 		input,
 	}: LeadsforgeRequest,
@@ -89,9 +92,8 @@ export async function sendLeadsforge(
 	};
 	if (body) headers['Content-Type'] = 'application/json';
 	if (idempotencyKey) headers['Idempotency-Key'] = idempotencyKey;
-	const retryJob = idempotencyKey
-		? `Reuse the idempotency key by sending idempotencyKey ${idempotencyKey} when retrying. You can also find the job by clientRequestID if you supplied it.`
-		: undefined;
+
+	let retryWaitRemaining = 60_000;
 
 	for (let attempt = 0; ; attempt++) {
 		let response: Response;
@@ -116,19 +118,24 @@ export async function sendLeadsforge(
 		// A rate rejection incurs no charge. Retrying other POST responses could repeat a charge or job.
 		const retry =
 			response.status === 429 || (method === 'GET' && response.status >= 500);
-		if (retry && attempt < 3 && wait <= MAX_RETRY_WAIT_MS) {
+		if (retry && attempt < 3 && wait <= retryWaitRemaining) {
 			await response.body?.cancel().catch(() => undefined);
+			retryWaitRemaining -= wait;
 			await delay(wait);
 			continue;
 		}
 		const data: unknown = await response.json().catch(() => undefined);
 		if (response.ok) {
 			if (data === undefined)
-				throw new Error('Leadsforge returned invalid JSON');
+				throw new Error(
+					['Leadsforge returned invalid JSON.', retryJob]
+						.filter(Boolean)
+						.join(' '),
+				);
 			return cleanResponse(data, key);
 		}
 		const failure = asErrorRecord(data);
-		const redact = redactProviderText(key, input);
+		const redact = redactProviderText(key, input, 'salesforge.ai');
 		const message =
 			typeof failure.message === 'string' ? redact(failure.message) : undefined;
 		const code =
@@ -149,7 +156,8 @@ export async function sendLeadsforge(
 					? 'Service unavailable or timed out.'
 					: undefined),
 			code ? `(${code})` : undefined,
-			response.status >= 500 ? retryJob : undefined,
+			validations?.length ? validations.slice(0, 3).join('; ') : undefined,
+			retryJob,
 		]
 			.filter(Boolean)
 			.join(' ');
@@ -163,9 +171,7 @@ export async function sendLeadsforge(
 				body: {
 					message,
 					code,
-					...(response.status >= 500 && idempotencyKey
-						? { idempotencyKey }
-						: {}),
+					...(generatedKey && idempotencyKey ? { idempotencyKey } : {}),
 					...(validations ? { data: { validations } } : {}),
 				},
 			},

@@ -340,7 +340,7 @@ export const leadsforgeEndpointMeta = {
 	'maps.startOwnerEnrichment': {
 		riskLevel: 'destructive',
 		description:
-			'Find owners for up to 25 businesses from one Maps search. Provide at least one of wantEmail or wantPhone. For each business needing a fresh search, reserves maxResults times the sum of mapsOwnerEmailPrice and mapsOwnerPhonePrice for the requested channels. Missing contact data for previously found owners is processed separately, so consumedCredits can exceed reservedCredits. A concurrent owner job on the same search returns 409. Poll maps.getOwnerJob and maps.listOwnerResults.',
+			'Find owners from one Maps search. Corsair caps each call at 25 businesses. Provide wantEmail, wantPhone, or both. For fresh searches, the worst case is 25 times maxResults (up to 8) times the sum of the requested mapsOwnerEmailPrice and mapsOwnerPhonePrice. Missing email or phone for reused owners is still looked up and charged at the same prices, so consumedCredits can exceed reservedCredits. A concurrent owner job on the same search returns 409. Poll maps.getOwnerJob and maps.listOwnerResults.',
 	},
 	'maps.startSearch': {
 		riskLevel: 'destructive',
@@ -404,7 +404,7 @@ export const leadsforgeEndpointMeta = {
 	'search.suggestLocations': {
 		riskLevel: 'read',
 		description:
-			'Resolves a location string (e.g. a foreign or misspelled region name) to location values that work in the leadLocations filter. Returns region-level suggestions ranked by relevance; only values that actually match people are returned. Use it to normalize location values before search.findPeople or search.findPeople/count instead of guessing a value that silently matches nothing. Send the location string in search; without it the list is empty. limit defaults to 5 and is capped at 25.',
+			'Resolves a location string (e.g. a foreign or misspelled region name) to location values that work in the leadLocations filter. Returns region-level suggestions ranked by relevance; only values that actually match people are returned. Use it to normalize location values before search.findPeople or search.countPeople instead of guessing a value that silently matches nothing. Send the location string in search; without it the list is empty. limit defaults to 5 and is capped at 25.',
 	},
 } as const satisfies RequiredPluginEndpointMeta<
 	typeof leadsforgeEndpointsNested
