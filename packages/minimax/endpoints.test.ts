@@ -375,6 +375,34 @@ describe('ordinary text model defaults at the request boundary', () => {
 		expect(mockedRequest).not.toHaveBeenCalled();
 	});
 
+	it('rejects unsupported M4 reasoning options before sending requests', async () => {
+		mockedRequest.mockResolvedValue({ id: 'unused', input_tokens: 1 });
+
+		for (const options of [
+			{ thinking: { type: 'disabled' } },
+			{ reasoning_effort: 'none' },
+			{ reasoning_split: false },
+		]) {
+			await expect(
+				invokeWith(Chat.completion, {
+					model: 'MiniMax-M4',
+					messages: [{ role: 'user', content: 'hi' }],
+					...options,
+				}),
+			).rejects.toThrow();
+		}
+		for (const endpoint of [Chat.createResponse, Chat.estimateInputTokens]) {
+			await expect(
+				invokeWith(endpoint, {
+					model: 'MiniMax-M4',
+					input: 'hi',
+					reasoning: { effort: 'none' },
+				}),
+			).rejects.toThrow();
+		}
+		expect(mockedRequest).not.toHaveBeenCalled();
+	});
+
 	it('uses Flash for Responses and preserves multimodal input', async () => {
 		mockedRequest.mockResolvedValue({ id: 'response-default' });
 

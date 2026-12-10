@@ -40,15 +40,18 @@ const TextModelSchema = z
 	.string()
 	.min(1)
 	.default(DEFAULT_MINIMAX_TEXT_MODEL)
+	// The docs and explorer inspect the outer wrapper for optional fields.
+	.optional()
 	.describe(
 		`Recommended: ${MINIMAX_TEXT_MODELS.join(', ')}. Explicit model IDs are preserved.`,
 	);
 
-function validateFlashOptions(
+function validateReasoningOptions(
 	input: Record<string, unknown>,
 	ctx: z.RefinementCtx,
 ) {
-	if (input.model !== DEFAULT_MINIMAX_TEXT_MODEL) return;
+	const model = input.model;
+	if (model !== 'MiniMax-M3.1-Flash' && model !== 'MiniMax-M4') return;
 	const thinking = input.thinking;
 	if (
 		thinking &&
@@ -59,7 +62,7 @@ function validateFlashOptions(
 		ctx.addIssue({
 			code: 'custom',
 			path: ['thinking', 'type'],
-			message: 'Flash requires adaptive thinking',
+			message: `${model} requires adaptive thinking`,
 		});
 	}
 	const reasoning = input.reasoning;
@@ -78,7 +81,7 @@ function validateFlashOptions(
 			ctx.addIssue({
 				code: 'custom',
 				path: [path],
-				message: 'Flash effort must be low, medium, high, xhigh, or max',
+				message: `${model} effort must be low, medium, high, xhigh, or max`,
 			});
 		}
 	}
@@ -86,14 +89,14 @@ function validateFlashOptions(
 		ctx.addIssue({
 			code: 'custom',
 			path: ['service_tier'],
-			message: 'Flash does not support service_tier',
+			message: `${model} does not support service_tier`,
 		});
 	}
 	if (input.reasoning_split === false) {
 		ctx.addIssue({
 			code: 'custom',
 			path: ['reasoning_split'],
-			message: 'Flash requires separate reasoning',
+			message: `${model} requires separate reasoning`,
 		});
 	}
 }
@@ -244,7 +247,7 @@ export const ChatCompletionInputSchema = z
 		stream: z.literal(false).optional(),
 	})
 	.passthrough()
-	.superRefine(validateFlashOptions);
+	.superRefine(validateReasoningOptions);
 
 export type ChatCompletionInput = z.input<typeof ChatCompletionInputSchema>;
 
@@ -330,7 +333,7 @@ export const CreateResponseInputSchema = z
 		stream: z.literal(false).optional(),
 	})
 	.passthrough()
-	.superRefine(validateFlashOptions);
+	.superRefine(validateReasoningOptions);
 
 export type CreateResponseInput = z.input<typeof CreateResponseInputSchema>;
 
@@ -379,7 +382,7 @@ export const EstimateInputTokensInputSchema = z
 		stream: z.literal(false).optional(),
 	})
 	.passthrough()
-	.superRefine(validateFlashOptions);
+	.superRefine(validateReasoningOptions);
 
 export type EstimateInputTokensInput = z.input<
 	typeof EstimateInputTokensInputSchema
