@@ -1,0 +1,1984 @@
+---
+title: "Clio API: Contacts"
+sidebarTitle: "Contacts"
+description: "Clio API reference for Contacts: 5 `clio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Clio API reference](/plugins/clio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`contacts.create`
+
+Create a new Contact. Creates it from `data`. Clio returns only `id` and `etag` unless `fields` names more: id, etag, name, first_name, middle_name, last_name, date_of_birth, type, created_at, updated_at, prefix, title, initials, clio_connect_email, locked_clio_connect_email, client_connect_user_id, primary_email_address, secondary_email_address, primary_phone_number, secondary_phone_number, ledes_client_id, has_clio_for_clients_permission, is_client, is_clio_for_client_user, is_co_counsel, is_bill_recipient, sales_tax_number, currency, require_utbms_codes, activity_rates, addresses, custom_field_values, custom_field_set_associations, email_addresses, instant_messengers, phone_numbers, web_sites, notification_methods, account_balances, related_contacts.... Needs approval: it can delete nested records (`_deleted`).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clio.api.contacts.create({
+	data: { name: 'Contact A', type: 'Person' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_field_ids` | `number[]` | No | Filter Contact's custom_field_values to only include values for the given custom field unique identifiers. |
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  addresses?: {
+    name?: Work | Home | Billing | Other,
+    street?: string,
+    city?: string,
+    province?: string,
+    postal_code?: string,
+    country?: string
+  }[],
+  avatar?: {
+    image?: string,
+    _destroy?: boolean
+  },
+  clio_connect_email?: string,
+  co_counsel_rate?: {
+    rate?: number
+  },
+  company?: {
+    id?: number
+  },
+  currency?: {
+  },
+  custom_field_set_associations?: {
+    display_order?: number,
+    custom_field_set: {
+      id: number
+    }
+  }[],
+  custom_field_values?: {
+    value: string,
+    custom_field: {
+      id: number
+    }
+  }[],
+  date_of_birth?: string,
+  email_addresses?: {
+    name?: Work | Home | Other,
+    address?: string,
+    default_email?: boolean
+  }[],
+  first_name?: string,
+  instant_messengers?: {
+    name?: Work | Personal | Other,
+    address?: string
+  }[],
+  kyc_field_values?: {
+    field_name: string,
+    field_type: date | text | picklist,
+    field_value: string
+  }[],
+  last_name?: string,
+  ledes_client_id?: string,
+  middle_name?: string,
+  name: string,
+  phone_numbers?: {
+    name?: Work | Home | Mobile | Fax | Pager | Skype | Other,
+    number?: string,
+    default_number?: boolean
+  }[],
+  prefix?: string,
+  rate_table_assignment?: {
+    rate_table_id: number,
+    rate_table_category_id: number
+  },
+  require_utbms_codes?: boolean,
+  sales_tax_number?: string,
+  title?: string,
+  type: Person | Company,
+  web_sites?: {
+    name?: Work | Personal | Twitter | Facebook | LinkedIn | Instant Messenger | Other,
+    address?: string,
+    default_web_site?: boolean
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  name?: string | number | null,
+  first_name?: string | number | null,
+  middle_name?: string | number | null,
+  last_name?: string | number | null,
+  date_of_birth?: string | number | null,
+  type?: string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  prefix?: string | number | null,
+  title?: string | number | null,
+  initials?: string | number | null,
+  clio_connect_email?: string | number | null,
+  locked_clio_connect_email?: boolean | null,
+  client_connect_user_id?: number | string | null,
+  primary_email_address?: string | number | null,
+  secondary_email_address?: string | number | null,
+  primary_phone_number?: string | number | null,
+  secondary_phone_number?: string | number | null,
+  ledes_client_id?: string | number | null,
+  has_clio_for_clients_permission?: boolean | null,
+  is_client?: boolean | null,
+  is_clio_for_client_user?: boolean | null,
+  is_co_counsel?: boolean | null,
+  is_bill_recipient?: boolean | null,
+  sales_tax_number?: string | number | null,
+  currency?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    code?: string | number | null,
+    sign?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  require_utbms_codes?: boolean | null,
+  activity_rates?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    rate?: number | string | null,
+    flat_rate?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    contact_id?: number | string | null,
+    co_counsel_contact_id?: number | string | null
+  }[] | null,
+  addresses?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    street?: string | number | null,
+    city?: string | number | null,
+    province?: string | number | null,
+    postal_code?: string | number | null,
+    country?: string | number | null,
+    name?: string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    primary?: boolean | null
+  }[] | null,
+  custom_field_values?: {
+    id?: string | number | null,
+    etag?: string | number | null,
+    field_name?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    field_type?: string | null,
+    field_required?: boolean | null,
+    field_displayed?: boolean | null,
+    field_display_order?: number | string | null,
+    value?: string | number | null,
+    soft_deleted?: boolean | null,
+    custom_field?: {
+      id?: number | string | null,
+      etag?: string | number | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      name?: string | number | null,
+      parent_type?: string | null,
+      field_type?: string | null,
+      displayed?: boolean | null,
+      deleted?: boolean | null,
+      required?: boolean | null,
+      display_order?: number | string | null,
+      permission_level?: string | null,
+      picklist_options?: {
+        id?: number | string | null,
+        etag?: string | number | null,
+        created_at?: string | number | null,
+        updated_at?: string | number | null,
+        option?: string | number | null,
+        deleted_at?: string | number | null
+      }[] | null
+    } | null,
+    picklist_option?: {
+      id?: number | string | null,
+      etag?: string | number | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      option?: string | number | null,
+      deleted_at?: string | number | null
+    } | null,
+    matter?: {
+      id?: number | string | null,
+      display_number?: string | number | null
+    } | null,
+    contact?: {
+      id?: number | string | null,
+      etag?: string | number | null,
+      name?: string | number | null,
+      first_name?: string | number | null,
+      middle_name?: string | number | null,
+      last_name?: string | number | null,
+      date_of_birth?: string | number | null,
+      type?: string | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      prefix?: string | number | null,
+      title?: string | number | null,
+      initials?: string | number | null,
+      clio_connect_email?: string | number | null,
+      locked_clio_connect_email?: boolean | null,
+      client_connect_user_id?: number | string | null,
+      primary_email_address?: string | number | null,
+      secondary_email_address?: string | number | null,
+      primary_phone_number?: string | number | null,
+      secondary_phone_number?: string | number | null,
+      ledes_client_id?: string | number | null,
+      has_clio_for_clients_permission?: boolean | null,
+      is_client?: boolean | null,
+      is_clio_for_client_user?: boolean | null,
+      is_co_counsel?: boolean | null,
+      is_bill_recipient?: boolean | null,
+      sales_tax_number?: string | number | null,
+      currency?: {
+      } | null,
+      require_utbms_codes?: boolean | null
+    } | null
+  }[] | null,
+  custom_field_set_associations?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    display_order?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  email_addresses?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    address?: string | number | null,
+    name?: string | number | null,
+    primary?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  instant_messengers?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    address?: string | number | null,
+    name?: string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  phone_numbers?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    number?: string | number | null,
+    name?: string | null,
+    primary?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  web_sites?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    address?: string | number | null,
+    name?: string | null,
+    default_web_site?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  notification_methods?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    type?: string | null,
+    email_address?: string | number | null,
+    is_default_email_address?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  account_balances?: {
+    id?: number | string | null,
+    balance?: number | string | null,
+    type?: string | number | null,
+    name?: string | number | null,
+    currency_id?: number | string | null
+  }[] | null,
+  related_contacts?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    first_name?: string | number | null,
+    middle_name?: string | number | null,
+    last_name?: string | number | null,
+    date_of_birth?: string | number | null,
+    type?: string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    prefix?: string | number | null,
+    title?: string | number | null,
+    initials?: string | number | null,
+    clio_connect_email?: string | number | null,
+    locked_clio_connect_email?: boolean | null,
+    client_connect_user_id?: number | string | null,
+    primary_email_address?: string | number | null,
+    secondary_email_address?: string | number | null,
+    primary_phone_number?: string | number | null,
+    secondary_phone_number?: string | number | null,
+    ledes_client_id?: string | number | null,
+    has_clio_for_clients_permission?: boolean | null,
+    is_client?: boolean | null,
+    is_clio_for_client_user?: boolean | null,
+    is_co_counsel?: boolean | null,
+    is_bill_recipient?: boolean | null,
+    sales_tax_number?: string | number | null,
+    currency?: {
+    } | null,
+    require_utbms_codes?: boolean | null
+  }[] | null,
+  kyc_field_values?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    field_name?: string | number | null,
+    field_label?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    field_type?: string | null,
+    field_value?: string | number | null,
+    field_possible_values?: (string | number)[] | null,
+    group?: string | number | null
+  }[] | null,
+  primary_work_address?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    street?: string | number | null,
+    city?: string | number | null,
+    province?: string | number | null,
+    postal_code?: string | number | null,
+    country?: string | number | null,
+    name?: string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    primary?: boolean | null
+  } | null,
+  primary_address?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    street?: string | number | null,
+    city?: string | number | null,
+    province?: string | number | null,
+    postal_code?: string | number | null,
+    country?: string | number | null,
+    name?: string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    primary?: boolean | null
+  } | null,
+  secondary_address?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    street?: string | number | null,
+    city?: string | number | null,
+    province?: string | number | null,
+    postal_code?: string | number | null,
+    country?: string | number | null,
+    name?: string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    primary?: boolean | null
+  } | null,
+  company?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    first_name?: string | number | null,
+    middle_name?: string | number | null,
+    last_name?: string | number | null,
+    date_of_birth?: string | number | null,
+    type?: string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    prefix?: string | number | null,
+    title?: string | number | null,
+    initials?: string | number | null,
+    clio_connect_email?: string | number | null,
+    locked_clio_connect_email?: boolean | null,
+    client_connect_user_id?: number | string | null,
+    primary_email_address?: string | number | null,
+    secondary_email_address?: string | number | null,
+    primary_phone_number?: string | number | null,
+    secondary_phone_number?: string | number | null,
+    ledes_client_id?: string | number | null,
+    has_clio_for_clients_permission?: boolean | null,
+    is_client?: boolean | null,
+    is_clio_for_client_user?: boolean | null,
+    is_co_counsel?: boolean | null,
+    is_bill_recipient?: boolean | null,
+    sales_tax_number?: string | number | null,
+    currency?: {
+    } | null,
+    require_utbms_codes?: boolean | null
+  } | null,
+  avatar?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    url?: string | number | null,
+    _destroy?: boolean | null
+  } | null,
+  payment_profile?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    billing_setting_id?: number | string | null,
+    name?: string | number | null,
+    terms?: number | string | null,
+    discount_rate?: number | string | null,
+    discount_period?: number | string | null,
+    interest_rate?: number | string | null,
+    interest_period?: number | string | null,
+    interest_type?: string | null
+  } | null,
+  folder?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    deleted_at?: string | number | null,
+    type?: string | null,
+    locked?: boolean | null,
+    name?: string | number | null,
+    root?: boolean | null
+  } | null,
+  co_counsel_rate?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    rate?: number | string | null,
+    flat_rate?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    contact_id?: number | string | null,
+    co_counsel_contact_id?: number | string | null
+  } | null,
+  primary_web_site?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    address?: string | number | null,
+    name?: string | null,
+    default_web_site?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  legal_aid_uk_contact?: {
+    id?: number | string | null,
+    disability?: number | string | null,
+    disability_code?: string | number | null,
+    ethnicity?: number | string | null,
+    ethnicity_title?: string | number | null,
+    financially_eligible?: boolean | null,
+    gender?: number | string | null,
+    gender_title?: string | number | null,
+    national_insurance_number?: string | number | null
+  } | null,
+  italy_contact?: {
+    id?: number | string | null,
+    codice_destinatario?: string | number | null
+  } | null,
+  rate_table_assignment?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    rate_table_id?: number | string | null,
+    rate_table_category_id?: number | string | null,
+    rate_table_name?: string | number | null,
+    rate_table_category_name?: string | number | null,
+    assignable_id?: number | string | null,
+    assignable_type?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`contacts.delete`
+
+Delete a single Contact. Removes the record with this `id` from Clio.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clio.api.contacts.delete({ id: 307432 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The unique identifier for the Contact. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clio accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`contacts.get`
+
+Return the data for a single Contact. Returns what Clio holds for it. Clio returns only `id` and `etag` unless `fields` names more: id, etag, name, first_name, middle_name, last_name, date_of_birth, type, created_at, updated_at, prefix, title, initials, clio_connect_email, locked_clio_connect_email, client_connect_user_id, primary_email_address, secondary_email_address, primary_phone_number, secondary_phone_number, ledes_client_id, has_clio_for_clients_permission, is_client, is_clio_for_client_user, is_co_counsel, is_bill_recipient, sales_tax_number, currency, require_utbms_codes, activity_rates, addresses, custom_field_values, custom_field_set_associations, email_addresses, instant_messengers, phone_numbers, web_sites, notification_methods, account_balances, related_contacts....
+
+**Risk:** `read`
+
+```ts
+await corsair.clio.api.contacts.get({ id: 307432, fields: 'id,name,first_name,middle_name' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_field_ids` | `number[]` | No | Filter Contact's custom_field_values to only include values for the given custom field unique identifiers. |
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `id` | `number` | Yes | The unique identifier for the Contact. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  name?: string | number | null,
+  first_name?: string | number | null,
+  middle_name?: string | number | null,
+  last_name?: string | number | null,
+  date_of_birth?: string | number | null,
+  type?: string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  prefix?: string | number | null,
+  title?: string | number | null,
+  initials?: string | number | null,
+  clio_connect_email?: string | number | null,
+  locked_clio_connect_email?: boolean | null,
+  client_connect_user_id?: number | string | null,
+  primary_email_address?: string | number | null,
+  secondary_email_address?: string | number | null,
+  primary_phone_number?: string | number | null,
+  secondary_phone_number?: string | number | null,
+  ledes_client_id?: string | number | null,
+  has_clio_for_clients_permission?: boolean | null,
+  is_client?: boolean | null,
+  is_clio_for_client_user?: boolean | null,
+  is_co_counsel?: boolean | null,
+  is_bill_recipient?: boolean | null,
+  sales_tax_number?: string | number | null,
+  currency?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    code?: string | number | null,
+    sign?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  require_utbms_codes?: boolean | null,
+  activity_rates?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    rate?: number | string | null,
+    flat_rate?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    contact_id?: number | string | null,
+    co_counsel_contact_id?: number | string | null
+  }[] | null,
+  addresses?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    street?: string | number | null,
+    city?: string | number | null,
+    province?: string | number | null,
+    postal_code?: string | number | null,
+    country?: string | number | null,
+    name?: string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    primary?: boolean | null
+  }[] | null,
+  custom_field_values?: {
+    id?: string | number | null,
+    etag?: string | number | null,
+    field_name?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    field_type?: string | null,
+    field_required?: boolean | null,
+    field_displayed?: boolean | null,
+    field_display_order?: number | string | null,
+    value?: string | number | null,
+    soft_deleted?: boolean | null,
+    custom_field?: {
+      id?: number | string | null,
+      etag?: string | number | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      name?: string | number | null,
+      parent_type?: string | null,
+      field_type?: string | null,
+      displayed?: boolean | null,
+      deleted?: boolean | null,
+      required?: boolean | null,
+      display_order?: number | string | null,
+      permission_level?: string | null,
+      picklist_options?: {
+        id?: number | string | null,
+        etag?: string | number | null,
+        created_at?: string | number | null,
+        updated_at?: string | number | null,
+        option?: string | number | null,
+        deleted_at?: string | number | null
+      }[] | null
+    } | null,
+    picklist_option?: {
+      id?: number | string | null,
+      etag?: string | number | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      option?: string | number | null,
+      deleted_at?: string | number | null
+    } | null,
+    matter?: {
+      id?: number | string | null,
+      display_number?: string | number | null
+    } | null,
+    contact?: {
+      id?: number | string | null,
+      etag?: string | number | null,
+      name?: string | number | null,
+      first_name?: string | number | null,
+      middle_name?: string | number | null,
+      last_name?: string | number | null,
+      date_of_birth?: string | number | null,
+      type?: string | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      prefix?: string | number | null,
+      title?: string | number | null,
+      initials?: string | number | null,
+      clio_connect_email?: string | number | null,
+      locked_clio_connect_email?: boolean | null,
+      client_connect_user_id?: number | string | null,
+      primary_email_address?: string | number | null,
+      secondary_email_address?: string | number | null,
+      primary_phone_number?: string | number | null,
+      secondary_phone_number?: string | number | null,
+      ledes_client_id?: string | number | null,
+      has_clio_for_clients_permission?: boolean | null,
+      is_client?: boolean | null,
+      is_clio_for_client_user?: boolean | null,
+      is_co_counsel?: boolean | null,
+      is_bill_recipient?: boolean | null,
+      sales_tax_number?: string | number | null,
+      currency?: {
+      } | null,
+      require_utbms_codes?: boolean | null
+    } | null
+  }[] | null,
+  custom_field_set_associations?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    display_order?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  email_addresses?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    address?: string | number | null,
+    name?: string | number | null,
+    primary?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  instant_messengers?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    address?: string | number | null,
+    name?: string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  phone_numbers?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    number?: string | number | null,
+    name?: string | null,
+    primary?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  web_sites?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    address?: string | number | null,
+    name?: string | null,
+    default_web_site?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  notification_methods?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    type?: string | null,
+    email_address?: string | number | null,
+    is_default_email_address?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  account_balances?: {
+    id?: number | string | null,
+    balance?: number | string | null,
+    type?: string | number | null,
+    name?: string | number | null,
+    currency_id?: number | string | null
+  }[] | null,
+  related_contacts?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    first_name?: string | number | null,
+    middle_name?: string | number | null,
+    last_name?: string | number | null,
+    date_of_birth?: string | number | null,
+    type?: string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    prefix?: string | number | null,
+    title?: string | number | null,
+    initials?: string | number | null,
+    clio_connect_email?: string | number | null,
+    locked_clio_connect_email?: boolean | null,
+    client_connect_user_id?: number | string | null,
+    primary_email_address?: string | number | null,
+    secondary_email_address?: string | number | null,
+    primary_phone_number?: string | number | null,
+    secondary_phone_number?: string | number | null,
+    ledes_client_id?: string | number | null,
+    has_clio_for_clients_permission?: boolean | null,
+    is_client?: boolean | null,
+    is_clio_for_client_user?: boolean | null,
+    is_co_counsel?: boolean | null,
+    is_bill_recipient?: boolean | null,
+    sales_tax_number?: string | number | null,
+    currency?: {
+    } | null,
+    require_utbms_codes?: boolean | null
+  }[] | null,
+  kyc_field_values?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    field_name?: string | number | null,
+    field_label?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    field_type?: string | null,
+    field_value?: string | number | null,
+    field_possible_values?: (string | number)[] | null,
+    group?: string | number | null
+  }[] | null,
+  primary_work_address?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    street?: string | number | null,
+    city?: string | number | null,
+    province?: string | number | null,
+    postal_code?: string | number | null,
+    country?: string | number | null,
+    name?: string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    primary?: boolean | null
+  } | null,
+  primary_address?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    street?: string | number | null,
+    city?: string | number | null,
+    province?: string | number | null,
+    postal_code?: string | number | null,
+    country?: string | number | null,
+    name?: string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    primary?: boolean | null
+  } | null,
+  secondary_address?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    street?: string | number | null,
+    city?: string | number | null,
+    province?: string | number | null,
+    postal_code?: string | number | null,
+    country?: string | number | null,
+    name?: string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    primary?: boolean | null
+  } | null,
+  company?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    first_name?: string | number | null,
+    middle_name?: string | number | null,
+    last_name?: string | number | null,
+    date_of_birth?: string | number | null,
+    type?: string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    prefix?: string | number | null,
+    title?: string | number | null,
+    initials?: string | number | null,
+    clio_connect_email?: string | number | null,
+    locked_clio_connect_email?: boolean | null,
+    client_connect_user_id?: number | string | null,
+    primary_email_address?: string | number | null,
+    secondary_email_address?: string | number | null,
+    primary_phone_number?: string | number | null,
+    secondary_phone_number?: string | number | null,
+    ledes_client_id?: string | number | null,
+    has_clio_for_clients_permission?: boolean | null,
+    is_client?: boolean | null,
+    is_clio_for_client_user?: boolean | null,
+    is_co_counsel?: boolean | null,
+    is_bill_recipient?: boolean | null,
+    sales_tax_number?: string | number | null,
+    currency?: {
+    } | null,
+    require_utbms_codes?: boolean | null
+  } | null,
+  avatar?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    url?: string | number | null,
+    _destroy?: boolean | null
+  } | null,
+  payment_profile?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    billing_setting_id?: number | string | null,
+    name?: string | number | null,
+    terms?: number | string | null,
+    discount_rate?: number | string | null,
+    discount_period?: number | string | null,
+    interest_rate?: number | string | null,
+    interest_period?: number | string | null,
+    interest_type?: string | null
+  } | null,
+  folder?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    deleted_at?: string | number | null,
+    type?: string | null,
+    locked?: boolean | null,
+    name?: string | number | null,
+    root?: boolean | null
+  } | null,
+  co_counsel_rate?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    rate?: number | string | null,
+    flat_rate?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    contact_id?: number | string | null,
+    co_counsel_contact_id?: number | string | null
+  } | null,
+  primary_web_site?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    address?: string | number | null,
+    name?: string | null,
+    default_web_site?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  legal_aid_uk_contact?: {
+    id?: number | string | null,
+    disability?: number | string | null,
+    disability_code?: string | number | null,
+    ethnicity?: number | string | null,
+    ethnicity_title?: string | number | null,
+    financially_eligible?: boolean | null,
+    gender?: number | string | null,
+    gender_title?: string | number | null,
+    national_insurance_number?: string | number | null
+  } | null,
+  italy_contact?: {
+    id?: number | string | null,
+    codice_destinatario?: string | number | null
+  } | null,
+  rate_table_assignment?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    rate_table_id?: number | string | null,
+    rate_table_category_id?: number | string | null,
+    rate_table_name?: string | number | null,
+    rate_table_category_name?: string | number | null,
+    assignable_id?: number | string | null,
+    assignable_type?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`contacts.list`
+
+Return the data for all Contacts. Returns what Clio holds for it. Clio returns only `id` and `etag` unless `fields` names more: id, etag, name, first_name, middle_name, last_name, date_of_birth, type, created_at, updated_at, prefix, title, initials, clio_connect_email, locked_clio_connect_email, client_connect_user_id, primary_email_address, secondary_email_address, primary_phone_number, secondary_phone_number, ledes_client_id, has_clio_for_clients_permission, is_client, is_clio_for_client_user, is_co_counsel, is_bill_recipient, sales_tax_number, currency, require_utbms_codes, activity_rates, addresses, custom_field_values, custom_field_set_associations, email_addresses, instant_messengers, phone_numbers, web_sites, notification_methods, account_balances, related_contacts....
+
+**Risk:** `read`
+
+```ts
+await corsair.clio.api.contacts.list({ fields: 'id,name,first_name,middle_name' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_only` | `boolean` | No | Filter Contact records to those that are clients. |
+| `clio_connect_only` | `boolean` | No | Filter Contact records to those that are Clio Connect users. |
+| `created_since` | `string` | No | Filter Contact records to those having the `created_at` field after a specific time. (Expects an ISO-8601 timestamp). |
+| `custom_field_ids` | `number[]` | No | Filter Contact's custom_field_values to only include values for the given custom field unique identifiers. |
+| `custom_field_values` | `= \| < \| > \| <= \| >=` | No | Filter records to only those with the given custom field(s) set. The value is compared using the operator provided, or, if the value type only supports one operator, the supported operator is used. In the latter case, no check for operator is performed on the input string. The key for the custom field value filter is the custom_field.id. e.g. `custom_field_values[12345]` If an operator is used for a type that does not support it, an `400 Bad Request` is returned. *Supported operators:* * `checkbox`, `contact`, `matter`, `picklist` : `=` e.g. `?custom_field_values[1]=42` * `currency`, `date`, `time`, `numeric` : `=`, `<`, `>`, `<=`, `>=` e.g. `?custom_field_values[1]=>=105.4` * `email`, `text_area`, `text_line`, `url` : `=` e.g. `?custom_field_values[1]=url_encoded` *Multiple conditions for the same custom field:* If you want to use more than one operator to filter a custom field, you can do so by passing in an array of values. e.g. `?custom_field_values[1]=[<=50, >=45]` |
+| `email_only` | `boolean` | No | Filter Contact records to those that have email addresses. |
+| `exclude_ids` | `number[]` | No | Filter Contact records to those who are not included in the given list of unique identifiers. |
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `ids` | `number[]` | No | Filter Contact records to those having the specified unique identifiers. |
+| `initial` | `A \| B \| C \| D \| E \| F \| G \| H \| I \| J \| K \| L \| M \| N \| O \| P \| Q \| R \| S \| T \| U \| V \| W \| X \| Y \| Z` | No | Filter Contact records to those where the last name or company name start with the given initial. |
+| `limit` | `number` | No | A limit on the number of Contact records to be returned. Limit can range between 1 and 200. Default: `200`. |
+| `order` | `id(asc) \| id(desc) \| name(asc) \| name(desc) \| shared_at(asc) \| shared_at(desc)` | No | Orders the Contact records by the given field. Default: `id(asc)`. |
+| `page_token` | `string` | No | A token specifying which page to return. |
+| `query` | `string` | No | Wildcard search for name, title, email address, address, phone number, web site, instant messenger address, custom fields, related matter name, or company name matching a given string. |
+| `shared_resource_id` | `number` | No | Filter Contact records to those that currently have access to a given shared resource. |
+| `type` | `Company \| Person` | No | Filter Contact records to those that match the given type. |
+| `updated_since` | `string` | No | Filter Contact records to those having the `updated_at` field after a specific time. (Expects an ISO-8601 timestamp). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Contact List Response |
+| `meta` | `object \| null` | No | Paging: follow `paging.next` (or pass its `page_token`) for the next page. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  name?: string | number | null,
+  first_name?: string | number | null,
+  middle_name?: string | number | null,
+  last_name?: string | number | null,
+  date_of_birth?: string | number | null,
+  type?: string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  prefix?: string | number | null,
+  title?: string | number | null,
+  initials?: string | number | null,
+  clio_connect_email?: string | number | null,
+  locked_clio_connect_email?: boolean | null,
+  client_connect_user_id?: number | string | null,
+  primary_email_address?: string | number | null,
+  secondary_email_address?: string | number | null,
+  primary_phone_number?: string | number | null,
+  secondary_phone_number?: string | number | null,
+  ledes_client_id?: string | number | null,
+  has_clio_for_clients_permission?: boolean | null,
+  is_client?: boolean | null,
+  is_clio_for_client_user?: boolean | null,
+  is_co_counsel?: boolean | null,
+  is_bill_recipient?: boolean | null,
+  sales_tax_number?: string | number | null,
+  currency?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    code?: string | number | null,
+    sign?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  require_utbms_codes?: boolean | null,
+  activity_rates?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    rate?: number | string | null,
+    flat_rate?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    contact_id?: number | string | null,
+    co_counsel_contact_id?: number | string | null
+  }[] | null,
+  addresses?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    street?: string | number | null,
+    city?: string | number | null,
+    province?: string | number | null,
+    postal_code?: string | number | null,
+    country?: string | number | null,
+    name?: string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    primary?: boolean | null
+  }[] | null,
+  custom_field_values?: {
+    id?: string | number | null,
+    etag?: string | number | null,
+    field_name?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    field_type?: string | null,
+    field_required?: boolean | null,
+    field_displayed?: boolean | null,
+    field_display_order?: number | string | null,
+    value?: string | number | null,
+    soft_deleted?: boolean | null,
+    custom_field?: {
+      id?: number | string | null,
+      etag?: string | number | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      name?: string | number | null,
+      parent_type?: string | null,
+      field_type?: string | null,
+      displayed?: boolean | null,
+      deleted?: boolean | null,
+      required?: boolean | null,
+      display_order?: number | string | null,
+      permission_level?: string | null,
+      picklist_options?: {
+        id?: number | string | null,
+        etag?: string | number | null,
+        created_at?: string | number | null,
+        updated_at?: string | number | null,
+        option?: string | number | null,
+        deleted_at?: string | number | null
+      }[] | null
+    } | null,
+    picklist_option?: {
+      id?: number | string | null,
+      etag?: string | number | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      option?: string | number | null,
+      deleted_at?: string | number | null
+    } | null,
+    matter?: {
+      id?: number | string | null,
+      display_number?: string | number | null
+    } | null,
+    contact?: {
+      id?: number | string | null,
+      etag?: string | number | null,
+      name?: string | number | null,
+      first_name?: string | number | null,
+      middle_name?: string | number | null,
+      last_name?: string | number | null,
+      date_of_birth?: string | number | null,
+      type?: string | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      prefix?: string | number | null,
+      title?: string | number | null,
+      initials?: string | number | null,
+      clio_connect_email?: string | number | null,
+      locked_clio_connect_email?: boolean | null,
+      client_connect_user_id?: number | string | null,
+      primary_email_address?: string | number | null,
+      secondary_email_address?: string | number | null,
+      primary_phone_number?: string | number | null,
+      secondary_phone_number?: string | number | null,
+      ledes_client_id?: string | number | null,
+      has_clio_for_clients_permission?: boolean | null,
+      is_client?: boolean | null,
+      is_clio_for_client_user?: boolean | null,
+      is_co_counsel?: boolean | null,
+      is_bill_recipient?: boolean | null,
+      sales_tax_number?: string | number | null,
+      currency?: {
+      } | null,
+      require_utbms_codes?: boolean | null
+    } | null
+  }[] | null,
+  custom_field_set_associations?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    display_order?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  email_addresses?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    address?: string | number | null,
+    name?: string | number | null,
+    primary?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  instant_messengers?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    address?: string | number | null,
+    name?: string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  phone_numbers?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    number?: string | number | null,
+    name?: string | null,
+    primary?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  web_sites?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    address?: string | number | null,
+    name?: string | null,
+    default_web_site?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  notification_methods?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    type?: string | null,
+    email_address?: string | number | null,
+    is_default_email_address?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  account_balances?: {
+    id?: number | string | null,
+    balance?: number | string | null,
+    type?: string | number | null,
+    name?: string | number | null,
+    currency_id?: number | string | null
+  }[] | null,
+  related_contacts?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    first_name?: string | number | null,
+    middle_name?: string | number | null,
+    last_name?: string | number | null,
+    date_of_birth?: string | number | null,
+    type?: string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    prefix?: string | number | null,
+    title?: string | number | null,
+    initials?: string | number | null,
+    clio_connect_email?: string | number | null,
+    locked_clio_connect_email?: boolean | null,
+    client_connect_user_id?: number | string | null,
+    primary_email_address?: string | number | null,
+    secondary_email_address?: string | number | null,
+    primary_phone_number?: string | number | null,
+    secondary_phone_number?: string | number | null,
+    ledes_client_id?: string | number | null,
+    has_clio_for_clients_permission?: boolean | null,
+    is_client?: boolean | null,
+    is_clio_for_client_user?: boolean | null,
+    is_co_counsel?: boolean | null,
+    is_bill_recipient?: boolean | null,
+    sales_tax_number?: string | number | null,
+    currency?: {
+    } | null,
+    require_utbms_codes?: boolean | null
+  }[] | null,
+  kyc_field_values?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    field_name?: string | number | null,
+    field_label?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    field_type?: string | null,
+    field_value?: string | number | null,
+    field_possible_values?: (string | number)[] | null,
+    group?: string | number | null
+  }[] | null,
+  primary_work_address?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    street?: string | number | null,
+    city?: string | number | null,
+    province?: string | number | null,
+    postal_code?: string | number | null,
+    country?: string | number | null,
+    name?: string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    primary?: boolean | null
+  } | null,
+  primary_address?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    street?: string | number | null,
+    city?: string | number | null,
+    province?: string | number | null,
+    postal_code?: string | number | null,
+    country?: string | number | null,
+    name?: string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    primary?: boolean | null
+  } | null,
+  secondary_address?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    street?: string | number | null,
+    city?: string | number | null,
+    province?: string | number | null,
+    postal_code?: string | number | null,
+    country?: string | number | null,
+    name?: string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    primary?: boolean | null
+  } | null,
+  company?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    first_name?: string | number | null,
+    middle_name?: string | number | null,
+    last_name?: string | number | null,
+    date_of_birth?: string | number | null,
+    type?: string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    prefix?: string | number | null,
+    title?: string | number | null,
+    initials?: string | number | null,
+    clio_connect_email?: string | number | null,
+    locked_clio_connect_email?: boolean | null,
+    client_connect_user_id?: number | string | null,
+    primary_email_address?: string | number | null,
+    secondary_email_address?: string | number | null,
+    primary_phone_number?: string | number | null,
+    secondary_phone_number?: string | number | null,
+    ledes_client_id?: string | number | null,
+    has_clio_for_clients_permission?: boolean | null,
+    is_client?: boolean | null,
+    is_clio_for_client_user?: boolean | null,
+    is_co_counsel?: boolean | null,
+    is_bill_recipient?: boolean | null,
+    sales_tax_number?: string | number | null,
+    currency?: {
+    } | null,
+    require_utbms_codes?: boolean | null
+  } | null,
+  avatar?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    url?: string | number | null,
+    _destroy?: boolean | null
+  } | null,
+  payment_profile?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    billing_setting_id?: number | string | null,
+    name?: string | number | null,
+    terms?: number | string | null,
+    discount_rate?: number | string | null,
+    discount_period?: number | string | null,
+    interest_rate?: number | string | null,
+    interest_period?: number | string | null,
+    interest_type?: string | null
+  } | null,
+  folder?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    deleted_at?: string | number | null,
+    type?: string | null,
+    locked?: boolean | null,
+    name?: string | number | null,
+    root?: boolean | null
+  } | null,
+  co_counsel_rate?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    rate?: number | string | null,
+    flat_rate?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    contact_id?: number | string | null,
+    co_counsel_contact_id?: number | string | null
+  } | null,
+  primary_web_site?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    address?: string | number | null,
+    name?: string | null,
+    default_web_site?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  legal_aid_uk_contact?: {
+    id?: number | string | null,
+    disability?: number | string | null,
+    disability_code?: string | number | null,
+    ethnicity?: number | string | null,
+    ethnicity_title?: string | number | null,
+    financially_eligible?: boolean | null,
+    gender?: number | string | null,
+    gender_title?: string | number | null,
+    national_insurance_number?: string | number | null
+  } | null,
+  italy_contact?: {
+    id?: number | string | null,
+    codice_destinatario?: string | number | null
+  } | null,
+  rate_table_assignment?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    rate_table_id?: number | string | null,
+    rate_table_category_id?: number | string | null,
+    rate_table_name?: string | number | null,
+    rate_table_category_name?: string | number | null,
+    assignable_id?: number | string | null,
+    assignable_type?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  paging?: {
+    previous?: string | number | null,
+    next?: string | number | null
+  } | null,
+  records?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`contacts.update`
+
+Update a single Contact. Changes only the fields given in `data`. Clio returns only `id` and `etag` unless `fields` names more: id, etag, name, first_name, middle_name, last_name, date_of_birth, type, created_at, updated_at, prefix, title, initials, clio_connect_email, locked_clio_connect_email, client_connect_user_id, primary_email_address, secondary_email_address, primary_phone_number, secondary_phone_number, ledes_client_id, has_clio_for_clients_permission, is_client, is_clio_for_client_user, is_co_counsel, is_bill_recipient, sales_tax_number, currency, require_utbms_codes, activity_rates, addresses, custom_field_values, custom_field_set_associations, email_addresses, instant_messengers, phone_numbers, web_sites, notification_methods, account_balances, related_contacts.... Needs approval: it can delete nested records (`_deleted`).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clio.api.contacts.update({
+	id: 307432,
+	data: {
+		addresses: [{ name: 'Work' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `if_match` | `string` | No | The server will update the requested resource and send back a 200 status, but only if value in the header matches the existing resource's [ETag](#section/ETags). |
+| `custom_field_ids` | `number[]` | No | Filter Contact's custom_field_values to only include values for the given custom field unique identifiers. |
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `id` | `number` | Yes | The unique identifier for the Contact. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  addresses?: {
+    name?: Work | Home | Billing | Other,
+    street?: string,
+    city?: string,
+    province?: string,
+    postal_code?: string,
+    country?: string,
+    id?: number,
+    _destroy?: boolean
+  }[],
+  avatar?: {
+    image?: string,
+    _destroy?: boolean
+  },
+  clio_connect_email?: string,
+  co_counsel_rate?: {
+    rate?: number
+  },
+  company?: {
+    id?: number
+  },
+  currency?: {
+  },
+  custom_field_set_associations?: {
+    id?: number,
+    display_order?: number,
+    custom_field_set?: {
+      id?: number
+    },
+    _destroy?: boolean
+  }[],
+  custom_field_values?: {
+    value?: string,
+    custom_field?: {
+      id?: number
+    },
+    id?: string,
+    _destroy?: boolean
+  }[],
+  date_of_birth?: string,
+  email_addresses?: {
+    id?: number,
+    name?: Work | Home | Other,
+    address?: string,
+    default_email?: boolean,
+    _destroy?: boolean
+  }[],
+  first_name?: string,
+  instant_messengers?: {
+    name?: Work | Personal | Other,
+    address?: string,
+    id?: number,
+    _destroy?: boolean
+  }[],
+  kyc_field_values?: {
+    id?: number,
+    field_name?: string,
+    field_type?: date | text | picklist,
+    field_value?: string
+  }[],
+  last_name?: string,
+  ledes_client_id?: string,
+  middle_name?: string,
+  name?: string,
+  phone_numbers?: {
+    name?: Work | Home | Mobile | Fax | Pager | Skype | Other,
+    number?: string,
+    default_number?: boolean,
+    id?: number,
+    _destroy?: boolean
+  }[],
+  prefix?: string,
+  rate_table_assignment?: {
+    rate_table_id?: number,
+    rate_table_category_id?: number
+  },
+  require_utbms_codes?: boolean,
+  sales_tax_number?: string,
+  title?: string,
+  type?: Person | Company,
+  web_sites?: {
+    name?: Work | Personal | Twitter | Facebook | LinkedIn | Instant Messenger | Other,
+    address?: string,
+    id?: number,
+    default_web_site?: boolean,
+    _destroy?: boolean
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  name?: string | number | null,
+  first_name?: string | number | null,
+  middle_name?: string | number | null,
+  last_name?: string | number | null,
+  date_of_birth?: string | number | null,
+  type?: string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  prefix?: string | number | null,
+  title?: string | number | null,
+  initials?: string | number | null,
+  clio_connect_email?: string | number | null,
+  locked_clio_connect_email?: boolean | null,
+  client_connect_user_id?: number | string | null,
+  primary_email_address?: string | number | null,
+  secondary_email_address?: string | number | null,
+  primary_phone_number?: string | number | null,
+  secondary_phone_number?: string | number | null,
+  ledes_client_id?: string | number | null,
+  has_clio_for_clients_permission?: boolean | null,
+  is_client?: boolean | null,
+  is_clio_for_client_user?: boolean | null,
+  is_co_counsel?: boolean | null,
+  is_bill_recipient?: boolean | null,
+  sales_tax_number?: string | number | null,
+  currency?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    code?: string | number | null,
+    sign?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  require_utbms_codes?: boolean | null,
+  activity_rates?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    rate?: number | string | null,
+    flat_rate?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    contact_id?: number | string | null,
+    co_counsel_contact_id?: number | string | null
+  }[] | null,
+  addresses?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    street?: string | number | null,
+    city?: string | number | null,
+    province?: string | number | null,
+    postal_code?: string | number | null,
+    country?: string | number | null,
+    name?: string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    primary?: boolean | null
+  }[] | null,
+  custom_field_values?: {
+    id?: string | number | null,
+    etag?: string | number | null,
+    field_name?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    field_type?: string | null,
+    field_required?: boolean | null,
+    field_displayed?: boolean | null,
+    field_display_order?: number | string | null,
+    value?: string | number | null,
+    soft_deleted?: boolean | null,
+    custom_field?: {
+      id?: number | string | null,
+      etag?: string | number | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      name?: string | number | null,
+      parent_type?: string | null,
+      field_type?: string | null,
+      displayed?: boolean | null,
+      deleted?: boolean | null,
+      required?: boolean | null,
+      display_order?: number | string | null,
+      permission_level?: string | null,
+      picklist_options?: {
+        id?: number | string | null,
+        etag?: string | number | null,
+        created_at?: string | number | null,
+        updated_at?: string | number | null,
+        option?: string | number | null,
+        deleted_at?: string | number | null
+      }[] | null
+    } | null,
+    picklist_option?: {
+      id?: number | string | null,
+      etag?: string | number | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      option?: string | number | null,
+      deleted_at?: string | number | null
+    } | null,
+    matter?: {
+      id?: number | string | null,
+      display_number?: string | number | null
+    } | null,
+    contact?: {
+      id?: number | string | null,
+      etag?: string | number | null,
+      name?: string | number | null,
+      first_name?: string | number | null,
+      middle_name?: string | number | null,
+      last_name?: string | number | null,
+      date_of_birth?: string | number | null,
+      type?: string | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      prefix?: string | number | null,
+      title?: string | number | null,
+      initials?: string | number | null,
+      clio_connect_email?: string | number | null,
+      locked_clio_connect_email?: boolean | null,
+      client_connect_user_id?: number | string | null,
+      primary_email_address?: string | number | null,
+      secondary_email_address?: string | number | null,
+      primary_phone_number?: string | number | null,
+      secondary_phone_number?: string | number | null,
+      ledes_client_id?: string | number | null,
+      has_clio_for_clients_permission?: boolean | null,
+      is_client?: boolean | null,
+      is_clio_for_client_user?: boolean | null,
+      is_co_counsel?: boolean | null,
+      is_bill_recipient?: boolean | null,
+      sales_tax_number?: string | number | null,
+      currency?: {
+      } | null,
+      require_utbms_codes?: boolean | null
+    } | null
+  }[] | null,
+  custom_field_set_associations?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    display_order?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  email_addresses?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    address?: string | number | null,
+    name?: string | number | null,
+    primary?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  instant_messengers?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    address?: string | number | null,
+    name?: string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  phone_numbers?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    number?: string | number | null,
+    name?: string | null,
+    primary?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  web_sites?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    address?: string | number | null,
+    name?: string | null,
+    default_web_site?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  notification_methods?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    type?: string | null,
+    email_address?: string | number | null,
+    is_default_email_address?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  account_balances?: {
+    id?: number | string | null,
+    balance?: number | string | null,
+    type?: string | number | null,
+    name?: string | number | null,
+    currency_id?: number | string | null
+  }[] | null,
+  related_contacts?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    first_name?: string | number | null,
+    middle_name?: string | number | null,
+    last_name?: string | number | null,
+    date_of_birth?: string | number | null,
+    type?: string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    prefix?: string | number | null,
+    title?: string | number | null,
+    initials?: string | number | null,
+    clio_connect_email?: string | number | null,
+    locked_clio_connect_email?: boolean | null,
+    client_connect_user_id?: number | string | null,
+    primary_email_address?: string | number | null,
+    secondary_email_address?: string | number | null,
+    primary_phone_number?: string | number | null,
+    secondary_phone_number?: string | number | null,
+    ledes_client_id?: string | number | null,
+    has_clio_for_clients_permission?: boolean | null,
+    is_client?: boolean | null,
+    is_clio_for_client_user?: boolean | null,
+    is_co_counsel?: boolean | null,
+    is_bill_recipient?: boolean | null,
+    sales_tax_number?: string | number | null,
+    currency?: {
+    } | null,
+    require_utbms_codes?: boolean | null
+  }[] | null,
+  kyc_field_values?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    field_name?: string | number | null,
+    field_label?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    field_type?: string | null,
+    field_value?: string | number | null,
+    field_possible_values?: (string | number)[] | null,
+    group?: string | number | null
+  }[] | null,
+  primary_work_address?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    street?: string | number | null,
+    city?: string | number | null,
+    province?: string | number | null,
+    postal_code?: string | number | null,
+    country?: string | number | null,
+    name?: string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    primary?: boolean | null
+  } | null,
+  primary_address?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    street?: string | number | null,
+    city?: string | number | null,
+    province?: string | number | null,
+    postal_code?: string | number | null,
+    country?: string | number | null,
+    name?: string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    primary?: boolean | null
+  } | null,
+  secondary_address?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    street?: string | number | null,
+    city?: string | number | null,
+    province?: string | number | null,
+    postal_code?: string | number | null,
+    country?: string | number | null,
+    name?: string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    primary?: boolean | null
+  } | null,
+  company?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    first_name?: string | number | null,
+    middle_name?: string | number | null,
+    last_name?: string | number | null,
+    date_of_birth?: string | number | null,
+    type?: string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    prefix?: string | number | null,
+    title?: string | number | null,
+    initials?: string | number | null,
+    clio_connect_email?: string | number | null,
+    locked_clio_connect_email?: boolean | null,
+    client_connect_user_id?: number | string | null,
+    primary_email_address?: string | number | null,
+    secondary_email_address?: string | number | null,
+    primary_phone_number?: string | number | null,
+    secondary_phone_number?: string | number | null,
+    ledes_client_id?: string | number | null,
+    has_clio_for_clients_permission?: boolean | null,
+    is_client?: boolean | null,
+    is_clio_for_client_user?: boolean | null,
+    is_co_counsel?: boolean | null,
+    is_bill_recipient?: boolean | null,
+    sales_tax_number?: string | number | null,
+    currency?: {
+    } | null,
+    require_utbms_codes?: boolean | null
+  } | null,
+  avatar?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    url?: string | number | null,
+    _destroy?: boolean | null
+  } | null,
+  payment_profile?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    billing_setting_id?: number | string | null,
+    name?: string | number | null,
+    terms?: number | string | null,
+    discount_rate?: number | string | null,
+    discount_period?: number | string | null,
+    interest_rate?: number | string | null,
+    interest_period?: number | string | null,
+    interest_type?: string | null
+  } | null,
+  folder?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    deleted_at?: string | number | null,
+    type?: string | null,
+    locked?: boolean | null,
+    name?: string | number | null,
+    root?: boolean | null
+  } | null,
+  co_counsel_rate?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    rate?: number | string | null,
+    flat_rate?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    contact_id?: number | string | null,
+    co_counsel_contact_id?: number | string | null
+  } | null,
+  primary_web_site?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    address?: string | number | null,
+    name?: string | null,
+    default_web_site?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  legal_aid_uk_contact?: {
+    id?: number | string | null,
+    disability?: number | string | null,
+    disability_code?: string | number | null,
+    ethnicity?: number | string | null,
+    ethnicity_title?: string | number | null,
+    financially_eligible?: boolean | null,
+    gender?: number | string | null,
+    gender_title?: string | number | null,
+    national_insurance_number?: string | number | null
+  } | null,
+  italy_contact?: {
+    id?: number | string | null,
+    codice_destinatario?: string | number | null
+  } | null,
+  rate_table_assignment?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    rate_table_id?: number | string | null,
+    rate_table_category_id?: number | string | null,
+    rate_table_name?: string | number | null,
+    rate_table_category_name?: string | number | null,
+    assignable_id?: number | string | null,
+    assignable_type?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
