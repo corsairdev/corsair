@@ -694,6 +694,32 @@ const KEPT_FIELDS: ReadonlySet<string> = new Set([
 const IDENTIFIER_KEY =
 	/(?:^|_)(?:id|ids|no|num|number|account|phone|zip|ssn|ein|tin)$|[a-z](?:Id|Ids|No|Num|Number)$/;
 
+/**
+ * The error body's own field names, which the message is read from. They are
+ * never caller data, so a sent value that matches one (a free-form key `user`
+ * inside `user_message`) leaves them in place; their values are still scrubbed.
+ */
+const ENVELOPE_KEYS: ReadonlySet<string> = new Set([
+	'status',
+	'user_message',
+	'developer_message',
+	'data',
+	'code',
+	'reason',
+	'error_code',
+	'type',
+	'error',
+	'error_description',
+	'message',
+	'detail',
+	'errors',
+	'nested_errors',
+	'details',
+	'field',
+	'title',
+	'is_success',
+]);
+
 type SentString = { text: string; wholeWord: boolean };
 
 /**
@@ -879,32 +905,6 @@ function scrubText(text: string, sent: SentString[]): string {
  * email address and phone number with [email] / [phone], sent or not.
  */
 // `unknown` because the error body is untrusted provider JSON.
-/**
- * The error body's own field names, which the message is read from. They are
- * never caller data, so a sent value that matches one (a free-form key `user`
- * inside `user_message`) leaves them in place; their values are still scrubbed.
- */
-const ENVELOPE_KEYS: ReadonlySet<string> = new Set([
-	'status',
-	'user_message',
-	'developer_message',
-	'data',
-	'code',
-	'reason',
-	'error_code',
-	'type',
-	'error',
-	'error_description',
-	'message',
-	'detail',
-	'errors',
-	'nested_errors',
-	'details',
-	'field',
-	'title',
-	'is_success',
-]);
-
 function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
 	if (typeof value === 'string') return scrubText(value, sent);
