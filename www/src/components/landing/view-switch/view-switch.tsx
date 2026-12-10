@@ -24,7 +24,7 @@ function Toggle({
 			role="group"
 			aria-label="Show this page for"
 			className={cn(
-				'inline-flex rounded-full border border-[#1c1c1c]/10 bg-white p-0.5 font-[family-name:var(--landing-font-mono)] text-[12px]',
+				'inline-flex rounded-full border border-foreground/10 bg-card p-0.5 font-[family-name:var(--font-code)] text-[12px]',
 				className,
 			)}
 		>
@@ -35,10 +35,10 @@ function Toggle({
 					aria-pressed={view === option}
 					onClick={() => onChange(option)}
 					className={cn(
-						'rounded-full px-3 py-1 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4a38f5]',
+						'rounded-full px-3 py-1 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
 						view === option
-							? 'bg-[#4a38f5]/10 text-[#3d2ee0]'
-							: 'text-[#1c1c1c99] hover:text-[#1c1c1c]',
+							? 'bg-primary/10 text-primary/85'
+							: 'text-muted-foreground hover:text-foreground',
 					)}
 				>
 					{option}
@@ -73,19 +73,19 @@ function MachineView({
 				<div className="flex items-center gap-4 text-[13px]">
 					<a
 						href="/index.md"
-						className="font-medium text-[#4a38f5] no-underline hover:underline"
+						className="font-medium text-primary no-underline hover:underline"
 					>
 						index.md
 					</a>
 					<a
 						href="/skill.md"
-						className="font-medium text-[#4a38f5] no-underline hover:underline"
+						className="font-medium text-primary no-underline hover:underline"
 					>
 						skill.md
 					</a>
 					<a
 						href="/auth.md"
-						className="font-medium text-[#4a38f5] no-underline hover:underline"
+						className="font-medium text-primary no-underline hover:underline"
 					>
 						auth.md
 					</a>
@@ -94,7 +94,7 @@ function MachineView({
 						onClick={() => {
 							void copy();
 						}}
-						className="inline-flex items-center gap-1.5 font-medium text-[#1c1c1c] hover:text-[#4a38f5]"
+						className="inline-flex items-center gap-1.5 font-medium text-foreground hover:text-primary"
 					>
 						{copied ? (
 							<Check size={14} weight="bold" aria-hidden />
@@ -105,7 +105,7 @@ function MachineView({
 					</button>
 				</div>
 			</div>
-			<pre className="mt-4 overflow-x-auto whitespace-pre-wrap break-words rounded-xl border border-[#1c1c1c]/10 bg-white p-5 font-[family-name:var(--landing-font-mono)] text-[13px] leading-relaxed text-[#1c1c1c] sm:p-6">
+			<pre className="mt-4 overflow-x-auto whitespace-pre-wrap break-words rounded-xl border border-foreground/10 bg-card p-5 font-[family-name:var(--font-code)] text-[13px] leading-relaxed text-foreground sm:p-6">
 				{markdown}
 			</pre>
 		</main>
