@@ -397,8 +397,11 @@ export function withoutRequestData(
 	const credentials = credentialStrings(error.request);
 	const sent = [
 		...(key ? [{ text: key, wholeWord: false }] : []),
+		// A credential (a webhook secret the plugin sent) is matched anywhere, like the key,
+		// whatever its length and even when it is also a schema name.
+		...[...credentials].map((text) => ({ text, wholeWord: false })),
 		...sentStrings(error.request).filter(
-			({ text }) => credentials.has(text) || !isPlainValue(text, plain),
+			({ text }) => !credentials.has(text) && !isPlainValue(text, plain),
 		),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubSent(withoutEchoedValues(jsonText(error.body)), sent);
@@ -561,9 +564,139 @@ export function outreachErrorMessage(
  * inside other words.
  */
 const WHOLE_WORD_BELOW = 6;
-/** Numbers under keys like these (a phone number, a code) are scrubbed at any size. */
-const SECRET_KEY =
-	/pass|secret|token|credential|key$|otp|code$|phone|number|email|address|to$|from$/i;
+/** A key's name segments: `apiKey`, `api_key` and `API-Key` all give `api`, `key`. */
+function keySegments(key: string): string[] {
+	return key
+		.replace(/([a-z0-9])([A-Z])/g, '$1_$2')
+		.toLowerCase()
+		.split(/[^a-z0-9]+/)
+		.filter((segment) => segment.length > 0);
+}
+
+/** Name segments that mark a credential wherever they stand (BATCH-Y Y78). */
+const CREDENTIAL_SEGMENTS: ReadonlySet<string> = new Set([
+	'apikey',
+	'credential',
+	'credentials',
+	'otp',
+	'pass',
+	'passcode',
+	'passphrase',
+	'passwd',
+	'password',
+	'pin',
+	'secret',
+	'signature',
+	'token',
+]);
+
+/** Segments before a final `key` that make it a field's or a request's own name, not a secret. */
+const NAMED_KEYS: ReadonlySet<string> = new Set([
+	'event',
+	'foreign',
+	'group',
+	'idempotency',
+	'lookup',
+	'partition',
+	'primary',
+	'sort',
+	'upsert',
+]);
+
+/** Segments before a final `code` that make it a one-time or access code (`otp_code`, `auth_code`). */
+const SECRET_CODES: ReadonlySet<string> = new Set([
+	'access',
+	'auth',
+	'authorization',
+	'confirmation',
+	'mfa',
+	'otp',
+	'recovery',
+	'reset',
+	'security',
+	'verification',
+]);
+
+/** Segments that name a person's contact details. */
+const PERSONAL_SEGMENTS: ReadonlySet<string> = new Set([
+	'address',
+	'email',
+	'fax',
+	'mobile',
+	'phone',
+	'ssn',
+]);
+
+/** Segments before a final `number` that make it a personal or account number (`card_number`). */
+const PERSONAL_NUMBERS: ReadonlySet<string> = new Set([
+	'account',
+	'card',
+	'fax',
+	'iban',
+	'id',
+	'licence',
+	'license',
+	'mobile',
+	'passport',
+	'phone',
+	'routing',
+	'social',
+	'tax',
+	'vat',
+]);
+
+/**
+ * A key whose value is a credential (BATCH-Y Y78), judged by whole name segments: a secret word
+ * (`client_secret`, `access_token`, `password`), a final `key` that is not a field's own name
+ * (`api_key`, `privateKey`; not `sort_key`) or a one-time code (`otp_code`). `max_tokens`,
+ * `keyword` and `passive` are not credentials.
+ */
+function isCredentialKey(key: string): boolean {
+	const segments = keySegments(key);
+	if (segments.some((segment) => CREDENTIAL_SEGMENTS.has(segment))) return true;
+	const last = segments[segments.length - 1] ?? '';
+	const before = segments[segments.length - 2] ?? '';
+	if (last === 'key') return !NAMED_KEYS.has(before);
+	return last === 'code' && SECRET_CODES.has(before);
+}
+
+/**
+ * A key whose numbers are scrubbed at any size: a credential, a person's contact detail
+ * (`phone`, `email_address`, a `to` or `from`), a personal or account number (`card_number`,
+ * `tax_number`) or a postal code. `page_number` and `country_code` are not.
+ */
+function isSecretKey(key: string): boolean {
+	if (isCredentialKey(key)) return true;
+	const segments = keySegments(key);
+	if (segments.some((segment) => PERSONAL_SEGMENTS.has(segment))) return true;
+	const last = segments[segments.length - 1] ?? '';
+	const before = segments[segments.length - 2] ?? '';
+	if (last === 'to' || last === 'from') return true;
+	if (last === 'number') return PERSONAL_NUMBERS.has(before);
+	return last === 'code' && (before === 'postal' || before === 'zip');
+}
+
+/** A key that names a record (`id`, `contact_id`, `tagIds`): its values are scrubbed at any length. */
+function isIdentifierKey(key: string): boolean {
+	const last = keySegments(key).pop() ?? '';
+	return last === 'id' || last === 'ids' || last === 'uuid';
+}
+
+/**
+ * Sent values shorter than this are kept in an error unless they sit in an identifier or
+ * secret field (BATCH-Y Y49 addendum): a country `US` or a page size of `50` would otherwise
+ * erase the same word from the vendor's reason.
+ */
+const SCRUB_FROM_LENGTH = 3;
+
+/**
+ * Maps whose keys are a team's own labels (`custom_fields: {"Footprint": ""}`): a label is never
+ * read as a field name, so "Password hint" or "Footprint" doesn't make its value a credential.
+ */
+const LABEL_MAPS: ReadonlySet<string> = new Set([
+	'custom_fields',
+	'customFields',
+]);
 
 type SentString = { text: string; wholeWord: boolean };
 
@@ -582,11 +715,14 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		depth: number,
 		secret: boolean,
 		sentBody = false,
+		identifier = false,
+		labels = false,
 	) => {
 		// Deep enough for any request body a route takes; still bounded.
 		if (depth > 64 || value === undefined || value === null) return;
 		if (typeof value === 'string') {
-			if (value.length >= 1 && !found.has(value)) {
+			const kept = value.length < SCRUB_FROM_LENGTH && !secret && !identifier;
+			if (value.length >= 1 && !kept && !found.has(value)) {
 				found.set(value, value.length < WHOLE_WORD_BELOW);
 			}
 			return;
@@ -595,25 +731,36 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		// (page sizes, limits) only five digits or more, or under a secret-looking key.
 		if (
 			typeof value === 'number' &&
-			(secret || sentBody || Math.abs(value) >= 10_000)
+			(secret ||
+				identifier ||
+				(sentBody && String(value).length >= SCRUB_FROM_LENGTH) ||
+				Math.abs(value) >= 10_000)
 		) {
 			const text = String(value);
 			if (!found.has(text)) found.set(text, true);
 			return;
 		}
 		if (Array.isArray(value)) {
-			for (const item of value) visit(item, depth + 1, secret, sentBody);
+			for (const item of value)
+				visit(item, depth + 1, secret, sentBody, identifier);
 			return;
 		}
 		if (typeof value === 'object') {
 			for (const [key, inner] of Object.entries(value)) {
-				visit(inner, depth + 1, secret || SECRET_KEY.test(key), sentBody);
+				visit(
+					inner,
+					depth + 1,
+					secret || (!labels && isSecretKey(key)),
+					sentBody,
+					!labels && isIdentifierKey(key),
+					LABEL_MAPS.has(key),
+				);
 			}
 		}
 	};
 	visit(request.body, 0, false, true);
 	visit(request.query, 0, false);
-	visit(request.path, 0, true);
+	visit(request.path, 0, false);
 	return [...found]
 		.map(([text, wholeWord]) => ({ text, wholeWord }))
 		.sort((a, b) => b.text.length - a.text.length);
@@ -669,6 +816,8 @@ function scrubText(text: string, sent: SentString[]): string {
 		}
 	}
 	for (const item of sent) {
+		// An empty needle matches at every index and never moves on (BATCH-Y Y91).
+		if (!item.text) continue;
 		if (item.wholeWord) {
 			const pattern = new RegExp(
 				`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,
@@ -1010,9 +1159,6 @@ function isPlainValue(text: string, plain: ReadonlySet<string>): boolean {
 		.every((part) => plain.has(part.trim().replace(/^[-+]/, '')));
 }
 
-/** Keys whose values are credentials (a password, a webhook secret, an API key). */
-const CREDENTIAL_KEY = /pass|secret|token|credential|api_?key|key$|otp/i;
-
 /**
  * Strings this call sent under a credential key. They are scrubbed from an
  * error even when the same text is also a schema name or allowed value.
@@ -1020,10 +1166,15 @@ const CREDENTIAL_KEY = /pass|secret|token|credential|api_?key|key$|otp/i;
 function credentialStrings(request: ApiError['request']): Set<string> {
 	const found = new Set<string>();
 	// `unknown` because the sent values are any validated JSON.
-	const visit = (value: unknown, depth: number, credential: boolean) => {
+	const visit = (
+		value: unknown,
+		depth: number,
+		credential: boolean,
+		labels = false,
+	) => {
 		if (depth > 64 || value === undefined || value === null) return;
 		if (typeof value === 'string') {
-			if (credential) found.add(value);
+			if (credential && value.length > 0) found.add(value);
 			return;
 		}
 		if (Array.isArray(value)) {
@@ -1032,11 +1183,17 @@ function credentialStrings(request: ApiError['request']): Set<string> {
 		}
 		if (typeof value === 'object') {
 			for (const [key, inner] of Object.entries(value)) {
-				visit(inner, depth + 1, credential || CREDENTIAL_KEY.test(key));
+				visit(
+					inner,
+					depth + 1,
+					credential || (!labels && isCredentialKey(key)),
+					LABEL_MAPS.has(key),
+				);
 			}
 		}
 	};
 	visit(request.body, 0, false);
 	visit(request.query, 0, false);
+	visit(request.headers, 0, false);
 	return found;
 }
