@@ -759,6 +759,7 @@ export const BaseProviders = [
 	'platerecognizer',
 	'ploid',
 	'pointagram',
+	'polar',
 	'polygon',
 	'polygonio',
 	'polymarket',
@@ -1864,6 +1865,7 @@ export const ProviderDisplayNames = {
 	platerecognizer: 'Plate Recognizer',
 	ploid: 'Ploid',
 	pointagram: 'Pointagram',
+	polar: 'Polar',
 	polygon: 'Polygon OMS',
 	polygonio: 'Polygon.io',
 	polymarket: 'Polymarket',
@@ -2976,6 +2978,7 @@ export type AllProviders =
 	| 'platerecognizer'
 	| 'ploid'
 	| 'pointagram'
+	| 'polar'
 	| 'polygon'
 	| 'polygonio'
 	| 'polymarket'
