@@ -142,6 +142,19 @@ describe('key delivery by account', () => {
 		expect(await t.rows()).toHaveLength(5);
 	});
 
+	it('a key with an unknown field changes no account', async () => {
+		await t.deliver('sk_prod', { id: 'acct_p', label: 'Account 1' });
+		const err = await processAuthCredentialsDelivery(t.corsair, {
+			plugin: 'stripe',
+			tenantId: 't1',
+			credentials: { not_a_field: 'x' },
+			account: { id: 'acct_new', label: 'Account 2' },
+		}).catch((e) => e);
+		expect(err).toBeInstanceOf(AuthCredentialsDeliveryError);
+		expect(err.code).toBe('invalid_credentials');
+		expect(await t.names()).toEqual(['acct_p']);
+	});
+
 	it('a blank account id is treated as no account', async () => {
 		await t.deliver('sk_blank', { id: '  ' });
 		expect(await t.rows()).toHaveLength(1);

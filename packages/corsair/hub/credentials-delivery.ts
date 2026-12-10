@@ -110,6 +110,29 @@ export async function processAuthCredentialsDelivery(
 		);
 	}
 
+	const accountFields = new Set(getAccountFields(plugin, authType));
+	const authConfig = plugin.authConfig as PluginAuthConfig | undefined;
+	const extraAccountFields = authConfig?.[authType]?.account ?? [];
+
+	// Checked before any account is made or renamed, so a refused key changes nothing.
+	const fields = Object.entries(options.credentials).filter(([, value]) =>
+		value.trim(),
+	);
+	for (const [field] of fields) {
+		if (!accountFields.has(field)) {
+			throw new AuthCredentialsDeliveryError(
+				'invalid_credentials',
+				`Unknown credential field '${field}' for plugin '${options.plugin}'`,
+			);
+		}
+	}
+	if (fields.length === 0) {
+		throw new AuthCredentialsDeliveryError(
+			'invalid_credentials',
+			'Provide at least one credential field to save',
+		);
+	}
+
 	await ensureCorsairProvisionedForTenant(corsair, options.tenantId);
 
 	const account = deliveredAccount(options.account);
@@ -147,10 +170,6 @@ export async function processAuthCredentialsDelivery(
 		}
 	}
 
-	const accountFields = new Set(getAccountFields(plugin, authType));
-	const authConfig = plugin.authConfig as PluginAuthConfig | undefined;
-	const extraAccountFields = authConfig?.[authType]?.account ?? [];
-
 	const accountKeyManager = createAccountKeyManager({
 		account: account ? { ref: account.id } : undefined,
 		authType,
@@ -161,17 +180,7 @@ export async function processAuthCredentialsDelivery(
 		extraAccountFields,
 	});
 
-	let fieldsUpdated = 0;
-
-	for (const [field, value] of Object.entries(options.credentials)) {
-		if (!value.trim()) continue;
-		if (!accountFields.has(field)) {
-			throw new AuthCredentialsDeliveryError(
-				'invalid_credentials',
-				`Unknown credential field '${field}' for plugin '${options.plugin}'`,
-			);
-		}
-
+	for (const [field, value] of fields) {
 		const setter = getCallableProperty(accountKeyManager, `set_${field}`);
 		if (!setter) {
 			throw new AuthCredentialsDeliveryError(
@@ -179,16 +188,7 @@ export async function processAuthCredentialsDelivery(
 				`Cannot set credential field '${field}' for plugin '${options.plugin}'`,
 			);
 		}
-
 		await setter(value.trim());
-		fieldsUpdated += 1;
-	}
-
-	if (fieldsUpdated === 0) {
-		throw new AuthCredentialsDeliveryError(
-			'invalid_credentials',
-			'Provide at least one credential field to save',
-		);
 	}
 
 	// Ack the stored credential to Hub so the grid and list_connections flip to
