@@ -459,3 +459,23 @@ it('preserves the country code and ordinary vendor words in a search reason', as
 		api.people.search({ country: 'US', page_size: '1' }),
 	).rejects.toThrow('Let us know if the country US cannot be selected.');
 });
+
+it('masks the submitted company while keeping the case of other words in the reason', async () => {
+	const description =
+		'Microsoft had no ceo matches. Try a different role or microsoft alias.';
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ description }, { status: 400 }));
+	await expect(
+		api.employees.findByRole({ company_name: 'Microsoft', role: 'ceo' }),
+	).rejects.toMatchObject({
+		message:
+			'Enrich Layer HTTP 400: [REDACTED] had no [REDACTED] matches. Try a different role or microsoft alias.',
+	});
+});
+
+it('rejects whitespace-only company URLs before making a request', async () => {
+	const fetchMock = jest.spyOn(globalThis, 'fetch');
+	await expect(api.companies.get({ url: '   ' })).rejects.toThrow('url:');
+	expect(fetchMock).not.toHaveBeenCalled();
+});

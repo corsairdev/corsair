@@ -1115,7 +1115,7 @@ export type EnrichLayerOperationInputs = {
 		geo_id?: string;
 		/** The keyword to search for. */
 		keyword?: string;
-		/** The `search_id` of the company. Get this ID from companies.get. */
+		/** The `search_id` of the company. Use the search_id field returned by companies.get. */
 		search_id?: string;
 	};
 	'jobs.get': {
@@ -1135,13 +1135,13 @@ export type EnrichLayerOperationInputs = {
 		geo_id?: string;
 		/** The keyword to search for. */
 		keyword?: string;
-		/** The `search_id` of the company. Get this ID from companies.get. */
+		/** The `search_id` of the company. Use the search_id field returned by companies.get. */
 		search_id?: string;
 		/** The token for fetching the next page of results. Take the value of the `pagination` query parameter from the `next_page_api_url` of the previous response. */
 		pagination?: string;
 	};
 	'people.get': {
-		/** The Profile URL from which you wish to extract. Enrich Layer supports both raw UTF-8 input and URL-encoded input. For example, `https://linkedin.com/in/rodríguez/` and `https://linkedin.com/in/rodr%C3%ADguez/` are both valid. We don't support URLs with a hashed ID, e.g.… */
+		/** The Profile URL from which you wish to extract. Enrich Layer supports both raw UTF-8 input and URL-encoded input. For example, `https://linkedin.com/in/rodríguez/` and `https://linkedin.com/in/rodr%C3%ADguez/` are both valid. Enrich Layer does not accept URLs with a hashed ID, e.g.… */
 		profile_url?: string;
 		/** The Twitter/X Profile URL from which you wish to extract person profile URL should be in the format of `https://x.com/<public-identifier>` Include only one of: `profile_url`, `twitter_profile_url`, or `facebook_profile_url`. */
 		twitter_profile_url?: string;
