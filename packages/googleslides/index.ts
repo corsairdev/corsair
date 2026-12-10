@@ -430,6 +430,7 @@ export function googleslides<const T extends GoogleSlidesPluginOptions>(
 			providerName: 'Google',
 			authUrl: 'https://accounts.google.com/o/oauth2/v2/auth',
 			tokenUrl: 'https://oauth2.googleapis.com/token',
+			revokeUrl: 'https://oauth2.googleapis.com/revoke',
 			scopes: [
 				// Covers both APIs: list, copy, export and delete are Drive file
 				// calls, and every Slides method (presentations.create, get,

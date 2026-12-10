@@ -501,6 +501,7 @@ export function googleadmin<const T extends GoogleAdminPluginOptions>(
 			providerName: 'Google',
 			authUrl: 'https://accounts.google.com/o/oauth2/v2/auth',
 			tokenUrl: 'https://oauth2.googleapis.com/token',
+			revokeUrl: 'https://oauth2.googleapis.com/revoke',
 			scopes: [
 				// Reads and writes on users, their aliases and photos.
 				'https://www.googleapis.com/auth/admin.directory.user',

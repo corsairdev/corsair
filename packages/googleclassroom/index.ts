@@ -125,6 +125,7 @@ export function googleclassroom<const T extends GoogleClassroomPluginOptions>(
 			providerName: 'Google',
 			authUrl: 'https://accounts.google.com/o/oauth2/v2/auth',
 			tokenUrl: 'https://oauth2.googleapis.com/token',
+			revokeUrl: 'https://oauth2.googleapis.com/revoke',
 			scopes: [...(options.oauthScopes ?? GOOGLE_CLASSROOM_OAUTH_SCOPES)],
 			authParams: { access_type: 'offline', prompt: 'consent' },
 		},

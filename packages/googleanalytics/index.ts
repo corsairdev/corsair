@@ -855,6 +855,7 @@ export function googleanalytics<const T extends GoogleAnalyticsPluginOptions>(
 			providerName: 'Google',
 			authUrl: 'https://accounts.google.com/o/oauth2/v2/auth',
 			tokenUrl: 'https://oauth2.googleapis.com/token',
+			revokeUrl: 'https://oauth2.googleapis.com/revoke',
 			scopes: [
 				// Data API reports, audience exports/lists and report tasks, and the
 				// Admin API reads. Every Data API method accepts it; the broader

@@ -299,6 +299,7 @@ export function googlecontacts<const T extends GoogleContactsPluginOptions>(
 			providerName: 'Google',
 			authUrl: 'https://accounts.google.com/o/oauth2/v2/auth',
 			tokenUrl: 'https://oauth2.googleapis.com/token',
+			revokeUrl: 'https://oauth2.googleapis.com/revoke',
 			scopes: [
 				// contacts covers every read the readonly scope would, plus the writes.
 				'https://www.googleapis.com/auth/contacts',

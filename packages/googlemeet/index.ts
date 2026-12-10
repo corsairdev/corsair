@@ -291,6 +291,7 @@ export function googlemeet<const T extends GoogleMeetPluginOptions>(
 			providerName: 'Google',
 			authUrl: 'https://accounts.google.com/o/oauth2/v2/auth',
 			tokenUrl: 'https://oauth2.googleapis.com/token',
+			revokeUrl: 'https://oauth2.googleapis.com/revoke',
 			scopes: [
 				'https://www.googleapis.com/auth/meetings.space.created',
 				'https://www.googleapis.com/auth/meetings.space.readonly',

@@ -230,6 +230,7 @@ export function googlesearchconsole<
 			providerName: 'Google',
 			authUrl: 'https://accounts.google.com/o/oauth2/v2/auth',
 			tokenUrl: 'https://oauth2.googleapis.com/token',
+			revokeUrl: 'https://oauth2.googleapis.com/revoke',
 			scopes: [
 				// Covers every method in this plugin, reads and the sitemap and site
 				// writes. The readonly scope cannot submit a sitemap.

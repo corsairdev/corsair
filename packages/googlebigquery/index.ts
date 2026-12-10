@@ -781,6 +781,7 @@ export function googlebigquery<const T extends GoogleBigqueryPluginOptions>(
 			providerName: 'Google',
 			authUrl: 'https://accounts.google.com/o/oauth2/v2/auth',
 			tokenUrl: 'https://oauth2.googleapis.com/token',
+			revokeUrl: 'https://oauth2.googleapis.com/revoke',
 			scopes: [
 				'https://www.googleapis.com/auth/bigquery',
 				'https://www.googleapis.com/auth/cloud-platform',

@@ -264,6 +264,7 @@ export function googleads<const T extends GoogleAdsPluginOptions>(
 			providerName: 'Google',
 			authUrl: 'https://accounts.google.com/o/oauth2/v2/auth',
 			tokenUrl: 'https://oauth2.googleapis.com/token',
+			revokeUrl: 'https://oauth2.googleapis.com/revoke',
 			// The only scope Google Ads accepts; every method in v26 requires it.
 			scopes: ['https://www.googleapis.com/auth/adwords'],
 			authParams: { access_type: 'offline', prompt: 'consent' },

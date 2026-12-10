@@ -436,6 +436,7 @@ export function gmail<const T extends GmailPluginOptions>(
 			providerName: 'Google',
 			authUrl: 'https://accounts.google.com/o/oauth2/v2/auth',
 			tokenUrl: 'https://oauth2.googleapis.com/token',
+			revokeUrl: 'https://oauth2.googleapis.com/revoke',
 			scopes: [
 				// Supersedes gmail.labels/send/compose. Covers every operation
 				// except permanent purge, which this plugin does not expose.

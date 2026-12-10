@@ -698,6 +698,15 @@ export type OAuthConfig = {
 	 * spells the method differently.
 	 */
 	pkce?: boolean;
+	/**
+	 * The provider's RFC 7009 token revocation endpoint, e.g.
+	 * "https://oauth2.googleapis.com/revoke". A disconnect with `revoke: true`
+	 * POSTs the account's refresh token (else its access token) there as
+	 * `token=…`, so the grant ends at the provider too. Plugins that share an
+	 * endpoint are treated as sharing grants: a login still signed in under any
+	 * of them is not revoked.
+	 */
+	revokeUrl?: string;
 };
 
 /**
