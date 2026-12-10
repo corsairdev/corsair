@@ -321,6 +321,14 @@ function schemaFromOpenApi(
 			}
 			cache.set(cacheKey, schema);
 		}
+		// A `const` or `enum` next to the `$ref` narrows it (`$ref: type,
+		// const: MANUAL` on one union member): a request must match the
+		// narrower set, or the wrong member of a union would accept it.
+		if (strict && ('const' in value || Array.isArray(value.enum))) {
+			const members =
+				'const' in value ? [value.const] : (value.enum as unknown[]);
+			schema = enumSchema(members);
+		}
 		return value.nullable === true ? schema.nullable() : schema;
 	}
 
@@ -587,6 +595,46 @@ export function getFitbitOutputSchema(id: string): z.ZodType {
 	return schema;
 }
 
+/**
+ * What a write resolves with when it landed (2xx) but the answer isn't the
+ * documented shape (Y90): see `FitbitLandedWrite` in operation-types.ts.
+ */
+const landedWriteSchema = z.union([
+	z.object({
+		success: z.literal(true),
+		status: z.number(),
+		// `unknown` because the body is whatever Fitbit answered.
+		body: z.unknown().optional(),
+	}),
+	z.object({
+		status: z.number(),
+		// `unknown` because the body is whatever Fitbit answered.
+		body: z.unknown(),
+		schemaMismatch: z.string(),
+	}),
+]);
+
+const resultSchemaCache = new Map<string, z.ZodType>();
+
+/**
+ * The schema of what an operation resolves with: the documented answer, and
+ * for a write also the landed-write shapes. The provider's answer itself is
+ * still checked against the documented schema alone (operations.ts).
+ */
+export function getFitbitResultSchema(id: string): z.ZodType {
+	let schema = resultSchemaCache.get(id);
+	if (!schema) {
+		const operation = fitbitOperationFor(id);
+		const output = getFitbitOutputSchema(id);
+		schema =
+			operation.retrySafe === true || operation.response === 'file'
+				? output
+				: z.union([output, landedWriteSchema]);
+		resultSchemaCache.set(id, schema);
+	}
+	return schema;
+}
+
 /** `input` and `output` are getters, so a schema is built only when something reads it. */
 export function fitbitSchemaEntry(id: string): {
 	readonly input: z.ZodType;
@@ -619,11 +667,14 @@ function lazyRecord(
 export const fitbitInputSchemas = lazyRecord(getFitbitInputSchema);
 export const fitbitOutputSchemas = lazyRecord(getFitbitOutputSchema);
 
+/** What each operation resolves with, landed-write shapes included (`getFitbitResultSchema`). */
+export const fitbitResultSchemas = lazyRecord(getFitbitResultSchema);
+
 /**
  * - `path`, `query`: the named parameter.
  * - `body`: one field of the JSON body (the default).
  */
-export type FitbitFieldLocation = 'path' | 'query' | 'body';
+export type FitbitFieldLocation = 'path' | 'query' | 'header' | 'body';
 
 const HANDLED_LOCATIONS: ReadonlySet<string> = new Set([
 	'path',

@@ -170,8 +170,12 @@ export function createFitbitOperation<Id extends FitbitOperationId>(
 		if (operation.request === 'json') {
 			// `unknown` because each body field keeps its validated type.
 			const body: Record<string, unknown> = {};
+			// A body field can go out under another name than its input (Y99: `new_name` -> `name`).
+			const wireNames = new Map(
+				fitbitInputFields(id).map((field) => [field.name, field.wire] as const),
+			);
 			for (const [name, value] of Object.entries(valid)) {
-				if (value !== undefined) body[name] = value;
+				if (value !== undefined) body[wireNames.get(name) ?? name] = value;
 			}
 			request.body = body;
 		}

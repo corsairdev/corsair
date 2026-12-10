@@ -274,6 +274,7 @@ export {
 	FITBIT_OPERATION_IDS,
 	getFitbitInputSchema,
 	getFitbitOutputSchema,
+	getFitbitResultSchema,
 } from './endpoints';
 export type {
 	FitbitEndpointInputs,
