@@ -1,0 +1,504 @@
+---
+title: "Deel API: Secure Vault"
+sidebarTitle: "Secure Vault"
+description: "Deel API reference for Secure Vault: 9 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createFolder
+
+`secureVault.createFolder`
+
+Creates a folder in the Organization Secure Vault. Omit `parent_folder_id` to create a root folder, or provide it to create a sub-folder. Deel scope: organizations:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.deel.api.secureVault.createFolder({
+	data: { name: 'Board resolutions 2026' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The folder to create. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name: string,
+  description?: string | null,
+  parent_folder_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The created folder. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteFile
+
+`secureVault.deleteFile`
+
+Deletes a single file from the Organization Secure Vault, such as an obsolete draft or duplicate that is no longer needed. This action is permanent and the file cannot be recovered. Deel scope: organizations:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deel.api.secureVault.deleteFile({ file_id: 'c7f2bf2d-afc4-5860-8ebc-95c5502708fa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | Public UUID of the Organization Secure Vault file. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteFolder
+
+`secureVault.deleteFolder`
+
+Deletes an Organization Secure Vault folder that is no longer needed, such as a temporary or misfiled folder structure, along with all of its sub-folders. Files that can be deleted are permanently removed and cannot be recovered; files that cannot be deleted (e.g. signed documents) are moved into the "Other Files" folder instead. The system-managed "Other Files" folder cannot be deleted. Deel scope: organizations:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deel.api.secureVault.deleteFolder({ folder_id: '5724d7b8-9f0f-50f3-a030-8236c2a5a9c8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder_id` | `string` | Yes | Public UUID of the folder. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getFolder
+
+`secureVault.getFolder`
+
+Returns a single Organization Secure Vault folder, including its ancestor chain from the root folder down to its parent. Deel scope: organizations:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.secureVault.getFolder({ folder_id: '5724d7b8-9f0f-50f3-a030-8236c2a5a9c8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder_id` | `string` | Yes | Public UUID of the folder. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The folder. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null | null,
+  name?: string | null | null,
+  ancestors?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  item_type?: string | null | null,
+  description?: string | null | null,
+  is_sub_folder?: boolean | null,
+  parent_folder_id?: string | null | null,
+  has_upload_permission?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFolderItems
+
+`secureVault.listFolderItems`
+
+Lists the files and sub-folders contained in a specific Organization Secure Vault folder. Use this endpoint to browse or paginate the contents of a single folder; to list items at the vault root instead, use the root-listing endpoint. Deel scope: organizations:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.secureVault.listFolderItems({ folder_id: '5724d7b8-9f0f-50f3-a030-8236c2a5a9c8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder_id` | `string` | Yes | Public UUID of the folder. |
+| `limit` | `number` | No | Maximum number of results to return per page. |
+| `cursor` | `string` | No | Pagination cursor returned by a previous response. |
+| `search` | `string` | No | Free-text search on folder and file names. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Folders and files for this page. |
+| `has_more` | `boolean \| null` | No | Whether another page of results is available. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Null when there are no more pages. |
+| `total_count` | `number \| null` | No | Total number of matching records. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null | null,
+  name?: string | null | null,
+  type?: string | null,
+  folder_id?: string | null | null,
+  item_type?: string | null | null,
+  created_at?: string | null | null,
+  description?: string | null | null,
+  uploaded_by?: {
+    name?: string | null
+  } | null | null,
+  content_type?: string | null | null,
+  is_sub_folder?: boolean | null,
+  parent_folder_id?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listItems
+
+`secureVault.listItems`
+
+Lists the folders and files at the root of the Organization Secure Vault. Pass `parent_folder_id` to list the contents of a specific folder instead. Beta in Deel: the plugin sends `X-Beta: true`, and Deel may change the route before it becomes stable. Deel scope: organizations:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.secureVault.listItems({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of results to return per page. |
+| `cursor` | `string` | No | Pagination cursor returned by a previous response. |
+| `search` | `string` | No | Free-text search on folder and file names. |
+| `parent_folder_id` | `string` | No | Public UUID of a folder. When provided, only that folder's direct children are returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Folders and files for this page. |
+| `has_more` | `boolean \| null` | No | Whether another page of results is available. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Null when there are no more pages. |
+| `total_count` | `number \| null` | No | Total number of matching records. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null | null,
+  name?: string | null | null,
+  type?: string | null,
+  folder_id?: string | null | null,
+  item_type?: string | null | null,
+  created_at?: string | null | null,
+  description?: string | null | null,
+  uploaded_by?: {
+    name?: string | null
+  } | null | null,
+  content_type?: string | null | null,
+  is_sub_folder?: boolean | null,
+  parent_folder_id?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateFolder
+
+`secureVault.updateFolder`
+
+Renames an Organization Secure Vault folder and updates its description. The system-managed "Other Files" folder cannot be modified. Deel scope: organizations:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.deel.api.secureVault.updateFolder({
+	folder_id: '5724d7b8-9f0f-50f3-a030-8236c2a5a9c8',
+	data: { name: 'Board resolutions' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder_id` | `string` | Yes | Public UUID of the folder. |
+| `data` | `object` | Yes | Fields to update on the folder. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name: string,
+  description?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## uploadFiles
+
+`secureVault.uploadFiles`
+
+Uploads one or more files to the Organization Secure Vault root. Files are stored in the organization's "Other Files" folder. To upload into a specific folder, use the folder-scoped upload endpoint instead. Upload the file contents to the File Service first, then reference each file here by its `file_id` and `one_time_secret`. Deel scope: organizations:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.deel.api.secureVault.uploadFiles({
+	data: {
+		files: [{
+			file_id: '06a90425-a13b-54f2-80f2-ecf1f6880e61',
+			content_type: 'application/pdf',
+			one_time_secret: 'ots_4f9c2a7e1b',
+			original_filename: 'certificate-of-incorporation.pdf',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The files to attach to the Organization Secure Vault. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  files: {
+    file_id: string,
+    content_type: string,
+    one_time_secret: string,
+    original_filename: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Result of the upload. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  folder?: {
+    id?: string | null | null,
+    name?: string | null | null
+  } | null | null,
+  file_ids?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadFilesToFolder
+
+`secureVault.uploadFilesToFolder`
+
+Uploads one or more files into a specific folder of the Organization Secure Vault. Upload the file contents to the File Service first, then reference each file here by its `file_id` and `one_time_secret`. Deel scope: organizations:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.deel.api.secureVault.uploadFilesToFolder({
+	folder_id: '5724d7b8-9f0f-50f3-a030-8236c2a5a9c8',
+	data: {
+		files: [{
+			file_id: '06a90425-a13b-54f2-80f2-ecf1f6880e61',
+			content_type: 'application/pdf',
+			one_time_secret: 'ots_4f9c2a7e1b',
+			original_filename: 'certificate-of-incorporation.pdf',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder_id` | `string` | Yes | Public UUID of the folder. |
+| `data` | `object` | Yes | The files to attach to the Organization Secure Vault. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  files: {
+    file_id: string,
+    content_type: string,
+    one_time_secret: string,
+    original_filename: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Result of the upload. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  folder?: {
+    id?: string | null | null,
+    name?: string | null | null
+  } | null | null,
+  file_ids?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

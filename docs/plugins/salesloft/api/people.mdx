@@ -1,0 +1,1049 @@
+---
+title: "Salesloft API: People"
+sidebarTitle: "People"
+description: "Salesloft API reference for People: 7 `salesloft.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Salesloft API reference](/plugins/salesloft/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`people.create`
+
+Creates a person. Either email_address or phone/last_name must be provided as a unique lookup on the team. Can lift an opt-out: `do_not_contact: false` lets reps call, email and add the person to cadences again, and `contact_restrictions` replaces the channels blocked for them (`eu_resident` sets the GDPR flag).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salesloft.api.people.create({
+	email_address: 'pat.johnson@acme.example',
+	first_name: 'Pat',
+	last_name: 'Johnson',
+	title: 'Head of Sales',
+	account_id: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_address` | `string` | No | Email address |
+| `secondary_email_address` | `string` | No | Alternate email address |
+| `personal_email_address` | `string` | No | Personal email address |
+| `first_name` | `string` | No | First name |
+| `last_name` | `string` | No | Last name |
+| `phone` | `string` | No | Phone without formatting |
+| `phone_extension` | `string` | No | Phone extension without formatting |
+| `mobile_phone` | `string` | No | Mobile phone without formatting |
+| `home_phone` | `string` | No | Home phone without formatting |
+| `linkedin_url` | `string` | No | Linkedin URL |
+| `title` | `string` | No | Job title |
+| `city` | `string` | No | City |
+| `state` | `string` | No | State |
+| `country` | `string` | No | Country |
+| `work_city` | `string` | No | Work location - city |
+| `work_state` | `string` | No | Work location - state |
+| `work_country` | `string` | No | Work location - country |
+| `person_company_name` | `string` | No | Company name. This property is specific to this person, unrelated to the company object. Updating the company object associated with this person is recommended |
+| `person_company_website` | `string` | No | Company website. This property is specific to this person, unrelated to the company object. Updating the company object associated with this person is recommended |
+| `person_company_industry` | `string` | No | Company industry. This property is specific to this person, unrelated to the company object. Updating the company object associated with this person is recommended |
+| `job_seniority` | `director \| executive \| individual_contributor \| manager \| vice_president \| unknown` | No | The Job Seniority of a Person, must be one of director, executive, individual_contributor, manager, vice_president, unknown |
+| `do_not_contact` | `boolean` | No | Whether or not this person has opted out of all communication. Setting this value to true prevents this person from being called, emailed, or added to a cadence in SalesLoft. If this person is currently in a cadence, they will be removed. |
+| `eu_resident` | `boolean` | No | Whether or not this person is a European Resident in order to keep in accordance with GDPR protocols. |
+| `locale` | `string` | No | Time locale of the person |
+| `personal_website` | `string` | No | The website of this person |
+| `twitter_handle` | `string` | No | The twitter handle of this person |
+| `tags` | `string[]` | No | All tags applied to this person |
+| `contact_restrictions` | `(call \| email \| message)[]` | No | Specific methods of communication to prevent for this person. This will prevent individual execution of these communication types as well as automatically skip cadence steps of this communication type for this person in SalesLoft. Values currently accepted: call, email, message |
+| `custom_fields` | `Record<string, string>` | No | Custom fields are defined by the user's team. Only fields with values are presented in the API. |
+| `account_id` | `number` | No | ID of the Account to link this person to |
+| `owner_id` | `number` | No | ID of the User that owns this person |
+| `import_id` | `number` | No | ID of the Import this person is a part of. A person can be part of multiple imports, but this ID will always be the most recent Import |
+| `person_stage_id` | `number` | No | ID of the PersonStage of this person |
+| `crm_id_type` | `salesforce` | No | The CRM that the provided crm_id is for. Must be one of: salesforce |
+| `external_source` | `string` | No | The name of the external source from where this user was imported |
+| `crm_id` | `string` | No | Requires Salesforce. ID of the person in your external CRM. You must provide a crm_id_type if this is included. Validations will be applied to the crm_id depending on the crm_id_type. A "salesforce" ID must be exactly 18 characters. A "salesforce" ID must be either a Lead (00Q) or Contact (003) object. The type will be validated using the 18 character ID. This field can only be used if your application or API key has the "crm_id_person:write" scope ("person:set_crm_id" also works, but is deprecated). |
+| `autotag_date` | `boolean` | No | Whether the date should be added to this person as a tag. Default is false. The tag will be Y-m-d format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  last_contacted_at?: string | null,
+  last_replied_at?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  display_name?: string | null,
+  email_address?: string | null,
+  full_email_address?: string | null,
+  secondary_email_address?: string | null,
+  personal_email_address?: string | null,
+  phone?: string | null,
+  phone_extension?: string | null,
+  home_phone?: string | null,
+  mobile_phone?: string | null,
+  linkedin_url?: string | null,
+  title?: string | null,
+  city?: string | null,
+  state?: string | null,
+  country?: string | null,
+  work_city?: string | null,
+  work_state?: string | null,
+  work_country?: string | null,
+  crm_url?: string | null,
+  crm_id?: string | null,
+  account_crm_id?: string | null,
+  crm_object_type?: string | null,
+  owner_crm_id?: string | null,
+  person_company_name?: string | null,
+  person_company_website?: string | null,
+  person_company_industry?: string | null,
+  do_not_contact?: boolean | null,
+  bouncing?: boolean | null,
+  locale?: string | null,
+  locale_utc_offset?: number | null,
+  eu_resident?: boolean | null,
+  personal_website?: string | null,
+  twitter_handle?: string | null,
+  last_contacted_type?: string | null,
+  job_seniority?: string | null,
+  job_function?: string | null,
+  custom_fields?: {
+  } | null,
+  tags?: string[] | null,
+  contact_restrictions?: string[] | null,
+  success_count?: number | null,
+  starred?: boolean | null,
+  untouched?: boolean | null,
+  hot_lead?: boolean | null,
+  partially_created?: boolean | null,
+  external_source?: string | null,
+  counts?: {
+    emails_sent?: number | null,
+    emails_viewed?: number | null,
+    emails_clicked?: number | null,
+    emails_replied_to?: number | null,
+    emails_bounced?: number | null,
+    calls?: number | null
+  } | null,
+  account?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  owner?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  last_contacted_by?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  import?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  person_stage?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  most_recent_cadence?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  last_completed_step_cadence?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  last_completed_step?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  cadences?: {
+    id?: number | null,
+    _href?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTrackingParameter
+
+`people.createTrackingParameter`
+
+Creates a Live Website Tracking parameter to identify a person.
+
+**Risk:** `write`
+
+```ts
+await corsair.salesloft.api.people.createTrackingParameter({ person_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `person_id` | `number` | No | The person to create the LiveWebsiteTrackingParameter for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  parameters?: {
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`people.delete`
+
+Deletes a person. This operation is not reversible without contacting support. This operation can be called multiple times successfully.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.salesloft.api.people.delete({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Person id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Salesloft accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`people.get`
+
+Fetches a person, by ID only.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesloft.api.people.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Person ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  last_contacted_at?: string | null,
+  last_replied_at?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  display_name?: string | null,
+  email_address?: string | null,
+  full_email_address?: string | null,
+  secondary_email_address?: string | null,
+  personal_email_address?: string | null,
+  phone?: string | null,
+  phone_extension?: string | null,
+  home_phone?: string | null,
+  mobile_phone?: string | null,
+  linkedin_url?: string | null,
+  title?: string | null,
+  city?: string | null,
+  state?: string | null,
+  country?: string | null,
+  work_city?: string | null,
+  work_state?: string | null,
+  work_country?: string | null,
+  crm_url?: string | null,
+  crm_id?: string | null,
+  account_crm_id?: string | null,
+  crm_object_type?: string | null,
+  owner_crm_id?: string | null,
+  person_company_name?: string | null,
+  person_company_website?: string | null,
+  person_company_industry?: string | null,
+  do_not_contact?: boolean | null,
+  bouncing?: boolean | null,
+  locale?: string | null,
+  locale_utc_offset?: number | null,
+  eu_resident?: boolean | null,
+  personal_website?: string | null,
+  twitter_handle?: string | null,
+  last_contacted_type?: string | null,
+  job_seniority?: string | null,
+  job_function?: string | null,
+  custom_fields?: {
+  } | null,
+  tags?: string[] | null,
+  contact_restrictions?: string[] | null,
+  success_count?: number | null,
+  starred?: boolean | null,
+  untouched?: boolean | null,
+  hot_lead?: boolean | null,
+  partially_created?: boolean | null,
+  external_source?: string | null,
+  counts?: {
+    emails_sent?: number | null,
+    emails_viewed?: number | null,
+    emails_clicked?: number | null,
+    emails_replied_to?: number | null,
+    emails_bounced?: number | null,
+    calls?: number | null
+  } | null,
+  account?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  owner?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  last_contacted_by?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  import?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  person_stage?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  most_recent_cadence?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  last_completed_step_cadence?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  last_completed_step?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  cadences?: {
+    id?: number | null,
+    _href?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`people.list`
+
+Fetches multiple person records. Filters that take a list also take `{_starts_with}` (at least 3 characters) or `{_not_in: [...]}` where the description says so.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesloft.api.people.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `number[]` | No | IDs of people to fetch. If a record can't be found, that record won't be returned and your request will be successful |
+| `email_addresses` | `string[]` | No | Filters people by email address. Multiple emails can be applied. An additional value of "_is_null" can be passed to filter people that do not have an email address. |
+| `first_name` | `string[]` | No | Filters people by first name. Multiple first names can be applied |
+| `last_name` | `string[]` | No | Filters people by last name. Multiple last names can be applied |
+| `company` | `string[]` | No | Filters people by company. Multiple last company names can be applied |
+| `last_contacted_type` | `string[]` | No | Filters people by last contacted type. Multiple last contact types can be applied |
+| `owned_by_guid` | `string[]` | No | Filters people by the owner's guid. Multiple owner guids can be applied |
+| `person_stage_id` | `(number \| _is_null)[]` | No | Includes people that have a given person_stage. Multiple person stage ids can be applied. An additional value of "_is_null" can be passed to filter people that do not have a stage set. |
+| `crm_id` | `string[]` | No | Filters people by crm_id. Multiple crm ids can be applied |
+| `owner_crm_id` | `string[] \| object` | No | Filters people by owner_crm_id. Multiple owner_crm_ids can be applied. An additional value of "_is_null" can be passed to filter people that are unowned. A "_not_in" modifier can be used to exclude specific owner_crm_ids. Example: v2/people?owner_crm_id[_not_in]=id |
+| `do_not_contact` | `boolean` | No | Includes people that have a given do_not_contact property |
+| `can_email` | `boolean` | No | Includes people that can be emailed given do_not_contact and contact_restrictions property |
+| `can_call` | `boolean` | No | Includes people that can be called given do_not_contact and contact_restrictions property |
+| `can_text` | `boolean` | No | Includes people that can be sent a text message given do_not_contact and contact_restrictions property |
+| `account_id` | `number[]` | No | Filters people by the account they are linked to. Multiple account ids can be applied |
+| `custom_fields` | `Record<string, string>` | No | Filters by people matching all given custom fields. The custom field names are case-sensitive, but the provided values are case-insensitive. Example: v2/people?custom_fields[custom_field_name]=custom_field_value |
+| `import_id` | `(number \| _is_null)[]` | No | Filters people that were imported by the given import ids. Multiple import ids can be applied. An additional value of "_is_null" can be passed to filter people that were not imported. |
+| `job_seniority` | `string[]` | No | Filters people by job seniorty. Multiple job seniorities can be applied. An additional value of "_is_null" can be passed to filter people do not have a job_seniority. |
+| `tag_id` | `(number \| _is_not_null \| _is_null)[] \| object` | No | Filters people by tag_id. Multiple values can be applied. Special values of "_is_not_null" or "_is_null" can be passed to filter people with or without tags. A "_not_in" modifier can be used to exclude specific tags, for example: "tag_id[_not_in][]=123" |
+| `owner_is_active` | `boolean` | No | Filters people by whether the owner is active or not. |
+| `cadence_id` | `(number \| _is_null)[]` | No | Filters people by the cadence that they are currently on. Multiple cadence_ids can be applied. An additional value of "_is_null" can be passed to filter people that are not on a cadence. |
+| `active_cadences` | `boolean` | No | Filters people by whether or not they have active cadence. |
+| `starred_by_guid` | `string[]` | No | Filters people who have been starred by the user guids given. |
+| `replied` | `boolean` | No | Filters people by whether or not they have replied to an email or not. |
+| `bounced` | `boolean` | No | Filters people by whether an email that was sent to them bounced or not. |
+| `success` | `boolean` | No | Filters people by whether or not they have been marked as a success or not. |
+| `eu_resident` | `boolean` | No | Filters people by whether or not they are marked as an European Union Resident or not. |
+| `title` | `string[] \| object` | No | Filters people by their title by exact match. Supports partial matching |
+| `country` | `string[] \| object` | No | Filters people by their country by exact match. Supports partial matching |
+| `state` | `string[] \| object` | No | Filters people by their state by exact match. Supports partial matching |
+| `city` | `string[] \| object` | No | Filters people by their city by exact match. Supports partial matching |
+| `new` | `boolean` | No | Filters people by whether or not that person is on a cadence or if they have been contacted in any way. |
+| `phone_number` | `boolean` | No | Filter people by whether or not they have a phone number or not |
+| `locales` | `string[]` | No | Filters people by locales. Multiple locales can be applied. An additional value of "Null" can be passed to filter people that do not have a locale. |
+| `owner_id` | `number[]` | No | Filters people by owner_id. Multiple owner_ids can be applied. |
+| `sort_by` | `created_at \| updated_at \| last_contacted_at \| name \| title \| job_seniority \| call_count \| sent_emails \| clicked_emails \| replied_emails \| viewed_emails \| account \| cadence_stage_name` | No | Key to sort on, must be one of: created_at, updated_at, last_contacted_at, name, title, job_seniority, call_count, sent_emails, clicked_emails, replied_emails, viewed_emails, account, cadence_stage_name. Defaults to updated_at |
+| `sort_direction` | `ASC \| DESC` | No | Direction to sort in, must be one of: ASC, DESC. Defaults to DESC |
+| `per_page` | `number` | No | How many records to show per page in the range [1, 100]. Defaults to 25 |
+| `page` | `number` | No | The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. |
+| `include_paging_counts` | `boolean` | No | Whether to include total_pages and total_count in the metadata. Defaults to false |
+| `limit_paging_counts` | `boolean` | No | Specifies whether the max limit of 10k records should be applied to pagination counts. Affects the total_count and total_pages data |
+| `updated_at` | `object` | No | Range filter on updated_at: any of `gt`, `gte`, `lt`, `lte` with an ISO 8601 timestamp (sent as `updated_at[gt]=...`). |
+| `last_contacted` | `object` | No | Range filter on last_contacted: any of `gt`, `gte`, `lt`, `lte` with an ISO 8601 timestamp (sent as `last_contacted[gt]=...`). |
+| `created_at` | `object` | No | Range filter on created_at: any of `gt`, `gte`, `lt`, `lte` with an ISO 8601 timestamp (sent as `created_at[gt]=...`). |
+
+<AccordionGroup>
+<Accordion title="owner_crm_id full type">
+
+```text
+string[] | {
+  _not_in?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="tag_id full type">
+
+```text
+(number | _is_not_null | _is_null)[] | {
+  _not_in?: (number | _is_not_null | _is_null)[]
+}
+```
+</Accordion>
+
+<Accordion title="title full type">
+
+```text
+string[] | {
+  _starts_with?: string
+}
+```
+</Accordion>
+
+<Accordion title="country full type">
+
+```text
+string[] | {
+  _starts_with?: string
+}
+```
+</Accordion>
+
+<Accordion title="state full type">
+
+```text
+string[] | {
+  _starts_with?: string
+}
+```
+</Accordion>
+
+<Accordion title="city full type">
+
+```text
+string[] | {
+  _starts_with?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  gt?: string,
+  gte?: string,
+  lt?: string,
+  lte?: string
+}
+```
+</Accordion>
+
+<Accordion title="last_contacted full type">
+
+```text
+{
+  gt?: string,
+  gte?: string,
+  lt?: string,
+  lte?: string
+}
+```
+</Accordion>
+
+<Accordion title="created_at full type">
+
+```text
+{
+  gt?: string,
+  gte?: string,
+  lt?: string,
+  lte?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | Filters, page and sort the answer used (filtering-paging-sorting). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  last_contacted_at?: string | null,
+  last_replied_at?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  display_name?: string | null,
+  email_address?: string | null,
+  full_email_address?: string | null,
+  secondary_email_address?: string | null,
+  personal_email_address?: string | null,
+  phone?: string | null,
+  phone_extension?: string | null,
+  home_phone?: string | null,
+  mobile_phone?: string | null,
+  linkedin_url?: string | null,
+  title?: string | null,
+  city?: string | null,
+  state?: string | null,
+  country?: string | null,
+  work_city?: string | null,
+  work_state?: string | null,
+  work_country?: string | null,
+  crm_url?: string | null,
+  crm_id?: string | null,
+  account_crm_id?: string | null,
+  crm_object_type?: string | null,
+  owner_crm_id?: string | null,
+  person_company_name?: string | null,
+  person_company_website?: string | null,
+  person_company_industry?: string | null,
+  do_not_contact?: boolean | null,
+  bouncing?: boolean | null,
+  locale?: string | null,
+  locale_utc_offset?: number | null,
+  eu_resident?: boolean | null,
+  personal_website?: string | null,
+  twitter_handle?: string | null,
+  last_contacted_type?: string | null,
+  job_seniority?: string | null,
+  job_function?: string | null,
+  custom_fields?: {
+  } | null,
+  tags?: string[] | null,
+  contact_restrictions?: string[] | null,
+  success_count?: number | null,
+  starred?: boolean | null,
+  untouched?: boolean | null,
+  hot_lead?: boolean | null,
+  partially_created?: boolean | null,
+  external_source?: string | null,
+  counts?: {
+    emails_sent?: number | null,
+    emails_viewed?: number | null,
+    emails_clicked?: number | null,
+    emails_replied_to?: number | null,
+    emails_bounced?: number | null,
+    calls?: number | null
+  } | null,
+  account?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  owner?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  last_contacted_by?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  import?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  person_stage?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  most_recent_cadence?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  last_completed_step_cadence?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  last_completed_step?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  cadences?: {
+    id?: number | null,
+    _href?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  filtering?: {
+  } | null,
+  paging?: {
+    per_page?: number | null,
+    current_page?: number | null,
+    next_page?: number | null | null,
+    prev_page?: number | null | null,
+    total_pages?: number | null | null,
+    total_count?: number | null | null
+  } | null,
+  sorting?: {
+    sort_by?: string | null,
+    sort_direction?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`people.update`
+
+Updates a person: email addresses, name, phones, title, location, owner, account, stage, tags and custom fields. Sending `tags` replaces all of the person's tags: send the full list. Can lift an opt-out: `do_not_contact: false` lets reps call, email and add the person to cadences again, and `contact_restrictions` replaces the channels blocked for them (`eu_resident` sets the GDPR flag).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salesloft.api.people.update({
+	id: '1',
+	title: 'VP of Sales',
+	custom_fields: { 'Lead Source': 'Webinar' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Person id |
+| `email_address` | `string` | No | Email address |
+| `secondary_email_address` | `string` | No | Alternate email address |
+| `personal_email_address` | `string` | No | Personal email address |
+| `first_name` | `string` | No | First name |
+| `last_name` | `string` | No | Last name |
+| `phone` | `string` | No | Phone without formatting |
+| `phone_extension` | `string` | No | Phone extension without formatting |
+| `mobile_phone` | `string` | No | Mobile phone without formatting |
+| `home_phone` | `string` | No | Home phone without formatting |
+| `linkedin_url` | `string` | No | Linkedin URL |
+| `title` | `string` | No | Job title |
+| `city` | `string` | No | City |
+| `state` | `string` | No | State |
+| `country` | `string` | No | Country |
+| `work_city` | `string` | No | Work location - city |
+| `work_state` | `string` | No | Work location - state |
+| `work_country` | `string` | No | Work location - country |
+| `person_company_name` | `string` | No | Company name. This property is specific to this person, unrelated to the company object. Updating the company object associated with this person is recommended |
+| `person_company_website` | `string` | No | Company website. This property is specific to this person, unrelated to the company object. Updating the company object associated with this person is recommended |
+| `person_company_industry` | `string` | No | Company industry. This property is specific to this person, unrelated to the company object. Updating the company object associated with this person is recommended |
+| `job_seniority` | `director \| executive \| individual_contributor \| manager \| vice_president \| unknown` | No | The Job Seniority of a Person, must be one of director, executive, individual_contributor, manager, vice_president, unknown |
+| `do_not_contact` | `boolean` | No | Whether or not this person has opted out of all communication. Setting this value to true prevents this person from being called, emailed, or added to a cadence in SalesLoft. If this person is currently in a cadence, they will be removed. |
+| `eu_resident` | `boolean` | No | Whether or not this person is a European Resident in order to keep in accordance with GDPR protocols. |
+| `locale` | `string` | No | Time locale of the person |
+| `personal_website` | `string` | No | The website of this person |
+| `twitter_handle` | `string` | No | The twitter handle of this person |
+| `tags` | `string[]` | No | All tags applied to this person |
+| `contact_restrictions` | `(call \| email \| message)[]` | No | Specific methods of communication to prevent for this person. This will prevent individual execution of these communication types as well as automatically skip cadence steps of this communication type for this person in SalesLoft. Values currently accepted: call, email, message |
+| `custom_fields` | `Record<string, string>` | No | Custom fields are defined by the user's team. Only fields with values are presented in the API. |
+| `account_id` | `number` | No | ID of the Account to link this person to |
+| `owner_id` | `number` | No | ID of the User that owns this person |
+| `import_id` | `number` | No | ID of the Import this person is a part of. A person can be part of multiple imports, but this ID will always be the most recent Import |
+| `person_stage_id` | `number` | No | ID of the PersonStage of this person |
+| `crm_id_type` | `salesforce` | No | The CRM that the provided crm_id is for. Must be one of: salesforce |
+| `external_source` | `string` | No | The name of the external source from where this user was imported |
+| `crm_id` | `string` | No | Requires Salesforce. ID of the person in your external CRM. You must provide a crm_id_type if this is included. Validations will be applied to the crm_id depending on the crm_id_type. A "salesforce" ID must be exactly 18 characters. A "salesforce" ID must be either a Lead (00Q) or Contact (003) object. The type will be validated using the 18 character ID. This field can only be used if your application or API key has the "crm_id_person:write" scope ("person:set_crm_id" also works, but is deprecated). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  last_contacted_at?: string | null,
+  last_replied_at?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  display_name?: string | null,
+  email_address?: string | null,
+  full_email_address?: string | null,
+  secondary_email_address?: string | null,
+  personal_email_address?: string | null,
+  phone?: string | null,
+  phone_extension?: string | null,
+  home_phone?: string | null,
+  mobile_phone?: string | null,
+  linkedin_url?: string | null,
+  title?: string | null,
+  city?: string | null,
+  state?: string | null,
+  country?: string | null,
+  work_city?: string | null,
+  work_state?: string | null,
+  work_country?: string | null,
+  crm_url?: string | null,
+  crm_id?: string | null,
+  account_crm_id?: string | null,
+  crm_object_type?: string | null,
+  owner_crm_id?: string | null,
+  person_company_name?: string | null,
+  person_company_website?: string | null,
+  person_company_industry?: string | null,
+  do_not_contact?: boolean | null,
+  bouncing?: boolean | null,
+  locale?: string | null,
+  locale_utc_offset?: number | null,
+  eu_resident?: boolean | null,
+  personal_website?: string | null,
+  twitter_handle?: string | null,
+  last_contacted_type?: string | null,
+  job_seniority?: string | null,
+  job_function?: string | null,
+  custom_fields?: {
+  } | null,
+  tags?: string[] | null,
+  contact_restrictions?: string[] | null,
+  success_count?: number | null,
+  starred?: boolean | null,
+  untouched?: boolean | null,
+  hot_lead?: boolean | null,
+  partially_created?: boolean | null,
+  external_source?: string | null,
+  counts?: {
+    emails_sent?: number | null,
+    emails_viewed?: number | null,
+    emails_clicked?: number | null,
+    emails_replied_to?: number | null,
+    emails_bounced?: number | null,
+    calls?: number | null
+  } | null,
+  account?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  owner?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  last_contacted_by?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  import?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  person_stage?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  most_recent_cadence?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  last_completed_step_cadence?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  last_completed_step?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  cadences?: {
+    id?: number | null,
+    _href?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upsert
+
+`people.upsert`
+
+Upserts a person record. The upsert_key dictates how the upsert will be performed. The create and update behavior is exactly the same as the individual create and update endpoints. Sending `tags` replaces all of the person's tags: send the full list. Can lift an opt-out: `do_not_contact: false` lets reps call, email and add the person to cadences again, and `contact_restrictions` replaces the channels blocked for them (`eu_resident` sets the GDPR flag).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salesloft.api.people.upsert({
+	email_address: 'pat.johnson@acme.example',
+	first_name: 'Pat',
+	last_name: 'Johnson',
+	title: 'Head of Sales',
+	account_id: 1,
+	upsert_key: 'email_address',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `upsert_key` | `id \| crm_id \| email_address` | No | Name of the parameter to upsert on. The field must be provided in the input parameters, or the request will fail. The request will also fail if there are multiple records matched by the upsert field. This can occur if intentional duplicates by email address is enabled. If upsert_key is not provided, this endpoint will not update an existing record. Valid options are: id, crm_id, email_address. If crm_id is provided, then a valid crm_id_type must be provided, as documented for the person create and update endpoints. |
+| `id` | `number` | No | ID of the person to update. Used if the upsert_key=id. When id and another upsert_key are provided, the request will fail if the upsert record id and id parameter don't match. |
+| `email_address` | `string` | No | Email address |
+| `secondary_email_address` | `string` | No | Alternate email address |
+| `personal_email_address` | `string` | No | Personal email address |
+| `first_name` | `string` | No | First name |
+| `last_name` | `string` | No | Last name |
+| `phone` | `string` | No | Phone without formatting |
+| `phone_extension` | `string` | No | Phone extension without formatting |
+| `mobile_phone` | `string` | No | Mobile phone without formatting |
+| `home_phone` | `string` | No | Home phone without formatting |
+| `linkedin_url` | `string` | No | Linkedin URL |
+| `title` | `string` | No | Job title |
+| `city` | `string` | No | City |
+| `state` | `string` | No | State |
+| `country` | `string` | No | Country |
+| `work_city` | `string` | No | Work location - city |
+| `work_state` | `string` | No | Work location - state |
+| `work_country` | `string` | No | Work location - country |
+| `person_company_name` | `string` | No | Company name. This property is specific to this person, unrelated to the company object. Updating the company object associated with this person is recommended |
+| `person_company_website` | `string` | No | Company website. This property is specific to this person, unrelated to the company object. Updating the company object associated with this person is recommended |
+| `person_company_industry` | `string` | No | Company industry. This property is specific to this person, unrelated to the company object. Updating the company object associated with this person is recommended |
+| `job_seniority` | `director \| executive \| individual_contributor \| manager \| vice_president \| unknown` | No | The Job Seniority of a Person, must be one of director, executive, individual_contributor, manager, vice_president, unknown |
+| `do_not_contact` | `boolean` | No | Whether or not this person has opted out of all communication. Setting this value to true prevents this person from being called, emailed, or added to a cadence in SalesLoft. If this person is currently in a cadence, they will be removed. |
+| `eu_resident` | `boolean` | No | Whether or not this person is a European Resident in order to keep in accordance with GDPR protocols. |
+| `locale` | `string` | No | Time locale of the person |
+| `personal_website` | `string` | No | The website of this person |
+| `twitter_handle` | `string` | No | The twitter handle of this person |
+| `tags` | `string[]` | No | All tags applied to this person |
+| `contact_restrictions` | `(call \| email \| message)[]` | No | Specific methods of communication to prevent for this person. This will prevent individual execution of these communication types as well as automatically skip cadence steps of this communication type for this person in SalesLoft. Values currently accepted: call, email, message |
+| `custom_fields` | `Record<string, string>` | No | Custom fields are defined by the user's team. Only fields with values are presented in the API. |
+| `account_id` | `number` | No | ID of the Account to link this person to |
+| `owner_id` | `number` | No | ID of the User that owns this person |
+| `import_id` | `number` | No | ID of the Import this person is a part of. A person can be part of multiple imports, but this ID will always be the most recent Import |
+| `person_stage_id` | `number` | No | ID of the PersonStage of this person |
+| `crm_id_type` | `salesforce` | No | The CRM that the provided crm_id is for. Must be one of: salesforce |
+| `external_source` | `string` | No | The name of the external source from where this user was imported |
+| `crm_id` | `string` | No | Requires Salesforce. ID of the person in your external CRM. You must provide a crm_id_type if this is included. Validations will be applied to the crm_id depending on the crm_id_type. A "salesforce" ID must be exactly 18 characters. A "salesforce" ID must be either a Lead (00Q) or Contact (003) object. The type will be validated using the 18 character ID. This field can only be used if your application or API key has the "crm_id_person:write" scope ("person:set_crm_id" also works, but is deprecated). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  upsert_type?: string | null,
+  person?: {
+    id?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    last_contacted_at?: string | null,
+    last_replied_at?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    display_name?: string | null,
+    email_address?: string | null,
+    full_email_address?: string | null,
+    secondary_email_address?: string | null,
+    personal_email_address?: string | null,
+    phone?: string | null,
+    phone_extension?: string | null,
+    home_phone?: string | null,
+    mobile_phone?: string | null,
+    linkedin_url?: string | null,
+    title?: string | null,
+    city?: string | null,
+    state?: string | null,
+    country?: string | null,
+    work_city?: string | null,
+    work_state?: string | null,
+    work_country?: string | null,
+    crm_url?: string | null,
+    crm_id?: string | null,
+    account_crm_id?: string | null,
+    crm_object_type?: string | null,
+    owner_crm_id?: string | null,
+    person_company_name?: string | null,
+    person_company_website?: string | null,
+    person_company_industry?: string | null,
+    do_not_contact?: boolean | null,
+    bouncing?: boolean | null,
+    locale?: string | null,
+    locale_utc_offset?: number | null,
+    eu_resident?: boolean | null,
+    personal_website?: string | null,
+    twitter_handle?: string | null,
+    last_contacted_type?: string | null,
+    job_seniority?: string | null,
+    job_function?: string | null,
+    custom_fields?: {
+    } | null,
+    tags?: string[] | null,
+    contact_restrictions?: string[] | null,
+    success_count?: number | null,
+    starred?: boolean | null,
+    untouched?: boolean | null,
+    hot_lead?: boolean | null,
+    partially_created?: boolean | null,
+    external_source?: string | null,
+    counts?: {
+      emails_sent?: number | null,
+      emails_viewed?: number | null,
+      emails_clicked?: number | null,
+      emails_replied_to?: number | null,
+      emails_bounced?: number | null,
+      calls?: number | null
+    } | null,
+    account?: {
+      id?: number | null,
+      _href?: string | null
+    } | null,
+    owner?: {
+      id?: number | null,
+      _href?: string | null
+    } | null,
+    last_contacted_by?: {
+      id?: number | null,
+      _href?: string | null
+    } | null,
+    import?: {
+      id?: number | null,
+      _href?: string | null
+    } | null,
+    person_stage?: {
+      id?: number | null,
+      _href?: string | null
+    } | null,
+    most_recent_cadence?: {
+      id?: number | null,
+      _href?: string | null
+    } | null,
+    last_completed_step_cadence?: {
+      id?: number | null,
+      _href?: string | null
+    } | null,
+    last_completed_step?: {
+      id?: number | null,
+      _href?: string | null
+    } | null,
+    cadences?: {
+      id?: number | null,
+      _href?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

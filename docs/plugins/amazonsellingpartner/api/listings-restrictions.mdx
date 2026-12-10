@@ -1,0 +1,71 @@
+---
+title: "Amazon Selling Partner API: Listings Restrictions"
+sidebarTitle: "Listings Restrictions"
+description: "Amazon Selling Partner API reference for Listings Restrictions: 1 `amazonsellingpartner.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Amazon Selling Partner API reference](/plugins/amazonsellingpartner/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getListingsRestrictions
+
+`listingsRestrictions.getListingsRestrictions`
+
+Returns listing restrictions for an item in the Amazon Catalog. Query: asin (required), conditionType, sellerId (required), marketplaceIds (required), reasonLocale, productType. Amazon allows getListingsRestrictions 5 calls a second (burst 10).
+
+**Risk:** `read`
+
+```ts
+await corsair.amazonsellingpartner.api.listingsRestrictions.getListingsRestrictions({
+	asin: 'B07N4M94X4',
+	sellerId: 'A2EUQ1WTGCTBG2',
+	marketplaceIds: ['ATVPDKIKX0DER'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asin` | `string` | Yes | The Amazon Standard Identification Number (ASIN) of the item. |
+| `conditionType` | `new_new \| new_open_box \| new_oem \| refurbished_refurbished \| used_like_new \| used_very_good \| used_good \| used_acceptable \| collectible_like_new \| collectible_very_good \| collectible_good \| collectible_acceptable \| club_club` | No | The condition used to filter restrictions. |
+| `sellerId` | `string` | Yes | A selling partner identifier, such as a merchant account. |
+| `marketplaceIds` | `string[]` | Yes | A comma-delimited list of Amazon marketplace identifiers for the request. |
+| `reasonLocale` | `string` | No | A locale for reason text localization. When not provided, the default language code of the first marketplace is used. Examples: "en_US", "fr_CA", "fr_FR". Localized messages default to "en_US" when a localization is not available in the specified locale. |
+| `productType` | `string` | No | The product type of the item. When provided with the brand name, the API evaluates GTIN exemption restrictions in addition to brand restrictions for the specified product type. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `restrictions` | `object[] \| null` | No | A list of restrictions. |
+
+<AccordionGroup>
+<Accordion title="restrictions full type">
+
+```text
+{
+  marketplaceId?: string | null,
+  conditionType?: string | null,
+  reasons?: {
+    message?: string | null,
+    reasonCode?: string | null,
+    links?: {
+      resource?: string | null,
+      verb?: string | null,
+      title?: string | null,
+      type?: string | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

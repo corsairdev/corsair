@@ -1,0 +1,270 @@
+---
+title: "Procore API: Attribute Items"
+sidebarTitle: "Attribute Items"
+description: "Procore API reference for Attribute Items: 5 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createWbs
+
+`attributeItems.createWbs`
+
+Create Wbs Attribute Item for a given project Takes `company_id`, `project_id`, `attribute_id`, `name`.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.attributeItems.createWbs({
+	company_id: '8',
+	project_id: '6778',
+	attribute_id: '32322',
+	name: 'Labor',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `attribute_id` | `string` | Yes | ID of the WBS Attribute to associate this item with. Retrieve valid attribute IDs from GET /rest/v2.0/companies/&#123;company_id&#125;/projects/&#123;project_id&#125;/wbs/attributes. |
+| `name` | `string` | Yes | Display name for this attribute item. Must be unique within the parent attribute (e.g. "Labor", "Materials"). Maximum 255 characters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attribute_id?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createWbsInBulk
+
+`attributeItems.createWbsInBulk`
+
+Create WBS attribute items in bulk. Creates several items under existing budget code attributes (WBS attributes) in one all-or-nothing request: one duplicate name for an attribute fails the whole request with 400, and the error currently does not say which row. Returns 204 with no body; list the items to read their ids. Requires Admin permission on the project's Admin tool.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.attributeItems.createWbsInBulk({
+	company_id: '8',
+	project_id: '6778',
+	attribute_items: [{ attribute_id: '32322', name: 'Labor' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `attribute_items` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="attribute_items full type">
+
+```text
+{
+  attribute_id: string,
+  name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteWbs
+
+`attributeItems.deleteWbs`
+
+Delete Wbs Attribute Item for a given project Takes `company_id`, `project_id`, `wbs_attribute_item_id`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.attributeItems.deleteWbs({ company_id: '8', project_id: '6778', wbs_attribute_item_id: '88453' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `wbs_attribute_item_id` | `string` | Yes | Unique string ID of the WBS Attribute Item to operate on. Use as the &#123;wbs_attribute_item_id&#125; path parameter in PATCH/DELETE /rest/v2.0/companies/&#123;company_id&#125;/projects/&#123;project_id&#125;/wbs/attribute_items/&#123;wbs_attribute_item_id&#125;. Retrieve valid IDs from the id field in GET .../attribute_items responses. An ID from another project returns 404. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attribute_id?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWbs
+
+`attributeItems.listWbs`
+
+List Wbs Attribute Items. List Wbs Attributes items for a given project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.attributeItems.listWbs({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `sort` | `name` | No | Field to sort by. If the field is passed with a - (Example: -name) it is sorted in reverse order. For multiple sort fields, separate them with a comma (Example: name,-position) |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  id?: string[],
+  attribute_id?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    attribute_id?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateWbs
+
+`attributeItems.updateWbs`
+
+Update a WBS attribute item. Renames a budget code attribute item (WBS attribute item). The new name applies wherever the item is assigned to budget codes. A duplicate name within the attribute returns 400. Requires Admin permission on the project's Admin tool.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.attributeItems.updateWbs({
+	company_id: '8',
+	project_id: '6778',
+	wbs_attribute_item_id: '88453',
+	name: 'Attribute item A',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `wbs_attribute_item_id` | `string` | Yes | Unique string ID of the WBS Attribute Item to operate on. Use as the &#123;wbs_attribute_item_id&#125; path parameter in PATCH/DELETE /rest/v2.0/companies/&#123;company_id&#125;/projects/&#123;project_id&#125;/wbs/attribute_items/&#123;wbs_attribute_item_id&#125;. Retrieve valid IDs from the id field in GET .../attribute_items responses. An ID from another project returns 404. |
+| `name` | `string` | Yes | Attribute Item name. Unique within the Attribute. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attribute_id?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

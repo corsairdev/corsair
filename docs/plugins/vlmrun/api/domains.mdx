@@ -1,0 +1,141 @@
+---
+title: "VLM Run API: Domains"
+sidebarTitle: "Domains"
+description: "VLM Run API reference for Domains: 2 `vlmrun.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [VLM Run API reference](/plugins/vlmrun/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getSchema
+
+`domains.getSchema`
+
+Get the JSON schema for a given domain (document.invoice, document.receipt, etc).
+
+**Risk:** `read`
+
+```ts
+await corsair.vlmrun.api.domains.getSchema({ domain: 'document.invoice' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `config` | `object` | No | Request configuration for image/document/video generation. |
+| `domain` | `string` | Yes | The domain to get the schema for (e.g. document.invoice). |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  prompt?: string | null,
+  detail?: auto | hi | lo,
+  json_schema?: {
+  } | null,
+  skills?: {
+    type?: string,
+    skill_id?: string | null,
+    skill_name?: string | null,
+    skill_version?: number | string,
+    version?: number | string | null,
+    name?: string | null,
+    description?: string | null,
+    source?: {
+      type?: base64,
+      media_type?: string,
+      data: string
+    } | null,
+    bundle?: string | null
+  }[] | null,
+  gql_stmt?: string | null,
+  max_retries?: number,
+  max_tokens?: number,
+  temperature?: number,
+  confidence?: boolean,
+  grounding?: boolean,
+  keyframes?: boolean,
+  video_segment_duration?: number | null,
+  video_frames_per_segment?: number | null,
+  video_model?: string | null,
+  video_input_mode?: frames | native_video | null,
+  video_transcribe_audio?: boolean,
+  chat_context?: string | null,
+  page_indices?: number[] | null,
+  use_context_cache?: boolean,
+  service_tier?: auto | default | standard | flex | priority | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| null` | No | The domain to get the schema for. |
+| `description` | `string \| null` | No | The description of the domain. |
+| `schema_version` | `string \| null` | No | The specific version of the schema. |
+| `schema_hash` | `string \| null` | No | The sha256 hash of the schema. |
+| `gql_stmt` | `string \| null` | No | The GraphQL statement for the domain. |
+| `json_schema` | `object \| null` | No | The JSON schema for the domain. |
+| `json_sample` | `object \| null` | No | A sample JSON object that matches the schema. |
+
+<AccordionGroup>
+<Accordion title="json_schema full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="json_sample full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`domains.list`
+
+Get the list of supported domains.
+
+**Risk:** `read`
+
+```ts
+await corsair.vlmrun.api.domains.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  domain?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,293 @@
+---
+title: "Deel API: People Custom Fields"
+sidebarTitle: "People Custom Fields"
+description: "Deel API reference for People Custom Fields: 5 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteForPerson
+
+`peopleCustomFields.deleteForPerson`
+
+Clears the value of one custom field on the specified worker only; the field definition and the values on other workers stay untouched. Use it to remove a single worker value without deleting the field itself. This action is irreversible. Deel scope: people:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deel.api.peopleCustomFields.deleteForPerson({ custom_field_id: '8f9b0e74-29de-503b-bcaa-1cf8731a3716', worker_id: '7fb93ed5-f710-5d85-baad-c9b587c6078a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_field_id` | `string` | Yes | Custom field id. |
+| `worker_id` | `string` | Yes | Worker id. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`peopleCustomFields.get`
+
+Retrieves one people custom field definition by its `id`, with its type, options, settings and description. Use it to check a field's type and allowed options before you set a worker's value with the Update custom field value endpoint. To find field ids, use List all people custom fields. Deel scope: people:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.peopleCustomFields.get({ id: '8f9b0e74-29de-503b-bcaa-1cf8731a3716' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Custom field id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: {
+    name?: string | null
+  } | {
+    name?: string | null,
+    currency?: string | null,
+    is_fixed?: boolean | null
+  } | {
+    name?: string | null,
+    options?: string[] | null
+  } | null,
+  settings?: {
+    access?: {
+      provided_by?: string | null | null,
+      is_sensitive?: boolean | null
+    } | null,
+    required?: boolean | null,
+    countries?: string[] | null,
+    is_enabled?: boolean | null,
+    worker_types?: string[] | null
+  } | null,
+  placement?: string | null,
+  created_at?: string | null,
+  description?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`peopleCustomFields.list`
+
+Returns the list of custom field definitions configured for people within the organization. The response includes field metadata, not specific person field values. It provides definitions with people placement for supported types such as text, list, multiselect, number, percentage, currency, date, and hyperlink. Deel scope: people:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.peopleCustomFields.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: {
+    name?: string | null
+  } | {
+    name?: string | null,
+    currency?: string | null | null,
+    is_fixed?: boolean | null
+  } | {
+    name?: string | null,
+    options?: string[] | null
+  } | null,
+  settings?: {
+    access?: {
+      provided_by?: string | null | null,
+      is_sensitive?: boolean | null,
+      group_permission_set?: string | null | null
+    } | null,
+    required?: boolean | null,
+    countries?: string[] | null,
+    is_enabled?: boolean | null,
+    worker_types?: string[] | null
+  } | null,
+  placement?: string | null | null,
+  created_at?: string | null,
+  description?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForPerson
+
+`peopleCustomFields.listForPerson`
+
+Returns the custom field values recorded on a worker profile. Use it to read the values recorded for one specific worker, for example to show or sync them in your own system, rather than the custom field definitions available across the organization. Deel scope: people:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.peopleCustomFields.listForPerson({ worker_id: '7fb93ed5-f710-5d85-baad-c9b587c6078a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `worker_id` | `string` | Yes | Worker id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  data?: {
+    value?: string | null
+  } | {
+    value?: number | null
+  } | {
+    value?: string | null
+  } | {
+    text?: string | null,
+    value?: number | null
+  } | {
+    amount?: number | null,
+    currency?: string | null
+  } | {
+    option?: string | null
+  } | {
+    options?: string[] | null
+  } | null,
+  name?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setForPerson
+
+`peopleCustomFields.setForPerson`
+
+Creates or updates a custom field value for a worker; if a value for the specified field already exists it is overwritten. Deel scope: people:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.deel.api.peopleCustomFields.setForPerson({
+	worker_id: '7fb93ed5-f710-5d85-baad-c9b587c6078a',
+	data: {
+		id: 'ee48c0c2-57eb-5f21-b188-3d8fa2269b22',
+		data: { option: 'Lisbon office' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `worker_id` | `string` | Yes | Worker id. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  data: {
+    value?: string
+  } | {
+    value?: number
+  } | {
+    value?: string
+  } | {
+    value?: number
+  } | {
+    amount?: number,
+    currency?: string
+  } | {
+    option?: string
+  } | {
+    options?: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+

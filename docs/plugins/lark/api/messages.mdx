@@ -1,0 +1,705 @@
+---
+title: "Lark API: Messages"
+sidebarTitle: "Messages"
+description: "Lark API reference for Messages: 11 `lark.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## buzz
+
+`messages.buzz`
+
+Send buzz messages in apps. Performs in-app buzz on the specified message. Lark sends an in-app buzz notification to the users. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `im:message.urgent`, `im:message.urgent:app_send`, `contact:user.employee_id:readonly`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.messages.buzz({
+	message_id: 'om_dc13264520392913993dd051dba21dcf',
+	user_id_type: 'open_id',
+	user_id_list: ['ou_6yf8af6bgb9100449565764t3382b168'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string` | Yes | ID of the message to be buzzed; for the description, refer to Message ID description Note: batch message IDs (bm_xxx) are not supported |
+| `user_id_type` | `open_id \| union_id \| user_id` | Yes | User ID categories When the value is `user_id`, the following field scopes are required: contact:user.employee_id:readonly Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `user_id_list` | `string[]` | Yes | List of target user IDs. The list can't be empty. Open ID is recommended here. For details, refer to How to get Open ID? Note: ensure that the user ID is correct and the user is in the group chat where the buzzed message is located. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invalid_user_id_list` | `string[] \| null` | No | Invalid user ID |
+
+
+
+---
+
+## create
+
+`messages.create`
+
+Send message. Sends messages to a specific user or chat, with text, rich text, interactive message cards, group cards, name cards, images, videos, audios, files, and emojis supported. The message is delivered to the people in the chat (or the user) right away. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `im:message`, `im:message:send_as_bot`, `im:message:send`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.messages.create({
+	receive_id_type: 'open_id',
+	receive_id: 'ou_7d8a6e6df7621556ce0d21922b676706ccs',
+	msg_type: 'text',
+	content: '{"text":"test content"}',
+	uuid: 'a0d69e20-1dd1-458b-k525-dfeca4015204',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `receive_id_type` | `open_id \| union_id \| user_id \| email \| chat_id` | Yes | ID type of the message receiver, which can be open_id, user_id, union_id, email, or chat_id Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants.; `email`: Identifies users by "email", which is the user's actual email address; `chat_id`: Identifies group chats by chat_id. You can call the API Search for groups visible to a user or bot to obtain the chat_id value. |
+| `receive_id` | `string` | Yes | Fill in the corresponding message receiver ID based on the receive_id_type value. Open ID is recommended here. For details, refer to How to get Open ID? |
+| `msg_type` | `text \| post \| image \| file \| audio \| media \| sticker \| interactive \| share_chat \| share_user` | Yes | Message types include: text, post, image, file, audio, media, sticker, interactive, share_chat, and share_user; for the definitions of types, refer to Sent message content |
+| `content` | `string` | Yes | Message content, which is a string after the serialization of the JSON structure; different msg_type values correspond to different contents; message types include text, post, image, file, audio, media, sticker, interactive, share_chat, and share_user; for the description of the format, refer to Sent message content Notices: - The JSON string needs to be escaped, such as `\\\\n` for line breaks. - The maximum size of the text-message request body is 150 KB. - The maximum size of the card- and rich-text-message request body is 30 KB. |
+| `uuid` | `string` | No | A unique string sequence generated by the developer for request deduplication; Requests with the same uuid can successfully send at most one message within 1 hour. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string \| null` | No | Message ID; for the description, refer to Message ID description |
+| `root_id` | `string \| null` | No | Root message ID; used for replying to message scenarios; for the description, refer to Message ID description |
+| `parent_id` | `string \| null` | No | Parent message ID; used for replying to message scenarios; for the description, refer to Message ID description |
+| `thread_id` | `string \| null` | No | The thread ID to which the message belongs (not returned indicates that the message is not a thread message). For the description, refer to Thread Introduction |
+| `msg_type` | `string \| null` | No | Message types include: text, post, image, file, audio, media, sticker, interactive, share_chat, and share_user; for the definitions of types, refer to Received message content |
+| `create_time` | `string \| null` | No | Message generation timestamp (in ms) |
+| `update_time` | `string \| null` | No | Message update timestamp (in ms) |
+| `deleted` | `boolean \| null` | No | Whether the message is recalled |
+| `updated` | `boolean \| null` | No | Whether the message is updated |
+| `chat_id` | `string \| null` | No | Group of the message |
+| `sender` | `object \| null` | No | Sender, which can be the user or app |
+| `body` | `object \| null` | No | Message content |
+| `mentions` | `object[] \| null` | No | List of IDs of the mentioned users or bots |
+| `upper_message_id` | `string \| null` | No | message_id in the upper level of the combined and forwarded message; for the description, refer to Message ID description |
+
+<AccordionGroup>
+<Accordion title="sender full type">
+
+```text
+{
+  id?: string | null,
+  id_type?: string | null,
+  sender_type?: string | null,
+  tenant_key?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  content?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mentions full type">
+
+```text
+{
+  key?: string | null,
+  id?: string | null,
+  id_type?: string | null,
+  name?: string | null,
+  tenant_key?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## edit
+
+`messages.edit`
+
+Edit message. The edit is shown to everyone in the chat. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `im:message`, `im:message:send_as_bot`, `im:message:update`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.messages.edit({ message_id: 'om_dc13264520392913993dd051dba21dcf', msg_type: 'text', content: '{"text":"test content"}' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string` | Yes | The ID of the message to be edited, only text or post type messages are supported, see Message ID Description |
+| `msg_type` | `text \| post` | Yes | The type of message, currently only text and post types are supported |
+| `content` | `string` | Yes | Message content, string after serialization of JSON structure. Different msg_type correspond to different content. For specific format description, please refer to: Send Message Content Note: - JSON string needs to be escaped, such as'\\\\ n' after newline escape - The maximum text message request body cannot exceed 150KB - Rich text message request body cannot exceed 30KB at most |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string \| null` | No | Message ID open_message_id |
+| `root_id` | `string \| null` | No | Root message ID open_message_id |
+| `parent_id` | `string \| null` | No | The ID of the parent message open_message_id |
+| `thread_id` | `string \| null` | No | The thread ID to which the message belongs (not returned indicates that the message is not a thread message). For the description, refer to Thread Introduction |
+| `msg_type` | `string \| null` | No | Message type text, post, card, image, etc. |
+| `create_time` | `string \| null` | No | Message generation timestamp (milliseconds) |
+| `update_time` | `string \| null` | No | Message update timestamp |
+| `deleted` | `boolean \| null` | No | Whether the message was withdrawn |
+| `updated` | `boolean \| null` | No | Is the message updated? |
+| `chat_id` | `string \| null` | No | Group to which it belongs |
+| `sender` | `object \| null` | No | Sender, which can be a user or an application |
+| `body` | `object \| null` | No | Message content, JSON structure |
+| `mentions` | `object[] \| null` | No | The id of the person or application @ |
+| `upper_message_id` | `string \| null` | No | The previous level message id of the merged message open_message_id |
+
+<AccordionGroup>
+<Accordion title="sender full type">
+
+```text
+{
+  id?: string | null,
+  id_type?: string | null,
+  sender_type?: string | null,
+  tenant_key?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  content?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mentions full type">
+
+```text
+{
+  key?: string | null,
+  id?: string | null,
+  id_type?: string | null,
+  name?: string | null,
+  tenant_key?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## forward
+
+`messages.forward`
+
+Forward a message. Forwards a specified message to a user or group chat. The message is forwarded to the receiver right away. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `im:message`, `im:message:send_as_bot`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.messages.forward({ receive_id_type: 'open_id', message_id: 'om_dc13264520392913993dd051dba21dcf', receive_id: 'ou_a0553eda9014c201e6969b478895c230' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `receive_id_type` | `open_id \| user_id \| union_id \| email \| chat_id \| thread_id` | Yes | ID type of the message receiver, which can be open_id, user_id, union_id, email, or chat_id Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants.; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `email`: Identifies users by "email", which is the user's actual email address; `chat_id`: Identifies group chats by chat_id. You can call the API Search for groups visible to a user or bot to obtain the chat_id value.; `thread_id`: Identifies thread by thread_id. For thread ID description, refer to Thread Introduction When the value is `user_id`, the following field scopes are required: co... |
+| `uuid` | `string` | No | A unique string sequence generated by the developer to forward message requests deduplicate; requests with the same uuid can only be successfully forwarded to the same target once within 1 hour. |
+| `message_id` | `string` | Yes | ID of message to forward. For the description, refer to Message ID description. |
+| `receive_id` | `string` | Yes | According to the value of `receive_id_type`, fill in the ID of the corresponding forwarding target |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string \| null` | No | Message ID; for the description, refer to Message ID description |
+| `root_id` | `string \| null` | No | Root message ID; used for replying to message scenarios; for the description, refer to Message ID description |
+| `parent_id` | `string \| null` | No | Parent message ID; used for replying to message scenarios; for the description, refer to Message ID description |
+| `thread_id` | `string \| null` | No | The thread ID to which the message belongs (not returned indicates that the message is not a thread message). For the description, refer to Thread Introduction |
+| `msg_type` | `string \| null` | No | Message types include: text, post, image, file, audio, media, sticker, interactive, share_chat, and share_user; for the definitions of types, refer to Received message content |
+| `create_time` | `string \| null` | No | Message generation timestamp (in ms) |
+| `update_time` | `string \| null` | No | Message update timestamp (in ms) |
+| `deleted` | `boolean \| null` | No | Whether the message is recalled |
+| `updated` | `boolean \| null` | No | Whether the message is updated |
+| `chat_id` | `string \| null` | No | Group of the message |
+| `sender` | `object \| null` | No | Sender, which can be the user or app |
+| `body` | `object \| null` | No | Message content |
+| `mentions` | `object[] \| null` | No | List of IDs of the mentioned users or bots |
+| `upper_message_id` | `string \| null` | No | message_id in the upper level of the combined and forwarded message; for the description, refer to Message ID description |
+
+<AccordionGroup>
+<Accordion title="sender full type">
+
+```text
+{
+  id?: string | null,
+  id_type?: string | null,
+  sender_type?: string | null,
+  tenant_key?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  content?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mentions full type">
+
+```text
+{
+  key?: string | null,
+  id?: string | null,
+  id_type?: string | null,
+  name?: string | null,
+  tenant_key?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`messages.get`
+
+Obtain the content of the specified message. Query message content with message_id. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `im:message`, `im:message:readonly`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.messages.get({ message_id: 'om_dc13264520392913993dd051dba21dcf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `message_id` | `string` | Yes | ID of the message whose content is to be obtained. For the description, refer to Message ID description |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | If the specified message type is merge_forward, the returned data includes 1 merge forward message + N sub-messages. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  message_id?: string | null,
+  root_id?: string | null,
+  parent_id?: string | null,
+  thread_id?: string | null,
+  msg_type?: string | null,
+  create_time?: string | null,
+  update_time?: string | null,
+  deleted?: boolean | null,
+  updated?: boolean | null,
+  chat_id?: string | null,
+  sender?: {
+    id?: string | null,
+    id_type?: string | null,
+    sender_type?: string | null,
+    tenant_key?: string | null
+  } | null,
+  body?: {
+    content?: string | null
+  } | null,
+  mentions?: {
+    key?: string | null,
+    id?: string | null,
+    id_type?: string | null,
+    name?: string | null,
+    tenant_key?: string | null
+  }[] | null,
+  upper_message_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`messages.list`
+
+Get chat history. Obtains chat history (chat records) of chats (including private chats and group chats). Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `im:message`, `im:message:readonly`, `im:message.history:readonly`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.messages.list({ container_id_type: 'chat', container_id: 'oc_234jsi43d3ssi993d43545f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `container_id_type` | `string` | Yes | Container type Options： - `chat`：including p2p chat and group chat. - `thread`: thread |
+| `container_id` | `string` | Yes | Container ID, which can be filled in: - chat_id, refer to Group ID Description - thread_id, refer to Thread Introduction |
+| `start_time` | `string` | No | Start time of historical information Notice: - The thread container type currently does not support obtaining messages within a specified time range. |
+| `end_time` | `string` | No | End time of historical information Notice: - The thread container type currently does not support obtaining messages within a specified time range. |
+| `sort_type` | `ByCreateTimeAsc \| ByCreateTimeDesc` | No | message sorting type Values: `ByCreateTimeAsc`: Sort by message creation time ascending; `ByCreateTimeDesc`: Sort by message creation time descending |
+| `page_size` | `number` | No | — |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `items` | `object[] \| null` | No | message[] |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  message_id?: string | null,
+  root_id?: string | null,
+  parent_id?: string | null,
+  thread_id?: string | null,
+  msg_type?: string | null,
+  create_time?: string | null,
+  update_time?: string | null,
+  deleted?: boolean | null,
+  updated?: boolean | null,
+  chat_id?: string | null,
+  sender?: {
+    id?: string | null,
+    id_type?: string | null,
+    sender_type?: string | null,
+    tenant_key?: string | null
+  } | null,
+  body?: {
+    content?: string | null
+  } | null,
+  mentions?: {
+    key?: string | null,
+    id?: string | null,
+    id_type?: string | null,
+    name?: string | null,
+    tenant_key?: string | null
+  }[] | null,
+  upper_message_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listReaders
+
+`messages.listReaders`
+
+Query the read status of message. Query the read information of the message. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `im:message`, `im:message:readonly`, `im:message:basic`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.messages.listReaders({ user_id_type: 'open_id', message_id: 'om_dc13264520392913993dd051dba21dcf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | Yes | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `page_size` | `number` | No | Page size |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `message_id` | `string` | Yes | ID of the message to be queried; for the description, refer to Message ID description Note: does not support query batch messages |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | - |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  user_id_type?: string | null,
+  user_id?: string | null,
+  timestamp?: string | null,
+  tenant_key?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## mergeForward
+
+`messages.mergeForward`
+
+Merge forward messages. merges and forwards multiple messages from the same group to the specified user or group. The messages are forwarded to the receiver right away. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `im:message`, `im:message:send_as_bot`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.messages.mergeForward({
+	receive_id_type: 'open_id',
+	receive_id: 'oc_a0553eda9014c201e6969b478895c230',
+	message_id_list: ['om_d862083dd13b61cc009e66c40a0f0a56', 'om_61244dab1ef11257621dcd7g0e256651'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `receive_id_type` | `open_id \| user_id \| union_id \| email \| chat_id \| thread_id` | Yes | Message receiver id type open_id/user_id/union_id/email/chat_id Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants.; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `email`: Identifies users by "email", which is the user's actual email address; `chat_id`: Identifies group chats by chat_id. You can call the API Search for groups visible to a user or bot to obtain the chat_id value.; `thread_id`: Identifies thread by thread_id. For thread ID description, refer to Thread Introduction When the value is `user_id`, the following field scopes are required: co... |
+| `uuid` | `string` | No | A unique string sequence generated by the developer for merge and forward message requests to deduplicate; requests with the same uuid can only be successfully forwarded once to the merge and forward to the same target within 1 hour. |
+| `receive_id` | `string` | Yes | According to the value of `receive_id_type`, fill in the ID of the corresponding merge and forward target |
+| `message_id_list` | `string[]` | Yes | List of message IDs to forward. For the description, refer to Message ID description. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `object \| null` | No | The new message generated by merging and forwarding |
+| `invalid_message_id_list` | `string[] \| null` | No | Invalid message ID list, such as non-existent messages, recalled messages, invisible historical messages, unsupported message type, etc. |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  message_id?: string | null,
+  root_id?: string | null,
+  parent_id?: string | null,
+  thread_id?: string | null,
+  msg_type?: string | null,
+  create_time?: string | null,
+  update_time?: string | null,
+  deleted?: boolean | null,
+  updated?: boolean | null,
+  chat_id?: string | null,
+  sender?: {
+    id?: string | null,
+    id_type?: string | null,
+    sender_type?: string | null,
+    tenant_key?: string | null
+  } | null,
+  body?: {
+    content?: string | null
+  } | null,
+  mentions?: {
+    key?: string | null,
+    id?: string | null,
+    id_type?: string | null,
+    name?: string | null,
+    tenant_key?: string | null
+  }[] | null,
+  upper_message_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## recall
+
+`messages.recall`
+
+Recall message. The bot recalls messages it sent or the group owner recalls messages within a group. The message disappears for everyone in the chat. Scopes (any one): `im:message`, `im:message:recall`, `im:message:send_as_bot`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lark.api.messages.recall({ message_id: 'om_dc13264520392913993dd051dba21dcf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string` | Yes | ID of the message to be recalled |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## reply
+
+`messages.reply`
+
+Reply message. Replies to a specific message, with text, rich text, cards, group cards, name cards, images, videos, audios, files, and emojis supported. The message is delivered to the people in the chat (or the user) right away. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `im:message`, `im:message:send_as_bot`, `im:message:send`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.messages.reply({
+	message_id: 'om_dc13264520392913993dd051dba21dcf',
+	content: '{"text":"test content"}',
+	msg_type: 'text',
+	reply_in_thread: true,
+	uuid: 'a0d69e20-1dd1-458b-k525-dfeca4015204',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string` | Yes | ID of the message to be replied to; for the description, refer to Message ID description |
+| `content` | `string` | Yes | JSON format of message content; for format description, refer to Sent message content |
+| `msg_type` | `text \| post \| image \| file \| audio \| media \| sticker \| interactive \| share_chat \| share_user` | Yes | Message type, which can be text, post, image, file, audio, media, sticker, interactive, share_card, or share_user |
+| `reply_in_thread` | `boolean` | No | Whether to reply in thread form; if the message you want to reply to is already a thread message, the reply will be in thread form by default. |
+| `uuid` | `string` | No | A unique string sequence generated by the developer for replying to message requests deduplicate; requests with the same uuid are successfully executed at most once within 1 hour |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string \| null` | No | Message ID; for the description, refer to Message ID description |
+| `root_id` | `string \| null` | No | Root message ID; used for replying to message scenarios; for the description, refer to Message ID description |
+| `parent_id` | `string \| null` | No | Parent message ID; used for replying to message scenarios; for the description, refer to Message ID description |
+| `thread_id` | `string \| null` | No | The thread ID to which the message belongs (not returned indicates that the message is not a thread message). For the description, refer to Thread Introduction |
+| `msg_type` | `string \| null` | No | Message types include: text, post, image, file, audio, media, sticker, interactive, share_chat, and share_user; for the definitions of types, refer to Received message content |
+| `create_time` | `string \| null` | No | Message generation timestamp (in ms) |
+| `update_time` | `string \| null` | No | Message update timestamp (in ms) |
+| `deleted` | `boolean \| null` | No | Whether the message is recalled |
+| `updated` | `boolean \| null` | No | Whether the message is updated |
+| `chat_id` | `string \| null` | No | Group of the message |
+| `sender` | `object \| null` | No | Sender, which can be the user or app |
+| `body` | `object \| null` | No | Message content |
+| `mentions` | `object[] \| null` | No | List of IDs of the mentioned users or bots |
+| `upper_message_id` | `string \| null` | No | message_id in the upper level of the combined and forwarded message; for the description, refer to Message ID description |
+
+<AccordionGroup>
+<Accordion title="sender full type">
+
+```text
+{
+  id?: string | null,
+  id_type?: string | null,
+  sender_type?: string | null,
+  tenant_key?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  content?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mentions full type">
+
+```text
+{
+  key?: string | null,
+  id?: string | null,
+  id_type?: string | null,
+  name?: string | null,
+  tenant_key?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCard
+
+`messages.updateCard`
+
+Update the message card sent by the app. Updates the content of message cards sent by an app. The updated card is shown to everyone in the chat. Scopes (any one): `im:message`, `im:message:send_as_bot`, `im:message:update`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.messages.updateCard({ message_id: 'om_dc13264520392913993dd051dba21dcf', content: 'Reference URL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string` | Yes | ID of the message to be updated. Only support update message card (`interactive` type). For the description, refer to Message ID description |
+| `content` | `string` | Yes | Message content. The value is in JSON format. For more information about the card format, see Sent message content. |
+
+
+
+**Output:** _empty object_
+
+
+---
+

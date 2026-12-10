@@ -1,0 +1,290 @@
+---
+title: "Procore API: Specification Sets"
+sidebarTitle: "Specification Sets"
+description: "Procore API reference for Specification Sets: 5 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkUpdateForForProject
+
+`specificationSets.bulkUpdateForForProject`
+
+Bulk update for Specification Sets for a Project. Applies create, update, and delete operations for specification sets in a single request. Include any of `creation_params`, `updation_params`, and `deletion_params` as needed. Successful operations run in one database transaction. Valid rows are persisted even when other rows in the same request fail validation. When one or more rows fail validation, the response is 400 Bad Request with `error.details[0].reason_code` set to `VALIDATION_FAILED` and a `failures` object grouping errors under `creation_failures`, `updation_failures`, and `deletion_failures` (see the `400` response schema).
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.specificationSets.bulkUpdateForForProject({
+	company_id: '8',
+	project_id: '6778',
+	creation_params: [{ key: 'Specification set key' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `creation_params` | `object[]` | No | New sets to create. Use `key` to correlate validation errors in the response. |
+| `updation_params` | `object[]` | No | Existing sets to update; failures are keyed by set `id` in the error payload. |
+| `deletion_params` | `object[]` | No | Sets to delete. |
+
+<AccordionGroup>
+<Accordion title="creation_params full type">
+
+```text
+{
+  key?: string,
+  name?: string,
+  date?: string,
+  position?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="updation_params full type">
+
+```text
+{
+  id: string,
+  name?: string,
+  date?: string,
+  position?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="deletion_params full type">
+
+```text
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  date?: string | number | null,
+  position?: number | string | null,
+  deletable?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`specificationSets.create`
+
+Create Specification Set. Create a new Specification Set in the specified project.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.specificationSets.create({ project_id: 6778, name: 'Specification set A' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | The ID of the project for the new set |
+| `name` | `string` | Yes | Name of specification set |
+| `date` | `string` | No | Date associated with the specification set. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `project_id` | `number \| string \| null` | No | — |
+| `company_id` | `number \| string \| null \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `deleted_at` | `string \| number \| null \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `date` | `string \| number \| null \| null` | No | — |
+| `position` | `number \| string \| null \| null` | No | — |
+
+
+
+---
+
+## get
+
+`specificationSets.get`
+
+Show Specification Set. Show a specific Specification Set Takes `project_id`, `id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.specificationSets.get({ project_id: 6778, id: 773040 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | ID of the specification set to show |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `project_id` | `number \| string \| null` | No | — |
+| `company_id` | `number \| string \| null \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `deleted_at` | `string \| number \| null \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `date` | `string \| number \| null \| null` | No | — |
+| `position` | `number \| string \| null \| null` | No | — |
+
+
+
+---
+
+## list
+
+`specificationSets.list`
+
+List Specification Sets. List the Specification Sets in a Project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.specificationSets.list({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | The ID of the project for the new set |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  project_id?: number | string | null,
+  company_id?: number | string | null | null,
+  name?: string | number | null,
+  created_at?: string | number | null,
+  deleted_at?: string | number | null | null,
+  updated_at?: string | number | null,
+  date?: string | number | null | null,
+  position?: number | string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForProject
+
+`specificationSets.listForProject`
+
+List Specification Sets for a Project. This endpoint returns a paginated list of Specification sets for a Project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.specificationSets.listForProject({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `specification_area_id` | `string` | No | Unique identifier for the specification area. |
+| `with_none_set` | `true \| false` | No | When true on the first page, includes a synthetic `none` set when sections exist without a specification set. |
+| `is_recycle_bin` | `true \| false` | No | When true, evaluates the `none` set option against deleted specification sections. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    date?: string | number | null,
+    position?: number | string | null,
+    deletable?: boolean | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

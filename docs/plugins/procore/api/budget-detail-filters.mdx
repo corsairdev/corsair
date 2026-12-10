@@ -1,0 +1,49 @@
+---
+title: "Procore API: Budget Detail Filters"
+sidebarTitle: "Budget Detail Filters"
+description: "Procore API reference for Budget Detail Filters: 1 `procore.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listOptions
+
+`budgetDetailFilters.listOptions`
+
+List Budget Detail Filter Options. Returns a list of valid filter options when given a specific filter type. Note: When using "biller" for column_id, the "value" key will contain objects, not integers. These objects will have a "type" field and a "value" field. Type indicates whether the biller is a Sub Job or a Project and will be a string. "value" contains the ID of the biller and will be an array of integers.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.budgetDetailFilters.listOptions({ project_id: 6778, column_id: 'biller' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `column_id` | `biller \| root_cost_code \| cost_code \| cost_type \| vendor \| detail_type` | Yes | Type of filter options to return |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  label?: string | number | null,
+  value?: (number | string)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

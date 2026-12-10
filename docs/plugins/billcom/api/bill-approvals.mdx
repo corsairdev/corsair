@@ -1,0 +1,94 @@
+---
+title: "BILL API: Bill Approvals"
+sidebarTitle: "Bill Approvals"
+description: "BILL API reference for Bill Approvals: 2 `billcom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BILL API reference](/plugins/billcom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## approveOrDeny
+
+`billApprovals.approveOrDeny`
+
+Approve or deny a bill. Approved bills can be paid. In the request, create an array of objects, where each object represents a single bill along with its approval or denial status.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.billApprovals.approveOrDeny({
+	actions: [{ billId: '00n01JNHWMHHHZIJ0e27', action: 'APPROVE', comment: 'Approved for payment' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actions` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="actions full type">
+
+```text
+{
+  billId: string,
+  action: APPROVE | DENY,
+  comment?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Request status |
+
+
+
+---
+
+## listPending
+
+`billApprovals.listPending`
+
+Get a list of bills that are pending approval by a user. In the response, you get the list of bills that are pending approval for the currently signed-in user.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.billApprovals.listPending({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bills` | `object[] \| null` | No | List of bills pending approval |
+
+<AccordionGroup>
+<Accordion title="bills full type">
+
+```text
+{
+  billId?: string | null,
+  vendorId?: string | null,
+  amount?: number | null,
+  dueDate?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

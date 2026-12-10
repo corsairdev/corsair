@@ -1,0 +1,1261 @@
+---
+title: "Sixtyfour API: Atlas"
+sidebarTitle: "Atlas"
+description: "Sixtyfour API reference for Atlas: 22 `sixtyfour.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sixtyfour API reference](/plugins/sixtyfour/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## continueInvestigation
+
+`atlas.continueInvestigation`
+
+Continue or resume one investigation. Reuse idempotencyKey to avoid a second paid run. The maximum research budget is 2,500 xhigh credits or 500 Scout credits. Org charts charge 20 credits per newly placed person without a published per-run cap.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sixtyfour.api.atlas.continueInvestigation({
+	max_credits: 250,
+	research_direction: 'Investigate recent publications.',
+	idempotencyKey: 'continue-example',
+	investigation_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `investigation_id` | `string` | Yes | Investigation id, as returned by list or by an xhigh enrichment. |
+| `idempotencyKey` | `string` | Yes | — |
+| `resume` | `boolean` | No | Defaults to false. |
+| `research_direction` | `string \| null` | No | — |
+| `engine` | `xhigh \| scout \| null` | No | — |
+| `relentless` | `boolean \| null` | No | — |
+| `max_credits` | `number \| null` | No | — |
+| `max_minutes` | `number \| null` | No | — |
+| `use_saved_instructions` | `boolean` | No | Defaults to true. |
+| `keep_direction` | `boolean` | No | Defaults to true. |
+| `files` | `string[]` | No | Uploaded file_&lt;uuid&gt; IDs or bare UUIDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | Job identifier, normally prefixed with `job_`. Store it exactly as returned. GET /v1/jobs/&#123;job_id&#125; also accepts IDs returned by unversioned endpoints. |
+| `status` | `string \| null` | No | Current Job status. Stop polling on `succeeded`, `failed` or `canceled`. |
+| `created_at` | `string \| null` | No | UTC timestamp when the job was created, in ISO 8601 format. |
+| `next_poll_after` | `number \| null \| null` | No | Seconds before the next poll. Present only while the Job is queued or running. |
+| `progress` | `object \| null` | No | Operation-specific progress while queued or running; omitted when unavailable. |
+| `result` | `any \| null` | No | Successful output when available. Use jobs.downloadResult for a bulk result file. |
+| `error` | `object \| null` | No | Failure details when available; omitted otherwise. |
+| `feedback` | `string \| null \| null` | No | Feedback instructions naming this public Job, accepted by POST /v1/feedback. |
+| `output_fields` | `string[] \| null \| null` | No | Fields belonging to standalone intelligence structured data, including echoed input fields. |
+| `run_id` | `string \| null \| null` | No | Execution attempt identifier, when available. |
+| `workspace_url` | `string \| null \| null` | No | Browser link to the run workspace, when available. |
+| `contact_types` | `string[] \| null \| null` | No | Contact lookups requested by this Job, in execution order. |
+| `investigation` | `object \| null` | No | Atlas investigation this research run belongs to. |
+| `completed_at` | `string \| null \| null` | No | UTC time the Job completed, when available. |
+| `operation` | `string \| null` | No | — |
+| `counts` | `object \| null` | No | Input record counts, when available. |
+| `charge_credits` | `number \| null \| null` | No | Net credits captured at retrieval, including refunds. May change after the Job finishes; null when unavailable, unknown, or withheld by spend permissions. |
+
+<AccordionGroup>
+<Accordion title="progress full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  error_code?: string | null,
+  detail?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="investigation full type">
+
+```text
+{
+  investigation_id?: string | null,
+  workspace_url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="counts full type">
+
+```text
+{
+  total?: number | null,
+  succeeded?: number | null,
+  failed?: number | null,
+  pending?: number | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## exportIdentifiers
+
+`atlas.exportIdentifiers`
+
+Every email address, phone number, IP address, name, organization, account and domain the investigation's live findings name, one row each: its `Type`, `Value` and `Confidence`, whom it is `About` and how (`Relation`), a `Source URL`, the `Finding` that names it with its `Finding ID`, and when it was `First Seen`. Retired findings are left out. Emails and IP addresses are also read from findings about something else; those rows leave `About` and `Relation` empty.
+
+**Risk:** `read`
+
+```ts
+await corsair.sixtyfour.api.atlas.exportIdentifiers({ investigation_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `investigation_id` | `string` | Yes | Investigation id, as returned by list or by an xhigh enrichment. |
+| `spreadsheet_safe` | `boolean` | No | Escape cells a spreadsheet would run as formulas (on by default). Pass false to read the file as data. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## generateReport
+
+`atlas.generateReport`
+
+Start or re-use the free PDF build from current findings. Use atlas.getCurrentReportPdf to obtain the latest report and retry interval.
+
+**Risk:** `write`
+
+```ts
+await corsair.sixtyfour.api.atlas.generateReport({ retry_failed: true, investigation_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `investigation_id` | `string` | Yes | Investigation id, as returned by list or by an xhigh enrichment. |
+| `retry_failed` | `boolean` | No | Retry after a failed attempt on the same workspace. Defaults to false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | `completed` means the PDF is downloadable; `superseded` means a revision replaced this job before it finished. |
+| `workspace_hash` | `string \| null \| null` | No | The workspace snapshot this report covers. Research that is still running moves on from it; the next report covers what it added. |
+| `requested_at` | `string \| null \| null` | No | — |
+| `completed_at` | `string \| null \| null` | No | — |
+| `error` | `string \| null \| null` | No | — |
+| `cached` | `boolean \| null` | No | True when an up-to-date report already existed. |
+| `byte_size` | `number \| null` | No | — |
+| `follow_up` | `boolean \| null` | No | True when this build covers findings from before your request: one more build, from the newest findings, starts when it ends. |
+
+
+
+---
+
+## getAtlasAccess
+
+`atlas.getAtlasAccess`
+
+Whether your organization can use Atlas, and the engines it can run with each engine's price in credits per unit.
+
+**Risk:** `read`
+
+```ts
+await corsair.sixtyfour.api.atlas.getAtlasAccess({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_atlas` | `boolean \| null` | No | Whether your organization can use Atlas. |
+| `engines` | `object[] \| null` | No | The engines your organization can run, the default first. Empty when `has_atlas` is false. |
+
+<AccordionGroup>
+<Accordion title="engines full type">
+
+```text
+{
+  engine?: string | null,
+  label?: string | null,
+  credits?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCurrentReportPdf
+
+`atlas.getCurrentReportPdf`
+
+Read the latest Atlas report PDF, including its freshness headers. While a build runs, the result gives the retry interval. Start a missing report with atlas.generateReport.
+
+**Risk:** `read`
+
+```ts
+await corsair.sixtyfour.api.atlas.getCurrentReportPdf({ investigation_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `investigation_id` | `string` | Yes | Investigation id, as returned by list or by an xhigh enrichment. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  reportAsOf?: string,
+  reportCurrent?: boolean
+} | {
+  status: pending,
+  retryAfterSeconds?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getEvents
+
+`atlas.getEvents`
+
+Read paged Atlas sessions, turn summaries and tool event metadata. Raw tool inputs, outputs and reasoning are removed from payloads.
+
+**Risk:** `read`
+
+```ts
+await corsair.sixtyfour.api.atlas.getEvents({ investigation_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `investigation_id` | `string` | Yes | Investigation id, as returned by list or by an xhigh enrichment. |
+| `after` | `string \| null` | No | Cursor from a previous forward page's `next_cursor`. Mutually exclusive with `before`. |
+| `before` | `string \| null` | No | `latest` for the newest window, then the opaque `next_cursor` for the next older window. Mutually exclusive with `after`. |
+| `node_id` | `string \| null` | No | Only this recursive node's passes. Requires activity access; keep unchanged when following a cursor. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `object[] \| null` | No | Oldest first. |
+| `sessions` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | Pass as `after` for the next forward page, or as `before` for the next older page when paging backward. Keep the same node_id. |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  id?: string | null,
+  agent_id?: string | null | null,
+  session_id?: string | null | null,
+  parent_id?: string | null | null,
+  seq?: number | null | null,
+  turn?: number | null | null,
+  kind?: string | null,
+  tool?: string | null | null,
+  summary?: string | null | null,
+  detail?: {
+  } | null | null,
+  duration_ms?: number | null | null,
+  ok?: boolean | null | null,
+  created_at?: string | null,
+  payload?: {
+    event_id?: string | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sessions full type">
+
+```text
+{
+  id?: string | null,
+  parent_session_id?: string | null | null,
+  agent_type?: string | null,
+  agent_name?: string | null | null,
+  display_name?: string | null | null,
+  task?: string | null | null,
+  status?: string | null,
+  started_at?: string | null,
+  ended_at?: string | null | null,
+  turn_count?: number | null,
+  cost_cents?: number | number | null | null,
+  cost_credits?: number | null | null,
+  spend_access?: {
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getGraph
+
+`atlas.getGraph`
+
+The attribution graph: `nodes` (findings with source URLs and quotes) and `edges` (confidence-weighted links).
+
+**Risk:** `read`
+
+```ts
+await corsair.sixtyfour.api.atlas.getGraph({ investigation_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `investigation_id` | `string` | Yes | Investigation id, as returned by list or by an xhigh enrichment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[] \| null` | No | — |
+| `edges` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  value?: string | null | null,
+  kind?: string | null | null,
+  status?: string | null | null,
+  depth?: string | null | null,
+  unexplored?: string | null | null,
+  field?: string | null | null,
+  source_url?: string | null | null,
+  source_urls?: string[] | null | null,
+  source_quote?: string | null | null,
+  confidence?: number | null | null,
+  evidence_receipts?: {
+    support_id?: string | null,
+    confidence?: number | null,
+    basis?: string | null,
+    records?: {
+      evidence_id?: string | null,
+      origin?: string | null,
+      source_url?: string | null | null
+    }[] | null
+  }[] | null | null,
+  attachments?: string[] | null | null,
+  ruled_out?: boolean | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="edges full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null,
+  confidence?: number | null | null,
+  label?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getHistoryPdf
+
+`atlas.getHistoryPdf`
+
+Downloads an earlier report's stored PDF.
+
+**Risk:** `read`
+
+```ts
+await corsair.sixtyfour.api.atlas.getHistoryPdf({ report_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', investigation_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `report_id` | `string` | Yes | — |
+| `investigation_id` | `string` | Yes | Investigation id, as returned by list or by an xhigh enrichment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getInvestigation
+
+`atlas.getInvestigation`
+
+One investigation, in the shape `GET /v1/atlas/investigations` lists: its name, status, subject (`lead_info`), cost and, when another team shared it with yours, who shared it.
+
+**Risk:** `read`
+
+```ts
+await corsair.sixtyfour.api.atlas.getInvestigation({ investigation_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `investigation_id` | `string` | Yes | Investigation id, as returned by list or by an xhigh enrichment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | `created`, `running`, `stalled`, `completed` or `failed`, from the state of its runs. |
+| `visibility` | `string \| null` | No | — |
+| `lead_info` | `object \| null` | No | The original input the investigation was started from. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `completed_at` | `string \| null \| null` | No | — |
+| `cost_cents` | `number \| number \| null \| null` | No | Deprecated. Use `cost_credits`. The same amount in tenths of a credit. |
+| `cost_credits` | `number \| null \| null` | No | Spend across every run of this investigation, in credits; `null` until the charges are recorded, shortly after a run ends. |
+| `spend_access` | `object \| null` | No | Set when the cost is withheld from the caller, who may not see what the investigation's creator spent: why, as `state`, `reason` and `message`. `cost_cents` and `cost_credits` are then null. |
+| `shared` | `object \| null` | No | Null when your team owns this investigation; otherwise the team that shared it with yours, and how. |
+| `workspace_url` | `string \| null` | No | Canonical Sixtyfour app URL for this investigation's Atlas workspace. |
+| `private` | `boolean \| null` | No | Visible only to you, not your team. |
+| `active_job_id` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="lead_info full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="spend_access full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="shared full type">
+
+```text
+{
+  team_id?: string | null | null,
+  team_name?: string | null | null,
+  tier?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOutput
+
+`atlas.getOutput`
+
+Read the latest structured output for the investigation, including org chart people, teams, and reporting relationships. Org chart relationship certainty and its confidence entries are omitted. Empty data means the current run has not published output yet.
+
+**Risk:** `read`
+
+```ts
+await corsair.sixtyfour.api.atlas.getOutput({ investigation_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `investigation_id` | `string` | Yes | Investigation id, as returned by list or by an xhigh enrichment. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getReportDocument
+
+`atlas.getReportDocument`
+
+Reads the latest published report without forcing a rewrite. If none exists, starts a build unless cached_only is true.
+
+**Risk:** `write`
+
+```ts
+await corsair.sixtyfour.api.atlas.getReportDocument({ investigation_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `investigation_id` | `string` | Yes | Investigation id, as returned by list or by an xhigh enrichment. |
+| `cached_only` | `boolean` | No | Defaults to false. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  report?: Record<string, any> | null,
+  cached?: boolean | null,
+  generated_at?: string | null,
+  as_of?: string | null | null,
+  current?: boolean | null
+} | {
+  job_id?: string | null,
+  status?: string | null,
+  workspace_hash?: string | null | null,
+  requested_at?: string | null | null,
+  completed_at?: string | null | null,
+  error?: string | null | null,
+  cached?: boolean | null,
+  byte_size?: number | null,
+  follow_up?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getReportHistory
+
+`atlas.getReportHistory`
+
+Lists reports published before the current one, newest first. Pass next_cursor as cursor for the next older page.
+
+**Risk:** `read`
+
+```ts
+await corsair.sixtyfour.api.atlas.getReportHistory({ investigation_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `investigation_id` | `string` | Yes | Investigation id, as returned by list or by an xhigh enrichment. |
+| `page_size` | `number` | No | Defaults to 20. |
+| `cursor` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  report_id?: string | null,
+  number?: number | null,
+  name?: string | null | null,
+  published_at?: string | null | null,
+  revised?: boolean | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getReportJob
+
+`atlas.getReportJob`
+
+Reads one report build's status and download readiness, including earlier completed builds.
+
+**Risk:** `read`
+
+```ts
+await corsair.sixtyfour.api.atlas.getReportJob({ job_id: 'job_3f8b2c1e-9d4a-4c1b-8e2f-6a7b5c4d3e21', investigation_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+| `investigation_id` | `string` | Yes | Investigation id, as returned by list or by an xhigh enrichment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | `completed` means the PDF is downloadable; `superseded` means a revision replaced this job before it finished. |
+| `workspace_hash` | `string \| null \| null` | No | The workspace snapshot this report covers. Research that is still running moves on from it; the next report covers what it added. |
+| `requested_at` | `string \| null \| null` | No | — |
+| `completed_at` | `string \| null \| null` | No | — |
+| `error` | `string \| null \| null` | No | — |
+| `cached` | `boolean \| null` | No | True when an up-to-date report already existed. |
+| `byte_size` | `number \| null` | No | — |
+| `follow_up` | `boolean \| null` | No | True when this build covers findings from before your request: one more build, from the newest findings, starts when it ends. |
+
+
+
+---
+
+## getReportStatus
+
+`atlas.getReportStatus`
+
+The most recent report job. 404 until generation has been requested.
+
+**Risk:** `read`
+
+```ts
+await corsair.sixtyfour.api.atlas.getReportStatus({ investigation_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `investigation_id` | `string` | Yes | Investigation id, as returned by list or by an xhigh enrichment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | `completed` means the PDF is downloadable; `superseded` means a revision replaced this job before it finished. |
+| `workspace_hash` | `string \| null \| null` | No | The workspace snapshot this report covers. Research that is still running moves on from it; the next report covers what it added. |
+| `requested_at` | `string \| null \| null` | No | — |
+| `completed_at` | `string \| null \| null` | No | — |
+| `error` | `string \| null \| null` | No | — |
+| `cached` | `boolean \| null` | No | True when an up-to-date report already existed. |
+| `byte_size` | `number \| null` | No | — |
+| `follow_up` | `boolean \| null` | No | True when this build covers findings from before your request: one more build, from the newest findings, starts when it ends. |
+
+
+
+---
+
+## listFileEntries
+
+`atlas.listFileEntries`
+
+A page of workspace file metadata, without file contents.
+
+**Risk:** `read`
+
+```ts
+await corsair.sixtyfour.api.atlas.listFileEntries({ investigation_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `investigation_id` | `string` | Yes | Investigation id, as returned by list or by an xhigh enrichment. |
+| `limit` | `number` | No | Defaults to 50. |
+| `after` | `string \| null` | No | Opaque cursor from a previous page's `next_cursor`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | Pass as `after` to fetch the next page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  path?: string | null,
+  content_type?: string | null | null,
+  size_bytes?: number | null,
+  updated_at?: string | null,
+  version?: number | null,
+  attachment?: {
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFiles
+
+`atlas.listFiles`
+
+Every file in the workspace. Attachments carry their metadata inline; fetch bytes via the file endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.sixtyfour.api.atlas.listFiles({ investigation_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `investigation_id` | `string` | Yes | Investigation id, as returned by list or by an xhigh enrichment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `files` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  path?: string | null,
+  content_type?: string | null | null,
+  size_bytes?: number | null,
+  updated_at?: string | null,
+  version?: number | null,
+  attachment?: {
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFindings
+
+`atlas.listFindings`
+
+A bounded page of attribution-graph findings, oldest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.sixtyfour.api.atlas.listFindings({ investigation_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `investigation_id` | `string` | Yes | Investigation id, as returned by list or by an xhigh enrichment. |
+| `limit` | `number` | No | Defaults to 50. |
+| `after` | `string \| null` | No | Opaque cursor from a previous page's `next_cursor`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | Pass as `after` to fetch the next page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  value?: string | null | null,
+  kind?: string | null | null,
+  status?: string | null | null,
+  depth?: string | null | null,
+  unexplored?: string | null | null,
+  field?: string | null | null,
+  source_url?: string | null | null,
+  source_urls?: string[] | null | null,
+  source_quote?: string | null | null,
+  confidence?: number | null | null,
+  evidence_receipts?: {
+    support_id?: string | null,
+    confidence?: number | null,
+    basis?: string | null,
+    records?: {
+      evidence_id?: string | null,
+      origin?: string | null,
+      source_url?: string | null | null
+    }[] | null
+  }[] | null | null,
+  attachments?: string[] | null | null,
+  ruled_out?: boolean | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInvestigations
+
+`atlas.listInvestigations`
+
+Your team's Atlas investigations and the ones shared with it, newest first. `shared` is `null` for your team's own. Page with `next_cursor` (send it as `after`) until it is `null`; a page can be short before the end.
+
+**Risk:** `read`
+
+```ts
+await corsair.sixtyfour.api.atlas.listInvestigations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Defaults to 50. |
+| `shared` | `all \| owned \| shared` | No | Your team's own investigations, the ones other teams shared with it, or both. Defaults to "all". |
+| `after` | `string \| null` | No | Cursor from a previous page's `next_cursor`. |
+| `status` | `created \| running \| stalled \| completed \| failed \| null` | No | Only investigations in this state. |
+| `created_after` | `string \| null` | No | Only investigations created at or after this time (ISO 8601). |
+| `created_before` | `string \| null` | No | Only investigations created before this time (ISO 8601). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `investigations` | `object[] \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | Pass as `after` for the next page; `null` at the end. A short page does not mean the end. |
+
+<AccordionGroup>
+<Accordion title="investigations full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  visibility?: string | null,
+  lead_info?: {
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  completed_at?: string | null | null,
+  cost_cents?: number | number | null | null,
+  cost_credits?: number | null | null,
+  spend_access?: {
+  } | null | null,
+  shared?: {
+    team_id?: string | null | null,
+    team_name?: string | null | null,
+    tier?: string | null
+  } | null | null,
+  workspace_url?: string | null,
+  private?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLinks
+
+`atlas.listLinks`
+
+A bounded page of confidence-weighted links between findings, oldest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.sixtyfour.api.atlas.listLinks({ investigation_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `investigation_id` | `string` | Yes | Investigation id, as returned by list or by an xhigh enrichment. |
+| `limit` | `number` | No | Defaults to 50. |
+| `after` | `string \| null` | No | Opaque cursor from a previous page's `next_cursor`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | Pass as `after` to fetch the next page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null,
+  confidence?: number | null | null,
+  label?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reviseReport
+
+`atlas.reviseReport`
+
+Rewrites the report using feedback and evidence uploaded by the caller. People may use their own uploads; API keys may use only files uploaded by that key. An empty feedback string clears the custom brief. Requires Idempotency-Key; unchanged retries return the accepted job. New revisions wait until research finishes.
+
+**Risk:** `write`
+
+```ts
+await corsair.sixtyfour.api.atlas.reviseReport({
+	feedback: 'Lead with the subject\'s current role.',
+	evidence: [],
+	investigation_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+	idempotencyKey: 'atlas-revise-report-v1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `investigation_id` | `string` | Yes | Investigation id, as returned by list or by an xhigh enrichment. |
+| `idempotencyKey` | `string` | Yes | Identifies a revision so an unchanged retry returns the same report job for 24 hours. Reusing a key with a different body returns 409. |
+| `feedback` | `string` | Yes | The corrections to use when rewriting the report. An empty string clears the custom brief. |
+| `evidence` | `string[]` | No | Uploaded file_&lt;uuid&gt; IDs or bare UUIDs to add as evidence. People may use their own uploads; API keys may use only files uploaded by that key. Default: no added files. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | `completed` means the PDF is downloadable; `superseded` means a revision replaced this job before it finished. |
+| `workspace_hash` | `string \| null \| null` | No | The workspace snapshot this report covers. Research that is still running moves on from it; the next report covers what it added. |
+| `requested_at` | `string \| null \| null` | No | — |
+| `completed_at` | `string \| null \| null` | No | — |
+| `error` | `string \| null \| null` | No | — |
+| `cached` | `boolean \| null` | No | True when an up-to-date report already existed. |
+| `byte_size` | `number \| null` | No | — |
+| `follow_up` | `boolean \| null` | No | True when this build covers findings from before your request: one more build, from the newest findings, starts when it ends. |
+
+
+
+---
+
+## startBatch
+
+`atlas.startBatch`
+
+Start up to 10 Atlas investigations, up to 25,000 total xhigh credits or 5,000 Scout credits for ordinary research. Org charts charge 20 credits per unique person placed and have no per-run cap.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sixtyfour.api.atlas.startBatch({
+	idempotencyKey: 'atlas-batch-1',
+	leads: [{
+		lead_info: { name: 'Jane Doe', company: 'Acme' },
+		dispatch_id: 'customer-lead-001',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | Yes | — |
+| `leads` | `object[]` | Yes | — |
+| `engine` | `xhigh \| scout \| null` | No | — |
+| `max_credits` | `number \| null` | No | — |
+| `max_minutes` | `number \| null` | No | — |
+| `research_direction` | `string \| null` | No | — |
+| `folder_id` | `string \| null` | No | — |
+| `private` | `boolean` | No | Defaults to false. |
+| `use_saved_instructions` | `boolean` | No | Defaults to true. |
+| `files` | `string[]` | No | Uploaded file_&lt;uuid&gt; IDs or bare UUIDs. |
+
+<AccordionGroup>
+<Accordion title="leads full type">
+
+```text
+{
+  lead_info: Record<string, any>,
+  query?: string | null,
+  dispatch_id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    dispatch_id?: string | null,
+    investigation_id?: string | null,
+    job?: {
+      job_id?: string | null,
+      status?: string | null,
+      created_at?: string | null,
+      next_poll_after?: number | null | null,
+      progress?: {
+      } | null | null,
+      result?: any | null,
+      error?: {
+        error_code?: string | null,
+        detail?: string | null
+      } | null | null,
+      feedback?: string | null | null,
+      output_fields?: string[] | null | null,
+      run_id?: string | null | null,
+      workspace_url?: string | null | null,
+      contact_types?: string[] | null | null,
+      investigation?: {
+        investigation_id?: string | null,
+        workspace_url?: string | null
+      } | null | null,
+      completed_at?: string | null | null,
+      operation?: string | null,
+      counts?: {
+        total?: number | null,
+        succeeded?: number | null,
+        failed?: number | null,
+        pending?: number | null
+      } | null | null,
+      charge_credits?: number | null | null
+    } | null
+  } | {
+    dispatch_id?: string | null,
+    error?: {
+      detail?: string | null,
+      error_code?: string | null,
+      request_id?: string | null,
+      retryable?: boolean | null,
+      param?: string | null | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startInvestigation
+
+`atlas.startInvestigation`
+
+Start one Atlas investigation. Individual research runs cost at most 2,500 xhigh credits or 500 Scout credits. Org charts charge 20 credits per unique person placed with no per-run cap.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sixtyfour.api.atlas.startInvestigation({
+	lead_info: { name: 'Jane Doe', company: 'Acme' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `engine` | `xhigh \| scout` | No | Research engine. `GET /v1/atlas/access` reports which ones this organization may run, and what each costs. Defaults to "xhigh". |
+| `research_plan` | `string \| null` | No | Direction for this run. On a continue, what to look into next. |
+| `struct` | `object \| null` | No | Optional output schema. Atlas researches open-endedly into the workspace either way. |
+| `relentless` | `boolean` | No | Research until the budget runs out (the Atlas default). Set false to let a run with `struct` stop once every field is answered, charging the turns it used (at least one unit). |
+| `max_credits` | `number \| null` | No | How much research to buy, in credits (default: one unit of the engine price), up to 10 units. See [Credits & Pricing](/guides/credits-and-pricing). |
+| `max_minutes` | `number \| null` | No | The most minutes of research time; waiting to retry does not count. When reached, the run writes up its findings, which can take a few minutes, and is charged only for the research it used. Default: no limit. |
+| `dispatch_id` | `string \| null` | No | An idempotency key you generate. A retry with the same key returns the run already started instead of starting and charging a second one. |
+| `agent_trace` | `boolean` | No | Show the run's agent trace in the investigation. Default: true. |
+| `generate_report` | `boolean` | No | Generate an intelligence report when research finishes. Default: true. |
+| `task` | `org_chart \| null` | No | Build an org chart with the xHigh research harness. |
+| `lead_info` | `object` | Yes | Who to investigate, e.g. &#123;"name": "Jane Doe", "company": "Acme"&#125;. |
+| `skills` | `string[] \| null` | No | Skills to apply by name, such as team/my-skill or sixtyfour/my-skill. Not available for org charts. |
+| `connections` | `string[] \| null` | No | Team connections the run may use. Omit to allow all, or pass an empty list to allow none. Not available for org charts. |
+| `name` | `string \| null` | No | Title for the investigation. Derived from lead_info when unset. |
+| `private` | `boolean` | No | Visible only to you, not your team. With an API key, the run is private to the person who created the key. Your team must allow private runs. Defaults to false. |
+
+<AccordionGroup>
+<Accordion title="struct full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="lead_info full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string \| null` | No | Poll with `GET /v1/jobs/{job_id}`. |
+| `status` | `string \| null` | No | — |
+| `investigation` | `object \| null` | No | The Atlas investigation a run belongs to: its ID and a link to open it in the Sixtyfour app. Its files, findings and graph are served by the /v1/atlas endpoints. |
+
+<AccordionGroup>
+<Accordion title="investigation full type">
+
+```text
+{
+  id?: string | null,
+  workspace_url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

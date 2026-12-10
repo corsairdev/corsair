@@ -1,0 +1,181 @@
+---
+title: "Procore API: Coordination Issue Activity Feed"
+sidebarTitle: "Coordination Issue Activity Feed"
+description: "Procore API reference for Coordination Issue Activity Feed: 1 `procore.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listItems
+
+`coordinationIssueActivityFeed.listItems`
+
+List Coordination Issue Activity Feed Items. Lists activity feed items in coordination issues associated with the specified project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.coordinationIssueActivityFeed.listItems({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  id?: number[],
+  coordination_issue_id?: number[],
+  include_deleted?: only | with
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: number | string | null,
+    coordination_issue_id?: number | string | null,
+    type?: string | number | null,
+    details?: {
+      id?: number | string | null,
+      old_assignee?: {
+        id?: number | string | null,
+        login?: string | number | null,
+        name?: string | number | null
+      } | null,
+      new_assignee?: {
+        id?: number | string | null,
+        login?: string | number | null,
+        name?: string | number | null
+      } | null,
+      comment?: {
+        id?: number | string | null,
+        body?: string | number | null,
+        creator?: {
+          id?: number | string | null,
+          login?: string | number | null,
+          name?: string | number | null
+        } | null,
+        created_at?: string | number | null,
+        updated_at?: string | number | null
+      } | null,
+      created_by?: {
+        id?: number | string | null,
+        login?: string | number | null,
+        name?: string | number | null
+      } | null
+    } | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | {
+    id?: number | string | null,
+    coordination_issue_id?: number | string | null,
+    type?: string | number | null,
+    details?: {
+      id?: number | string | null,
+      body?: string | number | null,
+      creator?: {
+        id?: number | string | null,
+        login?: string | number | null,
+        name?: string | number | null
+      } | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null
+    } | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | {
+    id?: number | string | null,
+    coordination_issue_id?: number | string | null,
+    type?: string | number | null,
+    details?: {
+      id?: number | string | null,
+      assignee?: {
+        id?: number | string | null,
+        login?: string | number | null,
+        name?: string | number | null
+      } | null,
+      created_by?: {
+        id?: number | string | null,
+        login?: string | number | null,
+        name?: string | number | null
+      } | null
+    } | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | {
+    id?: number | string | null,
+    coordination_issue_id?: number | string | null,
+    type?: string | number | null,
+    details?: {
+      id?: number | string | null,
+      coordination_issue_id?: number | string | null,
+      old_status?: string | null,
+      new_status?: string | null,
+      created_by_id?: number | string | null,
+      created_by?: {
+        login?: string | number | null,
+        id?: number | string | null,
+        name?: string | number | null
+      } | null,
+      linked_rfi?: {
+        id?: number | string | null,
+        coordination_issue_id?: number | string | null,
+        item_id?: number | string | null,
+        item_type?: string | number | null,
+        item_url?: string | number | null,
+        item_data?: {
+          has_official_response?: boolean | null,
+          subject?: string | number | null,
+          number?: string | number | null
+        } | null
+      } | null,
+      linked_observation_item?: {
+        id?: number | string | null,
+        number?: string | number | null,
+        personal?: boolean | null,
+        title?: string | number | null,
+        url?: string | number | null,
+        created_by_id?: number | string | null
+      } | null,
+      created_at?: string | number | null
+    } | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

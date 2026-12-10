@@ -1,0 +1,72 @@
+---
+title: "Deel API: Ats Reasons"
+sidebarTitle: "Ats Reasons"
+description: "Deel API reference for Ats Reasons: 1 `deel.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`atsReasons.list`
+
+Returns a paginated list of rejection and archivation reasons, filterable by `reason_group_slug` and `subgroup_slug`; when `include_counts` is true, each reason includes a usage count. Deel scopes: ats:read, worker:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.atsReasons.list({ reason_group_slug: 'CANDIDATE_ARCHIVATION' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | The cursor for pagination |
+| `limit` | `number` | No | Maximum number of records returned in one response |
+| `search` | `string` | No | Search text for filtering reasons |
+| `reason_group_slug` | `CANDIDATE_ARCHIVATION \| OFFER_REJECTION \| JOB_CLOSURE \| INTERVIEW_CANCELLATION` | Yes | — |
+| `include_counts` | `string` | No | If true, includes usage counts for each reason |
+| `include_archived` | `string` | No | If true, archived reasons are included in the response; they are excluded by default |
+| `subgroup_slug` | `INTEREST \| LOCATION \| COMPENSATION \| RESPONSIVENESS \| QUALIFICATION \| FIT \| EXPERIENCE \| STATUS \| ROLE_CHANGE \| WITHDREW \| BENEFITS \| COUNTER_OFFER \| REMOTE_WORK \| PERSONAL \| TIMING \| BUDGET \| BUSINESS_NEEDS \| EXTERNAL_CANDIDATE \| INTERNAL_TRANSFER \| HIRING_FREEZE` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Array of reason objects |
+| `has_more` | `boolean \| null` | No | Indicates if there are more results available |
+| `next_cursor` | `string \| null \| null` | No | Cursor for pagination to fetch next page |
+| `total_count` | `number \| null` | No | Total count of reasons |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  label?: string | null,
+  created_at?: string | null,
+  jobs_count?: number | null | null,
+  updated_at?: string | null,
+  archived_at?: string | null | null,
+  subgroup_slug?: string | null | null,
+  email_template?: {
+    id?: string | null,
+    title?: string | null
+  } | null | null,
+  candidates_count?: number | null | null,
+  reason_group_slug?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
