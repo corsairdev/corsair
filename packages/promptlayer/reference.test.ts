@@ -523,3 +523,82 @@ it('keeps the complete trace analytics error when an operator appears in prose',
 		}),
 	).rejects.toHaveProperty('message', `PromptLayer 400: ${message}`);
 });
+
+describe('error scrub of sent values', () => {
+	const vendorError = (message: string, status = 400) =>
+		jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(response({ message }, status));
+
+	it.each(['', ' ', '-', '""'])(
+		'leaves the vendor reason whole when %j is sent under a secret-named and a normal field (Y91, Y106)',
+		async (blank) => {
+			const message = 'Invalid input: (x) - add a value, then retry.';
+			vendorError(message);
+			await expect(
+				api().workflows.run({
+					workflow_name: 'example-workflow',
+					input_variables: { api_key: blank, access_code: blank, note: blank },
+				}),
+			).rejects.toHaveProperty('message', `PromptLayer 400: ${message}`);
+		},
+	);
+
+	it('masks a sent access code (secret-named, any length)', async () => {
+		vendorError('Access code 42 is wrong.');
+		await expect(
+			api().workflows.run({
+				workflow_name: 'example-workflow',
+				input_variables: { access_code: '42' },
+			}),
+		).rejects.toHaveProperty(
+			'message',
+			'PromptLayer 400: Access code [REDACTED] is wrong.',
+		);
+	});
+
+	it('keeps the support address when the docs example sends "support" (Y97)', async () => {
+		vendorError('Variable not found: write to support@promptlayer.com.', 404);
+		await expect(
+			api().workspaceVariables.update({ var_id: 1, value: 'support' }),
+		).rejects.toHaveProperty(
+			'message',
+			'PromptLayer 404: Variable not found: write to support@promptlayer.com.',
+		);
+	});
+
+	it('keeps only the vendor address and hosts inside an overlapping sent value (Y117)', async () => {
+		vendorError(
+			'Customer Private Client support@promptlayer.com and bob@notpromptlayer.com refused; see https://docs.promptlayer.com/errors and https://promptlayer.com/workspaces/acme-prod.',
+		);
+		await expect(
+			api().workflows.run({
+				workflow_name: 'example-workflow',
+				input_variables: {
+					customer: 'Private Client support@promptlayer.com',
+					other: 'bob@notpromptlayer.com',
+					site: 'promptlayer.com',
+					workspace: 'acme-prod',
+				},
+			}),
+		).rejects.toHaveProperty(
+			'message',
+			'PromptLayer 400: Customer [REDACTED] support@promptlayer.com and [REDACTED] refused; see https://docs.promptlayer.com/errors and https://promptlayer.com/workspaces/[REDACTED].',
+		);
+	});
+
+	it('masks other addresses at the vendor domain and look-alike hosts', async () => {
+		vendorError(
+			'Contact jane@promptlayer.com or visit promptlayer.com.evil.net.',
+		);
+		await expect(
+			api().workflows.run({
+				workflow_name: 'example-workflow',
+				input_variables: { site: 'promptlayer.com.evil.net' },
+			}),
+		).rejects.toHaveProperty(
+			'message',
+			'PromptLayer 400: Contact [REDACTED] or visit [REDACTED].',
+		);
+	});
+});

@@ -173,32 +173,57 @@ export function createPromptLayerOperation<Id extends PromptLayerOperationId>(
 		};
 		if (operation.request === 'json') request.body = valid;
 
+		// A write PromptLayer answered with a 2xx has landed: an answer of
+		// another shape (a body where none is documented, an HTML page, no JSON,
+		// data the schema doesn't know) comes back masked as `{ success, raw }`
+		// instead of an error that invites a second send (Y90, Y110). Core's
+		// request() exposes no status, only that it was a 2xx. Reads still throw.
+		const landed = operation.method !== 'GET';
+		const asLanded = (raw: unknown) =>
+			// Cast through `unknown`: the landed shape is outside the documented outputs.
+			({
+				success: true,
+				raw: maskPromptLayerConfiguration(
+					id,
+					typeof raw === 'string' ? raw.slice(0, 2000) : raw,
+				),
+			}) as unknown as PromptLayerOperationOutputs[Id];
+
 		// `unknown` because the response is untrusted until the output schema parses it.
 		let response: unknown;
 		if (operation.response === 'empty') {
 			// The spec documents no body, so the 2xx status is the answer; a body
 			// that is neither empty nor JSON throws instead of counting as one.
-			checkEmptyBody(id, await makePromptLayerRequest(ctx, request));
+			const raw = await makePromptLayerRequest(ctx, request);
+			try {
+				checkEmptyBody(id, raw);
+			} catch (error) {
+				if (!landed || !isBinaryResponse(raw)) throw error;
+				return asLanded(new TextDecoder().decode(raw.bytes));
+			}
 			response = { success: true };
 		} else {
 			const result = await makePromptLayerRequest(ctx, request);
 			// Core hands back a non-JSON body as a string; an HTML page there is a
 			// proxy or login page, never a PromptLayer answer.
 			if (typeof result === 'string' && /^\s*<(!doctype|html)/i.test(result)) {
+				if (landed) return asLanded(result);
 				throw new Error(
 					`PromptLayer ${id} answered with an HTML page, not JSON`,
 				);
 			}
 			if (result === undefined) {
+				if (landed) return asLanded('');
 				throw new Error(`PromptLayer ${id} answered without a valid JSON body`);
 			}
 			response = result;
 		}
 
-		// The output schema is built from the documented response; a body that
-		// doesn't match it is an error, never replaced with a default.
+		// The output schema is built from the documented response; a read whose
+		// body doesn't match it is an error, never replaced with a default.
 		const parsedOutput = getPromptLayerOutputSchema(id).safeParse(response);
 		if (!parsedOutput.success) {
+			if (landed) return asLanded(response);
 			throw new Error(
 				`PromptLayer ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,
 			);

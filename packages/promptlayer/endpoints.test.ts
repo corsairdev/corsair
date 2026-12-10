@@ -171,11 +171,90 @@ describe('requests', () => {
 });
 
 describe('responses', () => {
-	it('refuses an object route that answers a list', async () => {
+	it('refuses a read that answers another shape or HTML', async () => {
+		reply(200, [1, 2]);
+		await expect(
+			endpointFor('folders.resolveId')(ctx(), {
+				workspace_id: 1,
+				path: 'Prompts',
+			}),
+		).rejects.toThrow(/did not match its documented schema/);
+		reply(200, '<html>Sign in</html>', 'text/html');
+		await expect(
+			endpointFor('folders.resolveId')(ctx(), {
+				workspace_id: 1,
+				path: 'Prompts',
+			}),
+		).rejects.toThrow('answered with an HTML page, not JSON');
+	});
+
+	it('returns a landed write that answers another shape as raw (Y90)', async () => {
 		reply(200, [1, 2]);
 		await expect(
 			endpointFor('tables.create')(ctx(), { title: 'Regression suite' }),
-		).rejects.toThrow(/did not match its documented schema/);
+		).resolves.toEqual({ success: true, raw: [1, 2] });
+	});
+
+	it.each([
+		[
+			'an HTML page',
+			'<html>Created</html>',
+			'text/html',
+			'<html>Created</html>',
+		],
+		['no body', undefined, 'application/json', ''],
+	])(
+		'returns a landed write that answers with %s',
+		async (_, body, contentType, raw) => {
+			reply(201, body, contentType);
+			await expect(
+				endpointFor('tables.create')(ctx(), { title: 'Regression suite' }),
+			).resolves.toEqual({ success: true, raw });
+		},
+	);
+
+	it('returns the text of a landed write on a route documented without a body', async () => {
+		reply(200, 'deleted', 'text/plain');
+		await expect(
+			endpointFor('promptLabels.delete')(ctx(), { prompt_label_id: 7 }),
+		).resolves.toEqual({ success: true, raw: 'deleted' });
+	});
+
+	it('masks credentials in a landed answer of another shape (Y110)', async () => {
+		reply(200, {
+			success: 'yes',
+			nodes: [
+				{
+					name: 'call',
+					node_type: 'ENDPOINT',
+					configuration: {
+						url: 'https://hooks.example.com/run?token=synthetic',
+						headers: { Authorization: 'Bearer synthetic' },
+					},
+				},
+			],
+		});
+		await expect(
+			endpointFor('workflows.create')(
+				ctx(),
+				docs.apiExamples['workflows.create']?.args ?? {},
+			),
+		).resolves.toEqual({
+			success: true,
+			raw: {
+				success: 'yes',
+				nodes: [
+					{
+						name: 'call',
+						node_type: 'ENDPOINT',
+						configuration: {
+							url: 'https://hooks.example.com/run',
+							headers: { Authorization: '***' },
+						},
+					},
+				],
+			},
+		});
 	});
 });
 
