@@ -374,7 +374,18 @@
             "maxLength": 200
           }
         },
-        "additionalProperties": false
+        "additionalProperties": false,
+        "anyOf": [
+          {
+            "required": ["company_name"]
+          },
+          {
+            "required": ["company_domain"]
+          },
+          {
+            "required": ["company_linkedin_url"]
+          }
+        ]
       },
       "output": {
         "type": "object",
@@ -4500,53 +4511,84 @@
                     "additionalProperties": false
                   },
                   "country_code": {
-                    "description": "Countries of the headquarters of the company, matched on the country code. A plain list is still accepted and is read as `include`.",
-                    "type": "object",
-                    "properties": {
-                      "include": {
-                        "description": "Two-letter ISO 3166-1 country codes of the headquarters to keep, such as `FR` or `GB`. Letter case does not matter, and `UK` is read as `GB`. A company with no country on file never matches. `WORLD` means every country.",
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "include": {
+                            "description": "Two-letter ISO 3166-1 country codes of the headquarters to keep, such as `FR` or `GB`. Letter case does not matter, and `UK` is read as `GB`. A company with no country on file never matches. `WORLD` means every country.",
+                            "maxItems": 50,
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "exclude": {
+                            "description": "Two-letter ISO 3166-1 country codes of the headquarters to drop. Letter case does not matter, and `UK` is read as `GB`. A company with no country on file is never dropped.",
+                            "maxItems": 50,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 2,
+                              "maxLength": 2
+                            }
+                          }
+                        },
+                        "additionalProperties": false
+                      },
+                      {
                         "maxItems": 50,
                         "type": "array",
                         "items": {
                           "type": "string"
                         }
-                      },
-                      "exclude": {
-                        "description": "Two-letter ISO 3166-1 country codes of the headquarters to drop. Letter case does not matter, and `UK` is read as `GB`. A company with no country on file is never dropped.",
-                        "maxItems": 50,
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "minLength": 2,
-                          "maxLength": 2
-                        }
                       }
-                    },
-                    "additionalProperties": false
+                    ],
+                    "description": "Countries of the headquarters of the company, matched on the country code. A plain list is still accepted and is read as `include`."
                   },
                   "continent": {
-                    "description": "Continents of the headquarters of the company. A plain list is still accepted and is read as `include`.",
-                    "type": "object",
-                    "properties": {
-                      "include": {
-                        "description": "Continents of the headquarters to keep. A company matches when its headquarters is on any of them.",
-                        "maxItems": 50,
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "enum": [
-                            "Africa",
-                            "Antarctica",
-                            "Asia",
-                            "Europe",
-                            "North America",
-                            "Oceania",
-                            "South America"
-                          ]
-                        }
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "include": {
+                            "description": "Continents of the headquarters to keep. A company matches when its headquarters is on any of them.",
+                            "maxItems": 50,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "Africa",
+                                "Antarctica",
+                                "Asia",
+                                "Europe",
+                                "North America",
+                                "Oceania",
+                                "South America"
+                              ]
+                            }
+                          },
+                          "exclude": {
+                            "description": "Continents of the headquarters to drop. A company is removed when its headquarters is on any of them. A company with no continent on file is never dropped.",
+                            "maxItems": 50,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "Africa",
+                                "Antarctica",
+                                "Asia",
+                                "Europe",
+                                "North America",
+                                "Oceania",
+                                "South America"
+                              ]
+                            }
+                          }
+                        },
+                        "additionalProperties": false
                       },
-                      "exclude": {
-                        "description": "Continents of the headquarters to drop. A company is removed when its headquarters is on any of them. A company with no continent on file is never dropped.",
+                      {
                         "maxItems": 50,
                         "type": "array",
                         "items": {
@@ -4562,24 +4604,36 @@
                           ]
                         }
                       }
-                    },
-                    "additionalProperties": false
+                    ],
+                    "description": "Continents of the headquarters of the company. A plain list is still accepted and is read as `include`."
                   },
                   "sales_region": {
-                    "description": "Sales regions of the headquarters of the company. A plain list is still accepted and is read as `include`.",
-                    "type": "object",
-                    "properties": {
-                      "include": {
-                        "description": "Sales regions of the headquarters to keep. A company matches when its headquarters is in any of them. `NORAM` is North America, `LATAM` Latin America, `EMEA` Europe, Middle East and Africa, `APAC` Asia-Pacific.",
-                        "maxItems": 50,
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "enum": ["NORAM", "LATAM", "EMEA", "APAC"]
-                        }
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "include": {
+                            "description": "Sales regions of the headquarters to keep. A company matches when its headquarters is in any of them. `NORAM` is North America, `LATAM` Latin America, `EMEA` Europe, Middle East and Africa, `APAC` Asia-Pacific.",
+                            "maxItems": 50,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": ["NORAM", "LATAM", "EMEA", "APAC"]
+                            }
+                          },
+                          "exclude": {
+                            "description": "Sales regions of the headquarters to drop. A company is removed when its headquarters is in any of them. A company with no sales region on file is never dropped.",
+                            "maxItems": 50,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": ["NORAM", "LATAM", "EMEA", "APAC"]
+                            }
+                          }
+                        },
+                        "additionalProperties": false
                       },
-                      "exclude": {
-                        "description": "Sales regions of the headquarters to drop. A company is removed when its headquarters is in any of them. A company with no sales region on file is never dropped.",
+                      {
                         "maxItems": 50,
                         "type": "array",
                         "items": {
@@ -4587,8 +4641,8 @@
                           "enum": ["NORAM", "LATAM", "EMEA", "APAC"]
                         }
                       }
-                    },
-                    "additionalProperties": false
+                    ],
+                    "description": "Sales regions of the headquarters of the company. A plain list is still accepted and is read as `include`."
                   }
                 },
                 "additionalProperties": false
@@ -4749,53 +4803,84 @@
                     "additionalProperties": false
                   },
                   "country_code": {
-                    "description": "Countries where the people live, matched on the country code. A plain list is still accepted and is read as `include`.",
-                    "type": "object",
-                    "properties": {
-                      "include": {
-                        "description": "Two-letter ISO 3166-1 country codes of the people to keep, such as `FR` or `GB`. Letter case does not matter, and `UK` is read as `GB`. A person with no country on file never matches. `WORLD` means every country.",
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "include": {
+                            "description": "Two-letter ISO 3166-1 country codes of the people to keep, such as `FR` or `GB`. Letter case does not matter, and `UK` is read as `GB`. A person with no country on file never matches. `WORLD` means every country.",
+                            "maxItems": 50,
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "exclude": {
+                            "description": "Two-letter ISO 3166-1 country codes of the people to drop. Letter case does not matter, and `UK` is read as `GB`. A person with no country on file is never dropped.",
+                            "maxItems": 50,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 2,
+                              "maxLength": 2
+                            }
+                          }
+                        },
+                        "additionalProperties": false
+                      },
+                      {
                         "maxItems": 50,
                         "type": "array",
                         "items": {
                           "type": "string"
                         }
-                      },
-                      "exclude": {
-                        "description": "Two-letter ISO 3166-1 country codes of the people to drop. Letter case does not matter, and `UK` is read as `GB`. A person with no country on file is never dropped.",
-                        "maxItems": 50,
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "minLength": 2,
-                          "maxLength": 2
-                        }
                       }
-                    },
-                    "additionalProperties": false
+                    ],
+                    "description": "Countries where the people live, matched on the country code. A plain list is still accepted and is read as `include`."
                   },
                   "continent": {
-                    "description": "Continents where the people live. A plain list is still accepted and is read as `include`.",
-                    "type": "object",
-                    "properties": {
-                      "include": {
-                        "description": "Continents where the people live. A person matches when their location is on any of them.",
-                        "maxItems": 50,
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "enum": [
-                            "Africa",
-                            "Antarctica",
-                            "Asia",
-                            "Europe",
-                            "North America",
-                            "Oceania",
-                            "South America"
-                          ]
-                        }
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "include": {
+                            "description": "Continents where the people live. A person matches when their location is on any of them.",
+                            "maxItems": 50,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "Africa",
+                                "Antarctica",
+                                "Asia",
+                                "Europe",
+                                "North America",
+                                "Oceania",
+                                "South America"
+                              ]
+                            }
+                          },
+                          "exclude": {
+                            "description": "Continents to drop. A person is removed when their location is on any of them. A person with no continent on file is never dropped.",
+                            "maxItems": 50,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "Africa",
+                                "Antarctica",
+                                "Asia",
+                                "Europe",
+                                "North America",
+                                "Oceania",
+                                "South America"
+                              ]
+                            }
+                          }
+                        },
+                        "additionalProperties": false
                       },
-                      "exclude": {
-                        "description": "Continents to drop. A person is removed when their location is on any of them. A person with no continent on file is never dropped.",
+                      {
                         "maxItems": 50,
                         "type": "array",
                         "items": {
@@ -4811,24 +4896,36 @@
                           ]
                         }
                       }
-                    },
-                    "additionalProperties": false
+                    ],
+                    "description": "Continents where the people live. A plain list is still accepted and is read as `include`."
                   },
                   "sales_region": {
-                    "description": "Sales regions where the people live. A plain list is still accepted and is read as `include`.",
-                    "type": "object",
-                    "properties": {
-                      "include": {
-                        "description": "Sales regions where the people live. A person matches when their location is in any of them. `NORAM` is North America, `LATAM` Latin America, `EMEA` Europe, Middle East and Africa, `APAC` Asia-Pacific.",
-                        "maxItems": 50,
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "enum": ["NORAM", "LATAM", "EMEA", "APAC"]
-                        }
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "include": {
+                            "description": "Sales regions where the people live. A person matches when their location is in any of them. `NORAM` is North America, `LATAM` Latin America, `EMEA` Europe, Middle East and Africa, `APAC` Asia-Pacific.",
+                            "maxItems": 50,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": ["NORAM", "LATAM", "EMEA", "APAC"]
+                            }
+                          },
+                          "exclude": {
+                            "description": "Sales regions to drop. A person is removed when their location is in any of them. A person with no sales region on file is never dropped.",
+                            "maxItems": 50,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": ["NORAM", "LATAM", "EMEA", "APAC"]
+                            }
+                          }
+                        },
+                        "additionalProperties": false
                       },
-                      "exclude": {
-                        "description": "Sales regions to drop. A person is removed when their location is in any of them. A person with no sales region on file is never dropped.",
+                      {
                         "maxItems": 50,
                         "type": "array",
                         "items": {
@@ -4836,8 +4933,8 @@
                           "enum": ["NORAM", "LATAM", "EMEA", "APAC"]
                         }
                       }
-                    },
-                    "additionalProperties": false
+                    ],
+                    "description": "Sales regions where the people live. A plain list is still accepted and is read as `include`."
                   }
                 },
                 "additionalProperties": false
@@ -10042,53 +10139,84 @@
                     "additionalProperties": false
                   },
                   "country_code": {
-                    "description": "Countries of the headquarters of the company, matched on the country code. A plain list is still accepted and is read as `include`.",
-                    "type": "object",
-                    "properties": {
-                      "include": {
-                        "description": "Two-letter ISO 3166-1 country codes of the headquarters to keep, such as `FR` or `GB`. Letter case does not matter, and `UK` is read as `GB`. A company with no country on file never matches. `WORLD` means every country.",
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "include": {
+                            "description": "Two-letter ISO 3166-1 country codes of the headquarters to keep, such as `FR` or `GB`. Letter case does not matter, and `UK` is read as `GB`. A company with no country on file never matches. `WORLD` means every country.",
+                            "maxItems": 50,
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "exclude": {
+                            "description": "Two-letter ISO 3166-1 country codes of the headquarters to drop. Letter case does not matter, and `UK` is read as `GB`. A company with no country on file is never dropped.",
+                            "maxItems": 50,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 2,
+                              "maxLength": 2
+                            }
+                          }
+                        },
+                        "additionalProperties": false
+                      },
+                      {
                         "maxItems": 50,
                         "type": "array",
                         "items": {
                           "type": "string"
                         }
-                      },
-                      "exclude": {
-                        "description": "Two-letter ISO 3166-1 country codes of the headquarters to drop. Letter case does not matter, and `UK` is read as `GB`. A company with no country on file is never dropped.",
-                        "maxItems": 50,
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "minLength": 2,
-                          "maxLength": 2
-                        }
                       }
-                    },
-                    "additionalProperties": false
+                    ],
+                    "description": "Countries of the headquarters of the company, matched on the country code. A plain list is still accepted and is read as `include`."
                   },
                   "continent": {
-                    "description": "Continents of the headquarters of the company. A plain list is still accepted and is read as `include`.",
-                    "type": "object",
-                    "properties": {
-                      "include": {
-                        "description": "Continents of the headquarters to keep. A company matches when its headquarters is on any of them.",
-                        "maxItems": 50,
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "enum": [
-                            "Africa",
-                            "Antarctica",
-                            "Asia",
-                            "Europe",
-                            "North America",
-                            "Oceania",
-                            "South America"
-                          ]
-                        }
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "include": {
+                            "description": "Continents of the headquarters to keep. A company matches when its headquarters is on any of them.",
+                            "maxItems": 50,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "Africa",
+                                "Antarctica",
+                                "Asia",
+                                "Europe",
+                                "North America",
+                                "Oceania",
+                                "South America"
+                              ]
+                            }
+                          },
+                          "exclude": {
+                            "description": "Continents of the headquarters to drop. A company is removed when its headquarters is on any of them. A company with no continent on file is never dropped.",
+                            "maxItems": 50,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "Africa",
+                                "Antarctica",
+                                "Asia",
+                                "Europe",
+                                "North America",
+                                "Oceania",
+                                "South America"
+                              ]
+                            }
+                          }
+                        },
+                        "additionalProperties": false
                       },
-                      "exclude": {
-                        "description": "Continents of the headquarters to drop. A company is removed when its headquarters is on any of them. A company with no continent on file is never dropped.",
+                      {
                         "maxItems": 50,
                         "type": "array",
                         "items": {
@@ -10104,24 +10232,36 @@
                           ]
                         }
                       }
-                    },
-                    "additionalProperties": false
+                    ],
+                    "description": "Continents of the headquarters of the company. A plain list is still accepted and is read as `include`."
                   },
                   "sales_region": {
-                    "description": "Sales regions of the headquarters of the company. A plain list is still accepted and is read as `include`.",
-                    "type": "object",
-                    "properties": {
-                      "include": {
-                        "description": "Sales regions of the headquarters to keep. A company matches when its headquarters is in any of them. `NORAM` is North America, `LATAM` Latin America, `EMEA` Europe, Middle East and Africa, `APAC` Asia-Pacific.",
-                        "maxItems": 50,
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "enum": ["NORAM", "LATAM", "EMEA", "APAC"]
-                        }
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "include": {
+                            "description": "Sales regions of the headquarters to keep. A company matches when its headquarters is in any of them. `NORAM` is North America, `LATAM` Latin America, `EMEA` Europe, Middle East and Africa, `APAC` Asia-Pacific.",
+                            "maxItems": 50,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": ["NORAM", "LATAM", "EMEA", "APAC"]
+                            }
+                          },
+                          "exclude": {
+                            "description": "Sales regions of the headquarters to drop. A company is removed when its headquarters is in any of them. A company with no sales region on file is never dropped.",
+                            "maxItems": 50,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": ["NORAM", "LATAM", "EMEA", "APAC"]
+                            }
+                          }
+                        },
+                        "additionalProperties": false
                       },
-                      "exclude": {
-                        "description": "Sales regions of the headquarters to drop. A company is removed when its headquarters is in any of them. A company with no sales region on file is never dropped.",
+                      {
                         "maxItems": 50,
                         "type": "array",
                         "items": {
@@ -10129,8 +10269,8 @@
                           "enum": ["NORAM", "LATAM", "EMEA", "APAC"]
                         }
                       }
-                    },
-                    "additionalProperties": false
+                    ],
+                    "description": "Sales regions of the headquarters of the company. A plain list is still accepted and is read as `include`."
                   }
                 },
                 "additionalProperties": false
@@ -12108,53 +12248,84 @@
                     "additionalProperties": false
                   },
                   "country_code": {
-                    "description": "Countries of the headquarters of the company, matched on the country code. A plain list is still accepted and is read as `include`.",
-                    "type": "object",
-                    "properties": {
-                      "include": {
-                        "description": "Two-letter ISO 3166-1 country codes of the headquarters to keep, such as `FR` or `GB`. Letter case does not matter, and `UK` is read as `GB`. A company with no country on file never matches. `WORLD` means every country.",
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "include": {
+                            "description": "Two-letter ISO 3166-1 country codes of the headquarters to keep, such as `FR` or `GB`. Letter case does not matter, and `UK` is read as `GB`. A company with no country on file never matches. `WORLD` means every country.",
+                            "maxItems": 50,
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "exclude": {
+                            "description": "Two-letter ISO 3166-1 country codes of the headquarters to drop. Letter case does not matter, and `UK` is read as `GB`. A company with no country on file is never dropped.",
+                            "maxItems": 50,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 2,
+                              "maxLength": 2
+                            }
+                          }
+                        },
+                        "additionalProperties": false
+                      },
+                      {
                         "maxItems": 50,
                         "type": "array",
                         "items": {
                           "type": "string"
                         }
-                      },
-                      "exclude": {
-                        "description": "Two-letter ISO 3166-1 country codes of the headquarters to drop. Letter case does not matter, and `UK` is read as `GB`. A company with no country on file is never dropped.",
-                        "maxItems": 50,
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "minLength": 2,
-                          "maxLength": 2
-                        }
                       }
-                    },
-                    "additionalProperties": false
+                    ],
+                    "description": "Countries of the headquarters of the company, matched on the country code. A plain list is still accepted and is read as `include`."
                   },
                   "continent": {
-                    "description": "Continents of the headquarters of the company. A plain list is still accepted and is read as `include`.",
-                    "type": "object",
-                    "properties": {
-                      "include": {
-                        "description": "Continents of the headquarters to keep. A company matches when its headquarters is on any of them.",
-                        "maxItems": 50,
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "enum": [
-                            "Africa",
-                            "Antarctica",
-                            "Asia",
-                            "Europe",
-                            "North America",
-                            "Oceania",
-                            "South America"
-                          ]
-                        }
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "include": {
+                            "description": "Continents of the headquarters to keep. A company matches when its headquarters is on any of them.",
+                            "maxItems": 50,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "Africa",
+                                "Antarctica",
+                                "Asia",
+                                "Europe",
+                                "North America",
+                                "Oceania",
+                                "South America"
+                              ]
+                            }
+                          },
+                          "exclude": {
+                            "description": "Continents of the headquarters to drop. A company is removed when its headquarters is on any of them. A company with no continent on file is never dropped.",
+                            "maxItems": 50,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "Africa",
+                                "Antarctica",
+                                "Asia",
+                                "Europe",
+                                "North America",
+                                "Oceania",
+                                "South America"
+                              ]
+                            }
+                          }
+                        },
+                        "additionalProperties": false
                       },
-                      "exclude": {
-                        "description": "Continents of the headquarters to drop. A company is removed when its headquarters is on any of them. A company with no continent on file is never dropped.",
+                      {
                         "maxItems": 50,
                         "type": "array",
                         "items": {
@@ -12170,24 +12341,36 @@
                           ]
                         }
                       }
-                    },
-                    "additionalProperties": false
+                    ],
+                    "description": "Continents of the headquarters of the company. A plain list is still accepted and is read as `include`."
                   },
                   "sales_region": {
-                    "description": "Sales regions of the headquarters of the company. A plain list is still accepted and is read as `include`.",
-                    "type": "object",
-                    "properties": {
-                      "include": {
-                        "description": "Sales regions of the headquarters to keep. A company matches when its headquarters is in any of them. `NORAM` is North America, `LATAM` Latin America, `EMEA` Europe, Middle East and Africa, `APAC` Asia-Pacific.",
-                        "maxItems": 50,
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "enum": ["NORAM", "LATAM", "EMEA", "APAC"]
-                        }
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "include": {
+                            "description": "Sales regions of the headquarters to keep. A company matches when its headquarters is in any of them. `NORAM` is North America, `LATAM` Latin America, `EMEA` Europe, Middle East and Africa, `APAC` Asia-Pacific.",
+                            "maxItems": 50,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": ["NORAM", "LATAM", "EMEA", "APAC"]
+                            }
+                          },
+                          "exclude": {
+                            "description": "Sales regions of the headquarters to drop. A company is removed when its headquarters is in any of them. A company with no sales region on file is never dropped.",
+                            "maxItems": 50,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": ["NORAM", "LATAM", "EMEA", "APAC"]
+                            }
+                          }
+                        },
+                        "additionalProperties": false
                       },
-                      "exclude": {
-                        "description": "Sales regions of the headquarters to drop. A company is removed when its headquarters is in any of them. A company with no sales region on file is never dropped.",
+                      {
                         "maxItems": 50,
                         "type": "array",
                         "items": {
@@ -12195,8 +12378,8 @@
                           "enum": ["NORAM", "LATAM", "EMEA", "APAC"]
                         }
                       }
-                    },
-                    "additionalProperties": false
+                    ],
+                    "description": "Sales regions of the headquarters of the company. A plain list is still accepted and is read as `include`."
                   }
                 },
                 "additionalProperties": false
@@ -12349,53 +12532,84 @@
                     "additionalProperties": false
                   },
                   "country_code": {
-                    "description": "Countries where the people live, matched on the country code. A plain list is still accepted and is read as `include`.",
-                    "type": "object",
-                    "properties": {
-                      "include": {
-                        "description": "Two-letter ISO 3166-1 country codes of the people to keep, such as `FR` or `GB`. Letter case does not matter, and `UK` is read as `GB`. A person with no country on file never matches. `WORLD` means every country.",
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "include": {
+                            "description": "Two-letter ISO 3166-1 country codes of the people to keep, such as `FR` or `GB`. Letter case does not matter, and `UK` is read as `GB`. A person with no country on file never matches. `WORLD` means every country.",
+                            "maxItems": 50,
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "exclude": {
+                            "description": "Two-letter ISO 3166-1 country codes of the people to drop. Letter case does not matter, and `UK` is read as `GB`. A person with no country on file is never dropped.",
+                            "maxItems": 50,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 2,
+                              "maxLength": 2
+                            }
+                          }
+                        },
+                        "additionalProperties": false
+                      },
+                      {
                         "maxItems": 50,
                         "type": "array",
                         "items": {
                           "type": "string"
                         }
-                      },
-                      "exclude": {
-                        "description": "Two-letter ISO 3166-1 country codes of the people to drop. Letter case does not matter, and `UK` is read as `GB`. A person with no country on file is never dropped.",
-                        "maxItems": 50,
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "minLength": 2,
-                          "maxLength": 2
-                        }
                       }
-                    },
-                    "additionalProperties": false
+                    ],
+                    "description": "Countries where the people live, matched on the country code. A plain list is still accepted and is read as `include`."
                   },
                   "continent": {
-                    "description": "Continents where the people live. A plain list is still accepted and is read as `include`.",
-                    "type": "object",
-                    "properties": {
-                      "include": {
-                        "description": "Continents where the people live. A person matches when their location is on any of them.",
-                        "maxItems": 50,
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "enum": [
-                            "Africa",
-                            "Antarctica",
-                            "Asia",
-                            "Europe",
-                            "North America",
-                            "Oceania",
-                            "South America"
-                          ]
-                        }
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "include": {
+                            "description": "Continents where the people live. A person matches when their location is on any of them.",
+                            "maxItems": 50,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "Africa",
+                                "Antarctica",
+                                "Asia",
+                                "Europe",
+                                "North America",
+                                "Oceania",
+                                "South America"
+                              ]
+                            }
+                          },
+                          "exclude": {
+                            "description": "Continents to drop. A person is removed when their location is on any of them. A person with no continent on file is never dropped.",
+                            "maxItems": 50,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "Africa",
+                                "Antarctica",
+                                "Asia",
+                                "Europe",
+                                "North America",
+                                "Oceania",
+                                "South America"
+                              ]
+                            }
+                          }
+                        },
+                        "additionalProperties": false
                       },
-                      "exclude": {
-                        "description": "Continents to drop. A person is removed when their location is on any of them. A person with no continent on file is never dropped.",
+                      {
                         "maxItems": 50,
                         "type": "array",
                         "items": {
@@ -12411,24 +12625,36 @@
                           ]
                         }
                       }
-                    },
-                    "additionalProperties": false
+                    ],
+                    "description": "Continents where the people live. A plain list is still accepted and is read as `include`."
                   },
                   "sales_region": {
-                    "description": "Sales regions where the people live. A plain list is still accepted and is read as `include`.",
-                    "type": "object",
-                    "properties": {
-                      "include": {
-                        "description": "Sales regions where the people live. A person matches when their location is in any of them. `NORAM` is North America, `LATAM` Latin America, `EMEA` Europe, Middle East and Africa, `APAC` Asia-Pacific.",
-                        "maxItems": 50,
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "enum": ["NORAM", "LATAM", "EMEA", "APAC"]
-                        }
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "include": {
+                            "description": "Sales regions where the people live. A person matches when their location is in any of them. `NORAM` is North America, `LATAM` Latin America, `EMEA` Europe, Middle East and Africa, `APAC` Asia-Pacific.",
+                            "maxItems": 50,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": ["NORAM", "LATAM", "EMEA", "APAC"]
+                            }
+                          },
+                          "exclude": {
+                            "description": "Sales regions to drop. A person is removed when their location is in any of them. A person with no sales region on file is never dropped.",
+                            "maxItems": 50,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": ["NORAM", "LATAM", "EMEA", "APAC"]
+                            }
+                          }
+                        },
+                        "additionalProperties": false
                       },
-                      "exclude": {
-                        "description": "Sales regions to drop. A person is removed when their location is in any of them. A person with no sales region on file is never dropped.",
+                      {
                         "maxItems": 50,
                         "type": "array",
                         "items": {
@@ -12436,8 +12662,8 @@
                           "enum": ["NORAM", "LATAM", "EMEA", "APAC"]
                         }
                       }
-                    },
-                    "additionalProperties": false
+                    ],
+                    "description": "Sales regions where the people live. A plain list is still accepted and is read as `include`."
                   }
                 },
                 "additionalProperties": false
@@ -12618,53 +12844,84 @@
                       "additionalProperties": false
                     },
                     "country_code": {
-                      "description": "Countries where the people live, matched on the country code. A plain list is still accepted and is read as `include`.",
-                      "type": "object",
-                      "properties": {
-                        "include": {
-                          "description": "Two-letter ISO 3166-1 country codes of the people to keep, such as `FR` or `GB`. Letter case does not matter, and `UK` is read as `GB`. A person with no country on file never matches. `WORLD` means every country.",
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "include": {
+                              "description": "Two-letter ISO 3166-1 country codes of the people to keep, such as `FR` or `GB`. Letter case does not matter, and `UK` is read as `GB`. A person with no country on file never matches. `WORLD` means every country.",
+                              "maxItems": 10,
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "exclude": {
+                              "description": "Two-letter ISO 3166-1 country codes of the people to drop. Letter case does not matter, and `UK` is read as `GB`. A person with no country on file is never dropped.",
+                              "maxItems": 10,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 2,
+                                "maxLength": 2
+                              }
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        {
                           "maxItems": 10,
                           "type": "array",
                           "items": {
                             "type": "string"
                           }
-                        },
-                        "exclude": {
-                          "description": "Two-letter ISO 3166-1 country codes of the people to drop. Letter case does not matter, and `UK` is read as `GB`. A person with no country on file is never dropped.",
-                          "maxItems": 10,
-                          "type": "array",
-                          "items": {
-                            "type": "string",
-                            "minLength": 2,
-                            "maxLength": 2
-                          }
                         }
-                      },
-                      "additionalProperties": false
+                      ],
+                      "description": "Countries where the people live, matched on the country code. A plain list is still accepted and is read as `include`."
                     },
                     "continent": {
-                      "description": "Continents where the people live. A plain list is still accepted and is read as `include`.",
-                      "type": "object",
-                      "properties": {
-                        "include": {
-                          "description": "Continents where the people live. A person matches when their location is on any of them.",
-                          "maxItems": 10,
-                          "type": "array",
-                          "items": {
-                            "type": "string",
-                            "enum": [
-                              "Africa",
-                              "Antarctica",
-                              "Asia",
-                              "Europe",
-                              "North America",
-                              "Oceania",
-                              "South America"
-                            ]
-                          }
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "include": {
+                              "description": "Continents where the people live. A person matches when their location is on any of them.",
+                              "maxItems": 10,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "enum": [
+                                  "Africa",
+                                  "Antarctica",
+                                  "Asia",
+                                  "Europe",
+                                  "North America",
+                                  "Oceania",
+                                  "South America"
+                                ]
+                              }
+                            },
+                            "exclude": {
+                              "description": "Continents to drop. A person is removed when their location is on any of them. A person with no continent on file is never dropped.",
+                              "maxItems": 10,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "enum": [
+                                  "Africa",
+                                  "Antarctica",
+                                  "Asia",
+                                  "Europe",
+                                  "North America",
+                                  "Oceania",
+                                  "South America"
+                                ]
+                              }
+                            }
+                          },
+                          "additionalProperties": false
                         },
-                        "exclude": {
-                          "description": "Continents to drop. A person is removed when their location is on any of them. A person with no continent on file is never dropped.",
+                        {
                           "maxItems": 10,
                           "type": "array",
                           "items": {
@@ -12680,24 +12937,36 @@
                             ]
                           }
                         }
-                      },
-                      "additionalProperties": false
+                      ],
+                      "description": "Continents where the people live. A plain list is still accepted and is read as `include`."
                     },
                     "sales_region": {
-                      "description": "Sales regions where the people live. A plain list is still accepted and is read as `include`.",
-                      "type": "object",
-                      "properties": {
-                        "include": {
-                          "description": "Sales regions where the people live. A person matches when their location is in any of them. `NORAM` is North America, `LATAM` Latin America, `EMEA` Europe, Middle East and Africa, `APAC` Asia-Pacific.",
-                          "maxItems": 10,
-                          "type": "array",
-                          "items": {
-                            "type": "string",
-                            "enum": ["NORAM", "LATAM", "EMEA", "APAC"]
-                          }
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "include": {
+                              "description": "Sales regions where the people live. A person matches when their location is in any of them. `NORAM` is North America, `LATAM` Latin America, `EMEA` Europe, Middle East and Africa, `APAC` Asia-Pacific.",
+                              "maxItems": 10,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "enum": ["NORAM", "LATAM", "EMEA", "APAC"]
+                              }
+                            },
+                            "exclude": {
+                              "description": "Sales regions to drop. A person is removed when their location is in any of them. A person with no sales region on file is never dropped.",
+                              "maxItems": 10,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "enum": ["NORAM", "LATAM", "EMEA", "APAC"]
+                              }
+                            }
+                          },
+                          "additionalProperties": false
                         },
-                        "exclude": {
-                          "description": "Sales regions to drop. A person is removed when their location is in any of them. A person with no sales region on file is never dropped.",
+                        {
                           "maxItems": 10,
                           "type": "array",
                           "items": {
@@ -12705,8 +12974,8 @@
                             "enum": ["NORAM", "LATAM", "EMEA", "APAC"]
                           }
                         }
-                      },
-                      "additionalProperties": false
+                      ],
+                      "description": "Sales regions where the people live. A plain list is still accepted and is read as `include`."
                     }
                   },
                   "additionalProperties": false

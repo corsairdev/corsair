@@ -83,11 +83,51 @@ describe('schemas', () => {
 		).toBe(false);
 	});
 
-	it('requires the message and contact when submitting feedback', () => {
+	it('requires message and contact independently for feedback', () => {
+		const schema = getBlitzApiInputSchema('feedback.send');
+		const subject = 'Issue';
 		expect(
-			getBlitzApiInputSchema('feedback.send').safeParse({ subject: 'Issue' })
+			schema.safeParse({ subject, contact: 'support@example.test' }).success,
+		).toBe(false);
+		expect(
+			schema.safeParse({ subject, message: 'The display name is outdated.' })
 				.success,
 		).toBe(false);
 		expect(blitzapiEndpointMeta['feedback.send'].riskLevel).toBe('destructive');
+	});
+
+	it('requires at least one documented identifier for company match', () => {
+		const schema = getBlitzApiInputSchema('companies.match');
+		expect(schema.safeParse({ location: 'Lyon' }).success).toBe(false);
+		for (const args of [
+			{ company_name: 'Acme' },
+			{ company_domain: 'acme.com' },
+			{ company_linkedin_url: 'https://www.linkedin.com/company/acme' },
+		]) {
+			expect(schema.safeParse(args).success).toBe(true);
+		}
+	});
+
+	it('accepts plain and include-exclude filters with the same list cap', () => {
+		const schema = getBlitzApiInputSchema('search.findCompanies');
+		expect(
+			schema.safeParse({
+				company: {
+					hq: {
+						country_code: ['GB'],
+						continent: ['Europe'],
+						sales_region: ['EMEA'],
+					},
+				},
+			}).success,
+		).toBe(true);
+		expect(
+			schema.safeParse({
+				company: { hq: { country_code: { include: ['GB'], exclude: ['FR'] } } },
+			}).success,
+		).toBe(true);
+		expect(
+			schema.safeParse({ company: { hq: { continent: ['unknown'] } } }).success,
+		).toBe(false);
 	});
 });

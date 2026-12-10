@@ -3,6 +3,8 @@ import type { BlitzApiContext } from './index';
 
 const key = process.env.BLITZ_API_KEY;
 const live = key ? it : it.skip;
+if (!key)
+	process.stderr.write('Skipping BlitzAPI live test: BLITZ_API_KEY is unset\n');
 live('reads BlitzAPI plan limits using a test account key', async () => {
 	const context = { key, options: {} } as BlitzApiContext;
 	const plan = await blitzapiEndpointsNested.account.getKeyInfo(context, {});

@@ -2903,42 +2903,56 @@ export type BlitzApiOperationInputs = {
 					exclude?: Array<string>;
 				};
 				/** Countries of the headquarters of the company, matched on the country code. A plain list is still accepted and is read as `include`. */
-				country_code?: {
-					/** Two-letter ISO 3166-1 country codes of the headquarters to keep, such as `FR` or `GB`. Letter case does not matter, and `UK` is read as `GB`. A company with no country on file never matches. `WORLD` means every country. */
-					include?: Array<string>;
-					/** Two-letter ISO 3166-1 country codes of the headquarters to drop. Letter case does not matter, and `UK` is read as `GB`. A company with no country on file is never dropped. */
-					exclude?: Array<string>;
-				};
+				country_code?:
+					| {
+							/** Two-letter ISO 3166-1 country codes of the headquarters to keep, such as `FR` or `GB`. Letter case does not matter, and `UK` is read as `GB`. A company with no country on file never matches. `WORLD` means every country. */
+							include?: Array<string>;
+							/** Two-letter ISO 3166-1 country codes of the headquarters to drop. Letter case does not matter, and `UK` is read as `GB`. A company with no country on file is never dropped. */
+							exclude?: Array<string>;
+					  }
+					| Array<string>;
 				/** Continents of the headquarters of the company. A plain list is still accepted and is read as `include`. */
-				continent?: {
-					/** Continents of the headquarters to keep. A company matches when its headquarters is on any of them. */
-					include?: Array<
-						| 'Africa'
-						| 'Antarctica'
-						| 'Asia'
-						| 'Europe'
-						| 'North America'
-						| 'Oceania'
-						| 'South America'
-					>;
-					/** Continents of the headquarters to drop. A company is removed when its headquarters is on any of them. A company with no continent on file is never dropped. */
-					exclude?: Array<
-						| 'Africa'
-						| 'Antarctica'
-						| 'Asia'
-						| 'Europe'
-						| 'North America'
-						| 'Oceania'
-						| 'South America'
-					>;
-				};
+				continent?:
+					| {
+							/** Continents of the headquarters to keep. A company matches when its headquarters is on any of them. */
+							include?: Array<
+								| 'Africa'
+								| 'Antarctica'
+								| 'Asia'
+								| 'Europe'
+								| 'North America'
+								| 'Oceania'
+								| 'South America'
+							>;
+							/** Continents of the headquarters to drop. A company is removed when its headquarters is on any of them. A company with no continent on file is never dropped. */
+							exclude?: Array<
+								| 'Africa'
+								| 'Antarctica'
+								| 'Asia'
+								| 'Europe'
+								| 'North America'
+								| 'Oceania'
+								| 'South America'
+							>;
+					  }
+					| Array<
+							| 'Africa'
+							| 'Antarctica'
+							| 'Asia'
+							| 'Europe'
+							| 'North America'
+							| 'Oceania'
+							| 'South America'
+					  >;
 				/** Sales regions of the headquarters of the company. A plain list is still accepted and is read as `include`. */
-				sales_region?: {
-					/** Sales regions of the headquarters to keep. A company matches when its headquarters is in any of them. `NORAM` is North America, `LATAM` Latin America, `EMEA` Europe, Middle East and Africa, `APAC` Asia-Pacific. */
-					include?: Array<'NORAM' | 'LATAM' | 'EMEA' | 'APAC'>;
-					/** Sales regions of the headquarters to drop. A company is removed when its headquarters is in any of them. A company with no sales region on file is never dropped. */
-					exclude?: Array<'NORAM' | 'LATAM' | 'EMEA' | 'APAC'>;
-				};
+				sales_region?:
+					| {
+							/** Sales regions of the headquarters to keep. A company matches when its headquarters is in any of them. `NORAM` is North America, `LATAM` Latin America, `EMEA` Europe, Middle East and Africa, `APAC` Asia-Pacific. */
+							include?: Array<'NORAM' | 'LATAM' | 'EMEA' | 'APAC'>;
+							/** Sales regions of the headquarters to drop. A company is removed when its headquarters is in any of them. A company with no sales region on file is never dropped. */
+							exclude?: Array<'NORAM' | 'LATAM' | 'EMEA' | 'APAC'>;
+					  }
+					| Array<'NORAM' | 'LATAM' | 'EMEA' | 'APAC'>;
 			};
 		};
 		/** People search criteria for company matching */
@@ -3004,42 +3018,56 @@ export type BlitzApiOperationInputs = {
 					exclude?: Array<string>;
 				};
 				/** Countries where the people live, matched on the country code. A plain list is still accepted and is read as `include`. */
-				country_code?: {
-					/** Two-letter ISO 3166-1 country codes of the people to keep, such as `FR` or `GB`. Letter case does not matter, and `UK` is read as `GB`. A person with no country on file never matches. `WORLD` means every country. */
-					include?: Array<string>;
-					/** Two-letter ISO 3166-1 country codes of the people to drop. Letter case does not matter, and `UK` is read as `GB`. A person with no country on file is never dropped. */
-					exclude?: Array<string>;
-				};
+				country_code?:
+					| {
+							/** Two-letter ISO 3166-1 country codes of the people to keep, such as `FR` or `GB`. Letter case does not matter, and `UK` is read as `GB`. A person with no country on file never matches. `WORLD` means every country. */
+							include?: Array<string>;
+							/** Two-letter ISO 3166-1 country codes of the people to drop. Letter case does not matter, and `UK` is read as `GB`. A person with no country on file is never dropped. */
+							exclude?: Array<string>;
+					  }
+					| Array<string>;
 				/** Continents where the people live. A plain list is still accepted and is read as `include`. */
-				continent?: {
-					/** Continents where the people live. A person matches when their location is on any of them. */
-					include?: Array<
-						| 'Africa'
-						| 'Antarctica'
-						| 'Asia'
-						| 'Europe'
-						| 'North America'
-						| 'Oceania'
-						| 'South America'
-					>;
-					/** Continents to drop. A person is removed when their location is on any of them. A person with no continent on file is never dropped. */
-					exclude?: Array<
-						| 'Africa'
-						| 'Antarctica'
-						| 'Asia'
-						| 'Europe'
-						| 'North America'
-						| 'Oceania'
-						| 'South America'
-					>;
-				};
+				continent?:
+					| {
+							/** Continents where the people live. A person matches when their location is on any of them. */
+							include?: Array<
+								| 'Africa'
+								| 'Antarctica'
+								| 'Asia'
+								| 'Europe'
+								| 'North America'
+								| 'Oceania'
+								| 'South America'
+							>;
+							/** Continents to drop. A person is removed when their location is on any of them. A person with no continent on file is never dropped. */
+							exclude?: Array<
+								| 'Africa'
+								| 'Antarctica'
+								| 'Asia'
+								| 'Europe'
+								| 'North America'
+								| 'Oceania'
+								| 'South America'
+							>;
+					  }
+					| Array<
+							| 'Africa'
+							| 'Antarctica'
+							| 'Asia'
+							| 'Europe'
+							| 'North America'
+							| 'Oceania'
+							| 'South America'
+					  >;
 				/** Sales regions where the people live. A plain list is still accepted and is read as `include`. */
-				sales_region?: {
-					/** Sales regions where the people live. A person matches when their location is in any of them. `NORAM` is North America, `LATAM` Latin America, `EMEA` Europe, Middle East and Africa, `APAC` Asia-Pacific. */
-					include?: Array<'NORAM' | 'LATAM' | 'EMEA' | 'APAC'>;
-					/** Sales regions to drop. A person is removed when their location is in any of them. A person with no sales region on file is never dropped. */
-					exclude?: Array<'NORAM' | 'LATAM' | 'EMEA' | 'APAC'>;
-				};
+				sales_region?:
+					| {
+							/** Sales regions where the people live. A person matches when their location is in any of them. `NORAM` is North America, `LATAM` Latin America, `EMEA` Europe, Middle East and Africa, `APAC` Asia-Pacific. */
+							include?: Array<'NORAM' | 'LATAM' | 'EMEA' | 'APAC'>;
+							/** Sales regions to drop. A person is removed when their location is in any of them. A person with no sales region on file is never dropped. */
+							exclude?: Array<'NORAM' | 'LATAM' | 'EMEA' | 'APAC'>;
+					  }
+					| Array<'NORAM' | 'LATAM' | 'EMEA' | 'APAC'>;
 			};
 			/** Education filter for the person. Phrases are matched against each education entry independently: tokens within a phrase must co-occur inside a single entry (school, degree, dates), so a phrase like "Stanford 2025" matches a person who studied at Stanford ending in 2025, not someone with separate… */
 			education?: {
@@ -6035,42 +6063,56 @@ export type BlitzApiOperationInputs = {
 					exclude?: Array<string>;
 				};
 				/** Countries of the headquarters of the company, matched on the country code. A plain list is still accepted and is read as `include`. */
-				country_code?: {
-					/** Two-letter ISO 3166-1 country codes of the headquarters to keep, such as `FR` or `GB`. Letter case does not matter, and `UK` is read as `GB`. A company with no country on file never matches. `WORLD` means every country. */
-					include?: Array<string>;
-					/** Two-letter ISO 3166-1 country codes of the headquarters to drop. Letter case does not matter, and `UK` is read as `GB`. A company with no country on file is never dropped. */
-					exclude?: Array<string>;
-				};
+				country_code?:
+					| {
+							/** Two-letter ISO 3166-1 country codes of the headquarters to keep, such as `FR` or `GB`. Letter case does not matter, and `UK` is read as `GB`. A company with no country on file never matches. `WORLD` means every country. */
+							include?: Array<string>;
+							/** Two-letter ISO 3166-1 country codes of the headquarters to drop. Letter case does not matter, and `UK` is read as `GB`. A company with no country on file is never dropped. */
+							exclude?: Array<string>;
+					  }
+					| Array<string>;
 				/** Continents of the headquarters of the company. A plain list is still accepted and is read as `include`. */
-				continent?: {
-					/** Continents of the headquarters to keep. A company matches when its headquarters is on any of them. */
-					include?: Array<
-						| 'Africa'
-						| 'Antarctica'
-						| 'Asia'
-						| 'Europe'
-						| 'North America'
-						| 'Oceania'
-						| 'South America'
-					>;
-					/** Continents of the headquarters to drop. A company is removed when its headquarters is on any of them. A company with no continent on file is never dropped. */
-					exclude?: Array<
-						| 'Africa'
-						| 'Antarctica'
-						| 'Asia'
-						| 'Europe'
-						| 'North America'
-						| 'Oceania'
-						| 'South America'
-					>;
-				};
+				continent?:
+					| {
+							/** Continents of the headquarters to keep. A company matches when its headquarters is on any of them. */
+							include?: Array<
+								| 'Africa'
+								| 'Antarctica'
+								| 'Asia'
+								| 'Europe'
+								| 'North America'
+								| 'Oceania'
+								| 'South America'
+							>;
+							/** Continents of the headquarters to drop. A company is removed when its headquarters is on any of them. A company with no continent on file is never dropped. */
+							exclude?: Array<
+								| 'Africa'
+								| 'Antarctica'
+								| 'Asia'
+								| 'Europe'
+								| 'North America'
+								| 'Oceania'
+								| 'South America'
+							>;
+					  }
+					| Array<
+							| 'Africa'
+							| 'Antarctica'
+							| 'Asia'
+							| 'Europe'
+							| 'North America'
+							| 'Oceania'
+							| 'South America'
+					  >;
 				/** Sales regions of the headquarters of the company. A plain list is still accepted and is read as `include`. */
-				sales_region?: {
-					/** Sales regions of the headquarters to keep. A company matches when its headquarters is in any of them. `NORAM` is North America, `LATAM` Latin America, `EMEA` Europe, Middle East and Africa, `APAC` Asia-Pacific. */
-					include?: Array<'NORAM' | 'LATAM' | 'EMEA' | 'APAC'>;
-					/** Sales regions of the headquarters to drop. A company is removed when its headquarters is in any of them. A company with no sales region on file is never dropped. */
-					exclude?: Array<'NORAM' | 'LATAM' | 'EMEA' | 'APAC'>;
-				};
+				sales_region?:
+					| {
+							/** Sales regions of the headquarters to keep. A company matches when its headquarters is in any of them. `NORAM` is North America, `LATAM` Latin America, `EMEA` Europe, Middle East and Africa, `APAC` Asia-Pacific. */
+							include?: Array<'NORAM' | 'LATAM' | 'EMEA' | 'APAC'>;
+							/** Sales regions of the headquarters to drop. A company is removed when its headquarters is in any of them. A company with no sales region on file is never dropped. */
+							exclude?: Array<'NORAM' | 'LATAM' | 'EMEA' | 'APAC'>;
+					  }
+					| Array<'NORAM' | 'LATAM' | 'EMEA' | 'APAC'>;
 			};
 		};
 		/** How many results to return in this call: up to 50, or up to the `max_results_per_page` that Get API Key Details gives for this endpoint in `limits`. Each result returned uses one record. */
@@ -7582,42 +7624,56 @@ export type BlitzApiOperationInputs = {
 					exclude?: Array<string>;
 				};
 				/** Countries of the headquarters of the company, matched on the country code. A plain list is still accepted and is read as `include`. */
-				country_code?: {
-					/** Two-letter ISO 3166-1 country codes of the headquarters to keep, such as `FR` or `GB`. Letter case does not matter, and `UK` is read as `GB`. A company with no country on file never matches. `WORLD` means every country. */
-					include?: Array<string>;
-					/** Two-letter ISO 3166-1 country codes of the headquarters to drop. Letter case does not matter, and `UK` is read as `GB`. A company with no country on file is never dropped. */
-					exclude?: Array<string>;
-				};
+				country_code?:
+					| {
+							/** Two-letter ISO 3166-1 country codes of the headquarters to keep, such as `FR` or `GB`. Letter case does not matter, and `UK` is read as `GB`. A company with no country on file never matches. `WORLD` means every country. */
+							include?: Array<string>;
+							/** Two-letter ISO 3166-1 country codes of the headquarters to drop. Letter case does not matter, and `UK` is read as `GB`. A company with no country on file is never dropped. */
+							exclude?: Array<string>;
+					  }
+					| Array<string>;
 				/** Continents of the headquarters of the company. A plain list is still accepted and is read as `include`. */
-				continent?: {
-					/** Continents of the headquarters to keep. A company matches when its headquarters is on any of them. */
-					include?: Array<
-						| 'Africa'
-						| 'Antarctica'
-						| 'Asia'
-						| 'Europe'
-						| 'North America'
-						| 'Oceania'
-						| 'South America'
-					>;
-					/** Continents of the headquarters to drop. A company is removed when its headquarters is on any of them. A company with no continent on file is never dropped. */
-					exclude?: Array<
-						| 'Africa'
-						| 'Antarctica'
-						| 'Asia'
-						| 'Europe'
-						| 'North America'
-						| 'Oceania'
-						| 'South America'
-					>;
-				};
+				continent?:
+					| {
+							/** Continents of the headquarters to keep. A company matches when its headquarters is on any of them. */
+							include?: Array<
+								| 'Africa'
+								| 'Antarctica'
+								| 'Asia'
+								| 'Europe'
+								| 'North America'
+								| 'Oceania'
+								| 'South America'
+							>;
+							/** Continents of the headquarters to drop. A company is removed when its headquarters is on any of them. A company with no continent on file is never dropped. */
+							exclude?: Array<
+								| 'Africa'
+								| 'Antarctica'
+								| 'Asia'
+								| 'Europe'
+								| 'North America'
+								| 'Oceania'
+								| 'South America'
+							>;
+					  }
+					| Array<
+							| 'Africa'
+							| 'Antarctica'
+							| 'Asia'
+							| 'Europe'
+							| 'North America'
+							| 'Oceania'
+							| 'South America'
+					  >;
 				/** Sales regions of the headquarters of the company. A plain list is still accepted and is read as `include`. */
-				sales_region?: {
-					/** Sales regions of the headquarters to keep. A company matches when its headquarters is in any of them. `NORAM` is North America, `LATAM` Latin America, `EMEA` Europe, Middle East and Africa, `APAC` Asia-Pacific. */
-					include?: Array<'NORAM' | 'LATAM' | 'EMEA' | 'APAC'>;
-					/** Sales regions of the headquarters to drop. A company is removed when its headquarters is in any of them. A company with no sales region on file is never dropped. */
-					exclude?: Array<'NORAM' | 'LATAM' | 'EMEA' | 'APAC'>;
-				};
+				sales_region?:
+					| {
+							/** Sales regions of the headquarters to keep. A company matches when its headquarters is in any of them. `NORAM` is North America, `LATAM` Latin America, `EMEA` Europe, Middle East and Africa, `APAC` Asia-Pacific. */
+							include?: Array<'NORAM' | 'LATAM' | 'EMEA' | 'APAC'>;
+							/** Sales regions of the headquarters to drop. A company is removed when its headquarters is in any of them. A company with no sales region on file is never dropped. */
+							exclude?: Array<'NORAM' | 'LATAM' | 'EMEA' | 'APAC'>;
+					  }
+					| Array<'NORAM' | 'LATAM' | 'EMEA' | 'APAC'>;
 			};
 		};
 		/** People search criteria for company matching */
@@ -7681,42 +7737,56 @@ export type BlitzApiOperationInputs = {
 					exclude?: Array<string>;
 				};
 				/** Countries where the people live, matched on the country code. A plain list is still accepted and is read as `include`. */
-				country_code?: {
-					/** Two-letter ISO 3166-1 country codes of the people to keep, such as `FR` or `GB`. Letter case does not matter, and `UK` is read as `GB`. A person with no country on file never matches. `WORLD` means every country. */
-					include?: Array<string>;
-					/** Two-letter ISO 3166-1 country codes of the people to drop. Letter case does not matter, and `UK` is read as `GB`. A person with no country on file is never dropped. */
-					exclude?: Array<string>;
-				};
+				country_code?:
+					| {
+							/** Two-letter ISO 3166-1 country codes of the people to keep, such as `FR` or `GB`. Letter case does not matter, and `UK` is read as `GB`. A person with no country on file never matches. `WORLD` means every country. */
+							include?: Array<string>;
+							/** Two-letter ISO 3166-1 country codes of the people to drop. Letter case does not matter, and `UK` is read as `GB`. A person with no country on file is never dropped. */
+							exclude?: Array<string>;
+					  }
+					| Array<string>;
 				/** Continents where the people live. A plain list is still accepted and is read as `include`. */
-				continent?: {
-					/** Continents where the people live. A person matches when their location is on any of them. */
-					include?: Array<
-						| 'Africa'
-						| 'Antarctica'
-						| 'Asia'
-						| 'Europe'
-						| 'North America'
-						| 'Oceania'
-						| 'South America'
-					>;
-					/** Continents to drop. A person is removed when their location is on any of them. A person with no continent on file is never dropped. */
-					exclude?: Array<
-						| 'Africa'
-						| 'Antarctica'
-						| 'Asia'
-						| 'Europe'
-						| 'North America'
-						| 'Oceania'
-						| 'South America'
-					>;
-				};
+				continent?:
+					| {
+							/** Continents where the people live. A person matches when their location is on any of them. */
+							include?: Array<
+								| 'Africa'
+								| 'Antarctica'
+								| 'Asia'
+								| 'Europe'
+								| 'North America'
+								| 'Oceania'
+								| 'South America'
+							>;
+							/** Continents to drop. A person is removed when their location is on any of them. A person with no continent on file is never dropped. */
+							exclude?: Array<
+								| 'Africa'
+								| 'Antarctica'
+								| 'Asia'
+								| 'Europe'
+								| 'North America'
+								| 'Oceania'
+								| 'South America'
+							>;
+					  }
+					| Array<
+							| 'Africa'
+							| 'Antarctica'
+							| 'Asia'
+							| 'Europe'
+							| 'North America'
+							| 'Oceania'
+							| 'South America'
+					  >;
 				/** Sales regions where the people live. A plain list is still accepted and is read as `include`. */
-				sales_region?: {
-					/** Sales regions where the people live. A person matches when their location is in any of them. `NORAM` is North America, `LATAM` Latin America, `EMEA` Europe, Middle East and Africa, `APAC` Asia-Pacific. */
-					include?: Array<'NORAM' | 'LATAM' | 'EMEA' | 'APAC'>;
-					/** Sales regions to drop. A person is removed when their location is in any of them. A person with no sales region on file is never dropped. */
-					exclude?: Array<'NORAM' | 'LATAM' | 'EMEA' | 'APAC'>;
-				};
+				sales_region?:
+					| {
+							/** Sales regions where the people live. A person matches when their location is in any of them. `NORAM` is North America, `LATAM` Latin America, `EMEA` Europe, Middle East and Africa, `APAC` Asia-Pacific. */
+							include?: Array<'NORAM' | 'LATAM' | 'EMEA' | 'APAC'>;
+							/** Sales regions to drop. A person is removed when their location is in any of them. A person with no sales region on file is never dropped. */
+							exclude?: Array<'NORAM' | 'LATAM' | 'EMEA' | 'APAC'>;
+					  }
+					| Array<'NORAM' | 'LATAM' | 'EMEA' | 'APAC'>;
 			};
 			/** Education filter for the person. Phrases are matched against each education entry independently: tokens within a phrase must co-occur inside a single entry (school, degree, dates), so a phrase like "Stanford 2025" matches a person who studied at Stanford ending in 2025, not someone with separate… */
 			education?: {
@@ -7768,42 +7838,56 @@ export type BlitzApiOperationInputs = {
 					exclude?: Array<string>;
 				};
 				/** Countries where the people live, matched on the country code. A plain list is still accepted and is read as `include`. */
-				country_code?: {
-					/** Two-letter ISO 3166-1 country codes of the people to keep, such as `FR` or `GB`. Letter case does not matter, and `UK` is read as `GB`. A person with no country on file never matches. `WORLD` means every country. */
-					include?: Array<string>;
-					/** Two-letter ISO 3166-1 country codes of the people to drop. Letter case does not matter, and `UK` is read as `GB`. A person with no country on file is never dropped. */
-					exclude?: Array<string>;
-				};
+				country_code?:
+					| {
+							/** Two-letter ISO 3166-1 country codes of the people to keep, such as `FR` or `GB`. Letter case does not matter, and `UK` is read as `GB`. A person with no country on file never matches. `WORLD` means every country. */
+							include?: Array<string>;
+							/** Two-letter ISO 3166-1 country codes of the people to drop. Letter case does not matter, and `UK` is read as `GB`. A person with no country on file is never dropped. */
+							exclude?: Array<string>;
+					  }
+					| Array<string>;
 				/** Continents where the people live. A plain list is still accepted and is read as `include`. */
-				continent?: {
-					/** Continents where the people live. A person matches when their location is on any of them. */
-					include?: Array<
-						| 'Africa'
-						| 'Antarctica'
-						| 'Asia'
-						| 'Europe'
-						| 'North America'
-						| 'Oceania'
-						| 'South America'
-					>;
-					/** Continents to drop. A person is removed when their location is on any of them. A person with no continent on file is never dropped. */
-					exclude?: Array<
-						| 'Africa'
-						| 'Antarctica'
-						| 'Asia'
-						| 'Europe'
-						| 'North America'
-						| 'Oceania'
-						| 'South America'
-					>;
-				};
+				continent?:
+					| {
+							/** Continents where the people live. A person matches when their location is on any of them. */
+							include?: Array<
+								| 'Africa'
+								| 'Antarctica'
+								| 'Asia'
+								| 'Europe'
+								| 'North America'
+								| 'Oceania'
+								| 'South America'
+							>;
+							/** Continents to drop. A person is removed when their location is on any of them. A person with no continent on file is never dropped. */
+							exclude?: Array<
+								| 'Africa'
+								| 'Antarctica'
+								| 'Asia'
+								| 'Europe'
+								| 'North America'
+								| 'Oceania'
+								| 'South America'
+							>;
+					  }
+					| Array<
+							| 'Africa'
+							| 'Antarctica'
+							| 'Asia'
+							| 'Europe'
+							| 'North America'
+							| 'Oceania'
+							| 'South America'
+					  >;
 				/** Sales regions where the people live. A plain list is still accepted and is read as `include`. */
-				sales_region?: {
-					/** Sales regions where the people live. A person matches when their location is in any of them. `NORAM` is North America, `LATAM` Latin America, `EMEA` Europe, Middle East and Africa, `APAC` Asia-Pacific. */
-					include?: Array<'NORAM' | 'LATAM' | 'EMEA' | 'APAC'>;
-					/** Sales regions to drop. A person is removed when their location is in any of them. A person with no sales region on file is never dropped. */
-					exclude?: Array<'NORAM' | 'LATAM' | 'EMEA' | 'APAC'>;
-				};
+				sales_region?:
+					| {
+							/** Sales regions where the people live. A person matches when their location is in any of them. `NORAM` is North America, `LATAM` Latin America, `EMEA` Europe, Middle East and Africa, `APAC` Asia-Pacific. */
+							include?: Array<'NORAM' | 'LATAM' | 'EMEA' | 'APAC'>;
+							/** Sales regions to drop. A person is removed when their location is in any of them. A person with no sales region on file is never dropped. */
+							exclude?: Array<'NORAM' | 'LATAM' | 'EMEA' | 'APAC'>;
+					  }
+					| Array<'NORAM' | 'LATAM' | 'EMEA' | 'APAC'>;
 			};
 			/** When true, also matches the title phrases of this tier against the LinkedIn headline (not the About section). A person then matches when the headline or the job title matches. A headline match still needs a job at the company among the jobs that `include_active_jobs` and `include_past_jobs`… */
 			include_headline_search?: boolean;

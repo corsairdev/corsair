@@ -108,7 +108,7 @@ export const blitzapiEndpointMeta = {
 	'companies.getDepartmentDistribution': {
 		riskLevel: 'read',
 		description:
-			'Returns the distribution of a company\'s employees grouped by department. It counts current jobs, not people: a person with two current jobs at the company counts twice, so `total_employees` can be higher than on [Company Distribution by Country](/api-reference/utilities/company-employment-distribution). Employees with no classified department are counted under "Other". When the company is unknown or has no current employees, `found` is `false` and the call costs 0 records.',
+			'Returns the distribution of a company\'s employees grouped by department. It counts current jobs, not people: a person with two current jobs at the company counts twice, so `total_employees` can be higher than on [Company Distribution by Country](https://docs.blitz-api.ai/api-reference/utilities/company-employment-distribution). Employees with no classified department are counted under "Other". When the company is unknown or has no current employees, `found` is `false` and the call costs 0 records.',
 	},
 	'companies.match': {
 		riskLevel: 'read',
@@ -133,7 +133,7 @@ export const blitzapiEndpointMeta = {
 	'companies.tamByPeople': {
 		riskLevel: 'read',
 		description:
-			'Returns the distinct companies whose current employees match the people and firmographic filters (deduplicated), each with its matched-people count. Takes the same filters as [Find People](/api-reference/people-search/find-people), except `people.include_active_jobs` and `people.include_past_jobs`, which return 422 here since only current jobs count; `people.linkedin_url` and `people.min_per_company` are accepted here only. Optional people.min_per_company floors that count; when it filters heavily, a page may be partial, so keep paging until cursor is null. Cost: 1 record per result (max = max_results) Corsair caps each call at 100 results.',
+			'Returns the distinct companies whose current employees match the people and firmographic filters (deduplicated), each with its matched-people count. Takes the same filters as [Find People](https://docs.blitz-api.ai/api-reference/people-search/find-people), except `people.include_active_jobs` and `people.include_past_jobs`, which return 422 here since only current jobs count; `people.linkedin_url` and `people.min_per_company` are accepted here only. Optional people.min_per_company floors that count; when it filters heavily, a page may be partial, so keep paging until cursor is null. Cost: 1 record per result (max = max_results) Corsair caps each call at 100 results.',
 	},
 	'feedback.send': {
 		riskLevel: 'destructive',

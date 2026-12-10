@@ -114,3 +114,39 @@ it('never falls back to the default account key for another tenant', async () =>
 		),
 	).rejects.toThrow();
 });
+
+it('sends a plain geographic filter list to the documented search route', async () => {
+	const args = {
+		company: {
+			hq: {
+				country_code: ['GB'],
+				continent: ['Europe' as const],
+				sales_region: ['EMEA' as const],
+			},
+		},
+		max_results: 5,
+	};
+	fetchMock.mockResolvedValueOnce(json(API_FIXTURES['search.findCompanies']));
+	await blitzapiEndpointsNested.search.findCompanies(context, args);
+	const [url, request] = fetchMock.mock.calls[0] ?? [];
+	expect(String(url)).toBe('https://api.blitz-api.ai/v2/search/companies');
+	expect(JSON.parse(String(request?.body))).toEqual(args);
+});
+
+it.each([
+	[{ success: false, message: 'Not recorded' }, 'declined the feedback'],
+	[{ message: 'Missing success flag' }, 'invalid feedback acknowledgement'],
+])(
+	'rejects unexpected feedback acknowledgements without retry (%j)',
+	async (body, reason) => {
+		fetchMock.mockResolvedValueOnce(json(body));
+		await expect(
+			blitzapiEndpointsNested.feedback.send(context, {
+				subject: 'Incorrect company name',
+				message: 'Please check the displayed name.',
+				contact: 'support@example.com',
+			}),
+		).rejects.toThrow(reason);
+		expect(fetchMock).toHaveBeenCalledTimes(1);
+	},
+);

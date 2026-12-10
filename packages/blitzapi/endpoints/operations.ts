@@ -57,6 +57,18 @@ export function createBlitzApiOperation<Id extends BlitzApiOperationId>(
 			values,
 			blitzapiEndpointMeta[id].riskLevel === 'read',
 		);
+		if (id === 'feedback.send') {
+			const acknowledgement =
+				typeof output === 'object' && output !== null && 'success' in output
+					? output.success
+					: undefined;
+			if (acknowledgement === false)
+				throw new Error('BlitzAPI declined the feedback');
+			if (acknowledgement !== true)
+				throw new Error(
+					'BlitzAPI returned an invalid feedback acknowledgement',
+				);
+		}
 		const result = getBlitzApiOutputSchema(id).safeParse(output);
 		if (!result.success) {
 			const field = maskedIssuePath(
