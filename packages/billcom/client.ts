@@ -629,7 +629,8 @@ function sentStrings(request: ApiError['request']): SentString[] {
 	};
 	visit(request.body, 0, false, true);
 	visit(request.query, 0, false);
-	visit(request.path, 0, true, false, true);
+	// Y81: path values get the same floor as body values; ids by their name.
+	visit(request.path, 0, false, false);
 	return [...found]
 		.map(([text, wholeWord]) => ({ text, wholeWord }))
 		.sort((a, b) => b.text.length - a.text.length);
