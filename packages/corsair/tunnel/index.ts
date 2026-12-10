@@ -143,6 +143,10 @@ export type AuthCredentialsTunnelPayload = {
 	plugin: string;
 	tenantId: string;
 	credentials: Record<string, string>;
+	/** Which of the tenant's accounts the key is for; absent = its only account. */
+	account?: { id: string; label?: string };
+	/** Every account the hub holds for the plugin and tenant, oldest first; sent with `account`. */
+	accounts?: { id: string; label?: string }[];
 };
 
 export type IntegrationCredentialsTunnelPayload = {
