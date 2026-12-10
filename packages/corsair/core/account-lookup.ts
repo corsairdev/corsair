@@ -34,6 +34,7 @@ export type IntegrationAccountRow = {
 export type IntegrationAccountLookupResult = {
 	integrationId: string;
 	accountId: string;
+	accountRef?: string;
 	integration: IntegrationAccountRow;
 	account: IntegrationAccountRow;
 };
@@ -111,6 +112,8 @@ export async function resolveIntegrationAndAccount(
 		return {
 			integrationId: integration.id,
 			accountId: account.id,
+			// The full identity a name resolved to, when the lookup read it.
+			...('ref' in account && account.ref ? { accountRef: account.ref } : {}),
 			integration: {
 				id: integration.id,
 				config: integration.config,
@@ -127,11 +130,11 @@ export async function resolveIntegrationAndAccount(
 
 export async function resolveIntegrationAccountIds(
 	input: AccountLookupInput,
-): Promise<{ integrationId: string; accountId: string }> {
-	const { integrationId, accountId } =
+): Promise<{ integrationId: string; accountId: string; accountRef?: string }> {
+	const { integrationId, accountId, accountRef } =
 		await resolveIntegrationAndAccount(input);
 
-	return { integrationId, accountId };
+	return { integrationId, accountId, ...(accountRef ? { accountRef } : {}) };
 }
 
 export type Account = {
@@ -290,6 +293,11 @@ export async function listAccounts(
 }
 
 const displayName = (a: AccountSummary) => a.label ?? a.ref ?? a.id;
+// What `as` takes in full (ref, else row id), with the label beside it when it differs.
+const fullIdentity = (a: AccountSummary) => {
+	const full = a.ref ?? a.id;
+	return a.label && a.label !== full ? `${full} (${a.label})` : full;
+};
 const summarize = ({ id, ref, label }: AccountSummary): AccountSummary => ({
 	id,
 	ref,
@@ -400,7 +408,7 @@ export async function resolveAccount(
 	if (byShort.length > 1) {
 		throw new AccountSelectionError(
 			'account_required',
-			`"${i.ref}" matches ${byShort.length} accounts for "${name}" (tenant "${i.tenantId}"): ${byShort.map(displayName).join(', ')}. Name one in full.`,
+			`"${i.ref}" matches ${byShort.length} accounts for "${name}" (tenant "${i.tenantId}"): ${byShort.map(fullIdentity).join(', ')}. Name one in full.`,
 			byShort.map(summarize),
 		);
 	}
