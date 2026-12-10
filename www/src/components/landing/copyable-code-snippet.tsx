@@ -4,7 +4,7 @@ import { Check, Copy } from '@phosphor-icons/react';
 import { useCallback, useState } from 'react';
 
 export const LANDING_CTA_BOX_CLASS =
-	'inline-flex max-w-full items-center rounded-sm border border-[#1c1c1c14] bg-[#f4f4f4] px-2 py-0.5 font-[family-name:var(--landing-font-mono)] text-[12px] font-normal leading-none text-[#1c1c1c] no-underline transition-colors hover:border-[#1c1c1c33] hover:text-[#4a38f5] md:text-[13px]';
+	'inline-flex max-w-full items-center rounded-sm border border-border bg-background px-2 py-0.5 font-[family-name:var(--font-code)] text-[12px] font-normal leading-none text-foreground no-underline transition-colors hover:border-foreground/20 hover:text-primary md:text-[13px]';
 
 export function CopyableCodeSnippet({
 	code,
@@ -50,15 +50,15 @@ export function CopyableCodeSnippet({
 		<span
 			className={
 				inline
-					? `inline-flex max-w-full items-center gap-1 rounded-sm border border-[#1c1c1c14] bg-[#f4f4f4] px-2 py-0.5 align-middle ${className}`
-					: `flex w-full items-center gap-2 rounded-sm border border-[#1c1c1c1a] bg-[#fafafa] px-3 py-2.5 ${className}`
+					? `inline-flex max-w-full items-center gap-1 rounded-sm border border-border bg-background px-2 py-0.5 align-middle ${className}`
+					: `flex w-full items-center gap-2 rounded-sm border border-border bg-muted/50 px-3 py-2.5 ${className}`
 			}
 		>
 			<code
 				className={
 					inline
-						? 'font-[family-name:var(--landing-font-mono)] text-[12px] font-normal leading-none text-[#1c1c1c] md:text-[13px]'
-						: 'min-w-0 flex-1 truncate text-left font-[family-name:var(--landing-font-mono)] text-[13px] text-[#1c1c1c] md:text-sm'
+						? 'font-[family-name:var(--font-code)] text-[12px] font-normal leading-none text-foreground md:text-[13px]'
+						: 'min-w-0 flex-1 truncate text-left font-[family-name:var(--font-code)] text-[13px] text-foreground md:text-sm'
 				}
 			>
 				{code}
@@ -70,14 +70,14 @@ export function CopyableCodeSnippet({
 				}}
 				className={
 					inline
-						? 'inline-flex shrink-0 items-center justify-center rounded-sm p-0.5 text-[#1c1c1c66] transition-colors hover:text-[#1c1c1c]'
-						: 'inline-flex shrink-0 items-center justify-center rounded-sm p-1.5 text-[#1c1c1c99] transition-colors hover:bg-[#1c1c1c0d] hover:text-[#1c1c1c]'
+						? 'inline-flex shrink-0 items-center justify-center rounded-sm p-0.5 text-foreground/40 transition-colors hover:text-foreground'
+						: 'inline-flex shrink-0 items-center justify-center rounded-sm p-1.5 text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground'
 				}
 				aria-label={copied ? 'Copied' : `Copy ${code}`}
 			>
 				{copied ? (
 					<Check
-						className={`${iconClass} text-[#4a38f5]`}
+						className={`${iconClass} text-primary`}
 						weight="bold"
 						aria-hidden
 					/>

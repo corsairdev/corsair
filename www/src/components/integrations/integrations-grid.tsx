@@ -48,7 +48,7 @@ function CategoryList({
 				aria-label="Categories"
 				className="sticky top-24 hidden max-h-[calc(100vh-7rem)] overflow-y-auto lg:block"
 			>
-				<h2 className="mb-2 px-2.5 font-[family-name:var(--landing-font-mono)] text-xs font-medium uppercase tracking-[0.06em] text-[#1c1c1c66]">
+				<h2 className="mb-2 px-2.5 font-[family-name:var(--font-code)] text-xs font-medium uppercase tracking-[0.06em] text-foreground/40">
 					Categories
 				</h2>
 				<ul className="space-y-0.5">
@@ -60,10 +60,10 @@ function CategoryList({
 									type="button"
 									aria-pressed={on}
 									onClick={() => onSelect(item.id)}
-									className={`${CATEGORY_ITEM} ${on ? 'bg-[#1c1c1c]/[0.06] font-medium text-[#1c1c1c]' : 'text-[#1c1c1cb3] hover:bg-[#1c1c1c]/[0.03] hover:text-[#1c1c1c]'}`}
+									className={`${CATEGORY_ITEM} ${on ? 'bg-foreground/[0.06] font-medium text-foreground' : 'text-foreground/70 hover:bg-foreground/[0.03] hover:text-foreground'}`}
 								>
 									<span className="truncate">{item.label}</span>
-									<span className="shrink-0 font-[family-name:var(--landing-font-mono)] text-xs tabular-nums text-[#1c1c1c66]">
+									<span className="shrink-0 font-[family-name:var(--font-code)] text-xs tabular-nums text-foreground/40">
 										{item.id === ALL ? total : (counts.get(item.id) ?? 0)}
 									</span>
 								</button>
@@ -92,7 +92,7 @@ function CategoryList({
 									: undefined
 							}
 							onClick={() => onSelect(item.id)}
-							className={`shrink-0 rounded-full border px-3 py-1.5 text-sm whitespace-nowrap transition-colors ${on ? 'border-[#1c1c1c] bg-[#1c1c1c] text-white' : 'border-[#1c1c1c]/15 text-[#1c1c1cb3] hover:text-[#1c1c1c]'}`}
+							className={`shrink-0 rounded-full border px-3 py-1.5 text-sm whitespace-nowrap transition-colors ${on ? 'border-foreground bg-foreground text-background' : 'border-foreground/15 text-foreground/70 hover:text-foreground'}`}
 						>
 							{item.id === ALL ? 'All' : item.label}
 						</button>
@@ -222,11 +222,11 @@ export function IntegrationsGrid({
 					</div>
 				) : null}
 				<div className="min-w-0">
-					<div className="-mx-4 border-b border-[#1c1c1c]/10 px-4 pb-4 sm:-mx-6 sm:px-6 md:-mx-10 md:px-10 lg:mx-0 lg:px-0">
+					<div className="-mx-4 border-b border-foreground/10 px-4 pb-4 sm:-mx-6 sm:px-6 md:-mx-10 md:px-10 lg:mx-0 lg:px-0">
 						<div className="relative">
 							<MagnifyingGlass
 								size={16}
-								className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[#1c1c1c66]"
+								className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-foreground/40"
 								aria-hidden
 							/>
 							<input
@@ -234,7 +234,7 @@ export function IntegrationsGrid({
 								value={query}
 								onChange={(event) => setQuery(event.target.value)}
 								placeholder="Search integrations…"
-								className="w-full rounded-sm border border-[#1c1c1c]/10 bg-white py-2.5 pr-3 pl-9 text-sm text-[#1c1c1c] outline-none transition-colors placeholder:text-[#1c1c1c66] focus:border-[#1c1c1c]/25 font-[family-name:var(--landing-font-sans)]"
+								className="w-full rounded-sm border border-foreground/10 bg-card py-2.5 pr-3 pl-9 text-sm text-foreground outline-none transition-colors placeholder:text-foreground/40 focus:border-foreground/25 font-[family-name:var(--font-body)]"
 							/>
 						</div>
 						{categories.length > 0 ? (
@@ -251,8 +251,8 @@ export function IntegrationsGrid({
 					</div>
 
 					{!hasResults ? (
-						<div className="mt-12 rounded-sm border border-dashed border-[#1c1c1c]/15 bg-white px-6 py-16 text-center">
-							<p className="text-sm text-[#1c1c1c99]">
+						<div className="mt-12 rounded-sm border border-dashed border-foreground/15 bg-card px-6 py-16 text-center">
+							<p className="text-sm text-muted-foreground">
 								{category === ALL
 									? 'No integrations match your search.'
 									: `No ${categoryLabel ?? ''} integrations match your search.`}
@@ -264,7 +264,7 @@ export function IntegrationsGrid({
 								section.items.length > 0 ? (
 									<div key={section.key}>
 										{section.title && !(isSearching && category === ALL) ? (
-											<h2 className="mb-4 font-[family-name:var(--landing-font-mono)] text-xs font-medium uppercase tracking-[0.06em] text-[#1c1c1c66]">
+											<h2 className="mb-4 font-[family-name:var(--font-code)] text-xs font-medium uppercase tracking-[0.06em] text-foreground/40">
 												{section.title}
 											</h2>
 										) : null}
