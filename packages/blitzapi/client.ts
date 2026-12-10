@@ -6,6 +6,7 @@ import { asErrorRecord, redactProviderText } from './error-detail';
 const BASE_URL = 'https://api.blitz-api.ai';
 const MAX_RETRY_WAIT_MS = 60_000;
 const PUBLIC_ROUTE = '/changelog';
+const INDUSTRY_FIELD = /^(?:company\.)?industry\.(?:include|exclude)\[\d+\]$/;
 
 export async function tryGetStoredKey(
 	getter: () => Promise<string | null | undefined>,
@@ -87,6 +88,11 @@ export async function sendBlitzApi(
 		}
 		const failure = asErrorRecord(data);
 		const redact = redactProviderText(key, input);
+		const company = asErrorRecord(input.company);
+		const redactTaxonomyHint = redactProviderText(key, {
+			...input,
+			company: { ...company, industry: undefined },
+		});
 		const message =
 			typeof failure.message === 'string' ? redact(failure.message) : undefined;
 		const usage = asErrorRecord(failure.fair_usage);
@@ -126,13 +132,18 @@ export async function sendBlitzApi(
 		const errors = Array.isArray(failure.errors)
 			? failure.errors.slice(0, 20).map((value: unknown) => {
 					const error = asErrorRecord(value);
-					return {
-						field: typeof error.field === 'string' ? error.field : undefined,
-						message:
-							typeof error.message === 'string'
-								? redact(error.message)
-								: undefined,
-					};
+					const field =
+						typeof error.field === 'string' ? error.field : undefined;
+					if (typeof error.message !== 'string') return { field };
+					const hintStart = INDUSTRY_FIELD.test(field ?? '')
+						? error.message.indexOf('Did you mean "')
+						: -1;
+					const message =
+						hintStart < 0
+							? redact(error.message)
+							: redact(error.message.slice(0, hintStart)) +
+								redactTaxonomyHint(error.message.slice(hintStart));
+					return { field, message };
 				})
 			: undefined;
 

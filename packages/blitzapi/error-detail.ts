@@ -9,9 +9,9 @@ function encodings(value: string) {
 }
 
 const identifier =
-	/(?:^ids?$|_ids?$|Ids?$|IDs?$|uuid|phone|secret|password|api.?key|token)/i;
+	/(?:^ids?$|_ids?$|Ids?$|IDs?$|uuid|phone|^number$|secret|password|api.?key|token)/i;
 const controls =
-	/^(?:page_?size|limit|maxAgeSeconds|offset|sort(?:By|Order)?|fields?|attributes?|direction|orderBy|operator|column|industry)$/i;
+	/^(?:page|page_?size|per_?page|limit|maxAgeSeconds|max_?credits|timeout|offset|sort(?:By|Order)?|fields?|attributes?|direction|orderBy|operator|column|industry)$/i;
 
 /** Scrub only credentials, sent identifiers and free text from provider errors. */
 export function redactProviderText(
@@ -24,10 +24,10 @@ export function redactProviderText(
 		if (value) for (const encoding of encodings(value)) values.add(encoding);
 	}
 	function visit(value: unknown, field: string, depth = 0) {
-		if (depth > 64 || controls.test(field)) return;
+		if (depth > 256) return;
 		if (typeof value === 'string') {
-			if (value in sent) return;
-			if (/^\d+$/.test(value) && !identifier.test(field)) return;
+			if (controls.test(field)) return;
+			if (/^\d{1,4}$/.test(value) && !identifier.test(field)) return;
 			add(value);
 			if (/^(?:(?:first|last|full|company)_?)?name$/i.test(field))
 				for (const word of value.match(/[\p{L}\p{N}]{3,}/gu) ?? []) add(word);
@@ -48,24 +48,29 @@ export function redactProviderText(
 	// Avoid compiling an upload-sized CSV or base64 value as a regular expression.
 	const large = literals.filter((value) => value.length > 512);
 	const small = literals.filter((value) => value.length <= 512);
-	const pattern = small.length
-		? new RegExp(
-				small
-					.map((value) => {
-						const literal = value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-						return `(?<![\\p{L}\\p{N}])${literal}(?![\\p{L}\\p{N}])`;
-					})
-					.join('|'),
-				'giu',
-			)
-		: undefined;
+	const patterns: RegExp[] = [];
+	let alternatives: string[] = [];
+	let patternLength = 0;
+	for (const value of small) {
+		const literal = value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+		const alternative = `(?<![\\p{L}\\p{N}])${literal}(?![\\p{L}\\p{N}])`;
+		if (patternLength + alternative.length > 8192) {
+			patterns.push(new RegExp(alternatives.join('|'), 'giu'));
+			alternatives = [];
+			patternLength = 0;
+		}
+		alternatives.push(alternative);
+		patternLength += alternative.length + 1;
+	}
+	if (alternatives.length)
+		patterns.push(new RegExp(alternatives.join('|'), 'giu'));
 	return (input: string) => {
 		let text = input;
 		if (key)
 			for (const encoding of encodings(key))
 				text = text.replaceAll(encoding, '[REDACTED]');
 		for (const value of large) text = text.replaceAll(value, '[REDACTED]');
-		if (pattern) text = text.replace(pattern, '[REDACTED]');
+		for (const pattern of patterns) text = text.replace(pattern, '[REDACTED]');
 		return text
 			.replace(/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/g, (email) =>
 				supportDomain && email.toLowerCase().endsWith(`@${supportDomain}`)

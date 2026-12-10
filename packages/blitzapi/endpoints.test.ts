@@ -294,7 +294,8 @@ it('reaches provider normalization and preserves the 422 suggestion and request 
 			errors: [
 				{
 					field: 'company.industry.include[0]',
-					message: expect.stringContaining('Did you mean "Computer Software"'),
+					message:
+						'Invalid value "[REDACTED]". Did you mean "Computer Software", "Software Development" or "Embedded Software Products"?',
 				},
 			],
 		},
