@@ -85,6 +85,7 @@ export const BaseProviders = [
 	'auth0',
 	'autom',
 	'aviationstack',
+	'aviato',
 	'avoma',
 	'aws',
 	'axiom',
@@ -1195,6 +1196,7 @@ export const ProviderDisplayNames = {
 	auth0: 'Auth0',
 	autom: 'Autom',
 	aviationstack: 'Aviationstack',
+	aviato: 'Aviato',
 	avoma: 'Avoma',
 	aws: 'AWS',
 	axiom: 'Axiom',
@@ -2312,6 +2314,7 @@ export type AllProviders =
 	| 'auth0'
 	| 'autom'
 	| 'aviationstack'
+	| 'aviato'
 	| 'avoma'
 	| 'aws'
 	| 'axiom'
