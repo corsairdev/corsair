@@ -91,11 +91,11 @@ pnpm add @corsair-dev/livechat
 | `configuration.listTags` | `livechat.api.configuration.listTags` | `read` | Lists the existing tags. |
 | `configuration.listWebhookNames` | `livechat.api.configuration.listWebhookNames` | `read` | Lists all webhooks that are supported in a given API version. This method requires no authorization. |
 | `configuration.listWebhooks` | `livechat.api.configuration.listWebhooks` | `read` | Lists all webhooks registered for the given Client ID. |
-| `configuration.publishProperty` | `livechat.api.configuration.publishProperty` | `write` | Publishes a private property. A published property cannot be unpublished or unregistered. Published properties can be accessed by tokens belonging to any Client Id. |
+| `configuration.publishProperty` | `livechat.api.configuration.publishProperty` | `destructive` | Publishes a private property. A published property cannot be unpublished or unregistered. Published properties can be accessed by tokens belonging to any Client Id. |
 | `configuration.reactivateEmail` | `livechat.api.configuration.reactivateEmail` | `destructive` | Reactivates email if it has been bounced. |
 | `configuration.registerProperty` | `livechat.api.configuration.registerProperty` | `write` | Registers a new private property for a given Client Id. |
 | `configuration.registerWebhook` | `livechat.api.configuration.registerWebhook` | `destructive` | Registers a webhook for the Client ID provided in the request. One Client ID can register up to three webhooks for every `action`. The `license` webhooks are enabled automatically when the webhook is regisered. For `bot` webhooks, you need to create a bot, register webhooks, and then call Set Routing Status. |
-| `configuration.requestAgentUnsuspension` | `livechat.api.configuration.requestAgentUnsuspension` | `write` | Sends emails to license owners and vice owners with an unsuspension request. Can be used by a suspended agent. |
+| `configuration.requestAgentUnsuspension` | `livechat.api.configuration.requestAgentUnsuspension` | `destructive` | Sends emails to license owners and vice owners with an unsuspension request. Can be used by a suspended agent. |
 | `configuration.resetBotSecret` | `livechat.api.configuration.resetBotSecret` | `destructive` | Resets the secret for a given bot. |
 | `configuration.resetBotTemplateSecret` | `livechat.api.configuration.resetBotTemplateSecret` | `destructive` | Resets the secret for a given bot template. |
 | `configuration.suspendAgent` | `livechat.api.configuration.suspendAgent` | `destructive` | Suspends an agent specified by `id`. This method is not yet available for public use. Can be [sent in batch](https://www.text.com/docs/api/configuration/v3.6/batch-requests). |

@@ -222,6 +222,8 @@ describe('plugin', () => {
 			'configuration.registerWebhook',
 			'configuration.deleteAgent',
 			'configuration.createAgent',
+			'configuration.publishProperty',
+			'configuration.requestAgentUnsuspension',
 		]) {
 			expect(meta[id as keyof typeof meta].riskLevel).toBe('destructive');
 		}
@@ -258,5 +260,22 @@ describe('plugin', () => {
 				'endpoint',
 			),
 		).rejects.toThrow();
+	});
+});
+
+describe('review 7', () => {
+	it('marks publishing a property irreversible, and refuses a file event (no upload_file yet)', async () => {
+		expect(liveChatEndpointMeta['configuration.publishProperty']).toMatchObject(
+			{
+				riskLevel: 'destructive',
+				irreversible: true,
+			},
+		);
+		await expect(
+			createLiveChatOperation('agent.sendEvent')(context(), {
+				chat_id: 'PJ0MRSHTDG',
+				event: { type: 'file', url: 'https://cdn.text.com/file.png' },
+			} as never),
+		).rejects.toThrow(/Invalid input for livechat agent\.sendEvent/);
 	});
 });

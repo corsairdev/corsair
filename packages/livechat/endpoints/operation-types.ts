@@ -276,7 +276,6 @@ export type LiveChatCustomerFiltersInput = {
 
 /** An event to send: one of the event types, named by `type`. */
 export type LiveChatEventRequestInput =
-	| LiveChatEventRequestFileInput
 	| LiveChatEventRequestFormInput
 	| LiveChatEventRequestFilledFormInput
 	| LiveChatEventRequestMessageInput
@@ -295,21 +294,6 @@ export type LiveChatEventRequestCustomInput = {
 	/** The event visibility. Possible values: `all`, `agents`. */
 	visibility?: 'all' | 'agents';
 	properties?: LiveChatPropertiesInput;
-};
-
-/** A file event. */
-export type LiveChatEventRequestFileInput = {
-	/** The custom event ID. */
-	custom_id?: string;
-	/** The event type. Must be `file`. */
-	type: 'file';
-	/** The event visibility. Possible values: `all`, `agents`. */
-	visibility?: 'all' | 'agents';
-	properties?: LiveChatPropertiesInput;
-	/** The file URL. It must point to the Text CDN. Use the URL returned by [`upload_file`](https://www.text.com/docs/api/agent-chat/v3.6/events/upload-file). */
-	url: string;
-	/** The alternative text for an image. */
-	alternative_text?: string;
 };
 
 /** A filled form event. */

@@ -755,7 +755,8 @@ export const liveChatEndpointMeta = {
 		description: 'Lists all webhooks registered for the given Client ID.',
 	},
 	'configuration.publishProperty': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description:
 			'Publishes a private property. A published property cannot be unpublished or unregistered. Published properties can be accessed by tokens belonging to any Client Id.',
 	},
@@ -773,7 +774,7 @@ export const liveChatEndpointMeta = {
 			'Registers a webhook for the Client ID provided in the request. One Client ID can register up to three webhooks for every `action`. The `license` webhooks are enabled automatically when the webhook is regisered. For `bot` webhooks, you need to create a bot, register webhooks, and then call Set Routing Status.',
 	},
 	'configuration.requestAgentUnsuspension': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Sends emails to license owners and vice owners with an unsuspension request. Can be used by a suspended agent.',
 	},
