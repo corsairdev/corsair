@@ -273,7 +273,10 @@ export function getResponseRetryWaitMs(
 ): number | undefined {
 	if (error.status !== 429 || attempt > GETRESPONSE_MAX_RETRIES)
 		return undefined;
-	const wait = error.retryAfter ?? 1000 * 2 ** (attempt - 1);
+	const wait =
+		error.retryAfter ??
+		getresponseResetMs(error.body) ??
+		1000 * 2 ** (attempt - 1);
 	return wait > GETRESPONSE_MAX_RETRY_WAIT_MS ? undefined : wait;
 }
 
@@ -311,6 +314,8 @@ export async function makeGetResponseRequest(
 		mediaType: mediaTypeFor(options),
 		...(options.responseType ? { responseType: options.responseType } : {}),
 	};
+	// Y64: every wait of one call, added up, stays within GETRESPONSE_MAX_RETRY_WAIT_MS.
+	let waited = 0;
 	for (let attempt = 1; ; attempt++) {
 		try {
 			return await request<unknown>(config, requestOptions, {
@@ -324,7 +329,11 @@ export async function makeGetResponseRequest(
 				error instanceof ApiError && !options.singleAttempt
 					? getResponseRetryWaitMs(error, attempt)
 					: undefined;
-			if (wait !== undefined) {
+			if (
+				wait !== undefined &&
+				waited + wait <= GETRESPONSE_MAX_RETRY_WAIT_MS
+			) {
+				waited += wait;
 				await new Promise((done) => setTimeout(done, wait));
 				continue;
 			}
@@ -427,6 +436,8 @@ export async function makeGetResponsePagedRequest(
 		query: options.query,
 		headers: options.headers,
 	};
+	// Y64: every wait of one call, added up, stays within GETRESPONSE_MAX_RETRY_WAIT_MS.
+	let waited = 0;
 	for (let attempt = 1; ; attempt++) {
 		const response = await fetch(url, {
 			method: 'GET',
@@ -471,7 +482,8 @@ export async function makeGetResponsePagedRequest(
 		const wait = options.singleAttempt
 			? undefined
 			: getResponseRetryWaitMs(error, attempt);
-		if (wait !== undefined) {
+		if (wait !== undefined && waited + wait <= GETRESPONSE_MAX_RETRY_WAIT_MS) {
+			waited += wait;
 			await new Promise((done) => setTimeout(done, wait));
 			continue;
 		}
@@ -644,6 +656,25 @@ function getresponseReason(
 }
 
 /**
+ * The wait a 429 body names (`context.timeToReset`, seconds left in
+ * GetResponse's window), in milliseconds: the fallback when the
+ * `X-RateLimit-Reset` header is missing or not plain digits (Y72).
+ */
+// `unknown` because the body is untrusted provider JSON.
+export function getresponseResetMs(body: unknown): number | undefined {
+	if (typeof body !== 'object' || body === null || Array.isArray(body)) {
+		return undefined;
+	}
+	// `unknown` because each field is narrowed below.
+	const context = (body as Record<string, unknown>).context;
+	if (typeof context !== 'object' || context === null) return undefined;
+	const seconds = wholeNumberText(
+		(context as Record<string, unknown>).timeToReset,
+	);
+	return seconds === undefined ? undefined : Number(seconds) * 1000;
+}
+
+/**
  * A whole number GetResponse sent as a number, as digits, or with its unit
  * (the docs' 429 example has `"timeToReset": "100 seconds"`), as text.
  */
@@ -701,14 +732,147 @@ export function getresponseErrorMessage(
 }
 
 /**
- * Strings shorter than this are matched as whole words only, down to one
- * character (a last name `Q`), so they can't take out letters or digits
- * inside other words.
+ * Secret strings shorter than this, and every other sent string at any
+ * length, are matched as whole words only, down to one character (a last
+ * name `Q`), so they can't take out letters or digits inside other words
+ * (`domain` inside `subdomains`, Y79). A longer secret is matched anywhere.
  */
 const WHOLE_WORD_BELOW = 6;
-/** Numbers under keys like these (a phone number, a code) are scrubbed at any size. */
-const SECRET_KEY =
-	/pass|secret|token|credential|key$|otp|code$|phone|number|email|address|to$|from$/i;
+/**
+ * A field name split into lower-case words: `api_key`, `apiKey` and
+ * `X-Api-Key` all give `api`, `key`.
+ */
+function nameWords(key: string): string[] {
+	return key
+		.replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+		.toLowerCase()
+		.split(/[^a-z0-9]+/)
+		.filter((word) => word !== '');
+}
+
+/** Words that make a field name a secret wherever they stand (`password`, `access_token`, `otp`). */
+const SECRET_WORDS = new Set([
+	'password',
+	'passwd',
+	'pass',
+	'passcode',
+	'passphrase',
+	'secret',
+	'token',
+	'credential',
+	'credentials',
+	'otp',
+	'pin',
+	'signature',
+	'cvv',
+	'cvc',
+	'ssn',
+]);
+
+/** Run-together names that end in a secret word (`apikey`, `accesstoken`, `clientsecret`). */
+const SECRET_COMPOUND =
+	/^(?:api|access|auth|refresh|bearer|session|client|private|signing|webhook|app|secret)(?:key|token|secret)$/;
+
+/**
+ * `key`, `code` and `number` are secret only after one of these words
+ * (`api_key`, `otp_code`, `card_number`); `keyword`, `country_code` and
+ * `page_number` are ordinary fields (Y78).
+ */
+const SECRET_AFTER = new Map<string, Set<string>>([
+	[
+		'key',
+		new Set([
+			'api',
+			'access',
+			'secret',
+			'private',
+			'client',
+			'signing',
+			'webhook',
+			'auth',
+			'license',
+			'encryption',
+			'session',
+		]),
+	],
+	[
+		'code',
+		new Set([
+			'otp',
+			'auth',
+			'authorization',
+			'verification',
+			'security',
+			'access',
+			'confirmation',
+			'recovery',
+			'backup',
+			'mfa',
+			'totp',
+			'sms',
+		]),
+	],
+	[
+		'number',
+		new Set([
+			'card',
+			'account',
+			'routing',
+			'tax',
+			'passport',
+			'ssn',
+			'iban',
+			'license',
+			'security',
+			'social',
+			'vat',
+		]),
+	],
+]);
+
+/** True for a field name whose value is a credential (Y27, Y78). */
+function isSecretName(key: string): boolean {
+	const words = nameWords(key);
+	return words.some(
+		(word, index) =>
+			SECRET_WORDS.has(word) ||
+			SECRET_COMPOUND.test(word) ||
+			(SECRET_AFTER.get(word)?.has(words[index - 1] ?? '') ?? false),
+	);
+}
+
+/** Words of a field that holds a person's contact details. */
+const PERSONAL_WORDS = new Set([
+	'phone',
+	'phones',
+	'mobile',
+	'email',
+	'emails',
+	'address',
+	'addresses',
+]);
+
+/** Whole names of the fields that hold a message's recipients or sender. */
+const PERSONAL_NAMES = new Set([
+	'to',
+	'from',
+	'cc',
+	'bcc',
+	'reply_to',
+	'replyTo',
+]);
+
+/**
+ * Short values and numbers under these keys (a secret, a phone number, an
+ * email) are scrubbed at any size.
+ */
+function isScrubbedName(key: string): boolean {
+	return (
+		isSecretName(key) ||
+		PERSONAL_NAMES.has(key) ||
+		nameWords(key).some((word) => PERSONAL_WORDS.has(word))
+	);
+}
 
 /** Keys that name an id (`id`, `contact_id`, `contactId`, `listIds`): short values there are still scrubbed. */
 const ID_KEY = /(?:^id|_id|Id|ID)s?$/;
@@ -737,7 +901,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 			// Under 3 characters, only an id or a secret is scrubbed: a short free
 			// value ('in', 'US') would erase the same word from the reason (Y49).
 			if ((value.length >= 3 || secret) && !found.has(value)) {
-				found.set(value, value.length < WHOLE_WORD_BELOW);
+				found.set(value, !secret || value.length < WHOLE_WORD_BELOW);
 			}
 			return;
 		}
@@ -772,7 +936,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 				visit(
 					inner,
 					depth + 1,
-					secret || SECRET_KEY.test(key) || ID_KEY.test(key),
+					secret || isScrubbedName(key) || ID_KEY.test(key),
 					sentBody,
 				);
 			}
@@ -1085,9 +1249,6 @@ function downloadReason(error: unknown): string {
 	return message;
 }
 
-/** Keys whose values are credentials (a password, a webhook secret, an API key). */
-const CREDENTIAL_KEY = /pass|secret|token|credential|api_?key|key$|otp/i;
-
 /**
  * Strings this call sent under a credential key. They are scrubbed from an
  * error even when the same text is also an enum member or a field name.
@@ -1107,7 +1268,7 @@ function credentialStrings(request: ApiError['request']): Set<string> {
 		}
 		if (typeof value === 'object') {
 			for (const [key, inner] of Object.entries(value)) {
-				visit(inner, depth + 1, credential || CREDENTIAL_KEY.test(key));
+				visit(inner, depth + 1, credential || isSecretName(key));
 			}
 		}
 	};

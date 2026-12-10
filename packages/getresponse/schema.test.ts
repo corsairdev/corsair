@@ -191,3 +191,116 @@ describe('risk levels (R8)', () => {
 		expect(missing).toEqual([]);
 	});
 });
+
+describe('populated outputs (Y74)', () => {
+	// The answer every JSON route documents, with a value in every field and one
+	// item in every list: a field that two allOf members type differently, or a
+	// list item the spec's own (often empty) examples never fill, fails here.
+	function populated(schema: unknown, depth = 0): unknown {
+		let node = schema;
+		for (
+			let hops = 0;
+			hops < 20 &&
+			typeof node === 'object' &&
+			node !== null &&
+			typeof (node as { $ref?: unknown }).$ref === 'string';
+			hops++
+		) {
+			const ref = (node as { $ref: string }).$ref;
+			node =
+				getresponseDefinitions[ref] ??
+				getresponseDefinitions[ref.split('/').pop() ?? ''];
+		}
+		if (depth > 8 || typeof node !== 'object' || node === null)
+			return undefined;
+		// `unknown` because the walk covers raw JSON Schema documents.
+		const record = node as Record<string, unknown>;
+		if (Array.isArray(record.enum) && record.enum.length > 0) {
+			return record.enum.find((member) => member !== null) ?? null;
+		}
+		if (record.const !== undefined) return record.const;
+		if (Array.isArray(record.allOf)) {
+			const parts = record.allOf.map((part) => populated(part, depth + 1));
+			const objects = parts.filter(
+				(part) =>
+					typeof part === 'object' && part !== null && !Array.isArray(part),
+			);
+			if (objects.length > 0) return Object.assign({}, ...objects);
+			return parts.find((part) => part !== undefined);
+		}
+		for (const key of ['oneOf', 'anyOf'] as const) {
+			const options = record[key];
+			if (Array.isArray(options) && options.length > 0) {
+				return populated(
+					options.find(
+						(option) =>
+							typeof option !== 'object' ||
+							option === null ||
+							(option as { type?: unknown }).type !== 'null',
+					) ?? options[0],
+					depth + 1,
+				);
+			}
+		}
+		const type = Array.isArray(record.type)
+			? record.type.find((member) => member !== 'null')
+			: record.type;
+		if (
+			type === 'array' ||
+			(type === undefined && record.items !== undefined)
+		) {
+			const item = populated(record.items, depth + 1);
+			return item === undefined ? [] : [item];
+		}
+		if (
+			type === 'object' ||
+			(type === undefined && record.properties !== undefined)
+		) {
+			const properties =
+				typeof record.properties === 'object' && record.properties !== null
+					? (record.properties as Record<string, unknown>)
+					: {};
+			return Object.fromEntries(
+				Object.entries(properties)
+					.map(([name, inner]) => [name, populated(inner, depth + 1)] as const)
+					.filter(([, value]) => value !== undefined),
+			);
+		}
+		if (type === 'integer') return 1;
+		if (type === 'number') return 1.5;
+		if (type === 'boolean') return true;
+		if (type === 'null') return null;
+		if (record.format === 'date-time') return '2026-12-10T06:00:00Z';
+		if (record.format === 'date') return '2026-12-10';
+		if (record.format === 'email') return 'maya@contoso.com';
+		if (record.format === 'uri' || record.format === 'url') {
+			return 'https://contoso.com/a';
+		}
+		return 'text';
+	}
+
+	it('parses a populated answer for every JSON route', () => {
+		const routes = getresponseOperations.filter(
+			(operation) =>
+				operation.response === 'json' && operation.output !== undefined,
+		);
+		expect(routes.length).toBeGreaterThan(0);
+		const failed = routes
+			.map((operation) => {
+				const answer = populated(operation.output);
+				const parsed = getGetResponseOutputSchema(operation.id).safeParse(
+					isGetResponsePagedOperation(operation.id)
+						? { items: answer }
+						: answer,
+				);
+				return parsed.success
+					? undefined
+					: `${operation.id}: ${parsed.error.issues
+							.slice(0, 2)
+							.map((issue) => `${issue.path.join('.')} ${issue.message}`)
+							.join('; ')}`;
+			})
+			.filter((line) => line !== undefined);
+		expect(failed).toEqual([]);
+	});
+});

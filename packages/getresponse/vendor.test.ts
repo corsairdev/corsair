@@ -315,6 +315,60 @@ describe('GetResponse API v3, literal docs examples', () => {
 		);
 	});
 
+	it('stops when the waits of one call would add up past a minute (Y64)', async () => {
+		jest.useFakeTimers({ now: Date.UTC(2026, 11, 10, 6, 0, 0) });
+		try {
+			respond(
+				[429, TOO_MANY, { 'X-RateLimit-Reset': '35' }],
+				[429, TOO_MANY, { 'X-RateLimit-Reset': '35' }],
+				[200, [CONTACT]],
+			);
+			const pending = failure(
+				createGetResponseOperation('contacts.list')(context(), {}),
+			);
+			await jest.advanceTimersByTimeAsync(35_000);
+			const error = await pending;
+			expect(error.status).toBe(429);
+			expect(sent).toHaveLength(2);
+		} finally {
+			jest.useRealTimers();
+		}
+	});
+
+	it("waits the body's `timeToReset` when the header is missing or has a unit (Y72)", async () => {
+		jest.useFakeTimers({ now: Date.UTC(2026, 11, 10, 6, 0, 0) });
+		try {
+			const soon = {
+				...TOO_MANY,
+				context: { currentLimit: 30000, timeToReset: '35 seconds' },
+			};
+			respond(
+				[429, soon, { 'X-RateLimit-Reset': '35 seconds' }],
+				[200, [CONTACT]],
+			);
+			const pending = createGetResponseOperation('contacts.list')(
+				context(),
+				{},
+			);
+			await jest.advanceTimersByTimeAsync(34_000);
+			expect(sent).toHaveLength(1);
+			await jest.advanceTimersByTimeAsync(1_000);
+			expect((await pending).items).toHaveLength(1);
+			expect(sent).toHaveLength(2);
+		} finally {
+			jest.useRealTimers();
+		}
+	});
+
+	it("fails at once when the body's `timeToReset` is over a minute and no header says otherwise (Y72)", async () => {
+		respond([429, TOO_MANY]);
+		const error = await failure(
+			createGetResponseOperation('campaigns.list')(context(), {}),
+		);
+		expect(error.status).toBe(429);
+		expect(sent).toHaveLength(1);
+	});
+
 	it('sends a newsletter create once: its 256-calls-a-day quota is never retried', async () => {
 		respond([429, TOO_MANY, { 'X-RateLimit-Reset': '1' }]);
 		await failure(
@@ -1047,6 +1101,54 @@ describe('GetResponse error scrub (Y49, review 4)', () => {
 		);
 		expect(error.message).toBe(
 			'GetResponse 400: operation in is not supported for contact [REDACTED]',
+		);
+	});
+
+	it('keeps every word of the reason a sent value collides with, and drops only the id and the email (Y79)', async () => {
+		respond([
+			409,
+			{
+				httpStatus: 409,
+				code: 1008,
+				codeDescription: 'Resource already exists',
+				message:
+					'Contact maya@contoso.com already added to campaign V by spring-banners',
+				moreInfo: 'https://apidocs.getresponse.com/en/v3/errors/1008',
+				context: [],
+				uuid: 'c2e9a1f0-5d3b-4b8e-9f6a-2a7d1e4b8c90',
+			},
+		]);
+		const error = await failure(
+			createGetResponseOperation('contacts.create')(context(), {
+				email: 'maya@contoso.com',
+				// A field name, and a word that only sits inside another one in the reason.
+				name: 'campaign',
+				campaign: { campaignId: 'V' },
+				customFieldValues: [{ customFieldId: 'pL4e', value: ['banner'] }],
+			}),
+		);
+		expect(error.message).toBe(
+			'GetResponse 409: Contact [email] already added to campaign [REDACTED] by spring-banners [code 1008] (error id c2e9a1f0-5d3b-4b8e-9f6a-2a7d1e4b8c90)',
+		);
+	});
+
+	it('scrubs values sent under secret names, and keeps `country_code` and `page_number` ones (Y78)', () => {
+		const error = withoutRequestData(
+			failedWith(
+				{
+					method: 'POST',
+					url: '/x',
+					query: { page_number: 2 },
+					body: { otp_code: 'ab', webhook_secret: 'DESC', country_code: 'PL' },
+				},
+				'Page 2 cannot sort DESC with otp_code ab in PL',
+			),
+			KEY,
+			undefined,
+			['DESC'],
+		);
+		expect(error.message).toBe(
+			'GetResponse 400: Page 2 cannot sort [REDACTED] with otp_code [REDACTED] in PL',
 		);
 	});
 });
