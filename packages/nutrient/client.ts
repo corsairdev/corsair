@@ -857,6 +857,9 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		const field = Object.keys(wireFields).find(
 			(key) => key.toLowerCase() === header.toLowerCase(),
 		);
+		// A header the plugin sets itself (X-Nutrient-API-Version, Prefer) is
+		// not caller text (Y98).
+		if (field === undefined) continue;
 		const schema = schemaVariants(
 			field === undefined ? undefined : wireFields[field],
 		);

@@ -653,3 +653,15 @@ it('keeps the vendor error when empty password and ordinary form fields are echo
 		'Nutrient 400: CSS is empty. Provide a stylesheet.',
 	);
 });
+
+it('keeps the API version the plugin sends in a Nutrient error', async () => {
+	const message = 'API version 2026-05-25 is not enabled for this key.';
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ errorMessage: message }, { status: 403 }),
+		);
+	await expect(
+		api().extraction.startParse({ file, instructions: { mode: 'text' } }),
+	).rejects.toHaveProperty('message', `Nutrient 403: ${message}`);
+});
