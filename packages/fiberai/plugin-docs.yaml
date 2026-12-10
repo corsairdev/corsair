@@ -8,7 +8,7 @@ category: crm
 recommendedAuth: api_key
 overviewNote: |
   Use a team key from the Fiber dashboard or a sandbox key from the same account. Chargeable operations return chargeInfo. Save the vendor task identifier returned by asynchronous requests for polling.
-  For direct webhooks, assign one callback URL per tenant and copy the Svix signing secret from its Fiber webhook endpoint. Store it with `await corsair.withTenant('acme').fiberai.keys.set_webhook_signature(secret)`.
+  For direct multi-tenant webhooks, register an HTTPS callback URL with a unique routing ID, such as `?fiber_webhook_id=endpoint-acme`. Pass the callback query to `processWebhook`. Store the same ID with `await corsair.withTenant('acme').fiberai.keys.set_webhook_routing_id('endpoint-acme')` and the endpoint’s Svix signing secret with `await corsair.withTenant('acme').fiberai.keys.set_webhook_signature(secret)`.
 examples:
   read:
     path: account.getOrgCredits
@@ -58,9 +58,9 @@ apiExamples:
   audiences.estimateEnrichmentCost:
     args: {"audienceId": "aud_1a2b3c4d", "maxProspectsToEnrich": 1, "enrichmentType": {"getWorkEmails": true, "getPersonalEmails": false, "getPhoneNumbers": false}}
   audiences.exportCompanies:
-    args: {"audienceId": "aud_1a2b3c4d", "format": "COMPANY_GENERIC_CSV"}
+    args: {"audienceId": "aud_1a2b3c4d", "format": "COMPANY_GENERIC_CSV", "userEmail": "exports@example.com"}
   audiences.exportProspects:
-    args: {"audienceId": "aud_1a2b3c4d", "format": "PROSPECT_GENERIC_CSV"}
+    args: {"audienceId": "aud_1a2b3c4d", "format": "PROSPECT_GENERIC_CSV", "userEmail": "exports@example.com"}
   audiences.getAudienceCompanies:
     args: {"audienceId": "aud_1a2b3c4d"}
   audiences.getAudienceProspects:

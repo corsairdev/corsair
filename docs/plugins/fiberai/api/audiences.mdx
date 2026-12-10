@@ -486,12 +486,12 @@ await corsair.fiberai.api.audiences.estimateEnrichmentCost({
 
 `audiences.exportCompanies`
 
-Triggers CSV export of companies in an audience. The export runs asynchronously - CSV links will be sent to the provided email address (if userEmail is provided) or returned in the API response. Export quota limits apply per usage period. No credits charged.
+Triggers CSV export of companies in an audience. Fiber sends the CSV export links to the required userEmail when the export completes. Export quota limits apply per usage period. No credits charged.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.fiberai.api.audiences.exportCompanies({ audienceId: 'aud_1a2b3c4d', format: 'COMPANY_GENERIC_CSV' });
+await corsair.fiberai.api.audiences.exportCompanies({ audienceId: 'aud_1a2b3c4d', format: 'COMPANY_GENERIC_CSV', userEmail: 'exports@example.com' });
 ```
 
 **Input**
@@ -502,7 +502,7 @@ await corsair.fiberai.api.audiences.exportCompanies({ audienceId: 'aud_1a2b3c4d'
 | `format` | `PROSPECT_GENERIC_CSV \| PROSPECT_LI_ADS_CSV \| PROSPECT_GOOGLE_ADS_CSV \| PROSPECT_META_ADS_CSV \| COMPANY_GENERIC_CSV \| COMPANY_LI_ADS_CSV \| LI_PROFILE_URL_FIXUP \| LI_COMPANY_URL_FIXUP \| GOOGLE_MAPS_CSV \| DOMAIN_AGENT_CSV \| MOSAIC_CSV` | Yes | The format of the exported file. |
 | `maxRowsToExport` | `number \| null` | No | Maximum number of rows to export. Defaults to your remaining export quota for the usage period; an export never exceeds 1,000,000 rows. Large exports are split across several files. |
 | `excludeFields` | `(fiber_id \| name \| all_names \| website \| domain \| linkedin_url \| linkedin_org_id \| logo_url \| headline \| description \| standard_industries \| linkedin_industries \| naics_codes \| hq_full_address \| hq_street_address \| hq_city \| hq_state \| hq_country \| hq_country_code \| hq_latitude \| hq_longitude \| num_offices \| all_office_addresses \| office_countries \| category \| employee_count_lower \| employee_count_upper \| founded_on \| num_followers \| office_locations \| office_locations_raw \| funding_stage \| last_funded_at \| last_funding_usd \| total_funding_usd \| market_cap_usd \| revenue_usd \| accelerators \| investors \| acquisitions \| funding_rounds \| stock_ticker \| num_exits \| tags \| job_posting_stats \| specialties \| phone_numbers \| facebook_urls \| x_urls \| github_usernames \| wellfound_urls \| blog_urls \| instagram_urls \| youtube_urls \| short_description \| long_description \| roles \| primary_role \| is_subsidiary \| parent \| matching_job_posting_urls \| matching_job_postings_json \| matching_job_postings_titles \| num_matching_job_postings \| num_role_matches \| custom)[]` | No | The fields to exclude from the export. |
-| `userEmail` | `string \| null` | No | Optional email address to receive CSV export links. If not provided, no email will be sent. |
+| `userEmail` | `string` | Yes | Email address where Fiber delivers the CSV export links. |
 
 
 
@@ -595,12 +595,12 @@ await corsair.fiberai.api.audiences.exportCompanies({ audienceId: 'aud_1a2b3c4d'
 
 `audiences.exportProspects`
 
-Triggers CSV export of prospects (people) in an audience. The export runs asynchronously - CSV links will be sent to the provided email address (if userEmail is provided) or returned in the API response. Export quota limits apply per usage period. Optionally filter to only export prospects with verified emails or phones. No credits charged.
+Triggers CSV export of prospects (people) in an audience. Fiber sends the CSV export links to the required userEmail when the export completes. Export quota limits apply per usage period. Optionally filter to only export prospects with verified emails or phones. No credits charged.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.fiberai.api.audiences.exportProspects({ audienceId: 'aud_1a2b3c4d', format: 'PROSPECT_GENERIC_CSV' });
+await corsair.fiberai.api.audiences.exportProspects({ audienceId: 'aud_1a2b3c4d', format: 'PROSPECT_GENERIC_CSV', userEmail: 'exports@example.com' });
 ```
 
 **Input**
@@ -612,7 +612,7 @@ await corsair.fiberai.api.audiences.exportProspects({ audienceId: 'aud_1a2b3c4d'
 | `maxRowsToExport` | `number \| null` | No | Maximum number of rows to export. Defaults to your remaining export quota for the usage period; an export never exceeds 1,000,000 rows. Large exports are split across several files. |
 | `excludeFields` | `(fiber_id \| first_name \| last_name \| full_name \| profile_url \| company \| company_domain \| company_description \| company_linkedin_url \| work_location \| employment_type \| job_title \| headline \| summary \| job_summary \| job_start_date \| months_in_current_job \| months_in_current_company \| city \| state \| country \| country_code \| timezone \| latitude \| longitude \| work_email_1 \| work_email_2 \| personal_email_1 \| personal_email_2 \| other_emails \| emails_verified \| phone_number_1 \| phone_number_2 \| other_phone_numbers \| profile_pic_url \| num_followers \| num_connections \| age \| education \| years_of_experience \| num_jobs \| past_jobs \| languages \| tags \| skills \| tenures \| industry \| past_jobs_raw \| job_academic_qualifications \| job_seniority \| job_function \| certifications \| certifications_raw \| patents \| patents_raw \| articles \| articles_raw \| num_recommendations_received \| volunteering \| volunteering_raw \| projects \| projects_raw \| tenures_raw \| courses \| courses_raw \| is_in_stealth \| publications \| publications_raw \| company_hq_city \| company_hq_state \| company_hq_country \| company_hq_country_code \| company_hq_latitude \| company_hq_longitude \| company_stock_ticker \| company_employee_trends \| company_founding_date \| company_employee_count_lower \| company_employee_count_upper \| company_industries \| company_num_followers \| company_naics_codes \| company_funding_rounds \| company_funding_stage \| company_total_funding_usd \| company_last_funded_at \| company_last_funding_usd \| company_revenue_usd \| company_investors \| company_tags \| company_market_cap_usd \| company_office_countries \| company_num_offices \| company_accelerators \| company_job_posting_stats \| custom)[]` | No | The fields to exclude from the export. |
 | `onlyWithContacts` | `boolean` | No | If true, only export prospects with verified emails or phones |
-| `userEmail` | `string \| null` | No | Optional email address to receive CSV export links. If not provided, no email will be sent. |
+| `userEmail` | `string` | Yes | Email address where Fiber delivers the CSV export links. |
 
 
 

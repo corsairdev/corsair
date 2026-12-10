@@ -3,10 +3,11 @@ import type {
 	CorsairWebhook,
 	RawWebhookRequest,
 	WebhookRequest,
+	WebhookTenantMatch,
 } from 'corsair/core';
 import { firstString, readBodyRecord } from 'corsair/core';
 import { z } from 'zod';
-import { sanitizeResponse } from '../client';
+import { sanitizeResponse, tryGetStoredKey } from '../client';
 import type { FiberAiContext, InternalFiberAiPlugin } from '../index';
 import events from '../webhook-fixtures.json';
 
@@ -43,6 +44,33 @@ export function verifyFiberAiWebhook(
 	});
 }
 
+const routingParameter = 'fiber_webhook_id';
+
+export function matchFiberAiTenantWebhook(
+	request: RawWebhookRequest,
+): WebhookTenantMatch | null {
+	const externalId = request.query?.[routingParameter];
+	return typeof externalId === 'string' &&
+		/^[A-Za-z0-9_-]{1,128}$/.test(externalId)
+		? { linkType: 'webhook_routing_id', externalId }
+		: null;
+}
+
+async function isVerifiedDelivery(
+	ctx: FiberAiContext,
+	request: WebhookRequest,
+) {
+	if (request.hubVerified) return true;
+	if (!verifyFiberAiWebhook(request, ctx.key)) return false;
+	const routingId = request.query?.[routingParameter];
+	if (routingId === undefined) return true;
+	return (
+		typeof routingId === 'string' &&
+		routingId ===
+			(await tryGetStoredKey(() => ctx.keys?.get_webhook_routing_id()))
+	);
+}
+
 function isFiberPayload(request: RawWebhookRequest) {
 	const body = readBodyRecord(request);
 	return Boolean(
@@ -67,7 +95,7 @@ const received: CorsairWebhook<
 > = {
 	match: isFiberPayload,
 	handler: async (ctx, request) => {
-		if (!request.hubVerified && !verifyFiberAiWebhook(request, ctx.key)) {
+		if (!(await isVerifiedDelivery(ctx, request))) {
 			return {
 				success: false,
 				statusCode: 401,
@@ -109,8 +137,8 @@ export function protectFiberAiWebhookHooks(hooks: Hooks): Hooks {
 		events: {
 			received: {
 				...received,
-				before(ctx, request) {
-					if (request.hubVerified || verifyFiberAiWebhook(request, ctx.key))
+				async before(ctx, request) {
+					if (await isVerifiedDelivery(ctx, request))
 						return before(ctx, request);
 					return { ctx, args: request, continue: true };
 				},

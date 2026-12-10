@@ -1,6 +1,7 @@
 import { createHmac } from 'node:crypto';
 import { processWebhook } from 'corsair';
 import { createCorsair } from 'corsair/core';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { fiberai } from './index';
 import fixtures from './webhook-fixtures.json';
 
@@ -50,32 +51,74 @@ it.each(fixtures)(
 	},
 );
 
-it('requires the signing secret that belongs to the callback tenant', async () => {
-	const base = fiberai();
-	const plugin = {
-		...base,
-		keyBuilder: async (
-			...args: Parameters<NonNullable<typeof base.keyBuilder>>
-		) =>
-			args[1] === 'webhook'
-				? wrapped(
-						(args[0] as { tenantId?: string }).tenantId === 'a'
-							? secret
-							: other,
-					)
-				: (base.keyBuilder?.(...args) ?? ''),
-	};
-	const corsair = createCorsair({ plugins: [plugin], multiTenancy: true });
-	const raw = JSON.stringify(fixtures[0]?.example);
-	await expect(
-		processWebhook(corsair, headers(raw), raw, { tenantId: 'a' }),
-	).resolves.toMatchObject({ response: { success: true } });
-	await expect(
-		processWebhook(corsair, headers(raw), raw, { tenantId: 'b' }),
-	).resolves.toMatchObject({ response: { statusCode: 401 } });
-	await expect(
-		processWebhook(corsair, headers(raw, other), raw, { tenantId: 'b' }),
-	).resolves.toMatchObject({ response: { success: true } });
+it('routes configured callback URLs and verifies the stored signing key for each tenant', async () => {
+	const testDb = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(testDb.db, 'fiberai', 'eu');
+		const now = new Date();
+		await testDb.db
+			.insertInto('corsair_accounts')
+			.values({
+				id: 'fiberai-account-us',
+				created_at: now,
+				updated_at: now,
+				tenant_id: 'us',
+				integration_id: 'fiberai-integration',
+				config: {},
+				dek: undefined,
+			} as never)
+			.execute();
+
+		const before = jest.fn((ctx, args) => ({
+			ctx,
+			args,
+			continue: true as const,
+		}));
+		const corsair = createCorsair({
+			plugins: [
+				fiberai({
+					webhookSecret: wrapped(secret),
+					webhookHooks: { events: { received: { before } } },
+				}),
+			],
+			database: testDb.db,
+			kek: '0123456789abcdef0123456789abcdef',
+			multiTenancy: true,
+		});
+		for (const [tenantId, routeId, signingKey] of [
+			['eu', 'endpoint-eu', secret],
+			['us', 'endpoint-us', other],
+		] as const) {
+			const { keys } = corsair.withTenant(tenantId).fiberai;
+			await keys.issue_new_dek();
+			await keys.set_webhook_routing_id(routeId);
+			await keys.set_webhook_signature(wrapped(signingKey));
+		}
+		const raw = JSON.stringify(fixtures[0]?.example);
+		const eu = { fiber_webhook_id: 'endpoint-eu' };
+		const us = { fiber_webhook_id: 'endpoint-us' };
+
+		await expect(
+			processWebhook(corsair, headers(raw), raw, eu),
+		).resolves.toMatchObject({ response: { success: true } });
+		await expect(
+			processWebhook(corsair, headers(raw), raw, us),
+		).resolves.toMatchObject({ response: { statusCode: 401 } });
+		await expect(
+			processWebhook(corsair, headers(raw, other), raw, us),
+		).resolves.toMatchObject({ response: { success: true } });
+		await expect(
+			processWebhook(corsair, headers(raw), raw, {
+				fiber_webhook_id: 'unknown',
+			}),
+		).resolves.toMatchObject({ response: { statusCode: 401 } });
+		expect(before.mock.calls.map(([ctx]) => ctx.tenantId)).toEqual([
+			'eu',
+			'us',
+		]);
+	} finally {
+		testDb.cleanup();
+	}
 });
 
 it('requires verification before invoking configured hooks', async () => {

@@ -26,6 +26,7 @@ import { FiberAiSchema } from './schema';
 import {
 	fiberaiWebhookSchemas,
 	fiberaiWebhooksNested,
+	matchFiberAiTenantWebhook,
 	matchFiberAiWebhook,
 	protectFiberAiWebhookHooks,
 } from './webhooks';
@@ -44,7 +45,7 @@ export type FiberAiPluginOptions = {
 
 /** One API key per connected account, sent in the `x-api-key` header. */
 export const fiberaiAuthConfig = {
-	api_key: {},
+	api_key: { account: ['webhook_routing_id'] },
 } as const satisfies PluginAuthConfig;
 
 export type FiberAiContext = CorsairPluginContext<
@@ -117,6 +118,7 @@ export function fiberai<const T extends FiberAiPluginOptions>(
 		endpointMeta: fiberaiEndpointMeta,
 		endpointSchemas: fiberaiEndpointSchemas,
 		pluginWebhookMatcher: matchFiberAiWebhook,
+		pluginTenantWebhookMatcher: matchFiberAiTenantWebhook,
 		errorHandlers: (() => {
 			// Core uses the first handler whose matcher accepts the error, and
 			// DEFAULT matches everything, so DEFAULT always goes last; otherwise

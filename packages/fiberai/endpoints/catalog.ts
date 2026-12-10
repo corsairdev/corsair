@@ -895,12 +895,12 @@ export const fiberaiEndpointMeta = {
 	'audiences.exportCompanies': {
 		riskLevel: 'destructive',
 		description:
-			'Triggers CSV export of companies in an audience. The export runs asynchronously - CSV links will be sent to the provided email address (if userEmail is provided) or returned in the API response. Export quota limits apply per usage period. No credits charged.',
+			'Triggers CSV export of companies in an audience. Fiber sends the CSV export links to the required userEmail when the export completes. Export quota limits apply per usage period. No credits charged.',
 	},
 	'audiences.exportProspects': {
 		riskLevel: 'destructive',
 		description:
-			'Triggers CSV export of prospects (people) in an audience. The export runs asynchronously - CSV links will be sent to the provided email address (if userEmail is provided) or returned in the API response. Export quota limits apply per usage period. Optionally filter to only export prospects with verified emails or phones. No credits charged.',
+			'Triggers CSV export of prospects (people) in an audience. Fiber sends the CSV export links to the required userEmail when the export completes. Export quota limits apply per usage period. Optionally filter to only export prospects with verified emails or phones. No credits charged.',
 	},
 	'audiences.getAudienceCompanies': {
 		riskLevel: 'read',

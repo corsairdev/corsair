@@ -19852,8 +19852,8 @@ export type FiberAiOperationInputs = {
 			| 'num_role_matches'
 			| 'custom'
 		>;
-		/** Optional email address to receive CSV export links. If not provided, no email will be sent. */
-		userEmail?: string | null;
+		/** Email address where Fiber delivers the CSV export links. */
+		userEmail: string;
 	};
 	'audiences.exportProspects': {
 		/** The unique ID of the audience. */
@@ -19974,8 +19974,8 @@ export type FiberAiOperationInputs = {
 		>;
 		/** If true, only export prospects with verified emails or phones */
 		onlyWithContacts?: boolean;
-		/** Optional email address to receive CSV export links. If not provided, no email will be sent. */
-		userEmail?: string | null;
+		/** Email address where Fiber delivers the CSV export links. */
+		userEmail: string;
 	};
 	'audiences.getAudienceCompanies': {
 		/** The number of companies to return per page (max 500). */

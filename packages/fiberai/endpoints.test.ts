@@ -115,6 +115,36 @@ it('drops signed download URLs and nested credentials while preserving charge to
 	});
 });
 
+it.each([
+	['companies', 'COMPANY_GENERIC_CSV', api.audiences.exportCompanies],
+	['prospects', 'PROSPECT_GENERIC_CSV', api.audiences.exportProspects],
+] as const)(
+	'requests email delivery for a %s CSV export',
+	async (kind, format, sendExport) => {
+		const input = { audienceId: 'aud_1a2b3c4d', format };
+		await expect(sendExport(input as never)).rejects.toThrow('userEmail');
+		expect(mock).not.toHaveBeenCalled();
+
+		const userEmail = 'exports@example.com';
+		const output = {
+			output: {
+				message: 'Export started',
+				estimatedRows: 85,
+				maxRowsAllowed: 1000,
+			},
+		};
+		mock.mockImplementationOnce(
+			wire('POST', `/v1/audiences/aud_1a2b3c4d/export/${kind}`, output, {
+				format,
+				userEmail,
+			}),
+		);
+		await expect(sendExport({ ...input, userEmail })).resolves.toMatchObject(
+			output,
+		);
+	},
+);
+
 it('rejects unknown nested filters locally before a charged search', async () => {
 	await expect(
 		api.search.companySearch({
