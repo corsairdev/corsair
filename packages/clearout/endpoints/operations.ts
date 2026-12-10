@@ -15,6 +15,33 @@ import type {
 	ClearoutOperationOutputs,
 } from './operation-types';
 
+function countCsvRecords(text: string): number {
+	const csv = text.trimEnd();
+	let quoted = false;
+	let atFieldStart = true;
+	let records = 1;
+	for (let index = 0; index < csv.length; index++) {
+		const char = csv[index];
+		if (quoted) {
+			if (char === '"') {
+				if (csv[index + 1] === '"') index++;
+				else quoted = false;
+			}
+		} else if (char === '"' && atFieldStart) {
+			quoted = true;
+			atFieldStart = false;
+		} else if (char === '\r' || char === '\n') {
+			if (char === '\r' && csv[index + 1] === '\n') index++;
+			records++;
+			atFieldStart = true;
+		} else {
+			atFieldStart = char === ',';
+		}
+	}
+	if (quoted) throw new Error('Clearout CSV contains an unclosed quoted field');
+	return records;
+}
+
 function csvUpload(
 	values: Record<string, unknown>,
 	type: 'finder' | 'verifier',
@@ -22,8 +49,8 @@ function csvUpload(
 	const { csv, ...options } = values;
 	if (typeof csv !== 'string' || csv.includes('\0'))
 		throw new Error('Provide UTF-8 CSV text');
-	const rows = csv.trimEnd().split(/\r\n|\r|\n/);
-	if (rows.length < 2 || rows.length > 101) {
+	const rows = countCsvRecords(csv);
+	if (rows < 2 || rows > 101) {
 		throw new Error('Clearout CSV must have a header and 1 to 100 data rows');
 	}
 	const form = new FormData();

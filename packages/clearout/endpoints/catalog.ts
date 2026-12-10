@@ -146,7 +146,7 @@ export const clearoutEndpointMeta = {
 	'emailFinder.find': {
 		riskLevel: 'read',
 		description:
-			'Instantly discover email address of any person giving their name and domain or company name A non-role match costs up to 4 credits. A role-based match costs 2 credits.',
+			'Instantly discover email address of any person giving their name and domain or company name A non-role match costs up to 4 credits. A role-based match costs 2 credits. With queue enabled, a 524 error may include body.additional_info.queue_id. Pass that ID as qid to emailFinder.getQueuedResult.',
 	},
 	'emailFinder.getQueuedResult': {
 		riskLevel: 'read',
@@ -198,7 +198,8 @@ export const clearoutEndpointMeta = {
 	},
 	'finderLists.download': {
 		riskLevel: 'destructive',
-		description: 'Bulk email finder result file download',
+		description:
+			'Retrieve the signed download URL for the completed contact export.',
 	},
 	'finderLists.getStatus': {
 		riskLevel: 'read',
@@ -243,7 +244,7 @@ export const clearoutEndpointMeta = {
 	'verificationLists.download': {
 		riskLevel: 'destructive',
 		description:
-			'Bulk verify result download For a Deep Verify list the result is available once its `progress_status` is `completed`. The Billable Mode column shows `deep_verify` for emails charged at the Deep Verify rate.',
+			'Retrieve a signed URL for the completed verification export. For a Deep Verify list the result is available once its `progress_status` is `completed`. The Billable Mode column shows `deep_verify` for emails charged at the Deep Verify rate.',
 	},
 	'verificationLists.getStatus': {
 		riskLevel: 'read',

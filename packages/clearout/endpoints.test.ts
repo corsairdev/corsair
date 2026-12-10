@@ -27,7 +27,9 @@ it.each(fixtures)('sends $method for $id', async (fixture) => {
 			expect(String(input)).toBe(fixture.url);
 			expect(init?.method).toBe(fixture.method);
 			const headers = new Headers(init?.headers);
-			expect(headers.get('Authorization')).toBe(`Bearer ${key}`);
+			expect(headers.get('Authorization')).toBe(
+				fixture.id === 'companies.suggestDomains' ? null : `Bearer ${key}`,
+			);
 			if (fixture.request === 'json') {
 				expect(headers.get('Content-Type')).toBe('application/json');
 				expect(JSON.parse(String(init?.body))).toEqual(fixture.body);

@@ -260,3 +260,95 @@ it.each([
 		).resolves.toMatchObject({ data });
 	},
 );
+
+it('returns a safe origin error instead of serializing an invalid customer value', async () => {
+	const ctx = {
+		key,
+		tenantId: 'europe',
+		keys: { get_api_base: async () => 'invalid-with-private-value' },
+		options: {},
+	} as unknown as ClearoutContext;
+	const error = await createClearoutOperation('account.getCredits')(
+		ctx,
+		{},
+	).catch((failure: unknown) => failure);
+	expect(error).toMatchObject({
+		message: 'Use the HTTPS Clearout API origin from the account dashboard',
+	});
+	expect(error).not.toHaveProperty('input');
+});
+
+it('retains only the queue identifier on a queued timeout', async () => {
+	const queueId = 'qid_5d076c8e3b53f9b0f3cf6abb';
+	const body = { name: 'Jane Doe', domain: 'example.test', queue: true };
+	jest.spyOn(globalThis, 'fetch').mockImplementationOnce(
+		wire(
+			'POST',
+			'https://api.clearout.io/v2/email_finder/instant',
+			{
+				status: 'error',
+				error: {
+					message: 'A Timeout Occurred',
+					additional_info: { queue_id: queueId, resource_value: 'Jane Doe' },
+				},
+			},
+			body,
+			{ status: 524 },
+		),
+	);
+	await expect(api.emailFinder.find(body)).rejects.toMatchObject({
+		status: 524,
+		body: {
+			message: 'A Timeout Occurred',
+			additional_info: { queue_id: queueId },
+		},
+	});
+});
+
+it('counts a quoted newline as part of one contact record and sends the original bytes', async () => {
+	const csv = [
+		'Name,Domain',
+		'"Jane\nDoe",example.test',
+		...Array.from({ length: 99 }, (_, i) => `Contact ${i},example.test`),
+	].join('\r\n');
+	const id = '5d076c8e3b53f9b0f3cf6abb';
+	const mock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementationOnce(async (_url, options) => {
+			const file = (options?.body as FormData).get('file') as File;
+			expect(await file.text()).toBe(csv);
+			return Response.json({ status: 'success', data: { list_id: id } });
+		});
+	await expect(api.finderLists.start({ csv })).resolves.toHaveProperty(
+		'data.list_id',
+		id,
+	);
+	expect(mock).toHaveBeenCalledTimes(1);
+});
+
+it('rejects a numeric list identifier in a successful start response', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ status: 'success', data: { list_id: 42 } }),
+		);
+	await expect(
+		api.finderLists.start({ csv: 'Name,Domain\nJane Doe,example.test' }),
+	).rejects.toThrow(/Invalid response/);
+});
+
+it('preserves Clearout status while redacting an echoed large CSV', async () => {
+	const csv = `Name,Domain\n${'a'.repeat(100_000)},example.test`;
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json(
+				{ error: { code: 3001, message: `File rejected: ${csv}` } },
+				{ status: 400 },
+			),
+		);
+	await expect(api.finderLists.start({ csv })).rejects.toMatchObject({
+		status: 400,
+		body: { code: 3001, message: 'File rejected: [REDACTED]' },
+	});
+});

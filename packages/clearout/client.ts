@@ -48,7 +48,14 @@ type ClearoutRequest = {
 
 export function clearoutOrigin(value: string | undefined): string {
 	if (!value) return CLEAROUT_HOST;
-	const origin = new URL(value);
+	let origin: URL;
+	try {
+		origin = new URL(value);
+	} catch {
+		throw new Error(
+			'Use the HTTPS Clearout API origin from the account dashboard',
+		);
+	}
 	if (
 		origin.protocol !== 'https:' ||
 		origin.username ||
@@ -82,14 +89,16 @@ export async function sendClearout(
 	base: string,
 	request: ClearoutRequest,
 ): Promise<unknown> {
-	if (!key) throw new AuthMissingError('clearout', 'api_key');
-	if (!/^[\x21-\x7e]+$/.test(key))
+	const isAutocomplete = request.path === '/public/companies/autocomplete';
+	if (!isAutocomplete && !key)
+		throw new AuthMissingError('clearout', 'api_key');
+	if (!isAutocomplete && !/^[\x21-\x7e]+$/.test(key))
 		throw new Error('Clearout API key contains invalid characters');
 	const url = new URL(request.path, base);
 	url.search = request.query.toString();
 	const headers = new Headers({
 		Accept: 'application/json',
-		Authorization: `Bearer ${key}`,
+		...(!isAutocomplete ? { Authorization: `Bearer ${key}` } : {}),
 	});
 
 	let body: RequestInit['body'];
@@ -136,6 +145,18 @@ export async function sendClearout(
 		}
 		const status = response.ok ? (code === 1030 ? 429 : 400) : response.status;
 		const message = safeDetail(data, key, request.input);
+		const additionalInfo = asErrorRecord(
+			asErrorRecord(asErrorRecord(data).error).additional_info,
+		);
+		const queueId = additionalInfo.queue_id;
+		const queued =
+			status === 524 &&
+			request.path === '/v2/email_finder/instant' &&
+			request.input.queue === true &&
+			typeof queueId === 'string' &&
+			queueId.length <= 256 &&
+			/^[A-Za-z0-9_-]+$/.test(queueId) &&
+			queueId !== key;
 		throw new ApiError(
 			{ method: request.method, url: request.path },
 			{
@@ -146,6 +167,7 @@ export async function sendClearout(
 				body: {
 					...(code !== undefined ? { code } : {}),
 					...(message ? { message } : {}),
+					...(queued ? { additional_info: { queue_id: queueId } } : {}),
 				},
 			},
 			`Clearout HTTP ${status}${message ? `: ${message}` : ''}`,

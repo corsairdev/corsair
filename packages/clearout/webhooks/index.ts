@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import type {
+	BeforeHookResult,
 	CorsairWebhook,
 	RawWebhookRequest,
 	WebhookRequest,
@@ -7,7 +8,7 @@ import type {
 } from 'corsair/core';
 import { firstString, readBodyRecord } from 'corsair/core';
 import { z } from 'zod';
-import type { ClearoutContext } from '../index';
+import type { ClearoutContext, InternalClearoutPlugin } from '../index';
 
 const signatureHeader = 'x-co-webhook-signature';
 const accountHeader = 'x-clearout-account';
@@ -145,4 +146,44 @@ export function matchClearoutWebhook(request: RawWebhookRequest): boolean {
 			Object.values(group).some((event) => event.match(request)),
 		)
 	);
+}
+
+type Hooks = InternalClearoutPlugin['webhookHooks'];
+type Before = (
+	ctx: ClearoutContext,
+	request: WebhookRequest,
+) =>
+	| BeforeHookResult<ClearoutContext, WebhookRequest>
+	| Promise<BeforeHookResult<ClearoutContext, WebhookRequest>>;
+
+function guardHook<T extends { before?: Before }>(hook: T | undefined) {
+	const before = hook?.before;
+	if (!before) return hook;
+	return {
+		...hook,
+		before(ctx: ClearoutContext, request: WebhookRequest) {
+			if (request.hubVerified || verifyClearoutSignature(request, ctx.key))
+				return before(ctx, request);
+			return { ctx, args: request, continue: true as const };
+		},
+	};
+}
+
+export function protectClearoutWebhookHooks(hooks: Hooks): Hooks {
+	if (!hooks) return hooks;
+	return {
+		emailVerifier: {
+			instantCompleted: guardHook(hooks.emailVerifier?.instantCompleted),
+			bulkCompleted: guardHook(hooks.emailVerifier?.bulkCompleted),
+		},
+		emailFinder: {
+			instantCompleted: guardHook(hooks.emailFinder?.instantCompleted),
+			bulkCompleted: guardHook(hooks.emailFinder?.bulkCompleted),
+		},
+		formGuard: {
+			emailValidated: guardHook(hooks.formGuard?.emailValidated),
+			phoneValidated: guardHook(hooks.formGuard?.phoneValidated),
+			nameValidated: guardHook(hooks.formGuard?.nameValidated),
+		},
+	};
 }

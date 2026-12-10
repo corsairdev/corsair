@@ -28,6 +28,7 @@ import {
 	clearoutWebhooksNested,
 	matchClearoutTenantWebhook,
 	matchClearoutWebhook,
+	protectClearoutWebhookHooks,
 } from './webhooks';
 
 export type ClearoutPluginOptions = {
@@ -115,7 +116,7 @@ export function clearout<const T extends ClearoutPluginOptions>(
 		hooks: options.hooks,
 		endpoints: clearoutEndpointsNested,
 		webhooks: clearoutWebhooksNested,
-		webhookHooks: options.webhookHooks,
+		webhookHooks: protectClearoutWebhookHooks(options.webhookHooks),
 		webhookSchemas: clearoutWebhookSchemas,
 		authConfig: clearoutAuthConfig,
 		endpointMeta: clearoutEndpointMeta,
@@ -149,6 +150,7 @@ export function clearout<const T extends ClearoutPluginOptions>(
 					''
 				);
 			}
+			if (ctx.meteredOperationId === 'companies.suggestDomains') return '';
 			if (local?.key) return local.key;
 
 			// No key configured: AuthMissingError makes core ask the tenant to connect.

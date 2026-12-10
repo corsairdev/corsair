@@ -930,9 +930,7 @@ export type ClearoutOperationOutputs = {
 		| ClearoutBulkEmailFinderProgressStatusSuccessResponseType
 		| ClearoutBulkEmailFinderProgressStatusFailureResponseType;
 	'finderLists.list': ClearoutEmailFinderListResponse;
-	'finderLists.start':
-		| ClearoutBulkEmailFinderSuccessResponseType
-		| ClearoutBulkEmailFinderFailureResponseType;
+	'finderLists.start': ClearoutBulkEmailFinderSuccessResponseType;
 	'leads.lookupByEmail': ClearoutReverseLookupEmailSuccessResponseType;
 	'leads.lookupByProfile': ClearoutReverseLookupLinkedinSuccessResponseType;
 	'names.validate': ClearoutNameValidateSuccessResponseType;
@@ -953,8 +951,5 @@ export type ClearoutOperationOutputs = {
 		| ClearoutBulkVerifyProgressStatusDailyLimitReachedResponseType
 		| ClearoutBulkVerifyProgressStatusDeepVerifyRejectedResponseType;
 	'verificationLists.list': ClearoutEmailVerifierListResponse;
-	'verificationLists.start':
-		| ClearoutBulkVerifySuccessResponseType
-		| ClearoutBulkVerifyFailureResponseType
-		| ClearoutBulkVerifyDailyLimitReachedResponseType;
+	'verificationLists.start': ClearoutBulkVerifySuccessResponseType;
 };
