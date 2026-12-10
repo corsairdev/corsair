@@ -119,6 +119,7 @@ function buildCloudManageNamespace(
 			oauthCallback: () => deferredCloudError('manage.connect.oauthCallback'),
 		},
 		disconnect: cloud.disconnect,
+		accounts: cloud.accounts,
 	} as unknown as CorsairManageNamespace;
 }
 

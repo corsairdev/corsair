@@ -5,7 +5,7 @@ import { describe, it } from 'node:test';
 
 import { COMPARE_SLUGS } from './compare-pages';
 
-const compareDir = join(import.meta.dirname, '..', 'app', 'compare');
+const appDir = join(import.meta.dirname, '..', 'app');
 const pageFiles = ['page.tsx', 'page.ts', 'page.jsx', 'page.js'];
 
 function subfolders(dir: string) {
@@ -28,6 +28,17 @@ function servesPage(dir: string): boolean {
 		.some((group) => servesPage(join(dir, group)));
 }
 
+// app/compare, and app/(group)/compare for each root route group: the site
+// has two root layouts, (legacy) and (site), and /compare can live in either.
+function compareDirs(): string[] {
+	return [
+		join(appDir, 'compare'),
+		...subfolders(appDir)
+			.filter(isRouteGroup)
+			.map((group) => join(appDir, group, 'compare')),
+	].filter((dir) => existsSync(dir));
+}
+
 // Slugs of the pages served at /compare/<slug>, looking through route groups
 // at either level (compare/(group)/foo and compare/foo/(group)/page.tsx).
 function findCompareSlugs(dir: string): string[] {
@@ -40,7 +51,9 @@ function findCompareSlugs(dir: string): string[] {
 
 describe('COMPARE_SLUGS', () => {
 	it('lists every page under app/compare, so each one reaches the sitemap', () => {
-		const pageSlugs = [...new Set(findCompareSlugs(compareDir))].sort();
+		const pageSlugs = [
+			...new Set(compareDirs().flatMap((dir) => findCompareSlugs(dir))),
+		].sort();
 
 		assert.deepEqual([...COMPARE_SLUGS].sort(), pageSlugs);
 	});
