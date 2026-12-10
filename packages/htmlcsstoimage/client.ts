@@ -518,24 +518,25 @@ export function htmlcsstoimageErrorMessage(
 		const text = body.trim();
 		if (text.length > 0 && !text.startsWith('<')) reason = text;
 	}
-	const code = textOf(fields.code)?.slice(0, 80);
+	const code = textOf(fields.code)?.slice(0, 48);
 	const diagnostics = [
 		code && code !== reason && `(${code})`,
-		textOf(fields.validationErrors),
-		textOf(fields.referenceId) && `reference ID ${fields.referenceId}`,
+		textOf(fields.validationErrors)?.slice(0, 100),
+		textOf(fields.referenceId) &&
+			`reference ID ${String(fields.referenceId).slice(0, 64)}`,
 	]
 		.filter(Boolean)
 		.join(' ')
 		.slice(0, 240);
 	const message = reason || statusText || 'request failed';
-	const allowedLength = Math.max(0, 480 - diagnostics.length);
+	const prefix = `HtmlCssToImage ${status}: `;
 	const suffix = diagnostics ? ` ${diagnostics}` : '';
+	const allowedLength = 500 - prefix.length - suffix.length;
 	const clipped =
 		message.length > allowedLength
-			? `${message.slice(0, allowedLength)}...`
+			? `${message.slice(0, allowedLength - 3)}...`
 			: message;
-	const text = `HtmlCssToImage ${status}: ${clipped}${suffix}`;
-	return text.length > 500 ? `${text.slice(0, 497)}...` : text;
+	return `${prefix}${clipped}${suffix}`;
 }
 
 /** Strings shorter than this are matched as whole words only... */
@@ -615,6 +616,9 @@ function sentStrings(request: ApiError['request']): SentString[] {
 					'const',
 					'examples',
 					'default',
+					'$id',
+					'$ref',
+					'$comment',
 				].includes(keyword)
 			) {
 				visit(child, [], depth + 1, false);
@@ -692,6 +696,17 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		if (value instanceof Uint8Array || value instanceof ArrayBuffer) return;
 		const fields = recordOf(value);
 		if (!fields) return;
+		const tag = fields.type;
+		const matching = [...new Set(nodes)].filter((node) => {
+			if (typeof tag !== 'string') return true;
+			const discriminator = recordOf(recordOf(node.properties)?.type);
+			if (!discriminator) return true;
+			if (typeof discriminator.const === 'string')
+				return discriminator.const === tag;
+			return (
+				!Array.isArray(discriminator.enum) || discriminator.enum.includes(tag)
+			);
+		});
 		for (const [key, inner] of Object.entries(fields)) {
 			if (callerMap) add(key, false, true);
 			if (
@@ -722,7 +737,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 				continue;
 			}
 
-			const child = nodes.flatMap((node) =>
+			const child = matching.flatMap((node) =>
 				schemaVariants(
 					recordOf(node.properties)?.[key] ?? node.additionalProperties,
 				),
@@ -732,16 +747,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 	};
 
 	const root = [{ properties: wireFields }];
-	if (operation?.bodyField && inputFields[operation.bodyField]) {
-		visit(
-			request.body,
-			schemaVariants(inputFields[operation.bodyField]),
-			0,
-			false,
-		);
-	} else {
-		visit(request.body, root, 0, false);
-	}
+	visit(request.body, root, 0, false);
 	visit(request.formData, root, 0, false);
 	visit(request.headers, root, 0, true);
 	visit(request.query, root, 0, false);

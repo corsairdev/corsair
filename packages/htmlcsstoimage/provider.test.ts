@@ -267,7 +267,7 @@ it('masks stored Open Graph custom header changes in webhook event history', asy
 			type: 'og_config_updated',
 			schema_version: 1,
 			occurred_at: '2026-10-29T14:00:00Z',
-			source: { channel: 'api' },
+			source: { channel: 'api', user_id: 'mock-user-private', ip: '192.0.2.4' },
 			data: {
 				entity: { id: 'example_og_config_id', type: 'og_config' },
 				changes: {
@@ -283,7 +283,24 @@ it('masks stored Open Graph custom header changes in webhook event history', asy
 					},
 				},
 			},
-			destinations: [],
+			destinations: [
+				{
+					attempts: [
+						{
+							config: {
+								parameters: [
+									{
+										location: 'header',
+										key: 'Authorization',
+										secret: false,
+										value: 'mock-attempt-key',
+									},
+								],
+							},
+						},
+					],
+				},
+			],
 		}),
 	);
 	const result = await api().webhooks.getEvent({ id: 'example_event_id' });
@@ -291,7 +308,9 @@ it('masks stored Open Graph custom header changes in webhook event history', asy
 		'https://hcti.io/v1/webhooks/events/example_event_id',
 	);
 	expect(result).toHaveProperty('data.changes.name.new_value', 'New Name');
-	expect(JSON.stringify(result)).not.toMatch(/mock-(old|new)-token/);
+	expect(JSON.stringify(result)).not.toMatch(
+		/mock-(old|new)-token|mock-attempt-key|mock-user-private|192[.]0[.]2[.]4/,
+	);
 });
 
 it('retains validation paths and the reference ID from feedback errors', async () => {
@@ -424,4 +443,16 @@ it('uses the documented Basic pair and retries proxy reads on the management thr
 		['https://hcti.io/v1/proxies', `Basic ${key}`],
 		['https://hcti.io/v1/proxies', `Basic ${key}`],
 	]);
+});
+
+it('does not return a proxy JSON envelope as a rendered recording', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ error: 'Not ready' }));
+	await expect(
+		api().recordings.renderFormat({
+			id: '01a1b2c3-d4e5-7f60-8a9b-0c1d2e3f4a5b',
+			format: 'mp4',
+		}),
+	).rejects.toThrow('answered without a file');
 });

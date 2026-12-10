@@ -28,18 +28,10 @@ const OperationSchema = z
 		request: z.enum(['json', 'multipart', 'none']),
 		/** `json`: a JSON body. `file`: bytes returned as a Files output. `empty`: a 2xx with no body. */
 		response: z.enum(['json', 'file', 'empty']),
-		/** The input field that holds the whole body (a JSON array, a file). */
-		bodyField: z.string().optional(),
 		/** The content types a `file` route documents. */
 		fileTypes: z.array(z.string()).optional(),
-		/** Body fields the vendor sets itself (readOnly): dropped before sending. */
-		serverSetFields: z.array(z.string()).optional(),
 		/** A route the vendor is slow to answer: its own request timeout. */
 		timeoutMs: z.number().int().positive().optional(),
-		/** A larger upload limit than the plugin's default, where the vendor documents one. */
-		maxUploadBytes: z.number().int().positive().optional(),
-		/** A route the vendor marks deprecated but still serves. */
-		deprecated: z.literal(true).optional(),
 		input: OpenApiSchemaDocument,
 		output: OpenApiSchemaDocument.optional(),
 	})

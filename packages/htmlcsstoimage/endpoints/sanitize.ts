@@ -36,8 +36,12 @@ function scrub(
 			if (
 				name === 'value' &&
 				path.at(-1) === 'parameters' &&
-				'secret' in input &&
-				input.secret === true
+				(('secret' in input && input.secret === true) ||
+					('key' in input &&
+						typeof input.key === 'string' &&
+						/^(authorization|proxy-authorization|cookie|set-cookie|x-api-key|.*token|.*secret|access_key|signature)$/i.test(
+							input.key,
+						)))
 			) {
 				return [[key, null]];
 			}
@@ -46,14 +50,18 @@ function scrub(
 	);
 }
 
-/** Event updates encode secret changes as dotted property names. */
+// Dotted keys in update events carry previous and new credential values.
 export function sanitizeEventPayload(value: unknown): unknown {
-	return scrub(
-		value,
-		(name, path) =>
-			path.at(-1) === 'changes' &&
-			(name.startsWith('headers.') || secrets.has(name.split('.', 1)[0] ?? '')),
-	);
+	return scrub(value, (name, path) => {
+		const parent = path.at(-1);
+		if (parent === 'source' && (name === 'ip' || name === 'user_id'))
+			return true;
+		if (parent === 'config' && name === 'url') return true;
+		return (
+			parent === 'changes' &&
+			(name.startsWith('headers.') || secrets.has(name.split('.', 1)[0] ?? ''))
+		);
+	});
 }
 
 /** Remove credentials and media links from their documented response positions. */

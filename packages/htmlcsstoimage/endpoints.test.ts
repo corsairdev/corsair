@@ -118,7 +118,13 @@ describe('every operation', () => {
 		async (id, operation) => {
 			const output = resolveSchema(operation.output);
 			if (operation.response === 'file') {
-				reply(200, new Uint8Array([80, 75, 3, 4]), 'application/octet-stream');
+				reply(
+					200,
+					new Uint8Array([80, 75, 3, 4]),
+					operation.id === 'recordings.renderFormat'
+						? 'video/mp4'
+						: 'application/octet-stream',
+				);
 			} else if (operation.response === 'empty') {
 				reply(204, undefined);
 			} else {
@@ -165,7 +171,7 @@ describe('every operation', () => {
 			expect(calls[0]?.headers['authorization']).toBe(
 				operation.response === 'file' ? undefined : `Basic ${KEY}`,
 			);
-			if (operation.request === 'json' && !operation.bodyField) {
+			if (operation.request === 'json') {
 				const body = JSON.parse(String(calls[0]?.body ?? '{}'));
 				for (const [name, value] of Object.entries(args)) {
 					const where = properties[name]?.['x-corsair-in'] ?? 'body';
@@ -179,10 +185,6 @@ describe('every operation', () => {
 						expect(body).not.toHaveProperty(name);
 					}
 				}
-			}
-			if (operation.request === 'json' && operation.bodyField) {
-				const body = JSON.parse(String(calls[0]?.body ?? 'null'));
-				expect(body).toEqual(args[operation.bodyField]);
 			}
 			if (operation.request === 'multipart') {
 				expect(calls[0]?.body).toBeInstanceOf(FormData);
