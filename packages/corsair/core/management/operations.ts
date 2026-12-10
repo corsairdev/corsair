@@ -450,6 +450,7 @@ export async function disconnectConnection(
 			plugins: internal.plugins,
 			revokeUrl,
 			deleted,
+			lockConnects: internal.database.isPg === true,
 		});
 		return { ok: true, disconnected, revoke };
 	}

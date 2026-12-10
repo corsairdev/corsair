@@ -4,6 +4,7 @@ import {
 	encryptDEK,
 	generateDEK,
 } from '../core/auth/encryption';
+import { revokeDeleted } from '../core/auth/revoke';
 import { disconnectConnection } from '../core/management/operations';
 
 const KEK = 'test-kek-with-at-least-32-characters!!';
@@ -393,6 +394,28 @@ describe('disconnect with revoke', () => {
 			revoke: true,
 		});
 		expect(result.revoke?.revoked).toBe(1);
+	});
+
+	test('with lockConnects, the request goes out only after the connect lock is held', async () => {
+		// SQLite has no FOR UPDATE, so taking the lock fails here: nothing may be sent without it.
+		await seedAccount(env.db, 'gmail', 'g1', {
+			account_ref: 'a@x.com',
+			refresh_token: 'rt-1',
+		});
+		const deleted = await env.db
+			.selectFrom('corsair_accounts')
+			.select(['id', 'tenant_id as tenantId', 'config', 'dek'])
+			.execute();
+		const result = await revokeDeleted({
+			db: env.db,
+			kek: KEK,
+			plugins: internalFor(env.db).plugins,
+			revokeUrl: REVOKE,
+			deleted,
+			lockConnects: true,
+		});
+		expect(result.failed).toBe(1);
+		expect(fetchSpy).not.toHaveBeenCalled();
 	});
 
 	test('an account that cannot be decrypted counts as failed, not as having no token', async () => {

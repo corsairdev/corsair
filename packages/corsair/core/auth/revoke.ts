@@ -144,9 +144,14 @@ async function anotherCouldBe(
  *
  * A grant is revoked only when the account's login is known and no account
  * left in its tenant under the same endpoint is, or could be, that login: the
- * provider may end the grant for every app signed in as it. A connect for the same login
- * that lands between the check and the request can still lose its grant; the
- * check runs right before each request to keep that window to one round trip.
+ * provider may end the grant for every app signed in as it.
+ *
+ * With `lockConnects` (Postgres), each check and its request run in one
+ * transaction holding the integration rows of every plugin under the
+ * endpoint, the lock a connect takes before it writes an account: a connect
+ * for the same login waits for the revoke instead of racing it, and the next
+ * account's check sees it. Without it (SQLite has one writer) the check runs
+ * right before each request.
  */
 export async function revokeDeleted(i: {
 	db: Kysely<CorsairKyselyDatabase>;
@@ -155,6 +160,7 @@ export async function revokeDeleted(i: {
 	revokeUrl: string;
 	deleted: RevokableAccount[];
 	fetchImpl?: typeof fetch;
+	lockConnects?: boolean;
 }): Promise<RevokeOutcome> {
 	const outcome: RevokeOutcome = {
 		revoked: 0,
@@ -163,54 +169,71 @@ export async function revokeDeleted(i: {
 		noToken: 0,
 	};
 	const doFetch = i.fetchImpl ?? fetch;
+	const group = i.plugins
+		.filter((p) => revokeUrlOf(p) === i.revokeUrl)
+		.map((p) => p.id);
 	for (const row of i.deleted) {
 		try {
-			const sealed = await unseal(row, i.kek);
-			if (!sealed) {
-				outcome.failed++;
-				continue;
-			}
-			const login = loginOf(sealed);
-			// A login it can't name could be any connection's: never revoked.
-			if (
-				login === null ||
-				(await anotherCouldBe(
-					i.db,
-					i.kek,
-					i.plugins,
-					i.revokeUrl,
-					row.tenantId,
-					login,
-				))
-			) {
-				outcome.shared++;
-				continue;
-			}
-			// The refresh token ends the grant; an access token alone may only end itself.
-			const token = sealed.refresh_token || sealed.access_token;
-			if (!token) {
-				outcome.noToken++;
-				continue;
-			}
-			const res = await doFetch(i.revokeUrl, {
-				method: 'POST',
-				headers: { 'content-type': 'application/x-www-form-urlencoded' },
-				body: new URLSearchParams({ token }).toString(),
-				signal: AbortSignal.timeout(REVOKE_TIMEOUT_MS),
+			const result = await i.db.transaction().execute(async (trx) => {
+				if (i.lockConnects && group.length > 0) {
+					await trx
+						.selectFrom('corsair_integrations')
+						.select('id')
+						.where('name', 'in', group)
+						.forUpdate()
+						.execute();
+				}
+				return revokeOne(trx, row, i, doFetch);
 			});
-			// RFC 7009: 200 for a revoked token and for one already invalid. Google
-			// answers 400 invalid_token for one it no longer knows: nothing is left.
-			if (res.ok) outcome.revoked++;
-			else if (
-				res.status === 400 &&
-				/invalid_token/.test(await res.text().catch(() => ''))
-			)
-				outcome.revoked++;
-			else outcome.failed++;
+			outcome[result]++;
 		} catch {
 			// A read or network failure after the delete committed: counted, never thrown.
 			outcome.failed++;
 		}
 	}
 	return outcome;
+}
+
+/** One deleted account: what became of its grant. */
+async function revokeOne(
+	db: Kysely<CorsairKyselyDatabase>,
+	row: RevokableAccount,
+	i: { kek: string; plugins: readonly CorsairPlugin[]; revokeUrl: string },
+	doFetch: typeof fetch,
+): Promise<keyof RevokeOutcome> {
+	const sealed = await unseal(row, i.kek);
+	if (!sealed) return 'failed';
+	const login = loginOf(sealed);
+	// A login it can't name could be any connection's: never revoked.
+	if (
+		login === null ||
+		(await anotherCouldBe(
+			db,
+			i.kek,
+			i.plugins,
+			i.revokeUrl,
+			row.tenantId,
+			login,
+		))
+	) {
+		return 'shared';
+	}
+	// The refresh token ends the grant; an access token alone may only end itself.
+	const token = sealed.refresh_token || sealed.access_token;
+	if (!token) return 'noToken';
+	const res = await doFetch(i.revokeUrl, {
+		method: 'POST',
+		headers: { 'content-type': 'application/x-www-form-urlencoded' },
+		body: new URLSearchParams({ token }).toString(),
+		signal: AbortSignal.timeout(REVOKE_TIMEOUT_MS),
+	});
+	// RFC 7009: 200 for a revoked token and for one already invalid. Google
+	// answers 400 invalid_token for one it no longer knows: nothing is left.
+	if (res.ok) return 'revoked';
+	if (
+		res.status === 400 &&
+		/invalid_token/.test(await res.text().catch(() => ''))
+	)
+		return 'revoked';
+	return 'failed';
 }
