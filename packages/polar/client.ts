@@ -93,6 +93,8 @@ export type PolarRequest = {
 	body?: unknown;
 	/** `binary`: the success comes back as `{ bytes, contentType }`. */
 	responseType?: 'binary';
+	/** A JSON route: a 2xx body that isn't JSON throws instead of counting as the answer. */
+	requireJsonResponse?: boolean;
 };
 
 /**
@@ -131,8 +133,9 @@ function configFor(base: string, key: string) {
  * and answers 429 with `Retry-After`, the only rate-limit header it
  * documents. Core sleeps any `Retry-After` in full, however long, so it sends each request once (`maxRetries: 0`) and
  * `makePolarRequest` retries a 429 itself: up to three times, after
- * `Retry-After` (seconds) or 1, 2 and 4 seconds, and never when the wait would
- * pass a minute. That 429 reaches the caller at once with its `retryAfter`.
+ * `Retry-After` (seconds) or 1, 2 and 4 seconds, and never when one wait, or all
+ * the waits of the call together, would pass a minute. That 429 reaches the
+ * caller at once with its `retryAfter`.
  */
 export const POLAR_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	enabled: true,
@@ -149,6 +152,12 @@ export const POLAR_MAX_RETRIES = 3;
 
 /** The longest wait before a retry; a longer `Retry-After` fails at once. */
 export const POLAR_MAX_RETRY_WAIT_MS = 60_000;
+
+/**
+ * The most one call waits in all its retries (Y64): a retry that would pass
+ * it is not made, and the 429 reaches the caller with its `retryAfter`.
+ */
+export const POLAR_MAX_TOTAL_WAIT_MS = 60_000;
 
 /**
  * The wait before retrying a failed call, or undefined when it must not be
@@ -190,7 +199,10 @@ export async function makePolarRequest(
 		body: options.body,
 		mediaType: mediaTypeFor(options),
 		...(options.responseType ? { responseType: options.responseType } : {}),
+		...(options.requireJsonResponse ? { requireJsonResponse: true } : {}),
 	};
+	// Milliseconds this call has waited before its retries (Y64).
+	let waited = 0;
 	for (let attempt = 1; ; attempt++) {
 		try {
 			return withoutBearerFields(
@@ -204,7 +216,8 @@ export async function makePolarRequest(
 				error instanceof ApiError
 					? polarRetryWaitMs(error, attempt)
 					: undefined;
-			if (wait !== undefined) {
+			if (wait !== undefined && waited + wait <= POLAR_MAX_TOTAL_WAIT_MS) {
+				waited += wait;
 				await new Promise((done) => setTimeout(done, wait));
 				continue;
 			}
@@ -480,6 +493,14 @@ const WHOLE_WORD_BELOW = 6;
 const SECRET_KEY =
 	/pass|secret|token|credential|key$|otp|code$|phone|number|email|address|to$|from$/i;
 
+/**
+ * A sent value shorter than this (`in`, `US`, a quantity of 2) is too common
+ * to scrub, unless it was sent in an identifier or secret field (Y49).
+ */
+const SHORT_BELOW = 3;
+/** Fields whose values are scrubbed at any length: ids, SKUs, codes and names. */
+const IDENTIFIER_KEY = /id$|ids$|sku$|skus$|asin$|asins$|code$|name$/i;
+
 type SentString = { text: string; wholeWord: boolean };
 
 let vocabularyCache: ReadonlySet<string> | undefined;
@@ -518,9 +539,9 @@ function vocabulary(): ReadonlySet<string> {
 /**
  * Every string this call sent (JSON body, query values, path values), longest
  * first, so a message that quotes one back loses it while keeping its reason.
- * Any of them can be user data (a note, a name), so length doesn't exempt
- * one; short ones are matched as whole words, so they can't take out letters
- * or digits inside other words.
+ * Values under three characters count only from id, code, name and secret
+ * fields (Y49); short ones are matched as whole words, so they can't take out
+ * letters or digits inside other words.
  */
 function sentStrings(request: ApiError['request']): SentString[] {
 	const found = new Map<string, boolean>();
@@ -534,7 +555,11 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		// Deep enough for any request body a route takes; still bounded.
 		if (depth > 64 || value === undefined || value === null) return;
 		if (typeof value === 'string') {
-			if (value.length >= 1 && !found.has(value) && !vocabulary().has(value)) {
+			if (
+				(value.length >= SHORT_BELOW || secret) &&
+				!found.has(value) &&
+				!vocabulary().has(value)
+			) {
 				found.set(value, value.length < WHOLE_WORD_BELOW);
 			}
 			return;
@@ -543,7 +568,9 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		// (page sizes, limits) only five digits or more, or under a secret-looking key.
 		if (
 			typeof value === 'number' &&
-			(secret || sentBody || Math.abs(value) >= 10_000)
+			(secret ||
+				(sentBody && String(value).length >= SHORT_BELOW) ||
+				Math.abs(value) >= 10_000)
 		) {
 			const text = String(value);
 			if (!found.has(text)) found.set(text, true);
@@ -555,7 +582,12 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		}
 		if (typeof value === 'object') {
 			for (const [key, inner] of Object.entries(value)) {
-				visit(inner, depth + 1, secret || SECRET_KEY.test(key), sentBody);
+				visit(
+					inner,
+					depth + 1,
+					secret || SECRET_KEY.test(key) || IDENTIFIER_KEY.test(key),
+					sentBody,
+				);
 			}
 		}
 	};

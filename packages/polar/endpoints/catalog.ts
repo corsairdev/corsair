@@ -395,7 +395,7 @@ export const polarEndpointMeta = {
 	'checkoutLinks.update': {
 		riskLevel: 'destructive',
 		description:
-			'Update a checkout link. Body: trial_interval, trial_interval_count, metadata, products, label, allow_discount_codes, require_billing_address, discount_id, seats, units, and more. Scope: checkout_links:write. Can change the products, discount or trial a public, reusable payment link sells at.',
+			"Update a checkout link. Body: trial_interval, trial_interval_count, metadata, products, label, allow_discount_codes, require_billing_address, discount_id, seats, units, and more. Scope: checkout_links:write. Can change the products (a list sent replaces the link's products), discount or trial a public, reusable payment link sells at.",
 	},
 	'checkouts.create': {
 		riskLevel: 'destructive',
@@ -562,7 +562,7 @@ export const polarEndpointMeta = {
 	'discounts.update': {
 		riskLevel: 'destructive',
 		description:
-			'Update a discount. Body: metadata, name, code, starts_at, ends_at, max_redemptions, max_redemptions_per_customer, duration, duration_in_months, type, and more. Scope: discounts:write. Changes the amount, code, products or redemption limits of a discount customers may be using.',
+			'Update a discount. Body: metadata, name, code, starts_at, ends_at, max_redemptions, max_redemptions_per_customer, duration, duration_in_months, type, and more. Scope: discounts:write. Changes the amount, code, products (a list sent replaces them) or redemption limits of a discount customers may be using.',
 	},
 	'disputes.accept': {
 		riskLevel: 'destructive',
@@ -648,7 +648,7 @@ export const polarEndpointMeta = {
 	'licenseKeys.get': {
 		riskLevel: 'read',
 		description:
-			'Returns a license key with its activations, status, usage and limits, without the key string (display_key, the masked form, stays). Returns id, created_at, modified_at, organization_id, customer_id, customer, member_id, member, benefit_id, key, display_key, status…. Scope: license_keys:read or license_keys:write.',
+			'Returns a license key with its activations, status, usage and limits, without the key string (display_key, the masked form, stays). Returns id, created_at, modified_at, organization_id, customer_id, customer, member_id, member, benefit_id, display_key, status, limit_activations…. Scope: license_keys:read or license_keys:write.',
 	},
 	'licenseKeys.getActivation': {
 		riskLevel: 'read',
@@ -861,12 +861,12 @@ export const polarEndpointMeta = {
 	'products.update': {
 		riskLevel: 'destructive',
 		description:
-			'Update a product. Body: metadata, trial_interval, trial_interval_count, name, description, is_archived, visibility, prices, medias, attached_custom_fields, and more. Scope: products:write. Can change prices (new orders and renewals use them), visibility (public puts the product on sale) or archive the product.',
+			"Update a product. Body: metadata, trial_interval, trial_interval_count, name, description, is_archived, visibility, prices, medias, attached_custom_fields, and more. Scope: products:write. A list sent (prices, medias, attached_custom_fields) replaces the product's list: include the existing prices (as ExistingProductPrice) and media to keep them. Can change prices (new orders and renewals use them), visibility (public puts the product on sale) or archive the product.",
 	},
 	'products.updateBenefits': {
 		riskLevel: 'destructive',
 		description:
-			'Update benefits granted by a product. Body: benefits (required). Scope: products:write. Grants the new benefits to every current customer of the product and revokes the removed ones.',
+			"Update benefits granted by a product. Body: benefits (required). Scope: products:write. Replaces the product's benefits with `benefits`: grants the new ones to every current customer of the product and revokes the ones left out.",
 	},
 	'refunds.create': {
 		riskLevel: 'destructive',
@@ -938,11 +938,11 @@ export const polarEndpointMeta = {
 	'webhookEndpoints.update': {
 		riskLevel: 'destructive',
 		description:
-			'Update a webhook endpoint. Body: url, name, api_version, format, events, enabled. Scope: webhooks:write. Can point the endpoint at another URL or add events: Polar sends them there.',
+			'Update a webhook endpoint. Body: url, name, api_version, format, events, enabled. Scope: webhooks:write. Can point the endpoint at another URL or change its events (a list sent replaces them): Polar sends them there.',
 	},
 	'webhookEvents.redeliver': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Schedules another delivery of a webhook event (its id from webhookDeliveries.list) to its endpoint, with the same webhook-id header. Scope: webhooks:write.',
+			"Schedules another delivery of a webhook event (its id from webhookDeliveries.list) to its endpoint, with the same webhook-id header. Scope: webhooks:write. Sends the stored event to the endpoint again: a receiver that doesn't deduplicate on webhook-id repeats what it did for the first delivery.",
 	},
 } as const satisfies RequiredPluginEndpointMeta<typeof polarEndpointsNested>;

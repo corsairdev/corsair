@@ -218,7 +218,9 @@ export function createPolarOperation<Id extends PolarOperationId>(
 			// only the second is an error.
 			...(operation.emptyOk || operation.response === 'empty'
 				? { responseType: 'binary' as const }
-				: {}),
+				: operation.response === 'json'
+					? { requireJsonResponse: true }
+					: {}),
 		};
 		// `unknown` because each body field keeps its validated type.
 		const body: Record<string, unknown> = {};
@@ -256,12 +258,19 @@ export function createPolarOperation<Id extends PolarOperationId>(
 			}
 			response = { success: true };
 		} else {
-			let result = await makePolarRequest(ctx, request);
-			// Core hands back a non-JSON body as a string; an HTML page there is a
-			// proxy or login page, never a Polar answer.
-			if (typeof result === 'string' && /^\s*<(!doctype|html)/i.test(result)) {
-				throw new Error(`Polar ${id} answered with an HTML page, not JSON`);
-			}
+			// A JSON route requires a JSON body (requireJsonResponse): core throws
+			// on anything else, a proxy's text or HTML page included.
+			let result = await makePolarRequest(ctx, request).catch(
+				(error: unknown) => {
+					if (
+						error instanceof Error &&
+						error.message === 'Expected a valid JSON response'
+					) {
+						throw new Error(`Polar ${id} answered without a valid JSON body`);
+					}
+					throw error;
+				},
+			);
 			if (operation.emptyOk) {
 				result = decodeMaybeEmpty(id, result);
 			}

@@ -5,6 +5,7 @@ import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { createPolarOperation } from './endpoints';
 import { polarEndpointMeta } from './endpoints/catalog';
+import type { PolarOperationOutputs } from './endpoints/operation-types';
 import type { PolarContext } from './index';
 import { POLAR_DEFAULT_SCOPES, polar } from './index';
 
@@ -224,6 +225,24 @@ describe('Polar API', () => {
 		expect(sent).toHaveLength(1);
 	});
 
+	it('keeps the waits of one call under a minute in all (Y64)', async () => {
+		jest.useFakeTimers();
+		try {
+			respond([429, undefined, { 'retry-after': '40' }]);
+			const pending = createPolarOperation('customers.get')(context(), {
+				id: CUSTOMER,
+			}).catch((caught: unknown) => caught);
+			await jest.advanceTimersByTimeAsync(40_000);
+			const error = (await pending) as ApiError;
+			expect(error.status).toBe(429);
+			expect(error.retryAfter).toBe(40_000);
+			// One 40 s wait; a second would make 80 s.
+			expect(sent).toHaveLength(2);
+		} finally {
+			jest.useRealTimers();
+		}
+	});
+
 	it("leaves a webhook endpoint's signing secret out", async () => {
 		respond([
 			200,
@@ -391,6 +410,151 @@ describe('Polar API', () => {
 		expect(sent).toHaveLength(0);
 	});
 
+	it('checks benefit properties against the member its type names', async () => {
+		respond([201, { id: PRODUCT }]);
+		const error = await createPolarOperation('benefits.create')(context(), {
+			type: 'custom',
+			description: 'Priority support',
+			properties: { ntoe: 'Reply within a day' },
+		} as never).catch((caught: unknown) => caught);
+		expect(String(error)).toMatch(
+			/^Error: Invalid input for polar benefits\.create: properties: 1 unknown field; this object takes /,
+		);
+		// Y47: the key that was sent is never named.
+		expect(String(error)).not.toContain('ntoe');
+		expect(sent).toHaveLength(0);
+		// A feature flag takes any keys: the same object is sent as is.
+		await createPolarOperation('benefits.create')(context(), {
+			type: 'feature_flag',
+			description: 'Beta dashboard',
+			properties: { ntoe: 'Reply within a day' },
+		}).catch(() => undefined);
+		expect(sent).toHaveLength(1);
+		expect(JSON.parse(String(sent[0]?.body))).toEqual({
+			type: 'feature_flag',
+			description: 'Beta dashboard',
+			properties: { ntoe: 'Reply within a day' },
+		});
+	});
+
+	it('checks the extra values of event metadata next to _cost and _llm', async () => {
+		respond([200, { inserted: 1, duplicates: 0 }]);
+		await expect(
+			createPolarOperation('events.ingest')(context(), {
+				events: [
+					{
+						name: 'tokens.used',
+						external_customer_id: 'usr_8f14e45f',
+						metadata: { units: { count: 2 } },
+					},
+				],
+			} as never),
+		).rejects.toThrow(
+			// The two event shapes are a union: zod names the event, not the field.
+			/^Invalid input for polar events\.ingest: events\.0: Invalid input$/,
+		);
+		expect(sent).toHaveLength(0);
+		// Typed without a cast: scalar keys sit next to the named ones.
+		await createPolarOperation('events.ingest')(context(), {
+			events: [
+				{
+					name: 'tokens.used',
+					external_customer_id: 'usr_8f14e45f',
+					metadata: { model: 'lumen-large', tokens: 812, cached: false },
+				},
+			],
+		});
+		expect(sent).toHaveLength(1);
+		expect(JSON.parse(String(sent[0]?.body))).toEqual({
+			events: [
+				{
+					name: 'tokens.used',
+					external_customer_id: 'usr_8f14e45f',
+					metadata: { model: 'lumen-large', tokens: 812, cached: false },
+				},
+			],
+		});
+	});
+
+	it('refuses a 2xx that is not JSON on a JSON route; a JSON body passes', async () => {
+		const ORDER = '6f1c3b0e-4a8d-4c3e-9b1a-2f0e7d5c8a14';
+		jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				new Response('Service unavailable', {
+					status: 202,
+					headers: { 'content-type': 'text/plain' },
+				}),
+			)
+			.mockResolvedValueOnce(
+				new Response('null', {
+					status: 202,
+					headers: { 'content-type': 'application/json' },
+				}),
+			);
+		await expect(
+			createPolarOperation('orders.generateInvoice')(context(), { id: ORDER }),
+		).rejects.toThrow(
+			'Polar orders.generateInvoice answered without a valid JSON body',
+		);
+		await expect(
+			createPolarOperation('orders.generateInvoice')(context(), { id: ORDER }),
+		).resolves.toBeNull();
+	});
+
+	it('checks a system event as the system event it names; user events keep any name', async () => {
+		const event = {
+			id: 'e7b0a8f2-5d3c-4b1e-9a6f-0c2d4e8f1a3b',
+			timestamp: '2026-11-02T09:20:00Z',
+			organization_id: ORG,
+			customer_id: CUSTOMER,
+			customer: null,
+			external_customer_id: 'usr_8f14e45f',
+			label: 'Order paid',
+			source: 'system',
+			name: 'order.paid',
+			metadata: { order_id: PRODUCT, amount: 1900 },
+		};
+		respond(
+			[200, { ...event, metadata: { order_id: PRODUCT, amount: 'nineteen' } }],
+			[200, event],
+			[200, { ...event, source: 'user', metadata: { amount: 'nineteen' } }],
+		);
+		await expect(
+			createPolarOperation('events.get')(context(), { id: event.id }),
+		).rejects.toThrow(
+			/^Polar events\.get response did not match its documented schema/,
+		);
+		await expect(
+			createPolarOperation('events.get')(context(), { id: event.id }),
+		).resolves.toMatchObject({ source: 'system', metadata: { amount: 1900 } });
+		await expect(
+			createPolarOperation('events.get')(context(), { id: event.id }),
+		).resolves.toMatchObject({
+			source: 'user',
+			metadata: { amount: 'nineteen' },
+		});
+	});
+
+	it('types license key reads without the key string; rotate keeps it', () => {
+		type Get = PolarOperationOutputs['licenseKeys.get'];
+		type Item = NonNullable<
+			PolarOperationOutputs['licenseKeys.list']['items']
+		>[number];
+		type Rotated = PolarOperationOutputs['licenseKeys.rotate'];
+		const getHasKey: 'key' extends keyof Get ? true : false = false;
+		const listHasKey: 'key' extends keyof Item ? true : false = false;
+		const rotatedHasKey: 'key' extends keyof Rotated ? true : false = true;
+		expect([getHasKey, listHasKey, rotatedHasKey]).toEqual([
+			false,
+			false,
+			true,
+		]);
+		expect(polarEndpointMeta['licenseKeys.get'].description).not.toMatch(
+			/\bkey,|, key\b/,
+		);
+	});
+
 	it('rates the ops that hand out a credential, a payable link or an access change destructive', () => {
 		const levels = Object.fromEntries(
 			Object.entries(polarEndpointMeta).map(([id, meta]) => [
@@ -413,6 +577,7 @@ describe('Polar API', () => {
 			'customers.update',
 			'customers.updateByExternalId',
 			'customerSessions.create',
+			'webhookEvents.redeliver',
 		]) {
 			expect([id, levels[id]]).toEqual([id, 'destructive']);
 		}
@@ -542,6 +707,79 @@ describe('credentials', () => {
 		expect(form.get('refresh_token')).toBe('polar_rt_u_old');
 		expect(form.get('client_secret')).toBe('polar_cs_9d4e');
 		expect(stored.set_refresh_token).toHaveBeenCalledWith('polar_rt_u_new');
+	});
+
+	it("sends every operation with the connection's own token, an organization access token or an OAuth token (Y65)", async () => {
+		const docs = require('./plugin-docs.yaml') as {
+			// `unknown` because example args are free-form YAML values.
+			apiExamples: Record<string, { args: Record<string, unknown> }>;
+		};
+		jest.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+			sent.push({
+				url: String(input),
+				method: String(init?.method ?? 'GET'),
+				headers: new Headers(init?.headers),
+				body: init?.body,
+			});
+			return new Response(JSON.stringify({}), {
+				status: 200,
+				headers: { 'content-type': 'application/json' },
+			});
+		});
+		// Every credential kind is stored: an organization access token, the
+		// OAuth app and an unexpired OAuth token, and a webhook secret.
+		const keys = {
+			get_api_key: async () => 'polar_oat_stored_41d0',
+			get_integration_credentials: async () => ({
+				client_id: 'polar_ci_7f2c',
+				client_secret: 'polar_cs_9d4e',
+			}),
+			get_access_token: async () => 'polar_at_u_fresh',
+			get_expires_at: async () => String(Math.floor(Date.now() / 1000) + 3600),
+			get_refresh_token: async () => 'polar_rt_u_fresh',
+			get_webhook_signature: async () => 'whsec_stored',
+			get_environment: async () => null,
+		};
+		const keyBuilder = polar().keyBuilder as unknown as KeyBuilder;
+		const wrong: string[] = [];
+		for (const id of Object.keys(docs.apiExamples)) {
+			for (const [authType, token] of [
+				['api_key', 'polar_oat_stored_41d0'],
+				['oauth_2', 'polar_at_u_fresh'],
+			] as const) {
+				sent = [];
+				const key = await keyBuilder(
+					{ authType, tenantId: 'harbor', keys },
+					'endpoint',
+				);
+				await createPolarOperation(
+					id as Parameters<typeof createPolarOperation>[0],
+				)(
+					{
+						key,
+						options: {},
+						keys,
+						db: {},
+						$getAccountId: async () => '',
+						// `unknown` because a test context fills only the fields the endpoints read.
+					} as unknown as PolarContext,
+					docs.apiExamples[id]?.args as never,
+				).catch(() => undefined);
+				const headers = sent[0]?.headers;
+				const credentials = [...(headers?.keys() ?? [])].filter((name) =>
+					/auth|token|key|cookie|secret/i.test(name),
+				);
+				if (
+					key !== token ||
+					sent.length !== 1 ||
+					headers?.get('authorization') !== `Bearer ${token}` ||
+					credentials.join() !== 'authorization'
+				) {
+					wrong.push(`${id} (${authType})`);
+				}
+			}
+		}
+		expect(wrong).toEqual([]);
 	});
 
 	it('reads the webhook secret from the option for the default tenant, stored for others', async () => {

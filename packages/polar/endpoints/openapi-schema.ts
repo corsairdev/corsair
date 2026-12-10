@@ -181,6 +181,27 @@ function constantsOf(value: unknown): unknown[] | undefined {
 }
 
 /**
+ * A union member's object schemas: itself, or the members of the union it is
+ * (Polar's SystemEvent inside Event), followed a few levels deep.
+ */
+// `unknown` because union members are raw provider JSON Schema documents.
+function objectsOf(member: unknown, depth = 0): unknown[] {
+	const resolved = resolve(member);
+	if (!isRecord(resolved) || isRecord(resolved.properties) || depth > 4) {
+		return [resolved];
+	}
+	const list = Array.isArray(resolved.oneOf)
+		? resolved.oneOf
+		: Array.isArray(resolved.anyOf)
+			? resolved.anyOf
+			: undefined;
+	if (!list) return [resolved];
+	return list
+		.filter((entry) => !isNullSchema(entry))
+		.flatMap((entry) => objectsOf(entry, depth + 1));
+}
+
+/**
  * The property every member fixes to its own constants (a tag such as a field
  * value's `type`; a member may take a few), with each member's values;
  * undefined when there is none or two members share a value.
@@ -189,15 +210,20 @@ function constantsOf(value: unknown): unknown[] | undefined {
 function unionTag(
 	members: unknown[],
 ): { property: string; values: unknown[][] } | undefined {
-	const objects = members.map(resolve);
-	const first = objects[0];
+	const objects = members.map((member) => objectsOf(member));
+	const first = objects[0]?.[0];
 	if (!isRecord(first) || !isRecord(first.properties)) return undefined;
 	for (const property of Object.keys(first.properties)) {
-		const values = objects.map((member) =>
-			isRecord(member) && isRecord(member.properties)
-				? constantsOf(member.properties[property])
-				: undefined,
-		);
+		// A member that is itself a union takes every tag its members fix.
+		const values = objects.map((parts) => {
+			const tags = parts.map((part) =>
+				isRecord(part) && isRecord(part.properties)
+					? constantsOf(part.properties[property])
+					: undefined,
+			);
+			if (tags.some((entry) => entry === undefined)) return undefined;
+			return [...new Set((tags as unknown[][]).flat())];
+		});
 		if (values.some((tags) => tags === undefined)) continue;
 		const all = (values as unknown[][]).flat();
 		if (new Set(all).size === all.length) {
@@ -227,6 +253,25 @@ function taggedUnion(members: unknown[], built: z.ZodType[]): z.ZodType {
 		},
 		{ message: `does not match the member its ${property} names` },
 	);
+}
+
+/**
+ * A request body's tagged members (q2-gen.py `x-corsair-variants`): the tag
+ * property and, per tag value, that member's own schema for each field.
+ */
+// `unknown` because the manifest entry is raw JSON.
+function variantsOf(
+	value: unknown,
+):
+	| { property: string; members: Record<string, Record<string, unknown>> }
+	| undefined {
+	if (!isRecord(value) || typeof value.property !== 'string') return undefined;
+	if (!isRecord(value.members)) return undefined;
+	const members: Record<string, Record<string, unknown>> = {};
+	for (const [tag, fields] of Object.entries(value.members)) {
+		if (isRecord(fields)) members[tag] = fields;
+	}
+	return { property: value.property, members };
 }
 
 /** References being built right now (conversion is synchronous). */
@@ -446,8 +491,17 @@ function schemaFromOpenApi(
 				Object.keys(properties).length === 0 ||
 				value.additionalProperties === true ||
 				isRecord(value.additionalProperties);
-			let objectSchema =
-				strict && !freeForm
+			// Named fields plus typed extra keys (event metadata: `_cost`, `_llm`,
+			// then scalars): a request checks the extra values as well.
+			const extra =
+				strict &&
+				Object.keys(properties).length > 0 &&
+				isRecord(value.additionalProperties)
+					? schemaFromOpenApi(value.additionalProperties, mode, cache)
+					: undefined;
+			let objectSchema = extra
+				? z.object(shape).catchall(extra)
+				: strict && !freeForm
 					? z.object(shape).strict()
 					: z.object(shape).passthrough();
 			// `anyOf: [{required: [a]}, {required: [b]}]` on a request: at least one
@@ -468,6 +522,42 @@ function schemaFromOpenApi(
 								.map((names) => names.join(' + '))
 								.join(', ')}`,
 						});
+					}
+				});
+			}
+			// A body flattened from a tagged union (x-corsair-variants): each
+			// field that differs between members must also parse as the member
+			// its tag names, not only as whichever member happens to fit.
+			const variants = strict
+				? variantsOf(value['x-corsair-variants'])
+				: undefined;
+			if (variants) {
+				const members = new Map(
+					Object.entries(variants.members).map(([tag, fields]) => [
+						tag,
+						Object.entries(fields).map(
+							([name, field]) =>
+								[name, schemaFromOpenApi(field, mode, cache)] as const,
+						),
+					]),
+				);
+				objectSchema = objectSchema.superRefine((input, ctx) => {
+					const given = input as Record<string, unknown>;
+					const tag = given[variants.property];
+					const fields = typeof tag === 'string' ? members.get(tag) : undefined;
+					for (const [name, field] of fields ?? []) {
+						if (given[name] === undefined || given[name] === null) continue;
+						const parsed = field.safeParse(given[name]);
+						if (parsed.success) continue;
+						for (const issue of parsed.error.issues) {
+							// The issue keeps its code: an unknown key is still reported by
+							// count and the member's field names, never the key sent (Y47).
+							ctx.addIssue({
+								...issue,
+								path: [name, ...issue.path],
+								message: `${issue.message} (for ${variants.property} ${tag})`,
+							});
+						}
 					}
 				});
 			}

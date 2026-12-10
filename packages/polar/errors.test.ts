@@ -190,6 +190,25 @@ describe("Polar's documented errors", () => {
 		);
 	});
 
+	it('keeps short words the call sent outside id, code and name fields (Y49)', async () => {
+		answer(422, {
+			detail: [
+				{
+					type: 'value_error',
+					loc: ['body', 'metadata', 'tier'],
+					msg: 'Value error, tier b2 is not in the plan list',
+				},
+			],
+		});
+		const error = await failure('customers.update', {
+			id: CUSTOMER,
+			metadata: { tier: 'b2' },
+		});
+		expect(error.message).toBe(
+			'Polar 422: metadata.tier: Value error, tier b2 is not in the plan list',
+		);
+	});
+
 	it("keeps Polar's own words the call sent (an enum value in loc) and scrubs the rest (Y11)", async () => {
 		answer(422, {
 			detail: [

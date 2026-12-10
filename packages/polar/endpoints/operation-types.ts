@@ -742,6 +742,11 @@ export type PolarEventCreateExternalCustomerInput = {
 export type PolarEventMetadataInputInput = {
 	_cost?: PolarCostMetadataInputInput;
 	_llm?: PolarLLMMetadataInput;
+	[key: string]:
+		| (string | number | boolean)
+		| PolarCostMetadataInputInput
+		| PolarLLMMetadataInput
+		| undefined;
 };
 
 export type PolarEventNamesSortPropertyInput =
@@ -3865,6 +3870,13 @@ export type PolarEvent = PolarSystemEvent | PolarUserEvent;
 export type PolarEventMetadataOutput = {
 	_cost?: PolarCostMetadataOutput | null;
 	_llm?: PolarLLMMetadata | null;
+	[key: string]:
+		| (string | number | boolean)
+		| PolarCostMetadataOutput
+		| null
+		| PolarLLMMetadata
+		| null
+		| undefined;
 };
 
 export type PolarEventName = {
@@ -4026,7 +4038,6 @@ export type PolarGrantedLicenseKey = {
 	member?: PolarLicenseKeyMember | null;
 	/** The benefit ID. */
 	benefit_id?: string | null;
-	key?: string | null;
 	display_key?: string | null;
 	status?: string | null;
 	limit_activations?: number | null;
@@ -4252,7 +4263,6 @@ export type PolarLicenseKeyRead = {
 	member?: PolarLicenseKeyMember | null;
 	/** The benefit ID. */
 	benefit_id?: string | null;
-	key?: string | null;
 	display_key?: string | null;
 	status?: PolarLicenseKeyStatus | null;
 	limit_activations?: number | null;
@@ -4281,7 +4291,6 @@ export type PolarLicenseKeyWithActivations = {
 	member?: PolarLicenseKeyMember | null;
 	/** The benefit ID. */
 	benefit_id?: string | null;
-	key?: string | null;
 	display_key?: string | null;
 	status?: PolarLicenseKeyStatus | null;
 	limit_activations?: number | null;
@@ -6773,7 +6782,6 @@ export type PolarValidatedLicenseKey = {
 	member?: PolarLicenseKeyMember | null;
 	/** The benefit ID. */
 	benefit_id?: string | null;
-	key?: string | null;
 	display_key?: string | null;
 	status?: string | null;
 	limit_activations?: number | null;
