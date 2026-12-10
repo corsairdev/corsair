@@ -206,6 +206,7 @@ export const BaseProviders = [
 	'clicksend',
 	'clickup',
 	'clientary',
+	'clio',
 	'clockify',
 	'cloro',
 	'close',
@@ -1343,6 +1344,7 @@ export const ProviderDisplayNames = {
 	clicksend: 'ClickSend',
 	clickup: 'ClickUp',
 	clientary: 'Clientary',
+	clio: 'Clio',
 	clockify: 'Clockify',
 	cloro: 'cloro',
 	close: 'Close',
@@ -2487,6 +2489,7 @@ export type AllProviders =
 	| 'clicksend'
 	| 'clickup'
 	| 'clientary'
+	| 'clio'
 	| 'clockify'
 	| 'cloro'
 	| 'close'
