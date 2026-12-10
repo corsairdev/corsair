@@ -1,0 +1,142 @@
+---
+title: "Checkr API: Professional Licenses"
+sidebarTitle: "Professional Licenses"
+description: "Checkr API reference for Professional Licenses: 3 `checkr.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Checkr API reference](/plugins/checkr/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`professionalLicenses.create`
+
+Create a new Professional License. Creates a new Professional License for a given candidate. A maximum of two licenses may exist for each candidate. When a report is run with Professional License Verification (docs.checkr.com/apis/openapi/professional-license-verification), all candidate licenses existing at the time of report creation will be included for verification.
+
+**Risk:** `write`
+
+```ts
+await corsair.checkr.api.professionalLicenses.create({
+	issuer_name: 'Medical Board of California',
+	issuer_region: 'CA',
+	license_type: 'Physician',
+	certification_document_id: '75573',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `candidate_id` | `string` | Yes | The Candidate's ID |
+| `id` | `string` | No | ID of the resource. |
+| `expiration_date` | `string` | No | Expiration date of the professional license |
+| `issuer_name` | `string` | Yes | Name of the organization that issued the professional license |
+| `issuer_region` | `string` | Yes | 2-letter abbreviation of US state where license was issued. For licenses not issued for a specific state, use "United States". |
+| `license_type` | `string` | Yes | Category or industry of professional license |
+| `license_number` | `string` | No | Unique identifier assigned to license by issuer. Format may vary |
+| `certification_document_id` | `string` | Yes | ID of document previously created with the [uploadDocument](/#operation/uploadDocument) endpoint. Document must be of `type` `professional_license_certification_image` and should contain an image proof of professional license to be verified. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | ID of the resource. |
+| `expiration_date` | `string \| number \| null` | No | Expiration date of the professional license |
+| `issuer_name` | `string \| number \| null` | No | Name of the organization that issued the professional license |
+| `issuer_region` | `string \| number \| null` | No | 2-letter abbreviation of US state where license was issued. For licenses not issued for a specific state, use "United States". |
+| `license_type` | `string \| number \| null` | No | Category or industry of professional license |
+| `license_number` | `string \| number \| null` | No | Unique identifier assigned to license by issuer. Format may vary |
+
+
+
+---
+
+## delete
+
+`professionalLicenses.delete`
+
+Delete an existing Professional License. Deletes an existing Professional License.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.checkr.api.professionalLicenses.delete({ license_id: '647714' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `candidate_id` | `string` | Yes | The Candidate's ID |
+| `license_id` | `string` | Yes | The ID of the license to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | ID of the resource. |
+| `expiration_date` | `string \| number \| null` | No | Expiration date of the professional license |
+| `issuer_name` | `string \| number \| null` | No | Name of the organization that issued the professional license |
+| `issuer_region` | `string \| number \| null` | No | 2-letter abbreviation of US state where license was issued. For licenses not issued for a specific state, use "United States". |
+| `license_type` | `string \| number \| null` | No | Category or industry of professional license |
+| `license_number` | `string \| number \| null` | No | Unique identifier assigned to license by issuer. Format may vary |
+| `deleted_at` | `string \| number \| null` | No | Timestamp of record deletion |
+
+
+
+---
+
+## list
+
+`professionalLicenses.list`
+
+List existing Professional Licenses. Returns a list of existing Professional Licenses for the given Candidate ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkr.api.professionalLicenses.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `candidate_id` | `string` | Yes | The Candidate's ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  expiration_date?: string | number | null,
+  issuer_name?: string | number | null,
+  issuer_region?: string | number | null,
+  license_type?: string | number | null,
+  license_number?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

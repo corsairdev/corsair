@@ -1,0 +1,376 @@
+---
+title: "Checkr API: Adverse Actions"
+sidebarTitle: "Adverse Actions"
+description: "Checkr API reference for Adverse Actions: 4 `checkr.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Checkr API reference](/plugins/checkr/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`adverseActions.cancel`
+
+Cancel an existing Adverse Action. Cancels an existing Adverse Action.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.checkr.api.adverseActions.cancel({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the Adverse Action. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | ID of the resource. |
+| `object` | `string \| null` | No | — |
+| `uri` | `string \| number \| null` | No | URI of the resource. |
+| `created_at` | `string \| number \| null` | No | Time at which the Adverse Action was created. |
+| `delivery` | `object \| null` | No | Details about the delivery state of the Adverse Action. |
+| `status` | `string \| null` | No | Status of the Adverse Action. |
+| `report_id` | `string \| number \| null` | No | ID of the Report causing this adverse action. |
+| `post_notice_scheduled_at` | `string \| number \| null \| null` | No | Timestamp at which the post Adverse Action notification will be sent. This time is dependent on the time at which the Pre-Adverse Action was created, and related settings within your Checkr system. |
+| `post_notice_ready_at` | `string \| number \| null` | No | Timestamp after which the post notice can be sent. (Often 7 days after `created_at`.) |
+| `canceled_at` | `string \| number \| null \| null` | No | Time at which the Adverse Action was canceled. |
+| `adverse_items` | `object[] \| null` | No | Array of Adverse Items on which the Action is based. |
+| `individualized_assessment_engaged` | `boolean \| null` | No | — |
+| `context` | `string \| number \| null \| null` | No | A customizable. semi-unique scoping identifier. Adverse Actions with a context have some special behaviors that do not affect the report adjudication and are not affected by most report adjudication actions. Multiple Adverse Actions can exist for a report as long as the context is unique for the report. Defaults to `null`. |
+| `events` | `object[] \| null` | No | A list of important lifecycle events. |
+
+<AccordionGroup>
+<Accordion title="delivery full type">
+
+```text
+{
+  state?: string | null,
+  reason?: string | number | null | null,
+  updated_at?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="adverse_items full type">
+
+```text
+{
+  id?: string | number | null,
+  object?: string | null,
+  text?: string | number | null,
+  assessment?: {
+    value?: string | null,
+    rule?: {
+      name?: string | number | null,
+      type?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="events full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | null,
+  time?: string | number | null,
+  trigger?: string | number | null | null,
+  user?: string | number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`adverseActions.create`
+
+Create a new Adverse Action. Creates a new Adverse Action. Note: Report must be in a `consider` status and cannot have any existing Adverse Actions that have not been canceled. Needs approval: it starts an adverse action: Checkr sends the candidate a pre-adverse action notice under the FCRA.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.checkr.api.adverseActions.create({
+	report_id: '250147',
+	adverse_item_ids: ['581393'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `report_id` | `string` | Yes | The ID of the Report for which the Adverse Action will be created. |
+| `post_notice_scheduled_at` | `string` | No | Time at which the Post-Adverse Action notification will be sent. Default is 7 days after creation. |
+| `adverse_item_ids` | `string[]` | Yes | IDs of Adverse Items selected for the Adverse Action. |
+| `context` | `string \| null` | No | A customizable, semi-unique scoping identifier. Adverse Actions with a context have some special behaviors that do not affect the report adjudication and are not affected by most report adjudication actions. Multiple Adverse Actions can exist for a report as long as the context is unique for the report. Defaults to `null`. |
+| `medium` | `object` | No | The medium through which the Adverse Action notification should be sent. |
+
+<AccordionGroup>
+<Accordion title="medium full type">
+
+```text
+{
+  email?: {
+    priority?: number,
+    required?: boolean
+  },
+  postal?: {
+    priority?: number,
+    required?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | ID of the resource. |
+| `object` | `string \| null` | No | — |
+| `uri` | `string \| number \| null` | No | URI of the resource. |
+| `created_at` | `string \| number \| null` | No | Time at which the Adverse Action was created. |
+| `delivery` | `object \| null` | No | Details about the delivery state of the Adverse Action. |
+| `status` | `string \| null` | No | Status of the Adverse Action. |
+| `report_id` | `string \| number \| null` | No | ID of the Report causing this adverse action. |
+| `post_notice_scheduled_at` | `string \| number \| null \| null` | No | Timestamp at which the post Adverse Action notification will be sent. This time is dependent on the time at which the Pre-Adverse Action was created, and related settings within your Checkr system. |
+| `post_notice_ready_at` | `string \| number \| null` | No | Timestamp after which the post notice can be sent. (Often 7 days after `created_at`.) |
+| `canceled_at` | `string \| number \| null \| null` | No | Time at which the Adverse Action was canceled. |
+| `adverse_items` | `object[] \| null` | No | Array of Adverse Items on which the Action is based. |
+| `individualized_assessment_engaged` | `boolean \| null` | No | — |
+| `context` | `string \| number \| null \| null` | No | A customizable. semi-unique scoping identifier. Adverse Actions with a context have some special behaviors that do not affect the report adjudication and are not affected by most report adjudication actions. Multiple Adverse Actions can exist for a report as long as the context is unique for the report. Defaults to `null`. |
+| `events` | `object[] \| null` | No | A list of important lifecycle events. |
+
+<AccordionGroup>
+<Accordion title="delivery full type">
+
+```text
+{
+  state?: string | null,
+  reason?: string | number | null | null,
+  updated_at?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="adverse_items full type">
+
+```text
+{
+  id?: string | number | null,
+  object?: string | null,
+  text?: string | number | null,
+  assessment?: {
+    value?: string | null,
+    rule?: {
+      name?: string | number | null,
+      type?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="events full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | null,
+  time?: string | number | null,
+  trigger?: string | number | null | null,
+  user?: string | number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`adverseActions.get`
+
+Retrieve an existing Adverse Action. Returns an existing Adverse Action with the input ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkr.api.adverseActions.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the Adverse Action. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | ID of the resource. |
+| `object` | `string \| null` | No | — |
+| `uri` | `string \| number \| null` | No | URI of the resource. |
+| `created_at` | `string \| number \| null` | No | Time at which the Adverse Action was created. |
+| `delivery` | `object \| null` | No | Details about the delivery state of the Adverse Action. |
+| `status` | `string \| null` | No | Status of the Adverse Action. |
+| `report_id` | `string \| number \| null` | No | ID of the Report causing this adverse action. |
+| `post_notice_scheduled_at` | `string \| number \| null \| null` | No | Timestamp at which the post Adverse Action notification will be sent. This time is dependent on the time at which the Pre-Adverse Action was created, and related settings within your Checkr system. |
+| `post_notice_ready_at` | `string \| number \| null` | No | Timestamp after which the post notice can be sent. (Often 7 days after `created_at`.) |
+| `canceled_at` | `string \| number \| null \| null` | No | Time at which the Adverse Action was canceled. |
+| `adverse_items` | `object[] \| null` | No | Array of Adverse Items on which the Action is based. |
+| `individualized_assessment_engaged` | `boolean \| null` | No | — |
+| `context` | `string \| number \| null \| null` | No | A customizable. semi-unique scoping identifier. Adverse Actions with a context have some special behaviors that do not affect the report adjudication and are not affected by most report adjudication actions. Multiple Adverse Actions can exist for a report as long as the context is unique for the report. Defaults to `null`. |
+| `events` | `object[] \| null` | No | A list of important lifecycle events. |
+
+<AccordionGroup>
+<Accordion title="delivery full type">
+
+```text
+{
+  state?: string | null,
+  reason?: string | number | null | null,
+  updated_at?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="adverse_items full type">
+
+```text
+{
+  id?: string | number | null,
+  object?: string | null,
+  text?: string | number | null,
+  assessment?: {
+    value?: string | null,
+    rule?: {
+      name?: string | number | null,
+      type?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="events full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | null,
+  time?: string | number | null,
+  trigger?: string | number | null | null,
+  user?: string | number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForReport
+
+`adverseActions.listForReport`
+
+List Adverse Actions for a Report. Returns a list of Adverse Actions associated with the specified Report.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkr.api.adverseActions.listForReport({ report_id: '250147' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `report_id` | `string` | Yes | The ID of the Report. |
+| `context` | `string \| null` | No | Filter Adverse Actions with the matching context value: a customizable, semi-unique scoping identifier. If omitted, Adverse Actions with any context (including `null`) will be included in the results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | A list |
+| `next_href` | `string \| number \| null \| null` | No | — |
+| `previous_href` | `string \| number \| null \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  object?: string | null,
+  uri?: string | number | null,
+  created_at?: string | number | null,
+  delivery?: {
+    state?: string | null,
+    reason?: string | number | null | null,
+    updated_at?: string | number | null
+  } | null,
+  status?: string | null,
+  report_id?: string | number | null,
+  post_notice_scheduled_at?: string | number | null | null,
+  post_notice_ready_at?: string | number | null,
+  canceled_at?: string | number | null | null,
+  adverse_items?: {
+    id?: string | number | null,
+    object?: string | null,
+    text?: string | number | null,
+    assessment?: {
+      value?: string | null,
+      rule?: {
+        name?: string | number | null,
+        type?: string | null
+      } | null
+    } | null
+  }[] | null,
+  individualized_assessment_engaged?: boolean | null,
+  context?: string | number | null | null,
+  events?: {
+    id?: string | number | null,
+    type?: string | null,
+    time?: string | number | null,
+    trigger?: string | number | null | null,
+    user?: string | number | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

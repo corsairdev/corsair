@@ -1,0 +1,343 @@
+---
+title: "Checkr API: Employers"
+sidebarTitle: "Employers"
+description: "Checkr API reference for Employers: 4 `checkr.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Checkr API reference](/plugins/checkr/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`employers.create`
+
+Create a new Employer. Creates a new Employer resource. If the country is not US, the following parameters will be required in addition to those marked as required in the table below: - salary - address: - street - country - zipcode - manager: - name - title Validation for `start_date` and `end_date` is performed to ensure logical dates are provided. `end_date` must be after `start_date`, and both dates must be after 1900-01-01.
+
+**Risk:** `write`
+
+```ts
+await corsair.checkr.api.employers.create({
+	candidate_id: '831374',
+	name: 'Checkr',
+	position: 'Software Engineer',
+	contract_type: 'full_time',
+	start_date: '2016-06-01',
+	address: { street: '123 Main St.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `candidate_id` | `string` | Yes | Create an employer for the input `candidate_id`. |
+| `id` | `string` | No | ID of the resource. |
+| `type` | `employer \| gap` | No | Type of employment history to be created. If type is set to `gap` only `start_date` is required, and only `start_date`, `end_date`, and `note` will be recorded. |
+| `name` | `string` | Yes | Candidate’s employer’s name. |
+| `position` | `string` | Yes | Candidate’s position or title. |
+| `salary` | `number` | No | Candidate’s gross salary in dollars annually. |
+| `contract_type` | `full_time \| part_time \| contract \| internship` | Yes | Candidate’s contract type. |
+| `do_not_contact` | `boolean` | No | If `true`, the employer will not be contacted about the Candidate. |
+| `start_date` | `string` | Yes | Candidate’s start date with the employer. |
+| `end_date` | `string` | No | Candidate’s end date with the employer. |
+| `employer_url` | `string` | No | Employer’s website. |
+| `address` | `object` | Yes | — |
+| `manager` | `object` | No | — |
+| `note` | `string` | No | A text note used to add context for an employment gap. |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  street?: string,
+  unit?: string,
+  city?: string,
+  state?: string,
+  zipcode?: string,
+  country?: string
+}
+```
+</Accordion>
+
+<Accordion title="manager full type">
+
+```text
+{
+  name?: string,
+  title?: string,
+  email?: string,
+  phone?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | ID of the resource. |
+| `object` | `string \| null` | No | — |
+| `uri` | `string \| number \| null` | No | URI of the resource. |
+| `candidate_id` | `string \| number \| null` | No | ID of the Candidate being screened. |
+| `name` | `string \| number \| null` | No | Candidate’s employer’s name. |
+| `position` | `string \| number \| null` | No | Candidate’s position or title. |
+| `salary` | `number \| string \| null` | No | Candidate’s gross salary in dollars annually. |
+| `contract_type` | `string \| null` | No | Candidate’s contract type. |
+| `do_not_contact` | `boolean \| null` | No | If `true`, the employer will not be contacted about the Candidate. |
+| `start_date` | `string \| number \| null` | No | Candidate’s start date with the employer. |
+| `end_date` | `string \| number \| null` | No | Candidate’s end date with the employer. |
+| `employer_url` | `string \| number \| null` | No | Employer’s website. |
+| `address` | `object \| null` | No | — |
+| `manager` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  street?: string | number | null,
+  unit?: string | number | null,
+  city?: string | number | null,
+  state?: string | number | null,
+  zipcode?: string | number | null,
+  country?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="manager full type">
+
+```text
+{
+  name?: string | number | null,
+  title?: string | number | null,
+  email?: string | number | null,
+  phone?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`employers.delete`
+
+Delete an existing Employer. Deletes an existing Employer with the input `id`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.checkr.api.employers.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employer_id` | `string` | Yes | The Employer's ID. |
+| `candidate_id` | `string` | Yes | The Candidate's ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | ID of the resource. |
+| `object` | `string \| null` | No | — |
+| `uri` | `string \| number \| null` | No | URI of the resource. |
+| `candidate_id` | `string \| number \| null` | No | ID of the Candidate being screened. |
+| `name` | `string \| number \| null` | No | Candidate’s employer’s name. |
+| `position` | `string \| number \| null` | No | Candidate’s position or title. |
+| `salary` | `number \| string \| null` | No | Candidate’s gross salary in dollars annually. |
+| `contract_type` | `string \| null` | No | Candidate’s contract type. |
+| `do_not_contact` | `boolean \| null` | No | If `true`, the employer will not be contacted about the Candidate. |
+| `start_date` | `string \| number \| null` | No | Candidate’s start date with the employer. |
+| `end_date` | `string \| number \| null` | No | Candidate’s end date with the employer. |
+| `employer_url` | `string \| number \| null` | No | Employer’s website. |
+| `address` | `object \| null` | No | — |
+| `manager` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  street?: string | number | null,
+  unit?: string | number | null,
+  city?: string | number | null,
+  state?: string | number | null,
+  zipcode?: string | number | null,
+  country?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="manager full type">
+
+```text
+{
+  name?: string | number | null,
+  title?: string | number | null,
+  email?: string | number | null,
+  phone?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`employers.get`
+
+Retrieve an existing Employer. Returns an existing Employer with the input `candidate_id` or `employer_id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkr.api.employers.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employer_id` | `string` | Yes | The Employer's ID. |
+| `candidate_id` | `string` | Yes | The Candidate's ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | ID of the resource. |
+| `object` | `string \| null` | No | — |
+| `uri` | `string \| number \| null` | No | URI of the resource. |
+| `candidate_id` | `string \| number \| null` | No | ID of the Candidate being screened. |
+| `name` | `string \| number \| null` | No | Candidate’s employer’s name. |
+| `position` | `string \| number \| null` | No | Candidate’s position or title. |
+| `salary` | `number \| string \| null` | No | Candidate’s gross salary in dollars annually. |
+| `contract_type` | `string \| null` | No | Candidate’s contract type. |
+| `do_not_contact` | `boolean \| null` | No | If `true`, the employer will not be contacted about the Candidate. |
+| `start_date` | `string \| number \| null` | No | Candidate’s start date with the employer. |
+| `end_date` | `string \| number \| null` | No | Candidate’s end date with the employer. |
+| `employer_url` | `string \| number \| null` | No | Employer’s website. |
+| `address` | `object \| null` | No | — |
+| `manager` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  street?: string | number | null,
+  unit?: string | number | null,
+  city?: string | number | null,
+  state?: string | number | null,
+  zipcode?: string | number | null,
+  country?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="manager full type">
+
+```text
+{
+  name?: string | number | null,
+  title?: string | number | null,
+  email?: string | number | null,
+  phone?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`employers.list`
+
+List existing Employers. Returns a list of existing Employers for the input `candidate_id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkr.api.employers.list({ candidate_id: '831374' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `candidate_id` | `string` | Yes | Returns the list of employers for the input `candidate_id`. |
+| `page` | `number \| null` | No | Specifies the page number to retrieve. |
+| `per_page` | `number \| null` | No | Indicates how many records each page should contain. The default value is 25 records. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `object` | `string \| null` | No | A list |
+| `count` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  object?: string | null,
+  uri?: string | number | null,
+  candidate_id?: string | number | null,
+  name?: string | number | null,
+  position?: string | number | null,
+  salary?: number | string | null,
+  contract_type?: string | null,
+  do_not_contact?: boolean | null,
+  start_date?: string | number | null,
+  end_date?: string | number | null,
+  employer_url?: string | number | null,
+  address?: {
+    street?: string | number | null,
+    unit?: string | number | null,
+    city?: string | number | null,
+    state?: string | number | null,
+    zipcode?: string | number | null,
+    country?: string | number | null
+  } | null,
+  manager?: {
+    name?: string | number | null,
+    title?: string | number | null,
+    email?: string | number | null,
+    phone?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
