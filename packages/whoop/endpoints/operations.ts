@@ -214,6 +214,11 @@ export function createWhoopOperation<Id extends WhoopOperationId>(
 						...(answer.body === undefined ? {} : { body: answer.body }),
 					});
 				}
+				if (answer.unreadable) {
+					throw new Error(
+						`WHOOP ${id} answered ${answer.status}, but its body could not be read; call it again`,
+					);
+				}
 				// Y105: an empty 2xx (a day with no data) is an answer, not an error.
 				if (answer.body === undefined) {
 					return done({ noData: true, status: answer.status });
