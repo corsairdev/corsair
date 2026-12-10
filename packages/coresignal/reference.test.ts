@@ -493,12 +493,14 @@ it('masks the destination in a landed subscription answer of another shape', asy
 });
 
 it('returns no text of a landed subscription answer that is not JSON', async () => {
-	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
-		new Response(
-			'{"webhook_url":"https:\\/\\/hooks.example\\/private?token=abc"',
-			{ status: 201 },
-		),
-	);
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			new Response(
+				'{"webhook_url":"https:\\/\\/hooks.example\\/private?token=abc"',
+				{ status: 201 },
+			),
+		);
 	await expect(
 		api.subscriptions.renew({
 			subscription_id: 'c8e295c0-2f85-473d-8bef-350526e6b30a',
