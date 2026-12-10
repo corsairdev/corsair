@@ -109,15 +109,15 @@ await corsair.dbtcloud.api.environmentVariables.create({
 
 `environmentVariables.createBulk`
 
-Create several project environment variables at once, each with values per environment.
+Create project environment variables: `env_var` is one variable or a list, each keyed by `new_name`, with its project default (`project`) and a value per environment name. Needs approval: A value of null or an empty string deletes the variable's override in that environment.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.dbtcloud.api.environmentVariables.createBulk({
 	account_id: 43786,
 	project_id: 270542,
-	env_var: [{ new_name: 'DBT_TARGET_SCHEMA_V2' }],
+	env_var: [{ new_name: 'DBT_TARGET_SCHEMA', project: 'analytics', Production: 'analytics_prod' }],
 });
 ```
 
@@ -579,15 +579,15 @@ await corsair.dbtcloud.api.environmentVariables.update({
 
 `environmentVariables.updateBulk`
 
-Update several project environment variables at once (rename them or change their values).
+Update one project environment variable (`env_vars`, keyed by its current `name`): rename it (`new_name`) or set its value per environment name or value id. Needs approval: A value of null or an empty string deletes the variable's override in that environment.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.dbtcloud.api.environmentVariables.updateBulk({
 	account_id: 43786,
 	project_id: 270542,
-	env_vars: { name: 'Analytics' },
+	env_vars: { name: 'DBT_TARGET_SCHEMA', Production: 'analytics_prod_v2' },
 });
 ```
 

@@ -20,12 +20,12 @@ Replace a group's permission sets (each a permission set, optionally limited to 
 await corsair.dbtcloud.api.groups.assignPermissions({
 	account_id: 43786,
 	group_id: 531,
-	'': [{
+	permissions: [{
 		account_id: 43786,
-		all_projects: true,
 		group_id: 531,
-		permission_set: 'account_admin',
-		writable_environment_categories: ['development', 'staging'],
+		all_projects: true,
+		permission_set: 'analyst',
+		writable_environment_categories: ['development'],
 	}],
 });
 ```
@@ -36,10 +36,10 @@ await corsair.dbtcloud.api.groups.assignPermissions({
 |------|------|----------|-------------|
 | `account_id` | `number` | Yes | — |
 | `group_id` | `number` | Yes | — |
-| `` | `object[]` | Yes | — |
+| `permissions` | `object[]` | Yes | — |
 
 <AccordionGroup>
-<Accordion title=" full type">
+<Accordion title="permissions full type">
 
 ```text
 {
@@ -50,7 +50,7 @@ await corsair.dbtcloud.api.groups.assignPermissions({
   permission_set: account_admin | account_viewer | admin | analyst | analyst_read | billing_admin | cost_insights_admin | cost_insights_viewer | cost_management_admin | cost_management_viewer | database_admin | developer | fusion_admin | git_admin | job_admin | job_creator | job_runner | job_viewer | manage_marketplace_apps | member | metadata_only | notification_manager | owner | project_creator | readonly | scim_only | security_admin | semantic_layer_only | stakeholder | team_admin | webhooks_only,
   permission_level?: number,
   state?: number,
-  writable_environment_categories: string[]
+  writable_environment_categories: (development | staging | production | other | all)[]
 }[]
 ```
 </Accordion>
@@ -309,7 +309,7 @@ await corsair.dbtcloud.api.groups.get({ account_id: 43786, id: 1 });
 |------|------|----------|-------------|
 | `account_id` | `number` | Yes | — |
 | `id` | `number` | Yes | — |
-| `include_related` | `string` | No | Comma-separated list of related objects to include in the response. Available: group_permissions. |
+| `include_related` | `group_permissions[]` | No | Related objects to include in the answer: `group_permissions`. |
 
 
 
@@ -383,7 +383,7 @@ await corsair.dbtcloud.api.groups.list({ account_id: 43786 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `account_id` | `number` | Yes | — |
-| `include_related` | `string` | No | Comma-separated list of related objects to include in the response. Available: group_permissions. |
+| `include_related` | `group_permissions[]` | No | Related objects to include in the answer: `group_permissions`. |
 | `limit` | `number` | No | — |
 | `name` | `string` | No | — |
 | `name__icontains` | `string` | No | — |

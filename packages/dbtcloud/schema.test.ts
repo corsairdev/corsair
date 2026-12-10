@@ -12,7 +12,7 @@ import {
 import { DBTCLOUD_OPERATION_IDS } from './endpoints/operation-types';
 
 const ids = dbtcloudOperations.map((operation) => operation.id);
-const OPERATION_COUNT = 201;
+const OPERATION_COUNT = 202;
 
 describe('dbtcloud-manifest.json', () => {
 	it('matches the manifest schema', () => {
@@ -169,7 +169,7 @@ describe('risk levels (R8)', () => {
 			)
 			.map((o) => o.id)
 			.sort();
-		expect(reads).toEqual([]);
+		expect(reads).toEqual(['discovery.query']);
 	});
 
 	it('gives every operation a description', () => {

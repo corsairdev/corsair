@@ -63,6 +63,24 @@ describe('dbtcloud plugin', () => {
 		).resolves.toBe('dbtc_option-token');
 	});
 
+	it('sends a stored key without a stored URL to cloud.getdbt.com, never the option URL (Y37)', async () => {
+		const key = await keyBuilderOf(
+			dbtcloud({ accessUrl: 'https://emea.dbt.com' }),
+		)(
+			{
+				keys: {
+					get_api_key: () => Promise.resolve('dbtc_stored-token'),
+					get_access_url: () => Promise.resolve(null),
+				},
+			},
+			'endpoint',
+		);
+		expect(JSON.parse(key)).toEqual({
+			key: 'dbtc_stored-token',
+			accessUrl: 'https://cloud.getdbt.com',
+		});
+	});
+
 	it('never pairs an option key with the stored access URL (Y37)', async () => {
 		const plugin = dbtcloud({ key: 'dbtc_option-token' });
 		const key = await keyBuilderOf(plugin)(
@@ -129,9 +147,19 @@ describe('dbtcloud plugin', () => {
 			'https://cloud.getdbt.com:8443',
 			'https://cloud.getdbt.com/api/v2',
 			'https://cloud.getdbt.com?x=1',
+			// dbt's own sites, never an account's API (review 5 #7).
+			'https://www.getdbt.com',
+			'https://docs.getdbt.com',
+			'https://status.getdbt.com',
+			'https://login.dbt.com',
+			'https://www.dbt.com',
+			'https://ab123.us9.dbt.com',
 		]) {
 			await expect(build(bad)).rejects.toThrow('Invalid dbt Cloud access URL');
 		}
+		await expect(build('ab123.jp1.dbt.com')).resolves.toContain(
+			'https://ab123.jp1.dbt.com',
+		);
 		await expect(build('https://au.dbt.com')).resolves.toContain(
 			'https://au.dbt.com',
 		);

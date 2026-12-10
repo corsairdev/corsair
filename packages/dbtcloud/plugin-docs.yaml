@@ -4,44 +4,46 @@
 displayName: dbt Cloud
 domain: getdbt.com
 category: analytics
-description: "Run dbt Cloud jobs and read their runs and artifacts, and manage projects, environments, connections, credentials, users, groups, tokens, SCIM and webhooks through the Administrative API v2 and v3 (201 operations)."
+description: "Run dbt Cloud jobs and read their runs and artifacts, and manage projects, environments, connections, credentials, users, groups, tokens, SCIM and webhooks through the Administrative API v2 and v3 (202 operations)."
 recommendedAuth: api_key
 overviewNote: |
   One account, one token: a service account token (Account settings > Service tokens) or a personal access token, stored as `api_key` and sent as `Authorization: Bearer <token>`. Most operations take the dbt Cloud `account_id` (accounts.list shows the accounts a token reaches).
 
-  Store the account's access URL as `access_url` (Account settings > Account information > Access URLs), such as `https://ab123.us1.dbt.com` or `https://emea.dbt.com`. Accounts that store none use `https://cloud.getdbt.com`. Hosts outside dbt's own domains (`*.getdbt.com`, `*.dbt.com`) are refused, so the token only goes to dbt.
+  Store the account's access URL as `access_url` (Account settings > Account information > Access URLs), such as `https://ab123.us1.dbt.com` or `https://emea.dbt.com`. Accounts that store none use `https://cloud.getdbt.com`. Only dbt's API hosts are accepted: cloud.getdbt.com, emea.dbt.com, au.dbt.com, a cell host (`ACCOUNT_PREFIX.us1.dbt.com` and the other regions) or a single-tenant vanity host under getdbt.com; dbt's sites (www, docs, status and the like) are refused, so the token only goes to an API host.
+
+  `discovery.query` runs a read-only GraphQL query on the Discovery API (models, lineage, test and run results) at the account's metadata host (`metadata.cloud.getdbt.com`, `ab123.metadata.us1.dbt.com`). It takes a personal access token, or a service token with Metadata Only (or Semantic Layer Only) permission.
 
   dbt allows 5,000 Administrative API requests a minute per account and answers 429 with a five-minute cooldown past it; SCIM user creates and replaces allow 20 every 5 seconds.
 
-  Webhooks: `webhooks.create` returns the subscription's `hmac_secret`. Store it on the account as `webhook_signature`, with the numeric dbt Cloud `account_id`: deliveries (`job.run.started`, `job.run.completed`, `job.run.errored`) name their account, which routes them to this connection, and are verified with that secret. dbt only returns `hmac_secret` from `webhooks.create`.
+  Webhooks: `webhooks.create` returns the subscription's `hmac_secret`. Store it on the account as `webhook_signature` (one secret, used whole), with the numeric dbt Cloud `account_id`: deliveries (`job.run.started`, `job.run.completed`, `job.run.errored`) name their account, which routes them to this connection, and are verified with that secret. dbt only returns `hmac_secret` from `webhooks.create`. A delivery that arrives before the secret is stored gets a 503, so dbt retries it.
 examples:
   read:
     path: runs.list
     title: List recent runs of a job
     args: {"account_id": 43786, "job_definition_id": 567183, "order_by": "-id", "limit": 10}
   write:
-    path: jobs.rerun
-    title: Rerun a failed job from the point of failure
-    args: {"account_id": 43786, "job_id": 567183}
+    path: environmentVariables.create
+    title: Add a project environment variable
+    args: {"account_id": 43786, "project_id": 270542, "name": "DBT_TARGET_SCHEMA", "type": "project", "display_value": "analytics"}
 apiExamples:
   accounts.get:
     args: {"account_id": 43786}
   accounts.list:
     args: {}
   accounts.patch:
-    args: {"account_id": 43786, "default_license_type": "developer", "name": "Acme Analytics"}
+    args: {"account_id": 43786, "default_license_type": "read_only", "name": "Acme Analytics"}
   accounts.update:
-    args: {"account_id": 43786, "default_license_type": "developer", "name": "Acme Analytics"}
+    args: {"account_id": 43786, "default_license_type": "read_only", "name": "Acme Analytics"}
   adapters.create:
-    args: {"account_id": 43786, "project_id": 270542, "adapter_version": "apache_spark_v0", "metadata_json": {"type": "snowflake"}}
+    args: {"account_id": 43786, "project_id": 270542, "adapter_version": "databricks_v0", "metadata_json": {"type": "databricks"}}
   adapters.delete:
     args: {"account_id": 43786, "id": 1, "project_id": 270542}
   adapters.get:
     args: {"account_id": 43786, "id": 1, "project_id": 270542}
   adapters.getSchema:
-    args: {"adapter_version": "apache_spark_v0"}
+    args: {"adapter_version": "databricks_v0"}
   adapters.update:
-    args: {"account_id": 43786, "id": 1, "project_id": 270542, "adapter_version": "apache_spark_v0", "metadata_json": {"type": "snowflake"}}
+    args: {"account_id": 43786, "id": 1, "project_id": 270542, "adapter_version": "databricks_v0", "metadata_json": {"type": "databricks"}}
   analyticsCredentials.create:
     args: {"account_id": 43786, "connection_id": 213409, "config": {"user": "DBT_QUERY_HISTORY", "warehouse": "ANALYTICS_WH"}}
   analyticsCredentials.delete:
@@ -73,7 +75,7 @@ apiExamples:
   connections.update:
     args: {"account_id": 43786, "id": 213409, "name": "Snowflake prod"}
   credentials.create:
-    args: {"account_id": 43786, "project_id": 270542, "default_schema": "dbt_priya", "state": 1, "target_name": "dev", "threads": 1, "type": "postgres", "username": "DBT_TRANSFORMER"}
+    args: {"account_id": 43786, "project_id": 270542, "default_schema": "dbt_priya", "state": 1, "target_name": "dev", "threads": 4, "type": "postgres", "username": "DBT_TRANSFORMER"}
   credentials.delete:
     args: {"account_id": 43786, "id": 1, "project_id": 270542}
   credentials.get:
@@ -81,13 +83,15 @@ apiExamples:
   credentials.list:
     args: {"account_id": 43786, "project_id": 270542}
   credentials.replace:
-    args: {"account_id": 43786, "id": 1, "project_id": 270542, "default_schema": "dbt_priya", "state": 1, "target_name": "dev", "threads": 1, "type": "postgres", "username": "DBT_TRANSFORMER"}
+    args: {"account_id": 43786, "id": 1, "project_id": 270542, "default_schema": "dbt_priya", "state": 1, "target_name": "dev", "threads": 4, "type": "postgres", "username": "DBT_TRANSFORMER"}
   credentials.update:
-    args: {"account_id": 43786, "id": 1, "project_id": 270542, "default_schema": "dbt_priya", "state": 1, "target_name": "dev", "threads": 1, "type": "postgres", "username": "DBT_TRANSFORMER"}
+    args: {"account_id": 43786, "id": 1, "project_id": 270542, "default_schema": "dbt_priya", "state": 1, "target_name": "dev", "threads": 4, "type": "postgres", "username": "DBT_TRANSFORMER"}
+  discovery.query:
+    args: {"query": "{ environment(id: 218762) { applied { models(first: 10) { edges { node { name uniqueId executionInfo { lastRunStatus executeCompletedAt } } } } } } }"}
   environmentVariables.create:
     args: {"account_id": 43786, "project_id": 270542, "name": "DBT_TARGET_SCHEMA", "type": "project"}
   environmentVariables.createBulk:
-    args: {"account_id": 43786, "project_id": 270542, "env_var": [{"new_name": "DBT_TARGET_SCHEMA_V2"}]}
+    args: {"account_id": 43786, "project_id": 270542, "env_var": [{"new_name": "DBT_TARGET_SCHEMA", "project": "analytics", "Production": "analytics_prod"}]}
   environmentVariables.delete:
     args: {"account_id": 43786, "id": 1, "project_id": 270542}
   environmentVariables.deleteBulk:
@@ -101,11 +105,11 @@ apiExamples:
   environmentVariables.update:
     args: {"account_id": 43786, "id": 1, "project_id": 270542, "name": "Analytics", "type": "project"}
   environmentVariables.updateBulk:
-    args: {"account_id": 43786, "project_id": 270542, "env_vars": {"name": "Analytics"}}
+    args: {"account_id": 43786, "project_id": 270542, "env_vars": {"name": "DBT_TARGET_SCHEMA", "Production": "analytics_prod_v2"}}
   environments.clearSaoCache:
     args: {"account_id": 43786, "environment_id": 218762}
   environments.create:
-    args: {"account_id": 43786, "project_id": 270542, "dbt_version": "latest", "enable_dbt_state_model_lock": true, "name": "Production", "supports_docs": true, "type": "development", "use_custom_branch": true}
+    args: {"account_id": 43786, "project_id": 270542, "name": "Production", "type": "deployment", "deployment_type": "production", "dbt_version": "latest", "enable_dbt_state_model_lock": true, "supports_docs": true, "use_custom_branch": false}
   environments.delete:
     args: {"account_id": 43786, "id": 1, "project_id": 270542}
   environments.get:
@@ -125,7 +129,7 @@ apiExamples:
   favoriteAssets.list:
     args: {"account_id": 43786}
   githubApplications.create:
-    args: {"account_id": 43786, "github_base_url": "https://hooks.corsair.dev/events", "app_id": 1, "client_id": "Iv23liQ7mZ3n1xKp", "private_key": "github-app-private-key", "client_secret": "gh-app-client-secret-4c7e"}
+    args: {"account_id": 43786, "github_base_url": "https://github.com", "app_id": 1, "client_id": "Iv23liQ7mZ3n1xKp", "private_key": "-----BEGIN RSA PRIVATE KEY-----\n<the GitHub app private key>\n-----END RSA PRIVATE KEY-----", "client_secret": "gh-app-client-secret-4c7e"}
   githubApplications.delete:
     args: {"account_id": 43786, "id": 1}
   githubApplications.get:
@@ -133,9 +137,9 @@ apiExamples:
   githubApplications.list:
     args: {"account_id": 43786}
   githubApplications.update:
-    args: {"account_id": 43786, "id": 1, "client_id": "Iv23liQ7mZ3n1xKp"}
+    args: {"account_id": 43786, "id": 1, "github_base_url": "https://github.com"}
   groups.assignPermissions:
-    args: {"account_id": 43786, "group_id": 531, "": [{"account_id": 43786, "all_projects": true, "group_id": 531, "permission_set": "account_admin", "writable_environment_categories": ["development", "staging"]}]}
+    args: {"account_id": 43786, "group_id": 531, "permissions": [{"account_id": 43786, "group_id": 531, "all_projects": true, "permission_set": "analyst", "writable_environment_categories": ["development"]}]}
   groups.assignUser:
     args: {"account_id": 43786, "user_id": 82041}
   groups.create:
@@ -169,7 +173,7 @@ apiExamples:
   ipRestrictions.validateClientIpWithout:
     args: {"account_id": 43786, "id": 1, "rule_id": 77}
   jobs.create:
-    args: {"account_id": 43786, "environment_id": 218762, "errors_on_lint_failure": true, "execution": {"timeout_seconds": 1}, "generate_docs": true, "lifecycle_webhooks": true, "name": "Nightly build", "project_id": 270542, "run_compare_changes": true, "run_generate_sources": true, "run_lint": true, "settings": {"target_name": "prod", "threads": 1}, "triggers": {"github_webhook": true, "schedule": true}}
+    args: {"account_id": 43786, "environment_id": 218762, "errors_on_lint_failure": true, "execution": {"timeout_seconds": 3600}, "generate_docs": true, "lifecycle_webhooks": true, "name": "Nightly build", "project_id": 270542, "run_compare_changes": true, "run_generate_sources": true, "run_lint": true, "settings": {"target_name": "prod", "threads": 4}, "triggers": {"github_webhook": true, "schedule": true}}
   jobs.delete:
     args: {"account_id": 43786, "id": 1}
   jobs.get:
@@ -185,7 +189,7 @@ apiExamples:
   jobs.run:
     args: {"account_id": 43786, "job_id": 567183, "cause": "Triggered by the nightly scheduler"}
   jobs.update:
-    args: {"account_id": 43786, "id": 1, "environment_id": 218762, "errors_on_lint_failure": true, "execution": {"timeout_seconds": 1}, "generate_docs": true, "lifecycle_webhooks": true, "name": "Nightly build", "project_id": 270542, "run_compare_changes": true, "run_generate_sources": true, "run_lint": true, "settings": {"target_name": "prod", "threads": 1}, "triggers": {"github_webhook": true, "schedule": true}}
+    args: {"account_id": 43786, "id": 1, "environment_id": 218762, "errors_on_lint_failure": true, "execution": {"timeout_seconds": 3600}, "generate_docs": true, "lifecycle_webhooks": true, "name": "Nightly build", "project_id": 270542, "run_compare_changes": true, "run_generate_sources": true, "run_lint": true, "settings": {"target_name": "prod", "threads": 4}, "triggers": {"github_webhook": true, "schedule": true}}
   licenseMaps.create:
     args: {"account_id": 43786, "license_type": "developer"}
   licenseMaps.delete:
@@ -339,13 +343,13 @@ apiExamples:
   scim.groups.replace:
     args: {"account_id": 43786, "group_id": "531", "schemas": ["urn:ietf:params:scim:schemas:core:2.0:Group"], "displayName": "Analytics Engineers"}
   scim.groups.update:
-    args: {"account_id": 43786, "group_id": "531", "Operations": [{"op": "add"}]}
+    args: {"account_id": 43786, "group_id": "531", "schemas": ["urn:ietf:params:scim:api:messages:2.0:PatchOp"], "Operations": [{"op": "add", "path": "members", "value": [{"value": "82041"}]}]}
   scim.listResourceTypes:
     args: {"account_id": 43786}
   scim.listSchemas:
     args: {"account_id": 43786}
   scim.users.create:
-    args: {"account_id": 43786, "schemas": ["urn:ietf:params:scim:schemas:core:2.0:User"], "userName": "priya.natarajan@acmeanalytics.dev", "active": true, "name": {"givenName": "Priya", "familyName": "Natarajan"}, "emails": [{"value": "john.smith@acme.com", "primary": true}]}
+    args: {"account_id": 43786, "schemas": ["urn:ietf:params:scim:schemas:core:2.0:User"], "userName": "priya.natarajan@acmeanalytics.dev", "active": true, "name": {"givenName": "Priya", "familyName": "Natarajan"}, "emails": [{"value": "priya.natarajan@acmeanalytics.dev", "primary": true}]}
   scim.users.delete:
     args: {"account_id": 43786, "user_id": "82041"}
   scim.users.get:
@@ -383,7 +387,7 @@ apiExamples:
   serviceTokens.update:
     args: {"account_id": 43786, "id": 1, "name": "Airflow scheduler"}
   sshTunnels.create:
-    args: {"account_id": 43786, "connection_id": 213409, "hostname": "bastion.acmeanalytics.dev", "port": 1, "username": "dbtcloud"}
+    args: {"account_id": 43786, "connection_id": 213409, "hostname": "bastion.acmeanalytics.dev", "port": 22, "username": "dbtcloud"}
   sshTunnels.delete:
     args: {"account_id": 43786, "id": 1}
   sshTunnels.get:
@@ -391,7 +395,7 @@ apiExamples:
   sshTunnels.list:
     args: {"account_id": 43786}
   sshTunnels.update:
-    args: {"account_id": 43786, "id": 1, "connection_id": 213409, "hostname": "bastion.acmeanalytics.dev", "port": 1, "username": "dbtcloud"}
+    args: {"account_id": 43786, "id": 1, "connection_id": 213409, "hostname": "bastion.acmeanalytics.dev", "port": 22, "username": "dbtcloud"}
   userCredentials.create:
     args: {"user_id": 82041, "account_id": 43786, "credentials_id": 361870, "project_id": 270542}
   userCredentials.delete:

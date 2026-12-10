@@ -45,6 +45,7 @@ export const DBTCLOUD_OPERATION_IDS = [
 	'credentials.list',
 	'credentials.replace',
 	'credentials.update',
+	'discovery.query',
 	'environmentVariables.create',
 	'environmentVariables.createBulk',
 	'environmentVariables.delete',
@@ -534,6 +535,9 @@ export type DbtcloudV3GroupMemberComponentInput = {
 	display: string;
 };
 
+export type DbtcloudV3GroupPermissionListRequestInput =
+	Array<DbtcloudV3GroupPermissionRequestInput>;
+
 export type DbtcloudV3GroupPermissionRequestInput = {
 	account_id: number;
 	group_id: number;
@@ -544,7 +548,9 @@ export type DbtcloudV3GroupPermissionRequestInput = {
 	/** A value of 1 means this entity is active and a value of 2 means this entity is deleted */
 	state?: number;
 	/** Environment types the permission set can write to. Allowed values: development, other, staging, production, all. `other` is shown as General in the dbt UI. */
-	writable_environment_categories: Array<string>;
+	writable_environment_categories: Array<
+		'development' | 'staging' | 'production' | 'other' | 'all'
+	>;
 };
 
 /** A CIDR range in an IP restriction rule. Include `id` to update an existing range. */
@@ -4875,6 +4881,12 @@ export type DbtcloudOperationInputs = {
 		adapter_id?: number;
 		credential_details?: DbtcloudV3EncryptedJSONValueRequestInput;
 	};
+	'discovery.query': {
+		/** The GraphQL query (no mutations). */
+		query: string;
+		/** Values for the variables the query declares. */
+		variables?: Record<string, DbtcloudJsonValue>;
+	};
 	'environmentVariables.create': {
 		account_id: number;
 		project_id: number;
@@ -4977,8 +4989,10 @@ export type DbtcloudOperationInputs = {
 	'environments.get': {
 		account_id: number;
 		id: number;
-		/** Comma-separated list of related objects to include in the response. Available: project, connection, credentials, repository. */
-		include_related?: string;
+		/** Related objects to include in the answer: `project`, `connection`, `credentials`, `repository`. */
+		include_related?: Array<
+			'project' | 'connection' | 'credentials' | 'repository'
+		>;
 		project_id: number;
 	};
 	'environments.list': {
@@ -4989,8 +5003,10 @@ export type DbtcloudOperationInputs = {
 		deployment_type?: 'production' | 'staging';
 		deployment_type__in?: Array<'production' | 'staging'>;
 		id__gt?: number;
-		/** Comma-separated list of related objects to include in the response. Available: project, connection, credentials, repository. */
-		include_related?: string;
+		/** Related objects to include in the answer: `project`, `connection`, `credentials`, `repository`. */
+		include_related?: Array<
+			'project' | 'connection' | 'credentials' | 'repository'
+		>;
 		limit?: number;
 		name?: string;
 		name__icontains?: string;
@@ -5122,7 +5138,7 @@ export type DbtcloudOperationInputs = {
 	'groups.assignPermissions': {
 		account_id: number;
 		group_id: number;
-		'': Array<DbtcloudV3GroupPermissionRequestInput>;
+		permissions: DbtcloudV3GroupPermissionListRequestInput;
 	};
 	'groups.assignUser': {
 		account_id: number;
@@ -5152,13 +5168,13 @@ export type DbtcloudOperationInputs = {
 	'groups.get': {
 		account_id: number;
 		id: number;
-		/** Comma-separated list of related objects to include in the response. Available: group_permissions. */
-		include_related?: string;
+		/** Related objects to include in the answer: `group_permissions`. */
+		include_related?: Array<'group_permissions'>;
 	};
 	'groups.list': {
 		account_id: number;
-		/** Comma-separated list of related objects to include in the response. Available: group_permissions. */
-		include_related?: string;
+		/** Related objects to include in the answer: `group_permissions`. */
+		include_related?: Array<'group_permissions'>;
 		limit?: number;
 		name?: string;
 		name__icontains?: string;
@@ -5284,8 +5300,13 @@ export type DbtcloudOperationInputs = {
 		run_generate_sources: boolean;
 		run_lint: boolean;
 		errors_on_lint_failure: boolean;
-		/** List of cost optimization features to enable for this job. <br/><br/> <b>Valid values:</b> <ul> <li>"state_aware_orchestration" - Enable orchestration that adapts to state changes (Private beta, requires fusion)</li> <li>"efficient_testing" - Aggregate generic tests into a single query and reuse… */
-		cost_optimization_features?: Array<string>;
+		/** Cost optimization features to turn on for this job: `state_aware_orchestration` (Enable orchestration that adapts to state changes (Private beta, requires fusion)); `efficient_testing` (Aggregate generic tests into a single query and reuse redundant tests (Private beta, requires fusion));… */
+		cost_optimization_features?: Array<
+			| 'state_aware_orchestration'
+			| 'efficient_testing'
+			| 'dbt_state'
+			| 'inherit_environment'
+		>;
 		settings: DbtcloudV2JobDefinitionSettingsRequestInput;
 		triggers_on_draft_pr?: boolean;
 		triggers: DbtcloudV2JobDefinitionTriggersRequestInput;
@@ -5299,8 +5320,14 @@ export type DbtcloudOperationInputs = {
 	'jobs.get': {
 		account_id: number;
 		id: number;
-		/** A list of related objects to include in the response. Valid values are `environment`, `custom_environment_variables`, `most_recent_run`, `most_recent_completed_run`, and `fusion_readiness`. */
-		include_related?: string;
+		/** Related objects to include in the answer: `environment`, `custom_environment_variables`, `most_recent_run`, `most_recent_completed_run`, `fusion_readiness`. */
+		include_related?: Array<
+			| 'environment'
+			| 'custom_environment_variables'
+			| 'most_recent_run'
+			| 'most_recent_completed_run'
+			| 'fusion_readiness'
+		>;
 	};
 	'jobs.getLatestArtifact': {
 		account_id: number;
@@ -5313,8 +5340,14 @@ export type DbtcloudOperationInputs = {
 		account_id: number;
 		dbt_version__in?: Array<string>;
 		environment_id?: number;
-		/** A list of related objects to include in the response. Valid values are `environment`, `custom_environment_variables`, `most_recent_run`, `most_recent_completed_run`, and `fusion_readiness`. */
-		include_related?: string;
+		/** Related objects to include in the answer: `environment`, `custom_environment_variables`, `most_recent_run`, `most_recent_completed_run`, `fusion_readiness`. */
+		include_related?: Array<
+			| 'environment'
+			| 'custom_environment_variables'
+			| 'most_recent_run'
+			| 'most_recent_completed_run'
+			| 'fusion_readiness'
+		>;
 		/** Filters jobs by fusion readiness. When true, returns conformant or override-ready jobs. When false, returns non-ready jobs. */
 		is_fusion_ready?: boolean;
 		is_system?: boolean;
@@ -5357,8 +5390,17 @@ export type DbtcloudOperationInputs = {
 		non_native_pull_request_id?: number;
 		/** Overrides the destination schema in the configured target */
 		schema_override?: string;
-		/** Overrides the version of dbt. Allowed values are: fallback, extended, compatible, latest, fusion-fallback, fusion-extended, latest-fusion, fusion-stable, fusion-nightly */
-		dbt_version_override?: string;
+		/** Overrides the release track of dbt for this run. */
+		dbt_version_override?:
+			| 'fallback'
+			| 'extended'
+			| 'compatible'
+			| 'latest'
+			| 'fusion-fallback'
+			| 'fusion-extended'
+			| 'latest-fusion'
+			| 'fusion-stable'
+			| 'fusion-nightly';
 		/** Overrides the number of threads used */
 		threads_override?: number;
 		/** Overrides the `target.name` context variable */
@@ -5395,8 +5437,13 @@ export type DbtcloudOperationInputs = {
 		run_generate_sources: boolean;
 		run_lint: boolean;
 		errors_on_lint_failure: boolean;
-		/** List of cost optimization features to enable for this job. <br/><br/> <b>Valid values:</b> <ul> <li>"state_aware_orchestration" - Enable orchestration that adapts to state changes (Private beta, requires fusion)</li> <li>"efficient_testing" - Aggregate generic tests into a single query and reuse… */
-		cost_optimization_features?: Array<string>;
+		/** Cost optimization features to turn on for this job: `state_aware_orchestration` (Enable orchestration that adapts to state changes (Private beta, requires fusion)); `efficient_testing` (Aggregate generic tests into a single query and reuse redundant tests (Private beta, requires fusion));… */
+		cost_optimization_features?: Array<
+			| 'state_aware_orchestration'
+			| 'efficient_testing'
+			| 'dbt_state'
+			| 'inherit_environment'
+		>;
 		settings: DbtcloudV2JobDefinitionSettingsRequestInput;
 		triggers_on_draft_pr?: boolean;
 		triggers: DbtcloudV2JobDefinitionTriggersRequestInput;
@@ -5860,13 +5907,25 @@ export type DbtcloudOperationInputs = {
 	'projects.get': {
 		account_id: number;
 		id: number;
-		/** Comma-separated list of related objects to include in the response. Available: repository, connection, group_permissions, docs_job, freshness_job. */
-		include_related?: string;
+		/** Related objects to include in the answer: `repository`, `connection`, `group_permissions`, `docs_job`, `freshness_job`. */
+		include_related?: Array<
+			| 'repository'
+			| 'connection'
+			| 'group_permissions'
+			| 'docs_job'
+			| 'freshness_job'
+		>;
 	};
 	'projects.list': {
 		account_id: number;
-		/** Comma-separated list of related objects to include in the response. Available: repository, connection, group_permissions, docs_job, freshness_job. */
-		include_related?: string;
+		/** Related objects to include in the answer: `repository`, `connection`, `group_permissions`, `docs_job`, `freshness_job`. */
+		include_related?: Array<
+			| 'repository'
+			| 'connection'
+			| 'group_permissions'
+			| 'docs_job'
+			| 'freshness_job'
+		>;
 		limit?: number;
 		name__icontains?: string;
 		offset?: number;
@@ -5924,14 +5983,14 @@ export type DbtcloudOperationInputs = {
 	'repositories.get': {
 		account_id: number;
 		id: number;
-		/** Comma-separated list of related objects to include in the response. Available: deploy_key. */
-		include_related?: string;
+		/** Related objects to include in the answer: `deploy_key`. */
+		include_related?: Array<'deploy_key'>;
 		project_id: number;
 	};
 	'repositories.list': {
 		account_id: number;
-		/** Comma-separated list of related objects to include in the response. Available: deploy_key. */
-		include_related?: string;
+		/** Related objects to include in the answer: `deploy_key`. */
+		include_related?: Array<'deploy_key'>;
 		limit?: number;
 		offset?: number;
 		/** Field to order results by. Prefix with '-' for descending order. */
@@ -5967,8 +6026,20 @@ export type DbtcloudOperationInputs = {
 	'runs.get': {
 		account_id: number;
 		id: number;
-		/** A list of related objects to include in the response. Valid values are `trigger`, `job`, `environment`, `repository`, `run_steps`, `run_retries`, `used_repo_cache`, `repo_cache_restore`, `audit`, and `debug_logs`. If `debug_logs` is not provided, then the included debug logs will be truncated to… */
-		include_related?: string;
+		/** Related objects to include in the answer: `trigger`, `job`, `environment`, `repository`, `run_steps`, `run_retries`, `used_repo_cache`, `repo_cache_restore`, `audit`, `debug_logs`, `debug_logs`. Without `debug_logs`, debug logs are cut to their last 1,000 lines. */
+		include_related?: Array<
+			| 'trigger'
+			| 'job'
+			| 'environment'
+			| 'repository'
+			| 'run_steps'
+			| 'run_retries'
+			| 'used_repo_cache'
+			| 'repo_cache_restore'
+			| 'audit'
+			| 'debug_logs'
+			| 'debug_logs'
+		>;
 	};
 	'runs.getArtifact': {
 		account_id: number;
@@ -5988,8 +6059,8 @@ export type DbtcloudOperationInputs = {
 	'runs.getStep': {
 		account_id: number;
 		id: number;
-		/** A list of related objects to include in the response. Valid values are `trigger`, `job`, and `debug_logs`. If `debug_logs` is not provided, then the included debug logs will be truncated to the last 1,000 lines of the debug log output file. */
-		include_related?: string;
+		/** Related objects to include in the answer: `trigger`, `job`, `debug_logs`, `debug_logs`. Without `debug_logs`, debug logs are cut to their last 1,000 lines. */
+		include_related?: Array<'trigger' | 'job' | 'debug_logs' | 'debug_logs'>;
 	};
 	'runs.list': {
 		account_id: number;
@@ -6004,8 +6075,10 @@ export type DbtcloudOperationInputs = {
 		has_docs_generated?: boolean;
 		has_sources_generated?: boolean;
 		id__gt?: number;
-		/** A list of related objects to include in the response. Valid values are `trigger`, `job`, `audit`, and `debug_logs`. If `debug_logs` is not provided, then the included debug logs will be truncated to the last 1,000 lines of the debug log output file. */
-		include_related?: string;
+		/** Related objects to include in the answer: `trigger`, `job`, `audit`, `debug_logs`, `debug_logs`. Without `debug_logs`, debug logs are cut to their last 1,000 lines. */
+		include_related?: Array<
+			'trigger' | 'job' | 'audit' | 'debug_logs' | 'debug_logs'
+		>;
 		/** Filters the results to a specific Job */
 		job_definition_id?: number;
 		/** Pagination limit */
@@ -6324,13 +6397,13 @@ export type DbtcloudOperationInputs = {
 	};
 	'userCredentials.get': {
 		id: number;
-		/** Comma-separated list of related objects to include in the response. Available: credentials, project. */
-		include_related?: string;
+		/** Related objects to include in the answer: `credentials`, `project`. */
+		include_related?: Array<'credentials' | 'project'>;
 		user_id: number;
 	};
 	'userCredentials.list': {
-		/** Comma-separated list of related objects to include in the response. Available: credentials, project. */
-		include_related?: string;
+		/** Related objects to include in the answer: `credentials`, `project`. */
+		include_related?: Array<'credentials' | 'project'>;
 		user_id: number;
 	};
 	'userCredentials.update': {
@@ -6516,7 +6589,7 @@ export type DbtcloudOperationOutputs = {
 	'analyticsCredentials.update': DbtcloudV3AnalyticsCredentialsDetailResponse;
 	'auditLogs.createExport': DbtcloudV3AuditLogStartBulkExportResponseEnveloped;
 	'auditLogs.downloadCsv': FileOutput;
-	'auditLogs.getExportDownload': DbtcloudV3AuditLogBulkExportDownloadResponseEnveloped;
+	'auditLogs.getExportDownload': FileOutput;
 	'auditLogs.getExportStatus': DbtcloudV3AuditLogBulkExportStatusResponseEnveloped;
 	'auditLogs.list': DbtcloudV3PublicAuditLogListEnveloped;
 	'connections.create': DbtcloudV3AccountConnectionDetailResponse;
@@ -6536,6 +6609,10 @@ export type DbtcloudOperationOutputs = {
 	'credentials.list': DbtcloudV3CredentialsResponseListEnveloped;
 	'credentials.replace': DbtcloudV3CredentialsResponseEnveloped;
 	'credentials.update': DbtcloudV3CredentialsResponseEnveloped;
+	'discovery.query': {
+		data?: Record<string, DbtcloudJsonValue> | null;
+		errors?: Array<Record<string, DbtcloudJsonValue>> | null;
+	};
 	'environmentVariables.create': DbtcloudV3CustomEnvironmentVariableEnveloped;
 	'environmentVariables.createBulk': DbtcloudV3CustomEnvironmentVariableBulkResponseListEnveloped;
 	'environmentVariables.delete': {

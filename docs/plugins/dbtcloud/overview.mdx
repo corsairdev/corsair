@@ -1,22 +1,24 @@
 ---
 title: "dbt Cloud plugin"
 sidebarTitle: "Overview"
-description: "Run dbt Cloud jobs and read their runs and artifacts, and manage projects, environments, connections, credentials, users, groups, tokens, SCIM and webhooks through the Administrative API v2 and v3 (201 operations)."
+description: "Run dbt Cloud jobs and read their runs and artifacts, and manage projects, environments, connections, credentials, users, groups, tokens, SCIM and webhooks through the Administrative API v2 and v3 (202 operations)."
 ---
 
 Use **dbt Cloud** through Corsair: one client, typed API calls, and incoming webhooks.
 
 One account, one token: a service account token (Account settings &gt; Service tokens) or a personal access token, stored as `api_key` and sent as `Authorization: Bearer <token>`. Most operations take the dbt Cloud `account_id` (accounts.list shows the accounts a token reaches).
 
-Store the account's access URL as `access_url` (Account settings &gt; Account information &gt; Access URLs), such as `https://ab123.us1.dbt.com` or `https://emea.dbt.com`. Accounts that store none use `https://cloud.getdbt.com`. Hosts outside dbt's own domains (`*.getdbt.com`, `*.dbt.com`) are refused, so the token only goes to dbt.
+Store the account's access URL as `access_url` (Account settings &gt; Account information &gt; Access URLs), such as `https://ab123.us1.dbt.com` or `https://emea.dbt.com`. Accounts that store none use `https://cloud.getdbt.com`. Only dbt's API hosts are accepted: cloud.getdbt.com, emea.dbt.com, au.dbt.com, a cell host (`ACCOUNT_PREFIX.us1.dbt.com` and the other regions) or a single-tenant vanity host under getdbt.com; dbt's sites (www, docs, status and the like) are refused, so the token only goes to an API host.
+
+`discovery.query` runs a read-only GraphQL query on the Discovery API (models, lineage, test and run results) at the account's metadata host (`metadata.cloud.getdbt.com`, `ab123.metadata.us1.dbt.com`). It takes a personal access token, or a service token with Metadata Only (or Semantic Layer Only) permission.
 
 dbt allows 5,000 Administrative API requests a minute per account and answers 429 with a five-minute cooldown past it; SCIM user creates and replaces allow 20 every 5 seconds.
 
-Webhooks: `webhooks.create` returns the subscription's `hmac_secret`. Store it on the account as `webhook_signature`, with the numeric dbt Cloud `account_id`: deliveries (`job.run.started`, `job.run.completed`, `job.run.errored`) name their account, which routes them to this connection, and are verified with that secret. dbt only returns `hmac_secret` from `webhooks.create`.
+Webhooks: `webhooks.create` returns the subscription's `hmac_secret`. Store it on the account as `webhook_signature` (one secret, used whole), with the numeric dbt Cloud `account_id`: deliveries (`job.run.started`, `job.run.completed`, `job.run.errored`) name their account, which routes them to this connection, and are verified with that secret. dbt only returns `hmac_secret` from `webhooks.create`. A delivery that arrives before the secret is stored gets a 503, so dbt retries it.
 
 **What you get:**
 
-- 201 typed API operations
+- 202 typed API operations
 - 3 incoming webhook event types
 
 ## Setup
@@ -116,11 +118,17 @@ await tenant.dbtcloud.api.runs.list({
 ```
 
 
-**Rerun a failed job from the point of failure**
+**Add a project environment variable**
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.dbtcloud.api.jobs.rerun({ account_id: 43786, job_id: 567183 });
+await tenant.dbtcloud.api.environmentVariables.create({
+	account_id: 43786,
+	project_id: 270542,
+	name: 'DBT_TARGET_SCHEMA',
+	type: 'project',
+	display_value: 'analytics',
+});
 ```
 
 

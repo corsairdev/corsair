@@ -30,10 +30,16 @@ const OperationSchema = z
 		response: z.enum(['json', 'file', 'empty']),
 		/** A JSON route that may also answer with no body. */
 		emptyOk: z.literal(true).optional(),
+		/** The input field that holds the whole body (a JSON array, a file). */
+		bodyField: z.string().optional(),
+		/** Path fields the JSON body declares too (`account_id`): sent in both (Y99). */
+		pathInBody: z.array(z.string()).optional(),
 		/** The content types a `file` route documents. */
 		fileTypes: z.array(z.string()).optional(),
 		/** A route the vendor is slow to answer: its own request timeout. */
 		timeoutMs: z.number().int().positive().optional(),
+		/** A route whose 429 means a daily quota is spent: sent once, never retried. */
+		singleAttempt: z.literal(true).optional(),
 		input: OpenApiSchemaDocument,
 		output: OpenApiSchemaDocument.optional(),
 	})

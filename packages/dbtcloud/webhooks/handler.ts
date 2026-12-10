@@ -72,29 +72,22 @@ export function dbtcloudEventOf(request: Delivery): string | undefined {
 /**
  * Checks the `Authorization` header: the hex HMAC-SHA256 of the raw body keyed
  * with the webhook's secret (the `hmac_secret` webhooks.create returned; "Validate
- * a webhook"). `secrets` may hold several, separated by whitespace (one per
- * webhook).
+ * a webhook"). The secret is used whole, as stored (Y90).
  */
 export function verifyDbtcloudSignature(
 	rawBody: string,
 	signature: string | undefined,
-	secrets: string,
+	secret: string,
 ): boolean {
 	const hex = signature?.trim() ?? '';
-	if (!/^[0-9a-f]{64}$/i.test(hex)) return false;
+	if (!secret || !/^[0-9a-f]{64}$/i.test(hex)) return false;
 	const received = Buffer.from(hex, 'hex');
-	return secrets
-		.split(/\s+/)
-		.filter(Boolean)
-		.some((secret) => {
-			const expected = createHmac('sha256', secret)
-				.update(rawBody, 'utf8')
-				.digest();
-			return (
-				received.length === expected.length &&
-				timingSafeEqual(received, expected)
-			);
-		});
+	const expected = createHmac('sha256', secret)
+		.update(rawBody, 'utf8')
+		.digest();
+	return (
+		received.length === expected.length && timingSafeEqual(received, expected)
+	);
 }
 
 /** A dbt Cloud delivery: a job event body, signed in the `Authorization` header. */
@@ -139,6 +132,15 @@ export function webhook<S extends z.ZodType>(
 			dbtcloudEventOf({ rawBody: request.body, payload: request.body }) ===
 			event,
 		handler: async (ctx, request) => {
+			// No secret stored is our side's fault: a 5xx makes dbt retry the
+			// delivery, which then verifies once the secret is saved (Y96).
+			if (request.hubVerified !== true && !ctx.key) {
+				return {
+					success: false,
+					statusCode: 503,
+					error: 'No dbt Cloud webhook secret is stored for this account',
+				};
+			}
 			const verified =
 				request.hubVerified === true ||
 				verifyDbtcloudSignature(

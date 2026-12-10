@@ -8,7 +8,7 @@ description: "API reference for the dbt Cloud plugin in Corsair: every `dbtcloud
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
-dbt Cloud has 201 operations, too many for one page, so each resource has its own page. The tables below list every operation and link to its reference.
+dbt Cloud has 202 operations, too many for one page, so each resource has its own page. The tables below list every operation and link to its reference.
 
 ## Accounts
 
@@ -18,8 +18,8 @@ Reference: [Accounts](/plugins/dbtcloud/api/accounts)
 |-----------|------|---------|
 | [`accounts.get`](/plugins/dbtcloud/api/accounts#get) | `read` | Retrieve an Account. |
 | [`accounts.list`](/plugins/dbtcloud/api/accounts#list) | `read` | List the Accounts that your API Token is authorized to access. |
-| [`accounts.patch`](/plugins/dbtcloud/api/accounts#patch) | `write` | Partial Account update. |
-| [`accounts.update`](/plugins/dbtcloud/api/accounts#update) | `write` | Replace the account's settings (name, run slots, lock and docs settings) with the values sent. |
+| [`accounts.patch`](/plugins/dbtcloud/api/accounts#patch) | `destructive` | Update the account's name and the license type new users get when nothing else decides it (`default_license_type`). |
+| [`accounts.update`](/plugins/dbtcloud/api/accounts#update) | `destructive` | Replace the account's name and the license type new users get when nothing else decides it (`default_license_type`). |
 
 ## Adapters
 
@@ -30,7 +30,7 @@ Reference: [Adapters](/plugins/dbtcloud/api/adapters)
 | [`adapters.create`](/plugins/dbtcloud/api/adapters#create) | `write` | Create a new adapter for a project. |
 | [`adapters.delete`](/plugins/dbtcloud/api/adapters#delete) | `destructive` · irreversible | Delete an adapter. |
 | [`adapters.get`](/plugins/dbtcloud/api/adapters#get) | `read` | Get an adapter by ID. |
-| [`adapters.getSchema`](/plugins/dbtcloud/api/adapters#getschema) | `read` | " Fetch the schema for a given adapter. |
+| [`adapters.getSchema`](/plugins/dbtcloud/api/adapters#getschema) | `read` | Get the settings schema of an adapter version: the fields its connections and credentials take. |
 | [`adapters.update`](/plugins/dbtcloud/api/adapters#update) | `destructive` | Update an adapter record (the warehouse type and its settings) on a project. |
 
 ## Analytics Credentials
@@ -40,9 +40,9 @@ Reference: [Analytics Credentials](/plugins/dbtcloud/api/analytics-credentials)
 | Operation | Risk | Summary |
 |-----------|------|---------|
 | [`analyticsCredentials.create`](/plugins/dbtcloud/api/analytics-credentials#create) | `destructive` | Create a new Analytics Credentials. |
-| [`analyticsCredentials.delete`](/plugins/dbtcloud/api/analytics-credentials#delete) | `destructive` · irreversible | Delete an existing Analytics Credentials Detail View. |
+| [`analyticsCredentials.delete`](/plugins/dbtcloud/api/analytics-credentials#delete) | `destructive` · irreversible | Delete an existing Analytics Credentials. |
 | [`analyticsCredentials.get`](/plugins/dbtcloud/api/analytics-credentials#get) | `read` | Retrieve details of a specific Analytics Credentials. |
-| [`analyticsCredentials.list`](/plugins/dbtcloud/api/analytics-credentials#list) | `read` | List all Analytics Credentialss. |
+| [`analyticsCredentials.list`](/plugins/dbtcloud/api/analytics-credentials#list) | `read` | List all Analytics Credentials. |
 | [`analyticsCredentials.update`](/plugins/dbtcloud/api/analytics-credentials#update) | `destructive` | Update an existing Analytics Credentials. |
 
 ## Audit Logs
@@ -53,7 +53,7 @@ Reference: [Audit Logs](/plugins/dbtcloud/api/audit-logs)
 |-----------|------|---------|
 | [`auditLogs.createExport`](/plugins/dbtcloud/api/audit-logs#createexport) | `write` | Submit a bulk export request. |
 | [`auditLogs.downloadCsv`](/plugins/dbtcloud/api/audit-logs#downloadcsv) | `read` | Download recent audit log events as a CSV file (Enterprise accounts). |
-| [`auditLogs.getExportDownload`](/plugins/dbtcloud/api/audit-logs#getexportdownload) | `destructive` | Download a bulk export of audit log events. |
+| [`auditLogs.getExportDownload`](/plugins/dbtcloud/api/audit-logs#getexportdownload) | `read` | Download a bulk export of audit log events. |
 | [`auditLogs.getExportStatus`](/plugins/dbtcloud/api/audit-logs#getexportstatus) | `read` | Check the status of a bulk export request. |
 | [`auditLogs.list`](/plugins/dbtcloud/api/audit-logs#list) | `read` | Fetch paginated audit log events. |
 
@@ -64,9 +64,9 @@ Reference: [Connections](/plugins/dbtcloud/api/connections)
 | Operation | Risk | Summary |
 |-----------|------|---------|
 | [`connections.create`](/plugins/dbtcloud/api/connections#create) | `destructive` | Create a new Account Connection. |
-| [`connections.delete`](/plugins/dbtcloud/api/connections#delete) | `destructive` · irreversible | Delete an existing Account Connection Delete. |
+| [`connections.delete`](/plugins/dbtcloud/api/connections#delete) | `destructive` · irreversible | Delete an existing account connection. |
 | [`connections.get`](/plugins/dbtcloud/api/connections#get) | `read` | Retrieve details of a specific Account Connection. |
-| [`connections.list`](/plugins/dbtcloud/api/connections#list) | `read` | List all Account Connections. |
+| [`connections.list`](/plugins/dbtcloud/api/connections#list) | `read` | List all account connections. |
 | [`connections.update`](/plugins/dbtcloud/api/connections#update) | `destructive` | Update an existing Account Connection. |
 
 ## Credentials
@@ -81,6 +81,14 @@ Reference: [Credentials](/plugins/dbtcloud/api/credentials)
 | [`credentials.list`](/plugins/dbtcloud/api/credentials#list) | `read` | List the credentials for a given project. |
 | [`credentials.replace`](/plugins/dbtcloud/api/credentials#replace) | `destructive` | Update a set of credentials. |
 | [`credentials.update`](/plugins/dbtcloud/api/credentials#update) | `destructive` | Partially update a set of credentials. |
+
+## Discovery
+
+Reference: [Discovery](/plugins/dbtcloud/api/discovery)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`discovery.query`](/plugins/dbtcloud/api/discovery#query) | `read` | Run a GraphQL query against the dbt Discovery API: models, sources, tests, exposures, lineage and run results of an environment… |
 
 ## Environments
 
@@ -102,14 +110,14 @@ Reference: [Environment Variables](/plugins/dbtcloud/api/environment-variables)
 | Operation | Risk | Summary |
 |-----------|------|---------|
 | [`environmentVariables.create`](/plugins/dbtcloud/api/environment-variables#create) | `write` | Create a project environment variable (name starting `DBT_`) with its project-wide default value. |
-| [`environmentVariables.createBulk`](/plugins/dbtcloud/api/environment-variables#createbulk) | `write` | Create several project environment variables at once, each with values per environment. |
+| [`environmentVariables.createBulk`](/plugins/dbtcloud/api/environment-variables#createbulk) | `destructive` | Create project environment variables: `env_var` is one variable or a list, each keyed by `new_name`, with its project default (`project`)… |
 | [`environmentVariables.delete`](/plugins/dbtcloud/api/environment-variables#delete) | `destructive` · irreversible | Delete a project environment variable. |
 | [`environmentVariables.deleteBulk`](/plugins/dbtcloud/api/environment-variables#deletebulk) | `destructive` · irreversible | Delete several project environment variables at once, by id. |
 | [`environmentVariables.listForEnvironments`](/plugins/dbtcloud/api/environment-variables#listforenvironments) | `read` | List the project's environment variables with each environment's value and the project default. |
 | [`environmentVariables.listForJob`](/plugins/dbtcloud/api/environment-variables#listforjob) | `read` | List the environment variables a job runs with: the job's overrides, its environment's values and the project defaults. |
 | [`environmentVariables.listForUser`](/plugins/dbtcloud/api/environment-variables#listforuser) | `read` | List the environment variables a user's development credentials override. |
 | [`environmentVariables.update`](/plugins/dbtcloud/api/environment-variables#update) | `write` | Update a project environment variable's name, default or per-environment values. |
-| [`environmentVariables.updateBulk`](/plugins/dbtcloud/api/environment-variables#updatebulk) | `write` | Update several project environment variables at once (rename them or change their values). |
+| [`environmentVariables.updateBulk`](/plugins/dbtcloud/api/environment-variables#updatebulk) | `destructive` | Update one project environment variable (`env_vars`, keyed by its current `name`): rename it (`new_name`) or set its value per environment… |
 
 ## Extended Attributes
 
@@ -192,7 +200,7 @@ Reference: [Jobs](/plugins/dbtcloud/api/jobs)
 | [`jobs.getLatestArtifact`](/plugins/dbtcloud/api/jobs#getlatestartifact) | `read` | Download an artifact (such as `manifest.json`) of the job's latest run that matches the filters. |
 | [`jobs.list`](/plugins/dbtcloud/api/jobs#list) | `read` | List jobs for the given account. |
 | [`jobs.listTimezones`](/plugins/dbtcloud/api/jobs#listtimezones) | `read` | The IANA timezone names a job schedule may use. |
-| [`jobs.rerun`](/plugins/dbtcloud/api/jobs#rerun) | `write` | Use this endpoint to retry a failed run for a job from the point of failure, if the run failed. |
+| [`jobs.rerun`](/plugins/dbtcloud/api/jobs#rerun) | `destructive` | Use this endpoint to retry a failed run for a job from the point of failure, if the run failed. |
 | [`jobs.run`](/plugins/dbtcloud/api/jobs#run) | `destructive` | Use this endpoint to kick off a run for a job. |
 | [`jobs.update`](/plugins/dbtcloud/api/jobs#update) | `destructive` | Update a job. |
 
@@ -360,7 +368,7 @@ Reference: [Runs](/plugins/dbtcloud/api/runs)
 | [`runs.getStep`](/plugins/dbtcloud/api/runs#getstep) | `read` | Retrieve the details of a specific step of a run. |
 | [`runs.list`](/plugins/dbtcloud/api/runs#list) | `read` | List runs for an account. |
 | [`runs.listArtifacts`](/plugins/dbtcloud/api/runs#listartifacts) | `read` | Retrieve the list of artifacts generated for a run. |
-| [`runs.retry`](/plugins/dbtcloud/api/runs#retry) | `write` | Use this endpoint to retry a failed run. |
+| [`runs.retry`](/plugins/dbtcloud/api/runs#retry) | `destructive` | Use this endpoint to retry a failed run. |
 
 ## Scim
 

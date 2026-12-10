@@ -93,16 +93,17 @@ const ERRORED = {
 };
 
 describe('signature', () => {
-	it('accepts the hex HMAC-SHA256 of the raw body under any of the stored secrets', () => {
+	it('accepts the hex HMAC-SHA256 of the raw body under the stored secret, used whole (Y90)', () => {
 		const { body, headers } = delivery(COMPLETED);
 		const signature = headers.authorization;
 		expect(verifyDbtcloudSignature(body, signature, SECRET)).toBe(true);
 		expect(verifyDbtcloudSignature(body, signature.toUpperCase(), SECRET)).toBe(
 			true,
 		);
+		// A secret is never split on spaces.
 		expect(
 			verifyDbtcloudSignature(body, signature, `old-secret ${SECRET}`),
-		).toBe(true);
+		).toBe(false);
 		expect(verifyDbtcloudSignature(body, signature, 'another-secret')).toBe(
 			false,
 		);
@@ -200,6 +201,48 @@ describe('processWebhook', () => {
 				},
 			},
 		});
+	});
+
+	it('takes a delivery Hub verified, and matches a Hub retry stored without the Authorization header (X49)', async () => {
+		const { body } = delivery(COMPLETED);
+		const retried = { headers: { 'content-type': 'application/json' }, body };
+		const hook = dbtcloudWebhooks.jobs.runCompleted;
+		// Hub stores deliveries without signature headers; the event still matches on the body.
+		expect(hook.match(retried as never)).toBe(true);
+		await expect(
+			hook.handler(
+				{ key: '' } as never,
+				{
+					...retried,
+					rawBody: body,
+					hubVerified: true,
+				} as never,
+			),
+		).resolves.toMatchObject({ success: true });
+		// Without Hub's check, the unsigned retry is refused.
+		await expect(
+			hook.handler(
+				{ key: SECRET } as never,
+				{
+					...retried,
+					rawBody: body,
+				} as never,
+			),
+		).resolves.toMatchObject({ success: false, statusCode: 401 });
+	});
+
+	it('answers 503 when no secret is stored, so dbt retries (Y96)', async () => {
+		const { headers, body } = delivery(COMPLETED);
+		await expect(
+			dbtcloudWebhooks.jobs.runCompleted.handler(
+				{ key: '' } as never,
+				{
+					headers,
+					body,
+					rawBody: body,
+				} as never,
+			),
+		).resolves.toMatchObject({ success: false, statusCode: 503 });
 	});
 
 	it('refuses a delivery signed with another secret', async () => {

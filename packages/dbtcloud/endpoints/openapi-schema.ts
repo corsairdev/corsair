@@ -579,16 +579,8 @@ export function getDbtcloudInputSchema(
 function buildOutputSchema(operation: DbtcloudOperationDefinition): z.ZodType {
 	if (operation.response === 'empty') return DbtcloudEmptyResponseSchema;
 	if (operation.response === 'file') return FileOutputSchema;
-	// The top-level response stays non-null: a null or empty body is malformed,
-	// unless the spec documents a bodiless 2xx for the route (`emptyOk`).
-	const schema = schemaFromOpenApi(
-		operation.output,
-		'response',
-		definitionCache,
-	);
-	return operation.emptyOk
-		? z.union([schema, DbtcloudEmptyResponseSchema])
-		: schema;
+	// The top-level response stays non-null: a null or empty body is malformed.
+	return schemaFromOpenApi(operation.output, 'response', definitionCache);
 }
 
 export function getDbtcloudOutputSchema(id: string): z.ZodType {
@@ -635,10 +627,11 @@ export const dbtcloudOutputSchemas = lazyRecord(getDbtcloudOutputSchema);
 /**
  * - `path`, `query`: the named parameter.
  * - `body`: one field of the JSON body (the default).
+ * - `rawBody`: the whole body (a JSON array or a file the route takes as-is).
  */
-export type DbtcloudFieldLocation = 'path' | 'query' | 'body';
+export type DbtcloudFieldLocation = 'path' | 'query' | 'body' | 'rawBody';
 
-const FIELD_LOCATIONS: readonly string[] = ['path', 'query', 'body'];
+const FIELD_LOCATIONS: readonly string[] = ['path', 'query', 'body', 'rawBody'];
 
 export type DbtcloudInputField = {
 	name: string;

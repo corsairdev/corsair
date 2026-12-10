@@ -12,7 +12,7 @@ Part of the [dbt Cloud API reference](/plugins/dbtcloud/api), which lists every 
 
 `jobs.create`
 
-Create a new job. Needs approval: Sets dbt commands the job runs on the warehouse, on a schedule or when triggered.
+Create a new job. Needs approval: Sets dbt commands the job runs on the warehouse, on a schedule or when triggered. Each successful model each run builds counts toward the plan's monthly models-built quota.
 
 **Risk:** `destructive`
 
@@ -21,7 +21,7 @@ await corsair.dbtcloud.api.jobs.create({
 	account_id: 43786,
 	environment_id: 218762,
 	errors_on_lint_failure: true,
-	execution: { timeout_seconds: 1 },
+	execution: { timeout_seconds: 3600 },
 	generate_docs: true,
 	lifecycle_webhooks: true,
 	name: 'Nightly build',
@@ -29,7 +29,7 @@ await corsair.dbtcloud.api.jobs.create({
 	run_compare_changes: true,
 	run_generate_sources: true,
 	run_lint: true,
-	settings: { target_name: 'prod', threads: 1 },
+	settings: { target_name: 'prod', threads: 4 },
 	triggers: { github_webhook: true, schedule: true },
 });
 ```
@@ -56,7 +56,7 @@ await corsair.dbtcloud.api.jobs.create({
 | `run_generate_sources` | `boolean` | Yes | — |
 | `run_lint` | `boolean` | Yes | — |
 | `errors_on_lint_failure` | `boolean` | Yes | — |
-| `cost_optimization_features` | `string[]` | No | List of cost optimization features to enable for this job. &lt;br/&gt;&lt;br/&gt; &lt;b&gt;Valid values:&lt;/b&gt; &lt;ul&gt; &lt;li&gt;"state_aware_orchestration" - Enable orchestration that adapts to state changes (Private beta, requires fusion)&lt;/li&gt; &lt;li&gt;"efficient_testing" - Aggregate generic tests into a single query and reuse redundant tests (Private beta, requires fusion)&lt;/li&gt; &lt;li&gt;"dbt_state" - Enable orchestration that adapts to state changes (does not require fusion)&lt;/li&gt; &lt;li&gt;"inherit_environment" - Inherit this job's settings from its environment. Must be sent on its own; it cannot be combined with any other value.&lt;/li&gt; &lt;/ul&gt; &lt;b&gt;Example:&lt;/b&gt; ["dbt_state"] |
+| `cost_optimization_features` | `(state_aware_orchestration \| efficient_testing \| dbt_state \| inherit_environment)[]` | No | Cost optimization features to turn on for this job: `state_aware_orchestration` (Enable orchestration that adapts to state changes (Private beta, requires fusion)); `efficient_testing` (Aggregate generic tests into a single query and reuse redundant tests (Private beta, requires fusion)); `dbt_state` (Enable orchestration that adapts to state changes (does not require fusion)); `inherit_environment` (Inherit this job's settings from its environment. Must be sent on its own; it cannot be combined with any other value). |
 | `settings` | `object` | Yes | — |
 | `triggers_on_draft_pr` | `boolean` | No | — |
 | `triggers` | `object` | Yes | — |
@@ -297,7 +297,7 @@ await corsair.dbtcloud.api.jobs.get({ account_id: 43786, id: 1 });
 |------|------|----------|-------------|
 | `account_id` | `number` | Yes | — |
 | `id` | `number` | Yes | — |
-| `include_related` | `string` | No | A list of related objects to include in the response. Valid values are `environment`, `custom_environment_variables`, `most_recent_run`, `most_recent_completed_run`, and `fusion_readiness`. |
+| `include_related` | `(environment \| custom_environment_variables \| most_recent_run \| most_recent_completed_run \| fusion_readiness)[]` | No | Related objects to include in the answer: `environment`, `custom_environment_variables`, `most_recent_run`, `most_recent_completed_run`, `fusion_readiness`. |
 
 
 
@@ -488,7 +488,7 @@ await corsair.dbtcloud.api.jobs.list({ account_id: 43786 });
 | `account_id` | `number` | Yes | — |
 | `dbt_version__in` | `string[]` | No | — |
 | `environment_id` | `number` | No | — |
-| `include_related` | `string` | No | A list of related objects to include in the response. Valid values are `environment`, `custom_environment_variables`, `most_recent_run`, `most_recent_completed_run`, and `fusion_readiness`. |
+| `include_related` | `(environment \| custom_environment_variables \| most_recent_run \| most_recent_completed_run \| fusion_readiness)[]` | No | Related objects to include in the answer: `environment`, `custom_environment_variables`, `most_recent_run`, `most_recent_completed_run`, `fusion_readiness`. |
 | `is_fusion_ready` | `boolean` | No | Filters jobs by fusion readiness. When true, returns conformant or override-ready jobs. When false, returns non-ready jobs. |
 | `is_system` | `boolean` | No | — |
 | `limit` | `number` | No | — |
@@ -717,9 +717,9 @@ await corsair.dbtcloud.api.jobs.listTimezones({ account_id: 43786 });
 
 `jobs.rerun`
 
-Use this endpoint to retry a failed run for a job from the point of failure, if the run failed. Otherwise trigger a new run. When this endpoint returns a successful response, a new run will be enqueued for the account. Users can poll the Get run endpoint to poll the run until it completes. After the run has completed, users can use the Get run artifact endpoint to download artifacts generated by the run.
+Use this endpoint to retry a failed run for a job from the point of failure, if the run failed. Otherwise trigger a new run. When this endpoint returns a successful response, a new run will be enqueued for the account. Users can poll the Get run endpoint to poll the run until it completes. After the run has completed, users can use the Get run artifact endpoint to download artifacts generated by the run. Needs approval: Starts a run: the failed run again from its point of failure, else a new run. It rebuilds the job's models on the warehouse, sends the job's notifications and webhooks, and can start jobs that run when it completes. Each successful model the run builds counts toward the plan's monthly models-built quota.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.dbtcloud.api.jobs.rerun({ account_id: 43786, job_id: 567183 });
@@ -927,7 +927,7 @@ await corsair.dbtcloud.api.jobs.rerun({ account_id: 43786, job_id: 567183 });
 
 `jobs.run`
 
-Use this endpoint to kick off a run for a job. When this endpoint returns a successful response, a new run will be enqueued for the account. Users can poll the Get run endpoint to poll the run until it completes. After the run has completed, users can use the Get run artifact endpoint to download artifacts generated by the run. Needs approval: Runs the job's dbt commands on the warehouse; `steps_override` and `schema_override` can run any dbt command or write to another schema.
+Use this endpoint to kick off a run for a job. When this endpoint returns a successful response, a new run will be enqueued for the account. Users can poll the Get run endpoint to poll the run until it completes. After the run has completed, users can use the Get run artifact endpoint to download artifacts generated by the run. Needs approval: Runs the job's dbt commands on the warehouse; `steps_override` and `schema_override` can run any dbt command or write to another schema. It rebuilds the job's models on the warehouse, sends the job's notifications and webhooks, and can start jobs that run when it completes. Each successful model the run builds counts toward the plan's monthly models-built quota.
 
 **Risk:** `destructive`
 
@@ -949,7 +949,7 @@ await corsair.dbtcloud.api.jobs.run({ account_id: 43786, job_id: 567183, cause: 
 | `gitlab_merge_request_id` | `number` | No | — |
 | `non_native_pull_request_id` | `number` | No | — |
 | `schema_override` | `string` | No | Overrides the destination schema in the configured target |
-| `dbt_version_override` | `string` | No | Overrides the version of dbt. Allowed values are: fallback, extended, compatible, latest, fusion-fallback, fusion-extended, latest-fusion, fusion-stable, fusion-nightly |
+| `dbt_version_override` | `fallback \| extended \| compatible \| latest \| fusion-fallback \| fusion-extended \| latest-fusion \| fusion-stable \| fusion-nightly` | No | Overrides the release track of dbt for this run. |
 | `threads_override` | `number` | No | Overrides the number of threads used |
 | `target_name_override` | `string` | No | Overrides the `target.name` context variable |
 | `generate_docs_override` | `boolean` | No | Overrides whether or not to generate docs |
@@ -1151,7 +1151,7 @@ await corsair.dbtcloud.api.jobs.run({ account_id: 43786, job_id: 567183, cause: 
 
 `jobs.update`
 
-Update a job. Needs approval: Changes the dbt commands the job runs on the warehouse, or its schedule.
+Update a job. Needs approval: Changes the dbt commands the job runs on the warehouse, or its schedule. Each successful model each run builds counts toward the plan's monthly models-built quota.
 
 **Risk:** `destructive`
 
@@ -1161,7 +1161,7 @@ await corsair.dbtcloud.api.jobs.update({
 	id: 1,
 	environment_id: 218762,
 	errors_on_lint_failure: true,
-	execution: { timeout_seconds: 1 },
+	execution: { timeout_seconds: 3600 },
 	generate_docs: true,
 	lifecycle_webhooks: true,
 	name: 'Nightly build',
@@ -1169,7 +1169,7 @@ await corsair.dbtcloud.api.jobs.update({
 	run_compare_changes: true,
 	run_generate_sources: true,
 	run_lint: true,
-	settings: { target_name: 'prod', threads: 1 },
+	settings: { target_name: 'prod', threads: 4 },
 	triggers: { github_webhook: true, schedule: true },
 });
 ```
@@ -1197,7 +1197,7 @@ await corsair.dbtcloud.api.jobs.update({
 | `run_generate_sources` | `boolean` | Yes | — |
 | `run_lint` | `boolean` | Yes | — |
 | `errors_on_lint_failure` | `boolean` | Yes | — |
-| `cost_optimization_features` | `string[]` | No | List of cost optimization features to enable for this job. &lt;br/&gt;&lt;br/&gt; &lt;b&gt;Valid values:&lt;/b&gt; &lt;ul&gt; &lt;li&gt;"state_aware_orchestration" - Enable orchestration that adapts to state changes (Private beta, requires fusion)&lt;/li&gt; &lt;li&gt;"efficient_testing" - Aggregate generic tests into a single query and reuse redundant tests (Private beta, requires fusion)&lt;/li&gt; &lt;li&gt;"dbt_state" - Enable orchestration that adapts to state changes (does not require fusion)&lt;/li&gt; &lt;li&gt;"inherit_environment" - Inherit this job's settings from its environment. Must be sent on its own; it cannot be combined with any other value.&lt;/li&gt; &lt;/ul&gt; &lt;b&gt;Example:&lt;/b&gt; ["dbt_state"] |
+| `cost_optimization_features` | `(state_aware_orchestration \| efficient_testing \| dbt_state \| inherit_environment)[]` | No | Cost optimization features to turn on for this job: `state_aware_orchestration` (Enable orchestration that adapts to state changes (Private beta, requires fusion)); `efficient_testing` (Aggregate generic tests into a single query and reuse redundant tests (Private beta, requires fusion)); `dbt_state` (Enable orchestration that adapts to state changes (does not require fusion)); `inherit_environment` (Inherit this job's settings from its environment. Must be sent on its own; it cannot be combined with any other value). |
 | `settings` | `object` | Yes | — |
 | `triggers_on_draft_pr` | `boolean` | No | — |
 | `triggers` | `object` | Yes | — |

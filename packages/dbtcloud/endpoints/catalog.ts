@@ -51,6 +51,9 @@ export const dbtcloudEndpointsNested = {
 		replace: op('credentials.replace'),
 		update: op('credentials.update'),
 	},
+	discovery: {
+		query: op('discovery.query'),
+	},
 	environmentVariables: {
 		create: op('environmentVariables.create'),
 		createBulk: op('environmentVariables.createBulk'),
@@ -335,6 +338,7 @@ export const dbtcloudEndpointSchemas = {
 	'credentials.list': dbtcloudSchemaEntry('credentials.list'),
 	'credentials.replace': dbtcloudSchemaEntry('credentials.replace'),
 	'credentials.update': dbtcloudSchemaEntry('credentials.update'),
+	'discovery.query': dbtcloudSchemaEntry('discovery.query'),
 	'environmentVariables.create': dbtcloudSchemaEntry(
 		'environmentVariables.create',
 	),
@@ -593,13 +597,14 @@ export const dbtcloudEndpointMeta = {
 			'List the Accounts that your API Token is authorized to access.',
 	},
 	'accounts.patch': {
-		riskLevel: 'write',
-		description: 'Partial Account update.',
+		riskLevel: 'destructive',
+		description:
+			"Update the account's name and the license type new users get when nothing else decides it (`default_license_type`). Needs approval: Sets the license every new SSO or SCIM user gets when nothing else decides it (`default_license_type`); `developer` makes each one a paid developer seat.",
 	},
 	'accounts.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			"Replace the account's settings (name, run slots, lock and docs settings) with the values sent.",
+			"Replace the account's name and the license type new users get when nothing else decides it (`default_license_type`). Needs approval: Sets the license every new SSO or SCIM user gets when nothing else decides it (`default_license_type`); `developer` makes each one a paid developer seat.",
 	},
 	'adapters.create': {
 		riskLevel: 'write',
@@ -618,7 +623,7 @@ export const dbtcloudEndpointMeta = {
 	'adapters.getSchema': {
 		riskLevel: 'read',
 		description:
-			'" Fetch the schema for a given adapter. The schema will include details on available fields for connections and credentials. Notes: - salesforce_v0 is currently in beta and not available to all users.',
+			'Get the settings schema of an adapter version: the fields its connections and credentials take. `salesforce_v0` is in beta and not on every account.',
 	},
 	'adapters.update': {
 		riskLevel: 'destructive',
@@ -634,7 +639,7 @@ export const dbtcloudEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Delete an existing Analytics Credentials Detail View. Needs approval: Deletes the stored warehouse credentials.',
+			'Delete an existing Analytics Credentials. Needs approval: Deletes the stored warehouse credentials.',
 	},
 	'analyticsCredentials.get': {
 		riskLevel: 'read',
@@ -642,7 +647,7 @@ export const dbtcloudEndpointMeta = {
 	},
 	'analyticsCredentials.list': {
 		riskLevel: 'read',
-		description: 'List all Analytics Credentialss.',
+		description: 'List all Analytics Credentials.',
 	},
 	'analyticsCredentials.update': {
 		riskLevel: 'destructive',
@@ -660,9 +665,9 @@ export const dbtcloudEndpointMeta = {
 			'Download recent audit log events as a CSV file (Enterprise accounts).',
 	},
 	'auditLogs.getExportDownload': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
-			'Download a bulk export of audit log events. Note: This API is only available to enterprise customers. Needs approval: Returns a signed download link for the audit log export that works without a token.',
+			'Download a bulk export of audit log events. Note: This API is only available to enterprise customers. The plugin downloads the file from the signed link dbt answers with and returns it, so the link never reaches the caller.',
 	},
 	'auditLogs.getExportStatus': {
 		riskLevel: 'read',
@@ -683,7 +688,7 @@ export const dbtcloudEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Delete an existing Account Connection Delete. Needs approval: Deletes the warehouse connection.',
+			'Delete an existing account connection. Needs approval: Deletes the warehouse connection.',
 	},
 	'connections.get': {
 		riskLevel: 'read',
@@ -691,7 +696,7 @@ export const dbtcloudEndpointMeta = {
 	},
 	'connections.list': {
 		riskLevel: 'read',
-		description: 'List all Account Connections.',
+		description: 'List all account connections.',
 	},
 	'connections.update': {
 		riskLevel: 'destructive',
@@ -701,7 +706,7 @@ export const dbtcloudEndpointMeta = {
 	'credentials.create': {
 		riskLevel: 'destructive',
 		description:
-			'Create a new set of credentials to associate with a user or environment. For adapter credentials (`type: "adapter"`), this endpoint returns `null` for `unencrypted_credential_details`. Call Get Credentials for the credential ID to view non-secret settings. Needs approval: Stores warehouse credentials (password, key or token) for the project.',
+			'Create a new set of credentials to associate with a user or environment. For adapter credentials (`type: "adapter"`), this endpoint returns `null` for `unencrypted_credential_details`. Call Get Credentials for the credential ID to view non-secret settings. `state` 1 is active; 2 marks the credentials deleted. Needs approval: Stores warehouse credentials (password, key or token) for the project.',
 	},
 	'credentials.delete': {
 		riskLevel: 'destructive',
@@ -722,12 +727,17 @@ export const dbtcloudEndpointMeta = {
 	'credentials.replace': {
 		riskLevel: 'destructive',
 		description:
-			'Update a set of credentials. For adapter credentials (`type: "adapter"`), this endpoint returns `null` for `unencrypted_credential_details`. Call Get Credentials for the credential ID to view non-secret settings. Needs approval: Replaces stored warehouse credentials.',
+			'Update a set of credentials. For adapter credentials (`type: "adapter"`), this endpoint returns `null` for `unencrypted_credential_details`. Call Get Credentials for the credential ID to view non-secret settings. `state: 2` deletes the credentials. Needs approval: Replaces stored warehouse credentials.',
 	},
 	'credentials.update': {
 		riskLevel: 'destructive',
 		description:
-			'Partially update a set of credentials. For adapter credentials (`type: "adapter"`), this endpoint returns `null` for `unencrypted_credential_details`. Call Get Credentials for the credential ID to view non-secret settings. Needs approval: Changes stored warehouse credentials.',
+			'Partially update a set of credentials. For adapter credentials (`type: "adapter"`), this endpoint returns `null` for `unencrypted_credential_details`. Call Get Credentials for the credential ID to view non-secret settings. `state: 2` deletes the credentials. Needs approval: Changes stored warehouse credentials.',
+	},
+	'discovery.query': {
+		riskLevel: 'read',
+		description:
+			"Run a GraphQL query against the dbt Discovery API: models, sources, tests, exposures, lineage and run results of an environment (`environment(id: ...) { applied { models(first: 10) { edges { node { name uniqueId executionInfo { lastRunStatus } } } } } }`). The schema is at https://docs.getdbt.com/docs/dbt-cloud-apis/discovery-schema-environment. The API is read-only (no mutations) and takes a personal access token or a service token with Metadata Only or Semantic Layer Only permission; it is sent to the account's metadata host (`metadata.cloud.getdbt.com`, `metadata.emea.dbt.com`, `ab123.metadata.us1.dbt.com`).",
 	},
 	'environmentVariables.create': {
 		riskLevel: 'write',
@@ -735,9 +745,9 @@ export const dbtcloudEndpointMeta = {
 			'Create a project environment variable (name starting `DBT_`) with its project-wide default value.',
 	},
 	'environmentVariables.createBulk': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create several project environment variables at once, each with values per environment.',
+			"Create project environment variables: `env_var` is one variable or a list, each keyed by `new_name`, with its project default (`project`) and a value per environment name. Needs approval: A value of null or an empty string deletes the variable's override in that environment.",
 	},
 	'environmentVariables.delete': {
 		riskLevel: 'destructive',
@@ -772,14 +782,14 @@ export const dbtcloudEndpointMeta = {
 			"Update a project environment variable's name, default or per-environment values.",
 	},
 	'environmentVariables.updateBulk': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update several project environment variables at once (rename them or change their values).',
+			"Update one project environment variable (`env_vars`, keyed by its current `name`): rename it (`new_name`) or set its value per environment name or value id. Needs approval: A value of null or an empty string deletes the variable's override in that environment.",
 	},
 	'environments.clearSaoCache': {
 		riskLevel: 'write',
 		description:
-			'Clear the environment SAO (State Aware Orchestration) cache in Redis for the given environment.',
+			"Clear the environment SAO (State Aware Orchestration) cache in Redis for the given environment. The next run of the environment's jobs rebuilds every model, and each successful model built counts toward the plan's monthly models-built quota.",
 	},
 	'environments.create': {
 		riskLevel: 'write',
@@ -935,7 +945,7 @@ export const dbtcloudEndpointMeta = {
 	'jobs.create': {
 		riskLevel: 'destructive',
 		description:
-			'Create a new job. Needs approval: Sets dbt commands the job runs on the warehouse, on a schedule or when triggered.',
+			"Create a new job. Needs approval: Sets dbt commands the job runs on the warehouse, on a schedule or when triggered. Each successful model each run builds counts toward the plan's monthly models-built quota.",
 	},
 	'jobs.delete': {
 		riskLevel: 'destructive',
@@ -960,19 +970,19 @@ export const dbtcloudEndpointMeta = {
 		description: 'The IANA timezone names a job schedule may use.',
 	},
 	'jobs.rerun': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Use this endpoint to retry a failed run for a job from the point of failure, if the run failed. Otherwise trigger a new run. When this endpoint returns a successful response, a new run will be enqueued for the account. Users can poll the Get run endpoint to poll the run until it completes. After the run has completed, users can use the Get run artifact endpoint to download artifacts generated by the run.',
+			"Use this endpoint to retry a failed run for a job from the point of failure, if the run failed. Otherwise trigger a new run. When this endpoint returns a successful response, a new run will be enqueued for the account. Users can poll the Get run endpoint to poll the run until it completes. After the run has completed, users can use the Get run artifact endpoint to download artifacts generated by the run. Needs approval: Starts a run: the failed run again from its point of failure, else a new run. It rebuilds the job's models on the warehouse, sends the job's notifications and webhooks, and can start jobs that run when it completes. Each successful model the run builds counts toward the plan's monthly models-built quota.",
 	},
 	'jobs.run': {
 		riskLevel: 'destructive',
 		description:
-			"Use this endpoint to kick off a run for a job. When this endpoint returns a successful response, a new run will be enqueued for the account. Users can poll the Get run endpoint to poll the run until it completes. After the run has completed, users can use the Get run artifact endpoint to download artifacts generated by the run. Needs approval: Runs the job's dbt commands on the warehouse; `steps_override` and `schema_override` can run any dbt command or write to another schema.",
+			"Use this endpoint to kick off a run for a job. When this endpoint returns a successful response, a new run will be enqueued for the account. Users can poll the Get run endpoint to poll the run until it completes. After the run has completed, users can use the Get run artifact endpoint to download artifacts generated by the run. Needs approval: Runs the job's dbt commands on the warehouse; `steps_override` and `schema_override` can run any dbt command or write to another schema. It rebuilds the job's models on the warehouse, sends the job's notifications and webhooks, and can start jobs that run when it completes. Each successful model the run builds counts toward the plan's monthly models-built quota.",
 	},
 	'jobs.update': {
 		riskLevel: 'destructive',
 		description:
-			'Update a job. Needs approval: Changes the dbt commands the job runs on the warehouse, or its schedule.',
+			"Update a job. Needs approval: Changes the dbt commands the job runs on the warehouse, or its schedule. Each successful model each run builds counts toward the plan's monthly models-built quota.",
 	},
 	'licenseMaps.create': {
 		riskLevel: 'destructive',
@@ -1300,9 +1310,9 @@ export const dbtcloudEndpointMeta = {
 		description: 'Retrieve the list of artifacts generated for a run.',
 	},
 	'runs.retry': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Use this endpoint to retry a failed run. When this endpoint returns a successful response, a new run will be enqueued. Users can poll the Get Run endpoint until it completes. After the run has completed, users can use the Get Run Artifact endpoint to download artifacts generated by the run.',
+			"Use this endpoint to retry a failed run. When this endpoint returns a successful response, a new run will be enqueued. Users can poll the Get Run endpoint until it completes. After the run has completed, users can use the Get Run Artifact endpoint to download artifacts generated by the run. Needs approval: Starts the failed run again from its point of failure. It rebuilds the job's models on the warehouse, sends the job's notifications and webhooks, and can start jobs that run when it completes. Each successful model the run builds counts toward the plan's monthly models-built quota.",
 	},
 	'scim.getResourceType': {
 		riskLevel: 'read',
@@ -1417,7 +1427,7 @@ export const dbtcloudEndpointMeta = {
 	'serviceTokens.create': {
 		riskLevel: 'destructive',
 		description:
-			'This endpoint is used to generate a new service token for the account. Needs approval: Creates a service token and returns it.',
+			"This endpoint is used to generate a new service token for the account. A personal access token can't create service tokens: dbt answers 400, so call this with a service token that has Account Admin permission. Needs approval: Creates a service token and returns it.",
 	},
 	'serviceTokens.delete': {
 		riskLevel: 'destructive',

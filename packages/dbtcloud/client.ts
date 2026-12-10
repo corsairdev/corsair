@@ -83,6 +83,11 @@ export type DbtcloudRequest = {
 	responseType?: 'binary';
 	timeoutMs?: number;
 	/**
+	 * One attempt only, even on a 429: a route whose 429 means a daily quota
+	 * is spent (R8), where waiting out Retry-After would hold the call for hours.
+	 */
+	singleAttempt?: boolean;
+	/**
 	 * Caller strings that aren't values the transport can see: map keys
 	 * (metadata keys). Scrubbed from error bodies like the
 	 * values sent.
@@ -96,14 +101,69 @@ export type DbtcloudRequest = {
 };
 
 /**
- * The hosts an access URL may name: cloud.getdbt.com (US), emea.dbt.com,
- * au.dbt.com, a cell host (`ab123.us1.dbt.com`, `ab123.eu2.dbt.com`, ...) or a
- * single-tenant host, all under getdbt.com or dbt.com ("Regions & IP
- * addresses"). Anything else is refused, so a stored value can never send the
- * token to another server.
+ * The hosts an access URL may name ("Access, Regions, & IP addresses"):
+ * cloud.getdbt.com, emea.dbt.com and au.dbt.com; a cell host
+ * `ACCOUNT_PREFIX.<cell>.dbt.com` (us1, us2, us3, us5, eu1-eu4, au1, au2,
+ * jp1); or a single-tenant vanity host `<name>.getdbt.com`. dbt's own sites
+ * under getdbt.com (www, docs, status and the like) are refused, so a stored
+ * value can never send the token anywhere but an API host.
  */
-const DBT_HOST =
-	/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:getdbt|dbt)\.com$/;
+const DBT_LEGACY_HOSTS = new Set([
+	'cloud.getdbt.com',
+	'emea.dbt.com',
+	'au.dbt.com',
+]);
+const DBT_CELL_HOST =
+	/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.(?:us1|us2|us3|us5|eu1|eu2|eu3|eu4|au1|au2|jp1)\.dbt\.com$/;
+const DBT_VANITY_HOST = /^([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)\.getdbt\.com$/;
+/** getdbt.com names that are dbt's sites and services, never an account's API. */
+const DBT_SITES = new Set([
+	'www',
+	'docs',
+	'status',
+	'community',
+	'discourse',
+	'blog',
+	'learn',
+	'courses',
+	'next',
+	'schemas',
+	'hub',
+	'support',
+	'help',
+	'login',
+	'auth',
+	'api',
+	'metadata',
+	'semantic-layer',
+	'events',
+	'info',
+	'go',
+	'cdn',
+	'assets',
+	'roadmap',
+	'careers',
+	'slack',
+]);
+
+function isDbtApiHost(host: string): boolean {
+	if (DBT_LEGACY_HOSTS.has(host) || DBT_CELL_HOST.test(host)) return true;
+	const vanity = DBT_VANITY_HOST.exec(host)?.[1];
+	return vanity !== undefined && !DBT_SITES.has(vanity);
+}
+
+/**
+ * The Discovery API host of an access URL: `ab123.metadata.us1.dbt.com` for a
+ * cell host, else `metadata.<host>` (`metadata.cloud.getdbt.com`,
+ * `metadata.emea.dbt.com`).
+ */
+export function dbtcloudMetadataUrl(accessUrl: string): string {
+	const host = new URL(accessUrl).hostname;
+	const cell = /^([^.]+)\.([a-z]{2}\d)\.dbt\.com$/.exec(host);
+	return cell
+		? `https://${cell[1]}.metadata.${cell[2]}.dbt.com`
+		: `https://metadata.${host}`;
+}
 
 /**
  * An account's access URL as `https://<host>` (Account settings > Access
@@ -126,7 +186,7 @@ export function dbtcloudAccessUrl(value: string): string {
 		url.protocol !== 'https:' ||
 		url.port !== '' ||
 		url.pathname !== '/' ||
-		!DBT_HOST.test(url.hostname)
+		!isDbtApiHost(url.hostname)
 	) {
 		throw refused;
 	}
@@ -161,19 +221,18 @@ function boundCredential(value: string): { key: string; accessUrl?: string } {
 }
 
 /**
- * The credential a call uses: the access URL the key builder bound to the
- * token, else the `accessUrl` option for the default tenant only, else
- * cloud.getdbt.com.
+ * The credential a call uses: the token with the access URL the key builder
+ * bound to it, else cloud.getdbt.com. Options never fill in a URL here, so a
+ * stored key can't travel to the option's host (Y37).
  */
 export function credentialOf(ctx: DbtcloudCallContext): DbtcloudCredential {
-	const local =
-		(ctx.tenantId ?? 'default') === 'default' ? ctx.options : undefined;
 	const bound = boundCredential(ctx.key);
 	if (!bound.key) throw new AuthMissingError('dbtcloud', 'api_key');
-	const accessUrl = bound.accessUrl ?? local?.accessUrl;
 	return {
 		key: bound.key,
-		accessUrl: accessUrl ? dbtcloudAccessUrl(accessUrl) : DBTCLOUD_API_BASE,
+		accessUrl: bound.accessUrl
+			? dbtcloudAccessUrl(bound.accessUrl)
+			: DBTCLOUD_API_BASE,
 	};
 }
 
@@ -284,11 +343,13 @@ export async function makeDbtcloudRequest(
 	for (let attempt = 1; ; attempt++) {
 		try {
 			return await request<unknown>(config, requestOptions, {
-				rateLimitConfig: DBTCLOUD_RATE_LIMIT_CONFIG,
+				rateLimitConfig: options.singleAttempt
+					? { ...DBTCLOUD_RATE_LIMIT_CONFIG, maxRetries: 0 }
+					: DBTCLOUD_RATE_LIMIT_CONFIG,
 			});
 		} catch (error) {
 			const wait =
-				error instanceof ApiError
+				error instanceof ApiError && !options.singleAttempt
 					? dbtcloudRetryWaitMs(error, attempt, waited)
 					: undefined;
 			if (wait !== undefined) {
@@ -535,24 +596,26 @@ export function dbtcloudErrorMessage(
 		const text = body.trim();
 		if (text.length > 0 && !text.startsWith('<')) reason = text;
 	}
-	const code = [
-		fields.code,
-		fields.reason,
-		fields.error_code,
-		fields.type,
-	].find(
-		(value): value is string =>
-			typeof value === 'string' && /^[A-Za-z0-9_.-]+$/.test(value),
-	);
+	const code = [fields.code, fields.reason, fields.error_code, fields.type]
+		.map((value) =>
+			typeof value === 'number' && Number.isSafeInteger(value)
+				? String(value)
+				: value,
+		)
+		.find(
+			(value): value is string =>
+				typeof value === 'string' && /^[A-Za-z0-9_.-]+$/.test(value),
+		);
 	if (reason && code && !reason.includes(code)) reason = `${reason} (${code})`;
 	const text = `dbt Cloud ${status}: ${reason || statusText || 'request failed'}`;
 	return text.length > 500 ? `${text.slice(0, 497)}...` : text;
 }
 
 /**
- * Strings shorter than this are matched as whole words only, so they can't
- * take out letters or digits inside other words; under 3 characters only
- * path ids and secret fields are matched at all.
+ * Credentials shorter than this are matched as whole words only, so they
+ * can't take out letters or digits inside other words. Sent values are
+ * always matched as whole words (secrets anywhere), and under 3 characters
+ * only under a secret field.
  */
 const WHOLE_WORD_BELOW = 6;
 /**
@@ -597,6 +660,40 @@ function isSecretKey(key: string): boolean {
 	return parts.length === 1 && (parts[0] === 'to' || parts[0] === 'from');
 }
 
+/**
+ * Fields whose sent value is a setting from dbt Cloud's own vocabulary (a region,
+ * a size, a version): the error scrub keeps them, so the vendor's reason can
+ * still name the value it refused (Y49, Y81).
+ */
+const KEPT_FIELDS: ReadonlySet<string> = new Set([
+	'adapter_version',
+	'dbt_version',
+	'dbt_version_override',
+	'default_license_type',
+	'deployment_type',
+	'event_types',
+	'generate_docs',
+	'git_clone_strategy',
+	'license_type',
+	'permission_set',
+	'remote_backend',
+	'resource_type',
+	'run_generate_sources',
+	'state',
+	'target_dbt_version',
+	'target_name',
+	'threads',
+	'type',
+]);
+
+/**
+ * Field names that hold an identifier (`account_id`, `accountId`, `phone`):
+ * a number sent under one is scrubbed at five digits or more; any other
+ * number (a count, an amount, a coordinate) stays in the message (Y98).
+ */
+const IDENTIFIER_KEY =
+	/(?:^|_)(?:id|ids|no|num|number|account|phone|zip|ssn|ein|tin)$|[a-z](?:Id|Ids|No|Num|Number)$/;
+
 type SentString = { text: string; wholeWord: boolean };
 
 /**
@@ -609,45 +706,61 @@ type SentString = { text: string; wholeWord: boolean };
 function sentStrings(request: ApiError['request']): SentString[] {
 	const found = new Map<string, boolean>();
 	// `unknown` because the sent values are any validated JSON.
-	const visit = (
-		value: unknown,
-		depth: number,
-		secret: boolean,
-		sentBody = false,
-	) => {
+	const visit = (value: unknown, depth: number, secret: boolean) => {
 		// Deep enough for any request body a route takes; still bounded.
 		if (depth > 64 || value === undefined || value === null) return;
 		if (typeof value === 'string') {
 			// A value under 3 characters (`US`, `is`) is a common word: it is
-			// scrubbed only as a path id or under a secret field (Y49).
-			if ((value.length >= 3 || secret) && !found.has(value)) {
-				found.set(value, value.length < WHOLE_WORD_BELOW);
+			// scrubbed only under a secret field (Y49, Y81).
+			if (
+				value.length > 0 &&
+				(value.length >= 3 || secret) &&
+				!found.has(value)
+			) {
+				// Whole words at every length, so `default` or `neo4j` never takes
+				// letters out of other words; a secret goes wherever it appears.
+				found.set(value, !secret);
 			}
 			return;
 		}
-		// Any number in the body is customer data (a field value of 7500); in the query
-		// (page sizes, limits) only five digits or more, or under a secret-looking key.
-		if (
-			typeof value === 'number' &&
-			(secret || sentBody || Math.abs(value) >= 10_000)
-		) {
+		// A number is scrubbed under a secret field, or at five digits or more
+		// (an account or card number). A count, size or limit (`threads: 0`)
+		// stays, so the reason ("greater than or equal to 1") reads whole.
+		if (typeof value === 'number' && (secret || Math.abs(value) >= 10_000)) {
 			const text = String(value);
 			if (!found.has(text)) found.set(text, true);
 			return;
 		}
 		if (Array.isArray(value)) {
-			for (const item of value) visit(item, depth + 1, secret, sentBody);
+			for (const item of value) visit(item, depth + 1, secret);
 			return;
 		}
 		if (typeof value === 'object') {
 			for (const [key, inner] of Object.entries(value)) {
-				visit(inner, depth + 1, secret || isSecretKey(key), sentBody);
+				// A setting from the vendor's own vocabulary is not personal text.
+				if (
+					!secret &&
+					KEPT_FIELDS.has(key) &&
+					(typeof inner === 'string' || typeof inner === 'number')
+				)
+					continue;
+				// A count, size, amount or coordinate is not an identifier (Y98).
+				if (
+					!secret &&
+					!IDENTIFIER_KEY.test(key) &&
+					(typeof inner === 'number' ||
+						(Array.isArray(inner) &&
+							inner.every((item) => typeof item === 'number')))
+				)
+					continue;
+				visit(inner, depth + 1, secret || isSecretKey(key));
 			}
 		}
 	};
-	visit(request.body, 0, false, true);
+	visit(request.body, 0, false);
 	visit(request.query, 0, false);
-	visit(request.path, 0, true);
+	// Path values follow the same rules (Y81): an enum or a short id stays.
+	visit(request.path, 0, false);
 	return [...found]
 		.map(([text, wholeWord]) => ({ text, wholeWord }))
 		.sort((a, b) => b.text.length - a.text.length);
@@ -679,6 +792,10 @@ const PHONE =
  * Patterns replaced whether the call sent them or not. When a pattern has a
  * capture group, the text it captured stays (a URL's host and path).
  */
+/** dbt Cloud's own addresses (getdbt.com, dbt.com): an email or host there is never scrubbed. */
+const VENDOR_HOST = /(?:getdbt\.com|dbt\.com)(?![A-Za-z0-9-])/gi;
+const ADDRESS_CHAR = /[A-Za-z0-9._%+@-]/;
+
 const UNSENT: readonly (readonly [RegExp, string])[] = [
 	[EMAIL, '[email]'],
 	[PHONE, '[phone]'],
@@ -692,9 +809,19 @@ const UNSENT: readonly (readonly [RegExp, string])[] = [
  */
 function scrubText(text: string, sent: SentString[]): string {
 	const marks: { start: number; end: number; label: string }[] = [];
+	// The vendor's own addresses stay readable (Y97); a secret still goes.
+	const vendor = [...text.matchAll(VENDOR_HOST)].map((match) => {
+		// Back over the rest of the address (`support@`, `help.`), one pass.
+		let start = match.index ?? 0;
+		while (start > 0 && ADDRESS_CHAR.test(text[start - 1] ?? '')) start -= 1;
+		return { start, end: (match.index ?? 0) + match[0].length };
+	});
+	const isVendor = (start: number, end: number) =>
+		vendor.some((range) => start < range.end && end > range.start);
 	for (const [pattern, label] of UNSENT) {
 		for (const match of text.matchAll(pattern)) {
 			const at = match.index ?? 0;
+			if (isVendor(at, at + match[0].length)) continue;
 			marks.push({
 				start: at + (match[1]?.length ?? 0),
 				end: at + match[0].length,
@@ -703,6 +830,8 @@ function scrubText(text: string, sent: SentString[]): string {
 		}
 	}
 	for (const item of sent) {
+		// An empty value matches everywhere: indexOf('') never moves on (Y91).
+		if (!item.text) continue;
 		if (item.wholeWord) {
 			const pattern = new RegExp(
 				`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,
@@ -710,6 +839,7 @@ function scrubText(text: string, sent: SentString[]): string {
 			);
 			for (const match of text.matchAll(pattern)) {
 				const at = match.index ?? 0;
+				if (isVendor(at, at + match[0].length)) continue;
 				marks.push({ start: at, end: at + match[0].length, label: REDACTED });
 			}
 			continue;
@@ -747,6 +877,32 @@ function scrubText(text: string, sent: SentString[]): string {
  * email address and phone number with [email] / [phone], sent or not.
  */
 // `unknown` because the error body is untrusted provider JSON.
+/**
+ * The error body's own field names, which the message is read from. They are
+ * never caller data, so a sent value that matches one (a free-form key `user`
+ * inside `user_message`) leaves them in place; their values are still scrubbed.
+ */
+const ENVELOPE_KEYS: ReadonlySet<string> = new Set([
+	'status',
+	'user_message',
+	'developer_message',
+	'data',
+	'code',
+	'reason',
+	'error_code',
+	'type',
+	'error',
+	'error_description',
+	'message',
+	'detail',
+	'errors',
+	'nested_errors',
+	'details',
+	'field',
+	'title',
+	'is_success',
+]);
+
 function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
 	if (typeof value === 'string') return scrubText(value, sent);
@@ -762,7 +918,9 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 			// changed key becomes `[REDACTED]#n`, counted per object; a key that
 			// already looks like one is renamed too, so none overwrites another.
 			const name = scrubSent(key, sent, depth + 1) as string;
-			const kept = name === key && !key.startsWith(`${REDACTED}#`);
+			const kept =
+				ENVELOPE_KEYS.has(key) ||
+				(name === key && !key.startsWith(`${REDACTED}#`));
 			result[kept ? key : `${REDACTED}#${renamed++}`] = scrubSent(
 				inner,
 				sent,

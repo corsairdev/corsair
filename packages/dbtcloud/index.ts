@@ -11,7 +11,11 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
-import { dbtcloudAccessUrl, tryGetStoredKey } from './client';
+import {
+	DBTCLOUD_API_BASE,
+	dbtcloudAccessUrl,
+	tryGetStoredKey,
+} from './client';
 import {
 	dbtcloudEndpointSchemas,
 	dbtcloudEndpointsNested,
@@ -41,16 +45,15 @@ export type DbtcloudPluginOptions = {
 	/**
 	 * The account's access URL (Account settings > Access URLs): cloud.getdbt.com,
 	 * emea.dbt.com, au.dbt.com, a cell host such as https://ab123.us1.dbt.com, or
-	 * a single-tenant host. Only https hosts under getdbt.com or dbt.com are
-	 * accepted. Default tenant only, and only with `key`; a stored key uses its
-	 * stored `access_url`.
+	 * a single-tenant vanity host under getdbt.com. Default tenant only, and only
+	 * with `key`; a stored key uses its stored `access_url` (or
+	 * cloud.getdbt.com), never this one.
 	 */
 	accessUrl?: string;
 	/**
 	 * The `hmac_secret` dbt Cloud returned when the webhook was created
-	 * (webhooks.create); several, one per webhook, separated by whitespace.
-	 * Left out, the plugin reads the account's stored webhook_signature. Default
-	 * tenant only.
+	 * (webhooks.create), used whole. Left out, the plugin reads the account's
+	 * stored webhook_signature. Default tenant only.
 	 */
 	webhookSecret?: string;
 	hooks?: InternalDbtcloudPlugin['hooks'];
@@ -190,7 +193,9 @@ export function dbtcloud<const T extends DbtcloudPluginOptions>(
 			const storedUrl = await tryGetStoredKey(() =>
 				ctx.keys?.get_access_url?.(),
 			);
-			return bind(storedKey, storedUrl);
+			// A stored key goes with its stored URL, else cloud.getdbt.com: never
+			// the option's host.
+			return bind(storedKey, storedUrl || DBTCLOUD_API_BASE);
 		},
 	} satisfies InternalDbtcloudPlugin;
 }

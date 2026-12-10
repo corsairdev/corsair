@@ -4,6 +4,7 @@ import type { BinaryResponse } from 'corsair/http';
 import { toFileOutput } from 'corsair/http';
 import type { DbtcloudRequest } from '../client';
 import { makeDbtcloudRequest } from '../client';
+import { downloadDbtcloudExport, queryDbtcloudDiscovery } from '../direct';
 import type { DbtcloudContext } from '../index';
 import { withoutDbtcloudSecrets } from '../secrets';
 import type { DbtcloudOperationDefinition } from './manifest';
@@ -75,6 +76,9 @@ export function describeIssues(
 const EXTENSIONS: Record<string, string> = {
 	'application/pdf': 'pdf',
 	'application/zip': 'zip',
+	'application/gzip': 'gz',
+	'application/x-parquet': 'parquet',
+	'application/vnd.apache.parquet': 'parquet',
 	'application/json': 'json',
 	'text/csv': 'csv',
 	'text/plain': 'txt',
@@ -211,11 +215,17 @@ export function createDbtcloudOperation<Id extends DbtcloudOperationId>(
 		const pathParameters: Record<string, string> = {};
 		// `unknown` because query values are validated scalars or lists.
 		const query: Record<string, unknown> = {};
+		// `unknown` because a raw body is a validated JSON value or a file.
+		let rawBody: unknown;
 		for (const field of fields) {
 			if (field.in === 'body') continue;
 			const value = valid[field.name];
 			delete valid[field.name];
 			if (value === undefined) continue;
+			if (field.in === 'rawBody') {
+				rawBody = value;
+				continue;
+			}
 			if (value === null) continue;
 			switch (field.in) {
 				case 'path':
@@ -246,10 +256,11 @@ export function createDbtcloudOperation<Id extends DbtcloudOperationId>(
 			// A route that may answer with no body is read as bytes: core turns
 			// both an empty body and JSON it can't decode into `undefined`, and
 			// only the second is an error.
-			...(operation.emptyOk || operation.response === 'empty'
+			...(operation.response === 'empty'
 				? { responseType: 'binary' as const }
 				: {}),
 			...(operation.timeoutMs ? { timeoutMs: operation.timeoutMs } : {}),
+			...(operation.singleAttempt ? { singleAttempt: true } : {}),
 			sensitive: customerMapKeys(operation.input, parsedInput.data),
 			kept: listedValuesSent(operation.input, parsedInput.data),
 		};
@@ -258,13 +269,34 @@ export function createDbtcloudOperation<Id extends DbtcloudOperationId>(
 		for (const [name, value] of Object.entries(valid)) {
 			if (value !== undefined) body[wire(name)] = value;
 		}
+		// The spec declares these path fields in the body too (`account_id`): the
+		// body carries the same value (Y99).
+		for (const name of operation.pathInBody ?? []) {
+			const value = (parsedInput.data as Record<string, unknown>)[name];
+			if (value !== undefined && body[wire(name)] === undefined) {
+				body[wire(name)] = value;
+			}
+		}
 		if (operation.request === 'json') {
-			request.body = body;
+			request.body = operation.bodyField ? rawBody : body;
 		}
 
 		// `unknown` because the response is untrusted until the output schema parses it.
 		let response: unknown;
-		if (operation.response === 'file') {
+		if (id === 'discovery.query') {
+			// The Discovery API lives on the account's metadata host (direct.ts).
+			response = await queryDbtcloudDiscovery(
+				ctx,
+				body as { query: string; variables?: Record<string, unknown> },
+				request.sensitive,
+			);
+		} else if (id === 'auditLogs.getExportDownload') {
+			// dbt answers with a signed link; it is fetched here and never
+			// returned, since it works without a token (Y50).
+			response = await downloadDbtcloudExport(ctx, request, (type) =>
+				fileNameFor(id, type),
+			);
+		} else if (operation.response === 'file') {
 			request.responseType = 'binary';
 			const binary = await makeDbtcloudRequest(ctx, request);
 			if (!isBinaryResponse(binary))

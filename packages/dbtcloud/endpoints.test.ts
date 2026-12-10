@@ -3,6 +3,7 @@ import { ApiError } from 'corsair/http';
 import {
 	DBTCLOUD_API_BASE,
 	dbtcloudErrorMessage,
+	makeDbtcloudRequest,
 	withoutRequestData,
 } from './client';
 import { dbtcloudEndpointsNested } from './endpoints/catalog';
@@ -105,92 +106,106 @@ afterEach(() => {
 	jest.restoreAllMocks();
 });
 
+// Tested in review5.test.ts: one calls the metadata host, one fetches a link.
+const DIRECT_ROUTES = new Set([
+	'discovery.query',
+	'auditLogs.getExportDownload',
+]);
+
 describe('every operation', () => {
-	it.each(dbtcloudOperations.map((o) => [o.id, o] as const))(
-		'%s sends its documented method, route and auth',
-		async (id, operation) => {
-			const output = resolveSchema(operation.output);
-			if (operation.response === 'file') {
-				reply(200, new Uint8Array([80, 75, 3, 4]), 'application/octet-stream');
-			} else if (operation.response === 'empty') {
-				reply(204, undefined);
-			} else {
-				reply(
-					200,
-					output.type === 'array'
-						? []
-						: output.type === 'string'
-							? 'ok'
-							: output.type === 'integer' || output.type === 'number'
-								? 1
-								: output.type === 'boolean'
-									? true
-									: {},
-				);
-			}
-			const args = docs.apiExamples[id]?.args ?? {};
-			const result = await endpointFor(id)(ctx(), args);
-			expect(calls).toHaveLength(1);
-			if (operation.response === 'empty') {
-				expect(result).toEqual({ success: true });
-			}
-			const url = new URL(String(calls[0]?.url));
-			const base = new URL(DBTCLOUD_API_BASE);
-			const properties = (operation.input.properties ?? {}) as Record<
-				string,
-				// `unknown` because property schemas are raw JSON Schema documents.
-				Record<string, unknown>
-			>;
-			const byWire = new Map(
-				Object.entries(properties).map(([name, schema]) => [name, name]),
+	it.each(
+		dbtcloudOperations
+			.filter((o) => !DIRECT_ROUTES.has(o.id))
+			.map((o) => [o.id, o] as const),
+	)('%s sends its documented method, route and auth', async (id, operation) => {
+		const output = resolveSchema(operation.output);
+		if (operation.response === 'file') {
+			reply(200, new Uint8Array([80, 75, 3, 4]), 'application/octet-stream');
+		} else if (operation.response === 'empty') {
+			reply(204, undefined);
+		} else {
+			reply(
+				200,
+				output.type === 'array'
+					? []
+					: output.type === 'string'
+						? 'ok'
+						: output.type === 'integer' || output.type === 'number'
+							? 1
+							: output.type === 'boolean'
+								? true
+								: {},
 			);
-			const route = operation.path.replace(/\{(\w+)\}/g, (_, wire: string) =>
-				encodeURIComponent(String(args[byWire.get(wire) ?? wire])),
-			);
-			expect(url.host).toBe(base.host);
-			expect(decodeURIComponent(url.pathname)).toBe(
-				decodeURIComponent(`${base.pathname.replace(/\/$/, '')}${route}`),
-			);
-			expect(calls[0]?.method).toBe(operation.method);
-			expect(calls[0]?.headers['authorization']).toBe(`Bearer ${KEY}`);
-			if (operation.request === 'json') {
-				const body = JSON.parse(String(calls[0]?.body ?? '{}'));
-				for (const [name, value] of Object.entries(args)) {
-					const where = properties[name]?.['x-corsair-in'] ?? 'body';
-					const wire = name;
-					if (where === 'body') {
-						// Every body field of the example goes out as sent.
-						expect([wire, body[wire]]).toEqual([wire, value]);
-					} else {
-						expect(body).not.toHaveProperty(name);
-					}
-				}
-			}
-			// Every query field of the example reaches the URL.
-			const queryArgs = Object.entries(args).filter(
-				([name]) => properties[name]?.['x-corsair-in'] === 'query',
-			);
-			for (const [name, value] of queryArgs) {
+		}
+		const args = docs.apiExamples[id]?.args ?? {};
+		const result = await endpointFor(id)(ctx(), args);
+		expect(calls).toHaveLength(1);
+		if (operation.response === 'empty') {
+			expect(result).toEqual({ success: true });
+		}
+		const url = new URL(String(calls[0]?.url));
+		const base = new URL(DBTCLOUD_API_BASE);
+		const properties = (operation.input.properties ?? {}) as Record<
+			string,
+			// `unknown` because property schemas are raw JSON Schema documents.
+			Record<string, unknown>
+		>;
+		const byWire = new Map(
+			Object.entries(properties).map(([name, schema]) => [name, name]),
+		);
+		const route = operation.path.replace(/\{(\w+)\}/g, (_, wire: string) =>
+			encodeURIComponent(String(args[byWire.get(wire) ?? wire])),
+		);
+		expect(url.host).toBe(base.host);
+		expect(decodeURIComponent(url.pathname)).toBe(
+			decodeURIComponent(`${base.pathname.replace(/\/$/, '')}${route}`),
+		);
+		expect(calls[0]?.method).toBe(operation.method);
+		expect(calls[0]?.headers['authorization']).toBe(`Bearer ${KEY}`);
+		if (operation.request === 'json' && !operation.bodyField) {
+			const body = JSON.parse(String(calls[0]?.body ?? '{}'));
+			for (const [name, value] of Object.entries(args)) {
+				const where = properties[name]?.['x-corsair-in'] ?? 'body';
 				const wire = name;
-				const join = properties[name]?.['x-corsair-join'] as string | undefined;
-				// A map goes out as name[key]=value (deepObject).
-				const pairs: Array<[string, unknown]> =
-					typeof value === 'object' && value !== null && !Array.isArray(value)
-						? Object.entries(value).map(([key, inner]) => [
-								`${wire}[${key}]`,
-								inner,
-							])
-						: [[wire, value]];
-				for (const [sentAs, inner] of pairs) {
-					const sent = queryValue(inner, join);
-					expect([sentAs, url.searchParams.getAll(sentAs)]).toEqual([
-						sentAs,
-						(Array.isArray(sent) ? sent : [sent]).map(String),
-					]);
+				if (where === 'body') {
+					// Every body field of the example goes out as sent.
+					expect([wire, body[wire]]).toEqual([wire, value]);
+				} else if (operation.pathInBody?.includes(name)) {
+					// The spec declares this path field in the body too (Y99).
+					expect([wire, body[wire]]).toEqual([wire, value]);
+				} else {
+					expect(body).not.toHaveProperty(name);
 				}
 			}
-		},
-	);
+		}
+		if (operation.request === 'json' && operation.bodyField) {
+			const body = JSON.parse(String(calls[0]?.body ?? 'null'));
+			expect(body).toEqual(args[operation.bodyField]);
+		}
+		// Every query field of the example reaches the URL.
+		const queryArgs = Object.entries(args).filter(
+			([name]) => properties[name]?.['x-corsair-in'] === 'query',
+		);
+		for (const [name, value] of queryArgs) {
+			const wire = name;
+			const join = properties[name]?.['x-corsair-join'] as string | undefined;
+			// A map goes out as name[key]=value (deepObject).
+			const pairs: Array<[string, unknown]> =
+				typeof value === 'object' && value !== null && !Array.isArray(value)
+					? Object.entries(value).map(([key, inner]) => [
+							`${wire}[${key}]`,
+							inner,
+						])
+					: [[wire, value]];
+			for (const [sentAs, inner] of pairs) {
+				const sent = queryValue(inner, join);
+				expect([sentAs, url.searchParams.getAll(sentAs)]).toEqual([
+					sentAs,
+					(Array.isArray(sent) ? sent : [sent]).map(String),
+				]);
+			}
+		}
+	});
 });
 
 describe('requests', () => {
@@ -335,13 +350,9 @@ describe('errors', () => {
 
 	it('scrubs map keys the caller chose', () => {
 		const error = new ApiError(
+			{ method: 'POST', url: '/graphql', body: { name: 'Nightly build' } },
 			{
-				method: 'POST',
-				url: '/api/v2/notifications/unsubscribe/',
-				body: { name: 'Nightly build' },
-			},
-			{
-				url: `${DBTCLOUD_API_BASE}/api/v2/notifications/unsubscribe/`,
+				url: `${DBTCLOUD_API_BASE}/graphql`,
 				ok: false,
 				status: 400,
 				statusText: 'Bad',
@@ -371,6 +382,29 @@ describe('errors', () => {
 				metadata: { 'owner@acmeanalytics.dev': 'y' },
 			}),
 		).toEqual(['owner@acmeanalytics.dev']);
+	});
+
+	it('sends a single-attempt request once, even on a 429', async () => {
+		reply(429, { message: 'daily limit reached' });
+		const error = await makeDbtcloudRequest(
+			{ key: 'k', options: {} },
+			{ method: 'GET', path: '/single-attempt', singleAttempt: true },
+		).catch((e: unknown) => e);
+		expect(error).toBeInstanceOf(ApiError);
+		expect((error as ApiError).status).toBe(429);
+		expect(calls).toHaveLength(1);
+	});
+
+	it('marks every single-attempt route in the manifest', async () => {
+		const operation = dbtcloudOperations.find((o) => o.singleAttempt);
+		assert.ok(operation);
+		reply(429, { message: 'daily limit reached' });
+		const error = await endpointFor(operation.id)(
+			ctx(),
+			docs.apiExamples[operation.id]?.args ?? {},
+		).catch((e: unknown) => e);
+		expect((error as ApiError).status).toBe(429);
+		expect(calls).toHaveLength(1);
 	});
 
 	it('reads the common error body shapes', () => {

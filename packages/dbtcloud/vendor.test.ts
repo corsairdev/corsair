@@ -287,7 +287,7 @@ describe('stored credentials never leave in an answer (secrets.ts)', () => {
 		const stripped = dbtcloudOperations
 			.map((o) => o.id)
 			.filter((id) => dbtcloudSecretFieldsOf(id).length > 0);
-		expect(stripped).toHaveLength(39);
+		expect(stripped).toHaveLength(18);
 		expect(stripped.filter((id) => !ids.has(id))).toEqual([]);
 		for (const id of [
 			'serviceTokens.create',
@@ -295,7 +295,6 @@ describe('stored credentials never leave in an answer (secrets.ts)', () => {
 			'personalAccessTokens.rotate',
 			'scimConfig.createToken',
 			'webhooks.create',
-			'auditLogs.getExportDownload',
 		] as const) {
 			expect(dbtcloudSecretFieldsOf(id)).toEqual([]);
 			expect(dbtcloudEndpointMeta[id].riskLevel).toBe('destructive');
@@ -307,12 +306,30 @@ describe('risk levels that need a reason (R8, Y26, Y60)', () => {
 	const level = (id: keyof typeof dbtcloudEndpointMeta) =>
 		dbtcloudEndpointMeta[id].riskLevel;
 
-	it('rates the run trigger above a rerun of the job as defined', () => {
-		// steps_override can run any dbt command; a rerun or retry repeats the job.
-		expect(level('jobs.run')).toBe('destructive');
-		expect(level('jobs.rerun')).toBe('write');
-		expect(level('runs.retry')).toBe('write');
+	it('rates every run start destructive, with the models-built spend (Y88)', () => {
+		// dbt: a rerun or retry enqueues a new run; every run rebuilds models
+		// and counts toward the plan's monthly models-built quota.
+		for (const id of ['jobs.run', 'jobs.rerun', 'runs.retry'] as const) {
+			expect(level(id)).toBe('destructive');
+			expect(dbtcloudEndpointMeta[id].description).toContain(
+				"counts toward the plan's monthly models-built quota",
+			);
+		}
 		expect(level('runs.cancel')).toBe('write');
+	});
+
+	it('rates account-wide defaults and bulk variable writes destructive (Y87, X6)', () => {
+		for (const id of [
+			'accounts.patch',
+			'accounts.update',
+			'environmentVariables.createBulk',
+			'environmentVariables.updateBulk',
+		] as const) {
+			expect(level(id)).toBe('destructive');
+		}
+		expect(dbtcloudEndpointMeta['accounts.update'].description).not.toContain(
+			'run slots',
+		);
 	});
 
 	it('rates access, network and notification controls destructive', () => {
