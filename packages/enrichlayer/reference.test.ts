@@ -509,3 +509,29 @@ it.each([
 		expect(fetchMock).toHaveBeenCalledTimes(1);
 	},
 );
+
+it.each([
+	[
+		'a sent numeric ID inside a list',
+		() => api.companies.resolveId({ id: '1441' } as never),
+		'Invalid IDs: 1441,1442',
+		'Enrich Layer HTTP 400: Invalid IDs: [REDACTED],1442',
+	],
+	[
+		'a caller subdomain of the vendor domain',
+		() =>
+			api.companies.resolve({
+				company_domain: 'customer.enrichlayer.com',
+			} as never),
+		'Unknown domain customer.enrichlayer.com; see https://docs.enrichlayer.com/errors',
+		'Enrich Layer HTTP 400: Unknown domain [REDACTED]; see https://docs.enrichlayer.com/errors',
+	],
+])(
+	'masks %s in a vendor reason',
+	async (_label, call, description, message) => {
+		jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(Response.json({ description }, { status: 400 }));
+		await expect(call()).rejects.toMatchObject({ message });
+	},
+);

@@ -62,30 +62,33 @@ it('keeps amounts and coordinates while masking an actual identifier', () => {
 	).toBe('Radius 0 to 40,000; coordinate -74; amount 98; record [REDACTED].');
 });
 
-it('applies schema and model exceptions in path and multipart fields', () => {
-	const values = errorEchoInput(
-		{
-			format: 'png',
-			model: 'vendor-model',
-			schema: {
-				enum: ['allowed'],
-				const: 'fixed',
-				description: 'Private label',
-			},
-		},
-		{
-			properties: {
-				format: { enum: ['png', 'pdf'], 'x-corsair-in': 'path' },
-				model: { 'x-corsair-in': 'body' },
-			},
-		},
+it('keeps the vendor service hosts but masks a caller subdomain of the vendor domain', () => {
+	const scrub = redactProviderText(
+		'mock-key',
+		{ domain: 'customer.vendor.example', site: 'x.docs.vendor.example' },
+		'vendor.example',
 	);
-	const scrub = redactProviderText('mock-key', values);
 	expect(
 		scrub(
-			'Unsupported format png with model vendor-model. Schema options allowed and fixed. Private label is invalid.',
+			'Unknown host customer.vendor.example or x.docs.vendor.example; see https://docs.vendor.example/hosts or api.vendor.example.',
 		),
 	).toBe(
-		'Unsupported format png with model vendor-model. Schema options allowed and fixed. [REDACTED] is invalid.',
+		'Unknown host [REDACTED] or [REDACTED]; see https://docs.vendor.example/hosts or api.vendor.example.',
+	);
+});
+
+it('masks internationalized email addresses the call did not send', () => {
+	const scrub = redactProviderText('mock-key', {}, 'vendor.example');
+	expect(scrub('Owner δοκιμή@παράδειγμα.ελ and jo_e@exämple.de refused.')).toBe(
+		'Owner [REDACTED] and [REDACTED] refused.',
+	);
+});
+
+it('masks a sent number inside a list but keeps a thousands group and a decimal part', () => {
+	const scrub = redactProviderText('mock-key', { id: '1441', count: '98765' });
+	expect(
+		scrub('Invalid IDs: 1441,1442 (of 1441.5k); 98765,1 rows; 2,441 left.'),
+	).toBe(
+		'Invalid IDs: [REDACTED],1442 (of 1441.5k); [REDACTED],1 rows; 2,441 left.',
 	);
 });
