@@ -81,6 +81,26 @@ describe('rebuilt errors keep the documented reason (Y10)', () => {
 			"Outreach 415: unsupportedMediaType: Expected Content-Type header to be 'application/vnd.api+json'.",
 		);
 	});
+	it('reads `description` beside `error`, as Outreach answers a call without a token', () => {
+		// The body api.outreach.io/api/v2 answered with 401 to a GET without an Authorization
+		// header (checked 2026-12-10 with no key); the guides document none for it.
+		const error = withoutRequestData(
+			failed(
+				401,
+				{ method: 'GET', url: '/types' },
+				{
+					error: 'No Authorization header.',
+					description:
+						'You must provide an Authorization header with a valid access token.',
+				},
+			),
+			KEY,
+		);
+		expect(error.message).toBe(
+			'Outreach 401: No Authorization header. You must provide an Authorization header with a valid access token.',
+		);
+	});
+
 	it('reads error_description beside an OAuth 2 error code (Y30)', () => {
 		// The OAuth 2 error shape (RFC 6749 section 5.2) the token endpoint at
 		// api.outreach.io/oauth/token answers in; Outreach documents no API body for it.

@@ -190,6 +190,7 @@ export const OUTREACH_OPERATION_IDS = [
 	'rulesets.get',
 	'rulesets.list',
 	'rulesets.update',
+	'schema.customFields',
 	'schema.get',
 	'sequenceStates.create',
 	'sequenceStates.delete',
@@ -10538,7 +10539,7 @@ export type OutreachOperationInputs = {
 	'imports.bulkUpsert': {
 		attributes?: {
 			/** Method used to treat duplicated records (overwriteNoCreate | overwrite | skip | missing). */
-			dupeMethod?: string;
+			dupeMethod?: 'overwriteNoCreate' | 'overwrite' | 'skip' | 'missing';
 			/** The filename Outreach is going to use to store records during processing. */
 			fileName?: string;
 			/** The collection of API v2 resource objects to upsert. */
@@ -10556,11 +10557,11 @@ export type OutreachOperationInputs = {
 	'imports.importAccounts': {
 		attributes?: {
 			/** Method used to treat duplicated records (overwrite | skip | missing). */
-			dupeMethod?: string;
+			dupeMethod?: 'overwrite' | 'skip' | 'missing';
 			/** Name of the file from which the data comes from. */
 			fileName?: string;
 			/** Mappings of the import represented as {"source": "destination"}. */
-			mappings?: Record<string, OutreachJsonValue>;
+			mappings?: Record<string, string>;
 			/** The number of rows in the import file. A number or a digit string (as validateUpload answers it). */
 			recordCount?: number | string;
 			/** Reference of the storage where the file was uploaded. This can was obtained using /api/v2/imports/actions/generateUploadLink */
@@ -10570,11 +10571,11 @@ export type OutreachOperationInputs = {
 	'imports.importProspects': {
 		attributes?: {
 			/** Method used to treat duplicated records (overwrite | skip | missing). */
-			dupeMethod?: string;
+			dupeMethod?: 'overwrite' | 'skip' | 'missing';
 			/** Name of the file from which the data comes from. */
 			fileName?: string;
 			/** Mappings of the import represented as {"source": "destination"}. */
-			mappings?: Record<string, OutreachJsonValue>;
+			mappings?: Record<string, string>;
 			/** The number of rows in the import file. A number or a digit string (as validateUpload answers it). */
 			recordCount?: number | string;
 			/** Reference of the storage where the file was uploaded. This can was obtained using /api/v2/imports/actions/generateUploadLink */
@@ -10584,7 +10585,7 @@ export type OutreachOperationInputs = {
 	'imports.upsertCustomObjects': {
 		attributes?: {
 			/** Method used to treat duplicated records (overwrite | skip | missing | overwriteNoCreate). */
-			dupeMethod?: string;
+			dupeMethod?: 'overwrite' | 'skip' | 'missing' | 'overwriteNoCreate';
 			/** The filename Outreach is to use to store records during processing. */
 			fileName?: string;
 			/** The collection of custom object records to upsert. */
@@ -11346,6 +11347,7 @@ export type OutreachOperationInputs = {
 		attributes?: OutreachRulesetAttributesInputInput;
 		relationships?: OutreachRulesetRelationshipsInputInput;
 	};
+	'schema.customFields': Record<string, never>;
 	'schema.get': Record<string, never>;
 	'sequenceStates.create': {
 		attributes?: OutreachSequenceStateAttributesInputInput;
@@ -12840,6 +12842,26 @@ export type OutreachOperationOutputs = {
 	'rulesets.update': {
 		data?: OutreachRulesetResource | null;
 		included?: Array<OutreachIncludedResource> | null;
+	};
+	'schema.customFields': {
+		data?: Array<{
+			/** The object the fields belong to (`prospect`). */
+			type?: string | null;
+			meta?: {
+				/** Each custom field by name (`custom1`). */
+				validations?: Record<
+					string,
+					{
+						/** boolean, currency, date, date_time, inclusion, multi_inclusion, numerical, percentage, phone_number, string or url. */
+						type?: string | null;
+						required?: boolean | null;
+						label?: string | null;
+						/** The options of an inclusion or multi_inclusion field (a list of strings), the currency of a currency field ("USD"), or null. */
+						definition?: OutreachJsonValue | null;
+					}
+				> | null;
+			} | null;
+		}> | null;
 	};
 	'schema.get': {
 		/** Each resource's JSON schema by type name; custom objects by internal name. */

@@ -76,6 +76,7 @@ export const OUTREACH_OAUTH_SCOPES: readonly string[] = [
 	'tasks.all',
 	'teams.all',
 	'templates.all',
+	'types.all',
 	'users.all',
 	'webhooks.all',
 ];
@@ -468,7 +469,7 @@ function textOf(value: unknown): string | undefined {
 
 /**
  * The reason in an Outreach error body: `message`, `error` (a string, an object
- * with a message, or an OAuth 2 code beside `error_description`), `detail` (a string or a list of validation entries) or
+ * with a message, or a code beside `error_description` or `description`), `detail` (a string or a list of validation entries) or
  * `errors`. A bare text body counts unless it is an HTML page.
  */
 // `unknown` because the body is untrusted provider JSON or text.
@@ -482,16 +483,18 @@ export function outreachErrorMessage(
 			? // `unknown` because an error body's fields are narrowed one by one below.
 				(body as Record<string, unknown>)
 			: {};
-	// An OAuth 2 error (RFC 6749 section 5.2): a code in `error`, the reason in
-	// `error_description` (`invalid_token: The access token is invalid`).
-	const oauthReason =
-		typeof fields.error === 'string' &&
-		typeof fields.error_description === 'string' &&
-		fields.error_description.trim().length > 0
-			? `${fields.error.trim()}: ${fields.error_description.trim()}`
+	// `error` with its explanation beside it: an OAuth 2 error (RFC 6749 section 5.2) puts it in
+	// `error_description`; Outreach's answer to a call without a token puts it in `description`.
+	const explanation = [fields.error_description, fields.description].find(
+		(value): value is string =>
+			typeof value === 'string' && value.trim().length > 0,
+	);
+	const pairReason =
+		typeof fields.error === 'string' && explanation
+			? `${fields.error.trim()}${/[.!?]$/.test(fields.error.trim()) ? ' ' : ': '}${explanation.trim()}`
 			: undefined;
 	let reason =
-		oauthReason ??
+		pairReason ??
 		textOf(fields.message) ??
 		textOf(fields.error) ??
 		textOf(fields.detail) ??

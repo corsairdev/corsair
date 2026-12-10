@@ -1,6 +1,6 @@
 # @corsair-dev/outreach
 
-Work with Outreach prospects, accounts, sequences, mailings, tasks, calls and opportunities (260 operations).
+Work with Outreach prospects, accounts, sequences, mailings, tasks, calls and opportunities (261 operations).
 
 ## Install
 
@@ -189,6 +189,7 @@ pnpm add @corsair-dev/outreach
 | `rulesets.get` | `outreach.api.rulesets.get` | `read` | Get a Ruleset by ID. A reusable set of behaviors to be applied to Sequences. |
 | `rulesets.list` | `outreach.api.rulesets.list` | `read` | Get a Collection of Rulesets. A reusable set of behaviors to be applied to Sequences. |
 | `rulesets.update` | `outreach.api.rulesets.update` | `destructive` | Update a Ruleset. A reusable set of behaviors to be applied to Sequences. Changes whether opted-out prospects can be added to sequences and whether emails carry unsubscribe links, for every sequence that uses the ruleset. |
+| `schema.customFields` | `outreach.api.schema.customFields` | `read` | List the custom fields (`custom1` to `customN`) of accounts, opportunities, opportunity line items, opportunity prospect roles, products, prospects and purchases, with the type, label, required flag and options an admin set. |
 | `schema.get` | `outreach.api.schema.get` | `read` | Get the JSON schema of every resource, the org's custom objects included (their internal names, fields and references), as soon as an admin changes them. |
 | `sequences.activate` | `outreach.api.sequences.activate` | `destructive` | Enables the sequence. Activating a sequence starts sending its steps to every prospect in it. |
 | `sequences.create` | `outreach.api.sequences.create` | `write` | Create a New Sequence. Leverage emailing within Sequences to engage each individual persona more effectively, and queue up the right actions at the right time. |

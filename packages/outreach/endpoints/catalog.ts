@@ -261,6 +261,7 @@ export const outreachEndpointsNested = {
 		update: op('rulesets.update'),
 	},
 	schema: {
+		customFields: op('schema.customFields'),
 		get: op('schema.get'),
 	},
 	sequenceStates: {
@@ -617,6 +618,7 @@ export const outreachEndpointSchemas = {
 	'rulesets.get': outreachSchemaEntry('rulesets.get'),
 	'rulesets.list': outreachSchemaEntry('rulesets.list'),
 	'rulesets.update': outreachSchemaEntry('rulesets.update'),
+	'schema.customFields': outreachSchemaEntry('schema.customFields'),
 	'schema.get': outreachSchemaEntry('schema.get'),
 	'sequenceStates.create': outreachSchemaEntry('sequenceStates.create'),
 	'sequenceStates.delete': outreachSchemaEntry('sequenceStates.delete'),
@@ -1574,6 +1576,11 @@ export const outreachEndpointMeta = {
 		riskLevel: 'destructive',
 		description:
 			'Update a Ruleset. A reusable set of behaviors to be applied to Sequences. Changes whether opted-out prospects can be added to sequences and whether emails carry unsubscribe links, for every sequence that uses the ruleset.',
+	},
+	'schema.customFields': {
+		riskLevel: 'read',
+		description:
+			'List the custom fields (`custom1` to `customN`) of accounts, opportunities, opportunity line items, opportunity prospect roles, products, prospects and purchases, with the type, label, required flag and options an admin set.',
 	},
 	'schema.get': {
 		riskLevel: 'read',

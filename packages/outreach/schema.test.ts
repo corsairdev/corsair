@@ -15,7 +15,7 @@ import { OUTREACH_OPERATION_IDS } from './endpoints/operation-types';
 const ids = outreachOperations.map((operation) => operation.id);
 // 254 routes in Outreach's OpenAPI file, plus the five custom object record routes and GET /schema
 // from the Custom Objects guide (developers.outreach.io/api/custom-objects).
-const OPERATION_COUNT = 260;
+const OPERATION_COUNT = 261;
 
 const riskOf = (id: string) =>
 	outreachEndpointMeta[id as keyof typeof outreachEndpointMeta].riskLevel;
@@ -187,6 +187,7 @@ describe('risk levels (R8)', () => {
 				'webhooks.create',
 				'webhooks.update',
 				'customObjects.delete',
+				'rulesets.update',
 			].map((id) => [id, riskOf(id)]),
 		).toEqual([
 			['sequenceStates.create', 'destructive'],
@@ -196,6 +197,7 @@ describe('risk levels (R8)', () => {
 			['webhooks.create', 'destructive'],
 			['webhooks.update', 'destructive'],
 			['customObjects.delete', 'destructive'],
+			['rulesets.update', 'destructive'],
 		]);
 		expect(
 			[
@@ -204,6 +206,7 @@ describe('risk levels (R8)', () => {
 				'kaiaRecordings.get',
 				'customObjects.list',
 				'schema.get',
+				'schema.customFields',
 			].map((id) => [id, riskOf(id)]),
 		).toEqual([
 			['calls.get', 'read'],
@@ -211,6 +214,7 @@ describe('risk levels (R8)', () => {
 			['kaiaRecordings.get', 'read'],
 			['customObjects.list', 'read'],
 			['schema.get', 'read'],
+			['schema.customFields', 'read'],
 		]);
 	});
 
