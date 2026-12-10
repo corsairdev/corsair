@@ -1,0 +1,630 @@
+---
+title: "Avalara API: Jurisdiction Overrides"
+sidebarTitle: "Jurisdiction Overrides"
+description: "Avalara API reference for Jurisdiction Overrides: 6 `avalara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Avalara API reference](/plugins/avalara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`jurisdictionOverrides.create`
+
+Creates one or more jurisdiction override objects for this account. A Jurisdiction Override is a configuration setting that allows you to select the taxing jurisdiction for a specific address. If you encounter an address that is on the boundary between two different jurisdictions, you can choose to set up a jurisdiction override to switch this address to use different taxing jurisdictions.
+
+**Risk:** `write`
+
+```ts
+await corsair.avalara.api.jurisdictionOverrides.create({
+	accountId: 1,
+	items: [{
+		accountId: 0,
+		description: 'a test JO',
+		line1: '5500 Irvine Center Dr',
+		city: 'Irvine',
+		region: 'CA',
+		postalCode: '92618',
+		effectiveDate: '2006-08-01',
+		endDate: '2099-01-12',
+		jurisdictions: [{
+			code: '075',
+			name: 'LAWRENCE',
+			type: 'County',
+			region: 'AR',
+			county: 'LAWRENCE',
+			country: 'US',
+			shortName: 'LAWRENCE',
+			stateFips: '05',
+			countyFips: '075',
+			id: 5075,
+			effectiveDate: '1999-09-01T00:00:00',
+			endDate: '9999-12-31T00:00:00',
+			isAcm: true,
+			isSst: true,
+			signatureCode: 'AQOF',
+		}],
+		taxRegionId: 0,
+		radius: 5,
+		isDefault: false,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number` | Yes | The ID of the account that owns this override |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  accountId?: number,
+  description: string,
+  line1?: string,
+  city?: string,
+  region: string,
+  postalCode: string,
+  effectiveDate?: string,
+  endDate?: string,
+  jurisdictions: {
+    code: string,
+    name: string,
+    type: Country | State | County | City | Special,
+    rate?: number,
+    salesRate?: number,
+    signatureCode: string,
+    region?: string,
+    useRate?: number,
+    city?: string,
+    county?: string,
+    country?: string,
+    shortName?: string,
+    stateFips?: string,
+    countyFips?: string,
+    placeFips?: string,
+    id?: number,
+    effectiveDate?: string,
+    endDate?: string,
+    isAcm?: boolean,
+    isSst?: boolean
+  }[],
+  taxRegionId: number,
+  radius?: 5 | 10 | 20 | 30 | 40,
+  isDefault?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  accountId?: number | null,
+  description?: string | null,
+  line1?: string | null,
+  city?: string | null,
+  region?: string | null,
+  country?: string | null,
+  postalCode?: string | null,
+  effectiveDate?: string | null,
+  endDate?: string | null,
+  createdDate?: string | null,
+  createdUserId?: number | null,
+  modifiedDate?: string | null,
+  modifiedUserId?: number | null,
+  jurisdictions?: {
+    code?: string | null,
+    name?: string | null,
+    type?: string | null,
+    rate?: number | null,
+    salesRate?: number | null,
+    signatureCode?: string | null,
+    region?: string | null,
+    useRate?: number | null,
+    city?: string | null,
+    county?: string | null,
+    country?: string | null,
+    shortName?: string | null,
+    stateFips?: string | null,
+    countyFips?: string | null,
+    placeFips?: string | null,
+    id?: number | null,
+    effectiveDate?: string | null,
+    endDate?: string | null,
+    isAcm?: boolean | null,
+    isSst?: boolean | null,
+    createDate?: string | null,
+    isLocalAdmin?: boolean | null,
+    modifiedDate?: string | null,
+    taxAuthorityTypeId?: number | null
+  }[] | null,
+  taxRegionId?: number | null,
+  radius?: number | null,
+  boundaryLevel?: string | null,
+  isDefault?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`jurisdictionOverrides.delete`
+
+Marks the item object at this URL as deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avalara.api.jurisdictionOverrides.delete({ accountId: 1, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number` | Yes | The ID of the account that owns this override |
+| `id` | `number` | Yes | The ID of the override you wish to delete |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  code?: string | null,
+  number?: number | null,
+  message?: string | null,
+  description?: string | null,
+  faultCode?: string | null,
+  faultSubCode?: string | null,
+  helpLink?: string | null,
+  refersTo?: string | null,
+  severity?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`jurisdictionOverrides.get`
+
+Get the item object identified by this URL. A Jurisdiction Override is a configuration setting that allows you to select the taxing jurisdiction for a specific address. If you encounter an address that is on the boundary between two different jurisdictions, you can choose to set up a jurisdiction override to switch this address to use different taxing jurisdictions.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.jurisdictionOverrides.get({ accountId: 1, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number` | Yes | The ID of the account that owns this override |
+| `id` | `number` | Yes | The primary key of this override |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique ID number of this override. |
+| `accountId` | `number \| null` | No | The unique ID number assigned to this account. |
+| `description` | `string \| null` | No | A description of why this jurisdiction override was created. |
+| `line1` | `string \| null` | No | The street address of the physical location affected by this override. |
+| `city` | `string \| null` | No | The city address of the physical location affected by this override. |
+| `region` | `string \| null` | No | Name or ISO 3166 code identifying the region within the country to be affected by this override. Note that only United States addresses are affected by the jurisdiction override system. This field supports many different region identifiers: * Two and three character ISO 3166 region codes * Fully spelled out names of the region in ISO supported languages * Common alternative spellings for many regions For a full list of all supported codes and names, please see the Definitions API `ListRegions`. |
+| `country` | `string \| null` | No | The two character ISO-3166 country code of the country affected by this override. Note that only United States addresses are affected by the jurisdiction override system. |
+| `postalCode` | `string \| null` | No | The postal code of the physical location affected by this override. |
+| `effectiveDate` | `string \| null` | No | The date when this override first takes effect. Set this value to null to affect all dates up to the end date. |
+| `endDate` | `string \| null` | No | The date when this override will cease to take effect. Set this value to null to never expire. |
+| `createdDate` | `string \| null` | No | The date when this record was created. |
+| `createdUserId` | `number \| null` | No | The User ID of the user who created this record. |
+| `modifiedDate` | `string \| null` | No | The date/time when this record was last modified. |
+| `modifiedUserId` | `number \| null` | No | The user ID of the user who last modified this record. |
+| `jurisdictions` | `object[] \| null` | No | A list of the tax jurisdictions that will be assigned to this overridden address. |
+| `taxRegionId` | `number \| null` | No | The TaxRegionId of the new location affected by this jurisdiction override. |
+| `radius` | `number \| null` | No | The radius, in miles, associated with this jurisdiction override. Supported values are 5, 10, 20, 30, and 40. New overrides default to 5 when omitted |
+| `boundaryLevel` | `string \| null` | No | The boundary level of this override |
+| `isDefault` | `boolean \| null` | No | True if this is a default boundary |
+
+<AccordionGroup>
+<Accordion title="jurisdictions full type">
+
+```text
+{
+  code?: string | null,
+  name?: string | null,
+  type?: string | null,
+  rate?: number | null,
+  salesRate?: number | null,
+  signatureCode?: string | null,
+  region?: string | null,
+  useRate?: number | null,
+  city?: string | null,
+  county?: string | null,
+  country?: string | null,
+  shortName?: string | null,
+  stateFips?: string | null,
+  countyFips?: string | null,
+  placeFips?: string | null,
+  id?: number | null,
+  effectiveDate?: string | null,
+  endDate?: string | null,
+  isAcm?: boolean | null,
+  isSst?: boolean | null,
+  createDate?: string | null,
+  isLocalAdmin?: boolean | null,
+  modifiedDate?: string | null,
+  taxAuthorityTypeId?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`jurisdictionOverrides.list`
+
+Get multiple jurisdiction override objects across all companies. A Jurisdiction Override is a configuration setting that allows you to select the taxing jurisdiction for a specific address. If you encounter an address that is on the boundary between two different jurisdictions, you can choose to set up a jurisdiction override to switch this address to use different taxing jurisdictions.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.jurisdictionOverrides.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).&lt;br /&gt;*Not filterable:* country, Jurisdictions |
+| `include` | `string` | No | A comma separated list of additional data to retrieve. |
+| `top` | `number` | No | If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records. |
+| `skip` | `number` | No | If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets. |
+| `orderBy` | `string` | No | A comma separated list of sort statements in the format `(fieldname) [ASC\|DESC]`, for example `id ASC`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@recordsetCount` | `number \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+| `@nextLink` | `string \| null` | No | — |
+| `pageKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: number | null,
+  accountId?: number | null,
+  description?: string | null,
+  line1?: string | null,
+  city?: string | null,
+  region?: string | null,
+  country?: string | null,
+  postalCode?: string | null,
+  effectiveDate?: string | null,
+  endDate?: string | null,
+  createdDate?: string | null,
+  createdUserId?: number | null,
+  modifiedDate?: string | null,
+  modifiedUserId?: number | null,
+  jurisdictions?: {
+    code?: string | null,
+    name?: string | null,
+    type?: string | null,
+    rate?: number | null,
+    salesRate?: number | null,
+    signatureCode?: string | null,
+    region?: string | null,
+    useRate?: number | null,
+    city?: string | null,
+    county?: string | null,
+    country?: string | null,
+    shortName?: string | null,
+    stateFips?: string | null,
+    countyFips?: string | null,
+    placeFips?: string | null,
+    id?: number | null,
+    effectiveDate?: string | null,
+    endDate?: string | null,
+    isAcm?: boolean | null,
+    isSst?: boolean | null,
+    createDate?: string | null,
+    isLocalAdmin?: boolean | null,
+    modifiedDate?: string | null,
+    taxAuthorityTypeId?: number | null
+  }[] | null,
+  taxRegionId?: number | null,
+  radius?: number | null,
+  boundaryLevel?: string | null,
+  isDefault?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByAccount
+
+`jurisdictionOverrides.listByAccount`
+
+List all jurisdiction override objects defined for this account. A Jurisdiction Override is a configuration setting that allows you to select the taxing jurisdiction for a specific address. If you encounter an address that is on the boundary between two different jurisdictions, you can choose to set up a jurisdiction override to switch this address to use different taxing jurisdictions.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.jurisdictionOverrides.listByAccount({ accountId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number` | Yes | The ID of the account that owns this override |
+| `filter` | `string` | No | A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).&lt;br /&gt;*Not filterable:* country, Jurisdictions |
+| `include` | `string` | No | A comma separated list of additional data to retrieve. |
+| `top` | `number` | No | If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records. |
+| `skip` | `number` | No | If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets. |
+| `orderBy` | `string` | No | A comma separated list of sort statements in the format `(fieldname) [ASC\|DESC]`, for example `id ASC`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@recordsetCount` | `number \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+| `@nextLink` | `string \| null` | No | — |
+| `pageKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: number | null,
+  accountId?: number | null,
+  description?: string | null,
+  line1?: string | null,
+  city?: string | null,
+  region?: string | null,
+  country?: string | null,
+  postalCode?: string | null,
+  effectiveDate?: string | null,
+  endDate?: string | null,
+  createdDate?: string | null,
+  createdUserId?: number | null,
+  modifiedDate?: string | null,
+  modifiedUserId?: number | null,
+  jurisdictions?: {
+    code?: string | null,
+    name?: string | null,
+    type?: string | null,
+    rate?: number | null,
+    salesRate?: number | null,
+    signatureCode?: string | null,
+    region?: string | null,
+    useRate?: number | null,
+    city?: string | null,
+    county?: string | null,
+    country?: string | null,
+    shortName?: string | null,
+    stateFips?: string | null,
+    countyFips?: string | null,
+    placeFips?: string | null,
+    id?: number | null,
+    effectiveDate?: string | null,
+    endDate?: string | null,
+    isAcm?: boolean | null,
+    isSst?: boolean | null,
+    createDate?: string | null,
+    isLocalAdmin?: boolean | null,
+    modifiedDate?: string | null,
+    taxAuthorityTypeId?: number | null
+  }[] | null,
+  taxRegionId?: number | null,
+  radius?: number | null,
+  boundaryLevel?: string | null,
+  isDefault?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`jurisdictionOverrides.update`
+
+Replace the existing jurisdictionoverride object at this URL with an updated object.
+
+**Risk:** `write`
+
+```ts
+await corsair.avalara.api.jurisdictionOverrides.update({
+	accountId: 1,
+	id: 1,
+	description: 'a test JO',
+	line1: '5500 Irvine Center Dr',
+	city: 'Irvine',
+	region: 'CA',
+	postalCode: '92618',
+	effectiveDate: '2006-08-01',
+	endDate: '2099-01-12',
+	jurisdictions: [{
+		code: '075',
+		name: 'LAWRENCE',
+		type: 'County',
+		region: 'AR',
+		county: 'LAWRENCE',
+		country: 'US',
+		shortName: 'LAWRENCE',
+		stateFips: '05',
+		countyFips: '075',
+		id: 5075,
+		effectiveDate: '1999-09-01T00:00:00',
+		endDate: '9999-12-31T00:00:00',
+		isAcm: true,
+		isSst: true,
+		signatureCode: 'AQOF',
+	}],
+	taxRegionId: 0,
+	radius: 5,
+	isDefault: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number` | Yes | The ID of the account that this jurisdictionoverride belongs to. |
+| `id` | `number` | Yes | The ID of the jurisdictionoverride you wish to update |
+| `description` | `string` | Yes | A description of why this jurisdiction override was created. |
+| `line1` | `string` | No | The street address of the physical location affected by this override. |
+| `city` | `string` | No | The city address of the physical location affected by this override. |
+| `region` | `string` | Yes | Name or ISO 3166 code identifying the region within the country to be affected by this override. Note that only United States addresses are affected by the jurisdiction override system. This field supports many different region identifiers: * Two and three character ISO 3166 region codes * Fully spelled out names of the region in ISO supported languages * Common alternative spellings for many regions For a full list of all supported codes and names, please see the Definitions API `ListRegions`. |
+| `postalCode` | `string` | Yes | The postal code of the physical location affected by this override. |
+| `effectiveDate` | `string \| null` | No | The date when this override first takes effect. Set this value to null to affect all dates up to the end date. |
+| `endDate` | `string \| null` | No | The date when this override will cease to take effect. Set this value to null to never expire. |
+| `jurisdictions` | `object[]` | Yes | A list of the tax jurisdictions that will be assigned to this overridden address. |
+| `taxRegionId` | `number` | Yes | The TaxRegionId of the new location affected by this jurisdiction override. |
+| `radius` | `5 \| 10 \| 20 \| 30 \| 40` | No | The radius, in miles, associated with this jurisdiction override. Supported values are 5, 10, 20, 30, and 40. New overrides default to 5 when omitted |
+| `isDefault` | `boolean` | No | True if this is a default boundary |
+
+<AccordionGroup>
+<Accordion title="jurisdictions full type">
+
+```text
+{
+  code: string,
+  name: string,
+  type: Country | State | County | City | Special,
+  rate?: number,
+  salesRate?: number,
+  signatureCode: string,
+  region?: string,
+  useRate?: number,
+  city?: string,
+  county?: string,
+  country?: string,
+  shortName?: string,
+  stateFips?: string,
+  countyFips?: string,
+  placeFips?: string,
+  id?: number,
+  effectiveDate?: string,
+  endDate?: string,
+  isAcm?: boolean,
+  isSst?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique ID number of this override. |
+| `accountId` | `number \| null` | No | The unique ID number assigned to this account. |
+| `description` | `string \| null` | No | A description of why this jurisdiction override was created. |
+| `line1` | `string \| null` | No | The street address of the physical location affected by this override. |
+| `city` | `string \| null` | No | The city address of the physical location affected by this override. |
+| `region` | `string \| null` | No | Name or ISO 3166 code identifying the region within the country to be affected by this override. Note that only United States addresses are affected by the jurisdiction override system. This field supports many different region identifiers: * Two and three character ISO 3166 region codes * Fully spelled out names of the region in ISO supported languages * Common alternative spellings for many regions For a full list of all supported codes and names, please see the Definitions API `ListRegions`. |
+| `country` | `string \| null` | No | The two character ISO-3166 country code of the country affected by this override. Note that only United States addresses are affected by the jurisdiction override system. |
+| `postalCode` | `string \| null` | No | The postal code of the physical location affected by this override. |
+| `effectiveDate` | `string \| null` | No | The date when this override first takes effect. Set this value to null to affect all dates up to the end date. |
+| `endDate` | `string \| null` | No | The date when this override will cease to take effect. Set this value to null to never expire. |
+| `createdDate` | `string \| null` | No | The date when this record was created. |
+| `createdUserId` | `number \| null` | No | The User ID of the user who created this record. |
+| `modifiedDate` | `string \| null` | No | The date/time when this record was last modified. |
+| `modifiedUserId` | `number \| null` | No | The user ID of the user who last modified this record. |
+| `jurisdictions` | `object[] \| null` | No | A list of the tax jurisdictions that will be assigned to this overridden address. |
+| `taxRegionId` | `number \| null` | No | The TaxRegionId of the new location affected by this jurisdiction override. |
+| `radius` | `number \| null` | No | The radius, in miles, associated with this jurisdiction override. Supported values are 5, 10, 20, 30, and 40. New overrides default to 5 when omitted |
+| `boundaryLevel` | `string \| null` | No | The boundary level of this override |
+| `isDefault` | `boolean \| null` | No | True if this is a default boundary |
+
+<AccordionGroup>
+<Accordion title="jurisdictions full type">
+
+```text
+{
+  code?: string | null,
+  name?: string | null,
+  type?: string | null,
+  rate?: number | null,
+  salesRate?: number | null,
+  signatureCode?: string | null,
+  region?: string | null,
+  useRate?: number | null,
+  city?: string | null,
+  county?: string | null,
+  country?: string | null,
+  shortName?: string | null,
+  stateFips?: string | null,
+  countyFips?: string | null,
+  placeFips?: string | null,
+  id?: number | null,
+  effectiveDate?: string | null,
+  endDate?: string | null,
+  isAcm?: boolean | null,
+  isSst?: boolean | null,
+  createDate?: string | null,
+  isLocalAdmin?: boolean | null,
+  modifiedDate?: string | null,
+  taxAuthorityTypeId?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

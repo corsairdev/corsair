@@ -1,0 +1,971 @@
+---
+title: "Avalara API: Locations"
+sidebarTitle: "Locations"
+description: "Avalara API reference for Locations: 12 `avalara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Avalara API reference](/plugins/avalara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`locations.create`
+
+Create one or more new location objects attached to this company.
+
+**Risk:** `write`
+
+```ts
+await corsair.avalara.api.locations.create({
+	companyId: 1,
+	items: [{
+		id: 56789,
+		locationCode: 'DEFAULT',
+		description: 'Bob\'s Artisan Pottery',
+		addressTypeId: 'Location',
+		addressCategoryId: 'MainOffice',
+		isMarketplaceOutsideUsa: false,
+		line1: '2000 Main Street',
+		city: 'Irvine',
+		county: 'Orange',
+		region: 'CA',
+		postalCode: '92614',
+		country: 'US',
+		latitude: 33.6846,
+		longitude: -117.8265,
+		isDefault: true,
+		isRegistered: true,
+		dbaName: 'Bob\'s Artisan Pottery',
+		outletName: 'Main Office',
+		registeredDate: '2015-01-01T00:00:00',
+		settings: [{ questionId: 17, value: 'abcdefghij' }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that owns this location. |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: number,
+  locationCode: string,
+  description?: string,
+  addressTypeId: Location | Salesperson | Marketplace,
+  addressCategoryId: Storefront | MainOffice | Warehouse | Salesperson | Other | SellerRemitsTax | MarketplaceRemitsTax | NonPhysical | Vendor,
+  isMarketplaceOutsideUsa?: boolean,
+  line1?: string,
+  line2?: string,
+  line3?: string,
+  city?: string,
+  county?: string,
+  region?: string,
+  postalCode?: string,
+  country?: string,
+  latitude?: number,
+  longitude?: number,
+  isDefault?: boolean,
+  isRegistered?: boolean,
+  dbaName?: string,
+  outletName?: string,
+  effectiveDate?: string,
+  endDate?: string,
+  registeredDate?: string,
+  settings?: {
+    questionId?: number,
+    questionName?: string,
+    value?: string,
+    createdDate?: string,
+    createdUserId?: number,
+    modifiedDate?: string,
+    modifiedUserId?: number
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  companyId?: number | null,
+  locationCode?: string | null,
+  description?: string | null,
+  addressTypeId?: string | null,
+  addressCategoryId?: string | null,
+  isMarketplaceOutsideUsa?: boolean | null,
+  line1?: string | null,
+  line2?: string | null,
+  line3?: string | null,
+  city?: string | null,
+  county?: string | null,
+  region?: string | null,
+  postalCode?: string | null,
+  country?: string | null,
+  latitude?: number | null,
+  longitude?: number | null,
+  isDefault?: boolean | null,
+  isRegistered?: boolean | null,
+  dbaName?: string | null,
+  outletName?: string | null,
+  effectiveDate?: string | null,
+  endDate?: string | null,
+  lastTransactionDate?: string | null,
+  registeredDate?: string | null,
+  createdDate?: string | null,
+  createdUserId?: number | null,
+  modifiedDate?: string | null,
+  modifiedUserId?: number | null,
+  settings?: {
+    questionId?: number | null,
+    questionName?: string | null,
+    value?: string | null,
+    createdDate?: string | null,
+    createdUserId?: number | null,
+    modifiedDate?: string | null,
+    modifiedUserId?: number | null
+  }[] | null,
+  parameters?: {
+    id?: number | null,
+    name?: string | null,
+    unit?: string | null,
+    value?: string | null,
+    locationId?: number | null,
+    createdDate?: string | null,
+    createdUserId?: number | null,
+    modifiedDate?: string | null,
+    modifiedUserId?: number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createParameters
+
+`locations.createParameters`
+
+Add parameters to a location. Some locations can be taxed differently depending on the properties of that location. In AvaTax, these tax-affecting properties are called "parameters". A parameter added to a location will be used by default in tax calculation but will not show on the transaction line referencing the location. A parameter specified on a transaction line will override a location parameter if they share the same parameter name. To see available parameters for this location, call `/api/v2/definitions/parameters?$filter=attributeType eq Company` Some parameters are only available for use if you have subscribed to specific AvaTax services.
+
+**Risk:** `write`
+
+```ts
+await corsair.avalara.api.locations.createParameters({
+	companyId: 1,
+	locationId: 1,
+	items: [{
+		id: 0,
+		name: 'NumberOfUnitsForRent',
+		unit: 'Count',
+		value: '10',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that owns this location parameter. |
+| `locationId` | `number` | Yes | The location id. |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number,
+  name: string,
+  unit?: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  unit?: string | null,
+  value?: string | null,
+  locationId?: number | null,
+  createdDate?: string | null,
+  createdUserId?: number | null,
+  modifiedDate?: string | null,
+  modifiedUserId?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`locations.delete`
+
+Mark the location object at this URL as deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avalara.api.locations.delete({ companyId: 1, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that owns this location. |
+| `id` | `number` | Yes | The ID of the location you wish to delete. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  code?: string | null,
+  number?: number | null,
+  message?: string | null,
+  description?: string | null,
+  faultCode?: string | null,
+  faultSubCode?: string | null,
+  helpLink?: string | null,
+  refersTo?: string | null,
+  severity?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteParameter
+
+`locations.deleteParameter`
+
+Delete a single location parameter. Some locations can be taxed differently depending on the properties of that location. In AvaTax, these tax-affecting properties are called "parameters". A parameter added to a location will be used by default in tax calculation but will not show on the transaction line referencing the location. A parameter specified on a transaction line will override a location parameter if they share the same parameter name.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avalara.api.locations.deleteParameter({ companyId: 1, locationId: 1, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The company id |
+| `locationId` | `number` | Yes | The location id |
+| `id` | `number` | Yes | The parameter id |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  code?: string | null,
+  number?: number | null,
+  message?: string | null,
+  description?: string | null,
+  faultCode?: string | null,
+  faultSubCode?: string | null,
+  helpLink?: string | null,
+  refersTo?: string | null,
+  severity?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`locations.get`
+
+Get the location object identified by this URL. An 'Location' represents a physical address where a company does business. Many taxing authorities require that you define a list of all locations where your company does business. These locations may require additional custom configuration or tax registration with these authorities. For more information on metadata requirements, see the '/api/v2/definitions/locationquestions' API. You may specify one or more of the following values in the `$include` parameter to fetch additional nested data, using commas to separate multiple values: * LocationSettings * parameters
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.locations.get({ companyId: 1, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that owns this location |
+| `id` | `number` | Yes | The primary key of this location |
+| `include` | `string` | No | A comma separated list of additional data to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique ID number of this location. |
+| `companyId` | `number \| null` | No | The unique ID number of the company that operates at this location. |
+| `locationCode` | `string \| null` | No | A code that identifies this location. Must be unique within your company. |
+| `description` | `string \| null` | No | A friendly name for this location. |
+| `addressTypeId` | `string \| null` | No | Indicates whether this location is a physical place of business or a temporary salesperson location. |
+| `addressCategoryId` | `string \| null` | No | Indicates the type of place of business represented by this location. |
+| `isMarketplaceOutsideUsa` | `boolean \| null` | No | Indicates whether the Marketplace is outside or in USA |
+| `line1` | `string \| null` | No | The first line of the physical address of this location. |
+| `line2` | `string \| null` | No | The second line of the physical address of this location. |
+| `line3` | `string \| null` | No | The third line of the physical address of this location. |
+| `city` | `string \| null` | No | The city of the physical address of this location. |
+| `county` | `string \| null` | No | The county name of the physical address of this location. Not required. |
+| `region` | `string \| null` | No | Name or ISO 3166 code identifying the region within the country of the physical address of this location. This field supports many different region identifiers: * Two and three character ISO 3166 region codes * Fully spelled out names of the region in ISO supported languages * Common alternative spellings for many regions For a full list of all supported codes and names, please see the Definitions API `ListRegions`. |
+| `postalCode` | `string \| null` | No | The postal code or zip code of the physical address of this location. |
+| `country` | `string \| null` | No | Name or ISO 3166 code identifying the country of the physical address of this location. This field supports many different country identifiers: * Two character ISO 3166 codes * Three character ISO 3166 codes * Fully spelled out names of the country in ISO supported languages * Common alternative spellings for many countries For a full list of all supported codes and names, please see the Definitions API `ListCountries`. |
+| `latitude` | `number \| null` | No | Geospatial latitude measurement, in Decimal Degrees floating point format. If provided along with longitude, these coordinates will be used for tax calculations and will take precedence over the address fields. |
+| `longitude` | `number \| null` | No | Geospatial longitude measurement, in Decimal Degrees floating point format. If provided along with latitude, these coordinates will be used for tax calculations and will take precedence over the address fields. |
+| `isDefault` | `boolean \| null` | No | Set this flag to true to indicate that this is the default location for this company. |
+| `isRegistered` | `boolean \| null` | No | Set this flag to true to indicate that this location has been registered with a tax authority. |
+| `dbaName` | `string \| null` | No | If this location has a different business name from its legal entity name, specify the "Doing Business As" name for this location. |
+| `outletName` | `string \| null` | No | A friendly name for this location. |
+| `effectiveDate` | `string \| null` | No | The date when this location was opened for business, or null if not known. |
+| `endDate` | `string \| null` | No | If this place of business has closed, the date when this location closed business. |
+| `lastTransactionDate` | `string \| null` | No | The most recent date when a transaction was processed for this location. Set by AvaTax. |
+| `registeredDate` | `string \| null` | No | The date when this location was registered with a tax authority. Not required. |
+| `createdDate` | `string \| null` | No | The date when this record was created. |
+| `createdUserId` | `number \| null` | No | The User ID of the user who created this record. |
+| `modifiedDate` | `string \| null` | No | The date/time when this record was last modified. |
+| `modifiedUserId` | `number \| null` | No | The user ID of the user who last modified this record. |
+| `settings` | `object[] \| null` | No | Extra information required by certain jurisdictions for filing. For a list of settings recognized by Avalara, query the endpoint "/api/v2/definitions/locationquestions". To determine the list of settings required for this location, query the endpoint "/api/v2/companies/(id)/locations/(id)/validate". |
+| `parameters` | `object[] \| null` | No | List of location parameters. |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  questionId?: number | null,
+  questionName?: string | null,
+  value?: string | null,
+  createdDate?: string | null,
+  createdUserId?: number | null,
+  modifiedDate?: string | null,
+  modifiedUserId?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="parameters full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  unit?: string | null,
+  value?: string | null,
+  locationId?: number | null,
+  createdDate?: string | null,
+  createdUserId?: number | null,
+  modifiedDate?: string | null,
+  modifiedUserId?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getParameter
+
+`locations.getParameter`
+
+Retrieve a single location parameter. Some locations can be taxed differently depending on the properties of that location. In AvaTax, these tax-affecting properties are called "parameters". A parameter added to a location will be used by default in tax calculation but will not show on the transaction line referencing the location. A parameter specified on a transaction line will override a location parameter if they share the same parameter name.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.locations.getParameter({ companyId: 1, locationId: 1, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The company id |
+| `locationId` | `number` | Yes | The location id |
+| `id` | `number` | Yes | The parameter id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID number of the parameter. |
+| `name` | `string \| null` | No | The parameter's name. |
+| `unit` | `string \| null` | No | The parameter's value. |
+| `value` | `string \| null` | No | The value of the parameter. |
+| `locationId` | `number \| null` | No | The ID of the company location the parameter associated with. |
+| `createdDate` | `string \| null` | No | The date when this record was created. |
+| `createdUserId` | `number \| null` | No | The User ID of the user who created this record. |
+| `modifiedDate` | `string \| null` | No | The date when this record was last modified. |
+| `modifiedUserId` | `number \| null` | No | The User ID of the user who last modified this record. |
+
+
+
+---
+
+## list
+
+`locations.list`
+
+List all location objects defined for this company. An 'Location' represents a physical address where a company does business. Many taxing authorities require that you define a list of all locations where your company does business. These locations may require additional custom configuration or tax registration with these authorities. For more information on metadata requirements, see the '/api/v2/definitions/locationquestions' API. You may specify one or more of the following values in the `$include` parameter to fetch additional nested data, using commas to separate multiple values: * LocationSettings * parameters
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.locations.list({ companyId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that owns these locations |
+| `filter` | `string` | No | A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).&lt;br /&gt;*Not filterable:* isMarketplaceOutsideUsa, settings, parameters |
+| `include` | `string` | No | A comma separated list of additional data to retrieve. |
+| `top` | `number` | No | If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records. |
+| `skip` | `number` | No | If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets. |
+| `orderBy` | `string` | No | A comma separated list of sort statements in the format `(fieldname) [ASC\|DESC]`, for example `id ASC`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@recordsetCount` | `number \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+| `@nextLink` | `string \| null` | No | — |
+| `pageKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: number | null,
+  companyId?: number | null,
+  locationCode?: string | null,
+  description?: string | null,
+  addressTypeId?: string | null,
+  addressCategoryId?: string | null,
+  isMarketplaceOutsideUsa?: boolean | null,
+  line1?: string | null,
+  line2?: string | null,
+  line3?: string | null,
+  city?: string | null,
+  county?: string | null,
+  region?: string | null,
+  postalCode?: string | null,
+  country?: string | null,
+  latitude?: number | null,
+  longitude?: number | null,
+  isDefault?: boolean | null,
+  isRegistered?: boolean | null,
+  dbaName?: string | null,
+  outletName?: string | null,
+  effectiveDate?: string | null,
+  endDate?: string | null,
+  lastTransactionDate?: string | null,
+  registeredDate?: string | null,
+  createdDate?: string | null,
+  createdUserId?: number | null,
+  modifiedDate?: string | null,
+  modifiedUserId?: number | null,
+  settings?: {
+    questionId?: number | null,
+    questionName?: string | null,
+    value?: string | null,
+    createdDate?: string | null,
+    createdUserId?: number | null,
+    modifiedDate?: string | null,
+    modifiedUserId?: number | null
+  }[] | null,
+  parameters?: {
+    id?: number | null,
+    name?: string | null,
+    unit?: string | null,
+    value?: string | null,
+    locationId?: number | null,
+    createdDate?: string | null,
+    createdUserId?: number | null,
+    modifiedDate?: string | null,
+    modifiedUserId?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAll
+
+`locations.listAll`
+
+Get multiple location objects across all companies. An 'Location' represents a physical address where a company does business. Many taxing authorities require that you define a list of all locations where your company does business. These locations may require additional custom configuration or tax registration with these authorities. For more information on metadata requirements, see the '/api/v2/definitions/locationquestions' API. You may specify one or more of the following values in the `$include` parameter to fetch additional nested data, using commas to separate multiple values: * LocationSettings * parameters
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.locations.listAll({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).&lt;br /&gt;*Not filterable:* isMarketplaceOutsideUsa, settings, parameters |
+| `include` | `string` | No | A comma separated list of additional data to retrieve. You may specify `LocationSettings` to retrieve location settings. |
+| `top` | `number` | No | If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records. |
+| `skip` | `number` | No | If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets. |
+| `orderBy` | `string` | No | A comma separated list of sort statements in the format `(fieldname) [ASC\|DESC]`, for example `id ASC`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@recordsetCount` | `number \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+| `@nextLink` | `string \| null` | No | — |
+| `pageKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: number | null,
+  companyId?: number | null,
+  locationCode?: string | null,
+  description?: string | null,
+  addressTypeId?: string | null,
+  addressCategoryId?: string | null,
+  isMarketplaceOutsideUsa?: boolean | null,
+  line1?: string | null,
+  line2?: string | null,
+  line3?: string | null,
+  city?: string | null,
+  county?: string | null,
+  region?: string | null,
+  postalCode?: string | null,
+  country?: string | null,
+  latitude?: number | null,
+  longitude?: number | null,
+  isDefault?: boolean | null,
+  isRegistered?: boolean | null,
+  dbaName?: string | null,
+  outletName?: string | null,
+  effectiveDate?: string | null,
+  endDate?: string | null,
+  lastTransactionDate?: string | null,
+  registeredDate?: string | null,
+  createdDate?: string | null,
+  createdUserId?: number | null,
+  modifiedDate?: string | null,
+  modifiedUserId?: number | null,
+  settings?: {
+    questionId?: number | null,
+    questionName?: string | null,
+    value?: string | null,
+    createdDate?: string | null,
+    createdUserId?: number | null,
+    modifiedDate?: string | null,
+    modifiedUserId?: number | null
+  }[] | null,
+  parameters?: {
+    id?: number | null,
+    name?: string | null,
+    unit?: string | null,
+    value?: string | null,
+    locationId?: number | null,
+    createdDate?: string | null,
+    createdUserId?: number | null,
+    modifiedDate?: string | null,
+    modifiedUserId?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listParameters
+
+`locations.listParameters`
+
+List parameters for a location. Some locations can be taxed differently depending on the properties of that location. In AvaTax, these tax-affecting properties are called "parameters". A parameter added to a location will be used by default in tax calculation but will not show on the transaction line referencing the location. A parameter specified on a transaction line will override a location parameter if they share the same parameter name.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.locations.listParameters({ companyId: 1, locationId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The company id |
+| `locationId` | `number` | Yes | The ID of the location |
+| `filter` | `string` | No | A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).&lt;br /&gt;*Not filterable:* name, unit |
+| `top` | `number` | No | If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records. |
+| `skip` | `number` | No | If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets. |
+| `orderBy` | `string` | No | A comma separated list of sort statements in the format `(fieldname) [ASC\|DESC]`, for example `id ASC`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@recordsetCount` | `number \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+| `@nextLink` | `string \| null` | No | — |
+| `pageKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  unit?: string | null,
+  value?: string | null,
+  locationId?: number | null,
+  createdDate?: string | null,
+  createdUserId?: number | null,
+  modifiedDate?: string | null,
+  modifiedUserId?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`locations.update`
+
+Replace the existing location object at this URL with an updated object. All data from the existing object will be replaced with data in the object you PUT. To set a field's value to null, you may either set its value to null or omit that field from the object you post.
+
+**Risk:** `write`
+
+```ts
+await corsair.avalara.api.locations.update({
+	companyId: 1,
+	id: 1,
+	locationCode: 'DEFAULT',
+	description: 'Bob\'s Artisan Pottery',
+	addressTypeId: 'Location',
+	addressCategoryId: 'MainOffice',
+	isMarketplaceOutsideUsa: false,
+	line1: '2000 Main Street',
+	city: 'Irvine',
+	county: 'Orange',
+	region: 'CA',
+	postalCode: '92614',
+	country: 'US',
+	latitude: 33.6846,
+	longitude: -117.8265,
+	isDefault: true,
+	isRegistered: true,
+	dbaName: 'Bob\'s Artisan Pottery',
+	outletName: 'Main Office',
+	registeredDate: '2015-01-01T00:00:00',
+	settings: [{ questionId: 17, value: 'abcdefghij' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that this location belongs to. |
+| `id` | `number` | Yes | The ID of the location you wish to update |
+| `locationCode` | `string` | Yes | A code that identifies this location. Must be unique within your company. |
+| `description` | `string` | No | A friendly name for this location. |
+| `addressTypeId` | `Location \| Salesperson \| Marketplace` | Yes | Indicates whether this location is a physical place of business or a temporary salesperson location. |
+| `addressCategoryId` | `Storefront \| MainOffice \| Warehouse \| Salesperson \| Other \| SellerRemitsTax \| MarketplaceRemitsTax \| NonPhysical \| Vendor` | Yes | Indicates the type of place of business represented by this location. |
+| `isMarketplaceOutsideUsa` | `boolean` | No | Indicates whether the Marketplace is outside or in USA |
+| `line1` | `string` | No | The first line of the physical address of this location. |
+| `line2` | `string` | No | The second line of the physical address of this location. |
+| `line3` | `string` | No | The third line of the physical address of this location. |
+| `city` | `string` | No | The city of the physical address of this location. |
+| `county` | `string` | No | The county name of the physical address of this location. Not required. |
+| `region` | `string` | No | Name or ISO 3166 code identifying the region within the country of the physical address of this location. This field supports many different region identifiers: * Two and three character ISO 3166 region codes * Fully spelled out names of the region in ISO supported languages * Common alternative spellings for many regions For a full list of all supported codes and names, please see the Definitions API `ListRegions`. |
+| `postalCode` | `string` | No | The postal code or zip code of the physical address of this location. |
+| `country` | `string` | No | Name or ISO 3166 code identifying the country of the physical address of this location. This field supports many different country identifiers: * Two character ISO 3166 codes * Three character ISO 3166 codes * Fully spelled out names of the country in ISO supported languages * Common alternative spellings for many countries For a full list of all supported codes and names, please see the Definitions API `ListCountries`. |
+| `latitude` | `number` | No | Geospatial latitude measurement, in Decimal Degrees floating point format. If provided along with longitude, these coordinates will be used for tax calculations and will take precedence over the address fields. |
+| `longitude` | `number` | No | Geospatial longitude measurement, in Decimal Degrees floating point format. If provided along with latitude, these coordinates will be used for tax calculations and will take precedence over the address fields. |
+| `isDefault` | `boolean` | No | Set this flag to true to indicate that this is the default location for this company. |
+| `isRegistered` | `boolean` | No | Set this flag to true to indicate that this location has been registered with a tax authority. |
+| `dbaName` | `string` | No | If this location has a different business name from its legal entity name, specify the "Doing Business As" name for this location. |
+| `outletName` | `string` | No | A friendly name for this location. |
+| `effectiveDate` | `string` | No | The date when this location was opened for business, or null if not known. |
+| `endDate` | `string` | No | If this place of business has closed, the date when this location closed business. |
+| `registeredDate` | `string` | No | The date when this location was registered with a tax authority. Not required. |
+| `settings` | `object[]` | No | Extra information required by certain jurisdictions for filing. For a list of settings recognized by Avalara, query the endpoint "/api/v2/definitions/locationquestions". To determine the list of settings required for this location, query the endpoint "/api/v2/companies/(id)/locations/(id)/validate". |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  questionId?: number,
+  questionName?: string,
+  value?: string,
+  createdDate?: string,
+  createdUserId?: number,
+  modifiedDate?: string,
+  modifiedUserId?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique ID number of this location. |
+| `companyId` | `number \| null` | No | The unique ID number of the company that operates at this location. |
+| `locationCode` | `string \| null` | No | A code that identifies this location. Must be unique within your company. |
+| `description` | `string \| null` | No | A friendly name for this location. |
+| `addressTypeId` | `string \| null` | No | Indicates whether this location is a physical place of business or a temporary salesperson location. |
+| `addressCategoryId` | `string \| null` | No | Indicates the type of place of business represented by this location. |
+| `isMarketplaceOutsideUsa` | `boolean \| null` | No | Indicates whether the Marketplace is outside or in USA |
+| `line1` | `string \| null` | No | The first line of the physical address of this location. |
+| `line2` | `string \| null` | No | The second line of the physical address of this location. |
+| `line3` | `string \| null` | No | The third line of the physical address of this location. |
+| `city` | `string \| null` | No | The city of the physical address of this location. |
+| `county` | `string \| null` | No | The county name of the physical address of this location. Not required. |
+| `region` | `string \| null` | No | Name or ISO 3166 code identifying the region within the country of the physical address of this location. This field supports many different region identifiers: * Two and three character ISO 3166 region codes * Fully spelled out names of the region in ISO supported languages * Common alternative spellings for many regions For a full list of all supported codes and names, please see the Definitions API `ListRegions`. |
+| `postalCode` | `string \| null` | No | The postal code or zip code of the physical address of this location. |
+| `country` | `string \| null` | No | Name or ISO 3166 code identifying the country of the physical address of this location. This field supports many different country identifiers: * Two character ISO 3166 codes * Three character ISO 3166 codes * Fully spelled out names of the country in ISO supported languages * Common alternative spellings for many countries For a full list of all supported codes and names, please see the Definitions API `ListCountries`. |
+| `latitude` | `number \| null` | No | Geospatial latitude measurement, in Decimal Degrees floating point format. If provided along with longitude, these coordinates will be used for tax calculations and will take precedence over the address fields. |
+| `longitude` | `number \| null` | No | Geospatial longitude measurement, in Decimal Degrees floating point format. If provided along with latitude, these coordinates will be used for tax calculations and will take precedence over the address fields. |
+| `isDefault` | `boolean \| null` | No | Set this flag to true to indicate that this is the default location for this company. |
+| `isRegistered` | `boolean \| null` | No | Set this flag to true to indicate that this location has been registered with a tax authority. |
+| `dbaName` | `string \| null` | No | If this location has a different business name from its legal entity name, specify the "Doing Business As" name for this location. |
+| `outletName` | `string \| null` | No | A friendly name for this location. |
+| `effectiveDate` | `string \| null` | No | The date when this location was opened for business, or null if not known. |
+| `endDate` | `string \| null` | No | If this place of business has closed, the date when this location closed business. |
+| `lastTransactionDate` | `string \| null` | No | The most recent date when a transaction was processed for this location. Set by AvaTax. |
+| `registeredDate` | `string \| null` | No | The date when this location was registered with a tax authority. Not required. |
+| `createdDate` | `string \| null` | No | The date when this record was created. |
+| `createdUserId` | `number \| null` | No | The User ID of the user who created this record. |
+| `modifiedDate` | `string \| null` | No | The date/time when this record was last modified. |
+| `modifiedUserId` | `number \| null` | No | The user ID of the user who last modified this record. |
+| `settings` | `object[] \| null` | No | Extra information required by certain jurisdictions for filing. For a list of settings recognized by Avalara, query the endpoint "/api/v2/definitions/locationquestions". To determine the list of settings required for this location, query the endpoint "/api/v2/companies/(id)/locations/(id)/validate". |
+| `parameters` | `object[] \| null` | No | List of location parameters. |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  questionId?: number | null,
+  questionName?: string | null,
+  value?: string | null,
+  createdDate?: string | null,
+  createdUserId?: number | null,
+  modifiedDate?: string | null,
+  modifiedUserId?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="parameters full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  unit?: string | null,
+  value?: string | null,
+  locationId?: number | null,
+  createdDate?: string | null,
+  createdUserId?: number | null,
+  modifiedDate?: string | null,
+  modifiedUserId?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateParameter
+
+`locations.updateParameter`
+
+Update a location parameter. Some locations can be taxed differently depending on the properties of that location. In AvaTax, these tax-affecting properties are called "parameters". A parameter added to a location will be used by default in tax calculation but will not show on the transaction line referencing the location. A parameter specified on a transaction line will override a location parameter if they share the same parameter name.
+
+**Risk:** `write`
+
+```ts
+await corsair.avalara.api.locations.updateParameter({
+	companyId: 1,
+	locationId: 1,
+	id: 1,
+	name: 'NumberOfUnitsForRent',
+	unit: 'Count',
+	value: '10',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The company id. |
+| `locationId` | `number` | Yes | The location id |
+| `id` | `number` | Yes | The location parameter id |
+| `name` | `string` | Yes | The parameter's name. |
+| `unit` | `string` | No | The parameter's value. |
+| `value` | `string` | Yes | The value of the parameter. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID number of the parameter. |
+| `name` | `string \| null` | No | The parameter's name. |
+| `unit` | `string \| null` | No | The parameter's value. |
+| `value` | `string \| null` | No | The value of the parameter. |
+| `locationId` | `number \| null` | No | The ID of the company location the parameter associated with. |
+| `createdDate` | `string \| null` | No | The date when this record was created. |
+| `createdUserId` | `number \| null` | No | The User ID of the user who created this record. |
+| `modifiedDate` | `string \| null` | No | The date when this record was last modified. |
+| `modifiedUserId` | `number \| null` | No | The User ID of the user who last modified this record. |
+
+
+
+---
+
+## validate
+
+`locations.validate`
+
+Returns validation information for this location. This API call is intended to compare this location against the currently known taxing authority rules and regulations, and provide information about what additional work is required to completely setup this location.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.locations.validate({ companyId: 1, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that owns this location |
+| `id` | `number` | Yes | The primary key of this location |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `settingsValidated` | `boolean \| null` | No | True if the location has a value for each jurisdiction-required setting. The user is required to ensure that the values are correct according to the jurisdiction; this flag does not indicate whether the taxing jurisdiction has accepted the data you have provided. |
+| `requiredSettings` | `object[] \| null` | No | A list of settings that must be defined for this location |
+
+<AccordionGroup>
+<Accordion title="requiredSettings full type">
+
+```text
+{
+  id?: number | null,
+  question?: string | null,
+  description?: string | null,
+  regularExpression?: string | null,
+  exampleValue?: string | null,
+  jurisdictionName?: string | null,
+  jurisdictionType?: string | null,
+  jurisdictionCountry?: string | null,
+  jurisdictionRegion?: string | null,
+  helpText?: string | null,
+  maxLength?: number | null,
+  required?: boolean | null,
+  dataType?: string | null,
+  staticOptions?: string | null,
+  unique?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

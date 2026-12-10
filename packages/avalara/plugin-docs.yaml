@@ -1,0 +1,976 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from Avalara's OpenAPI spec;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: Avalara
+domain: avalara.com
+category: finance
+description: "Calculate and record sales tax, VAT and other transactional taxes, and manage companies, nexus, items, customers, exemption certificates and reports through the AvaTax REST v2 API (476 operations)."
+recommendedAuth: api_key
+overviewNote: |
+  Connect an AvaTax account with its account ID (`account_id`) and license key (the API key), and `environment` set to `sandbox` or `production` (production when left out). A sandbox account has its own account ID and license key; generate a license key in the AvaTax web app under **Settings** > **License and API keys**. The plugin sends them as HTTP Basic credentials to `rest.avatax.com` or `sandbox-rest.avatax.com`, with an `X-Avalara-Client` header naming Corsair.
+
+  Lists take `top` (up to 1,000), `skip`, `filter` (AvaTax's filter syntax, such as `taxCode eq 'P0000000'`), `orderBy` and `include`, sent as AvaTax's `$top`, `$skip`, `$filter`, `$orderBy` and `$include`. Answers carry `@recordsetCount` (the total) and `@nextLink`. Company, transaction and item codes are encoded the way AvaTax asks (`/`, `+`, `?`, `%` and `#` become `_-ava2f-_` and the like).
+
+  Without a `type`, `transactions.create` answers an unrecorded `SalesOrder` estimate. Recording or committing a sale, purchase or refund, voiding or adjusting one, filing requests, funding setup, CertExpress invitations and user or firm access changes need approval. Company, customer and vendor tax IDs come back masked to their last 4 characters.
+examples:
+  read:
+    path: taxContent.getRatesByPostalCode
+    title: Sales tax rates for a postal code
+    args: {"country": "US", "postalCode": "98110"}
+  write:
+    path: customers.create
+    title: Create a customer
+    args: {"companyId": 12345, "items": [{"companyId": 12345, "customerCode": "C-1042", "name": "Harbor Coffee Roasters", "line1": "645 Main St", "city": "Irvine", "postalCode": "92614", "country": "US", "region": "CA"}]}
+apiExamples:
+  accounts.audit:
+    args: {"id": 1}
+  accounts.deleteLicenseKey:
+    args: {"id": 1, "licensekeyname": "erp-integration"}
+  accounts.get:
+    args: {"id": 1}
+  accounts.getConfiguration:
+    args: {"id": 1}
+  accounts.getLicenseKey:
+    args: {"id": 1, "licensekeyname": "erp-integration"}
+  accounts.list:
+    args: {}
+  accounts.listLicenseKeys:
+    args: {"id": 1}
+  accounts.listManagedReturnsAccounts:
+    args: {}
+  accounts.setConfiguration:
+    args: {"id": 1, "items": [{"category": "TaxServiceConfig", "name": "MaxLines", "value": "1000"}]}
+  addresses.resolve:
+    args: {}
+  addresses.resolveMany:
+    args: {"line1": "2000 Main Street", "textCase": "Upper", "city": "Irvine", "region": "CA", "country": "US", "postalCode": "92614"}
+  apConfigSettings.create:
+    args: {"companyid": 1, "amount": 1000, "amountToMarkForReview": 2000, "ignoreThresholdWhenVCTZero": true, "varianceForIgnore": 100, "varianceForAccrue": 100, "variancePercent": 10, "apConfigToleranceType": "Batch", "payAsBilledNoAccrual": 1, "payAsBilledAccrueUndercharge": 2, "shortPayItemsAccrueUndercharge": 3, "markForReviewUndercharge": 4, "rejectUndercharge": 5, "payAsBilledOvercharge": 1, "shortPayAvalaraCalculated": 2, "shortPayItemsAccrueOvercharge": 3, "markForReviewOvercharge": 4, "rejectOvercharge": 5, "isActive": false}
+  apConfigSettings.get:
+    args: {"companyid": 1}
+  apConfigSettings.list:
+    args: {}
+  apConfigSettings.update:
+    args: {"companyid": 1, "amount": 1000, "amountToMarkForReview": 2000, "ignoreThresholdWhenVCTZero": true, "varianceForIgnore": 100, "varianceForAccrue": 100, "variancePercent": 10, "apConfigToleranceType": "Batch", "payAsBilledNoAccrual": 1, "payAsBilledAccrueUndercharge": 2, "shortPayItemsAccrueUndercharge": 3, "markForReviewUndercharge": 4, "rejectUndercharge": 5, "payAsBilledOvercharge": 1, "shortPayAvalaraCalculated": 2, "shortPayItemsAccrueOvercharge": 3, "markForReviewOvercharge": 4, "rejectOvercharge": 5, "isActive": false}
+  avaFileForms.get:
+    args: {"id": 1}
+  avaFileForms.list:
+    args: {}
+  batches.cancel:
+    args: {"companyId": 1, "id": 1}
+  batches.create:
+    args: {"companyId": 1, "items": [{"type": "TransactionImport", "batchAgent": "manual", "name": "TestBatch", "files": [{"name": "samplebatch.csv", "content": "UHJvY2Vzc0NvZGUsRG9jQ29kZSxEb2NUeXBlLERvY0RhdGUsQ29tcGFueUNvZGUsQ3VzdG9tZXJDb2RlLEVudGl0eVVzZUNvZGUsTGluZU5vLFRheENvZGUsVGF4RGF0ZSxJdGVtQ29kZSxEZXNjcmlwdGlvbixRdHksQW1vdW50LERpc2NvdW50LFJlZjEsUmVmMixFeGVtcHRpb25ObyxSZXZBY2N0LERlc3RBZGRyZXNzLERlc3RDaXR5LERlc3RSZWdpb24sRGVzdFBvc3RhbENvZGUsRGVzdENvdW50cnksT3JpZ0FkZHJlc3MsT3JpZ0NpdHksT3JpZ1JlZ2lvbixPcmlnUG9zdGFsQ29kZSxPcmlnQ291bnRyeSxMb2NhdGlvbkNvZGUsU2FsZXNQZXJzb25Db2RlLFB1cmNoYXNlT3JkZXJObyxDdXJyZW5jeUNvZGUsRXhjaGFuZ2VSYXRlLEV4Y2hhbmdlUmF0ZUVmZkRhdGUsUGF5bWVudERhdGUsVGF4SW5jbHVkZWQsRGVzdFRheFJlZ2lvbixPcmlnVGF4UmVnaW9uLFRheGFibGUsVGF4VHlwZSxUb3RhbFRheCxDb3VudHJ5TmFtZSxDb3VudHJ5Q29kZSxDb3VudHJ5UmF0ZSxDb3VudHJ5VGF4LFN0YXRlTmFtZSxTdGF0ZUNvZGUsU3RhdGVSYXRlLFN0YXRlVGF4LENvdW50eU5hbWUsQ291bnR5Q29kZSxDb3VudHlSYXRlLENvdW50eVRheCxDaXR5TmFtZSxDaXR5Q29kZSxDaXR5UmF0ZSxDaXR5VGF4LE90aGVyMU5hbWUsT3RoZXIxQ29kZSxPdGhlcjFSYXRlLE90aGVyMVRheCxPdGhlcjJOYW1lLE90aGVyMkNvZGUsT3RoZXIyUmF0ZSxPdGhlcjJUYXgsT3RoZXIzTmFtZSxPdGhlcjNDb2RlLE90aGVyM1JhdGUsT3RoZXIzVGF4LE90aGVyNE5hbWUsT3RoZXI0Q29kZSxPdGhlcjRSYXRlLE90aGVyNFRheCxSZWZlcmVuY2VDb2RlLEJ1eWVyc1ZBVE5vLElzU2VsbGVySW1wb3J0ZXJPZlJlY29yZCxCUkJ1eWVyVHlwZSxCUkJ1eWVyX0lzRXhlbXB0T3JDYW5ub3RXSF9JUlJGLEJSQnV5ZXJfSXNFeGVtcHRPckNhbm5vdFdIX1BJU1JGLEJSQnV5ZXJfSXNFeGVtcHRPckNhbm5vdFdIX0NPRklOU1JGLEJSQnV5ZXJfSXNFeGVtcHRPckNhbm5vdFdIX0NTTExSRixCUkJ1eWVyX0lzRXhlbXB0X1BJUyxCUkJ1eWVyX0lzRXhlbXB0X0NPRklOUyxCUkJ1eWVyX0lzRXhlbXB0X0NTTEwsSGVhZGVyX0Rlc2NyaXB0aW9uLEVtYWlsDQozLDlhYzI4MGMzLTNhNTUtNGEzNS1iZWQyLWE4M2RiNTNiMDUxZSwxLDEvMS8yMDE0LERFRkFVTFQsQ3VzdDEsLDEsLCwsLCwxMDAwLCwsLCwsMjM1IEUgNDJuZCBTdCAsTmV3IFlvcmssTlksMTAwMTctNTcwMyAgLFVTLDkwMCBXaW5zbG93IFdheSxCYWluYnJpZGdlIElzbGFuZCxXQSw5ODExMCxVUywsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwNCg==", "contentType": "text/csv", "fileExtension": ".csv", "filePath": "samplebatch.csv"}]}]}
+  batches.createAdvancedRules:
+    args: {"companyId": 1, "name": "TestBatch-639324666562619735", "replaceExisting": false, "executions": [{"startDate": "2026-12-10T00:00:00Z", "endDate": "9999-12-31T00:00:00", "enabled": true, "continueOnError": false, "ruleId": "ea109e552e91400682d3d429149b91bb", "rule": {"ruleId": "4d12ff61e1804a1c838635faf1dd7b56", "name": "Generic replace rule", "description": "Replaces a target value on the transaction with a replacement value", "arEntitlementRequired": false}, "name": "Replace description 1"}, {"startDate": "2026-12-10T00:00:00Z", "endDate": "9999-12-31T00:00:00", "enabled": true, "continueOnError": false, "ruleId": "5d35f52822c5421e8d44cfbf9cd43986", "rule": {"ruleId": "492a777f34be4d7297dd26c17d259068", "name": "Generic replace rule", "description": "Replaces a target value on the transaction with a replacement value", "arEntitlementRequired": false}, "name": "Replace description 2"}]}
+  batches.createCustomRules:
+    args: {"companyId": 1, "name": "CustomRulesImportDemo", "kind": "CustomRulesExport", "schemaVersion": "1.0", "exportedAt": "2026-12-10T02:30:56.405136Z", "top": 0, "skip": 0, "totalCount": 1, "customRuleCount": 1, "taxRules": [], "customRules": [{"id": 123, "definition": {"variables": [{"id": "VariableName", "type": "Variable", "subtype": "Expression", "data": "{\"value\":\"{{Document.Description}} + 34\"}", "next": []}], "nodes": [{"id": "1", "type": "Condition", "subtype": "MatchCustomerCode", "data": "{\"values\":[\"ABC\"]}", "next": ["2"]}, {"id": "2", "type": "Action", "subtype": "UpdateLocationCode", "data": "{\"locationCode\":\"XYZ\"}", "next": []}]}, "name": "Sample Custom Rule Execution", "description": "This is a sample rule execution", "effectiveDate": "2026-12-10", "endDate": "2027-12-10", "enabled": true, "continueOnError": false, "isDraft": false}], "advancedRules": []}
+  batches.createItemImport:
+    args: {"companyId": 1, "name": "ItemImportDemo", "items": [{"id": 0, "itemCode": "CERMUG", "taxCode": "P0000000", "description": "Ceramic Mug", "itemGroup": "Mugs", "category": "Home > Kitchen > Mugs", "source": "MTCC", "classifications": [{"id": 12212, "productCode": "9011900000", "systemCode": "TARIC", "country": "DE", "isPremium": false}], "parameters": [{"name": "ScreenSize", "value": "24", "unit": "inch"}, {"name": "UPC", "value": "123456789012"}, {"name": "Summary", "value": "Ceramic mugs are popular vessels for enjoying hot beverages like coffee, tea, or hot chocolate. They're made from clay that's fired at high temperatures, which gives them durability and heat retention properties"}], "customParameters": [{"name": "Material Used", "value": "Nylon"}], "properties": {"color": "white"}}]}
+  batches.createTransaction:
+    args: {"companyId": 1, "name": "TestBatch-639324666562270310", "transactions": [{"createTransactionModel": {"code": "MyTransaction-639324666562270179", "lines": [{"number": "1", "quantity": 1, "amount": 100, "taxCode": "PS081282", "itemCode": "Y0001", "description": "Yarn"}], "type": "SalesInvoice", "companyCode": "DEFAULT", "date": "2026-12-10", "customerCode": "ABC", "purchaseOrderNo": "2026-12-10-001", "addresses": {"singleLocation": {"line1": "2000 Main Street", "city": "Irvine", "region": "CA", "country": "US", "postalCode": "92614"}}, "commit": true, "currencyCode": "USD", "description": "Yarn"}}, {"adjustTransactionModel": {"companyCode": "DEFAULT", "transactionCode": "MyTransaction-639324666562270179", "documentType": "SalesInvoice", "adjustmentReason": "PriceAdjusted", "adjustmentDescription": "Price drop before shipping", "newTransaction": {"code": "MyTransaction-639324666562270179", "lines": [{"number": "1", "quantity": 1, "amount": 90, "taxCode": "PS081282", "itemCode": "Y0001", "description": "Yarn"}], "type": "SalesInvoice", "companyCode": "DEFAULT", "date": "2026-12-10", "customerCode": "ABC", "purchaseOrderNo": "2026-12-10-001", "addresses": {"singleLocation": {"line1": "2000 Main Street", "city": "Irvine", "region": "CA", "country": "US", "postalCode": "92614"}}, "commit": true, "currencyCode": "USD", "description": "Yarn"}}}, {"createOrAdjustTransactionModel": {"adjustmentReason": "Other", "adjustmentDescription": "Test Description", "createTransactionModel": {"code": "MyTransaction-639324666562270179", "lines": [{"number": "1", "quantity": 1, "amount": 80, "taxCode": "PS081282", "itemCode": "Y0001", "description": "Yarn"}], "type": "SalesInvoice", "companyCode": "DEFAULT", "date": "2026-12-10", "customerCode": "ABC", "purchaseOrderNo": "2026-12-10-001", "addresses": {"singleLocation": {"line1": "2000 Main Street", "city": "Irvine", "region": "CA", "country": "US", "postalCode": "92614"}}, "commit": true, "currencyCode": "USD", "description": "Yarn"}}}, {"voidTransactionModel": {"companyCode": "DEFAULT", "transactionCode": "MyTransaction-639324666562270179", "documentType": "SalesInvoice", "code": "DocVoided"}}]}
+  batches.download:
+    args: {"companyId": 1, "batchId": 1, "id": 1}
+  batches.get:
+    args: {"companyId": 1, "id": 1}
+  batches.list:
+    args: {"companyId": 1}
+  batches.listAll:
+    args: {}
+  certExpressInvites.create:
+    args: {"companyId": 1, "customerCode": "C-1042", "items": [{"recipient": "bob@acme.org", "coverLetterTitle": "STANDARD_REQUEST", "exposureZones": [89], "exemptReasons": [70], "deliveryMethod": "Download"}]}
+  certExpressInvites.get:
+    args: {"companyId": 1, "customerCode": "C-1042", "id": 1}
+  certExpressInvites.list:
+    args: {"companyId": 1}
+  certificates.create:
+    args: {"companyId": 1, "items": [{"id": 0, "signedDate": "2016-02-01", "expirationDate": "2020-12-31", "filename": "6bddb6a9-c2de-49b8-9824-be77a28ac6ea", "valid": true, "exemptPercentage": 0, "exemptionNumber": "Exempt-1234", "exemptionReason": {"name": "RESALE"}, "modifiedDate": "2026-12-10", "taxNumberType": "FEIN", "businessNumberType": "Business Services", "customers": [{"companyId": 0, "customerCode": "2173c9cc-3c6b-435c-ab05-518a08b2437f", "alternateId": "987654321", "name": "Dr. Bob Example", "attnName": "Attn: Receiving", "line1": "645 Main Street", "city": "Irvine", "postalCode": "92614", "phoneNumber": "(949) 555-1212", "faxNumber": "949.555.1213", "emailAddress": "dr.bob.example@acme.org", "contactName": "Alice Smith", "country": "US", "region": "CA", "exposureZones": [{"name": "Washington"}]}, {"companyId": 0, "customerCode": "40d8144e-d13c-4008-9c7c-95a8af1dc559", "alternateId": "987654321", "name": "Dr. Bob Example", "attnName": "Attn: Receiving", "line1": "645 Main Street", "city": "Irvine", "postalCode": "92614", "phoneNumber": "(949) 555-1212", "faxNumber": "949.555.1213", "emailAddress": "dr.bob.example@acme.org", "contactName": "Alice Smith", "country": "US", "region": "CA", "exposureZones": [{"name": "Washington"}]}], "exposureZone": {"name": "Washington"}, "jobs": [{"id": 7, "phases": [{"tasks": [{}]}]}], "productExemptionCategories": [{"name": "Solar equipment"}]}]}
+  certificates.delete:
+    args: {"companyId": 1, "id": 1}
+  certificates.deleteCustomFields:
+    args: {"companyId": 1, "id": 1, "items": [{"id": 1}]}
+  certificates.deletePoNumbers:
+    args: {"companyId": 1, "id": 1, "items": [{"id": 1234, "poNumber": "PO-100"}]}
+  certificates.downloadImage:
+    args: {"companyId": 1, "id": 1}
+  certificates.get:
+    args: {"companyId": 1, "id": 1}
+  certificates.getSetup:
+    args: {"companyId": 1}
+  certificates.linkAttributes:
+    args: {"companyId": 1, "id": 1, "items": [{"id": 0, "name": "DIRECT PAY", "isSystemCode": false}]}
+  certificates.linkCustomers:
+    args: {"companyId": 1, "id": 1, "customers": ["123456789"]}
+  certificates.list:
+    args: {"companyId": 1}
+  certificates.listAttributes:
+    args: {"companyId": 1, "id": 1}
+  certificates.listCustomFields:
+    args: {"companyId": 1, "id": 1}
+  certificates.listCustomers:
+    args: {"companyId": 1, "id": 1}
+  certificates.listExemptionMatrix:
+    args: {"companyId": 1}
+  certificates.listLocalExemptJurisdictions:
+    args: {"companyId": 1, "exposureZone": "California", "taxCode": "RESALE"}
+  certificates.listTaxTypes:
+    args: {"companyId": 1, "country": "US"}
+  certificates.requestSetup:
+    args: {"companyId": 1}
+  certificates.unlinkAttributes:
+    args: {"companyId": 1, "id": 1, "items": [{"id": 0, "name": "DIRECT PAY", "isSystemCode": false}]}
+  certificates.unlinkCustomers:
+    args: {"companyId": 1, "id": 1, "customers": ["123456789"]}
+  certificates.update:
+    args: {"companyId": 1, "id": 1, "signedDate": "2016-02-01", "expirationDate": "2020-12-31", "filename": "6bddb6a9-c2de-49b8-9824-be77a28ac6ea", "valid": true, "exemptPercentage": 0, "exemptionNumber": "Exempt-1234", "exemptionReason": {"name": "RESALE"}, "modifiedDate": "2026-12-10", "taxNumberType": "FEIN", "businessNumberType": "Business Services", "customers": [{"companyId": 0, "customerCode": "2173c9cc-3c6b-435c-ab05-518a08b2437f", "alternateId": "987654321", "name": "Dr. Bob Example", "attnName": "Attn: Receiving", "line1": "645 Main Street", "city": "Irvine", "postalCode": "92614", "phoneNumber": "(949) 555-1212", "faxNumber": "949.555.1213", "emailAddress": "dr.bob.example@acme.org", "contactName": "Alice Smith", "country": "US", "region": "CA", "exposureZones": [{"name": "Washington"}]}, {"companyId": 0, "customerCode": "40d8144e-d13c-4008-9c7c-95a8af1dc559", "alternateId": "987654321", "name": "Dr. Bob Example", "attnName": "Attn: Receiving", "line1": "645 Main Street", "city": "Irvine", "postalCode": "92614", "phoneNumber": "(949) 555-1212", "faxNumber": "949.555.1213", "emailAddress": "dr.bob.example@acme.org", "contactName": "Alice Smith", "country": "US", "region": "CA", "exposureZones": [{"name": "Washington"}]}], "exposureZone": {"name": "Washington"}, "jobs": [{"id": 7, "phases": [{"tasks": [{}]}]}], "productExemptionCategories": [{"name": "Solar equipment"}]}
+  certificates.updateCustomFields:
+    args: {"companyId": 1, "id": 1, "customFields": [{"id": 0, "value": "test"}]}
+  certificates.uploadImage:
+    args: {"companyId": 1, "id": 1, "file": {"base64": "JVBERi0xLjQKJcfsj6IKMSAwIG9iago8PC9UeXBlL0NhdGFsb2c+PgplbmRvYmoKdHJhaWxlcgo8PC9Sb290IDEgMCBSPj4KJSVFT0YK", "filename": "resale-certificate.pdf", "contentType": "application/pdf"}}
+  clerk.listLocations:
+    args: {"accountId": 1}
+  communicationCertificates.get:
+    args: {"companyId": 1, "certificateId": 1}
+  communicationCertificates.list:
+    args: {"companyId": 1}
+  companies.certifyIntegration:
+    args: {"id": 1}
+  companies.changeFilingStatus:
+    args: {"id": 1, "requestedStatus": "FirstFiling"}
+  companies.create:
+    args: {"items": [{"id": 12345, "accountId": 123456789, "companyCode": "DEFAULT", "name": "Default Company", "isDefault": false, "isActive": true, "taxpayerIdNumber": "123456789", "isFein": false, "hasProfile": true, "isReportingEntity": false, "defaultCountry": "US", "baseCurrencyCode": "USD", "roundingLevelId": "Document", "isTest": true, "taxDependencyLevelId": "Document", "inProgress": false, "isDeleted": false, "isAdvSave": false}]}
+  companies.createFundingRequest:
+    args: {"id": 1, "requestEmail": true, "fundingEmailRecipient": "user@acme.org", "currency": "USD", "agreementType": "ACHDebit"}
+  companies.createParameters:
+    args: {"companyId": 1, "items": [{"companyId": 0, "name": "IsPrimaryAddress", "value": "true"}]}
+  companies.createVatNumbers:
+    args: {"companyId": 1, "items": [{"companyId": 0, "vatNumber": "DE123456789", "businessName": "Example GmbH", "country": "DE"}]}
+  companies.delete:
+    args: {"id": 1}
+  companies.deleteParameter:
+    args: {"companyId": 1, "id": 1}
+  companies.deleteVatNumber:
+    args: {"companyId": 1, "id": 1}
+  companies.get:
+    args: {"id": 1}
+  companies.getConfiguration:
+    args: {"id": 1}
+  companies.getFilingStatus:
+    args: {"id": 1}
+  companies.getFundingConfiguration:
+    args: {"companyId": 1}
+  companies.getParameterDetail:
+    args: {"companyId": 1, "id": 1}
+  companies.getVatNumber:
+    args: {"companyId": 1, "id": 1}
+  companies.initialize:
+    args: {"name": "Bob's Artisan Pottery", "companyCode": "DEFAULT", "taxpayerIdNumber": "12-3456789", "isFein": false, "line1": "2000 Main Street", "city": "Irvine", "region": "CA", "postalCode": "92614", "country": "US", "firstName": "Dana", "lastName": "Okafor", "title": "Owner", "email": "dana.okafor@harborcoffee.co", "phoneNumber": "714 555-2121", "mobileNumber": "714 555-1212"}
+  companies.list:
+    args: {}
+  companies.listAchEntryDetails:
+    args: {"id": 1, "periodyear": 1, "periodmonth": 1}
+  companies.listCustomersAndSuppliers:
+    args: {"companyId": 1}
+  companies.listFundingConfigurations:
+    args: {"companyId": 1}
+  companies.listFundingRequests:
+    args: {"id": 1}
+  companies.listManagedReturnsCompanies:
+    args: {}
+  companies.listParameterDetails:
+    args: {"companyId": 1}
+  companies.listVatNumbers:
+    args: {"companyId": 1}
+  companies.setConfiguration:
+    args: {"id": 1, "items": [{"category": "AvaCertServiceConfig", "name": "AllowPending", "value": "true"}]}
+  companies.update:
+    args: {"id": 1, "accountId": 123456789, "companyCode": "DEFAULT", "name": "Default Company", "isDefault": false, "isActive": true, "taxpayerIdNumber": "123456789", "isFein": false, "hasProfile": true, "isReportingEntity": false, "defaultCountry": "US", "baseCurrencyCode": "USD", "roundingLevelId": "Document", "isTest": true, "taxDependencyLevelId": "Document", "inProgress": false, "isDeleted": false, "isAdvSave": false}
+  companies.updateParameterDetail:
+    args: {"companyId": 1, "id": 1, "name": "IsPrimaryAddress", "value": "true"}
+  companies.updateVatNumber:
+    args: {"companyId": 1, "id": 1, "vatNumber": "DE123456789", "businessName": "Example GmbH", "country": "DE"}
+  companies.validateVatNumber:
+    args: {"companyId": 1, "vatNumber": "DE123456789", "businessName": "Example GmbH", "country": "DE"}
+  compliance.listJurisdictionNames:
+    args: {"country": "US", "region": "WA"}
+  compliance.listRateOptions:
+    args: {"country": "US", "region": "WA"}
+  compliance.listStateConfigs:
+    args: {}
+  compliance.listStateReportingCodes:
+    args: {"country": "US", "region": "WA"}
+  compliance.listTaxTypeMappings:
+    args: {}
+  contacts.create:
+    args: {"companyId": 1, "items": [{"contactCode": "TestContact6a9bdee228a145", "firstName": "Bob", "lastName": "McExample", "title": "Owner", "line1": "2000 Main Street", "city": "Irvine", "region": "CA", "postalCode": "92614", "country": "US", "email": "bob@acme.org", "phone": "714 555-1212"}]}
+  contacts.delete:
+    args: {"companyId": 1, "id": 1}
+  contacts.get:
+    args: {"companyId": 1, "id": 1}
+  contacts.list:
+    args: {"companyId": 1}
+  contacts.listAll:
+    args: {}
+  contacts.update:
+    args: {"companyId": 1, "id": 1, "contactCode": "TestContact6a9bdee228a145", "firstName": "Bob", "lastName": "McExample", "title": "Owner", "line1": "2000 Main Street", "city": "Irvine", "region": "CA", "postalCode": "92614", "country": "US", "email": "bob@acme.org", "phone": "714 555-1212"}
+  costCenters.bulkUpload:
+    args: {"companyid": 1, "costCenters": [{"entityUseCode": "A", "effectiveDate": "1900-01-01", "endDate": "9998-12-31", "defaultItem": {"identifier": 0, "displayName": "CHIP1041"}, "costCenterCode": "CC_1"}]}
+  costCenters.create:
+    args: {"companyid": 1, "entityUseCode": "G", "effectiveDate": "2026-12-10", "endDate": "2026-12-10", "defaultItem": {"identifier": 0}, "costCenterCode": "CostCenter1"}
+  costCenters.delete:
+    args: {"companyid": 1, "costcenterid": 1}
+  costCenters.get:
+    args: {"companyid": 1, "costcenterid": 1}
+  costCenters.list:
+    args: {"companyid": 1}
+  costCenters.listAll:
+    args: {}
+  costCenters.update:
+    args: {"companyid": 1, "costcenterid": 1, "entityUseCode": "G", "effectiveDate": "2026-12-10", "endDate": "2026-12-10", "defaultItem": {"identifier": 0}, "costCenterCode": "CostCenter1"}
+  currencyRoundingRules.create:
+    args: {"accountId": 1, "items": [{"currencyCode": "INR", "precision": 0, "effDate": "2026-01-01", "endDate": "9999-12-31"}]}
+  currencyRoundingRules.delete:
+    args: {"accountId": 1, "id": 1}
+  currencyRoundingRules.get:
+    args: {"accountId": 1, "id": 1}
+  currencyRoundingRules.list:
+    args: {"accountId": 1}
+  currencyRoundingRules.update:
+    args: {"accountId": 1, "id": 1, "currencyCode": "INR", "precision": 0, "effDate": "2026-01-01", "endDate": "9999-12-31"}
+  customRules.create:
+    args: {"companyId": 1, "id": 123, "definition": {"variables": [{"id": "VariableName", "type": "Variable", "subtype": "Expression", "data": "{\"value\":\"{{Document.Description}} + 34\"}", "next": []}], "nodes": [{"id": "1", "type": "Condition", "subtype": "MatchCustomerCode", "data": "{\"values\":[\"ABC\"]}", "next": ["2"]}, {"id": "2", "type": "Action", "subtype": "UpdateLocationCode", "data": "{\"locationCode\":\"XYZ\"}", "next": []}]}, "name": "Sample Custom Rule Execution", "description": "This is a sample rule execution", "effectiveDate": "2026-12-10", "endDate": "2027-12-10", "enabled": true, "continueOnError": false, "isDraft": false}
+  customRules.delete:
+    args: {"companyId": 1, "id": 1}
+  customRules.export:
+    args: {"companyId": 1}
+  customRules.get:
+    args: {"companyId": 1, "id": 1}
+  customRules.getComponents:
+    args: {"companyId": 1}
+  customRules.getFields:
+    args: {"companyId": 1}
+  customRules.getTemplate:
+    args: {"companyId": 1, "nodeSubtypes": ["MatchCustomerCode", "UpdateLocationCode"]}
+  customRules.getTokens:
+    args: {"companyId": 1}
+  customRules.list:
+    args: {"companyId": 1}
+  customRules.update:
+    args: {"companyId": 1, "id": 1, "definition": {"variables": [{"id": "VariableName", "type": "Variable", "subtype": "Expression", "data": "{\"value\":\"{{Document.Description}} + 34\"}", "next": []}], "nodes": [{"id": "1", "type": "Condition", "subtype": "MatchCustomerCode", "data": "{\"values\":[\"ABC\"]}", "next": ["2"]}, {"id": "2", "type": "Action", "subtype": "UpdateLocationCode", "data": "{\"locationCode\":\"XYZ\"}", "next": []}]}, "name": "Sample Custom Rule Execution", "description": "This is a sample rule execution", "effectiveDate": "2026-12-10", "endDate": "2027-12-10", "enabled": true, "continueOnError": false, "isDraft": false}
+  customRules.validate:
+    args: {"companyId": 1, "id": 123, "definition": {"variables": [{"id": "VariableName", "type": "Variable", "subtype": "Expression", "data": "{\"value\":\"{{Document.Description}} + 34\"}", "next": []}], "nodes": [{"id": "1", "type": "Condition", "subtype": "MatchCustomerCode", "data": "{\"values\":[\"ABC\"]}", "next": ["2"]}, {"id": "2", "type": "Action", "subtype": "UpdateLocationCode", "data": "{\"locationCode\":\"XYZ\"}", "next": []}]}, "name": "Sample Custom Rule Execution", "description": "This is a sample rule execution", "effectiveDate": "2026-12-10", "endDate": "2027-12-10", "enabled": true, "continueOnError": false, "isDraft": false}
+  customers.addShipToStates:
+    args: {"companyId": 1, "customerCode": "C-1042", "items": [{"id": 56844, "name": "Ohio", "initials": "OH", "geoCode": 241897, "country": {"id": 48371, "name": "United States", "initials": "US"}}]}
+  customers.create:
+    args: {"companyId": 1, "items": [{"companyId": 0, "customerCode": "9b39a79f-a660-4d95-a0e8-15e31239cc8e", "alternateId": "987654321", "name": "Dr. Bob Example", "attnName": "Attn: Receiving", "line1": "645 Main Street", "city": "Irvine", "postalCode": "92614", "phoneNumber": "(949) 555-1212", "faxNumber": "949.555.1213", "emailAddress": "dr.bob.example@acme.org", "contactName": "Alice Smith", "country": "US", "region": "CA", "exposureZones": [{"name": "Washington"}]}]}
+  customers.delete:
+    args: {"companyId": 1, "customerCode": "C-1042"}
+  customers.deleteCustomFields:
+    args: {"companyId": 1, "customerCode": "C-1042", "items": [{"id": 1}]}
+  customers.get:
+    args: {"companyId": 1, "customerCode": "C-1042"}
+  customers.linkAttributes:
+    args: {"companyId": 1, "customerCode": "C-1042", "items": [{"id": 1, "name": "ADDRESS CHANGE NEEDED", "description": "Customer address change is needed.", "isSystemCode": false, "isNonDeliver": true, "isChangeable": true}]}
+  customers.linkCertificates:
+    args: {"companyId": 1, "customerCode": "C-1042", "certificates": [1, 3]}
+  customers.linkShipToCustomers:
+    args: {"companyId": 1, "code": "C-1042", "customers": ["123456789"]}
+  customers.list:
+    args: {"companyId": 1}
+  customers.listActiveCertificates:
+    args: {"companyId": 1, "customerCode": "C-1042"}
+  customers.listAttributes:
+    args: {"companyId": 1, "customerCode": "C-1042"}
+  customers.listCertificates:
+    args: {"companyId": 1, "customerCode": "C-1042"}
+  customers.listCustomFields:
+    args: {"companyId": 1, "customerCode": "C-1042"}
+  customers.listInactiveCertificates:
+    args: {"companyId": 1, "customerCode": "C-1042"}
+  customers.listShipToStates:
+    args: {"companyId": 1, "customerCode": "C-1042"}
+  customers.listValidCertificates:
+    args: {"companyId": 1, "customerCode": "C-1042", "country": "US", "region": "WA"}
+  customers.removeShipToStates:
+    args: {"companyId": 1, "customerCode": "C-1042", "items": [{"id": 56844, "name": "Ohio", "initials": "OH", "geoCode": 241897, "country": {"id": 48371, "name": "United States", "initials": "US"}}]}
+  customers.unlinkAttributes:
+    args: {"companyId": 1, "customerCode": "C-1042", "items": [{"id": 1, "name": "ADDRESS CHANGE NEEDED", "description": "Customer address change is needed.", "isSystemCode": false, "isNonDeliver": true, "isChangeable": true}]}
+  customers.unlinkCertificates:
+    args: {"companyId": 1, "customerCode": "C-1042", "certificates": [1, 3]}
+  customers.update:
+    args: {"companyId": 1, "customerCode": "C-1042", "alternateId": "987654321", "name": "Dr. Bob Example", "attnName": "Attn: Receiving", "line1": "645 Main Street", "city": "Irvine", "postalCode": "92614", "phoneNumber": "(949) 555-1212", "faxNumber": "949.555.1213", "emailAddress": "dr.bob.example@acme.org", "contactName": "Alice Smith", "country": "US", "region": "CA", "exposureZones": [{"name": "Washington"}]}
+  customers.updateCustomFields:
+    args: {"companyId": 1, "customerCode": "C-1042", "customFields": [{"id": 0, "value": "test"}]}
+  dataSources.create:
+    args: {"companyId": 1, "items": [{"companyId": 12345, "source": "Amazon v2 Extractor", "instance": "407746e2-d431-474e-b315-8f7ec877748c", "isEnabled": false, "isSynced": false, "isAuthorized": false, "name": "TestName", "externalState": "Test Path"}]}
+  dataSources.delete:
+    args: {"companyId": 1, "id": 1}
+  dataSources.get:
+    args: {"companyId": 1, "id": 1}
+  dataSources.list:
+    args: {"companyId": 1}
+  dataSources.listAll:
+    args: {}
+  dataSources.update:
+    args: {"companyId": 1, "id": 1, "source": "Amazon v2 Extractor", "instance": "407746e2-d431-474e-b315-8f7ec877748c", "isEnabled": false, "isSynced": false, "isAuthorized": false, "name": "TestName", "externalState": "Test Path"}
+  definitions.getCrossBorderCode:
+    args: {"country": "US", "hsCode": "0901"}
+  definitions.listAllMarketplaceLocations:
+    args: {}
+  definitions.listAllUnitOfBasis:
+    args: {}
+  definitions.listAvaFileForms:
+    args: {}
+  definitions.listCertificateAttributes:
+    args: {}
+  definitions.listCertificateExemptReasons:
+    args: {}
+  definitions.listCertificateExposureZones:
+    args: {}
+  definitions.listCertificateProductExemptionCategories:
+    args: {}
+  definitions.listClassificationParametersUsage:
+    args: {}
+  definitions.listCommunicationsServiceTypes:
+    args: {"id": 1}
+  definitions.listCommunicationsTransactionTypes:
+    args: {}
+  definitions.listCommunicationsTsPairs:
+    args: {}
+  definitions.listCountries:
+    args: {}
+  definitions.listCoverLetters:
+    args: {}
+  definitions.listCrossBorderCodes:
+    args: {"country": "US", "hsCode": "0901"}
+  definitions.listCrossBorderSections:
+    args: {}
+  definitions.listCurrencies:
+    args: {}
+  definitions.listCurrencyRoundingRuleDefaults:
+    args: {}
+  definitions.listEntityUseCodes:
+    args: {}
+  definitions.listExchangeRateProviderDefinitions:
+    args: {}
+  definitions.listFilingFrequencies:
+    args: {}
+  definitions.listItemHsCodeClassificationStatus:
+    args: {}
+  definitions.listItemReverseSyncEvents:
+    args: {}
+  definitions.listItemsRecommendationsStatus:
+    args: {}
+  definitions.listItemsStatus:
+    args: {}
+  definitions.listJurisdictionTaxTypesAndSubTypes:
+    args: {"country": "US", "region": "WA", "jurisdictionTypeId": "STA", "jurisdictionCode": "53"}
+  definitions.listJurisdictionTypesByRateTypeTaxTypeMapping:
+    args: {"country": "US", "taxTypeId": "S", "taxSubTypeId": "S", "rateTypeId": "General"}
+  definitions.listJurisdictions:
+    args: {}
+  definitions.listJurisdictionsByAddress:
+    args: {"country": "US"}
+  definitions.listJurisdictionsByRateTypeTaxTypeMapping:
+    args: {"country": "US", "taxTypeId": "S", "taxSubTypeId": "S", "rateTypeId": 1}
+  definitions.listJurisdictionsHierarchy:
+    args: {}
+  definitions.listLocationQuestionsByAddress:
+    args: {}
+  definitions.listMarketplaceLocations:
+    args: {"marketplaceId": "AMZ-US"}
+  definitions.listNexus:
+    args: {}
+  definitions.listNexusByAddress:
+    args: {"region": "WA", "country": "US"}
+  definitions.listNexusByCountry:
+    args: {"country": "US"}
+  definitions.listNexusByCountryAndRegion:
+    args: {"country": "US", "region": "WA"}
+  definitions.listNexusByFormCode:
+    args: {"formCode": "WAEXCISE"}
+  definitions.listNexusByTaxTypeGroup:
+    args: {"taxTypeGroup": "SalesAndUse"}
+  definitions.listNexusTaxTypeGroups:
+    args: {}
+  definitions.listNoticeCustomerFundingOptions:
+    args: {}
+  definitions.listNoticeCustomerTypes:
+    args: {}
+  definitions.listNoticeFilingtypes:
+    args: {}
+  definitions.listNoticePriorities:
+    args: {}
+  definitions.listNoticeReasons:
+    args: {}
+  definitions.listNoticeResponsibilities:
+    args: {}
+  definitions.listNoticeRootCauses:
+    args: {}
+  definitions.listNoticeStatuses:
+    args: {}
+  definitions.listNoticeTypes:
+    args: {}
+  definitions.listParameters:
+    args: {}
+  definitions.listParametersByAccount:
+    args: {"accountId": 1}
+  definitions.listParametersByItem:
+    args: {"companyCode": "DEFAULT", "itemCode": "SKU-COLDBREW-12"}
+  definitions.listParametersUsage:
+    args: {}
+  definitions.listPermissions:
+    args: {}
+  definitions.listPostalCodes:
+    args: {}
+  definitions.listPreferredPrograms:
+    args: {}
+  definitions.listProductClassificationSystems:
+    args: {}
+  definitions.listProductClassificationSystemsByCompany:
+    args: {"companyCode": "DEFAULT"}
+  definitions.listRateTypesByCountry:
+    args: {"country": "US"}
+  definitions.listRateTypesByCountryTaxTypeTaxSubType:
+    args: {"country": "US", "taxTypeId": "S", "taxSubTypeId": "S"}
+  definitions.listRegions:
+    args: {}
+  definitions.listRegionsByCountry:
+    args: {"country": "US"}
+  definitions.listRegionsByCountryAndTaxTypeAndTaxSubTypeAndRateType:
+    args: {"companyId": 1, "country": "US", "taxTypeId": "S", "taxSubTypeId": "S", "rateTypeId": 1, "jurisdictionTypeId": "STA"}
+  definitions.listReturnsParametersUsage:
+    args: {}
+  definitions.listSecurityRoles:
+    args: {}
+  definitions.listSubscriptionTypes:
+    args: {}
+  definitions.listTags:
+    args: {}
+  definitions.listTaxAuthorities:
+    args: {}
+  definitions.listTaxAuthorityForms:
+    args: {}
+  definitions.listTaxAuthorityTypes:
+    args: {}
+  definitions.listTaxCodeTypes:
+    args: {}
+  definitions.listTaxCodes:
+    args: {}
+  definitions.listTaxForms:
+    args: {}
+  definitions.listTaxSubTypes:
+    args: {}
+  definitions.listTaxSubTypesByCountryAndTaxType:
+    args: {"country": "US", "taxTypeId": "S", "companyId": 1}
+  definitions.listTaxSubTypesByJurisdictionAndRegion:
+    args: {"jurisdictionCode": "53", "region": "WA"}
+  definitions.listTaxTypeGroups:
+    args: {}
+  definitions.listTaxTypesByNexusAndCountry:
+    args: {"country": "US", "companyId": 1}
+  definitions.listUnitOfBasisByCountryAndTaxTypeAndTaxSubTypeAndRateType:
+    args: {"country": "US", "taxTypeId": "S", "taxSubTypeId": "S", "rateTypeId": "General"}
+  definitions.listUnitOfMeasurement:
+    args: {}
+  distanceThresholds.create:
+    args: {"companyId": 1, "items": [{"originCountry": "FR", "destinationCountry": "BR", "thresholdExceeded": false, "type": "Sale"}]}
+  distanceThresholds.delete:
+    args: {"companyId": 1, "id": 1}
+  distanceThresholds.get:
+    args: {"companyId": 1, "id": 1}
+  distanceThresholds.list:
+    args: {"companyId": 1}
+  distanceThresholds.listAll:
+    args: {}
+  distanceThresholds.update:
+    args: {"companyId": 1, "id": 1, "originCountry": "FR", "destinationCountry": "BR", "thresholdExceeded": false, "type": "Sale"}
+  domainVerifications.create:
+    args: {"domainName": "harborcoffee.co"}
+  domainVerifications.get:
+    args: {"domainControlVerificationId": "6a1f3c2e-9b7d-4e2a-8c5f-1d3e7a9b2c4f"}
+  domainVerifications.list:
+    args: {}
+  ecoNexusThresholds.list:
+    args: {"companyId": 1}
+  eventNotifications.delete:
+    args: {"companyId": 1, "eventDeleteBatchMessageCommands": [{"receiptHandle": "AQEBrHAjW6HFye9RksJnZhnwBx4cHIxft7X7GVaL2bZBu2GkMdaVhqFiC5kunpK11grIhty5QVWJ3xdIs1cCjW6lxCM1hmsjllYU5TCo5LbIG/80nKSX+I2tejoo1TXGQDSIjFSeAp29UsiCEvyBnhxBnLChMY1VycqzEb0i2hhO/k7MsEkpjw6/NUfoGGuRQBatbUtc3bXl4dt2UQI6HGhbX7LwWfs8JVSavRkDapc3PqO8C0ox9ogxW7yUw8R54S8HFA6YalYjWLwtEgRILm0Ylqx25XmdipTyNq1gJdLy5LI=", "messageId": "af89d42c-1ca5-44b9-b7d3-8deb2d1a7c81"}]}
+  eventNotifications.deleteCommunications:
+    args: {"eventDeleteBatchMessageCommands": [{"receiptHandle": "AQEBrHAjW6HFye9RksJnZhnwBx4cHIxft7X7GVaL2bZBu2GkMdaVhqFiC5kunpK11grIhty5QVWJ3xdIs1cCjW6lxCM1hmsjllYU5TCo5LbIG/80nKSX+I2tejoo1TXGQDSIjFSeAp29UsiCEvyBnhxBnLChMY1VycqzEb0i2hhO/k7MsEkpjw6/NUfoGGuRQBatbUtc3bXl4dt2UQI6HGhbX7LwWfs8JVSavRkDapc3PqO8C0ox9ogxW7yUw8R54S8HFA6YalYjWLwtEgRILm0Ylqx25XmdipTyNq1gJdLy5LI=", "messageId": "af89d42c-1ca5-44b9-b7d3-8deb2d1a7c81"}]}
+  eventNotifications.list:
+    args: {"companyId": 1}
+  eventNotifications.listCommunications:
+    args: {}
+  exchangeRateProviderConfigs.create:
+    args: {"companyId": 1, "countryCode": "CH", "providerCode": "SNB", "frequency": "Monthly", "effDate": "2030-01-01"}
+  exchangeRateProviderConfigs.delete:
+    args: {"companyId": 1, "id": 1}
+  exchangeRateProviderConfigs.get:
+    args: {"companyId": 1, "id": 1}
+  exchangeRateProviderConfigs.list:
+    args: {"companyId": 1}
+  exchangeRateProviderConfigs.update:
+    args: {"companyId": 1, "id": 1, "countryCode": "CH", "providerCode": "SNB", "frequency": "Monthly", "effDate": "2030-01-01"}
+  firmClientLinkages.approve:
+    args: {"id": 1}
+  firmClientLinkages.get:
+    args: {"id": 1}
+  firmClientLinkages.list:
+    args: {}
+  firmClientLinkages.reject:
+    args: {"id": 1}
+  firmClientLinkages.revoke:
+    args: {"id": 1}
+  formTypeMappings.resolveTask:
+    args: {}
+  fundingRequests.get:
+    args: {"id": 1}
+  fundingRequests.getWidget:
+    args: {"id": 1}
+  glAccounts.bulkUpload:
+    args: {"companyid": 1, "glAccounts": [{"entityUseCode": "B", "effectiveDate": "1900-01-01", "endDate": "9998-12-31", "defaultItem": {"identifier": 0, "displayName": "CHIP1041"}, "glAccountCode": "GLAccount_1"}]}
+  glAccounts.create:
+    args: {"companyid": 1, "entityUseCode": "G", "effectiveDate": "2026-12-10", "endDate": "2026-12-10", "defaultItem": {"identifier": 0}, "glAccountCode": "GLAccount1"}
+  glAccounts.delete:
+    args: {"companyid": 1, "glaccountid": 1}
+  glAccounts.get:
+    args: {"companyid": 1, "glaccountid": 1}
+  glAccounts.list:
+    args: {"companyid": 1}
+  glAccounts.update:
+    args: {"companyid": 1, "glaccountid": 1, "entityUseCode": "G", "effectiveDate": "2026-12-10", "endDate": "2026-12-10", "defaultItem": {"identifier": 0}, "glAccountCode": "GLAccount1"}
+  globalCompliance.getTaxRegion:
+    args: {"id": 1}
+  globalCompliance.listStateConfigs:
+    args: {}
+  globalCompliance.listTaxRates:
+    args: {}
+  globalCompliance.listTaxRegionJurisdictions:
+    args: {}
+  globalCompliance.listTaxRegions:
+    args: {}
+  itemSyncRegistrations.create:
+    args: {"companyId": 1, "items": [{"connectorName": "big-commerce", "url": "https://someurl/", "typeName": "Webhook", "events": ["HSCodeAssigned"]}]}
+  itemSyncRegistrations.delete:
+    args: {"companyId": 1, "registrationId": 1}
+  itemSyncRegistrations.get:
+    args: {"companyId": 1, "registrationId": 1}
+  itemSyncRegistrations.list:
+    args: {"companyId": 1}
+  itemSyncRegistrations.update:
+    args: {"companyId": 1, "registrationId": 1, "url": "https://someurl/", "typeName": "Webhook", "events": ["HSCodeAssigned"]}
+  items.aiSearch:
+    args: {"companyId": 1, "query": "give me items created in last 1 week which are having status complete"}
+  items.batchDeleteClassifications:
+    args: {"companyId": 1, "itemId": 1}
+  items.batchDeleteCustomParameters:
+    args: {"companyId": 1, "itemId": 1}
+  items.batchDeleteParameters:
+    args: {"companyId": 1, "itemId": 1}
+  items.bulkUpload:
+    args: {"companyId": 1, "items": [{"id": 0, "itemCode": "CHIP1041", "taxCode": "PF051578", "description": "Potato Chips", "itemGroup": "Packaged Food", "classifications": [{"id": 12212, "productCode": "9011900000", "systemCode": "TARIC", "country": "DE", "isPremium": false}], "parameters": [{"name": "ScreenSize", "value": "24", "unit": "inch"}], "customParameters": [{"name": "Material Used", "value": "Nylon"}]}]}
+  items.create:
+    args: {"companyId": 1, "items": [{"id": 0, "itemCode": "CERMUG", "taxCode": "P0000000", "description": "Ceramic Mug", "itemGroup": "Mugs", "category": "Home > Kitchen > Mugs", "source": "MTCC", "classifications": [{"id": 12212, "productCode": "9011900000", "systemCode": "TARIC", "country": "DE", "isPremium": false}], "parameters": [{"name": "ScreenSize", "value": "24", "unit": "inch"}, {"name": "UPC", "value": "123456789012"}, {"name": "Summary", "value": "Ceramic mugs are popular vessels for enjoying hot beverages like coffee, tea, or hot chocolate. They're made from clay that's fired at high temperatures, which gives them durability and heat retention properties"}], "customParameters": [{"name": "Material Used", "value": "Nylon"}], "properties": {"color": "white"}}]}
+  items.createClassifications:
+    args: {"companyId": 1, "itemId": 1, "items": [{"productCode": "9011900000", "systemCode": "TARIC", "country": "DE"}]}
+  items.createCustomParameters:
+    args: {"companyId": 1, "itemId": 1, "items": [{"name": "Material Used", "value": "Nylon"}]}
+  items.createHsDutyDetail:
+    args: {"companyId": 1, "itemId": 1, "items": [{"countryOfImport": "DE", "countryOfExport": "FR", "countryOfOrigin": "GB", "payload": {"id": "3123123", "countryOfExport": "CN", "countryOfImport": "US", "countryOfManufacture": "CN", "hscode": "8471.30.0100", "manufacturerName": "Shenzhen Tech Manufacturing Co., Ltd.", "productName": "Portable Laptop Computer", "duty": {"calculationBasis": "CIF", "mfn": {"rate": "0", "effectiveRate": "0", "uom": "%", "currency": "USD", "formula": "Value * 0%"}, "hasPunitiveRate": true, "punitiveRates": [{"rate": {"rate": "25", "effectiveRate": "25", "uom": "%", "currency": "USD", "formula": "Value * 25%"}, "appliesUnderDeminimis": false, "hsCode99": "9903.88.03", "rateLabel": "Section 301 List 3", "description": "Additional duty under Section 301 for goods originating from China", "applicability": "China origin goods", "calculationMethod": "Ad Valorem", "stackable": true, "taxOnTax": false}], "hasFTARate": false, "ftaRates": []}, "hasCVD": true, "cvds": [{"productName": "Portable Laptop Computer", "manufacturerName": "Shenzhen Tech Manufacturing Co., Ltd.", "rate": {"rate": "10.5", "effectiveRate": "10.5", "uom": "%", "currency": "USD", "formula": "Value * 10.5%"}, "notes": "Countervailing duty applies per DOC case C-570-001"}], "hasADD": true, "adds": [{"productName": "Portable Laptop Computer", "manufacturerName": "Shenzhen Tech Manufacturing Co., Ltd.", "rate": {"rate": "15.2", "effectiveRate": "15.2", "uom": "%", "currency": "USD", "formula": "Value * 15.2%"}, "notes": "Antidumping duty applies per DOC case A-570-002"}], "hasRestrictions": true, "hasPGA": true, "restrictions": [{"type": "PGA", "regulation": "FCC Import Regulations", "complianceMessage": "Product requires FCC certification prior to import", "condition": "FCC ID must be declared at entry", "hsCode": "8471.30.0100", "governmentAgency": "Federal Communications Commission", "pgaCode": "FCC", "programCode": "FCC2", "agencyCode": "FCC", "flagNote": "Electronic device subject to FCC rules", "ruleTitle": "FCC Declaration Requirement", "ruleSummary": "Radio frequency devices must comply with FCC Part 15 rules", "searchKeyword": "laptop, radio frequency device", "legislationTitle": "47 CFR Part 15", "legislationSummary": "Rules governing radio frequency devices", "textLink": "https://www.ecfr.gov/current/title-47/part-15", "webLink": "https://www.fcc.gov/importation", "topic": "Telecommunications Compliance"}], "effectiveDate": "2026-01-01", "effectiveRate": 50.7, "effectiveRateFormula": "MFN(0%) + Section301(25%) + CVD(10.5%) + ADD(15.2%)"}}]}
+  items.createParameters:
+    args: {"companyId": 1, "itemId": 1, "items": [{"name": "ScreenSize", "value": "24", "unit": "inch"}]}
+  items.createTags:
+    args: {"companyId": 1, "itemId": 1, "items": [{"tagName": "Import_Restricted", "itemId": 151284220, "companyId": 8010687}]}
+  items.createTaxCodeBatch:
+    args: {"companyId": 1, "items": [{"itemId": 445566, "description": "Ceramic Mug", "category": "Home > Kitchen > Mugs", "itemType": "Physical", "upc": "123456789012", "summary": "A beautiful ceramic mug for hot beverages"}]}
+  items.createTaxCodeClassificationRequest:
+    args: {"companyId": 1, "itemIds": [987654, 876543, 765432]}
+  items.delete:
+    args: {"companyId": 1, "id": 1}
+  items.deleteBatchTaxCodeRecommendations:
+    args: {"companyId": 1, "batchId": 1}
+  items.deleteCatalogue:
+    args: {"companyId": 1, "itemCode": "SKU-COLDBREW-12"}
+  items.deleteClassification:
+    args: {"companyId": 1, "itemId": 1, "id": 1}
+  items.deleteCustomParameter:
+    args: {"companyId": 1, "itemId": 1, "id": 1}
+  items.deleteHsCodeClassificationStatus:
+    args: {"companyId": 1, "itemId": 1, "id": "3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c"}
+  items.deleteHsDutyDetail:
+    args: {"companyId": 1, "itemId": 1, "countryOfImport": "CA"}
+  items.deleteImage:
+    args: {"companyId": 1, "itemId": 1, "imageId": "3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c"}
+  items.deleteParameter:
+    args: {"companyId": 1, "itemId": 1, "id": 1}
+  items.deleteTag:
+    args: {"companyId": 1, "itemId": 1, "itemTagDetailId": 1}
+  items.deleteTags:
+    args: {"companyId": 1, "itemId": 1}
+  items.dismissHsCodeClassificationStatus:
+    args: {"companyId": 1, "itemId": 1, "country": "US"}
+  items.fetchHsDutyDetail:
+    args: {"companyId": 1, "itemId": 1, "items": [{"countryOfImport": "IN", "countryOfExport": "DE", "countryOfOrigin": "GB", "manufacturerName": "ABC Manufacturing", "hscode": "9011900000", "startDate": "2026-01-01T00:00:00", "endDate": "2026-01-01T00:00:00"}]}
+  items.get:
+    args: {"companyId": 1, "id": 1}
+  items.getBatchTaxCodeRecommendations:
+    args: {"companyId": 1, "batchId": 1}
+  items.getClassification:
+    args: {"companyId": 1, "itemId": 1, "id": 1}
+  items.getCustomParameter:
+    args: {"companyId": 1, "itemId": 1, "id": 1}
+  items.getHsCodeClassificationSla:
+    args: {"companyId": 1}
+  items.getHsDutyDetail:
+    args: {"companyId": 1, "itemId": 1, "countryOfImport": "CA"}
+  items.getParameter:
+    args: {"companyId": 1, "itemId": 1, "id": 1}
+  items.getPremiumClassification:
+    args: {"companyId": 1, "itemCode": "SKU-COLDBREW-12", "systemCode": "HTS"}
+  items.getProductImage:
+    args: {"companyId": 1, "itemId": 1, "imageId": "3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c"}
+  items.getSyncTaxCodeRecommendations:
+    args: {"companyId": 1, "items": [{"itemId": 445566, "description": "Ceramic Mug", "category": "Home > Kitchen > Mugs", "itemType": "Physical", "upc": "123456789012", "summary": "A beautiful ceramic mug for hot beverages"}]}
+  items.getTags:
+    args: {"companyId": 1, "itemId": 1}
+  items.getTaxCodeRecommendations:
+    args: {"companyId": 1, "itemId": 1}
+  items.initiateHsCodeClassification:
+    args: {"companyId": 1, "items": [{"itemId": 12345677890, "countryOfDestinations": ["US", "CA", "BR"], "isPremiumClassification": false, "isReclassification": false, "isDisputed": false, "isPriority": false, "isExport": false, "isExportControl": false, "isCompliance": false, "instructions": "Sample instructions.", "language": "en-us"}]}
+  items.list:
+    args: {"companyId": 1}
+  items.listAll:
+    args: {}
+  items.listBySystemCode:
+    args: {"companyId": 1, "systemCode": "HTS"}
+  items.listByTag:
+    args: {"companyId": 1, "tag": "beverages"}
+  items.listClassifications:
+    args: {"companyId": 1, "itemId": 1}
+  items.listCustomParameters:
+    args: {"companyId": 1, "itemId": 1}
+  items.listImportRestrictions:
+    args: {"companyId": 1, "itemCode": "SKU-COLDBREW-12", "countryOfImport": "CA"}
+  items.listParameters:
+    args: {"companyId": 1, "itemId": 1}
+  items.listPremiumClassifications:
+    args: {"companyId": 1, "itemCode": "SKU-COLDBREW-12"}
+  items.listRecommendedParameters:
+    args: {"companyId": 1, "itemId": 1}
+  items.patch:
+    args: {"companyId": 12345, "id": 56789, "operations": [{"op": "replace", "path": "/description", "value": "Cold brew coffee, 12 oz can"}]}
+  items.syncCatalogue:
+    args: {"companyId": 1, "items": [{"itemId": 0, "itemCode": "Item 1", "description": "Concord Grape Alpha", "taxCode": "P0000000", "itemGroup": "Drinks", "category": "beverages - vinegar - drink", "source": "QBO", "sourceEntityId": "QBO_1234", "properties": {"color": "white"}, "classifications": [{"id": 0, "productCode": "9011900000", "systemCode": "TARIC", "country": "DE", "isPremium": false}], "parameters": [{"name": "ScreenSize", "value": "24", "unit": "Inch"}, {"name": "UPC", "value": "123456789012"}, {"name": "Summary", "value": "Ceramic mugs are popular vessels for enjoying hot beverages like coffee, tea, or hot chocolate. They're made from clay that's fired at high temperatures, which gives them durability and heat retention properties"}], "customParameters": [{"name": "Material Used", "value": "Nylon"}]}]}
+  items.update:
+    args: {"companyId": 1, "id": 1, "itemCode": "CERMUG", "taxCode": "P0000000", "description": "Ceramic Mug", "itemGroup": "Mugs", "category": "Home > Kitchen > Mugs", "source": "MTCC", "classifications": [{"id": 12212, "productCode": "9011900000", "systemCode": "TARIC", "country": "DE", "isPremium": false}], "parameters": [{"name": "ScreenSize", "value": "24", "unit": "inch"}, {"name": "UPC", "value": "123456789012"}, {"name": "Summary", "value": "Ceramic mugs are popular vessels for enjoying hot beverages like coffee, tea, or hot chocolate. They're made from clay that's fired at high temperatures, which gives them durability and heat retention properties"}], "customParameters": [{"name": "Material Used", "value": "Nylon"}], "properties": {"color": "white"}}
+  items.updateClassification:
+    args: {"companyId": 1, "itemId": 1, "id": 1, "productCode": "9011900000", "systemCode": "TARIC", "country": "DE"}
+  items.updateCustomParameter:
+    args: {"companyId": 1, "itemId": 1, "id": 1, "name": "Material Used", "value": "Nylon"}
+  items.updateHsDutyDetail:
+    args: {"companyId": 1, "itemId": 1, "items": [{"countryOfImport": "DE", "countryOfExport": "FR", "countryOfOrigin": "GB", "payload": {"id": "3123123", "countryOfExport": "CN", "countryOfImport": "US", "countryOfManufacture": "CN", "hscode": "8471.30.0100", "manufacturerName": "Shenzhen Tech Manufacturing Co., Ltd.", "productName": "Portable Laptop Computer", "duty": {"calculationBasis": "CIF", "mfn": {"rate": "0", "effectiveRate": "0", "uom": "%", "currency": "USD", "formula": "Value * 0%"}, "hasPunitiveRate": true, "punitiveRates": [{"rate": {"rate": "25", "effectiveRate": "25", "uom": "%", "currency": "USD", "formula": "Value * 25%"}, "appliesUnderDeminimis": false, "hsCode99": "9903.88.03", "rateLabel": "Section 301 List 3", "description": "Additional duty under Section 301 for goods originating from China", "applicability": "China origin goods", "calculationMethod": "Ad Valorem", "stackable": true, "taxOnTax": false}], "hasFTARate": false, "ftaRates": []}, "hasCVD": true, "cvds": [{"productName": "Portable Laptop Computer", "manufacturerName": "Shenzhen Tech Manufacturing Co., Ltd.", "rate": {"rate": "10.5", "effectiveRate": "10.5", "uom": "%", "currency": "USD", "formula": "Value * 10.5%"}, "notes": "Countervailing duty applies per DOC case C-570-001"}], "hasADD": true, "adds": [{"productName": "Portable Laptop Computer", "manufacturerName": "Shenzhen Tech Manufacturing Co., Ltd.", "rate": {"rate": "15.2", "effectiveRate": "15.2", "uom": "%", "currency": "USD", "formula": "Value * 15.2%"}, "notes": "Antidumping duty applies per DOC case A-570-002"}], "hasRestrictions": true, "hasPGA": true, "restrictions": [{"type": "PGA", "regulation": "FCC Import Regulations", "complianceMessage": "Product requires FCC certification prior to import", "condition": "FCC ID must be declared at entry", "hsCode": "8471.30.0100", "governmentAgency": "Federal Communications Commission", "pgaCode": "FCC", "programCode": "FCC2", "agencyCode": "FCC", "flagNote": "Electronic device subject to FCC rules", "ruleTitle": "FCC Declaration Requirement", "ruleSummary": "Radio frequency devices must comply with FCC Part 15 rules", "searchKeyword": "laptop, radio frequency device", "legislationTitle": "47 CFR Part 15", "legislationSummary": "Rules governing radio frequency devices", "textLink": "https://www.ecfr.gov/current/title-47/part-15", "webLink": "https://www.fcc.gov/importation", "topic": "Telecommunications Compliance"}], "effectiveDate": "2026-01-01", "effectiveRate": 50.7, "effectiveRateFormula": "MFN(0%) + Section301(25%) + CVD(10.5%) + ADD(15.2%)"}}]}
+  items.updateImage:
+    args: {"companyId": 1, "itemId": 1, "imageId": "3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c", "imageFile": {"base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "filename": "cold-brew-12oz.png", "contentType": "image/png"}}
+  items.updateParameter:
+    args: {"companyId": 1, "itemId": 1, "id": 1, "name": "ScreenSize", "value": "24", "unit": "inch"}
+  items.uploadImage:
+    args: {"companyId": 1, "itemId": 1, "imageFile": {"base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "filename": "cold-brew-12oz.png", "contentType": "image/png"}}
+  items.upsertClassifications:
+    args: {"companyId": 1, "itemId": 1, "items": [{"productCode": "9011900000", "systemCode": "TARIC", "country": "DE"}]}
+  items.upsertCustomParameter:
+    args: {"companyId": 1, "itemId": 1, "items": [{"name": "Material Used", "value": "Nylon"}]}
+  items.upsertParameter:
+    args: {"companyId": 1, "itemId": 1, "items": [{"name": "ScreenSize", "value": "24", "unit": "inch"}]}
+  items.verifyHsCode:
+    args: {"companyId": 1, "items": [{"itemId": 10021213, "country": "DE", "hsCode": "9011900000", "isExport": false}]}
+  jobs.create:
+    args: {"companyId": 1, "jobNumber": "J-1", "name": "Bridge Inspection", "exposureZone": {"name": "Arizona"}, "phases": [{"name": "Phase 1", "phaseCode": "J-1-P-1", "tasks": [{"name": "Task 1", "taskCode": "J-1-P-1-T-1"}]}]}
+  jobs.createPhase:
+    args: {"companyId": 1, "jobId": 1, "name": "Phase 1", "phaseCode": "J-1-P-1", "tasks": [{"name": "HVAC Rough-In", "taskCode": "15-100"}, {"name": "Ductwork", "taskCode": "15-200"}]}
+  jobs.createTask:
+    args: {"companyId": 1, "jobId": 1, "phaseId": 1, "name": "Task 1", "taskCode": "J-1-P-1-T-1"}
+  jobs.delete:
+    args: {"companyId": 1, "id": 1}
+  jobs.deletePhase:
+    args: {"companyId": 1, "jobId": 1, "phaseId": 1}
+  jobs.deleteTask:
+    args: {"companyId": 1, "jobId": 1, "phaseId": 1, "taskId": 1}
+  jobs.get:
+    args: {"companyId": 1, "id": 1}
+  jobs.list:
+    args: {"companyId": 1}
+  jobs.update:
+    args: {"companyId": 1, "id": 1, "jobNumber": "J-1", "name": "Bridge Inspection", "exposureZone": {"name": "Arizona"}, "phases": [{"name": "Phase 1", "phaseCode": "J-1-P-1", "tasks": [{"name": "Task 1", "taskCode": "J-1-P-1-T-1"}]}]}
+  jobs.updatePhase:
+    args: {"companyId": 1, "jobId": 1, "phaseId": 1, "name": "Phase 1", "phaseCode": "J-1-P-1", "tasks": [{"name": "HVAC Rough-In", "taskCode": "15-100"}, {"name": "Ductwork", "taskCode": "15-200"}]}
+  jobs.updateTask:
+    args: {"companyId": 1, "jobId": 1, "phaseId": 1, "taskId": 1, "name": "Task 1", "taskCode": "J-1-P-1-T-1"}
+  jurisdictionOverrides.create:
+    args: {"accountId": 1, "items": [{"accountId": 0, "description": "a test JO", "line1": "5500 Irvine Center Dr", "city": "Irvine", "region": "CA", "postalCode": "92618", "effectiveDate": "2006-08-01", "endDate": "2099-01-12", "jurisdictions": [{"code": "075", "name": "LAWRENCE", "type": "County", "region": "AR", "county": "LAWRENCE", "country": "US", "shortName": "LAWRENCE", "stateFips": "05", "countyFips": "075", "id": 5075, "effectiveDate": "1999-09-01T00:00:00", "endDate": "9999-12-31T00:00:00", "isAcm": true, "isSst": true, "signatureCode": "AQOF"}], "taxRegionId": 0, "radius": 5, "isDefault": false}]}
+  jurisdictionOverrides.delete:
+    args: {"accountId": 1, "id": 1}
+  jurisdictionOverrides.get:
+    args: {"accountId": 1, "id": 1}
+  jurisdictionOverrides.list:
+    args: {}
+  jurisdictionOverrides.listByAccount:
+    args: {"accountId": 1}
+  jurisdictionOverrides.update:
+    args: {"accountId": 1, "id": 1, "description": "a test JO", "line1": "5500 Irvine Center Dr", "city": "Irvine", "region": "CA", "postalCode": "92618", "effectiveDate": "2006-08-01", "endDate": "2099-01-12", "jurisdictions": [{"code": "075", "name": "LAWRENCE", "type": "County", "region": "AR", "county": "LAWRENCE", "country": "US", "shortName": "LAWRENCE", "stateFips": "05", "countyFips": "075", "id": 5075, "effectiveDate": "1999-09-01T00:00:00", "endDate": "9999-12-31T00:00:00", "isAcm": true, "isSst": true, "signatureCode": "AQOF"}], "taxRegionId": 0, "radius": 5, "isDefault": false}
+  locations.create:
+    args: {"companyId": 1, "items": [{"id": 56789, "locationCode": "DEFAULT", "description": "Bob's Artisan Pottery", "addressTypeId": "Location", "addressCategoryId": "MainOffice", "isMarketplaceOutsideUsa": false, "line1": "2000 Main Street", "city": "Irvine", "county": "Orange", "region": "CA", "postalCode": "92614", "country": "US", "latitude": 33.6846, "longitude": -117.8265, "isDefault": true, "isRegistered": true, "dbaName": "Bob's Artisan Pottery", "outletName": "Main Office", "registeredDate": "2015-01-01T00:00:00", "settings": [{"questionId": 17, "value": "abcdefghij"}]}]}
+  locations.createParameters:
+    args: {"companyId": 1, "locationId": 1, "items": [{"id": 0, "name": "NumberOfUnitsForRent", "unit": "Count", "value": "10"}]}
+  locations.delete:
+    args: {"companyId": 1, "id": 1}
+  locations.deleteParameter:
+    args: {"companyId": 1, "locationId": 1, "id": 1}
+  locations.get:
+    args: {"companyId": 1, "id": 1}
+  locations.getParameter:
+    args: {"companyId": 1, "locationId": 1, "id": 1}
+  locations.list:
+    args: {"companyId": 1}
+  locations.listAll:
+    args: {}
+  locations.listParameters:
+    args: {"companyId": 1, "locationId": 1}
+  locations.update:
+    args: {"companyId": 1, "id": 1, "locationCode": "DEFAULT", "description": "Bob's Artisan Pottery", "addressTypeId": "Location", "addressCategoryId": "MainOffice", "isMarketplaceOutsideUsa": false, "line1": "2000 Main Street", "city": "Irvine", "county": "Orange", "region": "CA", "postalCode": "92614", "country": "US", "latitude": 33.6846, "longitude": -117.8265, "isDefault": true, "isRegistered": true, "dbaName": "Bob's Artisan Pottery", "outletName": "Main Office", "registeredDate": "2015-01-01T00:00:00", "settings": [{"questionId": 17, "value": "abcdefghij"}]}
+  locations.updateParameter:
+    args: {"companyId": 1, "locationId": 1, "id": 1, "name": "NumberOfUnitsForRent", "unit": "Count", "value": "10"}
+  locations.validate:
+    args: {"companyId": 1, "id": 1}
+  multiDocument.adjust:
+    args: {"code": "C-1042", "type": "SalesOrder", "adjustmentReason": "PriceAdjusted", "adjustDescription": "Price was dropped.", "newTransaction": {"lines": [{"companyCode": "DEFAULT", "reportingLocationCode": "ReportLocation111", "number": "1", "quantity": 1, "amount": 100, "taxCode": "PS081282", "itemCode": "Y0001", "description": "Yarn"}], "type": "SalesInvoice", "companyCode": "DEFAULT", "date": "2026-12-10", "customerCode": "ABC", "purchaseOrderNo": "2026-12-10-001", "addresses": {"singleLocation": {"line1": "2000 Main Street", "city": "Irvine", "region": "CA", "country": "US", "postalCode": "92614"}}, "commit": true, "currencyCode": "USD", "description": "Yarn"}}
+  multiDocument.audit:
+    args: {"code": "C-1042", "type": "SalesOrder"}
+  multiDocument.commit:
+    args: {"code": "444f393e-ba4c-4f8b-a0c7-2fee307accb4", "type": "SalesInvoice", "commit": true}
+  multiDocument.create:
+    args: {"lines": [{"companyCode": "DEFAULT", "reportingLocationCode": "ReportLocation111", "number": "1", "quantity": 1, "amount": 100, "taxCode": "PS081282", "itemCode": "Y0001", "description": "Yarn"}], "type": "SalesInvoice", "companyCode": "DEFAULT", "date": "2026-12-10", "customerCode": "ABC", "purchaseOrderNo": "2026-12-10-001", "addresses": {"singleLocation": {"line1": "2000 Main Street", "city": "Irvine", "region": "CA", "country": "US", "postalCode": "92614"}}, "commit": true, "currencyCode": "USD", "description": "Yarn"}
+  multiDocument.get:
+    args: {"id": 1}
+  multiDocument.getByCode:
+    args: {"code": "C-1042", "type": "SalesOrder"}
+  multiDocument.list:
+    args: {}
+  multiDocument.refund:
+    args: {"code": "C-1042", "type": "SalesOrder", "refundTransactionCode": "1156bea0-b5ee-4ae3-80ac-3fe0c06fd5b8", "refundDate": "2026-12-10", "refundType": "Full", "referenceCode": "Refund for a committed transaction"}
+  multiDocument.verify:
+    args: {"code": "ABC", "type": "SalesInvoice"}
+  multiDocument.void:
+    args: {"code": "C-1042", "type": "SalesOrder"}
+  nexus.create:
+    args: {"companyId": 1, "items": [{"companyId": 0, "country": "US", "region": "CA", "jurisdictionTypeId": "State", "jurisCode": "06", "jurisName": "CALIFORNIA", "nexusTypeId": "SalesOrSellersUseTax", "hasLocalNexus": true, "hasPermanentEstablishment": true, "taxTypeGroup": "SalesAndUse", "nexusTaxTypeGroup": "SalesAndUse", "isSellerImporterOfRecord": false}]}
+  nexus.createParameters:
+    args: {"companyId": 1, "nexusId": 1, "items": [{"name": "IsRemoteSeller", "value": "true"}]}
+  nexus.declareByAddress:
+    args: {"companyId": 1, "items": [{"effectiveDate": "2018-01-01T00:00:00", "endDate": "2020-12-31T00:00:00", "line1": "2000 Main Street", "city": "Irvine", "region": "CA", "country": "US", "postalCode": "92614"}]}
+  nexus.delete:
+    args: {"companyId": 1, "id": 1}
+  nexus.deleteParameter:
+    args: {"companyId": 1, "nexusId": 1, "id": 1}
+  nexus.deleteParameters:
+    args: {"companyId": 1, "nexusId": 1}
+  nexus.get:
+    args: {"companyId": 1, "id": 1}
+  nexus.getByFormCode:
+    args: {"companyId": 1, "formCode": "WAEXCISE"}
+  nexus.getParameter:
+    args: {"companyId": 1, "nexusId": 1, "id": 1}
+  nexus.list:
+    args: {"companyId": 1}
+  nexus.listAll:
+    args: {}
+  nexus.listByTaxTypeGroup:
+    args: {"companyId": 1, "taxTypeGroup": "SalesAndUse"}
+  nexus.listParameters:
+    args: {"companyId": 1, "nexusId": 1}
+  nexus.update:
+    args: {"companyId": 1, "id": 1, "country": "US", "region": "CA", "jurisdictionTypeId": "State", "jurisCode": "06", "jurisName": "CALIFORNIA", "nexusTypeId": "SalesOrSellersUseTax", "hasLocalNexus": true, "hasPermanentEstablishment": true, "taxTypeGroup": "SalesAndUse", "nexusTaxTypeGroup": "SalesAndUse", "isSellerImporterOfRecord": false}
+  nexus.updateParameter:
+    args: {"companyId": 1, "nexusId": 1, "id": 1, "name": "IsRemoteSeller", "value": "true"}
+  notices.createResponsibilityType:
+    args: {"description": "Customer-Invalid login (Return filed manual)", "isActive": true, "sortOrder": 175}
+  notices.createRootCauseType:
+    args: {"description": "Customer-Invalid login (Return filed manual)", "isActive": true, "sortOrder": 55}
+  notices.deleteResponsibilityType:
+    args: {"responsibilityId": 1}
+  notices.deleteRootCauseType:
+    args: {"rootCauseId": 1}
+  notifications.dismiss:
+    args: {"id": 1}
+  notifications.get:
+    args: {"id": 1}
+  notifications.list:
+    args: {}
+  registrar.listServiceTypes:
+    args: {}
+  reports.download:
+    args: {"id": 1}
+  reports.downloadAuditLog:
+    args: {"id": "7c2e9a41-3b6d-4f8e-a1c5-2d9e7b3f6a80"}
+  reports.exportAuditLogs:
+    args: {"reportType": "audit", "reports": [{"reportSubType": "report", "filters": [{"name": "column_name1", "values": ["value1_1"]}]}], "startDate": "2026-11-10T00:00:00+00:00", "endDate": "2026-12-10T00:00:00+00:00", "compression": "NONE", "reportSource": "AUDITLOGS"}
+  reports.exportDocumentLines:
+    args: {"companyId": 1, "format": "CSV", "startDate": "2026-11-10T00:00:00+00:00", "endDate": "2026-12-10T00:00:00+00:00", "country": "US", "state": "All", "dateFilter": "DocumentDate", "docType": "Sales", "currencyCode": "USD", "isLocked": false, "merchantSellerIdentifier": "abc,xyz", "documentStatus": "Committed", "isModifiedDateSameAsDocumentDate": false, "taxGroup": "Alcohol", "taxName": "VAT", "taxCode": "123", "taxSubType": "Prepared Food and Beverage", "reportSource": "SNOWFLAKE", "compression": "NONE", "includeDocumentLineDetails": false, "includeMultiTaxLineDetails": false, "incorrectCurrencyOnly": false, "includePOAandPOO": false}
+  reports.get:
+    args: {"id": 1}
+  reports.getAuditLog:
+    args: {"id": "7c2e9a41-3b6d-4f8e-a1c5-2d9e7b3f6a80"}
+  reports.list:
+    args: {}
+  settings.create:
+    args: {"companyId": 1, "items": [{"id": 56789, "set": "ItemsToRemember", "name": "Texas", "value": "Alamo"}]}
+  settings.delete:
+    args: {"companyId": 1, "id": 1}
+  settings.get:
+    args: {"companyId": 1, "id": 1}
+  settings.list:
+    args: {"companyId": 1}
+  settings.listAll:
+    args: {}
+  settings.update:
+    args: {"companyId": 1, "id": 1, "set": "ItemsToRemember", "name": "Texas", "value": "Alamo"}
+  subscriptions.get:
+    args: {"accountId": 1, "id": 1}
+  subscriptions.list:
+    args: {}
+  subscriptions.listByAccount:
+    args: {"accountId": 1}
+  taxCodes.create:
+    args: {"companyId": 1, "items": [{"taxCode": "PS081282", "taxCodeTypeId": "P", "description": "Yarn", "parentTaxCode": "PS080100", "goodsServiceCode": 0, "entityUseCode": "", "isActive": true, "isSSTCertified": false}]}
+  taxCodes.delete:
+    args: {"companyId": 1, "id": 1}
+  taxCodes.get:
+    args: {"companyId": 1, "id": 1}
+  taxCodes.list:
+    args: {"companyId": 1}
+  taxCodes.listAll:
+    args: {}
+  taxCodes.update:
+    args: {"companyId": 1, "id": 1, "taxCode": "PS081282", "taxCodeTypeId": "P", "description": "Yarn", "parentTaxCode": "PS080100", "goodsServiceCode": 0, "entityUseCode": "", "isActive": true, "isSSTCertified": false}
+  taxContent.buildFile:
+    args: {"companyCode": "DEFAULT", "documentDate": "2026-12-10", "responseType": "Json", "taxCodes": ["P0000000"], "itemCodes": ["TXINCL"], "locationCodes": ["DEFAULT"], "includeJurisCodes": true}
+  taxContent.buildFileForLocation:
+    args: {"companyId": 1, "id": 1}
+  taxContent.downloadRatesByZipCode:
+    args: {"date": "2026-04-09T10:00:00Z"}
+  taxContent.getRatesByAddress:
+    args: {"line1": "255 S King St", "region": "WA", "postalCode": "98104", "country": "US"}
+  taxContent.getRatesByPostalCode:
+    args: {"country": "US", "postalCode": "98104"}
+  taxContent.listVatRates:
+    args: {"country": "US"}
+  taxRules.create:
+    args: {"companyId": 1, "items": [{"id": 56789, "companyId": 12345, "taxCode": "FR020800", "stateFIPS": "04", "jurisName": "MARICOPA", "jurisCode": "013", "jurisdictionTypeId": "County", "taxTypeId": "BothSalesAndUseTax", "taxTypeCode": "ALL", "taxRuleTypeId": "ProductTaxabilityRule", "isAllJuris": false, "value": 0, "cap": 0, "threshold": 0, "effectiveDate": "2026-12-10", "description": "Freight", "countyFIPS": "013", "country": "US", "region": "AZ", "taxTypeGroup": "SalesAndUse", "taxSubType": "ALL"}]}
+  taxRules.createCountryCoefficients:
+    args: {"accountId": 123456789, "coefficientDetails": [{"companyCode": "DEFAULT", "country": "CA", "coefficient": 0, "taxSubTypeId": "S", "currencyCode": "USD", "unitOfBasisId": 0, "isApplicable": false, "startDate": "2026-12-10", "endDate": "9999-12-31"}]}
+  taxRules.delete:
+    args: {"companyId": 1, "id": 1}
+  taxRules.get:
+    args: {"companyId": 1, "id": 1}
+  taxRules.list:
+    args: {"companyId": 1}
+  taxRules.listAll:
+    args: {}
+  taxRules.listCountryCoefficients:
+    args: {"country": "US"}
+  taxRules.update:
+    args: {"companyId": 1, "id": 1, "taxCode": "FR020800", "stateFIPS": "04", "jurisName": "MARICOPA", "jurisCode": "013", "jurisdictionTypeId": "County", "taxTypeId": "BothSalesAndUseTax", "taxTypeCode": "ALL", "taxRuleTypeId": "ProductTaxabilityRule", "isAllJuris": false, "value": 0, "cap": 0, "threshold": 0, "effectiveDate": "2026-12-10", "description": "Freight", "countyFIPS": "013", "country": "US", "region": "AZ", "taxTypeGroup": "SalesAndUse", "taxSubType": "ALL"}
+  transactions.addLines:
+    args: {"companyCode": "DEFAULT", "transactionCode": "1234", "documentType": "SalesInvoice", "lines": [{"number": "1", "quantity": 1, "amount": 100, "taxCode": "PS081282", "itemCode": "Y0001", "description": "Yarn"}], "renumber": false}
+  transactions.adjust:
+    args: {"companyCode": "DEFAULT", "transactionCode": "INV-1042", "adjustmentReason": "PriceAdjusted", "adjustmentDescription": "Price drop before shipping", "newTransaction": {"lines": [{"number": "1", "quantity": 1, "amount": 100, "taxCode": "PS081282", "itemCode": "Y0001", "description": "Yarn"}], "type": "SalesInvoice", "companyCode": "DEFAULT", "date": "2026-12-10", "customerCode": "ABC", "purchaseOrderNo": "2026-12-10-001", "addresses": {"singleLocation": {"line1": "2000 Main Street", "city": "Irvine", "region": "CA", "country": "US", "postalCode": "92614"}}, "commit": true, "currencyCode": "USD", "description": "Yarn"}}
+  transactions.audit:
+    args: {"companyCode": "DEFAULT", "transactionCode": "INV-1042"}
+  transactions.auditWithType:
+    args: {"companyCode": "DEFAULT", "transactionCode": "INV-1042", "documentType": "SalesOrder"}
+  transactions.changeCode:
+    args: {"companyCode": "DEFAULT", "transactionCode": "INV-1042", "newCode": "a504f0af-cbe5-45c1-a141-fefe92323fbb"}
+  transactions.commit:
+    args: {"companyCode": "DEFAULT", "transactionCode": "INV-1042", "commit": true}
+  transactions.create:
+    args: {"lines": [{"number": "1", "quantity": 1, "amount": 100, "taxCode": "PS081282", "itemCode": "Y0001", "description": "Yarn"}], "type": "SalesInvoice", "companyCode": "DEFAULT", "date": "2026-12-10", "customerCode": "ABC", "purchaseOrderNo": "2026-12-10-001", "addresses": {"singleLocation": {"line1": "2000 Main Street", "city": "Irvine", "region": "CA", "country": "US", "postalCode": "92614"}}, "commit": true, "currencyCode": "USD", "description": "Yarn"}
+  transactions.createOrAdjust:
+    args: {"adjustmentReason": "Other", "adjustmentDescription": "Test Description", "createTransactionModel": {"lines": [{"number": "1", "quantity": 1, "amount": 100, "taxCode": "PS081282", "itemCode": "Y0001", "description": "Yarn"}], "type": "SalesInvoice", "companyCode": "DEFAULT", "date": "2026-12-10", "customerCode": "ABC", "purchaseOrderNo": "2026-12-10-001", "addresses": {"singleLocation": {"line1": "2000 Main Street", "city": "Irvine", "region": "CA", "country": "US", "postalCode": "92614"}}, "commit": true, "currencyCode": "USD", "description": "Yarn"}}
+  transactions.createVarianceReport:
+    args: {"companyCode": "DEFAULT", "items": [{}]}
+  transactions.deleteLines:
+    args: {"companyCode": "DEFAULT", "transactionCode": "1234", "documentType": "SalesInvoice", "lines": ["1"], "renumber": false}
+  transactions.get:
+    args: {"id": 1}
+  transactions.getByCode:
+    args: {"companyCode": "DEFAULT", "transactionCode": "INV-1042"}
+  transactions.getByCodeAndType:
+    args: {"companyCode": "DEFAULT", "transactionCode": "INV-1042", "documentType": "SalesOrder"}
+  transactions.getVarianceReport:
+    args: {"companyCode": "DEFAULT", "transactionId": "0f3b6c1e-8a2d-4e7f-9c5b-3a1d6e8f2b47"}
+  transactions.list:
+    args: {"companyCode": "DEFAULT"}
+  transactions.listVarianceReports:
+    args: {"companyCode": "DEFAULT"}
+  transactions.refund:
+    args: {"companyCode": "DEFAULT", "transactionCode": "INV-1042", "refundTransactionCode": "1156bea0-b5ee-4ae3-80ac-3fe0c06fd5b8", "refundDate": "2026-12-10", "refundType": "Full", "referenceCode": "Refund for a committed transaction"}
+  transactions.settle:
+    args: {"companyCode": "DEFAULT", "transactionCode": "INV-1042", "verify": {"verifyTransactionDate": "2026-12-10T00:00:00+00:00", "verifyTotalAmount": 100, "verifyTotalTax": 6.25}, "changeCode": {"newCode": "6ba65b4e-c341-495a-9743-9999abd40bae"}, "commit": {"commit": true}}
+  transactions.uncommit:
+    args: {"companyCode": "DEFAULT", "transactionCode": "INV-1042"}
+  transactions.unvoid:
+    args: {"companyCode": "DEFAULT", "transactionCode": "INV-1042"}
+  transactions.verify:
+    args: {"companyCode": "DEFAULT", "transactionCode": "INV-1042", "verifyTransactionDate": "2026-12-10T00:00:00+00:00", "verifyTotalAmount": 100, "verifyTotalTax": 6.25}
+  transactions.void:
+    args: {"companyCode": "DEFAULT", "transactionCode": "INV-1042", "code": "DocVoided"}
+  upcs.create:
+    args: {"companyId": 1, "items": [{"upc": "023032550992", "legacyTaxCode": "PS081282", "description": "Yarn"}]}
+  upcs.delete:
+    args: {"companyId": 1, "id": 1}
+  upcs.get:
+    args: {"companyId": 1, "id": 1}
+  upcs.list:
+    args: {"companyId": 1}
+  upcs.listAll:
+    args: {}
+  upcs.update:
+    args: {"companyId": 1, "id": 1, "upc": "023032550992", "legacyTaxCode": "PS081282", "description": "Yarn"}
+  userDefinedFields.delete:
+    args: {"companyId": 1, "id": 1}
+  userDefinedFields.list:
+    args: {"companyId": 1}
+  userDefinedFields.update:
+    args: {"companyId": 1, "id": 1, "name": "UDF1", "friendlyName": "General Ledger Account Number", "dataType": "Number", "userDefinedFieldType": "Document"}
+  users.create:
+    args: {"accountId": 1, "items": [{"id": 12345, "accountId": 123456789, "companyId": 123456, "userName": "dana.okafor", "firstName": "Dana", "lastName": "Okafor", "email": "dana.okafor@harborcoffee.co", "postalCode": "98110", "securityRoleId": "AccountUser", "passwordStatus": "UserCanChange", "isActive": true, "suppressNewUserEmail": false, "isDeleted": false}]}
+  users.delete:
+    args: {"id": 1, "accountId": 1}
+  users.get:
+    args: {"id": 1, "accountId": 1}
+  users.getEntitlements:
+    args: {"id": 1, "accountId": 1}
+  users.list:
+    args: {"accountId": 1}
+  users.listAll:
+    args: {}
+  users.update:
+    args: {"id": 1, "accountId": 1, "companyId": 123456, "userName": "dana.okafor", "firstName": "Dana", "lastName": "Okafor", "email": "dana.okafor@harborcoffee.co", "postalCode": "98110", "securityRoleId": "AccountUser", "passwordStatus": "UserCanChange", "isActive": true, "suppressNewUserEmail": false, "isDeleted": false}
+  utilities.getMySubscription:
+    args: {"serviceTypeId": "AvaTaxPro"}
+  utilities.listMySubscriptions:
+    args: {}
+  utilities.ping:
+    args: {}
+  vendorCertificates.list:
+    args: {"companyId": 1}
+  vendors.create:
+    args: {"companyId": 1, "items": [{"customerCode": "29857dac-212c-4da3-a15e-53e3faad5656", "isVendor": true, "vendorAdditionalInfo": {"id": 1, "vendorId": 12345, "costCenterId": 100, "costCenterCode": "CC-MAIN", "itemCodeId": 200, "itemCode": "ITEM-001", "defaultTaxExemption": "RESALE", "shipFromLocationId": 1001, "shipFromLocationCode": "WAREHOUSE-01", "shipFromAddressLine": "1234 Warehouse Drive", "shipFromAddressCity": "Seattle", "shipFromAddressState": "WA", "shipFromAddressZip": "98101", "shipFromAddressCountry": "US", "shipToLocationId": 2001, "shipToLocationCode": "STORE-01", "shipToAddressLine": "5678 Main Street", "shipToAddressCity": "Portland", "shipToAddressState": "OR", "shipToAddressZip": "97201", "shipToAddressCountry": "US", "isTrustedVendor": true, "isAccrual": false, "isTaxOnVendor": false}, "companyId": 0, "alternateId": "VENDOR123456", "name": "ABC Supply Company", "attnName": "Attn: Accounts Payable", "line1": "1234 Industrial Blvd", "city": "Chicago", "postalCode": "60601", "phoneNumber": "(312) 555-1234", "faxNumber": "312.555.1235", "emailAddress": "accounting@abcsupply.com", "contactName": "John Vendor", "country": "US", "region": "IL", "exposureZones": [{"name": "Washington"}]}]}
+  vendors.delete:
+    args: {"companyId": 1, "vendorCode": "V-2201"}
+  vendors.get:
+    args: {"companyId": 1, "vendorCode": "V-2201"}
+  vendors.list:
+    args: {"companyId": 1}
+  vendors.listCertificates:
+    args: {"companyId": 1, "vendorCode": "V-2201"}
+  vendors.update:
+    args: {"companyId": 1, "vendorCode": "V-2201", "customerCode": "29857dac-212c-4da3-a15e-53e3faad5656", "isVendor": true, "vendorAdditionalInfo": {"id": 1, "vendorId": 12345, "costCenterId": 100, "costCenterCode": "CC-MAIN", "itemCodeId": 200, "itemCode": "ITEM-001", "defaultTaxExemption": "RESALE", "shipFromLocationId": 1001, "shipFromLocationCode": "WAREHOUSE-01", "shipFromAddressLine": "1234 Warehouse Drive", "shipFromAddressCity": "Seattle", "shipFromAddressState": "WA", "shipFromAddressZip": "98101", "shipFromAddressCountry": "US", "shipToLocationId": 2001, "shipToLocationCode": "STORE-01", "shipToAddressLine": "5678 Main Street", "shipToAddressCity": "Portland", "shipToAddressState": "OR", "shipToAddressZip": "97201", "shipToAddressCountry": "US", "isTrustedVendor": true, "isAccrual": false, "isTaxOnVendor": false}, "alternateId": "VENDOR123456", "name": "ABC Supply Company", "attnName": "Attn: Accounts Payable", "line1": "1234 Industrial Blvd", "city": "Chicago", "postalCode": "60601", "phoneNumber": "(312) 555-1234", "faxNumber": "312.555.1235", "emailAddress": "accounting@abcsupply.com", "contactName": "John Vendor", "country": "US", "region": "IL", "exposureZones": [{"name": "Washington"}]}

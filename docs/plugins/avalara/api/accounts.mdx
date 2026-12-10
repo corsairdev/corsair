@@ -1,0 +1,598 @@
+---
+title: "Avalara API: Accounts"
+sidebarTitle: "Accounts"
+description: "Avalara API reference for Accounts: 9 `avalara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Avalara API reference](/plugins/avalara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## audit
+
+`accounts.audit`
+
+Retrieve audit trace history for an account. Your audit trace history contains a record of all API calls made against the AvaTax REST API that returned an error. You can use this API to investigate problems and see exactly what information was sent back and forth between your code and AvaTax. When specifying a start and end datetime, please include a valid timezone indicator, such as the "Z" present in the examples for the start and end query parameters. You can learn more about valid time zone designators at https://en.wikipedia.org/wiki/ISO_8601#Time_zone_designators. This API enforces limits to the amount of data retrieved. These limits are subject to change. Each record leaves out `referenceAuthorization`, and calls to password, license key, e-commerce token, registrar and provisioning routes come back without their request and response bodies.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.accounts.audit({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of the account you wish to audit. |
+| `start` | `string` | No | The start datetime of audit history you with to retrieve, e.g. "2018-06-08T17:00:00Z". Defaults to the past 15 minutes. |
+| `end` | `string` | No | The end datetime of audit history you with to retrieve, e.g. "2018-06-08T17:15:00Z. Defaults to the current time. Maximum of an hour after the start time. |
+| `top` | `number` | No | If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records. |
+| `skip` | `number` | No | If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@recordsetCount` | `number \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+| `@nextLink` | `string \| null` | No | — |
+| `pageKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  transactionId?: number | null,
+  accountId?: number | null,
+  userId?: number | null,
+  ipAddress?: string | null,
+  machineName?: string | null,
+  clientName?: string | null,
+  clientVersion?: string | null,
+  adapterName?: string | null,
+  adapterVersion?: string | null,
+  serverName?: string | null,
+  serverVersion?: string | null,
+  referenceId?: number | null,
+  severityLevelId?: number | null,
+  serverTimestamp?: string | null,
+  serverDuration?: number | null,
+  serviceName?: string | null,
+  operation?: string | null,
+  referenceCode?: string | null,
+  errorMessage?: string | null,
+  auditMessage?: string | null,
+  loadBalancerDuration?: number | null,
+  recordCount?: number | null,
+  referenceAuthorization?: string | null,
+  isQueued?: boolean | null,
+  databaseCallCount?: number | null,
+  databaseCallDuration?: string | null,
+  remoteCallDuration?: string | null,
+  events?: {
+    auditEventId?: number | null,
+    transactionId?: number | null,
+    correlationId?: string | null,
+    avalaraUid?: string | null,
+    auditEventLevelId?: number | null,
+    eventTimestamp?: string | null,
+    source?: string | null,
+    summary?: string | null,
+    details?: string | null
+  }[] | null,
+  requestUrl?: string | null,
+  requestBody?: string | null,
+  responseStatus?: number | null,
+  responseBody?: string | null,
+  remoteCalls?: {
+    transactionId?: number | null,
+    accountId?: number | null,
+    userId?: number | null,
+    ipAddress?: string | null,
+    machineName?: string | null,
+    clientName?: string | null,
+    clientVersion?: string | null,
+    adapterName?: string | null,
+    adapterVersion?: string | null,
+    serverName?: string | null,
+    serverVersion?: string | null,
+    referenceId?: number | null,
+    severityLevelId?: number | null,
+    serverTimestamp?: string | null,
+    serverDuration?: number | null,
+    serviceName?: string | null,
+    operation?: string | null,
+    referenceCode?: string | null,
+    errorMessage?: string | null,
+    auditMessage?: string | null,
+    loadBalancerDuration?: number | null,
+    recordCount?: number | null,
+    referenceAuthorization?: string | null,
+    isQueued?: boolean | null,
+    databaseCallCount?: number | null,
+    databaseCallDuration?: string | null,
+    remoteCallDuration?: string | null,
+    events?: {
+      auditEventId?: number | null,
+      transactionId?: number | null,
+      correlationId?: string | null,
+      avalaraUid?: string | null,
+      auditEventLevelId?: number | null,
+      eventTimestamp?: string | null,
+      source?: string | null,
+      summary?: string | null,
+      details?: string | null
+    }[] | null,
+    requestUrl?: string | null,
+    requestBody?: string | null,
+    responseStatus?: number | null,
+    responseBody?: string | null,
+    remoteCalls?: (recursive)[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteLicenseKey
+
+`accounts.deleteLicenseKey`
+
+Deletes the license key for this account using license key name. To delete a license key for your account, you must specify the accountID of the account and license key name. This API is only available to account administrators for the account in question.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.avalara.api.accounts.deleteLicenseKey({ id: 1, licensekeyname: 'erp-integration' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of the account you wish to update. |
+| `licensekeyname` | `string` | Yes | The license key name you wish to update. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  code?: string | null,
+  number?: number | null,
+  message?: string | null,
+  description?: string | null,
+  faultCode?: string | null,
+  faultSubCode?: string | null,
+  helpLink?: string | null,
+  refersTo?: string | null,
+  severity?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`accounts.get`
+
+Get the account object identified by this URL. You may use the '$include' parameter to fetch additional nested data: * Subscriptions * Users
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.accounts.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of the account to retrieve |
+| `include` | `string` | No | A comma separated list of special fetch options |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique ID number assigned to this account. |
+| `crmid` | `string \| null` | No | For system registrar use only. |
+| `name` | `string \| null` | No | The name of this account. |
+| `effectiveDate` | `string \| null` | No | The earliest date on which this account may be used. |
+| `endDate` | `string \| null` | No | If this account has been closed, this is the last date the account was open. |
+| `accountStatusId` | `string \| null` | No | The current status of this account. |
+| `accountTypeId` | `string \| null` | No | The type of this account. |
+| `createdDate` | `string \| null` | No | The date when this record was created. |
+| `createdUserId` | `number \| null` | No | The User ID of the user who created this record. |
+| `modifiedDate` | `string \| null` | No | The date/time when this record was last modified. |
+| `modifiedUserId` | `number \| null` | No | The user ID of the user who last modified this record. |
+| `subscriptions` | `object[] \| null` | No | Optional: A list of subscriptions granted to this account. To fetch this list, add the query string "?$include=Subscriptions" to your URL. |
+| `users` | `object[] \| null` | No | Optional: A list of all the users belonging to this account. To fetch this list, add the query string "?$include=Users" to your URL. |
+| `isSamlEnabled` | `boolean \| null` | No | Is Saml based authentication used by this account for user to login via AI. |
+| `isDeleted` | `boolean \| null` | No | A boolean flag to identify if the account is deleted |
+
+<AccordionGroup>
+<Accordion title="subscriptions full type">
+
+```text
+{
+  id?: number | null,
+  accountId?: number | null,
+  subscriptionTypeId?: number | null,
+  subscriptionDescription?: string | null,
+  effectiveDate?: string | null,
+  endDate?: string | null,
+  createdDate?: string | null,
+  createdUserId?: number | null,
+  modifiedDate?: string | null,
+  modifiedUserId?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="users full type">
+
+```text
+{
+  id?: number | null,
+  accountId?: number | null,
+  companyId?: number | null,
+  userName?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  email?: string | null,
+  postalCode?: string | null,
+  securityRoleId?: string | null,
+  passwordStatus?: string | null,
+  isActive?: boolean | null,
+  createdDate?: string | null,
+  modifiedDate?: string | null,
+  subjectId?: string | null,
+  migratedDate?: string | null,
+  suppressNewUserEmail?: boolean | null,
+  isDeleted?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getConfiguration
+
+`accounts.getConfiguration`
+
+Retrieve a list of all configuration settings tied to this account. Configuration settings provide you with the ability to control features of your account and of your tax software. The category names `TaxServiceConfig` and `AddressServiceConfig` are reserved for Avalara internal software configuration values; to store your own account-level settings, please create a new category name that begins with `X-`, for example, `X-MyCustomCategory`. Account settings are permanent settings that cannot be deleted. You can set the value of an account setting to null if desired.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.accounts.getConfiguration({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  accountId?: number | null,
+  category?: string | null,
+  name?: string | null,
+  value?: string | null,
+  createdDate?: string | null,
+  createdUserId?: number | null,
+  modifiedDate?: string | null,
+  modifiedUserId?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getLicenseKey
+
+`accounts.getLicenseKey`
+
+Retrieve license key by license key name.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.accounts.getLicenseKey({ id: 1, licensekeyname: 'erp-integration' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of the account to retrieve |
+| `licensekeyname` | `string` | Yes | The license key name to be retrieved |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The unique name for license key per account |
+| `accountId` | `number \| null` | No | AccountId for required license key |
+| `createdDate` | `string \| null` | No | The date when this record was created. |
+| `createdUserId` | `number \| null` | No | The user id for the user who created this record. |
+| `modifiedDate` | `string \| null` | No | The date/time when this record was last modified. |
+| `modifiedUserId` | `number \| null` | No | The user id of user who last modified this record. |
+
+
+
+---
+
+## list
+
+`accounts.list`
+
+List all account objects that can be seen by the current user. This API lists all accounts you are allowed to see. In general, most users will only be able to see their own account. You may specify one or more of the following values in the `$include` parameter to fetch additional nested data, using commas to separate multiple values: * Subscriptions * Users For more information about filtering in REST, please see the documentation at http://developer.avalara.com/avatax/filtering-in-rest/ .
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.accounts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `string` | No | A comma separated list of objects to fetch underneath this account. Any object with a URL path underneath this account can be fetched by specifying its name. |
+| `filter` | `string` | No | A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).&lt;br /&gt;*Not filterable:* subscriptions, users |
+| `top` | `number` | No | If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records. |
+| `skip` | `number` | No | If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets. |
+| `orderBy` | `string` | No | A comma separated list of sort statements in the format `(fieldname) [ASC\|DESC]`, for example `id ASC`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@recordsetCount` | `number \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+| `@nextLink` | `string \| null` | No | — |
+| `pageKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: number | null,
+  crmid?: string | null,
+  name?: string | null,
+  effectiveDate?: string | null,
+  endDate?: string | null,
+  accountStatusId?: string | null,
+  accountTypeId?: string | null,
+  createdDate?: string | null,
+  createdUserId?: number | null,
+  modifiedDate?: string | null,
+  modifiedUserId?: number | null,
+  subscriptions?: {
+    id?: number | null,
+    accountId?: number | null,
+    subscriptionTypeId?: number | null,
+    subscriptionDescription?: string | null,
+    effectiveDate?: string | null,
+    endDate?: string | null,
+    createdDate?: string | null,
+    createdUserId?: number | null,
+    modifiedDate?: string | null,
+    modifiedUserId?: number | null
+  }[] | null,
+  users?: {
+    id?: number | null,
+    accountId?: number | null,
+    companyId?: number | null,
+    userName?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    email?: string | null,
+    postalCode?: string | null,
+    securityRoleId?: string | null,
+    passwordStatus?: string | null,
+    isActive?: boolean | null,
+    createdDate?: string | null,
+    modifiedDate?: string | null,
+    subjectId?: string | null,
+    migratedDate?: string | null,
+    suppressNewUserEmail?: boolean | null,
+    isDeleted?: boolean | null
+  }[] | null,
+  isSamlEnabled?: boolean | null,
+  isDeleted?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLicenseKeys
+
+`accounts.listLicenseKeys`
+
+Gets list of all the license keys used by the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.accounts.listLicenseKeys({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of the account to retrieve |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  accountId?: number | null,
+  createdDate?: string | null,
+  createdUserId?: number | null,
+  modifiedDate?: string | null,
+  modifiedUserId?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listManagedReturnsAccounts
+
+`accounts.listManagedReturnsAccounts`
+
+Get a list of accounts with an active MRS service. Avalara makes it available by invitation only.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.accounts.listManagedReturnsAccounts({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@recordsetCount` | `number \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+| `@nextLink` | `string \| null` | No | — |
+| `pageKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  companyId?: number | null,
+  companyName?: string | null,
+  accountId?: number | null,
+  accountName?: string | null,
+  tin?: string | null,
+  companyCode?: string | null,
+  createdDate?: string | null,
+  createdUserId?: number | null,
+  modifiedDate?: string | null,
+  modifiedUserId?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setConfiguration
+
+`accounts.setConfiguration`
+
+Update configuration settings tied to this account. Configuration settings provide you with the ability to control features of your account and of your tax software. The category names `TaxServiceConfig` and `AddressServiceConfig` are reserved for Avalara internal software configuration values; to store your own account-level settings, please create a new category name that begins with `X-`, for example, `X-MyCustomCategory`. Account settings are permanent settings that cannot be deleted. You can set the value of an account setting to null if desired.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avalara.api.accounts.setConfiguration({
+	id: 1,
+	items: [{ category: 'TaxServiceConfig', name: 'MaxLines', value: '1000' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  category: string,
+  name: string,
+  value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  accountId?: number | null,
+  category?: string | null,
+  name?: string | null,
+  value?: string | null,
+  createdDate?: string | null,
+  createdUserId?: number | null,
+  modifiedDate?: string | null,
+  modifiedUserId?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

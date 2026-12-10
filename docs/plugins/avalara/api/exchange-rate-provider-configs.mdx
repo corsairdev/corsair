@@ -1,0 +1,267 @@
+---
+title: "Avalara API: Exchange Rate Provider Configs"
+sidebarTitle: "Exchange Rate Provider Configs"
+description: "Avalara API reference for Exchange Rate Provider Configs: 5 `avalara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Avalara API reference](/plugins/avalara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`exchangeRateProviderConfigs.create`
+
+Create an ExchangeRateProviderConfig object for this company. Name the feed with `providerCode` and `frequency`; both must match a pair from `ListExchangeRateProviderDefinitions`. The server derives `currencyCode`. Customer configuration is currently supported for Switzerland (`countryCode: CH`) using provider `SNB` to select between `Daily` and `Monthly` publishing frequencies. `effDate` must be today or a future date (UTC). If `endDate` is omitted, it defaults to `9999-12-31`. System defaults are read-only. Overlapping date ranges for the same currency and country return 400.
+
+**Risk:** `write`
+
+```ts
+await corsair.avalara.api.exchangeRateProviderConfigs.create({
+	companyId: 1,
+	countryCode: 'CH',
+	providerCode: 'SNB',
+	frequency: 'Monthly',
+	effDate: '2030-01-01',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The unique ID number of the company that owns this ExchangeRateProviderConfig |
+| `countryCode` | `string` | Yes | ISO 3166-1 alpha-2 country code this configuration applies to. Required on a customer write. |
+| `providerCode` | `string` | Yes | The provider feed this configuration selects, as reported by the definition endpoint (for example `SNB` or `ECB`). Matched case-insensitively. |
+| `frequency` | `string` | Yes | The refresh frequency this configuration selects, as reported by the definition endpoint (for example `Daily` or `Monthly`). Matched case-insensitively. |
+| `effDate` | `string` | Yes | The date from which this configuration takes effect. Required on create; must be today or a future date (UTC). Immutable after create. |
+| `endDate` | `string` | No | The date on which this configuration expires. Omitting it on create stores 9999-12-31. Required on update; must be today or a future date (UTC). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique ID of this exchange rate provider configuration row. |
+| `companyId` | `number \| null` | No | The ID of the company that owns this configuration. Inherited defaults are system-owned. |
+| `currencyCode` | `string \| null` | No | ISO 4217 alpha-3 code of the currency this configuration applies to. Derived from the resolved provider's base currency; not supplied by the caller. |
+| `countryCode` | `string \| null` | No | ISO 3166-1 alpha-2 country code this configuration applies to. Null appears only on system default rows. |
+| `providerCode` | `string \| null` | No | The provider feed this configuration selects (for example `SNB` or `ECB`). |
+| `frequency` | `string \| null` | No | The refresh frequency this configuration selects (for example `Daily` or `Monthly`). |
+| `effDate` | `string \| null` | No | The date from which this configuration takes effect. |
+| `endDate` | `string \| null` | No | The date on which this configuration expires. A stored open-ended row uses 9999-12-31. |
+| `isConfigurable` | `boolean \| null` | No | Whether this row's country and provider combination is available for customer configuration. System-default rows return the stored policy value; customer rows return a value computed from their country and provider. In the first release, this is true only for Switzerland with SNB. This value is null only when a system-default row has no stored policy value. |
+| `createdDate` | `string \| null` | No | The date when this record was created. |
+| `createdUserId` | `number \| null` | No | The user ID of the user who created this record. |
+| `modifiedDate` | `string \| null` | No | The date when this record was last modified. |
+| `modifiedUserId` | `number \| null` | No | The user ID of the user who last modified this record. |
+
+
+
+---
+
+## delete
+
+`exchangeRateProviderConfigs.delete`
+
+Deletes the ExchangeRateProviderConfig object identified by this URL. This operation permanently removes a future configuration record. Deletion is permitted only when the configuration has not yet taken effect (`effDate` is strictly after today). Active, currently effective, or historical configurations cannot be deleted because they may have been referenced during transaction calculation. To end an active configuration, use `PUT` to update the `endDate` instead. Currently, this operation applies only to customer configurations for Switzerland (`CH`) using provider `SNB`. System defaults are read-only.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avalara.api.exchangeRateProviderConfigs.delete({ companyId: 1, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The unique ID number of the company that owns this ExchangeRateProviderConfig |
+| `id` | `number` | Yes | The unique ID number of the ExchangeRateProviderConfig object you wish to delete. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  code?: string | null,
+  number?: number | null,
+  message?: string | null,
+  description?: string | null,
+  faultCode?: string | null,
+  faultSubCode?: string | null,
+  helpLink?: string | null,
+  refersTo?: string | null,
+  severity?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`exchangeRateProviderConfigs.get`
+
+Retrieves a single ExchangeRateProviderConfig object defined by this URL. This endpoint returns only a configuration owned by the company in the URL. Inherited system defaults are available through the company List endpoint. An exchange rate provider configuration selects which Exchange Rate Service provider feed and refresh frequency a company uses when converting a given currency, optionally narrowed to a country.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.exchangeRateProviderConfigs.get({ companyId: 1, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that owns this ExchangeRateProviderConfig object |
+| `id` | `number` | Yes | The unique ID number referring to this ExchangeRateProviderConfig object |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique ID of this exchange rate provider configuration row. |
+| `companyId` | `number \| null` | No | The ID of the company that owns this configuration. Inherited defaults are system-owned. |
+| `currencyCode` | `string \| null` | No | ISO 4217 alpha-3 code of the currency this configuration applies to. Derived from the resolved provider's base currency; not supplied by the caller. |
+| `countryCode` | `string \| null` | No | ISO 3166-1 alpha-2 country code this configuration applies to. Null appears only on system default rows. |
+| `providerCode` | `string \| null` | No | The provider feed this configuration selects (for example `SNB` or `ECB`). |
+| `frequency` | `string \| null` | No | The refresh frequency this configuration selects (for example `Daily` or `Monthly`). |
+| `effDate` | `string \| null` | No | The date from which this configuration takes effect. |
+| `endDate` | `string \| null` | No | The date on which this configuration expires. A stored open-ended row uses 9999-12-31. |
+| `isConfigurable` | `boolean \| null` | No | Whether this row's country and provider combination is available for customer configuration. System-default rows return the stored policy value; customer rows return a value computed from their country and provider. In the first release, this is true only for Switzerland with SNB. This value is null only when a system-default row has no stored policy value. |
+| `createdDate` | `string \| null` | No | The date when this record was created. |
+| `createdUserId` | `number \| null` | No | The user ID of the user who created this record. |
+| `modifiedDate` | `string \| null` | No | The date when this record was last modified. |
+| `modifiedUserId` | `number \| null` | No | The user ID of the user who last modified this record. |
+
+
+
+---
+
+## list
+
+`exchangeRateProviderConfigs.list`
+
+Lists ExchangeRateProviderConfig objects that apply to this company. The company-scoped list answers "what applies to me": it returns this company's configurations together with inherited system defaults. Expired rows (`endDate` before today) are omitted. Future-dated customer rows are kept. A customer configuration replaces an inherited system default with the same currency and country. Inherited system defaults are read-only. The `isConfigurable` value indicates whether a customer configuration may be created for that country and provider; when it is false or null, an override is not permitted. Transaction-time provider resolution is handled separately by the tax engine.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.exchangeRateProviderConfigs.list({ companyId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company whose ExchangeRateProviderConfig objects you wish to list. |
+| `filter` | `string` | No | A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).&lt;br /&gt;*Not filterable:* providerCode, frequency, isConfigurable |
+| `include` | `string` | No | A comma separated list of additional data to retrieve. |
+| `orderBy` | `string` | No | A comma separated list of sort statements in the format `(fieldname) [ASC\|DESC]`, for example `id ASC`. |
+| `top` | `number` | No | If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records. |
+| `skip` | `number` | No | If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@recordsetCount` | `number \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+| `@nextLink` | `string \| null` | No | — |
+| `pageKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: number | null,
+  companyId?: number | null,
+  currencyCode?: string | null,
+  countryCode?: string | null,
+  providerCode?: string | null,
+  frequency?: string | null,
+  effDate?: string | null,
+  endDate?: string | null,
+  isConfigurable?: boolean | null,
+  createdDate?: string | null,
+  createdUserId?: number | null,
+  modifiedDate?: string | null,
+  modifiedUserId?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`exchangeRateProviderConfigs.update`
+
+Updates the ExchangeRateProviderConfig object at this URL. Only `endDate` may be changed on an existing row. `countryCode`, `effDate`, `providerCode` and `frequency` are immutable once created — end-date the row and create a new one to change any of them — and a PUT must restate them to match the stored row. `endDate` is required and must be today or a future date (UTC). An `endDate` change that creates an overlapping effective date range for the same currency and country returns 400. Currently, this operation applies only to customer configurations for Switzerland (`CH`) using provider `SNB`. System defaults are read-only.
+
+**Risk:** `write`
+
+```ts
+await corsair.avalara.api.exchangeRateProviderConfigs.update({
+	companyId: 1,
+	id: 1,
+	countryCode: 'CH',
+	providerCode: 'SNB',
+	frequency: 'Monthly',
+	effDate: '2030-01-01',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The unique ID number of the company that owns this ExchangeRateProviderConfig object. |
+| `id` | `number` | Yes | The unique ID number of the ExchangeRateProviderConfig object to replace. |
+| `countryCode` | `string` | Yes | ISO 3166-1 alpha-2 country code this configuration applies to. Required on a customer write. |
+| `providerCode` | `string` | Yes | The provider feed this configuration selects, as reported by the definition endpoint (for example `SNB` or `ECB`). Matched case-insensitively. |
+| `frequency` | `string` | Yes | The refresh frequency this configuration selects, as reported by the definition endpoint (for example `Daily` or `Monthly`). Matched case-insensitively. |
+| `effDate` | `string` | Yes | The date from which this configuration takes effect. Required on create; must be today or a future date (UTC). Immutable after create. |
+| `endDate` | `string` | No | The date on which this configuration expires. Omitting it on create stores 9999-12-31. Required on update; must be today or a future date (UTC). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique ID of this exchange rate provider configuration row. |
+| `companyId` | `number \| null` | No | The ID of the company that owns this configuration. Inherited defaults are system-owned. |
+| `currencyCode` | `string \| null` | No | ISO 4217 alpha-3 code of the currency this configuration applies to. Derived from the resolved provider's base currency; not supplied by the caller. |
+| `countryCode` | `string \| null` | No | ISO 3166-1 alpha-2 country code this configuration applies to. Null appears only on system default rows. |
+| `providerCode` | `string \| null` | No | The provider feed this configuration selects (for example `SNB` or `ECB`). |
+| `frequency` | `string \| null` | No | The refresh frequency this configuration selects (for example `Daily` or `Monthly`). |
+| `effDate` | `string \| null` | No | The date from which this configuration takes effect. |
+| `endDate` | `string \| null` | No | The date on which this configuration expires. A stored open-ended row uses 9999-12-31. |
+| `isConfigurable` | `boolean \| null` | No | Whether this row's country and provider combination is available for customer configuration. System-default rows return the stored policy value; customer rows return a value computed from their country and provider. In the first release, this is true only for Switzerland with SNB. This value is null only when a system-default row has no stored policy value. |
+| `createdDate` | `string \| null` | No | The date when this record was created. |
+| `createdUserId` | `number \| null` | No | The user ID of the user who created this record. |
+| `modifiedDate` | `string \| null` | No | The date when this record was last modified. |
+| `modifiedUserId` | `number \| null` | No | The user ID of the user who last modified this record. |
+
+
+
+---
+

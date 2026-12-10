@@ -1,0 +1,272 @@
+---
+title: "Avalara API: Currency Rounding Rules"
+sidebarTitle: "Currency Rounding Rules"
+description: "Avalara API reference for Currency Rounding Rules: 5 `avalara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Avalara API reference](/plugins/avalara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`currencyRoundingRules.create`
+
+Create one or more currency rounding rules for this account. Each rule sets the rounding precision for a currency over an effective-date window. Windows for the same currency may overlap - for a given tax date the rule with the latest `effDate` whose window contains that date applies. Two rules that share a `currencyCode` and `effDate` are ambiguous and are rejected, whether the duplicate is against an existing rule or against another rule in the same request. A rule can only be created for a currency that already has an Avalara system default (see `GET api/v2/definitions/currencyroundingrules`).
+
+**Risk:** `write`
+
+```ts
+await corsair.avalara.api.currencyRoundingRules.create({
+	accountId: 1,
+	items: [{
+		currencyCode: 'INR',
+		precision: 0,
+		effDate: '2026-01-01',
+		endDate: '9999-12-31',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number` | Yes | The unique ID number of the account that owns these currency rounding rules. |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  currencyCode: string,
+  precision: number,
+  effDate: string,
+  endDate?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  accountId?: number | null,
+  currencyCode?: string | null,
+  precision?: number | null,
+  effDate?: string | null,
+  endDate?: string | null,
+  createdDate?: string | null,
+  createdUserId?: number | null,
+  modifiedDate?: string | null,
+  modifiedUserId?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`currencyRoundingRules.delete`
+
+Deletes the currency rounding rule identified by this URL. After deletion, calculation for that currency falls back to the Avalara default rule (or standard decimal precision if none).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avalara.api.currencyRoundingRules.delete({ accountId: 1, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number` | Yes | The unique ID number of the account that owns this currency rounding rule. |
+| `id` | `number` | Yes | The unique ID number of the currency rounding rule to delete. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  code?: string | null,
+  number?: number | null,
+  message?: string | null,
+  description?: string | null,
+  faultCode?: string | null,
+  faultSubCode?: string | null,
+  helpLink?: string | null,
+  refersTo?: string | null,
+  severity?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`currencyRoundingRules.get`
+
+Retrieves a single currency rounding rule identified by this URL.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.currencyRoundingRules.get({ accountId: 1, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number` | Yes | The ID of the account that owns this currency rounding rule. |
+| `id` | `number` | Yes | The unique ID number of the currency rounding rule to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | A unique ID number representing this currency rounding rule. |
+| `accountId` | `number \| null` | No | The ID number of the account that owns this currency rounding rule. |
+| `currencyCode` | `string \| null` | No | The three-character ISO 4217 currency code this rule applies to, for example `INR`, `TWD`, or `JPY`. |
+| `precision` | `number \| null` | No | The number of decimal places the tax is rounded to: `0` for the whole currency unit, or `2` for standard decimal cents. This is the only control over the rounding method. |
+| `effDate` | `string \| null` | No | The first tax date, inclusive, for which this rule applies. |
+| `endDate` | `string \| null` | No | The last tax date, inclusive, for which this rule applies. If omitted, the rule applies through `9998-12-31`; a later date is also stored as `9998-12-31`. |
+| `createdDate` | `string \| null` | No | The date when this record was created. |
+| `createdUserId` | `number \| null` | No | The user ID of the user who created this record. |
+| `modifiedDate` | `string \| null` | No | The date/time when this record was last modified. |
+| `modifiedUserId` | `number \| null` | No | The user ID of the user who last modified this record. |
+
+
+
+---
+
+## list
+
+`currencyRoundingRules.list`
+
+Lists all account-specific currency rounding rules for this account. Only rules created for this account are returned. When no rule exists for a currency on a transaction's tax date, the tax engine automatically applies the Avalara system default for that currency; if no system default exists, standard decimal precision is used (no rounding). Each rule's `precision` is `0` (whole currency unit) or `2` (standard decimal cents). Paginate your results using the `$top`, `$skip`, and `$orderBy` parameters.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.currencyRoundingRules.list({ accountId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number` | Yes | The ID of the account whose currency rounding rules you wish to list. |
+| `filter` | `string` | No | A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).&lt;br /&gt;*Not filterable:* createdDate, createdUserId, modifiedUserId |
+| `include` | `string` | No | A comma separated list of additional data to retrieve. |
+| `top` | `number` | No | If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records. |
+| `skip` | `number` | No | If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets. |
+| `orderBy` | `string` | No | A comma separated list of sort statements in the format `(fieldname) [ASC\|DESC]`, for example `id ASC`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@recordsetCount` | `number \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+| `@nextLink` | `string \| null` | No | — |
+| `pageKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: number | null,
+  accountId?: number | null,
+  currencyCode?: string | null,
+  precision?: number | null,
+  effDate?: string | null,
+  endDate?: string | null,
+  createdDate?: string | null,
+  createdUserId?: number | null,
+  modifiedDate?: string | null,
+  modifiedUserId?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`currencyRoundingRules.update`
+
+Replace the existing currency rounding rule at this URL with an updated object. All data from the existing object will be replaced with data in the object you PUT.
+
+**Risk:** `write`
+
+```ts
+await corsair.avalara.api.currencyRoundingRules.update({
+	accountId: 1,
+	id: 1,
+	currencyCode: 'INR',
+	precision: 0,
+	effDate: '2026-01-01',
+	endDate: '9999-12-31',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number` | Yes | The unique ID number of the account that owns this currency rounding rule. |
+| `id` | `number` | Yes | The unique ID number of the currency rounding rule to replace. |
+| `currencyCode` | `string` | Yes | The three-character ISO 4217 currency code this rule applies to, for example `INR`, `TWD`, or `JPY`. |
+| `precision` | `number` | Yes | The number of decimal places the tax is rounded to: `0` for the whole currency unit, or `2` for standard decimal cents. This is the only control over the rounding method. |
+| `effDate` | `string` | Yes | The first tax date, inclusive, for which this rule applies. |
+| `endDate` | `string` | No | The last tax date, inclusive, for which this rule applies. If omitted, the rule applies through `9998-12-31`; a later date is also stored as `9998-12-31`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | A unique ID number representing this currency rounding rule. |
+| `accountId` | `number \| null` | No | The ID number of the account that owns this currency rounding rule. |
+| `currencyCode` | `string \| null` | No | The three-character ISO 4217 currency code this rule applies to, for example `INR`, `TWD`, or `JPY`. |
+| `precision` | `number \| null` | No | The number of decimal places the tax is rounded to: `0` for the whole currency unit, or `2` for standard decimal cents. This is the only control over the rounding method. |
+| `effDate` | `string \| null` | No | The first tax date, inclusive, for which this rule applies. |
+| `endDate` | `string \| null` | No | The last tax date, inclusive, for which this rule applies. If omitted, the rule applies through `9998-12-31`; a later date is also stored as `9998-12-31`. |
+| `createdDate` | `string \| null` | No | The date when this record was created. |
+| `createdUserId` | `number \| null` | No | The user ID of the user who created this record. |
+| `modifiedDate` | `string \| null` | No | The date/time when this record was last modified. |
+| `modifiedUserId` | `number \| null` | No | The user ID of the user who last modified this record. |
+
+
+
+---
+

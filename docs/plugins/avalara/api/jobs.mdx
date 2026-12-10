@@ -1,0 +1,830 @@
+---
+title: "Avalara API: Jobs"
+sidebarTitle: "Jobs"
+description: "Avalara API reference for Jobs: 11 `avalara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Avalara API reference](/plugins/avalara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`jobs.create`
+
+Create a new job for a company. Needs one of these Avalara subscriptions: AvaTaxPro, ECMEssentials, ECMPro, ECMPremium, VEMPro, VEMPremium, ECMProComms, ECMPremiumComms.
+
+**Risk:** `write`
+
+```ts
+await corsair.avalara.api.jobs.create({
+	companyId: 1,
+	jobNumber: 'J-1',
+	name: 'Bridge Inspection',
+	exposureZone: { name: 'Arizona' },
+	phases: [{
+		name: 'Phase 1',
+		phaseCode: 'J-1-P-1',
+		tasks: [{ name: 'Task 1', taskCode: 'J-1-P-1-T-1' }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The unique ID number of the company |
+| `jobNumber` | `string` | No | The job number of this job. |
+| `name` | `string` | No | The name of this job. |
+| `exposureZone` | `object` | No | Information about a physical area or zone in which a certificate can apply. An exposure zone for an exemption certificate will generally be a tax authority such as a state, country, or local government entity. |
+| `phases` | `object[]` | No | A list of phases associated with this job. You can fetch this data by specifying `$include=phases` when calling a job fetch API. Use `$include=phases,tasks` to also expand the tasks within each phase. |
+
+<AccordionGroup>
+<Accordion title="exposureZone full type">
+
+```text
+{
+  companyId?: number,
+  name?: string,
+  tag?: string,
+  description?: string,
+  created?: string,
+  modified?: string
+}
+```
+</Accordion>
+
+<Accordion title="phases full type">
+
+```text
+{
+  name?: string,
+  phaseCode?: string,
+  tasks?: {
+    name?: string,
+    taskCode?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique ID number of this job. |
+| `jobNumber` | `string \| null` | No | The job number of this job. |
+| `name` | `string \| null` | No | The name of this job. |
+| `createdDate` | `string \| null` | No | The date when this job was created. |
+| `modifiedDate` | `string \| null` | No | The date when this job was last modified. |
+| `exposureZone` | `object \| null` | No | Information about a physical area or zone in which a certificate can apply. An exposure zone for an exemption certificate will generally be a tax authority such as a state, country, or local government entity. |
+| `phases` | `object[] \| null` | No | A list of phases associated with this job. You can fetch this data by specifying `$include=phases` when calling a job fetch API. Use `$include=phases,tasks` to also expand the tasks within each phase. |
+
+<AccordionGroup>
+<Accordion title="exposureZone full type">
+
+```text
+{
+  id?: number | null,
+  companyId?: number | null,
+  name?: string | null,
+  tag?: string | null,
+  description?: string | null,
+  created?: string | null,
+  modified?: string | null,
+  region?: string | null,
+  country?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="phases full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  jobId?: number | null,
+  phaseCode?: string | null,
+  createdDate?: string | null,
+  modifiedDate?: string | null,
+  tasks?: {
+    id?: number | null,
+    phaseId?: number | null,
+    name?: string | null,
+    taskCode?: string | null,
+    createdDate?: string | null,
+    modifiedDate?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createPhase
+
+`jobs.createPhase`
+
+Create a new phase on a job. Needs one of these Avalara subscriptions: AvaTaxPro, ECMEssentials, ECMPro, ECMPremium, VEMPro, VEMPremium, ECMProComms, ECMPremiumComms.
+
+**Risk:** `write`
+
+```ts
+await corsair.avalara.api.jobs.createPhase({
+	companyId: 1,
+	jobId: 1,
+	name: 'Phase 1',
+	phaseCode: 'J-1-P-1',
+	tasks: [{ name: 'HVAC Rough-In', taskCode: '15-100' }, { name: 'Ductwork', taskCode: '15-200' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The unique ID number of the company |
+| `jobId` | `number` | Yes | The unique ID number of the job |
+| `name` | `string` | No | The name of this phase. |
+| `phaseCode` | `string` | No | The unique code for this phase. |
+| `tasks` | `object[]` | No | A list of tasks within this phase. |
+
+<AccordionGroup>
+<Accordion title="tasks full type">
+
+```text
+{
+  name?: string,
+  taskCode?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique ID number of this phase. |
+| `name` | `string \| null` | No | The name of this phase. |
+| `jobId` | `number \| null` | No | The ID of the job this phase belongs to. |
+| `phaseCode` | `string \| null` | No | The unique code for this phase. |
+| `createdDate` | `string \| null` | No | The date when this phase was created. |
+| `modifiedDate` | `string \| null` | No | The date when this phase was last modified. |
+| `tasks` | `object[] \| null` | No | A list of tasks within this phase. |
+
+<AccordionGroup>
+<Accordion title="tasks full type">
+
+```text
+{
+  id?: number | null,
+  phaseId?: number | null,
+  name?: string | null,
+  taskCode?: string | null,
+  createdDate?: string | null,
+  modifiedDate?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTask
+
+`jobs.createTask`
+
+Create a new task on a phase. Needs one of these Avalara subscriptions: AvaTaxPro, ECMEssentials, ECMPro, ECMPremium, VEMPro, VEMPremium, ECMProComms, ECMPremiumComms.
+
+**Risk:** `write`
+
+```ts
+await corsair.avalara.api.jobs.createTask({
+	companyId: 1,
+	jobId: 1,
+	phaseId: 1,
+	name: 'Task 1',
+	taskCode: 'J-1-P-1-T-1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The unique ID number of the company |
+| `jobId` | `number` | Yes | The unique ID number of the job |
+| `phaseId` | `number` | Yes | The unique ID number of the phase |
+| `name` | `string` | No | The name of this task. |
+| `taskCode` | `string` | No | The unique code for this task. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique ID number of this task. |
+| `phaseId` | `number \| null` | No | The ID of the phase this task belongs to. |
+| `name` | `string \| null` | No | The name of this task. |
+| `taskCode` | `string \| null` | No | The unique code for this task. |
+| `createdDate` | `string \| null` | No | The date when this task was created. |
+| `modifiedDate` | `string \| null` | No | The date when this task was last modified. |
+
+
+
+---
+
+## delete
+
+`jobs.delete`
+
+Delete a job. Needs one of these Avalara subscriptions: AvaTaxPro, ECMEssentials, ECMPro, ECMPremium, VEMPro, VEMPremium, ECMProComms, ECMPremiumComms.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avalara.api.jobs.delete({ companyId: 1, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The unique ID number of the company |
+| `id` | `number` | Yes | The unique ID number of the job to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique ID number of this job. |
+| `jobNumber` | `string \| null` | No | The job number of this job. |
+| `name` | `string \| null` | No | The name of this job. |
+| `createdDate` | `string \| null` | No | The date when this job was created. |
+| `modifiedDate` | `string \| null` | No | The date when this job was last modified. |
+| `exposureZone` | `object \| null` | No | Information about a physical area or zone in which a certificate can apply. An exposure zone for an exemption certificate will generally be a tax authority such as a state, country, or local government entity. |
+| `phases` | `object[] \| null` | No | A list of phases associated with this job. You can fetch this data by specifying `$include=phases` when calling a job fetch API. Use `$include=phases,tasks` to also expand the tasks within each phase. |
+
+<AccordionGroup>
+<Accordion title="exposureZone full type">
+
+```text
+{
+  id?: number | null,
+  companyId?: number | null,
+  name?: string | null,
+  tag?: string | null,
+  description?: string | null,
+  created?: string | null,
+  modified?: string | null,
+  region?: string | null,
+  country?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="phases full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  jobId?: number | null,
+  phaseCode?: string | null,
+  createdDate?: string | null,
+  modifiedDate?: string | null,
+  tasks?: {
+    id?: number | null,
+    phaseId?: number | null,
+    name?: string | null,
+    taskCode?: string | null,
+    createdDate?: string | null,
+    modifiedDate?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deletePhase
+
+`jobs.deletePhase`
+
+Delete a phase from a job. Needs one of these Avalara subscriptions: AvaTaxPro, ECMEssentials, ECMPro, ECMPremium, VEMPro, VEMPremium, ECMProComms, ECMPremiumComms.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avalara.api.jobs.deletePhase({ companyId: 1, jobId: 1, phaseId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The unique ID number of the company |
+| `jobId` | `number` | Yes | The unique ID number of the job |
+| `phaseId` | `number` | Yes | The unique ID number of the phase to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique ID number of this phase. |
+| `name` | `string \| null` | No | The name of this phase. |
+| `jobId` | `number \| null` | No | The ID of the job this phase belongs to. |
+| `phaseCode` | `string \| null` | No | The unique code for this phase. |
+| `createdDate` | `string \| null` | No | The date when this phase was created. |
+| `modifiedDate` | `string \| null` | No | The date when this phase was last modified. |
+| `tasks` | `object[] \| null` | No | A list of tasks within this phase. |
+
+<AccordionGroup>
+<Accordion title="tasks full type">
+
+```text
+{
+  id?: number | null,
+  phaseId?: number | null,
+  name?: string | null,
+  taskCode?: string | null,
+  createdDate?: string | null,
+  modifiedDate?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteTask
+
+`jobs.deleteTask`
+
+Delete a task from a phase. Needs one of these Avalara subscriptions: AvaTaxPro, ECMEssentials, ECMPro, ECMPremium, VEMPro, VEMPremium, ECMProComms, ECMPremiumComms.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avalara.api.jobs.deleteTask({
+	companyId: 1,
+	jobId: 1,
+	phaseId: 1,
+	taskId: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The unique ID number of the company |
+| `jobId` | `number` | Yes | The unique ID number of the job |
+| `phaseId` | `number` | Yes | The unique ID number of the phase |
+| `taskId` | `number` | Yes | The unique ID number of the task to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique ID number of this task. |
+| `phaseId` | `number \| null` | No | The ID of the phase this task belongs to. |
+| `name` | `string \| null` | No | The name of this task. |
+| `taskCode` | `string \| null` | No | The unique code for this task. |
+| `createdDate` | `string \| null` | No | The date when this task was created. |
+| `modifiedDate` | `string \| null` | No | The date when this task was last modified. |
+
+
+
+---
+
+## get
+
+`jobs.get`
+
+Retrieve a single job by its unique ID. A job represents construction or project work that exemption certificates can be associated with. Each job can contain one or more phases, and each phase can contain one or more tasks. You can use the `$include` parameter to fetch the following additional objects for expansion: * phases - Retrieves the list of phases for this job. * tasks - Retrieves the list of tasks within each phase. Tasks are nested under phases, so requesting `tasks` will also expand `phases`. Before you can use any exemption certificates endpoints, you must set up your company for exemption certificate data storage. Needs one of these Avalara subscriptions: AvaTaxPro, ECMEssentials, ECMPro, ECMPremium, VEMPro, VEMPremium, ECMProComms, ECMPremiumComms.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.jobs.get({ companyId: 1, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The unique ID number of the company |
+| `id` | `number` | Yes | The unique ID number of the job |
+| `include` | `string` | No | OPTIONAL: A comma separated list of special fetch options. You can specify one or more of the following: * phases - Retrieves the list of phases for this job. * tasks - Retrieves the list of tasks within each phase. Tasks are nested under phases, so requesting `tasks` will also expand `phases`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique ID number of this job. |
+| `jobNumber` | `string \| null` | No | The job number of this job. |
+| `name` | `string \| null` | No | The name of this job. |
+| `createdDate` | `string \| null` | No | The date when this job was created. |
+| `modifiedDate` | `string \| null` | No | The date when this job was last modified. |
+| `exposureZone` | `object \| null` | No | Information about a physical area or zone in which a certificate can apply. An exposure zone for an exemption certificate will generally be a tax authority such as a state, country, or local government entity. |
+| `phases` | `object[] \| null` | No | A list of phases associated with this job. You can fetch this data by specifying `$include=phases` when calling a job fetch API. Use `$include=phases,tasks` to also expand the tasks within each phase. |
+
+<AccordionGroup>
+<Accordion title="exposureZone full type">
+
+```text
+{
+  id?: number | null,
+  companyId?: number | null,
+  name?: string | null,
+  tag?: string | null,
+  description?: string | null,
+  created?: string | null,
+  modified?: string | null,
+  region?: string | null,
+  country?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="phases full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  jobId?: number | null,
+  phaseCode?: string | null,
+  createdDate?: string | null,
+  modifiedDate?: string | null,
+  tasks?: {
+    id?: number | null,
+    phaseId?: number | null,
+    name?: string | null,
+    taskCode?: string | null,
+    createdDate?: string | null,
+    modifiedDate?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`jobs.list`
+
+List all jobs recorded by a company. A job represents construction or project work that exemption certificates can be associated with. Each job can contain one or more phases, and each phase can contain one or more tasks. You can use the `$include` parameter to fetch the following additional objects for expansion: * phases - Retrieves the list of phases for each job. * tasks - Retrieves the list of tasks within each phase. Tasks are nested under phases, so requesting `tasks` will also expand `phases`. Before you can use any exemption certificates endpoints, you must set up your company for exemption certificate data storage. Needs one of these Avalara subscriptions: AvaTaxPro, ECMEssentials, ECMPro, ECMPremium, VEMPro, VEMPremium, ECMProComms, ECMPremiumComms.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.jobs.list({ companyId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The unique ID number of the company |
+| `include` | `string` | No | OPTIONAL: A comma separated list of special fetch options. You can specify one or more of the following: * phases - Retrieves the list of phases for each job. * tasks - Retrieves the list of tasks within each phase. Tasks are nested under phases |
+| `filter` | `string` | No | A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).&lt;br /&gt;*Not filterable:* exposureZone, phases |
+| `top` | `number` | No | If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records. |
+| `skip` | `number` | No | If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets. |
+| `orderBy` | `string` | No | A comma separated list of sort statements in the format `(fieldname) [ASC\|DESC]`, for example `id ASC`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@recordsetCount` | `number \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+| `@nextLink` | `string \| null` | No | — |
+| `pageKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: number | null,
+  jobNumber?: string | null,
+  name?: string | null,
+  createdDate?: string | null,
+  modifiedDate?: string | null,
+  exposureZone?: {
+    id?: number | null,
+    companyId?: number | null,
+    name?: string | null,
+    tag?: string | null,
+    description?: string | null,
+    created?: string | null,
+    modified?: string | null,
+    region?: string | null,
+    country?: string | null
+  } | null,
+  phases?: {
+    id?: number | null,
+    name?: string | null,
+    jobId?: number | null,
+    phaseCode?: string | null,
+    createdDate?: string | null,
+    modifiedDate?: string | null,
+    tasks?: {
+      id?: number | null,
+      phaseId?: number | null,
+      name?: string | null,
+      taskCode?: string | null,
+      createdDate?: string | null,
+      modifiedDate?: string | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`jobs.update`
+
+Update an existing job. Needs one of these Avalara subscriptions: AvaTaxPro, ECMEssentials, ECMPro, ECMPremium, VEMPro, VEMPremium, ECMProComms, ECMPremiumComms.
+
+**Risk:** `write`
+
+```ts
+await corsair.avalara.api.jobs.update({
+	companyId: 1,
+	id: 1,
+	jobNumber: 'J-1',
+	name: 'Bridge Inspection',
+	exposureZone: { name: 'Arizona' },
+	phases: [{
+		name: 'Phase 1',
+		phaseCode: 'J-1-P-1',
+		tasks: [{ name: 'Task 1', taskCode: 'J-1-P-1-T-1' }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The unique ID number of the company |
+| `id` | `number` | Yes | The unique ID number of the job to update |
+| `jobNumber` | `string` | No | The job number of this job. |
+| `name` | `string` | No | The name of this job. |
+| `exposureZone` | `object` | No | Information about a physical area or zone in which a certificate can apply. An exposure zone for an exemption certificate will generally be a tax authority such as a state, country, or local government entity. |
+| `phases` | `object[]` | No | A list of phases associated with this job. You can fetch this data by specifying `$include=phases` when calling a job fetch API. Use `$include=phases,tasks` to also expand the tasks within each phase. |
+
+<AccordionGroup>
+<Accordion title="exposureZone full type">
+
+```text
+{
+  companyId?: number,
+  name?: string,
+  tag?: string,
+  description?: string,
+  created?: string,
+  modified?: string
+}
+```
+</Accordion>
+
+<Accordion title="phases full type">
+
+```text
+{
+  name?: string,
+  phaseCode?: string,
+  tasks?: {
+    name?: string,
+    taskCode?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique ID number of this job. |
+| `jobNumber` | `string \| null` | No | The job number of this job. |
+| `name` | `string \| null` | No | The name of this job. |
+| `createdDate` | `string \| null` | No | The date when this job was created. |
+| `modifiedDate` | `string \| null` | No | The date when this job was last modified. |
+| `exposureZone` | `object \| null` | No | Information about a physical area or zone in which a certificate can apply. An exposure zone for an exemption certificate will generally be a tax authority such as a state, country, or local government entity. |
+| `phases` | `object[] \| null` | No | A list of phases associated with this job. You can fetch this data by specifying `$include=phases` when calling a job fetch API. Use `$include=phases,tasks` to also expand the tasks within each phase. |
+
+<AccordionGroup>
+<Accordion title="exposureZone full type">
+
+```text
+{
+  id?: number | null,
+  companyId?: number | null,
+  name?: string | null,
+  tag?: string | null,
+  description?: string | null,
+  created?: string | null,
+  modified?: string | null,
+  region?: string | null,
+  country?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="phases full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  jobId?: number | null,
+  phaseCode?: string | null,
+  createdDate?: string | null,
+  modifiedDate?: string | null,
+  tasks?: {
+    id?: number | null,
+    phaseId?: number | null,
+    name?: string | null,
+    taskCode?: string | null,
+    createdDate?: string | null,
+    modifiedDate?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updatePhase
+
+`jobs.updatePhase`
+
+Update an existing phase on a job. Needs one of these Avalara subscriptions: AvaTaxPro, ECMEssentials, ECMPro, ECMPremium, VEMPro, VEMPremium, ECMProComms, ECMPremiumComms.
+
+**Risk:** `write`
+
+```ts
+await corsair.avalara.api.jobs.updatePhase({
+	companyId: 1,
+	jobId: 1,
+	phaseId: 1,
+	name: 'Phase 1',
+	phaseCode: 'J-1-P-1',
+	tasks: [{ name: 'HVAC Rough-In', taskCode: '15-100' }, { name: 'Ductwork', taskCode: '15-200' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The unique ID number of the company |
+| `jobId` | `number` | Yes | The unique ID number of the job |
+| `phaseId` | `number` | Yes | The unique ID number of the phase |
+| `name` | `string` | No | The name of this phase. |
+| `phaseCode` | `string` | No | The unique code for this phase. |
+| `tasks` | `object[]` | No | A list of tasks within this phase. |
+
+<AccordionGroup>
+<Accordion title="tasks full type">
+
+```text
+{
+  name?: string,
+  taskCode?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique ID number of this phase. |
+| `name` | `string \| null` | No | The name of this phase. |
+| `jobId` | `number \| null` | No | The ID of the job this phase belongs to. |
+| `phaseCode` | `string \| null` | No | The unique code for this phase. |
+| `createdDate` | `string \| null` | No | The date when this phase was created. |
+| `modifiedDate` | `string \| null` | No | The date when this phase was last modified. |
+| `tasks` | `object[] \| null` | No | A list of tasks within this phase. |
+
+<AccordionGroup>
+<Accordion title="tasks full type">
+
+```text
+{
+  id?: number | null,
+  phaseId?: number | null,
+  name?: string | null,
+  taskCode?: string | null,
+  createdDate?: string | null,
+  modifiedDate?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateTask
+
+`jobs.updateTask`
+
+Update an existing task on a phase. Needs one of these Avalara subscriptions: AvaTaxPro, ECMEssentials, ECMPro, ECMPremium, VEMPro, VEMPremium, ECMProComms, ECMPremiumComms.
+
+**Risk:** `write`
+
+```ts
+await corsair.avalara.api.jobs.updateTask({
+	companyId: 1,
+	jobId: 1,
+	phaseId: 1,
+	taskId: 1,
+	name: 'Task 1',
+	taskCode: 'J-1-P-1-T-1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The unique ID number of the company |
+| `jobId` | `number` | Yes | The unique ID number of the job |
+| `phaseId` | `number` | Yes | The unique ID number of the phase |
+| `taskId` | `number` | Yes | The unique ID number of the task |
+| `name` | `string` | No | The name of this task. |
+| `taskCode` | `string` | No | The unique code for this task. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique ID number of this task. |
+| `phaseId` | `number \| null` | No | The ID of the phase this task belongs to. |
+| `name` | `string \| null` | No | The name of this task. |
+| `taskCode` | `string \| null` | No | The unique code for this task. |
+| `createdDate` | `string \| null` | No | The date when this task was created. |
+| `modifiedDate` | `string \| null` | No | The date when this task was last modified. |
+
+
+
+---
+

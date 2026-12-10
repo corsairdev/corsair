@@ -1,0 +1,536 @@
+// AvaTax specifics: HTTP Basic `accountId:licenseKey` on the account's environment, AvaTax's
+// path-code escapes, its error bodies, and the answer masks. Sources: the AvaTax REST v2
+// swagger, the official JS SDK (avadev/AvaTax-REST-V2-JS-SDK, lib/AvaTaxClient.ts: Basic
+// credentials, X-Avalara-Client, `json.error` errors), the "Client Headers" page and the error
+// pages under developer.avalara.com/avatax/errors/. Build-only batch: no AvaTax account was used.
+import { AuthMissingError } from 'corsair/core';
+import { ApiError } from 'corsair/http';
+import {
+	AVALARA_API_BASE,
+	AVALARA_SANDBOX_BASE,
+	avalaraCredentialOf,
+	avalaraErrorReason,
+	avalaraTimeoutMs,
+	encodeAvalaraPathValue,
+} from './client';
+import { createAvalaraOperation } from './endpoints';
+import { avalaraEndpointMeta } from './endpoints/catalog';
+import type { AvalaraContext } from './index';
+import { avalara } from './index';
+import { withoutAnyLinkCredentials, withoutLinkCredentials } from './links';
+import { maskAvalaraAnswer } from './mask';
+
+const KEY = 'A1B2C3D4E5F60718';
+const ACCOUNT_ID = '2001234567';
+
+type Sent = { url: string; method: string; headers: Headers; body: unknown };
+let sent: Sent[] = [];
+
+/** Answers each call with the next reply ([status, JSON body]). */
+function respond(replies: Array<[number, unknown]>) {
+	let call = 0;
+	jest.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+		const request = input instanceof Request ? input : undefined;
+		sent.push({
+			url: String(request?.url ?? input),
+			method: String(init?.method ?? request?.method ?? 'GET'),
+			headers: new Headers(init?.headers ?? request?.headers),
+			body: init?.body,
+		});
+		const [status, body] = replies[Math.min(call++, replies.length - 1)] ?? [
+			200,
+			{},
+		];
+		return new Response(JSON.stringify(body), {
+			status,
+			headers: { 'content-type': 'application/json' },
+		});
+	});
+}
+
+beforeEach(() => {
+	sent = [];
+});
+afterEach(() => jest.restoreAllMocks());
+
+/** The error a call fails with; a call that succeeds fails the test. */
+async function failure(run: Promise<unknown>): Promise<Error> {
+	try {
+		await run;
+	} catch (caught) {
+		return caught as Error;
+	}
+	throw new Error('expected the call to fail');
+}
+
+function basic(accountId: string, key: string): string {
+	return `Basic ${Buffer.from(`${accountId}:${key}`).toString('base64')}`;
+}
+
+function context(
+	key: string,
+	options: Record<string, string> = {},
+	tenantId?: string,
+): AvalaraContext {
+	return {
+		key,
+		keys: {},
+		options,
+		db: {},
+		...(tenantId ? { tenantId } : {}),
+		$getAccountId: async () => '',
+	} as unknown as AvalaraContext;
+}
+
+// `unknown` because the key builder is read off the plugin object without its generics.
+type KeyBuilder = (ctx: unknown, source: string) => Promise<string>;
+
+function stored(values: Record<string, string | null>) {
+	return Object.fromEntries(
+		Object.entries(values).map(([name, value]) => [
+			`get_${name}`,
+			() => Promise.resolve(value),
+		]),
+	);
+}
+
+describe('credentials', () => {
+	it('sends the account ID and license key as HTTP Basic, with the client header', async () => {
+		respond([[200, { authenticated: true }]]);
+		await createAvalaraOperation('utilities.ping')(
+			context(KEY, { accountId: ACCOUNT_ID }),
+			{},
+		);
+		expect(sent[0]?.url).toBe(`${AVALARA_API_BASE}/api/v2/utilities/ping`);
+		expect(sent[0]?.headers.get('authorization')).toBe(basic(ACCOUNT_ID, KEY));
+		expect(sent[0]?.headers.get('x-avalara-client')).toBe(
+			'Corsair; 0.1.0; @corsair-dev/avalara; 0.1.0',
+		);
+	});
+
+	it('uses the sandbox host for a sandbox account', async () => {
+		respond([[200, { authenticated: true }]]);
+		await createAvalaraOperation('utilities.ping')(
+			context(KEY, { accountId: ACCOUNT_ID, environment: 'sandbox' }),
+			{},
+		);
+		expect(sent[0]?.url).toBe(`${AVALARA_SANDBOX_BASE}/api/v2/utilities/ping`);
+	});
+
+	it('refuses an environment other than sandbox or production', () => {
+		expect(() =>
+			avalaraCredentialOf({
+				key: KEY,
+				options: { accountId: ACCOUNT_ID, environment: 'staging' },
+			}),
+		).toThrow('Avalara environment must be "sandbox" or "production"');
+	});
+
+	it('refuses an account ID that is not numeric', () => {
+		expect(() =>
+			avalaraCredentialOf({ key: KEY, options: { accountId: 'harbor' } }),
+		).toThrow('Avalara account ID must be the numeric AvaTax account ID');
+	});
+
+	it('asks for a connection when no account ID is known', () => {
+		expect(() => avalaraCredentialOf({ key: KEY, options: {} })).toThrow(
+			AuthMissingError,
+		);
+	});
+
+	it('refuses a stored key whose account ID differs from the option', () => {
+		const key = JSON.stringify({ key: KEY, accountId: '2009999999' });
+		expect(() =>
+			avalaraCredentialOf({ key, options: { accountId: ACCOUNT_ID } }),
+		).toThrow('Avalara license key belongs to a different account');
+	});
+
+	it('refuses a stored key whose environment differs from the option', () => {
+		const key = JSON.stringify({
+			key: KEY,
+			accountId: ACCOUNT_ID,
+			environment: 'sandbox',
+		});
+		expect(() =>
+			avalaraCredentialOf({ key, options: { environment: 'production' } }),
+		).toThrow('Avalara license key belongs to a different environment');
+	});
+});
+
+describe('two tenants (Y23)', () => {
+	it('sends each tenant its own account, key and host', async () => {
+		const keyBuilder = avalara({ accountId: '2000000001' })
+			.keyBuilder as unknown as KeyBuilder;
+		const harbor = await keyBuilder(
+			{
+				tenantId: 'harbor',
+				keys: stored({
+					api_key: 'B7C9D1E3F5A70819',
+					account_id: '2001234567',
+					environment: 'sandbox',
+				}),
+			},
+			'endpoint',
+		);
+		const northwind = await keyBuilder(
+			{
+				tenantId: 'northwind',
+				keys: stored({
+					api_key: 'C8D0E2F4A6B80920',
+					account_id: '2007654321',
+					environment: 'production',
+				}),
+			},
+			'endpoint',
+		);
+		respond([[200, { authenticated: true }]]);
+		const ping = createAvalaraOperation('utilities.ping');
+		await ping(context(harbor, { accountId: '2000000001' }, 'harbor'), {});
+		await ping(
+			context(northwind, { accountId: '2000000001' }, 'northwind'),
+			{},
+		);
+		expect(sent.map((call) => call.url)).toEqual([
+			`${AVALARA_SANDBOX_BASE}/api/v2/utilities/ping`,
+			`${AVALARA_API_BASE}/api/v2/utilities/ping`,
+		]);
+		expect(sent.map((call) => call.headers.get('authorization'))).toEqual([
+			basic('2001234567', 'B7C9D1E3F5A70819'),
+			basic('2007654321', 'C8D0E2F4A6B80920'),
+		]);
+	});
+
+	it("doesn't lend the default tenant's account ID to another tenant (rule 13)", async () => {
+		const keyBuilder = avalara({ accountId: ACCOUNT_ID })
+			.keyBuilder as unknown as KeyBuilder;
+		const key = await keyBuilder(
+			{ tenantId: 'harbor', keys: stored({ api_key: 'B7C9D1E3F5A70819' }) },
+			'endpoint',
+		);
+		expect(() =>
+			avalaraCredentialOf({
+				key,
+				tenantId: 'harbor',
+				options: { accountId: ACCOUNT_ID },
+			}),
+		).toThrow(AuthMissingError);
+	});
+});
+
+describe('path codes', () => {
+	it("applies AvaTax's escapes to company and transaction codes", async () => {
+		expect(encodeAvalaraPathValue('INV/2026+01?#5 A%')).toBe(
+			'INV_-ava2f-_2026_-ava2b-_01_-ava3f-__-ava23-_5%20A_-ava25-_',
+		);
+		respond([[200, { id: 1, code: 'INV/2026' }]]);
+		await createAvalaraOperation('transactions.getByCode')(
+			context(KEY, { accountId: ACCOUNT_ID }),
+			{ companyCode: 'HARBOR', transactionCode: 'INV/2026' } as never,
+		);
+		expect(sent[0]?.url).toBe(
+			`${AVALARA_API_BASE}/api/v2/companies/HARBOR/transactions/INV_-ava2f-_2026`,
+		);
+	});
+});
+
+describe('error reasons (Y10, Y30)', () => {
+	it("reads AvaTax's error object, as the SDK does (`json.error`)", async () => {
+		// developer.avalara.com/avatax/errors/EntityNotFoundError, inside the `error` key the
+		// SDK reads, with the page's -0-/-1-/-2- placeholders filled in.
+		respond([
+			[
+				404,
+				{
+					error: {
+						code: 'EntityNotFoundError',
+						message: 'Transaction not found.',
+						target: 'Unknown',
+						details: [
+							{
+								code: 'EntityNotFoundError',
+								number: 4,
+								message: 'Transaction not found.',
+								description:
+									"The Transaction with code 'INV-1042' was not found.",
+								faultCode: 'Client',
+								helpLink:
+									'http://developer.avalara.com/avatax/errors/EntityNotFoundError',
+								severity: 'Error',
+							},
+						],
+					},
+				},
+			],
+		]);
+		const error = await failure(
+			createAvalaraOperation('transactions.getByCode')(
+				context(KEY, { accountId: ACCOUNT_ID }),
+				{ companyCode: 'HARBOR', transactionCode: 'INV-1042' } as never,
+			),
+		);
+		expect(error).toBeInstanceOf(ApiError);
+		const message = error.message;
+		expect(message).toContain('EntityNotFoundError: Transaction not found.');
+		expect(message).toContain('was not found');
+		expect(message).not.toContain('INV-1042');
+		expect(message).not.toContain(KEY);
+		expect(message).not.toContain(ACCOUNT_ID);
+	});
+
+	it('reads the top-level shape the error pages print', () => {
+		expect(
+			avalaraErrorReason({
+				code: 'RateLimitExceededError',
+				target: 'Unknown',
+				details: [
+					{
+						code: 'RateLimitExceededError',
+						number: 1723,
+						message:
+							'The request has exceeded the maximum number of concurrent transactions.',
+					},
+				],
+			}),
+		).toBe(
+			'RateLimitExceededError: The request has exceeded the maximum number of concurrent transactions.',
+		);
+	});
+
+	it('reads problem details with field errors', () => {
+		expect(
+			avalaraErrorReason({
+				type: 'https://tools.ietf.org/html/rfc7231#section-6.5.1',
+				title: 'One or more validation errors occurred.',
+				status: 400,
+				errors: { companyId: ['The value is not valid.'] },
+			}),
+		).toBe(
+			'One or more validation errors occurred.; companyId: The value is not valid.',
+		);
+	});
+
+	it('reads an OAuth-style error', () => {
+		expect(
+			avalaraErrorReason({
+				error: 'invalid_token',
+				error_description: 'The access token expired',
+			}),
+		).toBe('invalid_token: The access token expired');
+	});
+
+	it('keeps the enum values the caller sent in the reason (Y49)', async () => {
+		respond([
+			[
+				400,
+				{
+					error: {
+						code: 'InvalidDocumentTypeToFetch',
+						message:
+							"Document type 'SalesOrder' cannot be fetched for customer HARBOR-7781.",
+						target: 'IncorrectData',
+					},
+				},
+			],
+		]);
+		const error = await failure(
+			createAvalaraOperation('transactions.getByCodeAndType')(
+				context(KEY, { accountId: ACCOUNT_ID }),
+				{
+					companyCode: 'HARBOR-7781',
+					transactionCode: 'INV-1042',
+					documentType: 'SalesOrder',
+				} as never,
+			),
+		);
+		const message = error.message;
+		expect(message).toContain("Document type 'SalesOrder' cannot be fetched");
+		expect(message).not.toContain('HARBOR-7781');
+	});
+});
+
+describe('input errors keep zod reasons (Y47)', () => {
+	it('names the expected type', async () => {
+		const error = await failure(
+			createAvalaraOperation('companies.get')(
+				context(KEY, { accountId: ACCOUNT_ID }),
+				{ id: 'harbor' } as never,
+			),
+		);
+		expect(error.message).toContain('Invalid input for avalara companies.get');
+		expect(error.message).toContain('id: Invalid input: expected number');
+		expect(error.message).not.toContain('harbor');
+		expect(sent).toHaveLength(0);
+	});
+
+	it('names the fields a nested object takes when a key is unknown', async () => {
+		const error = await failure(
+			createAvalaraOperation('transactions.create')(
+				context(KEY, { accountId: ACCOUNT_ID }),
+				{
+					...{ type: 'SalesOrder', companyCode: 'DEFAULT', date: '2026-12-10' },
+					customerCode: 'HARBOR',
+					lines: [{ amount: 15, secretNote: 'Dana Okafor' }],
+				} as never,
+			),
+		);
+		expect(error.message).toContain(
+			'lines.0: 1 unknown field; this object takes',
+		);
+		expect(error.message).toContain('amount');
+		expect(error.message).not.toContain('secretNote');
+		expect(error.message).not.toContain('Dana Okafor');
+	});
+});
+
+describe('fetch guard (Y43)', () => {
+	it('fails closed when a test sends a call it did not queue', async () => {
+		const error = await failure(
+			createAvalaraOperation('utilities.ping')(
+				context(KEY, { accountId: ACCOUNT_ID }),
+				{},
+			),
+		);
+		expect(error.message).toContain('unmocked fetch');
+	});
+});
+
+describe('answer masks (rule 15, Y44, Y50)', () => {
+	it('masks taxpayer IDs on every operation', async () => {
+		respond([
+			[
+				200,
+				{
+					id: 9,
+					companyId: 12345,
+					customerCode: 'HARBOR',
+					taxpayerIdNumber: '12-3456789',
+					vendors: [{ id: 3, taxPayerIdNumber: '98-7654321' }],
+				},
+			],
+		]);
+		const customer = await createAvalaraOperation('customers.get')(
+			context(KEY, { accountId: ACCOUNT_ID }),
+			{ companyId: 12345, customerCode: 'HARBOR' },
+		);
+		expect(JSON.stringify(customer)).not.toContain('3456789');
+		expect(customer.taxpayerIdNumber).toBe('****6789');
+	});
+
+	it('drops CertExpress request links from reads and from the create answer', async () => {
+		const invitation = {
+			id: 41,
+			recipient: 'ap@harborcoffee.co',
+			requestLink: 'https://app.certexpress.com/?a=XYZ&token=abc',
+			deliveryMethod: 'Email',
+		};
+		expect(
+			maskAvalaraAnswer('certExpressInvites.get', invitation),
+		).not.toHaveProperty('requestLink');
+		const created = maskAvalaraAnswer('certExpressInvites.create', [
+			{ invitation },
+		]) as Array<{ invitation: Record<string, unknown> }>;
+		expect(created[0]?.invitation).not.toHaveProperty('requestLink');
+		expect(created[0]?.invitation.deliveryMethod).toBe('Email');
+	});
+
+	it('strips signing parameters and user info from every link', () => {
+		expect(
+			withoutLinkCredentials(
+				'https://avatax-images.blob.core.windows.net/items/1.png?sv=2024-11-04&se=2026-12-11&sp=r&sig=Zm9v&size=large',
+			),
+		).toBe(
+			'https://avatax-images.blob.core.windows.net/items/1.png?size=large',
+		);
+		expect(
+			withoutLinkCredentials(
+				'https://bucket.s3.amazonaws.com/a.pdf?X-Amz-Signature=abc&X-Amz-Credential=def',
+			),
+		).toBe('https://bucket.s3.amazonaws.com/a.pdf');
+		expect(
+			withoutLinkCredentials(
+				'https://hook:pa55@harborcoffee.co/avalara?access_key=k1',
+			),
+		).toBe('https://harborcoffee.co/avalara');
+		expect(withoutLinkCredentials('/api/v2/companies?$top=10&$skip=10')).toBe(
+			'/api/v2/companies?$top=10&$skip=10',
+		);
+		const image = withoutAnyLinkCredentials({
+			itemImageId: 'img-1',
+			imageUrl: 'https://files.avalara.com/i/1.png?token=t0k3n',
+		});
+		expect(image).toEqual({
+			itemImageId: 'img-1',
+			imageUrl: 'https://files.avalara.com/i/1.png',
+		});
+	});
+
+	it('strips link credentials from an operation answer', async () => {
+		respond([
+			[
+				200,
+				{
+					itemImageId: 'img-1',
+					itemId: 56789,
+					imageUrl:
+						'https://avatax-items.blob.core.windows.net/i/1.png?sv=2024-11-04&sig=Zm9v',
+				},
+			],
+		]);
+		const image = await createAvalaraOperation('items.getProductImage')(
+			context(KEY, { accountId: ACCOUNT_ID }),
+			{ companyId: 12345, itemId: 56789, imageId: 'img-1' },
+		);
+		expect(image.imageUrl).toBe(
+			'https://avatax-items.blob.core.windows.net/i/1.png',
+		);
+	});
+
+	it('drops bodies of audited password and license key calls', () => {
+		const audit = maskAvalaraAnswer('accounts.audit', {
+			value: [
+				{
+					requestUrl: '/api/v2/accounts/2001234567/users/7/changepassword',
+					requestBody: '{"oldPassword":"x","newPassword":"y"}',
+					responseBody: '{"error":{}}',
+					referenceAuthorization: 'internal',
+				},
+				{
+					requestUrl: '/api/v2/transactions/create',
+					requestBody: '{"code":"INV-1042"}',
+					responseBody: '{"error":{}}',
+				},
+			],
+		}) as { value: Array<Record<string, unknown>> };
+		expect(audit.value[0]).toEqual({
+			requestUrl: '/api/v2/accounts/2001234567/users/7/changepassword',
+		});
+		expect(audit.value[1]?.requestBody).toBe('{"code":"INV-1042"}');
+	});
+});
+
+describe('risk levels', () => {
+	it.each([
+		['fundingRequests.getWidget', 'destructive'],
+		['transactions.create', 'destructive'],
+		['transactions.commit', 'destructive'],
+		['transactions.void', 'destructive'],
+		['certExpressInvites.create', 'destructive'],
+		['companies.delete', 'destructive'],
+		['taxContent.getRatesByAddress', 'read'],
+		['addresses.resolveMany', 'read'],
+	] as const)('%s is %s', (id, risk) => {
+		expect(avalaraEndpointMeta[id].riskLevel).toBe(risk);
+	});
+});
+
+describe('timeouts (Y46)', () => {
+	it("gives billed calculations and file builds the SDK's 20-minute wait", () => {
+		expect(avalaraTimeoutMs('transactions.create')).toBe(1_200_000);
+		expect(avalaraTimeoutMs('multiDocument.create')).toBe(1_200_000);
+		expect(avalaraTimeoutMs('taxContent.downloadRatesByZipCode')).toBe(
+			1_200_000,
+		);
+		expect(avalaraTimeoutMs('utilities.ping')).toBe(60_000);
+		expect(avalaraTimeoutMs('companies.list')).toBe(60_000);
+	});
+});

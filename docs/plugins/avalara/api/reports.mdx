@@ -1,0 +1,620 @@
+---
+title: "Avalara API: Reports"
+sidebarTitle: "Reports"
+description: "Avalara API reference for Reports: 7 `avalara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Avalara API reference](/plugins/avalara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## download
+
+`reports.download`
+
+This API downloads the file associated with a report. If the report is not yet complete, you will receive a `ReportNotFinished` error. To check if a report is complete, use the `GetReport` API. Reports are run as asynchronous report tasks on the server. When complete, the report file will be available for download for up to 30 days after completion. To run an asynchronous report, you should follow these steps: * Begin a report by calling the report's Initiate API. There is a separate initiate API call for each report type. * In the result of the Initiate API, you receive back a report's `id` value. * Check the status of a report by calling `GetReport` and passing in the report's `id` value.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.reports.download({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The unique ID number of this report |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## downloadAuditLog
+
+`reports.downloadAuditLog`
+
+This API downloads the file associated with an audit log report. If the report is not yet complete, you will receive a `ReportNotFinished` error. To check if a report is complete, use the `GetAuditLogReport` API. Reports are run on the server. When complete, the report file will be available for download for up to 30 days after completion. To run a report, you should follow these steps: * Begin a report by calling the report's ExportAuditLogs API. * In the result of the ExportAuditLogs API, you receive back a report's `id` value. * Check the status of a report by calling `GetAuditLogReport` and passing in the report's `id` value.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.reports.downloadAuditLog({ id: '7c2e9a41-3b6d-4f8e-a1c5-2d9e7b3f6a80' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique ID number of this report |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## exportAuditLogs
+
+`reports.exportAuditLogs`
+
+Begins running an `ExportAuditLogs` report task and returns the identity of the report. Reports are run on the server. When complete, the report file will be available for download for up to 30 days after completion. To run a report, you should follow these steps: * Begin a report by calling the report's ExportAuditLogs API. * In the result of the ExportAuditLogs API, you receive a report's `id` value. * All reports with `InQueue` status are picked up by the report service and processed in the background. * Reports that are picked up by the report service will have an `InProgress` status. * Reports will be updated to `Completed` status when the report is ready for download.
+
+**Risk:** `write`
+
+```ts
+await corsair.avalara.api.reports.exportAuditLogs({
+	reportType: 'audit',
+	reports: [{
+		reportSubType: 'report',
+		filters: [{
+			name: 'column_name1',
+			values: ['value1_1'],
+		}],
+	}],
+	startDate: '2026-11-10T00:00:00+00:00',
+	endDate: '2026-12-10T00:00:00+00:00',
+	compression: 'NONE',
+	reportSource: 'AUDITLOGS',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportType` | `string` | No | The type of the report (e.g., "audit"). |
+| `reports` | `object[]` | No | The list of reports for this audit log report. |
+| `startDate` | `string` | No | The start date for the audit log report. |
+| `endDate` | `string` | No | The end date for the audit log report. |
+| `compression` | `NONE \| GZIP` | No | The compression type for the report output (e.g., "NONE", "GZIP"). |
+| `reportSource` | `string` | No | The source of the report (e.g., "AUDITLOGS"). |
+
+<AccordionGroup>
+<Accordion title="reports full type">
+
+```text
+{
+  reportSubType?: string,
+  filters?: {
+    name?: string,
+    values?: string[]
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  accountId?: number | null,
+  parameters?: {
+    reportType?: string | null,
+    reports?: {
+      reportSubType?: string | null,
+      filters?: {
+        name?: string | null,
+        values?: string[] | null
+      }[] | null
+    }[] | null,
+    startDate?: string | null,
+    endDate?: string | null,
+    compression?: string | null
+  } | null,
+  status?: string | null,
+  size?: number | null,
+  format?: string | null,
+  file?: string | null,
+  createdDate?: string | null,
+  createdUserId?: number | null,
+  createdUser?: string | null,
+  completedDate?: string | null,
+  reportSource?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## exportDocumentLines
+
+`reports.exportDocumentLines`
+
+Begins running an `ExportDocumentLine` report task and returns the identity of the report. Reports are run as asynchronous report tasks on the server. When complete, the report file will be available for download for up to 30 days after completion. To run an asynchronous report, you should follow these steps: * Begin a report by calling the report's Initiate API. * In the result of the Initiate API, you receive back a report's `id` value. * All reports with `InQueue` status are picked up by the report service and processed in the background. * Reports that are picked up by the report service will have an `InProgress` status.
+
+**Risk:** `write`
+
+```ts
+await corsair.avalara.api.reports.exportDocumentLines({
+	companyId: 1,
+	format: 'CSV',
+	startDate: '2026-11-10T00:00:00+00:00',
+	endDate: '2026-12-10T00:00:00+00:00',
+	country: 'US',
+	state: 'All',
+	dateFilter: 'DocumentDate',
+	docType: 'Sales',
+	currencyCode: 'USD',
+	isLocked: false,
+	merchantSellerIdentifier: 'abc,xyz',
+	documentStatus: 'Committed',
+	isModifiedDateSameAsDocumentDate: false,
+	taxGroup: 'Alcohol',
+	taxName: 'VAT',
+	taxCode: '123',
+	taxSubType: 'Prepared Food and Beverage',
+	reportSource: 'SNOWFLAKE',
+	compression: 'NONE',
+	includeDocumentLineDetails: false,
+	includeMultiTaxLineDetails: false,
+	incorrectCurrencyOnly: false,
+	includePOAandPOO: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The unique ID number of the company to report on. |
+| `format` | `CSV \| JSON` | No | The file format. |
+| `startDate` | `string` | No | The start date filter for report execution. If no date provided, same date of last month will be used as the startDate. Accepts date in short format yyyy-mm-dd as well as date time stamp |
+| `endDate` | `string` | No | The end date filter for report execution. If no date provided, today's date will be used as the endDate. Accepts date in short format yyyy-mm-dd as well as date time stamp |
+| `country` | `string` | No | The transactions in the country you wish to run a report. Use "ALL" for all countries Use "ALL Non-US" for all international countries Or use a single 2-char ISO country code |
+| `state` | `string` | No | The state associated with the transactions you wish to run a report. Use "ALL" for all states or 2-char state code. |
+| `dateFilter` | `DocumentDate \| ModifiedDate \| PaymentDate \| ReportingDate \| TaxDate` | No | The type of date to filter your transactions |
+| `docType` | `All \| ConsumerUse \| Sales` | No | The transaction type you want to run a report on |
+| `currencyCode` | `string` | No | The currency your report is displayed in. Accepts "USD" or leave this blank to get all the documents with all the currencies |
+| `numberOfPartitions` | `number` | No | DEPRECATED - Date: 02/18/2026, Version: 26.3.0, Message: This field is deprecated. Please do not use it. This will be removed from the model on 08/18/2027. Number of partitions (2 - 250) to split the report into. If a value is provided for this property, a value must also be provided for the partition property. |
+| `partition` | `number` | No | DEPRECATED - Date: 02/18/2026, Version: 26.3.0, Message: This field is deprecated. Please do not use it. This will be removed from the model on 08/18/2027. The zero-based partition number to retrieve in this export request. If a value is provided for this property, a value must also be provided for the numberOfPartitions property. |
+| `isLocked` | `boolean` | No | If true, include only documents that are locked. If false, include only documents that are not locked. Defaults to false if not specified. |
+| `merchantSellerIdentifier` | `string` | No | If set, include only documents associated with these merchantSellerIds.Multiple merchantSellerIds should be sent by comma separated values. |
+| `documentStatus` | `Temporary \| Saved \| Posted \| Committed \| Cancelled \| Adjusted \| Queued \| PendingApproval \| Uncommitted \| All \| Any` | No | DocumentStatus For documentStatus, accepted values are: Saved, Posted, Committed, Cancelled, Uncommitted, All. Use All to include documents of every supported status. |
+| `isModifiedDateSameAsDocumentDate` | `boolean` | No | Use this parameter when dateFilter = ModifiedDate. For dateFilter = DocumentDate, PaymentDate, TaxDate or ReportingDate, the isModifiedDateSameAsDocumentDate parameter is ignored. Set this parameter to true when you would like to get Documents which have the Document Date same as Modified Date. Defaults to false if not specified. |
+| `taxGroup` | `string` | No | TaxGroup is required to support Sales tax (Sales + SellersUse) and VAT (Input+ Output). TaxTypes, such as Lodging, Bottle, LandedCost, Ewaste, BevAlc, etc |
+| `taxName` | `string` | No | The description of the tax |
+| `taxCode` | `string` | No | The AvaTax tax code or customer tax code associated with the item or SKU in the transaction |
+| `customerVendorCode` | `string` | No | The code your business application uses to identify a customer or vendor |
+| `taxSubType` | `string` | No | Defines the individual taxes associated with a TaxType category, such as Lodging TaxType which supports numerous TaxSubTypes, including Hotel, Occupancy, ConventionCenter, Accommotations, etc. |
+| `reportSource` | `SNOWFLAKE \| MONGODB \| RETURNSAPI \| TAXREGION \| APDOCUMENT \| APDOCUMENTLINEDETAIL \| DOCUMENTLINEDETAILALLTAXES \| DOCUMENTSUMMARY \| DOCUMENT \| SVREXPORT` | No | Defines report source. |
+| `liabilityParameters` | `object` | No | The model for liability parameters definitions |
+| `compression` | `NONE \| GZIP` | No | Defines the compression mode of the result file For compression, the accepted values are: NONE, GZIP |
+| `includeDocumentLineDetails` | `boolean` | No | If true, include document line details in the generated report. If false, include only document line in the generated report. Defaults to false if not specified. |
+| `includeMultiTaxLineDetails` | `boolean` | No | If true, include multi tax line details in the generated report. If false, include document or document line in the generated report based on includeDocumentLineDetails. Defaults to false if not specified. |
+| `incorrectCurrencyOnly` | `boolean` | No | If true, shows all transactions that are in the incorrect currency. If false, hides all transactions that are in the incorrect currency. Defaults to false if not specified. |
+| `includeAdditionalAttributes` | `boolean` | No | If true, shows all additional transaction attributes. If false, hides all additional transaction attributes. Defaults to false if not specified. |
+| `includeUserDefinedFields` | `boolean` | No | If true, shows all user defined fields. If false, hides all user defined fields. Defaults to false if not specified. |
+| `isDocUdfFlag` | `boolean` | No | If true, shows document level user defined fields. If false, hides document level user defined fields. Only honored for DocumentLineDetailAllTaxes and DocumentLineDetail reports. Defaults to false if not specified. |
+| `isDLUdfFlag` | `boolean` | No | If true, shows document line level user defined fields. If false, hides document line level user defined fields. Only honored for DocumentLineDetailAllTaxes and DocumentLineDetail reports. Defaults to false if not specified. |
+| `isLineLevelTaxbreakdown` | `boolean` | No | If true, shows line level tax breakdown. If false, hides line level tax breakdown. Only honored for DocumentLineDetailAllTaxes and DocumentLineDetail reports. Defaults to false if not specified. |
+| `isDocParameterBag` | `boolean` | No | If true, shows document level parameter bag fields. If false, hides document level parameter bag fields. Only honored for DocumentLineDetailAllTaxes reports. Defaults to false if not specified. |
+| `isDLParameterBag` | `boolean` | No | If true, shows document line level parameter bag fields. If false, hides document line level parameter bag fields. Only honored for DocumentLineDetailAllTaxes reports. Defaults to false if not specified. |
+| `excludeExpandedDataFields` | `boolean` | No | If true, excludes expanded data fields from the report. If false, includes expanded data fields in the report. Only honored for DocumentLineDetailAllTaxes reports. Defaults to false if not specified. |
+| `importId` | `string` | No | Sets the ImportId for Accounts Payable reports. Defaults to an empty string if not specified. |
+| `filterAtLineLevel` | `boolean` | No | If true, filter using the user-defined field at the document line level. If false, filter using the user-defined field at the document level. Defaults to true if not specified. |
+| `udfFilter` | `Record<string, string>` | No | Sets a user-defined field filter as a name/value pair. Only one name/value pair is allowed. Returns null if both name and value are not set. |
+| `jurisdictionNames` | `string[] \| null` | No | The names of the jurisdictions for which document lines are fetched. Defaults to null if not specified. |
+| `includePOAandPOO` | `boolean` | No | If true, include Point of Order Acceptance (POA) and Point of Order Origin (POO) in the generated report. If false, exclude POA and POO from the generated report. Defaults to false if not specified. |
+| `companyIds` | `number[]` | No | List of company IDs to include in the report. Only supported for the Document Line and Document Line Detail reports (reportSource = SNOWFLAKE with includeMultiTaxLineDetails = false) and the Document Line Detail All Taxes report (reportSource = DOCUMENTLINEDETAILALLTAXES) and the SVR export (reportSource = SVREXPORT). If not specified, only the current company is included. |
+| `isOverwrite` | `boolean` | No | Only supported for the SVR export (reportSource = SVREXPORT). If true, re-exports the requested window even if it was already exported. If false, a window that was already exported is skipped. Defaults to false if not specified. |
+
+<AccordionGroup>
+<Accordion title="liabilityParameters full type">
+
+```text
+{
+  liabilityType?: ALL | ORIGINAL | AMENDED,
+  returnsReportType?: LIABILITYSUMMARYRETURNDETAILHOSPITALITY | LIABILITYSUMMARYRETURNDETAIL | LIABILITYCARRYOVERCREDIT,
+  hospitalityAccountId?: number,
+  year?: number,
+  month?: number,
+  country?: string,
+  region?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  accountId?: number | null,
+  companyId?: number | null,
+  reportType?: string | null,
+  parameters?: {
+    startDate?: string | null,
+    endDate?: string | null,
+    country?: string | null,
+    state?: string | null,
+    dateFilter?: string | null,
+    docType?: string | null,
+    dateFormat?: string | null,
+    currencyCode?: string | null,
+    numberOfPartitions?: number | null,
+    partition?: number | null,
+    isLocked?: boolean | null,
+    merchantSellerId?: string | null,
+    documentStatus?: string | null,
+    isModifiedDateSameAsDocumentDate?: boolean | null,
+    taxGroup?: string | null,
+    taxName?: string | null,
+    taxCode?: string | null,
+    customerVendorCode?: string | null,
+    taxSubType?: string | null,
+    liabilityParameters?: {
+      liabilityType?: string | null,
+      returnsReportType?: string | null,
+      hospitalityAccountId?: number | null,
+      year?: number | null,
+      month?: number | null,
+      country?: string | null,
+      region?: string | null
+    } | null,
+    compression?: string | null,
+    includeDocumentLineDetails?: boolean | null,
+    includeMultiTaxLineDetails?: boolean | null,
+    incorrectCurrencyOnly?: boolean | null,
+    includeAdditionalAttributes?: boolean | null,
+    includeUserDefinedFields?: boolean | null,
+    isDocUdfFlag?: boolean | null,
+    isDLUdfFlag?: boolean | null,
+    isLineLevelTaxbreakdown?: boolean | null,
+    isDocParameterBag?: boolean | null,
+    isDLParameterBag?: boolean | null,
+    excludeExpandedDataFields?: boolean | null,
+    importId?: string | null,
+    filterAtLineLevel?: boolean | null,
+    udfFilter?: Record<string, string> | null,
+    jurisdictionNames?: string[] | null,
+    includePOAandPOO?: boolean | null,
+    companyIds?: number[] | null,
+    isOverwrite?: boolean | null
+  } | null,
+  status?: string | null,
+  size?: number | null,
+  format?: string | null,
+  file?: string | null,
+  createdDate?: string | null,
+  createdUserId?: number | null,
+  createdUser?: string | null,
+  completedDate?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`reports.get`
+
+Retrieve a single report by its unique ID number. Reports are run as asynchronous report tasks on the server. When complete, the report file will be available for download for up to 30 days after completion. To run an asynchronous report, you should follow these steps: * Begin a report by calling the report's Initiate API. There is a separate initiate API call for each report type. * In the result of the Initiate API, you receive back a report's `id` value. * Check the status of a report by calling `GetReport` and passing in the report's `id` value. * When a report's status is `Completed`, call `DownloadReport` to retrieve the file. This API call returns information about any report type.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.reports.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The unique ID number of the report to retrieve |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique identifier of the report task |
+| `accountId` | `number \| null` | No | The ID of the account the reported transactions are from |
+| `companyId` | `number \| null` | No | The ID of the company the reported transactions are from |
+| `reportType` | `string \| null` | No | The type of the report: ExportDocumentLine, etc. |
+| `parameters` | `object \| null` | No | The output model for report parameter definitions |
+| `status` | `string \| null` | No | The current status of the report building task |
+| `size` | `number \| null` | No | The size of the report file, if available |
+| `format` | `string \| null` | No | The format of the report file |
+| `file` | `string \| null` | No | The name of the report file, if available |
+| `createdDate` | `string \| null` | No | The time when the report task was initiated |
+| `createdUserId` | `number \| null` | No | The Id of the user who initiated this task |
+| `createdUser` | `string \| null` | No | The userName of the user who initiated the report task |
+| `completedDate` | `string \| null` | No | The time when the report was finished building, if completed |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+{
+  startDate?: string | null,
+  endDate?: string | null,
+  country?: string | null,
+  state?: string | null,
+  dateFilter?: string | null,
+  docType?: string | null,
+  dateFormat?: string | null,
+  currencyCode?: string | null,
+  numberOfPartitions?: number | null,
+  partition?: number | null,
+  isLocked?: boolean | null,
+  merchantSellerId?: string | null,
+  documentStatus?: string | null,
+  isModifiedDateSameAsDocumentDate?: boolean | null,
+  taxGroup?: string | null,
+  taxName?: string | null,
+  taxCode?: string | null,
+  customerVendorCode?: string | null,
+  taxSubType?: string | null,
+  liabilityParameters?: {
+    liabilityType?: string | null,
+    returnsReportType?: string | null,
+    hospitalityAccountId?: number | null,
+    year?: number | null,
+    month?: number | null,
+    country?: string | null,
+    region?: string | null
+  } | null,
+  compression?: string | null,
+  includeDocumentLineDetails?: boolean | null,
+  includeMultiTaxLineDetails?: boolean | null,
+  incorrectCurrencyOnly?: boolean | null,
+  includeAdditionalAttributes?: boolean | null,
+  includeUserDefinedFields?: boolean | null,
+  isDocUdfFlag?: boolean | null,
+  isDLUdfFlag?: boolean | null,
+  isLineLevelTaxbreakdown?: boolean | null,
+  isDocParameterBag?: boolean | null,
+  isDLParameterBag?: boolean | null,
+  excludeExpandedDataFields?: boolean | null,
+  importId?: string | null,
+  filterAtLineLevel?: boolean | null,
+  udfFilter?: Record<string, string> | null,
+  jurisdictionNames?: string[] | null,
+  includePOAandPOO?: boolean | null,
+  companyIds?: number[] | null,
+  isOverwrite?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAuditLog
+
+`reports.getAuditLog`
+
+Retrieve a single audit log report by its unique ID number. Reports are run on the server. When complete, the report file will be available for download for up to 30 days after completion. To run a report, you should follow these steps: * Begin a report by calling the report's ExportAuditLogs API. * In the result of the ExportAuditLogs API, you receive back a report's `id` value. * Check the status of a report by calling `GetAuditLogReport` and passing in the report's `id` value. * When a report's status is `Completed`, call `DownloadAuditLogReport` to retrieve the file. This API call returns information about audit log report types.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.reports.getAuditLog({ id: '7c2e9a41-3b6d-4f8e-a1c5-2d9e7b3f6a80' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique ID number of the report to retrieve |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique identifier of the report task |
+| `accountId` | `number \| null` | No | The account id associated with the report |
+| `parameters` | `object \| null` | No | The output model for audit log report parameter definitions. |
+| `status` | `string \| null` | No | The current status of the report building task |
+| `size` | `number \| null` | No | The size of the report file, if available |
+| `format` | `string \| null` | No | The format of the report file |
+| `file` | `string \| null` | No | The name of the report file, if available |
+| `createdDate` | `string \| null` | No | The time when the report task was initiated |
+| `createdUserId` | `number \| null` | No | The Id of the user who initiated this task |
+| `createdUser` | `string \| null` | No | The userName of the user who initiated the report task |
+| `completedDate` | `string \| null` | No | The time when the report was finished building, if completed |
+| `reportSource` | `string \| null` | No | The source of the report |
+
+<AccordionGroup>
+<Accordion title="parameters full type">
+
+```text
+{
+  reportType?: string | null,
+  reports?: {
+    reportSubType?: string | null,
+    filters?: {
+      name?: string | null,
+      values?: string[] | null
+    }[] | null
+  }[] | null,
+  startDate?: string | null,
+  endDate?: string | null,
+  compression?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`reports.list`
+
+List all report tasks for your account. Reports are run as asynchronous report tasks on the server. When complete, the report file will be available for download for up to 30 days after completion. To run an asynchronous report, you should follow these steps: * Begin a report by calling the report's Initiate API. There is a separate initiate API call for each report type. * In the result of the Initiate API, you receive back a report's `id` value. * Check the status of a report by calling `GetReport` and passing in the report's `id` value. * When a report's status is `Completed`, call `DownloadReport` to retrieve the file.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.reports.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | No | The id of the company for which to get reports. |
+| `pageKey` | `string` | No | Provide a page key to retrieve the next page of results. |
+| `skip` | `number` | No | If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets. |
+| `top` | `number` | No | If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records. |
+| `filter` | `string` | No | A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).&lt;br /&gt;*Not filterable:* reportType, parameters, status, size, format, file, createdUser, completedDate |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@recordsetCount` | `number \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+| `@nextLink` | `string \| null` | No | — |
+| `pageKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: number | null,
+  accountId?: number | null,
+  companyId?: number | null,
+  reportType?: string | null,
+  parameters?: {
+    startDate?: string | null,
+    endDate?: string | null,
+    country?: string | null,
+    state?: string | null,
+    dateFilter?: string | null,
+    docType?: string | null,
+    dateFormat?: string | null,
+    currencyCode?: string | null,
+    numberOfPartitions?: number | null,
+    partition?: number | null,
+    isLocked?: boolean | null,
+    merchantSellerId?: string | null,
+    documentStatus?: string | null,
+    isModifiedDateSameAsDocumentDate?: boolean | null,
+    taxGroup?: string | null,
+    taxName?: string | null,
+    taxCode?: string | null,
+    customerVendorCode?: string | null,
+    taxSubType?: string | null,
+    liabilityParameters?: {
+      liabilityType?: string | null,
+      returnsReportType?: string | null,
+      hospitalityAccountId?: number | null,
+      year?: number | null,
+      month?: number | null,
+      country?: string | null,
+      region?: string | null
+    } | null,
+    compression?: string | null,
+    includeDocumentLineDetails?: boolean | null,
+    includeMultiTaxLineDetails?: boolean | null,
+    incorrectCurrencyOnly?: boolean | null,
+    includeAdditionalAttributes?: boolean | null,
+    includeUserDefinedFields?: boolean | null,
+    isDocUdfFlag?: boolean | null,
+    isDLUdfFlag?: boolean | null,
+    isLineLevelTaxbreakdown?: boolean | null,
+    isDocParameterBag?: boolean | null,
+    isDLParameterBag?: boolean | null,
+    excludeExpandedDataFields?: boolean | null,
+    importId?: string | null,
+    filterAtLineLevel?: boolean | null,
+    udfFilter?: Record<string, string> | null,
+    jurisdictionNames?: string[] | null,
+    includePOAandPOO?: boolean | null,
+    companyIds?: number[] | null,
+    isOverwrite?: boolean | null
+  } | null,
+  status?: string | null,
+  size?: number | null,
+  format?: string | null,
+  file?: string | null,
+  createdDate?: string | null,
+  createdUserId?: number | null,
+  createdUser?: string | null,
+  completedDate?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

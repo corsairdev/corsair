@@ -1,0 +1,370 @@
+---
+title: "Avalara API: Tax Codes"
+sidebarTitle: "Tax Codes"
+description: "Avalara API reference for Tax Codes: 6 `avalara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Avalara API reference](/plugins/avalara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`taxCodes.create`
+
+Create one or more new taxcode objects attached to this company. A 'TaxCode' represents a uniquely identified type of product, good, or service. Avalara supports correct tax rates and taxability rules for all TaxCodes in all supported jurisdictions. If you identify your products by tax code in your 'Create Transaction' API calls, Avalara will correctly calculate tax rates and taxability rules for this product in all supported jurisdictions.
+
+**Risk:** `write`
+
+```ts
+await corsair.avalara.api.taxCodes.create({
+	companyId: 1,
+	items: [{
+		taxCode: 'PS081282',
+		taxCodeTypeId: 'P',
+		description: 'Yarn',
+		parentTaxCode: 'PS080100',
+		goodsServiceCode: 0,
+		entityUseCode: '',
+		isActive: true,
+		isSSTCertified: false,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that owns this tax code. |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  taxCode: string,
+  taxCodeTypeId: string,
+  description?: string,
+  parentTaxCode?: string,
+  goodsServiceCode?: number,
+  entityUseCode?: string,
+  isActive?: boolean,
+  isSSTCertified?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  companyId?: number | null,
+  taxCode?: string | null,
+  taxCodeTypeId?: string | null,
+  description?: string | null,
+  parentTaxCode?: string | null,
+  isPhysical?: boolean | null,
+  goodsServiceCode?: number | null,
+  entityUseCode?: string | null,
+  isActive?: boolean | null,
+  isSSTCertified?: boolean | null,
+  createdDate?: string | null,
+  createdUserId?: number | null,
+  modifiedDate?: string | null,
+  modifiedUserId?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`taxCodes.delete`
+
+Marks the existing TaxCode object at this URL as deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avalara.api.taxCodes.delete({ companyId: 1, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that owns this tax code. |
+| `id` | `number` | Yes | The ID of the tax code you wish to delete. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  code?: string | null,
+  number?: number | null,
+  message?: string | null,
+  description?: string | null,
+  faultCode?: string | null,
+  faultSubCode?: string | null,
+  helpLink?: string | null,
+  refersTo?: string | null,
+  severity?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`taxCodes.get`
+
+Get the taxcode object identified by this URL. A 'TaxCode' represents a uniquely identified type of product, good, or service. Avalara supports correct tax rates and taxability rules for all TaxCodes in all supported jurisdictions. If you identify your products by tax code in your 'Create Transaction' API calls, Avalara will correctly calculate tax rates and taxability rules for this product in all supported jurisdictions.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.taxCodes.get({ companyId: 1, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that owns this tax code |
+| `id` | `number` | Yes | The primary key of this tax code |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique ID number of this tax code. |
+| `companyId` | `number \| null` | No | The unique ID number of the company that owns this tax code. |
+| `taxCode` | `string \| null` | No | A code string that identifies this tax code. |
+| `taxCodeTypeId` | `string \| null` | No | The type of this tax code. |
+| `description` | `string \| null` | No | A friendly description of this tax code. |
+| `parentTaxCode` | `string \| null` | No | If this tax code is a subset of a different tax code, this identifies the parent code. |
+| `isPhysical` | `boolean \| null` | No | True if this tax code type refers to a physical object. Read only field. |
+| `goodsServiceCode` | `number \| null` | No | The Avalara Goods and Service Code represented by this tax code. |
+| `entityUseCode` | `string \| null` | No | The Avalara Entity Use Code represented by this tax code. |
+| `isActive` | `boolean \| null` | No | True if this tax code is active and can be used in transactions. |
+| `isSSTCertified` | `boolean \| null` | No | True if this tax code has been certified by the Streamlined Sales Tax governing board. By default, you should leave this value empty. |
+| `createdDate` | `string \| null` | No | The date when this record was created. |
+| `createdUserId` | `number \| null` | No | The User ID of the user who created this record. |
+| `modifiedDate` | `string \| null` | No | The date/time when this record was last modified. |
+| `modifiedUserId` | `number \| null` | No | The user ID of the user who last modified this record. |
+
+
+
+---
+
+## list
+
+`taxCodes.list`
+
+List all taxcode objects attached to this company. A 'TaxCode' represents a uniquely identified type of product, good, or service. Avalara supports correct tax rates and taxability rules for all TaxCodes in all supported jurisdictions. If you identify your products by tax code in your 'Create Transaction' API calls, Avalara will correctly calculate tax rates and taxability rules for this product in all supported jurisdictions.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.taxCodes.list({ companyId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that owns these tax codes |
+| `filter` | `string` | No | A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/). |
+| `include` | `string` | No | A comma separated list of additional data to retrieve. |
+| `top` | `number` | No | If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records. |
+| `skip` | `number` | No | If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets. |
+| `orderBy` | `string` | No | A comma separated list of sort statements in the format `(fieldname) [ASC\|DESC]`, for example `id ASC`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@recordsetCount` | `number \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+| `@nextLink` | `string \| null` | No | — |
+| `pageKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: number | null,
+  companyId?: number | null,
+  taxCode?: string | null,
+  taxCodeTypeId?: string | null,
+  description?: string | null,
+  parentTaxCode?: string | null,
+  isPhysical?: boolean | null,
+  goodsServiceCode?: number | null,
+  entityUseCode?: string | null,
+  isActive?: boolean | null,
+  isSSTCertified?: boolean | null,
+  createdDate?: string | null,
+  createdUserId?: number | null,
+  modifiedDate?: string | null,
+  modifiedUserId?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAll
+
+`taxCodes.listAll`
+
+Get multiple taxcode objects across all companies. A 'TaxCode' represents a uniquely identified type of product, good, or service. Avalara supports correct tax rates and taxability rules for all TaxCodes in all supported jurisdictions. If you identify your products by tax code in your 'Create Transaction' API calls, Avalara will correctly calculate tax rates and taxability rules for this product in all supported jurisdictions.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.taxCodes.listAll({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/). |
+| `include` | `string` | No | A comma separated list of additional data to retrieve. |
+| `top` | `number` | No | If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records. |
+| `skip` | `number` | No | If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets. |
+| `orderBy` | `string` | No | A comma separated list of sort statements in the format `(fieldname) [ASC\|DESC]`, for example `id ASC`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@recordsetCount` | `number \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+| `@nextLink` | `string \| null` | No | — |
+| `pageKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: number | null,
+  companyId?: number | null,
+  taxCode?: string | null,
+  taxCodeTypeId?: string | null,
+  description?: string | null,
+  parentTaxCode?: string | null,
+  isPhysical?: boolean | null,
+  goodsServiceCode?: number | null,
+  entityUseCode?: string | null,
+  isActive?: boolean | null,
+  isSSTCertified?: boolean | null,
+  createdDate?: string | null,
+  createdUserId?: number | null,
+  modifiedDate?: string | null,
+  modifiedUserId?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`taxCodes.update`
+
+Replace the existing taxcode object at this URL with an updated object. A 'TaxCode' represents a uniquely identified type of product, good, or service. Avalara supports correct tax rates and taxability rules for all TaxCodes in all supported jurisdictions. If you identify your products by tax code in your 'Create Transaction' API calls, Avalara will correctly calculate tax rates and taxability rules for this product in all supported jurisdictions. All data from the existing object will be replaced with data in the object you PUT. To set a field's value to null, you may either set its value to null or omit that field from the object you post.
+
+**Risk:** `write`
+
+```ts
+await corsair.avalara.api.taxCodes.update({
+	companyId: 1,
+	id: 1,
+	taxCode: 'PS081282',
+	taxCodeTypeId: 'P',
+	description: 'Yarn',
+	parentTaxCode: 'PS080100',
+	goodsServiceCode: 0,
+	entityUseCode: '',
+	isActive: true,
+	isSSTCertified: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The ID of the company that this tax code belongs to. |
+| `id` | `number` | Yes | The ID of the tax code you wish to update |
+| `taxCode` | `string` | Yes | A code string that identifies this tax code. |
+| `taxCodeTypeId` | `string` | Yes | The type of this tax code. |
+| `description` | `string` | No | A friendly description of this tax code. |
+| `parentTaxCode` | `string` | No | If this tax code is a subset of a different tax code, this identifies the parent code. |
+| `goodsServiceCode` | `number` | No | The Avalara Goods and Service Code represented by this tax code. |
+| `entityUseCode` | `string` | No | The Avalara Entity Use Code represented by this tax code. |
+| `isActive` | `boolean` | No | True if this tax code is active and can be used in transactions. |
+| `isSSTCertified` | `boolean` | No | True if this tax code has been certified by the Streamlined Sales Tax governing board. By default, you should leave this value empty. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique ID number of this tax code. |
+| `companyId` | `number \| null` | No | The unique ID number of the company that owns this tax code. |
+| `taxCode` | `string \| null` | No | A code string that identifies this tax code. |
+| `taxCodeTypeId` | `string \| null` | No | The type of this tax code. |
+| `description` | `string \| null` | No | A friendly description of this tax code. |
+| `parentTaxCode` | `string \| null` | No | If this tax code is a subset of a different tax code, this identifies the parent code. |
+| `isPhysical` | `boolean \| null` | No | True if this tax code type refers to a physical object. Read only field. |
+| `goodsServiceCode` | `number \| null` | No | The Avalara Goods and Service Code represented by this tax code. |
+| `entityUseCode` | `string \| null` | No | The Avalara Entity Use Code represented by this tax code. |
+| `isActive` | `boolean \| null` | No | True if this tax code is active and can be used in transactions. |
+| `isSSTCertified` | `boolean \| null` | No | True if this tax code has been certified by the Streamlined Sales Tax governing board. By default, you should leave this value empty. |
+| `createdDate` | `string \| null` | No | The date when this record was created. |
+| `createdUserId` | `number \| null` | No | The User ID of the user who created this record. |
+| `modifiedDate` | `string \| null` | No | The date/time when this record was last modified. |
+| `modifiedUserId` | `number \| null` | No | The user ID of the user who last modified this record. |
+
+
+
+---
+

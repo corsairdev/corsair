@@ -1,0 +1,434 @@
+---
+title: "Avalara API: Users"
+sidebarTitle: "Users"
+description: "Avalara API reference for Users: 7 `avalara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Avalara API reference](/plugins/avalara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`users.create`
+
+Create one or more new user objects attached to this account. A user represents one person with access privileges to make API calls and work with a specific account. Users who are account administrators or company users are permitted to create user records to invite additional team members to work with AvaTax. A newly created user will receive an email inviting them to create their password. This means that you must provide a valid email address for all user accounts created.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avalara.api.users.create({
+	accountId: 1,
+	items: [{
+		id: 12345,
+		accountId: 123456789,
+		companyId: 123456,
+		userName: 'dana.okafor',
+		firstName: 'Dana',
+		lastName: 'Okafor',
+		email: 'dana.okafor@harborcoffee.co',
+		postalCode: '98110',
+		securityRoleId: 'AccountUser',
+		passwordStatus: 'UserCanChange',
+		isActive: true,
+		suppressNewUserEmail: false,
+		isDeleted: false,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number` | Yes | The unique ID number of the account where these users will be created. |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: number,
+  accountId: number,
+  companyId?: number,
+  userName: string,
+  firstName: string,
+  lastName: string,
+  email: string,
+  postalCode?: string,
+  securityRoleId: NoAccess | SiteAdmin | AccountOperator | AccountAdmin | AccountUser | SystemAdmin | Registrar | CSPTester | CSPAdmin | SystemOperator | TechnicalSupportUser | TechnicalSupportAdmin | TreasuryUser | TreasuryAdmin | ComplianceUser | ComplianceAdmin | ProStoresOperator | CompanyUser | CompanyAdmin | ComplianceTempUser | ComplianceRootUser | ComplianceOperator | SSTAdmin | FirmUser | FirmAdmin | BatchServiceAdmin | ECMAccountUser | ECMCompanyUser | ReturnsOnlyAccountAdmin | ReturnsOnlyAccountUser | ReturnsOnlyCompanyAdmin | ReturnsOnlyCompanyUser | AvaTaxOnlyAccountAdmin | AvaTaxOnlyAccountUser | AvaTaxOnlyCompanyAdmin | AvaTaxOnlyCompanyUser | AvaTaxOnlyUserAdmin | CustomRole,
+  passwordStatus?: UserCannotChange | UserCanChange | UserMustChange,
+  isActive?: boolean,
+  subjectId?: string,
+  migratedDate?: string,
+  suppressNewUserEmail?: boolean,
+  isDeleted?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  accountId?: number | null,
+  companyId?: number | null,
+  userName?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  email?: string | null,
+  postalCode?: string | null,
+  securityRoleId?: string | null,
+  passwordStatus?: string | null,
+  isActive?: boolean | null,
+  createdDate?: string | null,
+  modifiedDate?: string | null,
+  subjectId?: string | null,
+  migratedDate?: string | null,
+  suppressNewUserEmail?: boolean | null,
+  isDeleted?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`users.delete`
+
+Mark the user object identified by this URL as deleted. This API is available for use by account and company administrators only. Account and company administrators may only delete users within the appropriate organizations they control.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.avalara.api.users.delete({ id: 1, accountId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of the user you wish to delete. |
+| `accountId` | `number` | Yes | The accountID of the user you wish to delete. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  code?: string | null,
+  number?: number | null,
+  message?: string | null,
+  description?: string | null,
+  faultCode?: string | null,
+  faultSubCode?: string | null,
+  helpLink?: string | null,
+  refersTo?: string | null,
+  severity?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`users.get`
+
+Get the user object identified by this URL. A user represents one person with access privileges to make API calls and work with a specific account. You may specify one or more of the following values in the `$include` parameter to fetch additional nested data, using commas to separate multiple values: * FetchDeleted
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.users.get({ id: 1, accountId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of the user to retrieve. |
+| `accountId` | `number` | Yes | The accountID of the user you wish to get. |
+| `include` | `string` | No | Optional fetch commands. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique ID number of this user. |
+| `accountId` | `number \| null` | No | The unique ID number of the account to which this user belongs. |
+| `companyId` | `number \| null` | No | If this user is locked to one company (and its children), this is the unique ID number of the company to which this user belongs. |
+| `userName` | `string \| null` | No | The username which is used to log on to the AvaTax website, or to authenticate against API calls. |
+| `firstName` | `string \| null` | No | The first or given name of the user. |
+| `lastName` | `string \| null` | No | The last or family name of the user. |
+| `email` | `string \| null` | No | The email address to be used to contact this user. If the user has forgotten a password, an email can be sent to this email address with information on how to reset this password. |
+| `postalCode` | `string \| null` | No | The postal code in which this user resides. |
+| `securityRoleId` | `string \| null` | No | The security level for this user. |
+| `passwordStatus` | `string \| null` | No | The status of the user's password. For a new user created, this is always going to be `UserMustChange` |
+| `isActive` | `boolean \| null` | No | True if this user is currently active. |
+| `createdDate` | `string \| null` | No | The date when this record was created. |
+| `modifiedDate` | `string \| null` | No | The date/time when this record was last modified. |
+| `subjectId` | `string \| null` | No | Matches the subjectId of corresponding user record in AI. |
+| `migratedDate` | `string \| null` | No | The date/time when this record was migrated to Avalara Identity modified. |
+| `suppressNewUserEmail` | `boolean \| null` | No | Suppress new user email |
+| `isDeleted` | `boolean \| null` | No | A boolean flag to identify if the user is deleted |
+
+
+
+---
+
+## getEntitlements
+
+`users.getEntitlements`
+
+Return a list of all entitlements to which this user has rights to access. Entitlements are a list of specified API calls the user is permitted to make, a list of identifier numbers for companies the user is allowed to use, and an access level identifier that indicates what types of access roles the user is allowed to use. This API call is intended to provide a validation endpoint to determine, before making an API call, whether this call is likely to succeed.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.users.getEntitlements({ id: 1, accountId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of the user to retrieve. |
+| `accountId` | `number` | Yes | The accountID of the user you wish to get. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `permissions` | `string[] \| null` | No | List of API names and categories that this user is permitted to access |
+| `accessLevel` | `string \| null` | No | What access privileges does the current user have to see companies? |
+| `companies` | `number[] \| null` | No | The identities of all companies this user is permitted to access |
+
+
+
+---
+
+## list
+
+`users.list`
+
+List all user objects attached to this account. A user represents one person with access privileges to make API calls and work with a specific account. When an API is called using a legacy AvaTax License Key, the API log entry is recorded as being performed by a special user attached to that license key. By default, this API will not return a listing of license key users. Users with registrar-level security may call this API to list license key users. You may specify one or more of the following values in the `$include` parameter to fetch additional nested data, using commas to separate multiple values: * FetchDeleted
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.users.list({ accountId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number` | Yes | The accountID of the user you wish to list. |
+| `include` | `string` | No | Optional fetch commands. |
+| `filter` | `string` | No | A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).&lt;br /&gt;*Not filterable:* SuppressNewUserEmail |
+| `top` | `number` | No | If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records. |
+| `skip` | `number` | No | If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets. |
+| `orderBy` | `string` | No | A comma separated list of sort statements in the format `(fieldname) [ASC\|DESC]`, for example `id ASC`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@recordsetCount` | `number \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+| `@nextLink` | `string \| null` | No | — |
+| `pageKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: number | null,
+  accountId?: number | null,
+  companyId?: number | null,
+  userName?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  email?: string | null,
+  postalCode?: string | null,
+  securityRoleId?: string | null,
+  passwordStatus?: string | null,
+  isActive?: boolean | null,
+  createdDate?: string | null,
+  modifiedDate?: string | null,
+  subjectId?: string | null,
+  migratedDate?: string | null,
+  suppressNewUserEmail?: boolean | null,
+  isDeleted?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAll
+
+`users.listAll`
+
+Get multiple user objects across all accounts. A user represents one person or set of credentials with access privileges to make API calls and work with a specific account. A user can be authenticated via either username / password authentication, an OpenID / OAuth Bearer Token, or a legacy AvaTax License Key. When an API is called using a legacy AvaTax License Key, the API log entry is recorded as being performed by a special user attached to that license key. By default, this API will not return a listing of license key users. Users with registrar-level security may call this API to list license key users.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.users.listAll({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `string` | No | Optional fetch commands. |
+| `filter` | `string` | No | A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).&lt;br /&gt;*Not filterable:* SuppressNewUserEmail |
+| `top` | `number` | No | If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records. |
+| `skip` | `number` | No | If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets. |
+| `orderBy` | `string` | No | A comma separated list of sort statements in the format `(fieldname) [ASC\|DESC]`, for example `id ASC`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@recordsetCount` | `number \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+| `@nextLink` | `string \| null` | No | — |
+| `pageKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: number | null,
+  accountId?: number | null,
+  companyId?: number | null,
+  userName?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  email?: string | null,
+  postalCode?: string | null,
+  securityRoleId?: string | null,
+  passwordStatus?: string | null,
+  isActive?: boolean | null,
+  createdDate?: string | null,
+  modifiedDate?: string | null,
+  subjectId?: string | null,
+  migratedDate?: string | null,
+  suppressNewUserEmail?: boolean | null,
+  isDeleted?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`users.update`
+
+Replace the existing user object at this URL with an updated object. A user represents one person with access privileges to make API calls and work with a specific account. All data from the existing object will be replaced with data in the object you PUT. To set a field's value to null, you may either set its value to null or omit that field from the object you post.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avalara.api.users.update({
+	id: 1,
+	accountId: 1,
+	companyId: 123456,
+	userName: 'dana.okafor',
+	firstName: 'Dana',
+	lastName: 'Okafor',
+	email: 'dana.okafor@harborcoffee.co',
+	postalCode: '98110',
+	securityRoleId: 'AccountUser',
+	passwordStatus: 'UserCanChange',
+	isActive: true,
+	suppressNewUserEmail: false,
+	isDeleted: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of the user you wish to update. |
+| `accountId` | `number` | Yes | The accountID of the user you wish to update. |
+| `companyId` | `number` | No | If this user is locked to one company (and its children), this is the unique ID number of the company to which this user belongs. |
+| `userName` | `string` | Yes | The username which is used to log on to the AvaTax website, or to authenticate against API calls. |
+| `firstName` | `string` | Yes | The first or given name of the user. |
+| `lastName` | `string` | Yes | The last or family name of the user. |
+| `email` | `string` | Yes | The email address to be used to contact this user. If the user has forgotten a password, an email can be sent to this email address with information on how to reset this password. |
+| `postalCode` | `string` | No | The postal code in which this user resides. |
+| `securityRoleId` | `NoAccess \| SiteAdmin \| AccountOperator \| AccountAdmin \| AccountUser \| SystemAdmin \| Registrar \| CSPTester \| CSPAdmin \| SystemOperator \| TechnicalSupportUser \| TechnicalSupportAdmin \| TreasuryUser \| TreasuryAdmin \| ComplianceUser \| ComplianceAdmin \| ProStoresOperator \| CompanyUser \| CompanyAdmin \| ComplianceTempUser \| ComplianceRootUser \| ComplianceOperator \| SSTAdmin \| FirmUser \| FirmAdmin \| BatchServiceAdmin \| ECMAccountUser \| ECMCompanyUser \| ReturnsOnlyAccountAdmin \| ReturnsOnlyAccountUser \| ReturnsOnlyCompanyAdmin \| ReturnsOnlyCompanyUser \| AvaTaxOnlyAccountAdmin \| AvaTaxOnlyAccountUser \| AvaTaxOnlyCompanyAdmin \| AvaTaxOnlyCompanyUser \| AvaTaxOnlyUserAdmin \| CustomRole` | Yes | The security level for this user. |
+| `passwordStatus` | `UserCannotChange \| UserCanChange \| UserMustChange` | No | The status of the user's password. For a new user created, this is always going to be `UserMustChange` |
+| `isActive` | `boolean` | No | True if this user is currently active. |
+| `subjectId` | `string` | No | Matches the subjectId of corresponding user record in AI. |
+| `migratedDate` | `string` | No | The date/time when this record was migrated to Avalara Identity modified. |
+| `suppressNewUserEmail` | `boolean` | No | Suppress new user email |
+| `isDeleted` | `boolean` | No | A boolean flag to identify if the user is deleted |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique ID number of this user. |
+| `accountId` | `number \| null` | No | The unique ID number of the account to which this user belongs. |
+| `companyId` | `number \| null` | No | If this user is locked to one company (and its children), this is the unique ID number of the company to which this user belongs. |
+| `userName` | `string \| null` | No | The username which is used to log on to the AvaTax website, or to authenticate against API calls. |
+| `firstName` | `string \| null` | No | The first or given name of the user. |
+| `lastName` | `string \| null` | No | The last or family name of the user. |
+| `email` | `string \| null` | No | The email address to be used to contact this user. If the user has forgotten a password, an email can be sent to this email address with information on how to reset this password. |
+| `postalCode` | `string \| null` | No | The postal code in which this user resides. |
+| `securityRoleId` | `string \| null` | No | The security level for this user. |
+| `passwordStatus` | `string \| null` | No | The status of the user's password. For a new user created, this is always going to be `UserMustChange` |
+| `isActive` | `boolean \| null` | No | True if this user is currently active. |
+| `createdDate` | `string \| null` | No | The date when this record was created. |
+| `modifiedDate` | `string \| null` | No | The date/time when this record was last modified. |
+| `subjectId` | `string \| null` | No | Matches the subjectId of corresponding user record in AI. |
+| `migratedDate` | `string \| null` | No | The date/time when this record was migrated to Avalara Identity modified. |
+| `suppressNewUserEmail` | `boolean \| null` | No | Suppress new user email |
+| `isDeleted` | `boolean \| null` | No | A boolean flag to identify if the user is deleted |
+
+
+
+---
+
