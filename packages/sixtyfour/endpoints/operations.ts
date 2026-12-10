@@ -5,6 +5,7 @@ import { resolveFileInput } from 'corsair/http';
 import { sendSixtyfour } from '../client';
 import type { SixtyfourContext } from '../index';
 import { sixtyfourEndpointMeta } from './catalog';
+import { errorEchoInput } from './error-echo-input';
 import {
 	getSixtyfourInputSchema,
 	getSixtyfourOutputSchema,
@@ -18,6 +19,41 @@ import type {
 	SixtyfourOperationOutputs,
 } from './operation-types';
 
+type InputIssue = {
+	code: string;
+	path: readonly PropertyKey[];
+	message: string;
+	keys?: readonly string[];
+};
+
+function describeInputIssues(
+	id: string,
+	issues: readonly InputIssue[],
+): string {
+	return issues
+		.slice(0, 3)
+		.map((issue) => {
+			const where = maskedIssuePath(id, issue.path, 'input') || 'input';
+			const unknown = issue.keys?.length ?? 0;
+			const message =
+				issue.code === 'unrecognized_keys'
+					? `${unknown} unknown field${unknown === 1 ? '' : 's'}${
+							issue.path.length === 0
+								? `; this operation takes ${
+										sixtyfourInputFields(id)
+											.map((field) => field.name)
+											.join(', ') || 'no fields'
+									}`
+								: ''
+						}`
+					: issue.message.length > 400
+						? `${issue.message.slice(0, 400)}… (see the input schema for details)`
+						: issue.message;
+			return `${where}: ${message}`;
+		})
+		.join('; ');
+}
+
 export function createSixtyfourOperation<Id extends SixtyfourOperationId>(
 	id: Id,
 ): CorsairEndpoint<
@@ -29,13 +65,8 @@ export function createSixtyfourOperation<Id extends SixtyfourOperationId>(
 		const operation = sixtyfourOperationFor(id);
 		const parsed = getSixtyfourInputSchema(id).safeParse(args ?? {});
 		if (!parsed.success) {
-			const field = maskedIssuePath(
-				id,
-				parsed.error.issues[0]?.path ?? [],
-				'input',
-			);
 			throw new Error(
-				`Invalid Sixtyfour input for ${id}${field ? ` at ${field}` : ''}`,
+				`Invalid Sixtyfour input for ${id}: ${describeInputIssues(id, parsed.error.issues)}`,
 			);
 		}
 		const values = parsed.data;
@@ -95,9 +126,10 @@ export function createSixtyfourOperation<Id extends SixtyfourOperationId>(
 			query,
 			header,
 			body,
-			input: values,
-			file: operation.response === 'file',
-			includeLinks: id === 'jobs.createJobDownloadLinks',
+			input: errorEchoInput(values, operation.input),
+			file: operation.response === 'file' && id !== 'files.download',
+			fileFromMetadata: id === 'files.download',
+			currentReport: id === 'atlas.getCurrentReportPdf',
 			read: sixtyfourEndpointMeta[id].riskLevel === 'read',
 		});
 		const result = getSixtyfourOutputSchema(id).safeParse(output);

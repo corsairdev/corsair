@@ -1,7 +1,7 @@
 ---
 title: "Sixtyfour API: Files"
 sidebarTitle: "Files"
-description: "Sixtyfour API reference for Files: 4 `sixtyfour.api.*` operations with input and output types."
+description: "Sixtyfour API reference for Files: 5 `sixtyfour.api.*` operations with input and output types."
 ---
 
 <Info>
@@ -12,7 +12,7 @@ Part of the [Sixtyfour API reference](/plugins/sixtyfour/api), which lists every
 
 `files.createFile`
 
-Uploads a CSV, JSON, JSONL or NDJSON file. Send a multipart file up to 45 MiB. For larger files, POST `{filename, bytes}`, PUT the file to `upload_url`, then POST `{upload_ticket}` to finish. Maximum: 100 MB and 100,000 rows. Finish the upload within two hours.
+Upload one CSV, JSON, JSONL or NDJSON file as multipart up to 16 MiB.
 
 **Risk:** `write`
 
@@ -75,11 +75,47 @@ string | {
 
 ---
 
+## download
+
+`files.download`
+
+Download one accessible file up to 16 MiB. For export jobs, take the file ID from jobs.getJob after success. Corsair retrieves its fresh private URL and returns the file bytes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sixtyfour.api.files.download({ file_id: 'file_11111111-1111-4111-8111-111111111111' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
 ## getFile
 
 `files.getFile`
 
-Reads file metadata and creates a fresh download URL valid for 15 minutes.
+Read one file’s metadata. Use files.download for the file contents.
 
 **Risk:** `read`
 

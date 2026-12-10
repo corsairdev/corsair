@@ -1,6 +1,7 @@
 import { createHmac } from 'node:crypto';
 import { processWebhook } from 'corsair';
 import { createCorsair } from 'corsair/core';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { sixtyfour } from './index';
 import samples from './webhook-fixtures.json';
 import {
@@ -20,13 +21,38 @@ const sampleRun = samples.find(
 )!;
 const cases = [
 	['jobs.succeeded', sampleJob],
-	['jobs.failed', { ...sampleJob, status: 'failed', result: null }],
-	['jobs.canceled', { ...sampleJob, status: 'canceled', result: null }],
+	[
+		'jobs.failed',
+		{
+			job_id: 'job_failed',
+			status: 'failed',
+			error: { code: 'provider_error', detail: 'Search failed' },
+			result: null,
+		},
+	],
+	[
+		'jobs.canceled',
+		{ job_id: 'job_canceled', status: 'canceled', result: null },
+	],
 	['workflows.completed', sampleWorkflow],
 	['monitors.fieldChanged', sampleField],
 	[
 		'monitors.executionCompleted',
-		{ ...sampleField, type: 'monitor.execution.completed' },
+		{
+			monitor_id: 'monitor_example',
+			row_id: 'row_example',
+			event_group_id: 'group_example',
+			type: 'monitor.execution.completed',
+		},
+	],
+	[
+		'monitors.executionFailed',
+		{
+			type: 'monitor.execution.failed',
+			monitor_id: 'monitor_example',
+			row_id: 'row_example',
+			event_group_id: 'group_example',
+		},
 	],
 	['monitors.runCompleted', sampleRun],
 ] as const;
@@ -101,34 +127,59 @@ it('accepts either signature during rotation and respects the five-minute tolera
 });
 
 it('routes an organization delivery and rejects a valid signature from the wrong tenant', async () => {
-	const base = sixtyfour();
-	const plugin = {
-		...base,
-		keyBuilder: async (
-			...args: Parameters<NonNullable<typeof base.keyBuilder>>
-		) =>
-			args[1] === 'webhook'
-				? (args[0] as { tenantId?: string }).tenantId === 'eu'
-					? secret
-					: secondary
-				: (base.keyBuilder?.(...args) ?? ''),
-	};
-	const corsair = createCorsair({ plugins: [plugin], multiTenancy: true });
-	const body = { ...sampleWorkflow, organization_id: 'org_eu' };
-	const raw = JSON.stringify(body);
-	expect(matchSixtyfourTenantWebhook({ headers: {}, body })).toEqual({
-		linkType: 'webhook_routing_id',
-		externalId: 'org_eu',
-	});
-	await expect(
-		processWebhook(corsair, headers(raw), raw, { tenantId: 'eu' }),
-	).resolves.toMatchObject({ response: { success: true } });
-	await expect(
-		processWebhook(corsair, headers(raw), raw, { tenantId: 'us' }),
-	).resolves.toMatchObject({ response: { statusCode: 401 } });
-	await expect(
-		processWebhook(corsair, headers(raw, secondary), raw, { tenantId: 'us' }),
-	).resolves.toMatchObject({ response: { success: true } });
+	const testDb = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(testDb.db, 'sixtyfour', 'eu');
+		const now = new Date();
+		await testDb.db
+			.insertInto('corsair_accounts')
+			.values({
+				id: 'sixtyfour-account-us',
+				created_at: now,
+				updated_at: now,
+				tenant_id: 'us',
+				integration_id: 'sixtyfour-integration',
+				config: {},
+				dek: undefined,
+			} as never)
+			.execute();
+		const corsair = createCorsair({
+			plugins: [sixtyfour()],
+			database: testDb.db,
+			kek: '0123456789abcdef0123456789abcdef',
+			multiTenancy: true,
+		});
+		for (const [tenant, org, key] of [
+			['eu', 'org_eu', secret],
+			['us', 'org_us', secondary],
+		] as const) {
+			const { keys } = corsair.withTenant(tenant).sixtyfour;
+			await keys.issue_new_dek();
+			await keys.set_webhook_signature(key);
+			await keys.set_webhook_routing_id(org);
+		}
+		const body = { ...sampleWorkflow, organization_id: 'org_eu' };
+		const raw = JSON.stringify(body);
+		const otherRaw = JSON.stringify({
+			...sampleWorkflow,
+			organization_id: 'org_us',
+		});
+		expect(matchSixtyfourTenantWebhook({ headers: {}, body })).toEqual({
+			linkType: 'webhook_routing_id',
+			externalId: 'org_eu',
+		});
+		await expect(
+			processWebhook(corsair, headers(raw), raw),
+		).resolves.toMatchObject({ response: { success: true } });
+		await expect(
+			processWebhook(corsair, headers(otherRaw), otherRaw),
+		).resolves.toMatchObject({ response: { statusCode: 401 } });
+		await expect(
+			processWebhook(corsair, headers(otherRaw, secondary), otherRaw),
+		).resolves.toMatchObject({ response: { success: true } });
+	} finally {
+		testDb.cleanup();
+	}
 });
 
 it('does not call before or after hooks until the signature is verified', async () => {

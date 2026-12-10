@@ -39,9 +39,9 @@
     {
       "id": "atlas.continueInvestigation",
       "method": "POST",
-      "path": "/v1/atlas/investigations/{investigation_id}/runs",
+      "path": "/v1/atlas/investigations/{investigation_id}/continuations",
       "tag": "Atlas",
-      "summary": "Continue an investigation",
+      "summary": "Continue or resume an Atlas investigation",
       "request": "json",
       "response": "json",
       "input": {
@@ -52,13 +52,21 @@
             "description": "Investigation id, as returned by list or by an xhigh enrichment.",
             "x-corsair-in": "path"
           },
-          "engine": {
+          "idempotencyKey": {
             "type": "string",
-            "enum": ["xhigh", "scout"],
-            "description": "Research engine. `GET /v1/atlas/access` reports which ones this organization may run, and what each costs.",
-            "default": "xhigh"
+            "minLength": 1,
+            "maxLength": 255,
+            "pattern": "^[!-~](?:[ -~]*[!-~])?$",
+            "x-corsair-in": "header",
+            "x-corsair-header": "Idempotency-Key",
+            "x-corsair-name": "Idempotency-Key"
           },
-          "research_plan": {
+          "resume": {
+            "type": "boolean",
+            "title": "Resume",
+            "default": false
+          },
+          "research_direction": {
             "anyOf": [
               {
                 "type": "string",
@@ -68,35 +76,43 @@
                 "type": "null"
               }
             ],
-            "description": "Direction for this run. On a continue, what to look into next."
+            "title": "Research Direction"
           },
-          "struct": {
+          "engine": {
             "anyOf": [
               {
-                "additionalProperties": true,
-                "type": "object"
+                "type": "string",
+                "enum": ["xhigh", "scout"]
               },
               {
                 "type": "null"
               }
             ],
-            "description": "Optional output schema. Atlas researches open-endedly into the workspace either way."
+            "title": "Engine"
           },
           "relentless": {
-            "type": "boolean",
-            "description": "Research until the budget runs out (the Atlas default). Set false to let a run with `struct` stop once every field is answered, charging the turns it used (at least one unit).",
-            "default": true
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Relentless"
           },
           "max_credits": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2500
               },
               {
                 "type": "null"
               }
             ],
-            "description": "How much research to buy, in credits (default: one unit of the engine price), up to 10 units. See [Credits & Pricing](/guides/credits-and-pricing)."
+            "title": "Max Credits"
           },
           "max_minutes": {
             "anyOf": [
@@ -109,27 +125,34 @@
                 "type": "null"
               }
             ],
-            "description": "The most minutes of research time; waiting to retry does not count. When reached, the run writes up its findings, which can take a few minutes, and is charged only for the research it used. Default: no limit."
+            "title": "Max Minutes"
           },
-          "dispatch_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 128,
-                "minLength": 8
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "An idempotency key you generate. A retry with the same key returns the run already started instead of starting and charging a second one."
+          "use_saved_instructions": {
+            "type": "boolean",
+            "title": "Use Saved Instructions",
+            "default": true
+          },
+          "keep_direction": {
+            "type": "boolean",
+            "title": "Keep Direction",
+            "default": true
+          },
+          "files": {
+            "items": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "type": "array",
+            "maxItems": 5,
+            "title": "Files",
+            "description": "Uploaded file_<uuid> IDs or bare UUIDs."
           }
         },
         "additionalProperties": false,
-        "required": ["investigation_id"]
+        "required": ["investigation_id", "idempotencyKey"]
       },
       "output": {
-        "$ref": "InvestigationRunStarted"
+        "$ref": "Job"
       }
     },
     {
@@ -204,6 +227,28 @@
       },
       "output": {
         "$ref": "AtlasAccess"
+      }
+    },
+    {
+      "id": "atlas.getCurrentReportPdf",
+      "method": "GET",
+      "path": "/v1/atlas/investigations/{investigation_id}/report.pdf",
+      "tag": "Atlas",
+      "summary": "Download the latest Atlas report PDF",
+      "request": "none",
+      "response": "file",
+      "fileTypes": ["application/pdf"],
+      "input": {
+        "type": "object",
+        "properties": {
+          "investigation_id": {
+            "type": "string",
+            "description": "Investigation id, as returned by list or by an xhigh enrichment.",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["investigation_id"]
       }
     },
     {
@@ -344,6 +389,31 @@
       }
     },
     {
+      "id": "atlas.getOutput",
+      "method": "GET",
+      "path": "/v1/atlas/investigations/{investigation_id}/output",
+      "tag": "Atlas",
+      "summary": "Read structured research output",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "investigation_id": {
+            "type": "string",
+            "description": "Investigation id, as returned by list or by an xhigh enrichment.",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["investigation_id"]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    },
+    {
       "id": "atlas.getReportDocument",
       "method": "GET",
       "path": "/v1/atlas/investigations/{investigation_id}/report.json",
@@ -472,31 +542,6 @@
       },
       "output": {
         "$ref": "ReportJob"
-      }
-    },
-    {
-      "id": "atlas.investigationOutput",
-      "method": "GET",
-      "path": "/v1/atlas/investigations/{investigation_id}/output",
-      "tag": "Atlas",
-      "summary": "Read structured research output",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "investigation_id": {
-            "type": "string",
-            "description": "Investigation id, as returned by list or by an xhigh enrichment.",
-            "x-corsair-in": "path"
-          }
-        },
-        "additionalProperties": false,
-        "required": ["investigation_id"]
-      },
-      "output": {
-        "type": "object",
-        "additionalProperties": true
       }
     },
     {
@@ -834,7 +879,8 @@
             "anyOf": [
               {
                 "type": "integer",
-                "minimum": 1.0
+                "minimum": 1,
+                "maximum": 2500
               },
               {
                 "type": "null"
@@ -948,7 +994,9 @@
           "max_credits": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2500
               },
               {
                 "type": "null"
@@ -1283,7 +1331,7 @@
                 "type": "null"
               }
             ],
-            "description": "People to look up, up to 100,000 records. Use instead of person or input_file_id."
+            "description": "People to look up, up to 25 records. Use instead of person or input_file_id."
           },
           "find": {
             "items": {
@@ -1453,7 +1501,7 @@
                 "type": "null"
               }
             ],
-            "description": "Email addresses or phone numbers to look up, up to 100,000 records. Use one contact type per request."
+            "description": "Email addresses or phone numbers to look up, up to 25 records. Use one contact type per request."
           },
           "wait_seconds": {
             "type": "integer",
@@ -1823,6 +1871,26 @@
       }
     },
     {
+      "id": "files.download",
+      "method": "GET",
+      "path": "/v1/files/{file_id}",
+      "tag": "Files",
+      "summary": "Download an accessible file",
+      "request": "none",
+      "response": "file",
+      "input": {
+        "type": "object",
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["file_id"]
+      }
+    },
+    {
       "id": "files.getFile",
       "method": "GET",
       "path": "/v1/files/{file_id}",
@@ -2073,7 +2141,7 @@
                 "type": "null"
               }
             ],
-            "description": "Companies to research, up to 100,000 records. Use instead of company or input_file_id."
+            "description": "Companies to research, up to 25 records. Use instead of company or input_file_id."
           }
         },
         "additionalProperties": false,
@@ -2190,7 +2258,7 @@
                 "type": "null"
               }
             ],
-            "description": "People to research, up to 100,000 records. Use instead of person or input_file_id."
+            "description": "People to research, up to 25 records. Use instead of person or input_file_id."
           },
           "private": {
             "type": "boolean",
@@ -2330,29 +2398,6 @@
       },
       "output": {
         "$ref": "CancelledJob"
-      }
-    },
-    {
-      "id": "jobs.createJobDownloadLinks",
-      "method": "POST",
-      "path": "/v1/jobs/{job_id}/download-links",
-      "tag": "Jobs",
-      "summary": "Create Job Download Links",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "job_id": {
-            "type": "string",
-            "x-corsair-in": "path"
-          }
-        },
-        "additionalProperties": false,
-        "required": ["job_id"]
-      },
-      "output": {
-        "$ref": "JobDownloadLinks"
       }
     },
     {
@@ -2997,7 +3042,12 @@
               {
                 "items": {
                   "type": "string",
-                  "maxLength": 200
+                  "enum": [
+                    "monitor.field.changed",
+                    "monitor.execution.completed",
+                    "monitor.execution.failed",
+                    "monitor.run.completed"
+                  ]
                 },
                 "type": "array",
                 "maxItems": 4
@@ -3210,7 +3260,7 @@
       }
     },
     {
-      "id": "monitors.investigationMonitors",
+      "id": "monitors.listForInvestigation",
       "method": "GET",
       "path": "/v1/monitors/atlas/investigations/{investigation_id}",
       "tag": "Monitors V1",
@@ -3618,6 +3668,65 @@
       }
     },
     {
+      "id": "monitors.listUpdates",
+      "method": "GET",
+      "path": "/v1/monitors/atlas/updates",
+      "tag": "Monitors V1",
+      "summary": "List Atlas monitor updates",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "investigation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "x-corsair-in": "query"
+          },
+          "folder_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "x-corsair-in": "query"
+          },
+          "cursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "x-corsair-in": "query"
+          },
+          "page_size": {
+            "type": "integer",
+            "maximum": 100,
+            "minimum": 1,
+            "default": 50,
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "AtlasUpdatePage"
+      }
+    },
+    {
       "id": "monitors.markRead",
       "method": "POST",
       "path": "/v1/monitors/atlas/updates/{event_id}/read",
@@ -3641,7 +3750,7 @@
       }
     },
     {
-      "id": "monitors.prepareAtlasMonitorEndpoint",
+      "id": "monitors.prepareAtlas",
       "method": "POST",
       "path": "/v1/monitors/prepare-atlas",
       "tag": "Monitors V1",
@@ -3798,7 +3907,12 @@
               {
                 "items": {
                   "type": "string",
-                  "maxLength": 200
+                  "enum": [
+                    "monitor.field.changed",
+                    "monitor.execution.completed",
+                    "monitor.execution.failed",
+                    "monitor.run.completed"
+                  ]
                 },
                 "type": "array",
                 "maxItems": 4
@@ -3877,65 +3991,6 @@
       },
       "output": {
         "$ref": "MonitorRow"
-      }
-    },
-    {
-      "id": "monitors.updates",
-      "method": "GET",
-      "path": "/v1/monitors/atlas/updates",
-      "tag": "Monitors V1",
-      "summary": "List Atlas monitor updates",
-      "request": "none",
-      "response": "json",
-      "input": {
-        "type": "object",
-        "properties": {
-          "investigation_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "x-corsair-in": "query"
-          },
-          "folder_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "x-corsair-in": "query"
-          },
-          "cursor": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 200
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "x-corsair-in": "query"
-          },
-          "page_size": {
-            "type": "integer",
-            "maximum": 100,
-            "minimum": 1,
-            "default": 50,
-            "x-corsair-in": "query"
-          }
-        },
-        "additionalProperties": false
-      },
-      "output": {
-        "$ref": "AtlasUpdatePage"
       }
     },
     {
@@ -5472,48 +5527,7 @@
               "type": "null"
             }
           ],
-          "description": "The event's id. Only the payload route returns it; in the event list, use the event's `id`."
-        },
-        "args": {
-          "$ref": "JsonValue",
-          "description": "The tool's input arguments."
-        },
-        "result": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "The tool's output."
-        },
-        "thinking": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "The agent's reasoning for this event."
-        },
-        "storage_ref": {
-          "anyOf": [
-            {
-              "additionalProperties": {
-                "$ref": "JsonValue"
-              },
-              "type": "object"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Deprecated. When `args`, `result` and `thinking` are all null, read the full payload from GET /v1/atlas/investigations/{investigation_id}/events/{event_id}/payload using the event's id.",
-          "deprecated": true
+          "description": "Event ID, when supplied."
         }
       },
       "type": "object"

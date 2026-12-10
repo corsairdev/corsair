@@ -32,22 +32,45 @@ const link = /(?:download|signed)_urls?$/i;
 const capabilityLink =
 	/https?:\/\/[^\s"'<>]*(?:\/v1\/media\/|\/storage\/download\/)[^\s"'<>]+/gi;
 
-export function sanitizeResponse(
-	value: unknown,
-	includeLinks = false,
-): unknown {
-	if (typeof value === 'string')
-		return includeLinks ? value : value.replace(capabilityLink, '[REDACTED]');
-	if (Array.isArray(value))
-		return value.map((item) => sanitizeResponse(item, includeLinks));
+export function sanitizeResponse(value: unknown): unknown {
+	if (typeof value === 'string') {
+		return value
+			.replace(capabilityLink, '[REDACTED]')
+			.replace(/https?:\/\/[^\s"'<>]+/g, (link) =>
+				[...(URL.parse(link)?.searchParams.keys() ?? [])].some((name) =>
+					/^(?:token|access_key|signature|x-amz-.*)$/i.test(name),
+				)
+					? '[REDACTED]'
+					: link,
+			);
+	}
+	if (Array.isArray(value)) return value.map(sanitizeResponse);
 	if (typeof value !== 'object' || value === null) return value;
 	return Object.fromEntries(
 		Object.entries(value)
-			.filter(
-				([name]) => !secrets.test(name) && (includeLinks || !link.test(name)),
-			)
-			.map(([name, item]) => [name, sanitizeResponse(item, includeLinks)]),
+			.filter(([name]) => !secrets.test(name) && !link.test(name))
+			.map(([name, item]) => [name, sanitizeResponse(item)]),
 	);
+}
+
+function redactAtlasEventPayloads(data: unknown): unknown {
+	const page = asErrorRecord(data);
+	if (!Array.isArray(page.events)) return data;
+	return {
+		...page,
+		events: page.events.map((event: unknown) => {
+			const row = asErrorRecord(event);
+			if (typeof row.payload !== 'object' || row.payload === null) return event;
+			const {
+				args: _args,
+				result: _result,
+				thinking: _thinking,
+				storage_ref: _storage,
+				...payload
+			} = asErrorRecord(row.payload);
+			return { ...row, payload };
+		}),
+	};
 }
 
 async function readFile(response: Response) {
@@ -95,7 +118,7 @@ function errorDetails(
 					loc: Array.isArray(item.loc)
 						? item.loc.flatMap<string | number>((part: unknown) =>
 								typeof part === 'string'
-									? [sanitize(part)]
+									? [part]
 									: typeof part === 'number'
 										? [part]
 										: [],
@@ -126,7 +149,8 @@ type Request = {
 	body?: Record<string, unknown> | FormData;
 	input: Record<string, unknown>;
 	file: boolean;
-	includeLinks: boolean;
+	fileFromMetadata?: boolean;
+	currentReport?: boolean;
 	read: boolean;
 };
 
@@ -161,8 +185,28 @@ export async function sendSixtyfour(
 			body,
 			redirect: 'manual',
 			signal,
+		}).catch(() => {
+			throw new Error('Sixtyfour request failed before receiving a response');
 		});
-		if (response.ok && request.file) return readFile(response);
+		if (request.currentReport && response.status === 202) {
+			const retry = retryAfterMs(response.headers.get('Retry-After'));
+			await response.body?.cancel().catch(() => undefined);
+			return {
+				status: 'pending',
+				...(retry === undefined ? {} : { retryAfterSeconds: retry / 1000 }),
+			};
+		}
+		if (response.ok && request.file) {
+			const file = await readFile(response);
+			if (!request.currentReport) return file;
+			const reportAsOf = response.headers.get('X-Report-As-Of') ?? undefined;
+			const current = response.headers.get('X-Report-Current');
+			return {
+				...file,
+				reportAsOf,
+				reportCurrent: current === null ? undefined : current === 'true',
+			};
+		}
 		if (response.status === 204) return { success: true };
 		const retryAfter = retryAfterMs(response.headers.get('Retry-After'));
 		const wait = retryAfter ?? 1000 * 2 ** attempt;
@@ -177,7 +221,44 @@ export async function sendSixtyfour(
 						: 'Sixtyfour returned invalid JSON',
 				);
 		}
-		if (response.ok) return sanitizeResponse(data, request.includeLinks);
+		if (response.ok && request.fileFromMetadata) {
+			const metadata = asErrorRecord(data);
+			if (typeof metadata.bytes === 'number' && metadata.bytes > maxFileBytes)
+				throw new Error('Sixtyfour file exceeds the 16 MiB download limit');
+			const downloadUrl =
+				typeof metadata.download_url === 'string'
+					? URL.parse(metadata.download_url)
+					: undefined;
+			if (
+				!downloadUrl ||
+				downloadUrl.origin !== BASE_URL ||
+				downloadUrl.username ||
+				downloadUrl.password ||
+				!/^\/storage\/download\/[\w.-]+$/.test(downloadUrl.pathname)
+			)
+				throw new Error('Sixtyfour file has no trusted download URL');
+			return sendSixtyfour(key, {
+				method: 'GET',
+				route: '/storage/download/{token}',
+				path: downloadUrl.pathname,
+				query: downloadUrl.searchParams,
+				header: new Headers(),
+				input: {
+					token: downloadUrl.pathname.split('/').at(-1),
+					downloadUrl: downloadUrl.href,
+				},
+				file: true,
+				read: true,
+			});
+		}
+		if (response.ok) {
+			const output =
+				route.startsWith('/v1/atlas/investigations/') &&
+				route.endsWith('/events')
+					? redactAtlasEventPayloads(data)
+					: data;
+			return sanitizeResponse(output);
+		}
 		const error = errorDetails(data, key, input);
 		const retry =
 			(response.status === 429 && error.retryable !== false) ||

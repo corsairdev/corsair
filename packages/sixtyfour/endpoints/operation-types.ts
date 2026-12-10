@@ -23,13 +23,14 @@ export const SIXTYFOUR_OPERATION_IDS = [
 	'atlas.getAtlasAccess',
 	'atlas.getEvents',
 	'atlas.getGraph',
+	'atlas.getCurrentReportPdf',
 	'atlas.getHistoryPdf',
 	'atlas.getInvestigation',
 	'atlas.getReportDocument',
 	'atlas.getReportHistory',
 	'atlas.getReportJob',
 	'atlas.getReportStatus',
-	'atlas.investigationOutput',
+	'atlas.getOutput',
 	'atlas.listFileEntries',
 	'atlas.listFiles',
 	'atlas.listFindings',
@@ -49,6 +50,7 @@ export const SIXTYFOUR_OPERATION_IDS = [
 	'feedback.listFeedback',
 	'feedback.sendFeedback',
 	'files.createFile',
+	'files.download',
 	'files.getFile',
 	'files.getFiles',
 	'files.removeFile',
@@ -57,7 +59,6 @@ export const SIXTYFOUR_OPERATION_IDS = [
 	'intelligence.researchPeople',
 	'intelligence.verifyBusiness',
 	'jobs.cancelJob',
-	'jobs.createJobDownloadLinks',
 	'jobs.getJob',
 	'jobs.listJobItems',
 	'jobs.listJobs',
@@ -75,7 +76,7 @@ export const SIXTYFOUR_OPERATION_IDS = [
 	'monitors.exportSnapshots',
 	'monitors.getMonitor',
 	'monitors.getMonitorRow',
-	'monitors.investigationMonitors',
+	'monitors.listForInvestigation',
 	'monitors.listLatestChanges',
 	'monitors.listLinkedinFields',
 	'monitors.listMonitorRows',
@@ -85,11 +86,11 @@ export const SIXTYFOUR_OPERATION_IDS = [
 	'monitors.listRunChanges',
 	'monitors.listSnapshots',
 	'monitors.markRead',
-	'monitors.prepareAtlasMonitorEndpoint',
+	'monitors.prepareAtlas',
 	'monitors.startMonitorRun',
 	'monitors.updateMonitor',
 	'monitors.updateMonitorRow',
-	'monitors.updates',
+	'monitors.listUpdates',
 	'schedules.createSchedule',
 	'schedules.deleteSchedule',
 	'schedules.getSchedule',
@@ -253,18 +254,7 @@ export type SixtyfourAgentEvent = {
 	payload?: SixtyfourAgentEventPayload | null;
 };
 
-export type SixtyfourAgentEventPayload = {
-	/** The event's id. Only the payload route returns it; in the event list, use the event's `id`. */
-	event_id?: string | null;
-	/** The tool's input arguments. */
-	args?: SixtyfourJsonValue | null;
-	/** The tool's output. */
-	result?: string | null;
-	/** The agent's reasoning for this event. */
-	thinking?: string | null;
-	/** Deprecated. When `args`, `result` and `thinking` are all null, read the full payload from GET /v1/atlas/investigations/{investigation_id}/events/{event_id}/payload using the event's id. */
-	storage_ref?: Record<string, SixtyfourJsonValue> | null;
-};
+export type SixtyfourAgentEventPayload = { event_id?: string | null };
 
 export type SixtyfourAgentEventStreamPage = {
 	/** Oldest first. */
@@ -1776,22 +1766,17 @@ export type SixtyfourOperationInputs = {
 	'account.getBalance': Record<string, never>;
 	'account.getCapabilities': Record<string, never>;
 	'atlas.continueInvestigation': {
-		/** Investigation id, as returned by list or by an xhigh enrichment. */
 		investigation_id: string;
-		/** Research engine. `GET /v1/atlas/access` reports which ones this organization may run, and what each costs. */
-		engine?: 'xhigh' | 'scout';
-		/** Direction for this run. On a continue, what to look into next. */
-		research_plan?: string | null;
-		/** Optional output schema. Atlas researches open-endedly into the workspace either way. */
-		struct?: Record<string, SixtyfourJsonValue> | null;
-		/** Research until the budget runs out (the Atlas default). Set false to let a run with `struct` stop once every field is answered, charging the turns it used (at least one unit). */
-		relentless?: boolean;
-		/** How much research to buy, in credits (default: one unit of the engine price), up to 10 units. See [Credits & Pricing](/guides/credits-and-pricing). */
+		idempotencyKey: string;
+		resume?: boolean;
+		research_direction?: string | null;
+		engine?: 'xhigh' | 'scout' | null;
+		relentless?: boolean | null;
 		max_credits?: number | null;
-		/** The most minutes of research time; waiting to retry does not count. When reached, the run writes up its findings, which can take a few minutes, and is charged only for the research it used. Default: no limit. */
 		max_minutes?: number | null;
-		/** An idempotency key you generate. A retry with the same key returns the run already started instead of starting and charging a second one. */
-		dispatch_id?: string | null;
+		use_saved_instructions?: boolean;
+		keep_direction?: boolean;
+		files?: Array<string>;
 	};
 	'atlas.exportIdentifiers': {
 		/** Investigation id, as returned by list or by an xhigh enrichment. */
@@ -1820,6 +1805,7 @@ export type SixtyfourOperationInputs = {
 		/** Investigation id, as returned by list or by an xhigh enrichment. */
 		investigation_id: string;
 	};
+	'atlas.getCurrentReportPdf': { investigation_id: string };
 	'atlas.getHistoryPdf': {
 		report_id: string;
 		/** Investigation id, as returned by list or by an xhigh enrichment. */
@@ -1849,7 +1835,7 @@ export type SixtyfourOperationInputs = {
 		/** Investigation id, as returned by list or by an xhigh enrichment. */
 		investigation_id: string;
 	};
-	'atlas.investigationOutput': {
+	'atlas.getOutput': {
 		/** Investigation id, as returned by list or by an xhigh enrichment. */
 		investigation_id: string;
 	};
@@ -1979,7 +1965,7 @@ export type SixtyfourOperationInputs = {
 		idempotencyKey?: string | null;
 		/** One person to look up. Use instead of people or input_file_id. */
 		person?: Record<string, SixtyfourJsonValue> | null;
-		/** People to look up, up to 100,000 records. Use instead of person or input_file_id. */
+		/** People to look up, up to 25 records. Use instead of person or input_file_id. */
 		people?: Array<Record<string, SixtyfourJsonValue>> | null;
 		/** Contact types to find: work_email, personal_email or phone. Choose 1 to 3 unique values. */
 		find: Array<'work_email' | 'personal_email' | 'phone'>;
@@ -2008,7 +1994,7 @@ export type SixtyfourOperationInputs = {
 		by?: 'email' | 'phone' | null;
 		/** If true, retains whether all requested lookups matched on each Job item. If false, omits matched. Default: false. A completed lookup without a match is not a failed item. */
 		include_match_status?: boolean;
-		/** Email addresses or phone numbers to look up, up to 100,000 records. Use one contact type per request. */
+		/** Email addresses or phone numbers to look up, up to 25 records. Use one contact type per request. */
 		items?: Array<SixtyfourReverseItemInput> | null;
 		/** Seconds to wait for the Job to finish. Default: 5. Range: 0 to 20. */
 		wait_seconds?: number;
@@ -2074,6 +2060,7 @@ export type SixtyfourOperationInputs = {
 	'files.createFile': {
 		file: FileInput;
 	};
+	'files.download': { file_id: string };
 	'files.getFile': {
 		file_id: string;
 	};
@@ -2110,7 +2097,7 @@ export type SixtyfourOperationInputs = {
 		workflow_name?: string | null;
 		/** One company to research. Use instead of companies or input_file_id. */
 		company?: Record<string, SixtyfourJsonValue> | null;
-		/** Companies to research, up to 100,000 records. Use instead of company or input_file_id. */
+		/** Companies to research, up to 25 records. Use instead of company or input_file_id. */
 		companies?: Array<Record<string, SixtyfourJsonValue>> | null;
 	};
 	'intelligence.researchPeople': {
@@ -2129,7 +2116,7 @@ export type SixtyfourOperationInputs = {
 		workflow_name?: string | null;
 		/** One person to research. Use instead of people or input_file_id. */
 		person?: Record<string, SixtyfourJsonValue> | null;
-		/** People to research, up to 100,000 records. Use instead of person or input_file_id. */
+		/** People to research, up to 25 records. Use instead of person or input_file_id. */
 		people?: Array<Record<string, SixtyfourJsonValue>> | null;
 		/** If true, the run is visible only to you, or to the API key creator. Only with person, and only on teams that allow private runs. */
 		private?: boolean;
@@ -2153,9 +2140,6 @@ export type SixtyfourOperationInputs = {
 		webhook_url?: string | null;
 	};
 	'jobs.cancelJob': {
-		job_id: string;
-	};
-	'jobs.createJobDownloadLinks': {
 		job_id: string;
 	};
 	'jobs.getJob': {
@@ -2251,7 +2235,12 @@ export type SixtyfourOperationInputs = {
 		/** HTTPS URL that receives the monitor's events. */
 		webhook_url?: string | null;
 		/** Events sent to `webhook_url`. Default: `["monitor.field.changed"]`. */
-		webhook_event_types?: Array<string> | null;
+		webhook_event_types?: Array<
+			| 'monitor.field.changed'
+			| 'monitor.execution.completed'
+			| 'monitor.execution.failed'
+			| 'monitor.run.completed'
+		> | null;
 		/** Your own data to store on the monitor. The atlas_monitor key is reserved for server-managed Atlas configuration. */
 		metadata?: Record<string, SixtyfourJsonValue> | null;
 		/** If true, the monitor runs on its schedule. If false, it is saved paused. Default: true. */
@@ -2285,7 +2274,7 @@ export type SixtyfourOperationInputs = {
 		monitor_id: string;
 		row_id: string;
 	};
-	'monitors.investigationMonitors': {
+	'monitors.listForInvestigation': {
 		investigation_id: string;
 		cursor?: string | null;
 		page_size?: number;
@@ -2352,7 +2341,7 @@ export type SixtyfourOperationInputs = {
 	'monitors.markRead': {
 		event_id: string;
 	};
-	'monitors.prepareAtlasMonitorEndpoint': {
+	'monitors.prepareAtlas': {
 		investigation_id: string;
 		instruction: string;
 		mode?: 'fields' | 'developments';
@@ -2376,7 +2365,12 @@ export type SixtyfourOperationInputs = {
 		/** New webhook URL. Omit to keep the current one. */
 		webhook_url?: string | null;
 		/** Replaces the events sent to `webhook_url`. Omit to keep the current ones. */
-		webhook_event_types?: Array<string> | null;
+		webhook_event_types?: Array<
+			| 'monitor.field.changed'
+			| 'monitor.execution.completed'
+			| 'monitor.execution.failed'
+			| 'monitor.run.completed'
+		> | null;
 		/** Replaces your metadata while preserving server-managed Atlas configuration. Omit to keep the current value. */
 		metadata?: Record<string, SixtyfourJsonValue> | null;
 		/** Replaces every alert condition. Send `{}` to clear them. Omit to keep the current ones. LinkedIn monitors only. */
@@ -2390,7 +2384,7 @@ export type SixtyfourOperationInputs = {
 		/** If false, the row is no longer checked. If true, it is checked again. */
 		is_active: boolean;
 	};
-	'monitors.updates': {
+	'monitors.listUpdates': {
 		investigation_id?: string | null;
 		folder_id?: string | null;
 		cursor?: string | null;
@@ -2611,19 +2605,22 @@ export type SixtyfourOperationInputs = {
 export type SixtyfourOperationOutputs = {
 	'account.getBalance': SixtyfourBalance;
 	'account.getCapabilities': SixtyfourAccountCapabilities;
-	'atlas.continueInvestigation': SixtyfourInvestigationRunStarted;
+	'atlas.continueInvestigation': SixtyfourJob;
 	'atlas.exportIdentifiers': FileOutput;
 	'atlas.generateReport': SixtyfourReportJob;
 	'atlas.getAtlasAccess': SixtyfourAtlasAccess;
 	'atlas.getEvents': SixtyfourAgentEventStreamPage;
 	'atlas.getGraph': SixtyfourAttributionGraph;
+	'atlas.getCurrentReportPdf':
+		| (FileOutput & { reportAsOf?: string; reportCurrent?: boolean })
+		| { status: 'pending'; retryAfterSeconds?: number };
 	'atlas.getHistoryPdf': FileOutput;
 	'atlas.getInvestigation': SixtyfourInvestigationDetail;
 	'atlas.getReportDocument': SixtyfourReportDocument | SixtyfourReportJob;
 	'atlas.getReportHistory': SixtyfourReportHistoryPage;
 	'atlas.getReportJob': SixtyfourReportJob;
 	'atlas.getReportStatus': SixtyfourReportJob;
-	'atlas.investigationOutput': Record<string, SixtyfourJsonValue>;
+	'atlas.getOutput': Record<string, SixtyfourJsonValue>;
 	'atlas.listFileEntries': SixtyfourWorkspaceFileEntriesPage;
 	'atlas.listFiles': SixtyfourWorkspaceFileList;
 	'atlas.listFindings': SixtyfourFindingsPage;
@@ -2643,6 +2640,7 @@ export type SixtyfourOperationOutputs = {
 	'feedback.listFeedback': SixtyfourFeedbackPage;
 	'feedback.sendFeedback': SixtyfourFeedbackReceipt;
 	'files.createFile': SixtyfourPublicFile | SixtyfourFileUploadTicket;
+	'files.download': FileOutput;
 	'files.getFile': SixtyfourPublicFile;
 	'files.getFiles': SixtyfourPublicFilePage;
 	'files.removeFile': SixtyfourDeletedFile;
@@ -2651,7 +2649,6 @@ export type SixtyfourOperationOutputs = {
 	'intelligence.researchPeople': SixtyfourJob;
 	'intelligence.verifyBusiness': SixtyfourJob;
 	'jobs.cancelJob': SixtyfourCancelledJob;
-	'jobs.createJobDownloadLinks': SixtyfourJobDownloadLinks;
 	'jobs.getJob': SixtyfourJob;
 	'jobs.listJobItems': SixtyfourJobItemPage;
 	'jobs.listJobs': SixtyfourJobHistoryPage;
@@ -2671,7 +2668,7 @@ export type SixtyfourOperationOutputs = {
 	'monitors.exportSnapshots': FileOutput;
 	'monitors.getMonitor': SixtyfourMonitor;
 	'monitors.getMonitorRow': SixtyfourMonitorRow;
-	'monitors.investigationMonitors': SixtyfourAtlasMonitorPage;
+	'monitors.listForInvestigation': SixtyfourAtlasMonitorPage;
 	'monitors.listLatestChanges': Record<string, Record<string, string>>;
 	'monitors.listLinkedinFields': SixtyfourLinkedInFieldPage;
 	'monitors.listMonitorRows': SixtyfourMonitorRowPage;
@@ -2681,11 +2678,11 @@ export type SixtyfourOperationOutputs = {
 	'monitors.listRunChanges': SixtyfourChangedRowPage;
 	'monitors.listSnapshots': SixtyfourSnapshotPage;
 	'monitors.markRead': SixtyfourAtlasUpdateRead;
-	'monitors.prepareAtlasMonitorEndpoint': SixtyfourAtlasMonitorPreparation;
+	'monitors.prepareAtlas': SixtyfourAtlasMonitorPreparation;
 	'monitors.startMonitorRun': SixtyfourMonitorRunStarted;
 	'monitors.updateMonitor': SixtyfourMonitor;
 	'monitors.updateMonitorRow': SixtyfourMonitorRow;
-	'monitors.updates': SixtyfourAtlasUpdatePage;
+	'monitors.listUpdates': SixtyfourAtlasUpdatePage;
 	'schedules.createSchedule': SixtyfourSchedule;
 	'schedules.deleteSchedule': SixtyfourScheduleDeleted;
 	'schedules.getSchedule': SixtyfourSchedule;

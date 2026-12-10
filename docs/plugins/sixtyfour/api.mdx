@@ -8,7 +8,7 @@ description: "API reference for the Sixtyfour plugin in Corsair: every `sixtyfou
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
-Sixtyfour has 99 operations, too many for one page, so each resource has its own page. The tables below list every operation and link to its reference.
+Sixtyfour has 100 operations, too many for one page, so each resource has its own page. The tables below list every operation and link to its reference.
 
 ## Account
 
@@ -25,27 +25,28 @@ Reference: [Atlas](/plugins/sixtyfour/api/atlas)
 
 | Operation | Risk | Summary |
 |-----------|------|---------|
-| [`atlas.continueInvestigation`](/plugins/sixtyfour/api/atlas#continueinvestigation) | `destructive` | Run again in an investigation you have, building on its graph and workspace. |
-| [`atlas.exportIdentifiers`](/plugins/sixtyfour/api/atlas#exportidentifiers) | `destructive` | Every email address, phone number, IP address, name, organization, account and domain the investigation's live findings name, one row each… |
-| [`atlas.generateReport`](/plugins/sixtyfour/api/atlas#generatereport) | `destructive` | Start writing a PDF report from the current findings, or join the build already running. |
+| [`atlas.continueInvestigation`](/plugins/sixtyfour/api/atlas#continueinvestigation) | `destructive` | Continue or resume one investigation. |
+| [`atlas.exportIdentifiers`](/plugins/sixtyfour/api/atlas#exportidentifiers) | `read` | Every email address, phone number, IP address, name, organization, account and domain the investigation's live findings name, one row each… |
+| [`atlas.generateReport`](/plugins/sixtyfour/api/atlas#generatereport) | `write` | Start or re-use the free PDF build from current findings. |
 | [`atlas.getAtlasAccess`](/plugins/sixtyfour/api/atlas#getatlasaccess) | `read` | Whether your organization can use Atlas, and the engines it can run with each engine's price in credits per unit. |
-| [`atlas.getEvents`](/plugins/sixtyfour/api/atlas#getevents) | `read` | The agents' sessions and turn summaries, oldest first. |
+| [`atlas.getCurrentReportPdf`](/plugins/sixtyfour/api/atlas#getcurrentreportpdf) | `read` | Read the latest Atlas report PDF, including its freshness headers. |
+| [`atlas.getEvents`](/plugins/sixtyfour/api/atlas#getevents) | `read` | Read paged Atlas sessions, turn summaries and tool event metadata. |
 | [`atlas.getGraph`](/plugins/sixtyfour/api/atlas#getgraph) | `read` | The attribution graph: `nodes` (findings with source URLs and quotes) and `edges` (confidence-weighted links). |
-| [`atlas.getHistoryPdf`](/plugins/sixtyfour/api/atlas#gethistorypdf) | `destructive` | Downloads an earlier report's stored PDF. |
+| [`atlas.getHistoryPdf`](/plugins/sixtyfour/api/atlas#gethistorypdf) | `read` | Downloads an earlier report's stored PDF. |
 | [`atlas.getInvestigation`](/plugins/sixtyfour/api/atlas#getinvestigation) | `read` | One investigation, in the shape `GET /v1/atlas/investigations` lists: its name, status, subject (`lead_info`), cost and, when another team… |
-| [`atlas.getReportDocument`](/plugins/sixtyfour/api/atlas#getreportdocument) | `read` | Reads the latest published report without forcing a rewrite. |
+| [`atlas.getOutput`](/plugins/sixtyfour/api/atlas#getoutput) | `read` | Read the latest structured output for the investigation, including org chart people, teams, and reporting relationships. |
+| [`atlas.getReportDocument`](/plugins/sixtyfour/api/atlas#getreportdocument) | `write` | Reads the latest published report without forcing a rewrite. |
 | [`atlas.getReportHistory`](/plugins/sixtyfour/api/atlas#getreporthistory) | `read` | Lists reports published before the current one, newest first. |
 | [`atlas.getReportJob`](/plugins/sixtyfour/api/atlas#getreportjob) | `read` | Reads one report build's status and download readiness, including earlier completed builds. |
 | [`atlas.getReportStatus`](/plugins/sixtyfour/api/atlas#getreportstatus) | `read` | The most recent report job. |
-| [`atlas.investigationOutput`](/plugins/sixtyfour/api/atlas#investigationoutput) | `read` | Read the latest structured output for the investigation, including org chart people, teams, and reporting relationships. |
 | [`atlas.listFileEntries`](/plugins/sixtyfour/api/atlas#listfileentries) | `read` | A page of workspace file metadata, without file contents. |
 | [`atlas.listFiles`](/plugins/sixtyfour/api/atlas#listfiles) | `read` | Every file in the workspace. |
 | [`atlas.listFindings`](/plugins/sixtyfour/api/atlas#listfindings) | `read` | A bounded page of attribution-graph findings, oldest first. |
 | [`atlas.listInvestigations`](/plugins/sixtyfour/api/atlas#listinvestigations) | `read` | Your team's Atlas investigations and the ones shared with it, newest first. |
 | [`atlas.listLinks`](/plugins/sixtyfour/api/atlas#listlinks) | `read` | A bounded page of confidence-weighted links between findings, oldest first. |
-| [`atlas.reviseReport`](/plugins/sixtyfour/api/atlas#revisereport) | `destructive` | Rewrites the report using feedback and evidence uploaded by the caller. |
-| [`atlas.startBatch`](/plugins/sixtyfour/api/atlas#startbatch) | `destructive` | One balance check covers all new runs; results follow input order. |
-| [`atlas.startInvestigation`](/plugins/sixtyfour/api/atlas#startinvestigation) | `destructive` | Start researching a subject in a new Atlas investigation. |
+| [`atlas.reviseReport`](/plugins/sixtyfour/api/atlas#revisereport) | `write` | Rewrites the report using feedback and evidence uploaded by the caller. |
+| [`atlas.startBatch`](/plugins/sixtyfour/api/atlas#startbatch) | `destructive` | Start up to 10 Atlas investigations, up to 25,000 total xhigh credits or 5,000 Scout credits for ordinary research. |
+| [`atlas.startInvestigation`](/plugins/sixtyfour/api/atlas#startinvestigation) | `destructive` | Start one Atlas investigation. |
 
 ## Connections
 
@@ -84,8 +85,9 @@ Reference: [Files](/plugins/sixtyfour/api/files)
 
 | Operation | Risk | Summary |
 |-----------|------|---------|
-| [`files.createFile`](/plugins/sixtyfour/api/files#createfile) | `write` | Uploads a CSV, JSON, JSONL or NDJSON file. |
-| [`files.getFile`](/plugins/sixtyfour/api/files#getfile) | `read` | Reads file metadata and creates a fresh download URL valid for 15 minutes. |
+| [`files.createFile`](/plugins/sixtyfour/api/files#createfile) | `write` | Upload one CSV, JSON, JSONL or NDJSON file as multipart up to 16 MiB. |
+| [`files.download`](/plugins/sixtyfour/api/files#download) | `destructive` | Download one accessible file up to 16 MiB. |
+| [`files.getFile`](/plugins/sixtyfour/api/files#getfile) | `read` | Read one file’s metadata. |
 | [`files.getFiles`](/plugins/sixtyfour/api/files#getfiles) | `read` | Lists files you can access, from newest to oldest. |
 | [`files.removeFile`](/plugins/sixtyfour/api/files#removefile) | `destructive` · irreversible | Removes a file from your library. |
 
@@ -95,10 +97,10 @@ Reference: [Intelligence](/plugins/sixtyfour/api/intelligence)
 
 | Operation | Risk | Summary |
 |-----------|------|---------|
-| [`intelligence.enrichLinkedIn`](/plugins/sixtyfour/api/intelligence#enrichlinkedin) | `destructive` | Request enrichment for one LinkedIn profile at up to 0.3 credits when data is returned. |
+| [`intelligence.enrichLinkedIn`](/plugins/sixtyfour/api/intelligence#enrichlinkedin) | `read` | Enrich a profile for 0.3 credits per request, including requests that find no profile. |
 | [`intelligence.researchCompanies`](/plugins/sixtyfour/api/intelligence#researchcompanies) | `destructive` | Start a paid company research job. |
 | [`intelligence.researchPeople`](/plugins/sixtyfour/api/intelligence#researchpeople) | `destructive` | Start a paid person research job. |
-| [`intelligence.verifyBusiness`](/plugins/sixtyfour/api/intelligence#verifybusiness) | `destructive` | Checks the facts you send about a business against public sources and finds the new facts you ask for, with the sources behind every answer. |
+| [`intelligence.verifyBusiness`](/plugins/sixtyfour/api/intelligence#verifybusiness) | `destructive` | Verify the supplied facts against public sources. |
 
 ## Jobs
 
@@ -107,11 +109,10 @@ Reference: [Jobs](/plugins/sixtyfour/api/jobs)
 | Operation | Risk | Summary |
 |-----------|------|---------|
 | [`jobs.cancelJob`](/plugins/sixtyfour/api/jobs#canceljob) | `destructive` | Requests cancellation. |
-| [`jobs.createJobDownloadLinks`](/plugins/sixtyfour/api/jobs#createjobdownloadlinks) | `destructive` | Creates private download links valid for up to ten minutes for the highest result block's downloadable CSV and NDJSON files. |
 | [`jobs.getJob`](/plugins/sixtyfour/api/jobs#getjob) | `read` | Returns a Job with its current status and results. |
 | [`jobs.listJobItems`](/plugins/sixtyfour/api/jobs#listjobitems) | `read` | Lists the results for each input record. |
 | [`jobs.listJobs`](/plugins/sixtyfour/api/jobs#listjobs) | `read` | Lists Jobs you can access, from newest to oldest. |
-| [`jobs.startExport`](/plugins/sixtyfour/api/jobs#startexport) | `destructive` | Exports Job results or list members to CSV, JSON or NDJSON. |
+| [`jobs.startExport`](/plugins/sixtyfour/api/jobs#startexport) | `destructive` | Start an export of Job results or list members to CSV, JSON or NDJSON. |
 
 ## Lists
 
@@ -134,12 +135,12 @@ Reference: [Monitors](/plugins/sixtyfour/api/monitors)
 | [`monitors.addMonitorRows`](/plugins/sixtyfour/api/monitors#addmonitorrows) | `destructive` | Add either `rows` (1–100) or `input_file_id` (CSV: up to 100,000 rows and 100 MB), plus `key_columns`. |
 | [`monitors.atlasMonitorCheckPrice`](/plugins/sixtyfour/api/monitors#atlasmonitorcheckprice) | `read` | Returns this account’s initial Atlas investigation price and recurring check price in credits. |
 | [`monitors.cancelMonitor`](/plugins/sixtyfour/api/monitors#cancelmonitor) | `destructive` · irreversible | Cancels a monitor for good. |
-| [`monitors.createMonitor`](/plugins/sixtyfour/api/monitors#createmonitor) | `destructive` | Creates a monitor that checks a table of companies or people on a schedule and reports the fields that changed. |
-| [`monitors.downloadSnapshot`](/plugins/sixtyfour/api/monitors#downloadsnapshot) | `destructive` | Downloads the whole table as it was at one point in time, as CSV. |
-| [`monitors.exportSnapshots`](/plugins/sixtyfour/api/monitors#exportsnapshots) | `destructive` | Downloads several snapshots as one ZIP archive with a CSV per snapshot. |
+| [`monitors.createMonitor`](/plugins/sixtyfour/api/monitors#createmonitor) | `destructive` | Create a monitor for up to 25 rows. |
+| [`monitors.downloadSnapshot`](/plugins/sixtyfour/api/monitors#downloadsnapshot) | `read` | Downloads the whole table as it was at one point in time, as CSV. |
+| [`monitors.exportSnapshots`](/plugins/sixtyfour/api/monitors#exportsnapshots) | `read` | Downloads several snapshots as one ZIP archive with a CSV per snapshot. |
 | [`monitors.getMonitor`](/plugins/sixtyfour/api/monitors#getmonitor) | `read` | Returns a monitor, its status and its next check times. |
 | [`monitors.getMonitorRow`](/plugins/sixtyfour/api/monitors#getmonitorrow) | `read` | Returns one row and the current value of each watched field. |
-| [`monitors.investigationMonitors`](/plugins/sixtyfour/api/monitors#investigationmonitors) | `read` | Lists visible monitors attached to this investigation, including their settings and edit permission. |
+| [`monitors.listForInvestigation`](/plugins/sixtyfour/api/monitors#listforinvestigation) | `read` | Lists visible monitors attached to this investigation, including their settings and edit permission. |
 | [`monitors.listLatestChanges`](/plugins/sixtyfour/api/monitors#listlatestchanges) | `read` | Returns when each watched field last changed on each row, as row ID to field name to time. |
 | [`monitors.listLinkedinFields`](/plugins/sixtyfour/api/monitors#listlinkedinfields) | `read` | Lists the LinkedIn profile fields a LinkedIn monitor can watch. |
 | [`monitors.listMonitorRows`](/plugins/sixtyfour/api/monitors#listmonitorrows) | `read` | Lists a monitor's rows with the current value of each watched field. |
@@ -148,12 +149,12 @@ Reference: [Monitors](/plugins/sixtyfour/api/monitors)
 | [`monitors.listRowEvents`](/plugins/sixtyfour/api/monitors#listrowevents) | `read` | Lists what changed on one row over time, newest first. |
 | [`monitors.listRunChanges`](/plugins/sixtyfour/api/monitors#listrunchanges) | `read` | Lists the rows that changed in one finished run, with the previous and current value of each changed field. |
 | [`monitors.listSnapshots`](/plugins/sixtyfour/api/monitors#listsnapshots) | `read` | Lists the points in time when the table changed, newest first. |
+| [`monitors.listUpdates`](/plugins/sixtyfour/api/monitors#listupdates) | `read` | Changes visible to this caller, newest first. |
 | [`monitors.markRead`](/plugins/sixtyfour/api/monitors#markread) | `write` | Marks this exact update as read for the signed-in user. |
-| [`monitors.prepareAtlasMonitorEndpoint`](/plugins/sixtyfour/api/monitors#prepareatlasmonitorendpoint) | `write` | Saves monitor settings for an existing Atlas investigation without running research. |
-| [`monitors.startMonitorRun`](/plugins/sixtyfour/api/monitors#startmonitorrun) | `destructive` | Checks every active row now, without waiting for the schedule. |
+| [`monitors.prepareAtlas`](/plugins/sixtyfour/api/monitors#prepareatlas) | `write` | Saves monitor settings for an existing Atlas investigation without running research. |
+| [`monitors.startMonitorRun`](/plugins/sixtyfour/api/monitors#startmonitorrun) | `destructive` | Start a monitor run without waiting for the next scheduled check. |
 | [`monitors.updateMonitor`](/plugins/sixtyfour/api/monitors#updatemonitor) | `destructive` | Updates a monitor. |
 | [`monitors.updateMonitorRow`](/plugins/sixtyfour/api/monitors#updatemonitorrow) | `destructive` | Switches one row on or off. |
-| [`monitors.updates`](/plugins/sixtyfour/api/monitors#updates) | `read` | Changes visible to this caller, newest first. |
 
 ## Schedules
 
@@ -217,6 +218,6 @@ Reference: [Workflows](/plugins/sixtyfour/api/workflows)
 | Operation | Risk | Summary |
 |-----------|------|---------|
 | [`workflows.deleteWorkflow`](/plugins/sixtyfour/api/workflows#deleteworkflow) | `destructive` · irreversible | Deletes a workflow and its run history. |
-| [`workflows.getWorkflow`](/plugins/sixtyfour/api/workflows#getworkflow) | `read` | Returns a workflow and its definition. |
+| [`workflows.getWorkflow`](/plugins/sixtyfour/api/workflows#getworkflow) | `read` | Read workflow metadata. |
 | [`workflows.listBlocks`](/plugins/sixtyfour/api/workflows#listblocks) | `read` | Lists the blocks you can use in a workflow definition, with the settings each one accepts. |
 | [`workflows.listWorkflows`](/plugins/sixtyfour/api/workflows#listworkflows) | `read` | Lists the workflows you can access, without their definitions. |

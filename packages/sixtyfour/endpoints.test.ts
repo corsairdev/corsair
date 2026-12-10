@@ -216,3 +216,147 @@ it('redacts a large upload echoed by the server without changing the error type'
 		message: 'Sixtyfour HTTP 400: File rejected: [REDACTED]',
 	});
 });
+
+it('fetches an export file server-side without returning its download URL', async () => {
+	const job_id = 'job_3f8b2c1e-9d4a-4c1b-8e2f-6a7b5c4d3e21';
+	const file_id = 'file_11111111-1111-4111-8111-111111111111';
+	const metadata = {
+		file_id,
+		filename: 'export.csv',
+		bytes: 7,
+		download_url: 'https://api.sixtyfour.ai/storage/download/DOWNLOAD_TOKEN',
+	};
+	fetchMock
+		.mockImplementationOnce(async (url, init) => {
+			assertRequest(url, init, 'POST', '/v1/exports');
+			expect(JSON.parse(String(init?.body))).toEqual({
+				from: { job_id },
+				format: 'csv',
+			});
+			return Response.json({ job_id, status: 'queued' }, { status: 202 });
+		})
+		.mockImplementationOnce(async (url, init) => {
+			assertRequest(url, init, 'GET', `/v1/jobs/${job_id}`);
+			return Response.json({ job_id, status: 'succeeded', result: metadata });
+		})
+		.mockImplementationOnce(async (url, init) => {
+			assertRequest(url, init, 'GET', `/v1/files/${file_id}`);
+			return Response.json(metadata);
+		})
+		.mockImplementationOnce(async (url, init) => {
+			assertRequest(url, init, 'GET', '/storage/download/DOWNLOAD_TOKEN');
+			return new Response('a,b\nc,d', {
+				headers: { 'Content-Type': 'text/csv' },
+			});
+		});
+	await expect(
+		api.jobs.startExport({ from: { job_id }, format: 'csv' }),
+	).resolves.toMatchObject({ job_id });
+	await expect(api.jobs.getJob({ job_id })).resolves.toMatchObject({
+		result: { file_id },
+	});
+	const file = await api.files.download({ file_id });
+	expect(file).toMatchObject({ contentType: 'text/csv', byteLength: 7 });
+	expect(fetchMock).toHaveBeenCalledTimes(4);
+});
+
+it('refuses a file download URL outside the documented API origin', async () => {
+	fetchMock.mockResolvedValueOnce(
+		Response.json({
+			download_url: 'https://example.test/storage/download/TOKEN',
+		}),
+	);
+	await expect(api.files.download({ file_id: 'file_test' })).rejects.toThrow(
+		'no trusted download URL',
+	);
+	expect(fetchMock).toHaveBeenCalledTimes(1);
+});
+
+it('reports a pending current PDF and later returns it with freshness headers', async () => {
+	const investigation_id = '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c';
+	const path = `/v1/atlas/investigations/${investigation_id}/report.pdf`;
+	fetchMock
+		.mockImplementationOnce(async (url, init) => {
+			assertRequest(url, init, 'GET', path);
+			return new Response(null, {
+				status: 202,
+				headers: { 'Retry-After': '15' },
+			});
+		})
+		.mockImplementationOnce(async (url, init) => {
+			assertRequest(url, init, 'GET', path);
+			return new Response('%PDF-', {
+				headers: {
+					'Content-Type': 'application/pdf',
+					'X-Report-As-Of': '2026-11-17T12:00:00Z',
+					'X-Report-Current': 'true',
+				},
+			});
+		});
+	await expect(
+		api.atlas.getCurrentReportPdf({ investigation_id }),
+	).resolves.toEqual({ status: 'pending', retryAfterSeconds: 15 });
+	await expect(
+		api.atlas.getCurrentReportPdf({ investigation_id }),
+	).resolves.toMatchObject({
+		contentType: 'application/pdf',
+		byteLength: 5,
+		reportAsOf: '2026-11-17T12:00:00Z',
+		reportCurrent: true,
+	});
+});
+
+it('continues Atlas through the documented idempotent route', async () => {
+	const investigation_id = '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c';
+	const body = {
+		resume: false,
+		research_direction: 'Investigate recent publications.',
+	};
+	fetchMock.mockImplementationOnce(async (url, init) => {
+		assertRequest(
+			url,
+			init,
+			'POST',
+			`/v1/atlas/investigations/${investigation_id}/continuations`,
+		);
+		expect(new Headers(init?.headers).get('Idempotency-Key')).toBe(
+			'continue-atlas',
+		);
+		expect(JSON.parse(String(init?.body))).toEqual(body);
+		return Response.json(
+			{ job_id: 'job_atlas', status: 'running' },
+			{ status: 202 },
+		);
+	});
+	await expect(
+		api.atlas.continueInvestigation({
+			investigation_id,
+			idempotencyKey: 'continue-atlas',
+			...body,
+		}),
+	).resolves.toMatchObject({ job_id: 'job_atlas' });
+});
+
+it('drops Atlas raw tool payloads while preserving event metadata', async () => {
+	fetchMock.mockResolvedValueOnce(
+		Response.json({
+			events: [
+				{
+					id: 'evt_1',
+					payload: {
+						args: { password: 'fake' },
+						result: 'secret',
+						thinking: 'reasoning',
+						storage_ref: {},
+						event_id: 'evt_1',
+					},
+				},
+			],
+		}),
+	);
+	await expect(
+		api.atlas.getEvents({ investigation_id: 'investigation_1' }),
+	).resolves.toEqual({
+		events: [{ id: 'evt_1', payload: { event_id: 'evt_1' } }],
+	});
+});

@@ -9,11 +9,11 @@ import {
 	getSixtyfourOutputSchema,
 } from './endpoints/openapi-schema';
 
-it('initializes the schemas for all 99 supported v1 operations', () => {
+it('initializes the schemas for all 100 supported v1 operations', () => {
 	expect(
 		SixtyfourManifestSchema.safeParse(sixtyfourManifest).error?.issues ?? [],
 	).toEqual([]);
-	expect(sixtyfourOperations).toHaveLength(99);
+	expect(sixtyfourOperations).toHaveLength(100);
 	for (const { id } of sixtyfourOperations) {
 		expect(getSixtyfourInputSchema(id)).toBeDefined();
 		expect(getSixtyfourOutputSchema(id)).toBeDefined();
@@ -27,9 +27,7 @@ it('gates scheduled spending and file exports', () => {
 	expect(sixtyfourEndpointMeta['schedules.updateSchedule'].riskLevel).toBe(
 		'destructive',
 	);
-	expect(sixtyfourEndpointMeta['jobs.createJobDownloadLinks'].riskLevel).toBe(
-		'destructive',
-	);
+	expect(sixtyfourEndpointMeta['files.download'].riskLevel).toBe('destructive');
 	expect(sixtyfourEndpointMeta['jobs.getJob'].riskLevel).toBe('read');
 });
 

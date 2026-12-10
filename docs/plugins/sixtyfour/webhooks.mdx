@@ -18,6 +18,7 @@ The Sixtyfour plugin handles incoming webhooks. Point your provider’s subscrip
   - `succeeded` (`jobs.succeeded`)
 - `monitors`
   - `executionCompleted` (`monitors.executionCompleted`)
+  - `executionFailed` (`monitors.executionFailed`)
   - `fieldChanged` (`monitors.fieldChanged`)
   - `runCompleted` (`monitors.runCompleted`)
 - `workflows`
@@ -219,6 +220,43 @@ sixtyfour({
     webhookHooks: {
         monitors: {
             executionCompleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Execution Failed
+
+`monitors.executionFailed`
+
+Sixtyfour could not check one monitored row.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monitor_id` | `string` | Yes | — |
+| `type` | `monitor.execution.failed` | Yes | — |
+| `row_id` | `string` | Yes | — |
+| `event_group_id` | `string` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+sixtyfour({
+    webhookHooks: {
+        monitors: {
+            executionFailed: {
                 before(ctx, args) {
                     return { ctx, args };
                 },

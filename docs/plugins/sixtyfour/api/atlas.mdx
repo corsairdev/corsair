@@ -1,7 +1,7 @@
 ---
 title: "Sixtyfour API: Atlas"
 sidebarTitle: "Atlas"
-description: "Sixtyfour API reference for Atlas: 21 `sixtyfour.api.*` operations with input and output types."
+description: "Sixtyfour API reference for Atlas: 22 `sixtyfour.api.*` operations with input and output types."
 ---
 
 <Info>
@@ -12,12 +12,17 @@ Part of the [Sixtyfour API reference](/plugins/sixtyfour/api), which lists every
 
 `atlas.continueInvestigation`
 
-Run again in an investigation you have, building on its graph and workspace.
+Continue or resume one investigation. Reuse idempotencyKey to avoid a second paid run. The maximum research budget is 2,500 xhigh credits or 500 Scout credits. Org charts charge 20 credits per newly placed person without a published per-run cap.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.sixtyfour.api.atlas.continueInvestigation({ max_credits: 250, investigation_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+await corsair.sixtyfour.api.atlas.continueInvestigation({
+	max_credits: 250,
+	research_direction: 'Investigate recent publications.',
+	idempotencyKey: 'continue-example',
+	investigation_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+});
 ```
 
 **Input**
@@ -25,23 +30,16 @@ await corsair.sixtyfour.api.atlas.continueInvestigation({ max_credits: 250, inve
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `investigation_id` | `string` | Yes | Investigation id, as returned by list or by an xhigh enrichment. |
-| `engine` | `xhigh \| scout` | No | Research engine. `GET /v1/atlas/access` reports which ones this organization may run, and what each costs. |
-| `research_plan` | `string \| null` | No | Direction for this run. On a continue, what to look into next. |
-| `struct` | `object \| null` | No | Optional output schema. Atlas researches open-endedly into the workspace either way. |
-| `relentless` | `boolean` | No | Research until the budget runs out (the Atlas default). Set false to let a run with `struct` stop once every field is answered, charging the turns it used (at least one unit). |
-| `max_credits` | `number \| null` | No | How much research to buy, in credits (default: one unit of the engine price), up to 10 units. See [Credits & Pricing](/guides/credits-and-pricing). |
-| `max_minutes` | `number \| null` | No | The most minutes of research time; waiting to retry does not count. When reached, the run writes up its findings, which can take a few minutes, and is charged only for the research it used. Default: no limit. |
-| `dispatch_id` | `string \| null` | No | An idempotency key you generate. A retry with the same key returns the run already started instead of starting and charging a second one. |
-
-<AccordionGroup>
-<Accordion title="struct full type">
-
-```text
-{
-} | null
-```
-</Accordion>
-</AccordionGroup>
+| `idempotencyKey` | `string` | Yes | — |
+| `resume` | `boolean` | No | — |
+| `research_direction` | `string \| null` | No | — |
+| `engine` | `xhigh \| scout \| null` | No | — |
+| `relentless` | `boolean \| null` | No | — |
+| `max_credits` | `number \| null` | No | — |
+| `max_minutes` | `number \| null` | No | — |
+| `use_saved_instructions` | `boolean` | No | — |
+| `keep_direction` | `boolean` | No | — |
+| `files` | `string[]` | No | Uploaded file_&lt;uuid&gt; IDs or bare UUIDs. |
 
 
 
@@ -49,18 +47,62 @@ await corsair.sixtyfour.api.atlas.continueInvestigation({ max_credits: 250, inve
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `task_id` | `string \| null` | No | Poll with `GET /v1/jobs/{job_id}`. |
-| `status` | `string \| null` | No | — |
-| `investigation` | `object \| null` | No | The Atlas investigation a run belongs to: its ID and a link to open it in the Sixtyfour app. Its files, findings and graph are served by the /v1/atlas endpoints. |
+| `job_id` | `string \| null` | No | Job identifier, normally prefixed with `job_`. Store it exactly as returned. GET /v1/jobs/&#123;job_id&#125; also accepts IDs returned by unversioned endpoints. |
+| `status` | `string \| null` | No | Current Job status. Stop polling on `succeeded`, `failed` or `canceled`. |
+| `created_at` | `string \| null` | No | UTC timestamp when the job was created, in ISO 8601 format. |
+| `next_poll_after` | `number \| null \| null` | No | Seconds before the next poll. Present only while the Job is queued or running. |
+| `progress` | `object \| null` | No | Operation-specific progress while queued or running; omitted when unavailable. |
+| `result` | `any \| null` | No | Successful output when available; bulk jobs may return download links. |
+| `error` | `object \| null` | No | Failure details when available; omitted otherwise. |
+| `feedback` | `string \| null \| null` | No | Feedback instructions naming this public Job, accepted by POST /v1/feedback. |
+| `output_fields` | `string[] \| null \| null` | No | Fields belonging to standalone intelligence structured data, including echoed input fields. |
+| `run_id` | `string \| null \| null` | No | Execution attempt identifier, when available. |
+| `workspace_url` | `string \| null \| null` | No | Browser link to the run workspace, when available. |
+| `contact_types` | `string[] \| null \| null` | No | Contact lookups requested by this Job, in execution order. |
+| `investigation` | `object \| null` | No | Atlas investigation this research run belongs to. |
+| `completed_at` | `string \| null \| null` | No | UTC time the Job completed, when available. |
+| `operation` | `string \| null` | No | — |
+| `counts` | `object \| null` | No | Input record counts, when available. |
+| `charge_credits` | `number \| null \| null` | No | Net credits captured at retrieval, including refunds. May change after the Job finishes; null when unavailable, unknown, or withheld by spend permissions. |
 
 <AccordionGroup>
+<Accordion title="progress full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  error_code?: string | null,
+  detail?: string | null
+} | null | null
+```
+</Accordion>
+
 <Accordion title="investigation full type">
 
 ```text
 {
-  id?: string | null,
+  investigation_id?: string | null,
   workspace_url?: string | null
-} | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="counts full type">
+
+```text
+{
+  total?: number | null,
+  succeeded?: number | null,
+  failed?: number | null,
+  pending?: number | null
+} | null | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -75,7 +117,7 @@ await corsair.sixtyfour.api.atlas.continueInvestigation({ max_credits: 250, inve
 
 Every email address, phone number, IP address, name, organization, account and domain the investigation's live findings name, one row each: its `Type`, `Value` and `Confidence`, whom it is `About` and how (`Relation`), a `Source URL`, the `Finding` that names it with its `Finding ID`, and when it was `First Seen`. Retired findings are left out. Emails and IP addresses are also read from findings about something else; those rows leave `About` and `Relation` empty.
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
 await corsair.sixtyfour.api.atlas.exportIdentifiers({ investigation_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
@@ -110,9 +152,9 @@ await corsair.sixtyfour.api.atlas.exportIdentifiers({ investigation_id: '3f0e6a2
 
 `atlas.generateReport`
 
-Start writing a PDF report from the current findings, or join the build already running. An up-to-date report returns `completed` with `cached: true`. Poll `GET …/report` until it is `completed` and `follow_up` is `false`, then download `…/report.pdf`.
+Start or re-use the free PDF build from current findings. Use atlas.getCurrentReportPdf to obtain the latest report and retry interval.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.sixtyfour.api.atlas.generateReport({ retry_failed: true, investigation_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
@@ -184,11 +226,58 @@ await corsair.sixtyfour.api.atlas.getAtlasAccess({});
 
 ---
 
+## getCurrentReportPdf
+
+`atlas.getCurrentReportPdf`
+
+Read the latest Atlas report PDF, including its freshness headers. While a build runs, the result gives the retry interval. Start a missing report with atlas.generateReport.
+
+**Risk:** `read`
+
+```ts
+await corsair.sixtyfour.api.atlas.getCurrentReportPdf({ investigation_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `investigation_id` | `string` | Yes | Investigation id, as returned by list or by an xhigh enrichment. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  reportAsOf?: string,
+  reportCurrent?: boolean
+} | {
+  status: pending,
+  retryAfterSeconds?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
 ## getEvents
 
 `atlas.getEvents`
 
-The agents' sessions and turn summaries, oldest first. With activity access, also includes tool events; when an event's `payload.args`, `payload.result` and `payload.thinking` are all null, read its full payload from `GET …/events/{event_id}/payload`. For a live feed, use `GET …/events/stream`. Omit `before` to page forward from the start. Use `before=latest` to page backward; each window is oldest first.
+Read paged Atlas sessions, turn summaries and tool event metadata. Raw tool inputs, outputs and reasoning are removed from payloads.
 
 **Risk:** `read`
 
@@ -235,11 +324,7 @@ await corsair.sixtyfour.api.atlas.getEvents({ investigation_id: '3f0e6a2c-8b1d-4
   ok?: boolean | null | null,
   created_at?: string | null,
   payload?: {
-    event_id?: string | null | null,
-    args?: any | null,
-    result?: string | null | null,
-    thinking?: string | null | null,
-    storage_ref?: Record<string, any> | null | null
+    event_id?: string | null | null
   } | null | null
 }[] | null
 ```
@@ -355,7 +440,7 @@ await corsair.sixtyfour.api.atlas.getGraph({ investigation_id: '3f0e6a2c-8b1d-4c
 
 Downloads an earlier report's stored PDF. X-Report-Name contains its URL-encoded name.
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
 await corsair.sixtyfour.api.atlas.getHistoryPdf({ report_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', investigation_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
@@ -459,13 +544,38 @@ await corsair.sixtyfour.api.atlas.getInvestigation({ investigation_id: '3f0e6a2c
 
 ---
 
+## getOutput
+
+`atlas.getOutput`
+
+Read the latest structured output for the investigation, including org chart people, teams, and reporting relationships. Org chart relationship certainty and its confidence entries are omitted. Empty data means the current run has not published output yet.
+
+**Risk:** `read`
+
+```ts
+await corsair.sixtyfour.api.atlas.getOutput({ investigation_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `investigation_id` | `string` | Yes | Investigation id, as returned by list or by an xhigh enrichment. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
 ## getReportDocument
 
 `atlas.getReportDocument`
 
 Reads the latest published report without forcing a rewrite. If none exists, starts a build unless cached_only is true.
 
-**Risk:** `read`
+**Risk:** `write`
 
 ```ts
 await corsair.sixtyfour.api.atlas.getReportDocument({ investigation_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
@@ -631,31 +741,6 @@ await corsair.sixtyfour.api.atlas.getReportStatus({ investigation_id: '3f0e6a2c-
 | `byte_size` | `number \| null` | No | — |
 | `follow_up` | `boolean \| null` | No | True when this build covers findings from before your request: one more build, from the newest findings, starts when it ends. |
 
-
-
----
-
-## investigationOutput
-
-`atlas.investigationOutput`
-
-Read the latest structured output for the investigation, including org chart people, teams, and reporting relationships. Org chart relationship certainty and its confidence entries are omitted. Empty data means the current run has not published output yet.
-
-**Risk:** `read`
-
-```ts
-await corsair.sixtyfour.api.atlas.investigationOutput({ investigation_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `investigation_id` | `string` | Yes | Investigation id, as returned by list or by an xhigh enrichment. |
-
-
-
-**Output:** _empty object_
 
 
 ---
@@ -944,7 +1029,7 @@ await corsair.sixtyfour.api.atlas.listLinks({ investigation_id: '3f0e6a2c-8b1d-4
 
 Rewrites the report using feedback and evidence uploaded by the caller. People may use their own uploads; API keys may use only files uploaded by that key. An empty feedback string clears the custom brief. Requires Idempotency-Key; unchanged retries return the accepted job. New revisions wait until research finishes.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.sixtyfour.api.atlas.reviseReport({
@@ -988,14 +1073,14 @@ await corsair.sixtyfour.api.atlas.reviseReport({
 
 `atlas.startBatch`
 
-One balance check covers all new runs; results follow input order. Replayed dispatches cost nothing extra. Attached files must be uploaded by the caller: API keys may attach only files uploaded by that same key, and people may attach only their own uploads.
+Start up to 10 Atlas investigations, up to 25,000 total xhigh credits or 5,000 Scout credits for ordinary research. Org charts charge 20 credits per unique person placed and have no per-run cap.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.sixtyfour.api.atlas.startBatch({
 	leads: [{
-		lead_info: { name: 'Ada Lovelace' },
+		lead_info: { name: 'Jane Doe', company: 'Acme' },
 		dispatch_id: 'customer-lead-001',
 	}],
 });
@@ -1099,7 +1184,7 @@ await corsair.sixtyfour.api.atlas.startBatch({
 
 `atlas.startInvestigation`
 
-Start researching a subject in a new Atlas investigation. The investigation is returned at once, so its workspace and graph can be read while the run works. It belongs to your credential's team, which decides who else can see it.
+Start one Atlas investigation. Individual research runs cost at most 2,500 xhigh credits or 500 Scout credits. Org charts charge 20 credits per unique person placed with no per-run cap.
 
 **Risk:** `destructive`
 

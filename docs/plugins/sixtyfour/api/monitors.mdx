@@ -174,7 +174,7 @@ await corsair.sixtyfour.api.monitors.cancelMonitor({ monitor_id: '3f0e6a2c-8b1d-
 
 `monitors.createMonitor`
 
-Creates a monitor that checks a table of companies or people on a schedule and reports the fields that changed. Each check is charged per row at the monitor's `tier`. A check your balance cannot cover is reported as failed.
+Create a monitor for up to 25 rows. Each check costs up to 50 credits per row at xhigh, and Atlas monitors can cost 250 credits per check. Charges recur on the configured schedule.
 
 **Risk:** `destructive`
 
@@ -206,7 +206,7 @@ await corsair.sixtyfour.api.monitors.createMonitor({
 | `tier` | `micro \| low \| medium \| high \| xhigh \| sentinel` | No | Research depth for each check. Ignored for LinkedIn monitors. Default: low. |
 | `criteria` | `Record<string, string>` | No | Alert conditions, as an object of watched field key to a sentence. A change in that field is reported only when it meets the condition. Default: no conditions. LinkedIn monitors only. |
 | `webhook_url` | `string \| null` | No | HTTPS URL that receives the monitor's events. |
-| `webhook_event_types` | `string[] \| null` | No | Events sent to `webhook_url`. Default: `["monitor.field.changed"]`. |
+| `webhook_event_types` | `(monitor.field.changed \| monitor.execution.completed \| monitor.execution.failed \| monitor.run.completed)[] \| null` | No | Events sent to `webhook_url`. Default: `["monitor.field.changed"]`. |
 | `metadata` | `object \| null` | No | Your own data to store on the monitor. The atlas_monitor key is reserved for server-managed Atlas configuration. |
 | `is_active` | `boolean` | No | If true, the monitor runs on its schedule. If false, it is saved paused. Default: true. |
 | `atlas` | `object \| null` | No | Create an Atlas monitor from an investigation_id or a query for a new investigation. No preparation call is needed. fields is optional; omit it for written updates. |
@@ -302,7 +302,7 @@ await corsair.sixtyfour.api.monitors.createMonitor({
 
 Downloads the whole table as it was at one point in time, as CSV.
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
 await corsair.sixtyfour.api.monitors.downloadSnapshot({ monitor_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', as_of: '2026-04-09T10:00:00Z' });
@@ -340,7 +340,7 @@ await corsair.sixtyfour.api.monitors.downloadSnapshot({ monitor_id: '3f0e6a2c-8b
 
 Downloads several snapshots as one ZIP archive with a CSV per snapshot.
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
 await corsair.sixtyfour.api.monitors.exportSnapshots({ monitor_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', end: '2026-01-31T23:59:59Z', start: '2026-01-01T00:00:00Z' });
@@ -498,16 +498,16 @@ await corsair.sixtyfour.api.monitors.getMonitorRow({ monitor_id: '3f0e6a2c-8b1d-
 
 ---
 
-## investigationMonitors
+## listForInvestigation
 
-`monitors.investigationMonitors`
+`monitors.listForInvestigation`
 
 Lists visible monitors attached to this investigation, including their settings and edit permission. Includes paused and stopped monitors; follow next_cursor to continue.
 
 **Risk:** `read`
 
 ```ts
-await corsair.sixtyfour.api.monitors.investigationMonitors({ investigation_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+await corsair.sixtyfour.api.monitors.listForInvestigation({ investigation_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
 ```
 
 **Input**
@@ -953,6 +953,63 @@ await corsair.sixtyfour.api.monitors.listSnapshots({ monitor_id: '3f0e6a2c-8b1d-
 
 ---
 
+## listUpdates
+
+`monitors.listUpdates`
+
+Changes visible to this caller, newest first. Requires Atlas monitoring access. Filter by investigation or folder; follow next_cursor even after an empty page.
+
+**Risk:** `read`
+
+```ts
+await corsair.sixtyfour.api.monitors.listUpdates({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `investigation_id` | `string \| null` | No | — |
+| `folder_id` | `string \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `page_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | Pass as cursor to continue. A page can be empty while next_cursor is set when access or folder filters hide its events. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  event_id?: string | null,
+  event_group_id?: string | null,
+  monitor_id?: string | null,
+  investigation_id?: string | null,
+  investigation_name?: string | null,
+  folder_id?: string | null | null,
+  field?: string | null | null,
+  previous_value?: string | null | null,
+  current_value?: string | null | null,
+  payload?: {
+  } | null | null,
+  created_at?: string | null,
+  unread?: boolean | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## markRead
 
 `monitors.markRead`
@@ -984,16 +1041,16 @@ await corsair.sixtyfour.api.monitors.markRead({ event_id: '3f0e6a2c-8b1d-4c7e-9a
 
 ---
 
-## prepareAtlasMonitorEndpoint
+## prepareAtlas
 
-`monitors.prepareAtlasMonitorEndpoint`
+`monitors.prepareAtlas`
 
 Saves monitor settings for an existing Atlas investigation without running research. Prefer creating directly with atlas.investigation_id on POST /v1/monitors; preparation remains available for existing clients.
 
 **Risk:** `write`
 
 ```ts
-await corsair.sixtyfour.api.monitors.prepareAtlasMonitorEndpoint({ instruction: 'Track changes in the company’s executive team.', investigation_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+await corsair.sixtyfour.api.monitors.prepareAtlas({ instruction: 'Track changes in the company’s executive team.', investigation_id: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
 ```
 
 **Input**
@@ -1058,7 +1115,7 @@ Record<string, {
 
 `monitors.startMonitorRun`
 
-Checks every active row now, without waiting for the schedule. Charged like a scheduled check.
+Start a monitor run without waiting for the next scheduled check. The per-row charge follows the monitor tier, up to 50 credits per xhigh row or 250 credits per Atlas check.
 
 **Risk:** `destructive`
 
@@ -1108,7 +1165,7 @@ await corsair.sixtyfour.api.monitors.updateMonitor({ monitor_id: '3f0e6a2c-8b1d-
 | `frequency` | `string \| null` | No | New check frequency. Omit to keep the current one. |
 | `tier` | `micro \| low \| medium \| high \| xhigh \| sentinel \| null` | No | New research depth. Omit to keep the current one. |
 | `webhook_url` | `string \| null` | No | New webhook URL. Omit to keep the current one. |
-| `webhook_event_types` | `string[] \| null` | No | Replaces the events sent to `webhook_url`. Omit to keep the current ones. |
+| `webhook_event_types` | `(monitor.field.changed \| monitor.execution.completed \| monitor.execution.failed \| monitor.run.completed)[] \| null` | No | Replaces the events sent to `webhook_url`. Omit to keep the current ones. |
 | `metadata` | `object \| null` | No | Replaces your metadata while preserving server-managed Atlas configuration. Omit to keep the current value. |
 | `criteria` | `Record<string, string>` | No | Replaces every alert condition. Send `{}` to clear them. Omit to keep the current ones. LinkedIn monitors only. |
 | `is_active` | `boolean \| null` | No | If false, pauses the monitor. If true, resumes it. Omit to leave it unchanged. |
@@ -1230,63 +1287,6 @@ await corsair.sixtyfour.api.monitors.updateMonitorRow({ monitor_id: '3f0e6a2c-8b
 ```text
 {
 } | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## updates
-
-`monitors.updates`
-
-Changes visible to this caller, newest first. Requires Atlas monitoring access. Filter by investigation or folder; follow next_cursor even after an empty page.
-
-**Risk:** `read`
-
-```ts
-await corsair.sixtyfour.api.monitors.updates({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `investigation_id` | `string \| null` | No | — |
-| `folder_id` | `string \| null` | No | — |
-| `cursor` | `string \| null` | No | — |
-| `page_size` | `number` | No | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `items` | `object[] \| null` | No | — |
-| `next_cursor` | `string \| null \| null` | No | Pass as cursor to continue. A page can be empty while next_cursor is set when access or folder filters hide its events. |
-
-<AccordionGroup>
-<Accordion title="items full type">
-
-```text
-{
-  event_id?: string | null,
-  event_group_id?: string | null,
-  monitor_id?: string | null,
-  investigation_id?: string | null,
-  investigation_name?: string | null,
-  folder_id?: string | null | null,
-  field?: string | null | null,
-  previous_value?: string | null | null,
-  current_value?: string | null | null,
-  payload?: {
-  } | null | null,
-  created_at?: string | null,
-  unread?: boolean | null | null
-}[] | null
 ```
 </Accordion>
 </AccordionGroup>

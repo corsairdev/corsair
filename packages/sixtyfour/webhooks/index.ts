@@ -93,6 +93,11 @@ const executionCompleted = monitor.extend({
 	row_id: z.string().min(1),
 	event_group_id: z.string().min(1),
 });
+const executionFailed = monitor.extend({
+	type: z.literal('monitor.execution.failed'),
+	row_id: z.string().min(1),
+	event_group_id: z.string().min(1),
+});
 const runCompleted = monitor.extend({
 	type: z.literal('monitor.run.completed'),
 	run_id: z.string().min(1),
@@ -128,6 +133,10 @@ export const sixtyfourWebhooksNested = {
 			executionCompleted,
 			(body) => body.type === 'monitor.execution.completed',
 		),
+		executionFailed: event(
+			executionFailed,
+			(body) => body.type === 'monitor.execution.failed',
+		),
 		runCompleted: event(
 			runCompleted,
 			(body) => body.type === 'monitor.run.completed',
@@ -160,6 +169,10 @@ export const sixtyfourWebhookSchemas = {
 	'monitors.executionCompleted': {
 		description: 'Sixtyfour finished checking one monitored row.',
 		payload: executionCompleted,
+	},
+	'monitors.executionFailed': {
+		description: 'Sixtyfour could not check one monitored row.',
+		payload: executionFailed,
 	},
 	'monitors.runCompleted': {
 		description: 'Sixtyfour finished a whole monitor run.',
@@ -208,6 +221,7 @@ export function protectSixtyfourWebhookHooks(hooks: Hooks): Hooks {
 		monitors: {
 			fieldChanged: guardHook(hooks.monitors?.fieldChanged),
 			executionCompleted: guardHook(hooks.monitors?.executionCompleted),
+			executionFailed: guardHook(hooks.monitors?.executionFailed),
 			runCompleted: guardHook(hooks.monitors?.runCompleted),
 		},
 	};

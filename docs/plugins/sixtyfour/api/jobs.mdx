@@ -1,7 +1,7 @@
 ---
 title: "Sixtyfour API: Jobs"
 sidebarTitle: "Jobs"
-description: "Sixtyfour API reference for Jobs: 6 `sixtyfour.api.*` operations with input and output types."
+description: "Sixtyfour API reference for Jobs: 5 `sixtyfour.api.*` operations with input and output types."
 ---
 
 <Info>
@@ -89,51 +89,6 @@ await corsair.sixtyfour.api.jobs.cancelJob({ job_id: 'job_3f8b2c1e-9d4a-4c1b-8e2
   failed?: number | null,
   pending?: number | null
 } | null | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## createJobDownloadLinks
-
-`jobs.createJobDownloadLinks`
-
-Creates private download links valid for up to ten minutes for the highest result block's downloadable CSV and NDJSON files. Requires a signed-in person with export access to the Job. API keys and organization machine clients cannot mint these links; download the Job's existing `download_url` with your own API key instead. Uses the file-download rate limit.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.sixtyfour.api.jobs.createJobDownloadLinks({ job_id: 'job_3f8b2c1e-9d4a-4c1b-8e2f-6a7b5c4d3e21' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `job_id` | `string` | Yes | — |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `files` | `object[] \| null` | No | Download links for the highest result block, in result order. |
-
-<AccordionGroup>
-<Accordion title="files full type">
-
-```text
-{
-  filename?: string | null,
-  content_type?: string | null,
-  row_count?: number | null,
-  url?: string | null,
-  expires_at?: string | null
-}[] | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -365,7 +320,7 @@ await corsair.sixtyfour.api.jobs.listJobs({});
 
 `jobs.startExport`
 
-Exports Job results or list members to CSV, JSON or NDJSON.
+Start an export of Job results or list members to CSV, JSON or NDJSON. Poll jobs.getJob for the file ID, then use files.download.
 
 **Risk:** `destructive`
 

@@ -20,13 +20,14 @@ export const sixtyfourEndpointsNested = {
 		getAtlasAccess: op('atlas.getAtlasAccess'),
 		getEvents: op('atlas.getEvents'),
 		getGraph: op('atlas.getGraph'),
+		getCurrentReportPdf: op('atlas.getCurrentReportPdf'),
 		getHistoryPdf: op('atlas.getHistoryPdf'),
 		getInvestigation: op('atlas.getInvestigation'),
 		getReportDocument: op('atlas.getReportDocument'),
 		getReportHistory: op('atlas.getReportHistory'),
 		getReportJob: op('atlas.getReportJob'),
 		getReportStatus: op('atlas.getReportStatus'),
-		investigationOutput: op('atlas.investigationOutput'),
+		getOutput: op('atlas.getOutput'),
 		listFileEntries: op('atlas.listFileEntries'),
 		listFiles: op('atlas.listFiles'),
 		listFindings: op('atlas.listFindings'),
@@ -54,6 +55,7 @@ export const sixtyfourEndpointsNested = {
 	},
 	files: {
 		createFile: op('files.createFile'),
+		download: op('files.download'),
 		getFile: op('files.getFile'),
 		getFiles: op('files.getFiles'),
 		removeFile: op('files.removeFile'),
@@ -66,7 +68,6 @@ export const sixtyfourEndpointsNested = {
 	},
 	jobs: {
 		cancelJob: op('jobs.cancelJob'),
-		createJobDownloadLinks: op('jobs.createJobDownloadLinks'),
 		getJob: op('jobs.getJob'),
 		listJobItems: op('jobs.listJobItems'),
 		listJobs: op('jobs.listJobs'),
@@ -88,7 +89,7 @@ export const sixtyfourEndpointsNested = {
 		exportSnapshots: op('monitors.exportSnapshots'),
 		getMonitor: op('monitors.getMonitor'),
 		getMonitorRow: op('monitors.getMonitorRow'),
-		investigationMonitors: op('monitors.investigationMonitors'),
+		listForInvestigation: op('monitors.listForInvestigation'),
 		listLatestChanges: op('monitors.listLatestChanges'),
 		listLinkedinFields: op('monitors.listLinkedinFields'),
 		listMonitorRows: op('monitors.listMonitorRows'),
@@ -98,11 +99,11 @@ export const sixtyfourEndpointsNested = {
 		listRunChanges: op('monitors.listRunChanges'),
 		listSnapshots: op('monitors.listSnapshots'),
 		markRead: op('monitors.markRead'),
-		prepareAtlasMonitorEndpoint: op('monitors.prepareAtlasMonitorEndpoint'),
+		prepareAtlas: op('monitors.prepareAtlas'),
 		startMonitorRun: op('monitors.startMonitorRun'),
 		updateMonitor: op('monitors.updateMonitor'),
 		updateMonitorRow: op('monitors.updateMonitorRow'),
-		updates: op('monitors.updates'),
+		listUpdates: op('monitors.listUpdates'),
 	},
 	schedules: {
 		createSchedule: op('schedules.createSchedule'),
@@ -153,15 +154,16 @@ export const sixtyfourEndpointSchemas = {
 	'atlas.getAtlasAccess': sixtyfourSchemaEntry('atlas.getAtlasAccess'),
 	'atlas.getEvents': sixtyfourSchemaEntry('atlas.getEvents'),
 	'atlas.getGraph': sixtyfourSchemaEntry('atlas.getGraph'),
+	'atlas.getCurrentReportPdf': sixtyfourSchemaEntry(
+		'atlas.getCurrentReportPdf',
+	),
 	'atlas.getHistoryPdf': sixtyfourSchemaEntry('atlas.getHistoryPdf'),
 	'atlas.getInvestigation': sixtyfourSchemaEntry('atlas.getInvestigation'),
 	'atlas.getReportDocument': sixtyfourSchemaEntry('atlas.getReportDocument'),
 	'atlas.getReportHistory': sixtyfourSchemaEntry('atlas.getReportHistory'),
 	'atlas.getReportJob': sixtyfourSchemaEntry('atlas.getReportJob'),
 	'atlas.getReportStatus': sixtyfourSchemaEntry('atlas.getReportStatus'),
-	'atlas.investigationOutput': sixtyfourSchemaEntry(
-		'atlas.investigationOutput',
-	),
+	'atlas.getOutput': sixtyfourSchemaEntry('atlas.getOutput'),
 	'atlas.listFileEntries': sixtyfourSchemaEntry('atlas.listFileEntries'),
 	'atlas.listFiles': sixtyfourSchemaEntry('atlas.listFiles'),
 	'atlas.listFindings': sixtyfourSchemaEntry('atlas.listFindings'),
@@ -189,6 +191,7 @@ export const sixtyfourEndpointSchemas = {
 	'feedback.listFeedback': sixtyfourSchemaEntry('feedback.listFeedback'),
 	'feedback.sendFeedback': sixtyfourSchemaEntry('feedback.sendFeedback'),
 	'files.createFile': sixtyfourSchemaEntry('files.createFile'),
+	'files.download': sixtyfourSchemaEntry('files.download'),
 	'files.getFile': sixtyfourSchemaEntry('files.getFile'),
 	'files.getFiles': sixtyfourSchemaEntry('files.getFiles'),
 	'files.removeFile': sixtyfourSchemaEntry('files.removeFile'),
@@ -205,9 +208,6 @@ export const sixtyfourEndpointSchemas = {
 		'intelligence.verifyBusiness',
 	),
 	'jobs.cancelJob': sixtyfourSchemaEntry('jobs.cancelJob'),
-	'jobs.createJobDownloadLinks': sixtyfourSchemaEntry(
-		'jobs.createJobDownloadLinks',
-	),
 	'jobs.getJob': sixtyfourSchemaEntry('jobs.getJob'),
 	'jobs.listJobItems': sixtyfourSchemaEntry('jobs.listJobItems'),
 	'jobs.listJobs': sixtyfourSchemaEntry('jobs.listJobs'),
@@ -229,8 +229,8 @@ export const sixtyfourEndpointSchemas = {
 	'monitors.exportSnapshots': sixtyfourSchemaEntry('monitors.exportSnapshots'),
 	'monitors.getMonitor': sixtyfourSchemaEntry('monitors.getMonitor'),
 	'monitors.getMonitorRow': sixtyfourSchemaEntry('monitors.getMonitorRow'),
-	'monitors.investigationMonitors': sixtyfourSchemaEntry(
-		'monitors.investigationMonitors',
+	'monitors.listForInvestigation': sixtyfourSchemaEntry(
+		'monitors.listForInvestigation',
 	),
 	'monitors.listLatestChanges': sixtyfourSchemaEntry(
 		'monitors.listLatestChanges',
@@ -245,15 +245,13 @@ export const sixtyfourEndpointSchemas = {
 	'monitors.listRunChanges': sixtyfourSchemaEntry('monitors.listRunChanges'),
 	'monitors.listSnapshots': sixtyfourSchemaEntry('monitors.listSnapshots'),
 	'monitors.markRead': sixtyfourSchemaEntry('monitors.markRead'),
-	'monitors.prepareAtlasMonitorEndpoint': sixtyfourSchemaEntry(
-		'monitors.prepareAtlasMonitorEndpoint',
-	),
+	'monitors.prepareAtlas': sixtyfourSchemaEntry('monitors.prepareAtlas'),
 	'monitors.startMonitorRun': sixtyfourSchemaEntry('monitors.startMonitorRun'),
 	'monitors.updateMonitor': sixtyfourSchemaEntry('monitors.updateMonitor'),
 	'monitors.updateMonitorRow': sixtyfourSchemaEntry(
 		'monitors.updateMonitorRow',
 	),
-	'monitors.updates': sixtyfourSchemaEntry('monitors.updates'),
+	'monitors.listUpdates': sixtyfourSchemaEntry('monitors.listUpdates'),
 	'schedules.createSchedule': sixtyfourSchemaEntry('schedules.createSchedule'),
 	'schedules.deleteSchedule': sixtyfourSchemaEntry('schedules.deleteSchedule'),
 	'schedules.getSchedule': sixtyfourSchemaEntry('schedules.getSchedule'),
@@ -297,17 +295,17 @@ export const sixtyfourEndpointMeta = {
 	'atlas.continueInvestigation': {
 		riskLevel: 'destructive',
 		description:
-			'Run again in an investigation you have, building on its graph and workspace.',
+			'Continue or resume one investigation. Reuse idempotencyKey to avoid a second paid run. The maximum research budget is 2,500 xhigh credits or 500 Scout credits. Org charts charge 20 credits per newly placed person without a published per-run cap.',
 	},
 	'atlas.exportIdentifiers': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
 			"Every email address, phone number, IP address, name, organization, account and domain the investigation's live findings name, one row each: its `Type`, `Value` and `Confidence`, whom it is `About` and how (`Relation`), a `Source URL`, the `Finding` that names it with its `Finding ID`, and when it was `First Seen`. Retired findings are left out. Emails and IP addresses are also read from findings about something else; those rows leave `About` and `Relation` empty.",
 	},
 	'atlas.generateReport': {
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
-			'Start writing a PDF report from the current findings, or join the build already running. An up-to-date report returns `completed` with `cached: true`. Poll `GET …/report` until it is `completed` and `follow_up` is `false`, then download `…/report.pdf`.',
+			'Start or re-use the free PDF build from current findings. Use atlas.getCurrentReportPdf to obtain the latest report and retry interval.',
 	},
 	'atlas.getAtlasAccess': {
 		riskLevel: 'read',
@@ -317,15 +315,20 @@ export const sixtyfourEndpointMeta = {
 	'atlas.getEvents': {
 		riskLevel: 'read',
 		description:
-			"The agents' sessions and turn summaries, oldest first. With activity access, also includes tool events; when an event's `payload.args`, `payload.result` and `payload.thinking` are all null, read its full payload from `GET …/events/{event_id}/payload`. For a live feed, use `GET …/events/stream`. Omit `before` to page forward from the start. Use `before=latest` to page backward; each window is oldest first.",
+			'Read paged Atlas sessions, turn summaries and tool event metadata. Raw tool inputs, outputs and reasoning are removed from payloads.',
 	},
 	'atlas.getGraph': {
 		riskLevel: 'read',
 		description:
 			'The attribution graph: `nodes` (findings with source URLs and quotes) and `edges` (confidence-weighted links).',
 	},
+	'atlas.getCurrentReportPdf': {
+		riskLevel: 'read',
+		description:
+			'Read the latest Atlas report PDF, including its freshness headers. While a build runs, the result gives the retry interval. Start a missing report with atlas.generateReport.',
+	},
 	'atlas.getHistoryPdf': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
 			"Downloads an earlier report's stored PDF. X-Report-Name contains its URL-encoded name.",
 	},
@@ -335,7 +338,7 @@ export const sixtyfourEndpointMeta = {
 			'One investigation, in the shape `GET /v1/atlas/investigations` lists: its name, status, subject (`lead_info`), cost and, when another team shared it with yours, who shared it.',
 	},
 	'atlas.getReportDocument': {
-		riskLevel: 'read',
+		riskLevel: 'write',
 		description:
 			'Reads the latest published report without forcing a rewrite. If none exists, starts a build unless cached_only is true.',
 	},
@@ -354,7 +357,7 @@ export const sixtyfourEndpointMeta = {
 		description:
 			'The most recent report job. 404 until generation has been requested.',
 	},
-	'atlas.investigationOutput': {
+	'atlas.getOutput': {
 		riskLevel: 'read',
 		description:
 			'Read the latest structured output for the investigation, including org chart people, teams, and reporting relationships. Org chart relationship certainty and its confidence entries are omitted. Empty data means the current run has not published output yet.',
@@ -383,19 +386,19 @@ export const sixtyfourEndpointMeta = {
 			'A bounded page of confidence-weighted links between findings, oldest first.',
 	},
 	'atlas.reviseReport': {
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Rewrites the report using feedback and evidence uploaded by the caller. People may use their own uploads; API keys may use only files uploaded by that key. An empty feedback string clears the custom brief. Requires Idempotency-Key; unchanged retries return the accepted job. New revisions wait until research finishes.',
 	},
 	'atlas.startBatch': {
 		riskLevel: 'destructive',
 		description:
-			'One balance check covers all new runs; results follow input order. Replayed dispatches cost nothing extra. Attached files must be uploaded by the caller: API keys may attach only files uploaded by that same key, and people may attach only their own uploads.',
+			'Start up to 10 Atlas investigations, up to 25,000 total xhigh credits or 5,000 Scout credits for ordinary research. Org charts charge 20 credits per unique person placed and have no per-run cap.',
 	},
 	'atlas.startInvestigation': {
 		riskLevel: 'destructive',
 		description:
-			"Start researching a subject in a new Atlas investigation. The investigation is returned at once, so its workspace and graph can be read while the run works. It belongs to your credential's team, which decides who else can see it.",
+			'Start one Atlas investigation. Individual research runs cost at most 2,500 xhigh credits or 500 Scout credits. Org charts charge 20 credits per unique person placed with no per-run cap.',
 	},
 	'connections.deleteConnection': {
 		riskLevel: 'destructive',
@@ -421,7 +424,7 @@ export const sixtyfourEndpointMeta = {
 	'contacts.find': {
 		riskLevel: 'destructive',
 		description:
-			'Start a contact job for up to 25 people. Work email, personal email and phone cost 0.5, 2 and 3 credits per result. Confirming discovered email addresses costs up to 0.1 credit per verification.',
+			'Start a contact job for up to 25 people. Work email, personal email and phone cost 0.5, 2 and 3 credits per result. Confirming discovered email addresses costs up to 0.1 credit per verification. The plugin cap permits up to 142.5 credits when all 25 requests yield all three contact types and verify both emails.',
 	},
 	'contacts.reverseLookup': {
 		riskLevel: 'destructive',
@@ -448,12 +451,17 @@ export const sixtyfourEndpointMeta = {
 	'files.createFile': {
 		riskLevel: 'write',
 		description:
-			'Uploads a CSV, JSON, JSONL or NDJSON file. Send a multipart file up to 45 MiB. For larger files, POST `{filename, bytes}`, PUT the file to `upload_url`, then POST `{upload_ticket}` to finish. Maximum: 100 MB and 100,000 rows. Finish the upload within two hours.',
+			'Upload one CSV, JSON, JSONL or NDJSON file as multipart up to 16 MiB.',
+	},
+	'files.download': {
+		riskLevel: 'destructive',
+		description:
+			'Download one accessible file up to 16 MiB. For export jobs, take the file ID from jobs.getJob after success. Corsair retrieves its fresh private URL and returns the file bytes.',
 	},
 	'files.getFile': {
 		riskLevel: 'read',
 		description:
-			'Reads file metadata and creates a fresh download URL valid for 15 minutes.',
+			'Read one file\u2019s metadata. Use files.download for the file contents.',
 	},
 	'files.getFiles': {
 		riskLevel: 'read',
@@ -466,9 +474,9 @@ export const sixtyfourEndpointMeta = {
 			'Removes a file from your library. Existing Jobs keep their data.',
 	},
 	'intelligence.enrichLinkedIn': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
-			'Request enrichment for one LinkedIn profile at up to 0.3 credits when data is returned.',
+			'Enrich a profile for 0.3 credits per request, including requests that find no profile.',
 	},
 	'intelligence.researchCompanies': {
 		riskLevel: 'destructive',
@@ -483,17 +491,12 @@ export const sixtyfourEndpointMeta = {
 	'intelligence.verifyBusiness': {
 		riskLevel: 'destructive',
 		description:
-			'Checks the facts you send about a business against public sources and finds the new facts you ask for, with the sources behind every answer.',
+			'Verify the supplied facts against public sources. An Agentic KYB check costs 50 credits per record.',
 	},
 	'jobs.cancelJob': {
 		riskLevel: 'destructive',
 		description:
 			'Requests cancellation. Finished Jobs stay unchanged. Completed work stays charged.',
-	},
-	'jobs.createJobDownloadLinks': {
-		riskLevel: 'destructive',
-		description:
-			"Creates private download links valid for up to ten minutes for the highest result block's downloadable CSV and NDJSON files. Requires a signed-in person with export access to the Job. API keys and organization machine clients cannot mint these links; download the Job's existing `download_url` with your own API key instead. Uses the file-download rate limit.",
 	},
 	'jobs.getJob': {
 		riskLevel: 'read',
@@ -510,7 +513,8 @@ export const sixtyfourEndpointMeta = {
 	},
 	'jobs.startExport': {
 		riskLevel: 'destructive',
-		description: 'Exports Job results or list members to CSV, JSON or NDJSON.',
+		description:
+			'Start an export of Job results or list members to CSV, JSON or NDJSON. Poll jobs.getJob for the file ID, then use files.download.',
 	},
 	'lists.createList': {
 		riskLevel: 'write',
@@ -553,15 +557,15 @@ export const sixtyfourEndpointMeta = {
 	'monitors.createMonitor': {
 		riskLevel: 'destructive',
 		description:
-			"Creates a monitor that checks a table of companies or people on a schedule and reports the fields that changed. Each check is charged per row at the monitor's `tier`. A check your balance cannot cover is reported as failed.",
+			'Create a monitor for up to 25 rows. Each check costs up to 50 credits per row at xhigh, and Atlas monitors can cost 250 credits per check. Charges recur on the configured schedule.',
 	},
 	'monitors.downloadSnapshot': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
 			'Downloads the whole table as it was at one point in time, as CSV.',
 	},
 	'monitors.exportSnapshots': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
 			'Downloads several snapshots as one ZIP archive with a CSV per snapshot.',
 	},
@@ -573,7 +577,7 @@ export const sixtyfourEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Returns one row and the current value of each watched field.',
 	},
-	'monitors.investigationMonitors': {
+	'monitors.listForInvestigation': {
 		riskLevel: 'read',
 		description:
 			'Lists visible monitors attached to this investigation, including their settings and edit permission. Includes paused and stopped monitors; follow next_cursor to continue.',
@@ -620,7 +624,7 @@ export const sixtyfourEndpointMeta = {
 		description:
 			'Marks this exact update as read for the signed-in user. Repeated calls are safe and do not mark later updates as read.',
 	},
-	'monitors.prepareAtlasMonitorEndpoint': {
+	'monitors.prepareAtlas': {
 		riskLevel: 'write',
 		description:
 			'Saves monitor settings for an existing Atlas investigation without running research. Prefer creating directly with atlas.investigation_id on POST /v1/monitors; preparation remains available for existing clients.',
@@ -628,7 +632,7 @@ export const sixtyfourEndpointMeta = {
 	'monitors.startMonitorRun': {
 		riskLevel: 'destructive',
 		description:
-			'Checks every active row now, without waiting for the schedule. Charged like a scheduled check.',
+			'Start a monitor run without waiting for the next scheduled check. The per-row charge follows the monitor tier, up to 50 credits per xhigh row or 250 credits per Atlas check.',
 	},
 	'monitors.updateMonitor': {
 		riskLevel: 'destructive',
@@ -640,7 +644,7 @@ export const sixtyfourEndpointMeta = {
 		description:
 			'Switches one row on or off. A row that is off is not checked and not charged.',
 	},
-	'monitors.updates': {
+	'monitors.listUpdates': {
 		riskLevel: 'read',
 		description:
 			'Changes visible to this caller, newest first. Requires Atlas monitoring access. Filter by investigation or folder; follow next_cursor even after an empty page.',
@@ -648,7 +652,7 @@ export const sixtyfourEndpointMeta = {
 	'schedules.createSchedule': {
 		riskLevel: 'destructive',
 		description:
-			'Creates a schedule that runs a workflow on a cron expression. Each run starts a Job, the same as running the workflow yourself. New scheduled runs appear in `GET /v1/jobs?workflow_id={workflow_id}` after a short delay. The schedule keeps running if the person who created it leaves the team.',
+			'Creates a schedule that runs a workflow on a cron expression. Each run starts a Job, the same as running the workflow yourself. New scheduled runs appear in `GET /v1/jobs?workflow_id={workflow_id}` after a short delay. The schedule keeps running if the person who created it leaves the team. Each scheduled run incurs the selected workflow’s own charges.',
 	},
 	'schedules.deleteSchedule': {
 		riskLevel: 'destructive',
@@ -748,7 +752,8 @@ export const sixtyfourEndpointMeta = {
 	},
 	'workflows.getWorkflow': {
 		riskLevel: 'read',
-		description: 'Returns a workflow and its definition.',
+		description:
+			'Read workflow metadata. The raw workflow definition is omitted.',
 	},
 	'workflows.listBlocks': {
 		riskLevel: 'read',

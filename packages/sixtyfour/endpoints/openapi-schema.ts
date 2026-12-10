@@ -467,6 +467,18 @@ export function getSixtyfourInputSchema(
 }
 
 function buildOutputSchema(operation: SixtyfourOperationDefinition): z.ZodType {
+	if (operation.id === 'atlas.getCurrentReportPdf') {
+		return z.union([
+			FileOutputSchema.extend({
+				reportAsOf: z.string().optional(),
+				reportCurrent: z.boolean().optional(),
+			}),
+			z.object({
+				status: z.literal('pending'),
+				retryAfterSeconds: z.number().nonnegative().optional(),
+			}),
+		]);
+	}
 	if (operation.response === 'file') return FileOutputSchema;
 	return schemaFromOpenApi(operation.output, 'response', definitionCache);
 }
