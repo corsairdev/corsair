@@ -1831,9 +1831,9 @@ export const amazonsellingpartnerEndpointMeta = {
 			'Creates a draft AWD outbound order with the specified products. The API returns the order ID for the newly created order and starts an async validation check on the outbound products. After the validation check, the order status transitions from `VALIDATING` to `ELIGIBLE/INELIGIBLE`. Body: orderPreferences, packagesToOutbound, productsToOutbound. Amazon allows createOutbound 1 call a second (burst 1).',
 	},
 	'awd.createReplenishmentOrder': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Creates an AWD replenishment order with given products to replenish. The API will return the order ID of the newly created order and also start an async validation check on the products to e. The order status will transition to ELIGIBLE/INELIGIBLE status from VALIDATING post validation check. Body: preferences, products.',
+			'Creates an AWD replenishment order with given products to replenish. The API will return the order ID of the newly created order and also start an async validation check on the products to e. The order status will transition to ELIGIBLE/INELIGIBLE status from VALIDATING post validation check. Body: preferences, products. With `preferences.confirmation` AUTO, Amazon confirms the order once it is eligible and moves the inventory to FBA, which carries fees, as awd.confirmReplenishmentOrder does; MANUAL (the default) leaves a draft.',
 	},
 	'awd.getInbound': {
 		riskLevel: 'read',
@@ -2476,7 +2476,7 @@ export const amazonsellingpartnerEndpointMeta = {
 	'fulfillmentOutbound.downloadDeliveryImage': {
 		riskLevel: 'read',
 		description:
-			"Downloads the delivery image (the carrier's photo at drop-off) of one package of a Multi-Channel Fulfillment order and returns its bytes, base64-encoded, with its media type. Amazon has it only after delivery, for some carriers and marketplaces. Files over 5 MB are refused. Query: packageNumber (required). Amazon allows downloadDeliveryImage 2 calls a second (burst 30).",
+			"Downloads the delivery image (the carrier's photo at drop-off) of one package of a Multi-Channel Fulfillment order and returns its bytes, base64-encoded, with its media type. Amazon has it only after delivery, for some carriers and marketplaces. Files over 25 MB are refused. Query: packageNumber (required). Amazon allows downloadDeliveryImage 2 calls a second (burst 30).",
 	},
 	'fulfillmentOutbound.downloadOrderDeliveryPhoto': {
 		riskLevel: 'read',
@@ -2804,9 +2804,9 @@ export const amazonsellingpartnerEndpointMeta = {
 			"Returns information about subscriptions of the specified notification type. You can use this API to retrieve all subscriptions when multiple subscriptions exist for a notification type (for example, when using filter expressions). The operation returns all subscriptions for the caller's party. `payloadVersion` is an optional parameter. When you do not provide `payloadVersion`, the operation returns subscriptions across all payload versions. Query: notificationTypes (required), payloadVersion, pageSize, nextToken. Amazon allows getSubscriptions 1 call a second (burst 5).",
 	},
 	'notifications.sendTestNotification': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			"Sends a mock notification of the specified type to your SQS. Body: destinationId, testNotification. Grantless: called with the app's own token (client credentials, scope sellingpartnerapi::notifications), not the seller's, so it needs the app's client secret on the integration. Amazon allows sendTestNotification 1 call a second (burst 5).",
+			"Sends a mock notification of the specified type to your SQS. Body: destinationId, testNotification. Grantless: called with the app's own token (client credentials, scope sellingpartnerapi::notifications), not the seller's, so it needs the app's client secret on the integration. Sends a mock notification to the app's SQS destination, as Amazon would a real one. Amazon allows sendTestNotification 1 call a second (burst 5).",
 	},
 	'orders.confirmShipment': {
 		riskLevel: 'destructive',
@@ -3288,7 +3288,7 @@ export const amazonsellingpartnerEndpointMeta = {
 	'support.downloadAttachment': {
 		riskLevel: 'read',
 		description:
-			"Downloads one attachment of a support case's contacts by its name (as support.listContacts lists it) and returns its bytes, base64-encoded, with its media type. It reads one page of 50 contacts: pass the nextToken from support.listContacts to look on a later page. Files over 5 MB are refused; open those in Seller Central. Query: nextToken, attachmentName (required). Amazon allows downloadAttachment 6 calls a minute (burst 10).",
+			"Downloads one attachment of a support case's contacts by its name (as support.listContacts lists it) and returns its bytes, base64-encoded, with its media type. It reads one page of 50 contacts: pass the nextToken from support.listContacts to look on a later page. When two contacts on the page hold files of the same name, pass the contactId too; it never guesses. Files over 25 MB are refused; open those in Seller Central. Query: nextToken, attachmentName (required), contactId. Amazon allows downloadAttachment 6 calls a minute (burst 10).",
 	},
 	'support.getCase': {
 		riskLevel: 'read',

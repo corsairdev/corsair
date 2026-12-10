@@ -894,18 +894,37 @@ export const AMAZON_SP_DOWNLOADS: Readonly<
 		kind: 'file',
 		query: { maxResults: 50 },
 		find: (answer, select) => {
-			for (const item of objectsIn(answer)) {
+			// Amazon names attachments only by file name, so two contacts can hold
+			// an `invoice.pdf` each: the contactId picks one, and none is guessed.
+			const found: AmazonSellingPartnerFoundLink[] = [];
+			const contacts = fieldOf(answer, 'contacts');
+			for (const contact of Array.isArray(contacts) ? contacts : []) {
 				if (
-					item.name === select.attachmentName &&
-					typeof item.downloadUrl === 'string'
+					select.contactId !== undefined &&
+					fieldOf(contact, 'contactId') !== select.contactId
 				) {
-					return { url: item.downloadUrl, fileName: String(item.name) };
+					continue;
+				}
+				for (const item of objectsIn(contact)) {
+					if (
+						item.name === select.attachmentName &&
+						typeof item.downloadUrl === 'string'
+					) {
+						found.push({ url: item.downloadUrl, fileName: String(item.name) });
+					}
 				}
 			}
-			return undefined;
+			if (found.length > 1) {
+				throw new Error(
+					select.contactId === undefined
+						? `Amazon SP-API support.downloadAttachment: ${found.length} attachments on this page are named that; pass the contactId from support.listContacts`
+						: `Amazon SP-API support.downloadAttachment: that contact holds ${found.length} attachments with that name, and Amazon gives them no other id; open them in Seller Central`,
+				);
+			}
+			return found[0];
 		},
 		missing:
-			'no attachment with that name on this page of the case contacts; pass the nextToken from support.listContacts to look on the next page',
+			'no attachment with that name (in that contact, when contactId is given) on this page of the case contacts; pass the nextToken from support.listContacts to look on the next page',
 		tooLarge: 'open it in Seller Central',
 	},
 };

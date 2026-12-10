@@ -551,6 +551,58 @@ describe('Amazon SP-API calls', () => {
 		expect(JSON.stringify(result)).not.toContain('X-Amz');
 	});
 
+	it('picks a support attachment by contactId when two contacts hold files of the same name, and never guesses', async () => {
+		const first =
+			'https://cu-attachments.s3.amazonaws.com/a/invoice.pdf?X-Amz-Signature=1a';
+		const second =
+			'https://cu-attachments.s3.amazonaws.com/b/invoice.pdf?X-Amz-Signature=2b';
+		const answer = {
+			contacts: [
+				{
+					contactId: 'C-20261201-0041',
+					attachments: [{ name: 'invoice.pdf', downloadUrl: first }],
+				},
+				{
+					contactId: 'C-20261201-0042',
+					attachments: [{ name: 'invoice.pdf', downloadUrl: second }],
+				},
+			],
+		};
+		files(answer, {
+			[first]: ['application/pdf', new Uint8Array([0x25, 0x50, 0x44, 0x46])],
+			[second]: ['application/pdf', new Uint8Array([0x25, 0x50])],
+		});
+		await expect(
+			call('support.downloadAttachment', {
+				caseId: '17594736221',
+				attachmentName: 'invoice.pdf',
+			}),
+		).rejects.toThrow(
+			'Amazon SP-API support.downloadAttachment: 2 attachments on this page are named that; pass the contactId from support.listContacts',
+		);
+		// Nothing was fetched through either link.
+		expect(sent.map((s) => s.url)).toEqual([
+			`${NA}/support/2025-02-01/cases/17594736221/contacts?maxResults=50`,
+		]);
+		sent = [];
+		const result = await call('support.downloadAttachment', {
+			caseId: '17594736221',
+			attachmentName: 'invoice.pdf',
+			contactId: 'C-20261201-0042',
+		});
+		expect(result).toEqual({
+			fileName: 'invoice.pdf',
+			contentType: 'application/pdf',
+			size: 2,
+			contentBase64: 'JVA=',
+		});
+		// The contactId is read, never sent.
+		expect(sent.map((s) => s.url)).toEqual([
+			`${NA}/support/2025-02-01/cases/17594736221/contacts?maxResults=50`,
+			second,
+		]);
+	});
+
 	it('names the next page when the attachment is not on this one, and refuses a file over the 25 MB limit', async () => {
 		files(
 			{ contacts: [{ contactId: 'C-1', attachments: [] }], nextToken: 'p2' },
@@ -562,7 +614,7 @@ describe('Amazon SP-API calls', () => {
 				attachmentName: 'tent-damage.jpg',
 			}),
 		).rejects.toThrow(
-			'Amazon SP-API support.downloadAttachment: no attachment with that name on this page of the case contacts; pass the nextToken from support.listContacts to look on the next page',
+			'Amazon SP-API support.downloadAttachment: no attachment with that name (in that contact, when contactId is given) on this page of the case contacts; pass the nextToken from support.listContacts to look on the next page',
 		);
 		const link =
 			'https://cu-attachments.s3.amazonaws.com/big.mov?X-Amz-Signature=1';
@@ -744,6 +796,8 @@ describe('Amazon SP-API calls', () => {
 			'supplySources.updateSupplySourceStatus',
 			'supplySources.updateSupplySource',
 			'services.assignAppointmentResources',
+			'awd.createReplenishmentOrder',
+			'notifications.sendTestNotification',
 			'easyShip.createScheduledPackageBulk',
 		]) {
 			expect([id, levelOf(id)]).toEqual([id, 'destructive']);

@@ -12,7 +12,7 @@ Part of the [Amazon Selling Partner API reference](/plugins/amazonsellingpartner
 
 `support.downloadAttachment`
 
-Downloads one attachment of a support case's contacts by its name (as support.listContacts lists it) and returns its bytes, base64-encoded, with its media type. It reads one page of 50 contacts: pass the nextToken from support.listContacts to look on a later page. Files over 5 MB are refused; open those in Seller Central. Query: nextToken, attachmentName (required). Amazon allows downloadAttachment 6 calls a minute (burst 10).
+Downloads one attachment of a support case's contacts by its name (as support.listContacts lists it) and returns its bytes, base64-encoded, with its media type. It reads one page of 50 contacts: pass the nextToken from support.listContacts to look on a later page. When two contacts on the page hold files of the same name, pass the contactId too; it never guesses. Files over 25 MB are refused; open those in Seller Central. Query: nextToken, attachmentName (required), contactId. Amazon allows downloadAttachment 6 calls a minute (burst 10).
 
 **Risk:** `read`
 
@@ -27,6 +27,7 @@ await corsair.amazonsellingpartner.api.support.downloadAttachment({ caseId: '123
 | `caseId` | `string` | Yes | The case identifier. |
 | `nextToken` | `string` | No | A token to retrieve the next page of results. The response includes `nextToken` when the number of results exceeds the specified `maxResults` value. To get the next page of results, call the operation with this token and include the same arguments as the call that produced the token. To get a complete list, call this operation until `nextToken` is null. Note that this operation can return empty pages. |
 | `attachmentName` | `string` | Yes | The attachment name, as support.listContacts lists it. |
+| `contactId` | `string` | No | The contactId of the contact that holds the attachment, as support.listContacts lists it. Needed when two contacts on the page hold files of the same name. |
 
 
 

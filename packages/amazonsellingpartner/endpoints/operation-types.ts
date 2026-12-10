@@ -23950,6 +23950,8 @@ export type AmazonSellingPartnerOperationInputs = {
 		nextToken?: string;
 		/** The attachment name, as support.listContacts lists it. */
 		attachmentName: string;
+		/** The contactId of the contact that holds the attachment, as support.listContacts lists it. Needed when two contacts on the page hold files of the same name. */
+		contactId?: string;
 	};
 	'support.getCase': {
 		/** The case identifier. */
