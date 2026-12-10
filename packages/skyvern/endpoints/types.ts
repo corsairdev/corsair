@@ -5,8 +5,7 @@ import type {
 	SkyvernOperationOutputs,
 } from './operation-types';
 
-// Inputs and outputs of every operation, keyed by its Corsair name
-// (`agentRuns.listByAgent.create`, `invoices.list`).
+// Inputs and outputs of each operation, keyed by its Corsair name.
 
 export type SkyvernEndpointInputs = SkyvernOperationInputs;
 export type SkyvernEndpointOutputs = SkyvernOperationOutputs;

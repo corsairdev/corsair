@@ -132,7 +132,7 @@ async function buildForm(
 			const list = Array.isArray(value) ? value : [value];
 			for (const item of list) {
 				if (isFileValue(item) || typeof item === 'string') {
-					const resolved = await bytesOf(item, operation.maxUploadBytes);
+					const resolved = await bytesOf(item);
 					form.append(key, resolved.file, resolved.filename);
 				}
 			}
@@ -240,10 +240,7 @@ function isBinaryResponse(value: unknown): value is BinaryResponse {
  * the spec says `explode: false`), maps go out as `name[key]=value`.
  */
 // `unknown` because query values are validated scalars, lists or maps.
-export function queryValue(value: unknown, join?: string): unknown {
-	if (Array.isArray(value) && join !== undefined) {
-		return value.map(String).join(join);
-	}
+export function queryValue(value: unknown): unknown {
 	if (Array.isArray(value)) {
 		return value.map((item) =>
 			typeof item === 'object' && item !== null ? JSON.stringify(item) : item,
@@ -305,7 +302,7 @@ export function createSkyvernOperation<Id extends SkyvernOperationId>(
 					headers[field.header ?? field.wire] = String(value);
 					break;
 				case 'query':
-					query[field.wire] = queryValue(value, field.join);
+					query[field.wire] = queryValue(value);
 					break;
 			}
 		}
@@ -322,10 +319,7 @@ export function createSkyvernOperation<Id extends SkyvernOperationId>(
 			...(operation.emptyOk || operation.response === 'empty'
 				? { responseType: 'binary' as const }
 				: {}),
-			...(operation.timeoutMs ? { timeoutMs: operation.timeoutMs } : {}),
 		};
-		// Fields the vendor sets itself never go back, even when the caller passes an object it read.
-		for (const name of operation.serverSetFields ?? []) delete valid[name];
 		// `unknown` because each body field keeps its validated type.
 		const body: Record<string, unknown> = {};
 		for (const [name, value] of Object.entries(valid)) {

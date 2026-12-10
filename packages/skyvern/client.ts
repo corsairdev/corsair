@@ -675,21 +675,9 @@ function sentStrings(request: ApiError['request']): SentString[] {
 					'data_extraction_schema',
 					'output_schema',
 				].includes(key) &&
-				recordOf(inner) &&
-				(recordOf(recordOf(inner)?.schema) ||
-					Object.keys(inner as WireSchema).some((name) =>
-						[
-							'type',
-							'properties',
-							'required',
-							'$schema',
-							'$ref',
-							'allOf',
-							'anyOf',
-							'oneOf',
-							'items',
-						].includes(name),
-					))
+				nodes.some((node) =>
+					Object.hasOwn(recordOf(node.properties) ?? {}, key),
+				)
 			) {
 				visitSchema(inner, depth + 1);
 				continue;

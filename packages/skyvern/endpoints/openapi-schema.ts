@@ -613,8 +613,6 @@ export type SkyvernInputField = {
 	wire: string;
 	/** The HTTP header a header field is sent as. */
 	header?: string;
-	/** A query list sent as one joined value (`include=chunks,memories`). */
-	join?: string;
 };
 
 const fieldCache = new Map<string, readonly SkyvernInputField[]>();
@@ -643,22 +641,11 @@ export function skyvernInputFields(id: string): readonly SkyvernInputField[] {
 			...(typeof record['x-corsair-header'] === 'string'
 				? { header: record['x-corsair-header'] }
 				: {}),
-			...(typeof record['x-corsair-join'] === 'string'
-				? { join: record['x-corsair-join'] }
-				: {}),
 		};
 	});
 	fieldCache.set(id, fields);
 	return fields;
 }
-
-/**
- * The keys a caller chose inside map-shaped fields (metadata, filters by
- * key): customer data the transport can't tell from field names, so the
- * client scrubs them from error bodies too. Declared field names are not
- * collected.
- */
-// `unknown` because the walk pairs a validated value with its raw JSON Schema.
 
 export const MASKED_KEY = '<key>';
 
