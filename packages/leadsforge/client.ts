@@ -82,7 +82,7 @@ export async function sendLeadsforge(
 		body,
 		input,
 	}: LeadsforgeRequest,
-): Promise<unknown> {
+): Promise<{ status: number; data: unknown; landed?: true }> {
 	if (!key) throw new AuthMissingError('leadsforge', 'api_key');
 	const url = new URL(BASE_URL + path);
 	url.search = query.toString();
@@ -124,15 +124,30 @@ export async function sendLeadsforge(
 			await delay(wait);
 			continue;
 		}
-		const data: unknown = await response.json().catch(() => undefined);
+		const text = await response.text().catch(() => '');
+		let data: unknown;
+		try {
+			data = JSON.parse(text);
+		} catch {
+			data = undefined;
+		}
 		if (response.ok) {
-			if (data === undefined)
+			if (data === undefined) {
+				// A job Leadsforge accepted has landed: report it instead of an
+				// error that invites a second, billed start (Y90).
+				if (method !== 'GET')
+					return {
+						status: response.status,
+						data: cleanResponse(text.slice(0, 2000), key) ?? '[REDACTED]',
+						landed: true,
+					};
 				throw new Error(
 					['Leadsforge returned invalid JSON.', retryJob]
 						.filter(Boolean)
 						.join(' '),
 				);
-			return cleanResponse(data, key);
+			}
+			return { status: response.status, data: cleanResponse(data, key) };
 		}
 		const failure = asErrorRecord(data);
 		const redact = redactProviderText(key, input, 'salesforge.ai');

@@ -419,18 +419,24 @@ it('backs off on a concurrent-job 429 without Retry-After and retains the job ke
 	);
 }, 10_000);
 
-it.each(['{', '[]'])(
-	'returns a retry key when a 202 body cannot be used: %s',
-	async (body) => {
+it.each([
+	['{', '{'],
+	['[]', []],
+	['<html><body>Accepted</body></html>', '<html><body>Accepted</body></html>'],
+	['', ''],
+])(
+	'returns a landed start and its retry key when a 202 body cannot be used: %s',
+	async (body, raw) => {
 		fetchMock.mockResolvedValueOnce(new Response(body, { status: 202 }));
-		const error = await api.enrichment
-			.startEmails(context, { people: [{ linkedinURL }] })
-			.catch((failure: Error) => failure);
+		// The job was accepted: a throw would invite a second, billed start (Y90).
+		const result = await api.enrichment.startEmails(context, {
+			people: [{ linkedinURL }],
+		});
 		const sent = new Headers(fetchMock.mock.calls[0]?.[1]?.headers).get(
 			'Idempotency-Key',
 		);
 		expect(sent).toMatch(/^[a-f0-9-]{36}$/);
-		expect((error as Error).message).toContain(`idempotencyKey ${sent}`);
+		expect(result).toEqual({ status: 202, raw, idempotencyKey: sent });
 		expect(fetchMock).toHaveBeenCalledTimes(1);
 	},
 );
@@ -446,18 +452,13 @@ it('returns the generated idempotency key on success', async () => {
 	expect(result.idempotencyKey).toBe(sent);
 });
 
-it('does not expose a caller-supplied idempotency key when the body is invalid', async () => {
+it('does not echo a caller-supplied idempotency key in a landed start', async () => {
 	fetchMock.mockResolvedValueOnce(new Response('{', { status: 202 }));
-	const error = await api.enrichment
-		.startEmails(context, {
-			people: [{ linkedinURL }],
-			idempotencyKey: 'caller-private-retry-key',
-		})
-		.catch((failure: Error) => failure);
-	expect((error as Error).message).toContain(
-		'Retry with the same idempotencyKey you sent.',
-	);
-	expect((error as Error).message).not.toContain('caller-private-retry-key');
+	const result = await api.enrichment.startEmails(context, {
+		people: [{ linkedinURL }],
+		idempotencyKey: 'caller-private-retry-key',
+	});
+	expect(result).toEqual({ status: 202, raw: '{' });
 });
 
 it('keeps enum guidance and a bare ten-digit code in a vendor reason', async () => {
@@ -500,6 +501,54 @@ it('preserves whole numbers and the support address in provider reasons', async 
 			],
 		}),
 	).rejects.toThrow(
-		'Leadsforge HTTP 400: Contact hey@salesforge.ai about [REDACTED].',
+		// The bare host is Leadsforge's own (Y97 addendum).
+		'Leadsforge HTTP 400: Contact hey@salesforge.ai about salesforge.ai.',
+	);
+	reply(
+		{
+			message:
+				'Jane Smith at salesforge.ai is unknown: see https://docs.salesforge.ai/errors.',
+		},
+		400,
+	);
+	await expect(
+		api.enrichment.startEmails(context, {
+			people: [
+				{
+					firstName: 'Jane',
+					lastName: 'Smith',
+					companyDomain: 'salesforge.ai',
+				},
+			],
+		}),
+	).rejects.toThrow(
+		'Leadsforge HTTP 400: [REDACTED] [REDACTED] at salesforge.ai is unknown: see https://docs.salesforge.ai/errors.',
 	);
 });
+
+it.each([
+	[
+		'an identifier',
+		() =>
+			api.enrichment.findEmail(context, {
+				linkedinURL,
+				externalID: ' ',
+			} as never),
+	],
+	[
+		'a person name',
+		() =>
+			api.enrichment.startEmails(context, {
+				people: [{ linkedinURL, firstName: ' ', lastName: ' ' }],
+			}),
+	],
+])(
+	'keeps the vendor reason whole when %s is a lone space',
+	async (_label, call) => {
+		reply({ message: 'Name O is invalid: (a, b) - retry.' }, 400);
+		await expect(call()).rejects.toThrow(
+			'Leadsforge HTTP 400: Name O is invalid: (a, b) - retry.',
+		);
+		expect(fetchMock).toHaveBeenCalledTimes(1);
+	},
+);

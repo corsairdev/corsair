@@ -132,7 +132,7 @@ export function createLeadsforgeOperation<Id extends LeadsforgeOperationId>(
 				? `Reuse the idempotency key by sending idempotencyKey ${idempotencyKey} when retrying.`
 				: 'Retry with the same idempotencyKey you sent.'
 			: undefined;
-		const output = await sendLeadsforge(ctx.key, {
+		const answer = await sendLeadsforge(ctx.key, {
 			method: operation.method as 'GET' | 'POST',
 			route: operation.path,
 			path,
@@ -144,8 +144,22 @@ export function createLeadsforgeOperation<Id extends LeadsforgeOperationId>(
 				operation.request === 'json' && !query.has('cursor') ? body : undefined,
 			input: errorEchoInput(args, operation.input),
 		});
+		// A start Leadsforge answered with a 2xx has landed: an answer of another
+		// shape comes back as `{ status, raw }` (credentials already dropped),
+		// with the generated idempotency key, instead of an error that invites a
+		// second start (Y90/Y110/Y70).
+		// Cast through `unknown`: the landed shape is outside the documented outputs.
+		const asLanded = () =>
+			({
+				status: answer.status,
+				raw: answer.data,
+				...(generatedKey && idempotencyKey ? { idempotencyKey } : {}),
+			}) as unknown as LeadsforgeOperationOutputs[Id];
+		if (answer.landed) return asLanded();
+		const output = answer.data;
 		const result = getLeadsforgeOutputSchema(id).safeParse(output);
 		if (!result.success) {
+			if (operation.method !== 'GET') return asLanded();
 			const field = maskedIssuePath(
 				id,
 				result.error.issues[0]?.path ?? [],

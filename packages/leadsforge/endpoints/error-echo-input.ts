@@ -37,35 +37,19 @@ export function inputFieldsAt(
 	];
 }
 
-function schemaAnnotations(value: unknown, depth = 0): unknown[] {
-	if (depth > 64 || value === null || typeof value !== 'object') return [];
-	if (Array.isArray(value))
-		return value.flatMap((entry: unknown) =>
-			schemaAnnotations(entry, depth + 1),
-		);
-	return Object.entries(value).flatMap(([field, entry]) => {
-		if (field === 'enum' || field === 'const' || field === '$ref') return [];
-		if (['title', 'description', 'examples', 'default'].includes(field))
-			return [entry];
-		return schemaAnnotations(entry, depth + 1);
-	});
-}
-
 /** Use the request schema to keep protocol values out of the echo scrub. */
 export function errorEchoInput(
 	input: unknown,
 	schema: unknown,
 ): Record<string, unknown> {
-	function visit(
-		value: unknown,
-		schemas: unknown[],
-		depth = 0,
-		field = '',
-	): unknown {
-		if (depth > 256 || typeof value === 'boolean' || value === '')
+	function visit(value: unknown, schemas: unknown[], depth = 0): unknown {
+		if (
+			depth > 256 ||
+			typeof value === 'boolean' ||
+			// No letter or digit (`''`, `' '`, `-`): nothing a message could leak (Y106).
+			(typeof value === 'string' && !/[\p{L}\p{N}]/u.test(value))
+		)
 			return undefined;
-		if (/^(?:json_?schema|output_?schema|schema|struct)$/i.test(field))
-			return schemaAnnotations(value);
 		const nodes = schemas.flatMap((node) => expand(node));
 		if (
 			nodes.some(
@@ -94,7 +78,6 @@ export function errorEchoInput(
 							record(node.properties)[field] ?? node.additionalProperties,
 					),
 					depth + 1,
-					field,
 				),
 			]),
 		);
