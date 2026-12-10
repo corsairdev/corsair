@@ -23,17 +23,62 @@ function retryAfterMs(value: string | null): number | undefined {
 	return Number.isFinite(date) ? Math.max(date - Date.now(), 0) : undefined;
 }
 
-function safeDetail(
+function providerError(
 	body: unknown,
 	key: string,
 	sent: Record<string, unknown>,
-): string | undefined {
-	const detail =
-		asErrorRecord(asErrorRecord(body).error).message ??
-		asErrorRecord(body).message;
-	return typeof detail === 'string'
-		? redactProviderText(key, sent)(detail)
+) {
+	const record = asErrorRecord(body);
+	const error = asErrorRecord(record.error);
+	const scrub = redactProviderText(key, sent);
+	const strings = (value: unknown) =>
+		Array.isArray(value)
+			? value.filter((entry): entry is string => typeof entry === 'string')
+			: [];
+	const detail = error.message ?? record.message;
+	const message = typeof detail === 'string' ? scrub(detail) : undefined;
+	const reasons = Array.isArray(error.reasons)
+		? error.reasons.map((reason: unknown) => {
+				const value = asErrorRecord(reason);
+				return {
+					field: Array.isArray(value.field)
+						? value.field.filter(
+								(part): part is string | number =>
+									typeof part === 'string' || typeof part === 'number',
+							)
+						: [],
+					location:
+						typeof value.location === 'string' ? value.location : undefined,
+					messages: strings(value.messages).map(scrub),
+					types: strings(value.types),
+				};
+			})
 		: undefined;
+	return { message, reasons };
+}
+
+export function sanitizeClearoutLinks(value: unknown): unknown {
+	if (typeof value === 'string') {
+		return value.replace(/https?:\/\/[^\s"'<>]+/g, (link) => {
+			const url = URL.parse(link);
+			if (!url) return link;
+			const params = [...url.searchParams.keys()].filter((name) =>
+				/^(?:access_key|token|signature|x-amz-.*)$/i.test(name),
+			);
+			if (!params.length) return link;
+			for (const name of params) url.searchParams.delete(name);
+			return url.toString();
+		});
+	}
+	if (Array.isArray(value)) return value.map(sanitizeClearoutLinks);
+	if (typeof value === 'object' && value !== null)
+		return Object.fromEntries(
+			Object.entries(value).map(([key, item]) => [
+				key,
+				sanitizeClearoutLinks(item),
+			]),
+		);
+	return value;
 }
 
 const CLEAROUT_HOST = 'https://api.clearout.io';
@@ -44,6 +89,7 @@ type ClearoutRequest = {
 	query: URLSearchParams;
 	body: Record<string, unknown> | FormData | undefined;
 	input: Record<string, unknown>;
+	echoInput: Record<string, unknown>;
 };
 
 export function clearoutOrigin(value: string | undefined): string {
@@ -120,8 +166,14 @@ export async function sendClearout(
 			),
 		});
 		const reset = response.headers.get('x-ratelimit-reset');
+		const resetSeconds =
+			reset !== null && /^\d+$/.test(reset) ? Number(reset) : undefined;
 		const resetWait =
-			reset !== null && /^\d+$/.test(reset) ? Number(reset) * 1000 : undefined;
+			resetSeconds === undefined
+				? undefined
+				: resetSeconds >= 1_000_000_000
+					? Math.max(0, resetSeconds * 1000 - Date.now())
+					: resetSeconds * 1000;
 		const retryAfter =
 			retryAfterMs(response.headers.get('Retry-After')) ?? resetWait;
 		const wait = retryAfter ?? 1000 * 2 ** attempt;
@@ -141,10 +193,16 @@ export async function sendClearout(
 				data.status === 'failure');
 		if (response.ok && !accountedFailure) {
 			if (data === undefined) throw new Error('Clearout returned invalid JSON');
-			return data;
+			return sanitizeClearoutLinks(data);
 		}
 		const status = response.ok ? (code === 1030 ? 429 : 400) : response.status;
-		const message = safeDetail(data, key, request.input);
+		const { message, reasons } = providerError(data, key, request.echoInput);
+		const reason = [
+			message,
+			...(reasons ?? []).flatMap((item) => item.messages),
+		]
+			.filter(Boolean)
+			.join(': ');
 		const additionalInfo = asErrorRecord(
 			asErrorRecord(asErrorRecord(data).error).additional_info,
 		);
@@ -157,6 +215,13 @@ export async function sendClearout(
 			queueId.length <= 256 &&
 			/^[A-Za-z0-9_-]+$/.test(queueId) &&
 			queueId !== key;
+		const requiredCredits = additionalInfo.required_credits;
+		const billing =
+			status === 402 &&
+			typeof requiredCredits === 'number' &&
+			Number.isFinite(requiredCredits)
+				? { required_credits: requiredCredits }
+				: undefined;
 		throw new ApiError(
 			{ method: request.method, url: request.path },
 			{
@@ -167,10 +232,15 @@ export async function sendClearout(
 				body: {
 					...(code !== undefined ? { code } : {}),
 					...(message ? { message } : {}),
-					...(queued ? { additional_info: { queue_id: queueId } } : {}),
+					...(reasons ? { reasons } : {}),
+					...(queued
+						? { additional_info: { queue_id: queueId } }
+						: billing
+							? { additional_info: billing }
+							: {}),
 				},
 			},
-			`Clearout HTTP ${status}${message ? `: ${message}` : ''}`,
+			`Clearout HTTP ${status}${reason ? `: ${reason}` : ''}`,
 			{ retryAfter },
 		);
 	}

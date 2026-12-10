@@ -1,6 +1,7 @@
 import { createHmac } from 'node:crypto';
 import { processWebhook } from 'corsair';
 import { createCorsair } from 'corsair/core';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { clearout } from './index';
 import fixtures from './webhook-fixtures.json';
 import {
@@ -124,55 +125,65 @@ it('verifies original body bytes and refuses timestamps outside the delivery win
 });
 
 it('routes two tenant callbacks to their individual signing tokens', async () => {
-	const original = clearout({ webhookSecret: 'mock-default-token' });
-	const tenantSecrets: Record<string, string> = {
-		eu: 'mock-eu-token',
-		us: 'mock-us-token',
-	};
-	const plugin = {
-		...original,
-		keyBuilder: async (
-			...args: Parameters<NonNullable<typeof original.keyBuilder>>
-		) =>
-			args[1] === 'webhook'
-				? (tenantSecrets[(args[0] as { tenantId?: string }).tenantId ?? ''] ??
-					'')
-				: (original.keyBuilder?.(...args) ?? ''),
-	};
-	const corsair = createCorsair({ plugins: [plugin], multiTenancy: true });
-	const raw = JSON.stringify(
-		fixtures.find(
-			(event) => event.event_type === 'email_verifier.bulk.completed',
-		),
-	);
-	const sent = sign(raw, 'mock-eu-token');
-	expect(
-		matchClearoutTenantWebhook({
-			headers: { 'x-clearout-account': 'revenue-eu' },
-			body: raw,
-		}),
-	).toEqual({
-		linkType: 'webhook_routing_id',
-		externalId: 'revenue-eu',
-	});
-	await expect(
-		processWebhook(corsair, sent, raw, { tenantId: 'eu' }),
-	).resolves.toMatchObject({
-		action: 'emailVerifier.bulkCompleted',
-		response: { success: true },
-	});
-	await expect(
-		processWebhook(corsair, sent, raw, { tenantId: 'us' }),
-	).resolves.toMatchObject({
-		action: 'emailVerifier.bulkCompleted',
-		response: { statusCode: 401 },
-	});
-	await expect(
-		processWebhook(corsair, sign(raw, 'mock-us-token'), raw, {
-			tenantId: 'us',
-		}),
-	).resolves.toMatchObject({
-		action: 'emailVerifier.bulkCompleted',
-		response: { success: true },
-	});
+	const testDb = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(testDb.db, 'clearout', 'eu');
+		const now = new Date();
+		await testDb.db
+			.insertInto('corsair_accounts')
+			.values({
+				id: 'clearout-account-us',
+				created_at: now,
+				updated_at: now,
+				tenant_id: 'us',
+				integration_id: 'clearout-integration',
+				config: {},
+				dek: undefined,
+			} as never)
+			.execute();
+		const corsair = createCorsair({
+			plugins: [clearout({ webhookSecret: 'mock-default-token' })],
+			database: testDb.db,
+			kek: '0123456789abcdef0123456789abcdef',
+			multiTenancy: true,
+		});
+		for (const tenant of ['eu', 'us']) {
+			const { keys } = corsair.withTenant(tenant).clearout;
+			await keys.issue_new_dek();
+			await keys.set_webhook_signature(`mock-${tenant}-token`);
+			await keys.set_webhook_routing_id(`revenue-${tenant}`);
+		}
+		const raw = JSON.stringify(
+			fixtures.find(
+				(event) => event.event_type === 'email_verifier.bulk.completed',
+			),
+		);
+		const from = (tenant: string, key: string) => ({
+			...sign(raw, key),
+			'x-clearout-account': `revenue-${tenant}`,
+		});
+		expect(
+			matchClearoutTenantWebhook({
+				headers: from('eu', 'mock-eu-token'),
+				body: raw,
+			}),
+		).toEqual({ linkType: 'webhook_routing_id', externalId: 'revenue-eu' });
+		await expect(
+			processWebhook(corsair, from('eu', 'mock-eu-token'), raw),
+		).resolves.toMatchObject({
+			action: 'emailVerifier.bulkCompleted',
+			response: { success: true },
+		});
+		await expect(
+			processWebhook(corsair, from('us', 'mock-eu-token'), raw),
+		).resolves.toMatchObject({ response: { statusCode: 401 } });
+		await expect(
+			processWebhook(corsair, from('us', 'mock-us-token'), raw),
+		).resolves.toMatchObject({
+			action: 'emailVerifier.bulkCompleted',
+			response: { success: true },
+		});
+	} finally {
+		testDb.cleanup();
+	}
 });

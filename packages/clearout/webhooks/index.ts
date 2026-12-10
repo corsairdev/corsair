@@ -8,6 +8,7 @@ import type {
 } from 'corsair/core';
 import { firstString, readBodyRecord } from 'corsair/core';
 import { z } from 'zod';
+import { sanitizeClearoutLinks } from '../client';
 import type { ClearoutContext, InternalClearoutPlugin } from '../index';
 
 const signatureHeader = 'x-co-webhook-signature';
@@ -69,7 +70,7 @@ function defineEvent<T extends string>(type: T) {
 					error: 'Invalid Clearout signature',
 				};
 			}
-			const parsed = payload.safeParse(request.payload);
+			const parsed = payload.safeParse(sanitizeClearoutLinks(request.payload));
 			if (!parsed.success) {
 				return {
 					success: false,

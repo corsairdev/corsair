@@ -1,7 +1,10 @@
 import { createCorsair } from 'corsair/core';
 import { clearout } from './index';
 
-const key = process.env.CLEAROUT_API_KEY;
+const key =
+	process.env.CORSAIR_PLUGIN_LIVE === '1'
+		? process.env.CLEAROUT_API_KEY
+		: undefined;
 
 if (!key)
 	process.stderr.write(

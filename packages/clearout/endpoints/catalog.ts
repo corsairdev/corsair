@@ -126,12 +126,13 @@ export const clearoutEndpointMeta = {
 	},
 	'companies.lookupByDomain': {
 		riskLevel: 'read',
-		description: 'Retrieve company lead information from a domain name',
+		description:
+			'Look up company leads by domain. Clearout does not publish a fixed price for this operation.',
 	},
 	'companies.suggestDomains': {
 		riskLevel: 'read',
 		description:
-			"Clearout's Autocomplete API is a free API that effectively identifies the corresponding website domains for a given company name, accompanied with the corporate logo and a confidence score",
+			'Find company domains, logos and confidence scores by name. This lookup is free.',
 	},
 	'domains.lookupMx': {
 		riskLevel: 'read',
@@ -146,7 +147,7 @@ export const clearoutEndpointMeta = {
 	'emailFinder.find': {
 		riskLevel: 'read',
 		description:
-			'Instantly discover email address of any person giving their name and domain or company name A non-role match costs up to 4 credits. A role-based match costs 2 credits. With queue enabled, a 524 error may include body.additional_info.queue_id. Pass that ID as qid to emailFinder.getQueuedResult.',
+			'Instantly discover email address of any person giving their name and domain or company name. A non-role match costs up to 4 credits. A role-based match costs 2 credits. With queue enabled, a 524 error may include body.additional_info.queue_id. Pass that ID as qid to emailFinder.getQueuedResult.',
 	},
 	'emailFinder.getQueuedResult': {
 		riskLevel: 'read',
@@ -155,37 +156,37 @@ export const clearoutEndpointMeta = {
 	'emailVerifier.checkBusiness': {
 		riskLevel: 'read',
 		description:
-			'Verify email address belongs to business (a.k.a work) account',
+			'Check whether the address belongs to a business account. Clearout does not publish a fixed price for this check.',
 	},
 	'emailVerifier.checkCatchAll': {
 		riskLevel: 'read',
 		description:
-			'Verify email address for Catch-All, since certain servers accept all the emails for that domain and never bounces it back to the sender, those email addresses are flagged as catch-all emails',
+			'Check whether the domain accepts mail for any local address. Clearout does not publish a fixed price for this check.',
 	},
 	'emailVerifier.checkDisposable': {
 		riskLevel: 'read',
 		description:
-			'Verify email address for Disposable, generally these email addresses live for short period of time and used for account activation or confirmation emails for sites like forums, e-shopping etc. so it is highly recommended not to send email to disposable addresses',
+			'Check whether the address uses a temporary email service. Clearout does not publish a fixed price for this check.',
 	},
 	'emailVerifier.checkFree': {
 		riskLevel: 'read',
 		description:
-			'Verify email address for free mail service such as Gmail, Yahoo!, AOL, Mail.ru etc. In many cases, it is perfectly acceptable to send email to a user of a free email service. However, in certain contexts, businesses can receive better open/response rates when only sending to non-free / business email addresses',
+			'Check whether the address uses a free email provider. Clearout does not publish a fixed price for this check.',
 	},
 	'emailVerifier.checkGibberish': {
 		riskLevel: 'read',
 		description:
-			'Verify email address for gibberish account, typically these addresses are not used by the genuine users, so its highly adviceable not to accept such email addresses',
+			'Check whether the address appears to contain gibberish. Clearout does not publish a fixed price for this check.',
 	},
 	'emailVerifier.checkRole': {
 		riskLevel: 'read',
 		description:
-			'Verify email address for role account, typically these addresses are associated with a role or group (postmaster, support, sales, etc.) account instead of a person. In some instances, mailing to a role address can lead to a decreased open rate and is generally advised against while sending an email',
+			'Check whether the address belongs to a role or group. Clearout does not publish a fixed price for this check.',
 	},
 	'emailVerifier.verify': {
 		riskLevel: 'read',
 		description:
-			"Instant verification API can be seamlessly integrated into your signup or onboarding process with just a single request. Use this API to verify Email Address without going through queue If your account's default verification mode is Deep Verify, the email is deep verified only when you have an active webhook subscribed to the `email_verifier.instant.completed` event, otherwise it is verified with Highest Accuracy. A Deep Verify check can take longer than the request `timeout`, in that case the API responds with 524 and the result is delivered to your webhook once the check completes. A definitive verification costs 1 credit.",
+			'Verify one email. A definitive Highest Accuracy result costs 1 credit. When the account defaults to Deep Verify and has an email_verifier.instant.completed webhook, Clearout can charge its Deep Verify rate. Deep Verify can return 524 while the check continues and deliver its result to the webhook.',
 	},
 	'finderLists.cancel': {
 		riskLevel: 'destructive',
@@ -199,7 +200,7 @@ export const clearoutEndpointMeta = {
 	'finderLists.download': {
 		riskLevel: 'destructive',
 		description:
-			'Retrieve the signed download URL for the completed contact export.',
+			'Read the completed contact export URL with signed query parameters removed.',
 	},
 	'finderLists.getStatus': {
 		riskLevel: 'read',
@@ -219,12 +220,12 @@ export const clearoutEndpointMeta = {
 	'leads.lookupByEmail': {
 		riskLevel: 'read',
 		description:
-			'Retrieve lead information from an email address Up to 4 credits per email and 2 credits per phone result.',
+			'Retrieve lead information from an email address. Up to 4 credits per email and 2 credits per phone result.',
 	},
 	'leads.lookupByProfile': {
 		riskLevel: 'read',
 		description:
-			'Retrieve lead information from a LinkedIn profile URL Up to 4 credits per email and 2 credits per phone result.',
+			'Retrieve lead information from a LinkedIn profile URL. Up to 4 credits per email and 2 credits per phone result.',
 	},
 	'names.validate': {
 		riskLevel: 'read',
@@ -234,7 +235,7 @@ export const clearoutEndpointMeta = {
 	'verificationLists.cancel': {
 		riskLevel: 'destructive',
 		description:
-			'Cancel running bulk verify contact list Results of the emails verified up to the point of cancellation are saved, the remaining emails are marked as unknown.',
+			'Cancel running bulk verify contact list. Results of the emails verified up to the point of cancellation are saved, the remaining emails are marked as unknown.',
 	},
 	'verificationLists.delete': {
 		riskLevel: 'destructive',
@@ -244,12 +245,12 @@ export const clearoutEndpointMeta = {
 	'verificationLists.download': {
 		riskLevel: 'destructive',
 		description:
-			'Retrieve a signed URL for the completed verification export. For a Deep Verify list the result is available once its `progress_status` is `completed`. The Billable Mode column shows `deep_verify` for emails charged at the Deep Verify rate.',
+			'Read the completed verification export URL with signed query parameters removed. For a Deep Verify list the result is available once its `progress_status` is `completed`. The Billable Mode column shows `deep_verify` for emails charged at the Deep Verify rate.',
 	},
 	'verificationLists.getStatus': {
 		riskLevel: 'read',
 		description:
-			'To know the overall progress status of bulk verify request For a Deep Verify list, `progress_status` changes to `deep_verify_in_progress` once the standard verification pass is done, while the risky emails are being deep verified. `percentile` stays at or near 100 during this phase, so wait for `progress_status` to be `completed` before downloading the result. A Deep Verify list rejected after upload is reported here with error code 3025 or 3024.',
+			'To know the overall progress status of bulk verify request. For a Deep Verify list, `progress_status` changes to `deep_verify_in_progress` once the standard verification pass is done, while the risky emails are being deep verified. `percentile` stays at or near 100 during this phase, so wait for `progress_status` to be `completed` before downloading the result. A Deep Verify list rejected after upload is reported here with error code 3025 or 3024.',
 	},
 	'verificationLists.list': {
 		riskLevel: 'read',

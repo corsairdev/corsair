@@ -130,8 +130,11 @@ it('keeps the error code and honors the documented reset header', async () => {
 			'POST',
 			'https://api.clearout.io/v2/email_verify/instant',
 			{
-				status: 'error',
-				error: { code: 1030, message: 'Too many requests' },
+				status: 'failed',
+				error: {
+					code: 1030,
+					message: 'API rate limit reached. Retry after 91 seconds.',
+				},
 			},
 			{ email: 'test@clearout.io' },
 			{ status: 429, headers: { 'x-ratelimit-reset': '91' } },
@@ -144,7 +147,10 @@ it('keeps the error code and honors the documented reset header', async () => {
 	expect(err).toMatchObject({
 		status: 429,
 		retryAfter: 91000,
-		body: { code: 1030, message: 'Too many requests' },
+		body: {
+			code: 1030,
+			message: 'API rate limit reached. Retry after 91 seconds.',
+		},
 	});
 	expect(errorHandlers.RATE_LIMIT_ERROR.match(err as Error)).toBe(true);
 	expect(mock).toHaveBeenCalledTimes(1);
@@ -172,7 +178,7 @@ it('uses the named account’s reserved API origin ahead of the default tenant o
 it.each([
 	[
 		'https://api.clearout.io/v2/email_finder/bulk',
-		'Name,Domain\nSteven Morris,apple.com',
+		'Name,Domain\nExample Contact,example.com',
 		'clearout-finder.csv',
 		'610097bf5c6d3469958acd29',
 	],
@@ -360,5 +366,118 @@ it('preserves Clearout status while redacting an echoed large CSV', async () => 
 	await expect(api.finderLists.start({ csv })).rejects.toMatchObject({
 		status: 400,
 		body: { code: 3001, message: 'File rejected: [REDACTED]' },
+	});
+});
+
+it('preserves the vendor autocomplete validation reasons', async () => {
+	const reasons = [
+		{
+			field: ['query'],
+			location: 'query',
+			messages: ['"query" is required'],
+			types: ['any.required'],
+		},
+	];
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json(
+				{ status: 'failed', error: { message: 'validation failed', reasons } },
+				{ status: 400 },
+			),
+		);
+	await expect(
+		api.companies.suggestDomains({ query: 'Apple' }),
+	).rejects.toMatchObject({
+		status: 400,
+		message: 'Clearout HTTP 400: validation failed: "query" is required',
+		body: { message: 'validation failed', reasons },
+	});
+});
+
+it('keeps the documented 401 reason and the 402 required credit count', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json(
+				{
+					status: 'failed',
+					error: {
+						code: 1000,
+						message: 'Invalid API Token, please generate new token',
+					},
+				},
+				{ status: 401 },
+			),
+		)
+		.mockResolvedValueOnce(
+			Response.json(
+				{
+					status: 'failed',
+					error: {
+						message: 'Insufficient credits',
+						additional_info: { required_credits: 20 },
+					},
+				},
+				{ status: 402 },
+			),
+		);
+	await expect(api.account.getCredits({})).rejects.toMatchObject({
+		status: 401,
+		body: {
+			code: 1000,
+			message: 'Invalid API Token, please generate new token',
+		},
+	});
+	await expect(
+		api.finderLists.start({ csv: 'Name,Domain\nExample Contact,example.com' }),
+	).rejects.toMatchObject({
+		status: 402,
+		body: { additional_info: { required_credits: 20 } },
+	});
+});
+
+it('honors a reset epoch on the public autocomplete endpoint', async () => {
+	jest.spyOn(Date, 'now').mockReturnValue(1796869800000);
+	const mock = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json(
+			{
+				status: 'failed',
+				error: {
+					code: 1030,
+					message: 'API rate limit reached. Retry after 133 seconds.',
+				},
+			},
+			{ status: 429, headers: { 'x-ratelimit-reset': '1796869933' } },
+		),
+	);
+	await expect(
+		api.companies.suggestDomains({ query: 'Apple' }),
+	).rejects.toMatchObject({ status: 429, retryAfter: 133000 });
+	expect(mock).toHaveBeenCalledTimes(1);
+});
+
+it('refuses a nested list filter typo before sending it', async () => {
+	const mock = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		api.finderLists.list({
+			limit: 1,
+			filter: { date_range: 'ps_today', bogus: 1 },
+		} as never),
+	).rejects.toThrow('filter: 1 unknown field');
+	expect(mock).not.toHaveBeenCalled();
+});
+
+it('removes provider signature query parameters from export results', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({
+			status: 'success',
+			data: { url: 'https://example.test/results.csv?X-Amz-Signature=fake' },
+		}),
+	);
+	await expect(
+		api.finderLists.download({ list_id: '5d076c8e3b53f9b0f3cf6abb' }),
+	).resolves.toMatchObject({
+		data: { url: 'https://example.test/results.csv' },
 	});
 });
