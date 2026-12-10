@@ -93,8 +93,22 @@ export async function sendBlitzApi(
 			...input,
 			company: { ...company, industry: undefined },
 		});
+		const redactReason = (reason: string, industry: boolean) => {
+			const hintStart = industry ? reason.indexOf('Did you mean "') : -1;
+			return hintStart < 0
+				? redact(reason)
+				: redact(reason.slice(0, hintStart)) +
+						redactTaxonomyHint(reason.slice(hintStart));
+		};
 		const message =
-			typeof failure.message === 'string' ? redact(failure.message) : undefined;
+			typeof failure.message === 'string'
+				? redactReason(
+						failure.message,
+						/^Invalid request body\. (?:company\.)?industry\.(?:include|exclude)\[\d+\]: /.test(
+							failure.message,
+						),
+					)
+				: undefined;
 		const usage = asErrorRecord(failure.fair_usage);
 		const safeUsage = Object.fromEntries(
 			Object.entries(usage).flatMap<[string, unknown]>(([name, value]) => {
@@ -135,15 +149,13 @@ export async function sendBlitzApi(
 					const field =
 						typeof error.field === 'string' ? error.field : undefined;
 					if (typeof error.message !== 'string') return { field };
-					const hintStart = INDUSTRY_FIELD.test(field ?? '')
-						? error.message.indexOf('Did you mean "')
-						: -1;
-					const message =
-						hintStart < 0
-							? redact(error.message)
-							: redact(error.message.slice(0, hintStart)) +
-								redactTaxonomyHint(error.message.slice(hintStart));
-					return { field, message };
+					return {
+						field,
+						message: redactReason(
+							error.message,
+							INDUSTRY_FIELD.test(field ?? ''),
+						),
+					};
 				})
 			: undefined;
 
