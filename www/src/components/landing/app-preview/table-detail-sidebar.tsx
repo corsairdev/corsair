@@ -38,7 +38,7 @@ function CloseButton({ onClose }: { onClose: () => void }) {
 		<button
 			type="button"
 			onClick={onClose}
-			className="flex size-7 shrink-0 items-center justify-center rounded text-[#737373] hover:bg-[#f4f4f5]"
+			className="flex size-7 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-muted"
 			aria-label="Close panel"
 		>
 			<svg
@@ -58,7 +58,7 @@ function CloseButton({ onClose }: { onClose: () => void }) {
 function StatusLine({ status }: { status: ConnectionStatus }) {
 	const colors = CONNECTION_STATUS_COLORS[status];
 	return (
-		<p className="flex items-center gap-1.5 text-[12px] text-[#525252]">
+		<p className="flex items-center gap-1.5 text-[12px] text-muted-foreground">
 			<span
 				className="size-1.5 shrink-0 rounded-full"
 				style={{ background: colors.dot }}
@@ -88,10 +88,10 @@ function IntegrationPanel({
 						size={20}
 					/>
 					<div className="min-w-0">
-						<h3 className="truncate text-[14px] font-semibold text-[#1c1c1c]">
+						<h3 className="truncate text-[14px] font-semibold text-foreground">
 							{integration.label}
 						</h3>
-						<p className="truncate text-[11px] text-[#737373]">
+						<p className="truncate text-[11px] text-muted-foreground">
 							{selection.personName}
 						</p>
 					</div>
@@ -104,7 +104,7 @@ function IntegrationPanel({
 				style={{ fontFamily: TABLE.font }}
 			>
 				<div className="space-y-2">
-					<p className="flex items-center gap-1.5 text-[12px] text-[#1c1c1c]">
+					<p className="flex items-center gap-1.5 text-[12px] text-foreground">
 						<span className="size-1.5 shrink-0 rounded-full bg-[#10b981]" />
 						OAuth connected
 					</p>
@@ -112,10 +112,10 @@ function IntegrationPanel({
 				</div>
 
 				<div>
-					<p className="text-[15px] font-semibold text-[#1c1c1c]">
+					<p className="text-[15px] font-semibold text-foreground">
 						{PERMISSION_MODE_LABELS[permission.mode]}
 					</p>
-					<p className="mt-1 text-[12px] leading-snug text-[#525252]">
+					<p className="mt-1 text-[12px] leading-snug text-muted-foreground">
 						{permission.trustLine}
 					</p>
 				</div>
@@ -134,7 +134,7 @@ function DemoCopyButton({ label }: { label: string }) {
 				setCopied(true);
 				window.setTimeout(() => setCopied(false), 2000);
 			}}
-			className="inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-[#1c1c1c] px-3 py-2 text-[12px] font-medium text-white hover:bg-[#333]"
+			className="inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-foreground px-3 py-2 text-[12px] font-medium text-background hover:bg-foreground/85"
 		>
 			<svg
 				width="12"
@@ -167,7 +167,7 @@ function PersonPanel({
 			<div className="flex items-start justify-between gap-2 px-4 py-3">
 				<div className="flex min-w-0 items-center gap-2">
 					<PersonAvatar person={selection.person} size={24} />
-					<h3 className="truncate text-[14px] font-semibold text-[#1c1c1c]">
+					<h3 className="truncate text-[14px] font-semibold text-foreground">
 						{selection.person.name}
 					</h3>
 				</div>
@@ -179,8 +179,10 @@ function PersonPanel({
 				style={{ fontFamily: TABLE.font }}
 			>
 				<div>
-					<p className="text-[11px] font-medium text-[#737373]">Connect link</p>
-					<p className="mt-1 truncate font-mono text-[11px] text-[#525252]">
+					<p className="text-[11px] font-medium text-muted-foreground">
+						Connect link
+					</p>
+					<p className="mt-1 truncate font-mono text-[11px] text-muted-foreground">
 						{DEMO_MASKED_CONNECT_URL}
 					</p>
 					<div className="mt-2">
@@ -189,16 +191,18 @@ function PersonPanel({
 				</div>
 
 				<div>
-					<p className="text-[11px] font-medium text-[#737373]">
+					<p className="text-[11px] font-medium text-muted-foreground">
 						{firstName}&apos;s recent activity
 					</p>
 					<ul className="mt-2 space-y-2">
 						{activity.map((item) => (
 							<li key={`${item.operation}-${item.timestamp}-${item.status}`}>
-								<p className="font-mono text-[10px] text-[#1c1c1c]">
+								<p className="font-mono text-[10px] text-foreground">
 									{item.operation}
 								</p>
-								<p className="text-[10px] text-[#a3a3a3]">{item.timestamp}</p>
+								<p className="text-[10px] text-muted-foreground">
+									{item.timestamp}
+								</p>
 							</li>
 						))}
 					</ul>
@@ -219,7 +223,7 @@ export function TableDetailSidebar({
 
 	return (
 		<aside
-			className="absolute right-0 top-0 z-20 flex h-full w-[260px] flex-col border-l border-[#ebebeb] bg-white shadow-[-6px_0_20px_rgba(0,0,0,0.08)]"
+			className="absolute right-0 top-0 z-20 flex h-full w-[260px] flex-col border-l border-border bg-card shadow-[-6px_0_20px_rgba(0,0,0,0.08)]"
 			style={{ fontFamily: TABLE.font }}
 		>
 			{selection.kind === 'integration' ? (

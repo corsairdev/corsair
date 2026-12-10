@@ -1,13 +1,12 @@
 import type { ReactNode } from 'react';
-
-import { SiteFooter } from '@/components/landing/footer/site-footer';
 import { ChevronIcon, PlusCorner } from '@/components/landing/icons';
-import { SiteMenu } from '@/components/landing/menu/site-menu';
+import { SiteFooter } from '@/components/site/site-footer';
+import { SiteHeader } from '@/components/site/site-header';
 import '@/components/landing/theme.css';
 import { escapeJsonLd } from '@/lib/integration-seo';
 
 /**
- * Building blocks for the MCP gateway pages (/pricing, /mcp-gateway, /connect,
+ * Building blocks for the MCP gateway pages (/pricing, /connect,
  * /skills, /compare), which moved here from lug.dev. They use the same menu,
  * footer, fonts and colours as the rest of corsair.dev.
  */
@@ -23,8 +22,8 @@ type Width = keyof typeof WIDTH;
 
 export function GatewayLayout({ children }: { children: ReactNode }) {
 	return (
-		<div className="landing min-h-screen overflow-x-clip bg-[#f4f4f4]">
-			<SiteMenu />
+		<div className="landing min-h-screen overflow-x-clip bg-background">
+			<SiteHeader />
 			<main>{children}</main>
 			<SiteFooter />
 		</div>
@@ -51,11 +50,11 @@ function Container({
 export type Cta = { label: string; href: string; external?: boolean };
 
 const primaryButton =
-	'inline-flex touch-manipulation items-center justify-center rounded-lg bg-[#4a38f5] px-6 py-3 text-sm font-medium text-white no-underline transition-colors hover:bg-[#3d2ee0]';
+	'inline-flex touch-manipulation items-center justify-center rounded-lg bg-primary px-6 py-3 text-sm font-medium text-primary-foreground no-underline transition-colors hover:bg-primary/85';
 const secondaryButton =
-	'inline-flex touch-manipulation items-center justify-center rounded-lg border border-[#1c1c1c1a] bg-white px-6 py-3 text-sm font-medium text-[#1c1c1c] no-underline transition-colors hover:bg-[#f4f4f4]';
+	'inline-flex touch-manipulation items-center justify-center rounded-lg border border-border bg-card px-6 py-3 text-sm font-medium text-foreground no-underline transition-colors hover:bg-background';
 export const textLink =
-	'font-medium text-[#4a38f5] underline-offset-4 hover:underline';
+	'font-medium text-primary underline-offset-4 hover:underline';
 
 function CtaLink({ cta, primary }: { cta: Cta; primary: boolean }) {
 	return (
@@ -86,7 +85,7 @@ export function Ctas({ ctas }: { ctas: readonly Cta[] }) {
 
 export function Eyebrow({ children }: { children: ReactNode }) {
 	return (
-		<p className="mb-4 font-[family-name:var(--landing-font-mono)] text-xs font-medium uppercase tracking-[0.02em] text-[#1c1c1c99]">
+		<p className="mb-4 font-[family-name:var(--font-code)] text-xs font-medium uppercase tracking-[0.02em] text-muted-foreground">
 			{children}
 		</p>
 	);
@@ -108,10 +107,10 @@ export function PageHero({
 	children?: ReactNode;
 }) {
 	return (
-		<section className="relative w-full border-b border-[#1c1c1c1a] pt-10 pb-14 md:pt-14 md:pb-20">
+		<section className="relative w-full border-b border-border pt-10 pb-14 md:pt-14 md:pb-20">
 			<Container width={width}>
 				{eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
-				<h1 className="mb-5 text-balance font-[family-name:var(--landing-font-serif)] text-[clamp(2rem,4.5vw,3.25rem)] font-light leading-[1.08] tracking-[-0.03em] text-[#1c1c1c]">
+				<h1 className="mb-5 text-balance font-[family-name:var(--font-sign)] text-[clamp(2rem,4.5vw,3.25rem)] leading-[1.08] tracking-[0.02em] text-foreground">
 					{title}
 				</h1>
 				{lede ? <Lede>{lede}</Lede> : null}
@@ -124,7 +123,7 @@ export function PageHero({
 
 export function Lede({ children }: { children: ReactNode }) {
 	return (
-		<p className="max-w-[680px] text-lg leading-relaxed text-[#1c1c1c99] md:text-xl md:leading-[1.65]">
+		<p className="max-w-[680px] text-lg leading-relaxed text-muted-foreground md:text-xl md:leading-[1.65]">
 			{children}
 		</p>
 	);
@@ -148,19 +147,19 @@ export function Section({
 		<section
 			id={id}
 			aria-labelledby={title ? headingId : undefined}
-			className="scroll-mt-24 border-b border-[#1c1c1c1a] py-14 md:py-20"
+			className="scroll-mt-24 border-b border-border py-14 md:py-20"
 		>
 			<Container width={width}>
 				{title ? (
 					<h2
 						id={headingId}
-						className="mb-4 text-balance text-2xl font-medium tracking-[-0.02em] text-[#1c1c1c] md:text-3xl"
+						className="mb-4 text-balance text-2xl font-medium tracking-[-0.02em] text-foreground md:text-3xl"
 					>
 						{title}
 					</h2>
 				) : null}
 				{lede ? (
-					<p className="mb-8 max-w-[680px] text-base leading-relaxed text-[#1c1c1c99] md:text-lg">
+					<p className="mb-8 max-w-[680px] text-base leading-relaxed text-muted-foreground md:text-lg">
 						{lede}
 					</p>
 				) : null}
@@ -172,7 +171,7 @@ export function Section({
 
 export function H3({ children }: { children: ReactNode }) {
 	return (
-		<h3 className="text-base font-medium tracking-[-0.01em] text-[#1c1c1c] md:text-lg">
+		<h3 className="text-base font-medium tracking-[-0.01em] text-foreground md:text-lg">
 			{children}
 		</h3>
 	);
@@ -187,7 +186,7 @@ export function Body({
 }) {
 	return (
 		<p
-			className={`text-[15px] leading-[1.65] text-[#1c1c1c99] md:text-base ${className}`}
+			className={`text-[15px] leading-[1.65] text-muted-foreground md:text-base ${className}`}
 		>
 			{children}
 		</p>
@@ -206,8 +205,8 @@ export function Card({
 	return (
 		<article
 			id={id}
-			className={`relative flex scroll-mt-24 flex-col gap-3 border bg-white p-5 md:p-6 ${
-				highlight ? 'border-[#4a38f5]' : 'border-[#1c1c1c1a]'
+			className={`relative flex scroll-mt-24 flex-col gap-3 border bg-card p-5 md:p-6 ${
+				highlight ? 'border-primary' : 'border-border'
 			}`}
 		>
 			{children}
@@ -238,7 +237,7 @@ export function Rows({
 	rows: readonly { title: string; body: ReactNode }[];
 }) {
 	return (
-		<div className="divide-y divide-[#1c1c1c1a] border-y border-[#1c1c1c1a]">
+		<div className="divide-y divide-border border-y border-border">
 			{rows.map((row) => (
 				<div
 					key={row.title}
@@ -262,9 +261,9 @@ export function Steps({
 			{steps.map((step, i) => (
 				<li
 					key={step.title}
-					className="flex flex-col gap-2 border border-[#1c1c1c1a] bg-white p-5"
+					className="flex flex-col gap-2 border border-border bg-card p-5"
 				>
-					<span className="font-[family-name:var(--landing-font-mono)] text-xs font-medium text-[#4a38f5]">
+					<span className="font-[family-name:var(--font-code)] text-xs font-medium text-primary">
 						{String(i + 1).padStart(2, '0')}
 					</span>
 					<H3>{step.title}</H3>
@@ -286,12 +285,12 @@ export function CodeWindow({
 	wrap?: boolean;
 }) {
 	return (
-		<figure className="m-0 min-w-0 overflow-hidden border border-[#1c1c1c1a] bg-[#1c1c1c]">
-			<figcaption className="border-b border-white/10 px-4 py-2 font-[family-name:var(--landing-font-mono)] text-[11px] text-white/60">
+		<figure className="m-0 min-w-0 overflow-hidden border border-border bg-foreground">
+			<figcaption className="border-b border-background/10 px-4 py-2 font-[family-name:var(--font-code)] text-[11px] text-background/60">
 				{title}
 			</figcaption>
 			<pre
-				className={`m-0 p-4 font-[family-name:var(--landing-font-mono)] text-[12.5px] leading-[1.6] text-[#f4f4f4] ${
+				className={`m-0 p-4 font-[family-name:var(--font-code)] text-[12.5px] leading-[1.6] text-background ${
 					wrap ? 'whitespace-pre-wrap break-words' : 'overflow-x-auto'
 				}`}
 			>
@@ -309,7 +308,7 @@ export function Inline({ text }: { text: string }) {
 				i % 2 ? (
 					<code
 						key={i}
-						className="rounded bg-[#1c1c1c0d] px-1 py-0.5 font-[family-name:var(--landing-font-mono)] text-[0.9em] text-[#1c1c1c]"
+						className="rounded bg-foreground/5 px-1 py-0.5 font-[family-name:var(--font-code)] text-[0.9em] text-foreground"
 					>
 						{part}
 					</code>
@@ -325,7 +324,7 @@ export type FaqItem = { q: string; a: string };
 
 export function Faq({ items }: { items: readonly FaqItem[] }) {
 	return (
-		<div className="relative border border-[#1c1c1c1a] bg-white">
+		<div className="relative border border-border bg-card">
 			{(
 				[
 					'-left-[7px] -top-[7px]',
@@ -338,11 +337,11 @@ export function Faq({ items }: { items: readonly FaqItem[] }) {
 					<PlusCorner />
 				</span>
 			))}
-			<div className="divide-y divide-[#1c1c1c1a]">
+			<div className="divide-y divide-border">
 				{items.map((item) => (
 					<details key={item.q} className="group">
-						<summary className="flex cursor-pointer list-none items-start justify-between gap-3 px-4 py-4 text-left transition-colors hover:bg-[#1c1c1c05] sm:gap-4 sm:px-6 sm:py-5 [&::-webkit-details-marker]:hidden">
-							<span className="text-[15px] font-medium leading-snug text-[#1c1c1c] md:text-base">
+						<summary className="flex cursor-pointer list-none items-start justify-between gap-3 px-4 py-4 text-left transition-colors hover:bg-foreground/0 sm:gap-4 sm:px-6 sm:py-5 [&::-webkit-details-marker]:hidden">
+							<span className="text-[15px] font-medium leading-snug text-foreground md:text-base">
 								{item.q}
 							</span>
 							<ChevronIcon />
@@ -367,13 +366,15 @@ export function EndCta({
 	ctas: readonly Cta[];
 }) {
 	return (
-		<section className="bg-white py-16 md:py-20">
+		<section className="bg-card py-16 md:py-20">
 			<div className="mx-auto flex max-w-[640px] flex-col items-center px-4 text-center sm:px-6 md:px-10">
-				<h2 className="mb-4 text-balance text-2xl font-medium tracking-[-0.02em] text-[#1c1c1c] md:text-3xl">
+				<h2 className="mb-4 text-balance text-2xl font-medium tracking-[-0.02em] text-foreground md:text-3xl">
 					{title}
 				</h2>
 				{body ? (
-					<p className="text-base leading-relaxed text-[#1c1c1c99]">{body}</p>
+					<p className="text-base leading-relaxed text-muted-foreground">
+						{body}
+					</p>
 				) : null}
 				<Ctas ctas={ctas} />
 			</div>
