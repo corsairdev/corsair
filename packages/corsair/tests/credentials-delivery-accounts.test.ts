@@ -20,6 +20,9 @@ import {
 const KEK = 'test-kek-with-at-least-32-characters!!';
 const SECRET = 'csec_key_accounts';
 
+// unknown: delivery reads only a plugin's id and auth type, and a full
+// CorsairPlugin also needs endpoints, schema and hooks this test never runs.
+// The stripe package isn't a dependency of corsair's tests, so it's stubbed.
 const stripe = {
 	id: 'stripe',
 	options: { authType: 'api_key' as const },
