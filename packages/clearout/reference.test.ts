@@ -555,14 +555,19 @@ it('preserves the storage failure without exposing the signed result URL', async
 	jest
 		.mocked(downloadPublicFile)
 		.mockRejectedValueOnce(
-			new Error('Download from downloads.example.com failed (403)'),
+			new Error(
+				'Could not download the file (403). Its URL must be publicly reachable.',
+			),
 		);
 	jest
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json({ status: 'success', data: { url } }));
 	await expect(
 		api.verificationLists.download({ list_id: '5d076c8e3b53f9b0f3cf6abb' }),
-	).rejects.toThrow(/^Download from downloads\.example\.com failed \(403\)$/);
+	).rejects.toMatchObject({
+		message:
+			'Could not download the file (403). Its URL must be publicly reachable.',
+	});
 });
 
 it('preserves an invalid storage redirect reason without retaining its signed URL', async () => {
@@ -614,4 +619,100 @@ it('keeps CSV column names with a quoted header and a carriage-return record sep
 			csv: '"Name,Initial",Email\rExample Contact,example@example.com',
 		}),
 	).rejects.toThrow('Email column rejected for [REDACTED].');
+});
+
+it('keeps short prose and case-sensitive field labels in a vendor error', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json(
+			{
+				error: {
+					message: 'Data field must be in range; data remains optional.',
+				},
+			},
+			{ status: 400 },
+		),
+	);
+	await expect(
+		api.companies.suggestDomains({ query: 'Data' }),
+	).rejects.toMatchObject({
+		message:
+			'Clearout HTTP 400: [REDACTED] field must be in range; data remains optional.',
+	});
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json(
+			{
+				error: {
+					message: 'IN must be in range.',
+				},
+			},
+			{ status: 400 },
+		),
+	);
+	await expect(
+		api.companies.suggestDomains({ query: 'IN' }),
+	).rejects.toMatchObject({
+		message: 'Clearout HTTP 400: IN must be in range.',
+	});
+});
+
+it('keeps a CSV row number while redacting an input email', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json(
+			{
+				error: {
+					message: 'Row 1 is invalid; valid@example.com failed verification.',
+				},
+			},
+			{ status: 400 },
+		),
+	);
+	await expect(
+		api.verificationLists.start({ csv: 'Email,Rank\nvalid@example.com,1' }),
+	).rejects.toMatchObject({
+		message:
+			'Clearout HTTP 400: Row 1 is invalid; [REDACTED] failed verification.',
+	});
+});
+
+it('adds the app hint only on an oversized export', async () => {
+	jest
+		.mocked(downloadPublicFile)
+		.mockRejectedValueOnce(
+			new Error('The file is larger than the 25 MB limit.'),
+		);
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({
+			status: 'success',
+			data: {
+				url: 'https://downloads.example.com/export.csv?signature=synthetic',
+			},
+		}),
+	);
+	await expect(
+		api.verificationLists.download({ list_id: '5d076c8e3b53f9b0f3cf6abb' }),
+	).rejects.toMatchObject({
+		message:
+			'The file is larger than the 25 MB limit. Download it from My Activities in the Clearout app.',
+	});
+});
+
+it('keeps a storage DNS error without adding the oversized-file hint', async () => {
+	jest
+		.mocked(downloadPublicFile)
+		.mockRejectedValueOnce(
+			new Error('Could not resolve downloads.example.com.'),
+		);
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({
+			status: 'success',
+			data: {
+				url: 'https://downloads.example.com/export.csv?signature=synthetic',
+			},
+		}),
+	);
+	await expect(
+		api.verificationLists.download({ list_id: '5d076c8e3b53f9b0f3cf6abb' }),
+	).rejects.toMatchObject({
+		message: 'Could not resolve downloads.example.com.',
+	});
 });

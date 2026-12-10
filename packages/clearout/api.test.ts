@@ -8,7 +8,7 @@ const key =
 
 if (!key)
 	process.stderr.write(
-		'Skipping Clearout live tests: CLEAROUT_API_KEY is not set\n',
+		'Skipping Clearout live tests: set CORSAIR_PLUGIN_LIVE=1 and CLEAROUT_API_KEY\n',
 	);
 
 (key ? describe : describe.skip)('Clearout live API', () => {
