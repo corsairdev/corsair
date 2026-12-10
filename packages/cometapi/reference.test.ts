@@ -1,7 +1,11 @@
 import { createCorsair } from 'corsair/core';
 import { errorHandlers } from './error-handlers';
 import type { CometApiOperationId } from './index';
-import { cometapi, getCometApiOutputSchema } from './index';
+import {
+	cometapi,
+	getCometApiInputSchema,
+	getCometApiOutputSchema,
+} from './index';
 import examples from './response-examples.json';
 
 const api = () =>
@@ -389,5 +393,124 @@ it('refuses an oversized Flux video frame without submitting a metered request',
 			first_frame: pixel,
 		}),
 	).rejects.toThrow(/limit|large|bytes/i);
+	expect(fetch).not.toHaveBeenCalled();
+});
+
+it('keeps subtitle output in the public text field', async () => {
+	const subtitle = 'WEBVTT\n\n00:01.000 --> 00:02.000\nExample audio\n';
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			new Response(subtitle, { headers: { 'content-type': 'text/vtt' } }),
+		);
+	await expect(
+		api().transcriptions.create({
+			model: 'whisper-1',
+			response_format: 'vtt',
+			file: {
+				base64: 'SUQz',
+				filename: 'sample.mp3',
+				contentType: 'audio/mpeg',
+			},
+		}),
+	).resolves.toEqual({ text: subtitle });
+});
+
+it('uploads a MiniMax H3 PNG data URI as bytes and sends a HTTPS reference as text', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ id: 'video_1', status: 'queued' }))
+		.mockResolvedValueOnce(Response.json({ id: 'video_2', status: 'queued' }));
+	const client = api().videos;
+	await client.generateMiniMaxH3({
+		model: 'minimax-h3',
+		prompt: 'Cedar forest',
+		first_frame: 'data:image/png;base64,iVBORw0KGgo=',
+	});
+	await client.generateMiniMaxH3({
+		model: 'minimax-h3',
+		prompt: 'Cedar forest',
+		first_frame: 'https://example.com/frame.png',
+	});
+	const binary = (fetch.mock.calls[0]?.[1]?.body as FormData).get(
+		'first_frame',
+	);
+	const text = (fetch.mock.calls[1]?.[1]?.body as FormData).get('first_frame');
+	expect(binary).toBeInstanceOf(File);
+	expect((binary as File).type).toBe('image/png');
+	expect(text).toBe('https://example.com/frame.png');
+});
+
+it('rejects Kling content without a role and gates middle frames to Kling 4.0', () => {
+	const schema = getCometApiInputSchema('klingModelRoutes.generateOmni');
+	const middleFrame = {
+		type: 'middle_frame',
+		url: 'https://example.com/frame.png',
+	};
+	expect(schema.safeParse({ model: 'kling-4.0', contents: [{}] }).success).toBe(
+		false,
+	);
+	expect(
+		schema.safeParse({ model: 'kling-4.0', contents: [middleFrame] }).success,
+	).toBe(true);
+	expect(
+		schema.safeParse({ model: 'kling-o1', contents: [middleFrame] }).success,
+	).toBe(false);
+});
+
+it('redacts values under a caller-defined model key and keeps a normalized request ID', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json(
+			{
+				error: { message: 'Invalid synthetic-customer-model' },
+				request_id: { message: 'example-request', toString: 'invalid' },
+			},
+			{ status: 400 },
+		),
+	);
+	await expect(
+		api().responses.create({
+			model: 'gpt-4.1',
+			input: 'Hello',
+			metadata: { model: 'synthetic-customer-model' },
+		}),
+	).rejects.toThrow('Invalid [REDACTED] request ID example-request');
+});
+
+it('checks Grok’s source choice and Kling’s decimal audio duration', () => {
+	const edit = getCometApiInputSchema('images.editGrok');
+	const request = {
+		model: 'grok-imagine-image',
+		prompt: 'Change the background.',
+	};
+	const image = { url: 'https://example.com/source.png' };
+	expect(edit.safeParse(request).success).toBe(false);
+	expect(
+		edit.safeParse({ ...request, image, images: [image, image] }).success,
+	).toBe(false);
+	expect(edit.safeParse({ ...request, image }).success).toBe(true);
+	const audio = getCometApiInputSchema('klingAudio.generateFromText');
+	expect(audio.safeParse({ prompt: 'Rainfall', duration: 3.5 }).success).toBe(
+		true,
+	);
+	expect(audio.safeParse({ prompt: 'Rainfall', duration: 3.55 }).success).toBe(
+		false,
+	);
+});
+
+it('rejects oversized Seedance audio before making the metered request', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		api().videos.generateSeedance({
+			model: 'seedance-2-5',
+			prompt: 'A person enters a forest.',
+			input_reference: 'https://example.com/source.png',
+			reference_audios: [
+				new Blob([new Uint8Array(15 * 1024 * 1024 + 1)], {
+					type: 'audio/mpeg',
+				}),
+			],
+		}),
+	).rejects.toThrow('15 MB limit');
 	expect(fetch).not.toHaveBeenCalled();
 });

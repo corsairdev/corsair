@@ -469,6 +469,45 @@ function buildInputSchema(operation: CometApiOperationDefinition): z.ZodType {
 		});
 	}
 
+	if (operation.id === 'images.editGrok') {
+		return schema.refine(
+			(input) =>
+				isRecord(input) &&
+				(input.image !== undefined) !== (input.images !== undefined),
+			{ path: ['image'], message: 'Supply exactly one of image or images' },
+		);
+	}
+	if (operation.id === 'klingAudio.generateFromText') {
+		return schema.refine(
+			(input) =>
+				isRecord(input) &&
+				typeof input.duration === 'number' &&
+				Number.isInteger(input.duration * 10),
+			{
+				path: ['duration'],
+				message: 'Supply a duration with at most one decimal place',
+			},
+		);
+	}
+	if (
+		operation.id === 'klingModelRoutes.generateFromImage' ||
+		operation.id === 'klingModelRoutes.generateOmni'
+	) {
+		return schema.refine(
+			(input) =>
+				isRecord(input) &&
+				(input.model === 'kling-4.0' ||
+					!Array.isArray(input.contents) ||
+					!input.contents.some(
+						(item) => isRecord(item) && item.type === 'middle_frame',
+					)),
+			{
+				path: ['contents'],
+				message: 'middle_frame requires the kling-4.0 model',
+			},
+		);
+	}
+
 	// With no body every field is a path, query or header parameter, so an
 	// unknown key can only be a mistake (it would be dropped silently).
 	return operation.request === 'none' && schema instanceof z.ZodObject

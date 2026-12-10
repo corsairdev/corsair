@@ -152,21 +152,21 @@ export type CometApiApiVideoKlingModelRoutesMotionControlTaskOptionsInput = {
 };
 
 /** Content input fields exposed by the CometAPI route. */
-export type CometApiApiVideoKlingModelRoutesOmniVideoContentItemInput =
-	CometApiJsonValue & {
-		/** Input role. Use `prompt` for text, an image role for a frame or image reference, or a video role for a video reference. A last frame requires a first frame. */
-		type:
-			| 'prompt'
-			| 'first_frame'
-			| 'last_frame'
-			| 'refer_image'
-			| 'feature_video'
-			| 'base_video';
-		/** Text prompt, required when `type` is `prompt`. `kling-3.0-omni` accepts up to 3072 characters; `kling-o1` accepts up to 2500 characters. */
-		text?: string;
-		/** Required for non-prompt items. Image items accept a public URL or Base64 JPG/PNG; video items accept a public MP4/MOV URL. */
-		url?: string;
-	};
+export type CometApiApiVideoKlingModelRoutesOmniVideoContentItemInput = {
+	/** Input role. Use `prompt` for text, an image role for a frame or image reference, or a video role for a video reference. A last frame requires a first frame. */
+	type:
+		| 'prompt'
+		| 'first_frame'
+		| 'middle_frame'
+		| 'last_frame'
+		| 'refer_image'
+		| 'feature_video'
+		| 'base_video';
+	/** Text prompt, required when `type` is `prompt`. `kling-3.0-omni` accepts up to 3072 characters; `kling-o1` accepts up to 2500 characters. */
+	text?: string;
+	/** Required for non-prompt items. Image items accept a public URL or Base64 JPG/PNG; video items accept a public MP4/MOV URL. */
+	url?: string;
+};
 
 /** Output settings exposed by the CometAPI route. Set model-specific fields explicitly for the intended result. */
 export type CometApiApiVideoKlingModelRoutesOmniVideoOmniSettingsInput = {
@@ -1662,7 +1662,11 @@ export type CometApiOperationInputs = {
 		/** Kling motion-control model ID. */
 		model: 'kling-3.0' | 'kling-2.6';
 		/** Send a character image and motion reference video. Add a prompt item for scene guidance. */
-		contents: CometApiJsonValue & CometApiJsonValue;
+		contents: Array<{
+			type: 'prompt' | 'image' | 'video';
+			text?: string;
+			url?: string;
+		}>;
 		settings: CometApiApiVideoKlingModelRoutesMotionControlMotionControlSettingsInput;
 		options?: CometApiApiVideoKlingModelRoutesMotionControlTaskOptionsInput;
 	};
@@ -1675,16 +1679,14 @@ export type CometApiOperationInputs = {
 			| 'kling-2.6'
 			| 'kling-2.5-turbo';
 		/** Image and text inputs exposed by the CometAPI route. Include a `first_frame` image. Add a `prompt` entry or a model-supported `last_frame` image when needed. */
-		contents: Array<
-			CometApiJsonValue & {
-				/** Input role. Use `prompt` for motion text, `first_frame` for the source image, or `last_frame` for the target ending image. `kling-3.0-turbo` accepts `first_frame` only; `kling-2.5-turbo`, `kling-3.0`, and `kling-2.6` also support `last_frame`. For `kling-2.5-turbo` and `kling-2.6`, a… */
-				type: 'prompt' | 'first_frame' | 'last_frame';
-				/** Motion description for a `prompt` entry. */
-				text?: string;
-				/** Public image URL or Base64-encoded JPG or PNG data for a frame entry. */
-				url?: string;
-			}
-		>;
+		contents: Array<{
+			/** Input role. Use `prompt` for motion text, `first_frame` for the source image, or `last_frame` for the target ending image. `kling-3.0-turbo` accepts `first_frame` only; `kling-2.5-turbo`, `kling-3.0`, and `kling-2.6` also support `last_frame`. For `kling-2.5-turbo` and `kling-2.6`, a… */
+			type: 'prompt' | 'first_frame' | 'middle_frame' | 'last_frame';
+			/** Motion description for a `prompt` entry. */
+			text?: string;
+			/** Public image URL or Base64-encoded JPG or PNG data for a frame entry. */
+			url?: string;
+		}>;
 		settings?: CometApiApiVideoKlingModelRoutesImageToVideoVideoSettingsInput;
 		options?: CometApiApiVideoKlingModelRoutesImageToVideoTaskOptionsInput;
 	};

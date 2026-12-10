@@ -2213,7 +2213,9 @@
             "description": "Text prompt describing the audio to generate. Max 200 characters."
           },
           "duration": {
-            "type": "integer",
+            "type": "number",
+            "minimum": 3,
+            "maximum": 10,
             "description": "Duration of the generated audio in seconds. Range: 3.0\u201310.0, supports one decimal place."
           },
           "external_task_id": {
@@ -3268,8 +3270,7 @@
             "description": "Send a character image and motion reference video. Add a prompt item for scene guidance.",
             "items": {
               "$ref": "ApiVideoKlingModel-RoutesMotion-Control_ContentItem"
-            },
-            "allOf": [{}, {}]
+            }
           },
           "settings": {
             "$ref": "ApiVideoKlingModel-RoutesMotion-Control_MotionControlSettings"
@@ -3319,7 +3320,12 @@
               "properties": {
                 "type": {
                   "type": "string",
-                  "enum": ["prompt", "first_frame", "last_frame"],
+                  "enum": [
+                    "prompt",
+                    "first_frame",
+                    "middle_frame",
+                    "last_frame"
+                  ],
                   "description": "Input role. Use `prompt` for motion text, `first_frame` for the source image, or `last_frame` for the target ending image. `kling-3.0-turbo` accepts `first_frame` only; `kling-2.5-turbo`, `kling-3.0`, and `kling-2.6` also support `last_frame`. For `kling-2.5-turbo` and `kling-2.6`, a first-and-last-frame request requires `1080p`."
                 },
                 "text": {
@@ -3331,7 +3337,6 @@
                   "description": "Public image URL or Base64-encoded JPG or PNG data for a frame entry."
                 }
               },
-              "allOf": [{}],
               "additionalProperties": false,
               "description": "Frame and prompt content fields exposed by the CometAPI route."
             }
@@ -9147,7 +9152,7 @@
         "properties": {
           "text": {
             "type": "string",
-            "description": "The transcribed text."
+            "description": "The transcribed text, or the full subtitle contents when SRT or VTT is requested."
           }
         }
       }
@@ -9200,7 +9205,7 @@
         "properties": {
           "text": {
             "type": "string",
-            "description": "The translated text in English."
+            "description": "The translated text in English, or the full subtitle contents when SRT or VTT is requested."
           }
         }
       }
@@ -9677,6 +9682,7 @@
           },
           "video": {
             "type": "string",
+            "pattern": "^data:video/mp4;base64,[A-Za-z0-9+/]+={0,2}$",
             "description": "Reference MP4 as a data URL. Prefix the MP4 file bytes encoded as base64 with data:video/mp4;base64,. This field determines the source video to edit."
           },
           "seconds": {
@@ -10795,7 +10801,6 @@
           "description": "Required for image and video items. The image accepts a public URL or Base64 JPG/PNG; the motion video accepts a public MP4/MOV URL."
         }
       },
-      "allOf": [{}],
       "additionalProperties": false,
       "description": "Content input fields exposed by the CometAPI route."
     },
@@ -10893,6 +10898,7 @@
           "enum": [
             "prompt",
             "first_frame",
+            "middle_frame",
             "last_frame",
             "refer_image",
             "feature_video",
@@ -10910,7 +10916,6 @@
           "description": "Required for non-prompt items. Image items accept a public URL or Base64 JPG/PNG; video items accept a public MP4/MOV URL."
         }
       },
-      "allOf": [{}],
       "additionalProperties": false,
       "description": "Content input fields exposed by the CometAPI route."
     },

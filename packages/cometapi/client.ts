@@ -461,10 +461,10 @@ export function cometapiErrorMessage(
 	}
 	const errorFields = recordOf(fields.error) ?? {};
 	const code = textOf(errorFields.code ?? fields.code)?.slice(0, 80);
+	const requestId = textOf(fields.request_id ?? errorFields.request_id);
 	const diagnostics = [
 		code && code !== reason && `(${code})`,
-		textOf(fields.request_id ?? errorFields.request_id) &&
-			`request ID ${fields.request_id ?? errorFields.request_id}`,
+		requestId && `request ID ${requestId}`,
 	]
 		.filter(Boolean)
 		.join(' ')
@@ -656,26 +656,14 @@ function sentStrings(request: ApiError['request']): SentString[] {
 					'data_extraction_schema',
 					'output_schema',
 				].includes(key) &&
-				recordOf(inner) &&
-				(recordOf(recordOf(inner)?.schema) ||
-					Object.keys(inner as WireSchema).some((name) =>
-						[
-							'type',
-							'properties',
-							'required',
-							'$schema',
-							'$ref',
-							'allOf',
-							'anyOf',
-							'oneOf',
-							'items',
-						].includes(name),
-					))
+				matching.some((node) =>
+					Object.hasOwn(recordOf(node.properties) ?? {}, key),
+				)
 			) {
-				visitSchema(inner, depth + 1);
+				visitSchema(recordOf(recordOf(inner)?.schema) ?? inner, depth + 1);
 				continue;
 			}
-			if (key === 'model') continue;
+			if (depth === 0 && key === 'model' && !secret) continue;
 			const child = matching.flatMap((node) =>
 				schemaVariants(
 					recordOf(node.properties)?.[key] ?? node.additionalProperties,

@@ -123,6 +123,12 @@ async function bytesOf(value: unknown, maxBytes = COMETAPI_UPLOAD_MAX_BYTES) {
 	});
 }
 
+const videoAudioUploadLimits: Readonly<Record<string, number>> = {
+	'videos.generateMiniMaxH3': 15 * 1024 * 1024,
+	'videos.generateSeedance': 15 * 1024 * 1024,
+	'videos.generateWan': 15 * 1024 * 1024,
+};
+
 /**
  * The multipart form for an upload route. Each file field is turned into bytes
  * with core's `resolveFileInput` (a public URL is downloaded, base64 is
@@ -150,12 +156,26 @@ async function buildForm(
 					typeof item === 'string' &&
 					hasWireType(
 						schemas?.[name],
-						(schema) => schema.type === 'string' && schema.format !== 'binary',
+						(schema) =>
+							schema.type === 'string' &&
+							schema.format !== 'binary' &&
+							(typeof schema.pattern !== 'string' ||
+								new RegExp(schema.pattern).test(item)),
 					)
 				) {
 					form.append(key, item);
 				} else if (isFileValue(item) || typeof item === 'string') {
-					const resolved = await bytesOf(item, operation.maxUploadBytes);
+					const fieldLimit =
+						name === 'reference_audios'
+							? videoAudioUploadLimits[operation.id]
+							: operation.id === 'videos.generateMiniMaxH3' &&
+									(name === 'first_frame' || name === 'last_frame')
+								? 20 * 1024 * 1024
+								: undefined;
+					const resolved = await bytesOf(
+						item,
+						fieldLimit ?? operation.maxUploadBytes,
+					);
 					form.append(key, resolved.file, resolved.filename);
 				}
 			}
@@ -343,7 +363,13 @@ export function createCometApiOperation<Id extends CometApiOperationId>(
 			if (result === undefined) {
 				throw new Error(`CometApi ${id} answered without a valid JSON body`);
 			}
-			response = result;
+			const subtitleOrText =
+				(id === 'transcriptions.create' || id === 'translations.create') &&
+				['text', 'srt', 'vtt'].includes(String(valid.response_format));
+			response =
+				subtitleOrText && typeof result === 'string'
+					? { text: result }
+					: result;
 		}
 
 		// The output schema is built from the documented response; a body that

@@ -533,7 +533,7 @@ export const cometapiEndpointMeta = {
 	'klingVideos.generateFromImages': {
 		riskLevel: 'destructive',
 		description:
-			'Submit 2 to 4 images plus a motion prompt and receive a task id for later polling. The selected model charges per generation or second. Check usage.get for the balance.',
+			'Submit 1 to 4 images and an optional motion prompt and receive a task id for later polling. The selected model charges per generation or second. Check usage.get for the balance.',
 	},
 	'klingVideos.generateFromText': {
 		riskLevel: 'destructive',
@@ -598,7 +598,7 @@ export const cometapiEndpointMeta = {
 	'replicate.getPrediction': {
 		riskLevel: 'destructive',
 		description:
-			'Use the prediction id returned by the create endpoint. Keep polling until `output` is populated or `error` is not null. The selected model charges per generation or second. Check usage.get for the balance.',
+			'Use the prediction id returned by the create endpoint. Stop polling when status is succeeded, failed, or canceled. The selected model charges per generation or second. Check usage.get for the balance.',
 	},
 	'responses.create': {
 		riskLevel: 'destructive',
@@ -693,7 +693,7 @@ export const cometapiEndpointMeta = {
 	'videos.generate': {
 		riskLevel: 'destructive',
 		description:
-			'Create a Flux 3 video from text, one reference image URL, or opening and closing frames. The selected model charges per generation or second. Check usage.get for the balance.',
+			'Create a Flux 3 video from text, up to 10 reference image URLs, or opening and closing frames. The selected model charges per generation or second. Check usage.get for the balance.',
 	},
 	'videos.get': {
 		riskLevel: 'destructive',
