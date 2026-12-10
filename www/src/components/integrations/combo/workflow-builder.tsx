@@ -181,7 +181,7 @@ function PairSelect({
 							maxHeight: menuLayout.maxHeight,
 							zIndex: 50,
 						}}
-						className="overflow-y-auto rounded-md border border-[#1c1c1c]/12 bg-white py-1 shadow-[0_8px_32px_rgba(28,28,28,0.14)]"
+						className="overflow-y-auto rounded-md border border-foreground/12 bg-card py-1 shadow-[0_8px_32px_rgba(28,28,28,0.14)]"
 					>
 						{options.map((item) => {
 							const itemKey = keyOf(item.app, item.id);
@@ -197,20 +197,20 @@ function PairSelect({
 											setOpen(false);
 										}}
 										className={cn(
-											'flex min-h-11 w-full touch-manipulation flex-col justify-center gap-0.5 px-3 py-2.5 text-left transition-colors hover:bg-[#f4f4f4]',
-											isSelected && 'bg-[#4a38f5]/[0.06]',
+											'flex min-h-11 w-full touch-manipulation flex-col justify-center gap-0.5 px-3 py-2.5 text-left transition-colors hover:bg-background',
+											isSelected && 'bg-primary/[0.06]',
 										)}
 									>
 										<span
 											className={cn(
-												'text-[14px] leading-snug text-[#1c1c1c]',
-												isSelected && 'font-semibold text-[#4a38f5]',
+												'text-[14px] leading-snug text-foreground',
+												isSelected && 'font-semibold text-primary',
 											)}
 										>
 											{item.label}
 										</span>
 										{item.description ? (
-											<span className="line-clamp-2 text-[12px] leading-snug text-[#1c1c1c66]">
+											<span className="line-clamp-2 text-[12px] leading-snug text-foreground/40">
 												{item.description}
 											</span>
 										) : null}
@@ -227,14 +227,14 @@ function PairSelect({
 		<div ref={containerRef} className="relative min-w-0">
 			<div
 				className={cn(
-					'flex items-stretch rounded-md border bg-white shadow-[0_1px_2px_rgba(28,28,28,0.04)] transition-[border-color,box-shadow]',
+					'flex items-stretch rounded-md border bg-card shadow-[0_1px_2px_rgba(28,28,28,0.04)] transition-[border-color,box-shadow]',
 					open
-						? 'border-[#4a38f5] shadow-[0_0_0_1px_rgba(74,56,245,0.12)]'
-						: 'border-[#1c1c1c]/12',
+						? 'border-primary shadow-[0_0_0_1px_rgba(74,56,245,0.12)]'
+						: 'border-foreground/12',
 				)}
 			>
 				{selected ? (
-					<span className="flex w-[72px] shrink-0 items-center justify-center overflow-hidden rounded-l-md border-r border-[#1c1c1c]/10 bg-[#f7f7f7]">
+					<span className="flex w-[72px] shrink-0 items-center justify-center overflow-hidden rounded-l-md border-r border-foreground/10 bg-muted/50">
 						<IntegrationLogo
 							id={selected.app}
 							displayName={selected.appLabel}
@@ -254,7 +254,7 @@ function PairSelect({
 					className="flex min-h-11 min-w-0 flex-1 touch-manipulation cursor-pointer items-center justify-between gap-2 px-3 py-3 text-left sm:py-3.5"
 				>
 					<span
-						className="min-w-0 text-[15px] font-semibold leading-snug text-[#1c1c1c] md:truncate"
+						className="min-w-0 text-[15px] font-semibold leading-snug text-foreground md:truncate"
 						title={selected?.label}
 					>
 						{selected ? selected.label : 'Select…'}
@@ -264,8 +264,8 @@ function PairSelect({
 						weight="bold"
 						aria-hidden
 						className={cn(
-							'shrink-0 text-[#1c1c1c66] transition-transform duration-200',
-							open && 'rotate-180 text-[#4a38f5]',
+							'shrink-0 text-foreground/40 transition-transform duration-200',
+							open && 'rotate-180 text-primary',
 						)}
 					/>
 				</button>
@@ -276,7 +276,7 @@ function PairSelect({
 }
 
 const captionClassName =
-	'font-[family-name:var(--landing-font-mono)] text-[11px] uppercase tracking-[0.06em] text-[#1c1c1c66]';
+	'font-[family-name:var(--font-code)] text-[11px] uppercase tracking-[0.06em] text-foreground/40';
 
 export function WorkflowBuilder({ combo }: { combo: ComboData }) {
 	const [triggerSideApp, setTriggerSideApp] = useState(combo.slugA);
@@ -327,14 +327,14 @@ export function WorkflowBuilder({ combo }: { combo: ComboData }) {
 	return (
 		<section id="builder" className="pb-10 md:pb-12">
 			<div className="mx-auto max-w-[960px] px-4 sm:px-6 md:px-10">
-				<div className="rounded-md border border-[#1c1c1c]/10 bg-white px-4 py-6 sm:px-5 sm:py-7">
+				<div className="rounded-md border border-foreground/10 bg-card px-4 py-6 sm:px-5 sm:py-7">
 					<div className="mb-3 hidden items-center gap-3 md:mb-4 md:grid md:grid-cols-[1fr_auto_1fr]">
 						<span className={captionClassName}>Choose a trigger</span>
 						<button
 							type="button"
 							onClick={swapApps}
 							disabled={!trigger || !action}
-							className="inline-flex min-h-9 touch-manipulation cursor-pointer items-center justify-center gap-1.5 rounded-sm px-2 py-1 font-[family-name:var(--landing-font-mono)] text-[11px] font-medium uppercase tracking-[0.04em] text-[#4a38f5] transition-colors hover:text-[#3d2ee0] disabled:cursor-not-allowed disabled:opacity-40"
+							className="inline-flex min-h-9 touch-manipulation cursor-pointer items-center justify-center gap-1.5 rounded-sm px-2 py-1 font-[family-name:var(--font-code)] text-[11px] font-medium uppercase tracking-[0.04em] text-primary transition-colors hover:text-primary/85 disabled:cursor-not-allowed disabled:opacity-40"
 						>
 							<ArrowsLeftRight size={14} aria-hidden />
 							Swap apps
@@ -363,7 +363,7 @@ export function WorkflowBuilder({ combo }: { combo: ComboData }) {
 							type="button"
 							onClick={swapApps}
 							disabled={!trigger || !action}
-							className="mx-auto inline-flex min-h-11 w-full max-w-xs touch-manipulation cursor-pointer items-center justify-center gap-2 rounded-md border border-[#4a38f5]/25 bg-[#4a38f5]/[0.06] px-4 py-2.5 font-[family-name:var(--landing-font-mono)] text-[12px] font-medium uppercase tracking-[0.04em] text-[#4a38f5] transition-colors hover:border-[#4a38f5]/40 hover:bg-[#4a38f5]/[0.1] disabled:cursor-not-allowed disabled:opacity-40 md:hidden"
+							className="mx-auto inline-flex min-h-11 w-full max-w-xs touch-manipulation cursor-pointer items-center justify-center gap-2 rounded-md border border-primary/25 bg-primary/[0.06] px-4 py-2.5 font-[family-name:var(--font-code)] text-[12px] font-medium uppercase tracking-[0.04em] text-primary transition-colors hover:border-primary/40 hover:bg-primary/[0.1] disabled:cursor-not-allowed disabled:opacity-40 md:hidden"
 						>
 							<ArrowsLeftRight size={16} aria-hidden />
 							Swap apps
@@ -372,7 +372,7 @@ export function WorkflowBuilder({ combo }: { combo: ComboData }) {
 							aria-hidden
 							className="hidden items-center justify-center md:flex md:px-1"
 						>
-							<span className="block h-px w-full bg-[#1c1c1c]/18" />
+							<span className="block h-px w-full bg-foreground/18" />
 						</div>
 						<div className="min-w-0">
 							<span className={cn(captionClassName, 'mb-2 block md:hidden')}>
@@ -393,7 +393,7 @@ export function WorkflowBuilder({ combo }: { combo: ComboData }) {
 					{trigger && action ? (
 						<p
 							aria-live="polite"
-							className="mt-5 border-t border-[#1c1c1c]/8 pt-5 text-sm leading-relaxed text-[#1c1c1c] sm:mt-6 sm:pt-6"
+							className="mt-5 border-t border-foreground/8 pt-5 text-sm leading-relaxed text-foreground sm:mt-6 sm:pt-6"
 						>
 							When{' '}
 							<strong className="font-semibold">
