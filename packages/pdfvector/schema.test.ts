@@ -91,7 +91,7 @@ describe('schemas', () => {
 });
 
 describe('risk levels (R8)', () => {
-	it('marks every non-GET route other than the read POSTs as a change', () => {
+	it('requires destructive approval for paid document processing', () => {
 		// Routes that only read although they are not a GET (a search sent as POST).
 		const readPosts: string[] = [
 			'academic.fetch',
@@ -106,7 +106,7 @@ describe('risk levels (R8)', () => {
 			.filter(
 				(o) =>
 					pdfvectorEndpointMeta[o.id as keyof typeof pdfvectorEndpointMeta]
-						.riskLevel === 'read',
+						.riskLevel !== 'destructive',
 			)
 			.map((o) => o.id);
 		expect(wrong).toEqual([]);

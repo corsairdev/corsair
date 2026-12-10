@@ -233,7 +233,7 @@ export type PdfVectorOperationInputs = {
 	'bankStatements.ask': {
 		/** Optional document ID to associate with this request. Returned in the response and saved for usage tracking. */
 		documentId?: string;
-		/** URL of the bank statement file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a file on your computer, send it with file or base64 instead. */
+		/** URL of the bank statement file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a local file, send its base64-encoded content in base64. */
 		url?: string;
 		/** Base64-encoded bank statement file content */
 		base64?: string;
@@ -245,7 +245,7 @@ export type PdfVectorOperationInputs = {
 	'bankStatements.extract': {
 		/** Optional document ID to associate with this request. Returned in the response and saved for usage tracking. */
 		documentId?: string;
-		/** URL of the bank statement file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a file on your computer, send it with file or base64 instead. */
+		/** URL of the bank statement file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a local file, send its base64-encoded content in base64. */
 		url?: string;
 		/** Base64-encoded bank statement file content */
 		base64?: string;
@@ -259,7 +259,7 @@ export type PdfVectorOperationInputs = {
 	'bankStatements.parse': {
 		/** Optional document ID to associate with this request. Returned in the response and saved for usage tracking. */
 		documentId?: string;
-		/** URL of the bank statement file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a file on your computer, send it with file or base64 instead. */
+		/** URL of the bank statement file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a local file, send its base64-encoded content in base64. */
 		url?: string;
 		/** Base64-encoded bank statement file content */
 		base64?: string;
@@ -269,7 +269,7 @@ export type PdfVectorOperationInputs = {
 	'documents.ask': {
 		/** Optional document ID to associate with this request. Returned in the response and saved for usage tracking. */
 		documentId?: string;
-		/** URL of the document file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a file on your computer, send it with file or base64 instead. */
+		/** URL of the document file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a local file, send its base64-encoded content in base64. */
 		url?: string;
 		/** Base64-encoded document file content */
 		base64?: string;
@@ -281,7 +281,7 @@ export type PdfVectorOperationInputs = {
 	'documents.extract': {
 		/** Optional document ID to associate with this request. Returned in the response and saved for usage tracking. */
 		documentId?: string;
-		/** URL of the document file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a file on your computer, send it with file or base64 instead. */
+		/** URL of the document file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a local file, send its base64-encoded content in base64. */
 		url?: string;
 		/** Base64-encoded document file content */
 		base64?: string;
@@ -295,7 +295,7 @@ export type PdfVectorOperationInputs = {
 	'documents.parse': {
 		/** Optional document ID to associate with this request. Returned in the response and saved for usage tracking. */
 		documentId?: string;
-		/** URL of the document file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a file on your computer, send it with file or base64 instead. */
+		/** URL of the document file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a local file, send its base64-encoded content in base64. */
 		url?: string;
 		/** Base64-encoded document file content */
 		base64?: string;
@@ -307,7 +307,7 @@ export type PdfVectorOperationInputs = {
 	'identity.ask': {
 		/** Optional document ID to associate with this request. Returned in the response and saved for usage tracking. */
 		documentId?: string;
-		/** URL of the identity document file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a file on your computer, send it with file or base64 instead. */
+		/** URL of the identity document file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a local file, send its base64-encoded content in base64. */
 		url?: string;
 		/** Base64-encoded identity document file content */
 		base64?: string;
@@ -319,7 +319,7 @@ export type PdfVectorOperationInputs = {
 	'identity.extract': {
 		/** Optional document ID to associate with this request. Returned in the response and saved for usage tracking. */
 		documentId?: string;
-		/** URL of the identity document file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a file on your computer, send it with file or base64 instead. */
+		/** URL of the identity document file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a local file, send its base64-encoded content in base64. */
 		url?: string;
 		/** Base64-encoded identity document file content */
 		base64?: string;
@@ -333,7 +333,7 @@ export type PdfVectorOperationInputs = {
 	'identity.parse': {
 		/** Optional document ID to associate with this request. Returned in the response and saved for usage tracking. */
 		documentId?: string;
-		/** URL of the identity document file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a file on your computer, send it with file or base64 instead. */
+		/** URL of the identity document file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a local file, send its base64-encoded content in base64. */
 		url?: string;
 		/** Base64-encoded identity document file content */
 		base64?: string;
@@ -343,7 +343,7 @@ export type PdfVectorOperationInputs = {
 	'invoices.ask': {
 		/** Optional document ID to associate with this request. Returned in the response and saved for usage tracking. */
 		documentId?: string;
-		/** URL of the invoice file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a file on your computer, send it with file or base64 instead. */
+		/** URL of the invoice file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a local file, send its base64-encoded content in base64. */
 		url?: string;
 		/** Base64-encoded invoice file content */
 		base64?: string;
@@ -355,7 +355,7 @@ export type PdfVectorOperationInputs = {
 	'invoices.extract': {
 		/** Optional document ID to associate with this request. Returned in the response and saved for usage tracking. */
 		documentId?: string;
-		/** URL of the invoice file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a file on your computer, send it with file or base64 instead. */
+		/** URL of the invoice file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a local file, send its base64-encoded content in base64. */
 		url?: string;
 		/** Base64-encoded invoice file content */
 		base64?: string;
@@ -369,7 +369,7 @@ export type PdfVectorOperationInputs = {
 	'invoices.parse': {
 		/** Optional document ID to associate with this request. Returned in the response and saved for usage tracking. */
 		documentId?: string;
-		/** URL of the invoice file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a file on your computer, send it with file or base64 instead. */
+		/** URL of the invoice file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a local file, send its base64-encoded content in base64. */
 		url?: string;
 		/** Base64-encoded invoice file content */
 		base64?: string;

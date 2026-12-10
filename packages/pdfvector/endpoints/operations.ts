@@ -104,17 +104,6 @@ export function createPdfVectorOperation<Id extends PdfVectorOperationId>(
 				`Invalid input for pdfvector ${id}: ${describeIssues(id, parsedInput.error.issues, 'input', 5)}`,
 			);
 		}
-		if (!id.startsWith('academic.') || id === 'academic.parse') {
-			const args = parsedInput.data;
-			const choices =
-				id === 'academic.parse' ? ['id', 'url'] : ['base64', 'url'];
-			const supplied = choices.filter(
-				(field) => typeof args[field] === 'string' && args[field].trim(),
-			);
-			if (supplied.length !== 1) {
-				throw new Error(`Supply exactly one of ${choices.join(' or ')}`);
-			}
-		}
 
 		// Send what was validated, not the caller's object.
 		// `unknown` is necessary because the fields differ per operation; each was just validated.

@@ -452,7 +452,37 @@ export function pdfvectorOperationFor(
 }
 
 function buildInputSchema(operation: PdfVectorOperationDefinition): z.ZodType {
-	return schemaFromOpenApi(operation.input, 'request', new Map());
+	const schema = schemaFromOpenApi(operation.input, 'request', new Map());
+	const choices =
+		operation.id === 'academic.parse'
+			? ['id', 'url']
+			: operation.id.startsWith('academic.')
+				? undefined
+				: ['base64', 'url'];
+	if (!choices) return schema;
+	return schema.superRefine((input, context) => {
+		if (!isRecord(input)) return;
+		for (const field of choices) {
+			const source = input[field];
+			if (typeof source === 'string' && !source.trim()) {
+				context.addIssue({
+					code: 'custom',
+					path: [field],
+					message: 'Source cannot be blank',
+				});
+			}
+		}
+		if (
+			choices.filter(
+				(field) => typeof input[field] === 'string' && input[field].trim(),
+			).length !== 1
+		) {
+			context.addIssue({
+				code: 'custom',
+				message: `Supply exactly one of ${choices.join(' or ')}`,
+			});
+		}
+	});
 }
 
 // `unknown` is necessary because each operation's input has its own fields.

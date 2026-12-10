@@ -593,7 +593,7 @@ await corsair.pdfvector.api.bankStatements.ask({ url: 'https://example.com/bank-
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `documentId` | `string` | No | Optional document ID to associate with this request. Returned in the response and saved for usage tracking. |
-| `url` | `string` | No | URL of the bank statement file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a file on your computer, send it with file or base64 instead. |
+| `url` | `string` | No | URL of the bank statement file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a local file, send its base64-encoded content in base64. |
 | `base64` | `string` | No | Base64-encoded bank statement file content |
 | `question` | `string` | Yes | The question to answer about the bank statement |
 | `model` | `auto \| nano \| mini \| pro \| max` | No | Model tier for answering the question. - auto (default): Automatically selects the best tier — credits based on the tier selected. - nano: 6 credits/page. Fastest. Best for simple questions about straightforward documents. - mini: 10 credits/page. Balanced speed and accuracy. Moderately complex questions. - pro: 14 credits/page. High accuracy for nuanced questions about complex documents. - max: 18 credits/page. Maximum accuracy. Best for difficult questions requiring deep reasoning. Supported formats by tier: - All tiers: PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), Word, Excel and PowerPoint 97-2003 (.doc, .xls, .ppt), CSV, Text (.txt, .md, .tsv, .xml), HTML, RTF, OpenDocument (.odt, .ods, .odp), EPUB, Bibliography (.bib, .ris, .nbib, .enw). - Pro/Max/Auto adds: Image (PNG, JPG, TIFF, BMP, HEIF). Image dimensions must be between 50×50 and 10000×10000 pixels. How pages are counted: PDF and TIFF pages as they are; Word (.docx, .doc), Excel (.xlsx, .xls), RTF, OpenDocument text and spreadsheets, HTML and EPUB: every 3,000 characters of text is one page; PowerPoint (.pptx, .ppt) and OpenDocument presentations: one page per slide; images: one page per image; CSV and plain text: every 3,000 characters is one page; bibliographies: every 10 entries is one page. Credits follow the requested tier, whichever engine reads the file. Auto bills the tier it selects for the document, but at most mini when a local engine reads it without OCR (text PDFs, CSV, spreadsheets, Office and text files); scans, images and provider parses bill the tier that ran. |
@@ -632,7 +632,7 @@ await corsair.pdfvector.api.bankStatements.extract({ url: 'https://example.com/b
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `documentId` | `string` | No | Optional document ID to associate with this request. Returned in the response and saved for usage tracking. |
-| `url` | `string` | No | URL of the bank statement file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a file on your computer, send it with file or base64 instead. |
+| `url` | `string` | No | URL of the bank statement file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a local file, send its base64-encoded content in base64. |
 | `base64` | `string` | No | Base64-encoded bank statement file content |
 | `prompt` | `string` | Yes | The prompt instructing the AI how to extract data from the bank statement |
 | `schema` | `Record<string, any> \| string` | Yes | JSON Schema describing the structure of the data to extract from the bank statement. Can be a JSON object or a JSON string. |
@@ -672,7 +672,7 @@ await corsair.pdfvector.api.bankStatements.parse({ url: 'https://example.com/ban
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `documentId` | `string` | No | Optional document ID to associate with this request. Returned in the response and saved for usage tracking. |
-| `url` | `string` | No | URL of the bank statement file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a file on your computer, send it with file or base64 instead. |
+| `url` | `string` | No | URL of the bank statement file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a local file, send its base64-encoded content in base64. |
 | `base64` | `string` | No | Base64-encoded bank statement file content |
 | `model` | `pro \| max \| auto` | No | Model tier for parsing. - auto (default): Intelligent fallback — credits based on the tier selected. - pro: 6 credits/page. Extracts structured bank statement fields with standard accuracy. - max: 10 credits/page. Extracts structured bank statement fields with highest accuracy and fallback. |
 
@@ -713,7 +713,7 @@ await corsair.pdfvector.api.documents.ask({ url: 'https://example.com/annual-rep
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `documentId` | `string` | No | Optional document ID to associate with this request. Returned in the response and saved for usage tracking. |
-| `url` | `string` | No | URL of the document file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a file on your computer, send it with file or base64 instead. |
+| `url` | `string` | No | URL of the document file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a local file, send its base64-encoded content in base64. |
 | `base64` | `string` | No | Base64-encoded document file content |
 | `question` | `string` | Yes | The question to answer about the document |
 | `model` | `auto \| nano \| mini \| pro \| max` | No | Model tier for answering the question. - auto (default): Automatically selects the best tier — credits based on the tier selected. - nano: 2 credits/page. Fastest. Best for simple questions about straightforward documents. - mini: 4 credits/page. Balanced speed and accuracy. Moderately complex questions. - pro: 8 credits/page. High accuracy for nuanced questions about complex documents. - max: 16 credits/page. Maximum accuracy. Best for difficult questions requiring deep reasoning. Supported formats by tier: - All tiers: PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), Word, Excel and PowerPoint 97-2003 (.doc, .xls, .ppt), CSV, Text (.txt, .md, .tsv, .xml), HTML, RTF, OpenDocument (.odt, .ods, .odp), EPUB, Bibliography (.bib, .ris, .nbib, .enw). - Pro/Max/Auto adds: Image (PNG, JPG, TIFF, BMP, HEIF). Image dimensions must be between 50×50 and 10000×10000 pixels. How pages are counted: PDF and TIFF pages as they are; Word (.docx, .doc), Excel (.xlsx, .xls), RTF, OpenDocument text and spreadsheets, HTML and EPUB: every 3,000 characters of text is one page; PowerPoint (.pptx, .ppt) and OpenDocument presentations: one page per slide; images: one page per image; CSV and plain text: every 3,000 characters is one page; bibliographies: every 10 entries is one page. Credits follow the requested tier, whichever engine reads the file. Auto bills the tier it selects for the document, but at most mini when a local engine reads it without OCR (text PDFs, CSV, spreadsheets, Office and text files); scans, images and provider parses bill the tier that ran. |
@@ -752,7 +752,7 @@ await corsair.pdfvector.api.documents.extract({ url: 'https://example.com/annual
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `documentId` | `string` | No | Optional document ID to associate with this request. Returned in the response and saved for usage tracking. |
-| `url` | `string` | No | URL of the document file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a file on your computer, send it with file or base64 instead. |
+| `url` | `string` | No | URL of the document file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a local file, send its base64-encoded content in base64. |
 | `base64` | `string` | No | Base64-encoded document file content |
 | `prompt` | `string` | Yes | The prompt instructing the AI how to extract data from the document |
 | `schema` | `Record<string, any> \| string` | Yes | JSON Schema describing the structure of the data to extract from the document. Can be a JSON object or a JSON string. |
@@ -792,7 +792,7 @@ await corsair.pdfvector.api.documents.parse({ url: 'https://example.com/annual-r
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `documentId` | `string` | No | Optional document ID to associate with this request. Returned in the response and saved for usage tracking. |
-| `url` | `string` | No | URL of the document file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a file on your computer, send it with file or base64 instead. |
+| `url` | `string` | No | URL of the document file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a local file, send its base64-encoded content in base64. |
 | `base64` | `string` | No | Base64-encoded document file content |
 | `model` | `auto \| nano \| mini \| pro \| max` | No | Model tier for parsing. - auto (default): Intelligent fallback — credits based on the tier selected automatically. Up to 2000 pages, 500MB. - nano: 1 credit/page. Simple plain text documents. Up to 30 pages, 40MB. - mini: 2 credits/page. Documents with tables and structured content. Up to 30 pages, 40MB. - pro: 4 credits/page. Tables, handwritten text, figures, math, Arabic, image support. Up to 30 pages, 40MB. - max: 8 credits/page. Full Pro capabilities + enhanced multilingual. Up to 2000 pages, 500MB. Supported formats by tier: - All tiers: PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), Word, Excel and PowerPoint 97-2003 (.doc, .xls, .ppt), CSV, Text (.txt, .md, .tsv, .xml), HTML, RTF, OpenDocument (.odt, .ods, .odp), EPUB, Bibliography (.bib, .ris, .nbib, .enw). - Pro/Max/Auto adds: Image (PNG, JPG, TIFF, BMP, HEIF). Image dimensions must be between 50×50 and 10000×10000 pixels. How pages are counted: PDF and TIFF pages as they are; Word (.docx, .doc), Excel (.xlsx, .xls), RTF, OpenDocument text and spreadsheets, HTML and EPUB: every 3,000 characters of text is one page; PowerPoint (.pptx, .ppt) and OpenDocument presentations: one page per slide; images: one page per image; CSV and plain text: every 3,000 characters is one page; bibliographies: every 10 entries is one page. Credits follow the requested tier, whichever engine reads the file. Auto bills the tier it selects for the document, but at most mini when a local engine reads it without OCR (text PDFs, CSV, spreadsheets, Office and text files); scans, images and provider parses bill the tier that ran. |
 | `includePages` | `boolean \| true \| false` | No | Set to true to include page-separated markdown in the pages array. Existing markdown output is still returned as the full document text. |
@@ -850,7 +850,7 @@ await corsair.pdfvector.api.identity.ask({ url: 'https://example.com/identity-do
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `documentId` | `string` | No | Optional document ID to associate with this request. Returned in the response and saved for usage tracking. |
-| `url` | `string` | No | URL of the identity document file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a file on your computer, send it with file or base64 instead. |
+| `url` | `string` | No | URL of the identity document file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a local file, send its base64-encoded content in base64. |
 | `base64` | `string` | No | Base64-encoded identity document file content |
 | `question` | `string` | Yes | The question to answer about the identity document |
 | `model` | `auto \| nano \| mini \| pro \| max` | No | Model tier for answering the question. - auto (default): Automatically selects the best tier — credits based on the tier selected. - nano: 6 credits/page. Fastest. Best for simple questions about straightforward documents. - mini: 10 credits/page. Balanced speed and accuracy. Moderately complex questions. - pro: 14 credits/page. High accuracy for nuanced questions about complex documents. - max: 18 credits/page. Maximum accuracy. Best for difficult questions requiring deep reasoning. Supported formats by tier: - All tiers: PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), Word, Excel and PowerPoint 97-2003 (.doc, .xls, .ppt), CSV, Text (.txt, .md, .tsv, .xml), HTML, RTF, OpenDocument (.odt, .ods, .odp), EPUB, Bibliography (.bib, .ris, .nbib, .enw). - Pro/Max/Auto adds: Image (PNG, JPG, TIFF, BMP, HEIF). Image dimensions must be between 50×50 and 10000×10000 pixels. How pages are counted: PDF and TIFF pages as they are; Word (.docx, .doc), Excel (.xlsx, .xls), RTF, OpenDocument text and spreadsheets, HTML and EPUB: every 3,000 characters of text is one page; PowerPoint (.pptx, .ppt) and OpenDocument presentations: one page per slide; images: one page per image; CSV and plain text: every 3,000 characters is one page; bibliographies: every 10 entries is one page. Credits follow the requested tier, whichever engine reads the file. Auto bills the tier it selects for the document, but at most mini when a local engine reads it without OCR (text PDFs, CSV, spreadsheets, Office and text files); scans, images and provider parses bill the tier that ran. |
@@ -889,7 +889,7 @@ await corsair.pdfvector.api.identity.extract({ url: 'https://example.com/identit
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `documentId` | `string` | No | Optional document ID to associate with this request. Returned in the response and saved for usage tracking. |
-| `url` | `string` | No | URL of the identity document file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a file on your computer, send it with file or base64 instead. |
+| `url` | `string` | No | URL of the identity document file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a local file, send its base64-encoded content in base64. |
 | `base64` | `string` | No | Base64-encoded identity document file content |
 | `prompt` | `string` | Yes | The prompt instructing the AI how to extract data from the identity document |
 | `schema` | `Record<string, any> \| string` | Yes | JSON Schema describing the structure of the data to extract from the identity document. Can be a JSON object or a JSON string. |
@@ -929,7 +929,7 @@ await corsair.pdfvector.api.identity.parse({ url: 'https://example.com/identity-
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `documentId` | `string` | No | Optional document ID to associate with this request. Returned in the response and saved for usage tracking. |
-| `url` | `string` | No | URL of the identity document file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a file on your computer, send it with file or base64 instead. |
+| `url` | `string` | No | URL of the identity document file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a local file, send its base64-encoded content in base64. |
 | `base64` | `string` | No | Base64-encoded identity document file content |
 | `model` | `pro \| max \| auto` | No | Model tier for parsing. - auto (default): Intelligent fallback — credits based on the tier selected. - pro: 6 credits/page. Extracts structured identity document fields with standard accuracy. - max: 10 credits/page. Extracts structured identity document fields with highest accuracy and fallback. |
 
@@ -971,7 +971,7 @@ await corsair.pdfvector.api.invoices.ask({ url: 'https://example.com/invoice.pdf
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `documentId` | `string` | No | Optional document ID to associate with this request. Returned in the response and saved for usage tracking. |
-| `url` | `string` | No | URL of the invoice file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a file on your computer, send it with file or base64 instead. |
+| `url` | `string` | No | URL of the invoice file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a local file, send its base64-encoded content in base64. |
 | `base64` | `string` | No | Base64-encoded invoice file content |
 | `question` | `string` | Yes | The question to answer about the invoice |
 | `model` | `auto \| nano \| mini \| pro \| max` | No | Model tier for answering the question. - auto (default): Automatically selects the best tier — credits based on the tier selected. - nano: 6 credits/page. Fastest. Best for simple questions about straightforward documents. - mini: 10 credits/page. Balanced speed and accuracy. Moderately complex questions. - pro: 14 credits/page. High accuracy for nuanced questions about complex documents. - max: 18 credits/page. Maximum accuracy. Best for difficult questions requiring deep reasoning. Supported formats by tier: - All tiers: PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), Word, Excel and PowerPoint 97-2003 (.doc, .xls, .ppt), CSV, Text (.txt, .md, .tsv, .xml), HTML, RTF, OpenDocument (.odt, .ods, .odp), EPUB, Bibliography (.bib, .ris, .nbib, .enw). - Pro/Max/Auto adds: Image (PNG, JPG, TIFF, BMP, HEIF). Image dimensions must be between 50×50 and 10000×10000 pixels. How pages are counted: PDF and TIFF pages as they are; Word (.docx, .doc), Excel (.xlsx, .xls), RTF, OpenDocument text and spreadsheets, HTML and EPUB: every 3,000 characters of text is one page; PowerPoint (.pptx, .ppt) and OpenDocument presentations: one page per slide; images: one page per image; CSV and plain text: every 3,000 characters is one page; bibliographies: every 10 entries is one page. Credits follow the requested tier, whichever engine reads the file. Auto bills the tier it selects for the document, but at most mini when a local engine reads it without OCR (text PDFs, CSV, spreadsheets, Office and text files); scans, images and provider parses bill the tier that ran. |
@@ -1010,7 +1010,7 @@ await corsair.pdfvector.api.invoices.extract({ url: 'https://example.com/invoice
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `documentId` | `string` | No | Optional document ID to associate with this request. Returned in the response and saved for usage tracking. |
-| `url` | `string` | No | URL of the invoice file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a file on your computer, send it with file or base64 instead. |
+| `url` | `string` | No | URL of the invoice file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a local file, send its base64-encoded content in base64. |
 | `base64` | `string` | No | Base64-encoded invoice file content |
 | `prompt` | `string` | Yes | The prompt instructing the AI how to extract data from the invoice |
 | `schema` | `Record<string, any> \| string` | Yes | JSON Schema describing the structure of the data to extract from the invoice. Can be a JSON object or a JSON string. |
@@ -1050,7 +1050,7 @@ await corsair.pdfvector.api.invoices.parse({ url: 'https://example.com/invoice.p
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `documentId` | `string` | No | Optional document ID to associate with this request. Returned in the response and saved for usage tracking. |
-| `url` | `string` | No | URL of the invoice file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a file on your computer, send it with file or base64 instead. |
+| `url` | `string` | No | URL of the invoice file to fetch and parse. A URL without a scheme (example.com/file.pdf) is fetched over https. For a local file, send its base64-encoded content in base64. |
 | `base64` | `string` | No | Base64-encoded invoice file content |
 | `model` | `pro \| max \| auto` | No | Model tier for parsing. - auto (default): Intelligent fallback — credits based on the tier selected. - pro: 6 credits/page. Extracts structured invoice fields with standard accuracy. - max: 10 credits/page. Extracts structured invoice fields with highest accuracy and fallback. |
 
