@@ -425,7 +425,7 @@ export const skyvernEndpointMeta = {
 	'runs.list': {
 		riskLevel: 'read',
 		description:
-			'Paginate tasks and agent runs across the organization, with status and run-type filters. Use agentRuns.list for workflow creation-date bounds.',
+			'Paginate tasks and agent runs across the organization, with status and run-type filters. Use runs.listAgents for workflow creation-date bounds.',
 	},
 	'runs.replayWebhook': {
 		riskLevel: 'destructive',
