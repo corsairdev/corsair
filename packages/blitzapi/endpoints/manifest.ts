@@ -12,6 +12,7 @@ const OperationSchema = z.strictObject({
 	path: z.string().regex(/^\/[A-Za-z0-9_/{}.-]*$/),
 	tag: z.string(),
 	summary: z.string(),
+	retryOnServerError: z.boolean().optional(),
 	request: z.enum(['none', 'json']),
 	response: z.enum(['json']),
 	input: OpenApiSchemaDocument,

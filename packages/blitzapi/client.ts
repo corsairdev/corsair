@@ -4,9 +4,7 @@ import { ApiError } from 'corsair/http';
 import { asErrorRecord, redactProviderText } from './error-detail';
 
 const BASE_URL = 'https://api.blitz-api.ai';
-const MAX_RETRY_WAIT_MS = 60_000;
 const PUBLIC_ROUTE = '/changelog';
-const INDUSTRY_FIELD = /^(?:company\.)?industry\.(?:include|exclude)\[\d+\]$/;
 
 export async function tryGetStoredKey(
 	getter: () => Promise<string | null | undefined>,
@@ -60,6 +58,8 @@ export async function sendBlitzApi(
 	if (route !== PUBLIC_ROUTE) headers['x-api-key'] = key;
 	if (body) headers['Content-Type'] = 'application/json';
 
+	let retryWaitRemaining = 60_000;
+
 	for (let attempt = 0; ; attempt++) {
 		let response: Response;
 		try {
@@ -71,13 +71,16 @@ export async function sendBlitzApi(
 				signal: AbortSignal.timeout(60_000),
 			});
 		} catch {
-			throw new Error('BlitzAPI request failed before receiving a response');
+			throw new Error(
+				'BlitzAPI request failed before receiving a response. The provider may have counted the request against the record quota.',
+			);
 		}
 		const retryAfter = retryAfterMs(response.headers.get('Retry-After'));
 		const wait = retryAfter ?? 1000 * 2 ** attempt;
 		const retry = [429, 500, 502, 503, 504].includes(response.status);
-		if (read && retry && attempt < 3 && wait <= MAX_RETRY_WAIT_MS) {
+		if (read && retry && attempt < 3 && wait <= retryWaitRemaining) {
 			await response.body?.cancel().catch(() => undefined);
+			retryWaitRemaining -= wait;
 			await delay(wait);
 			continue;
 		}
@@ -87,28 +90,9 @@ export async function sendBlitzApi(
 			return cleanResponse(data, key);
 		}
 		const failure = asErrorRecord(data);
-		const redact = redactProviderText(key, input);
-		const company = asErrorRecord(input.company);
-		const redactTaxonomyHint = redactProviderText(key, {
-			...input,
-			company: { ...company, industry: undefined },
-		});
-		const redactReason = (reason: string, industry: boolean) => {
-			const hintStart = industry ? reason.indexOf('Did you mean "') : -1;
-			return hintStart < 0
-				? redact(reason)
-				: redact(reason.slice(0, hintStart)) +
-						redactTaxonomyHint(reason.slice(hintStart));
-		};
+		const redact = redactProviderText(key, input, 'blitz-api.ai');
 		const message =
-			typeof failure.message === 'string'
-				? redactReason(
-						failure.message,
-						/^Invalid request body\. (?:company\.)?industry\.(?:include|exclude)\[\d+\]: /.test(
-							failure.message,
-						),
-					)
-				: undefined;
+			typeof failure.message === 'string' ? redact(failure.message) : undefined;
 		const usage = asErrorRecord(failure.fair_usage);
 		const safeUsage = Object.fromEntries(
 			Object.entries(usage).flatMap<[string, unknown]>(([name, value]) => {
@@ -147,14 +131,14 @@ export async function sendBlitzApi(
 			? failure.errors.slice(0, 20).map((value: unknown) => {
 					const error = asErrorRecord(value);
 					const field =
-						typeof error.field === 'string' ? error.field : undefined;
+						typeof error.field === 'string' &&
+						/^[A-Za-z_][\w.]*(?:\[\d+\][\w.]*)*$/.test(error.field)
+							? error.field
+							: undefined;
 					if (typeof error.message !== 'string') return { field };
 					return {
 						field,
-						message: redactReason(
-							error.message,
-							INDUSTRY_FIELD.test(field ?? ''),
-						),
+						message: redact(error.message),
 					};
 				})
 			: undefined;
@@ -175,7 +159,16 @@ export async function sendBlitzApi(
 					...(Object.keys(safeUsage).length ? { fair_usage: safeUsage } : {}),
 				},
 			},
-			`BlitzAPI HTTP ${response.status}${message ? `: ${message}` : ''}`,
+			`BlitzAPI HTTP ${response.status}${message ? `: ${message}` : ''}${typeof safeUsage.next_reset_at === 'string' ? ` (resets at ${safeUsage.next_reset_at})` : ''}${failure.blocked === true ? ' (account locked)' : ''}${
+				errors?.length
+					? ` ${errors
+							.slice(message ? 3 : 0)
+							.map(({ field, message }) =>
+								[field, message].filter(Boolean).join(': '),
+							)
+							.join('; ')}`.trimEnd()
+					: ''
+			}`,
 			{ retryAfter },
 		);
 	}

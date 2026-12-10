@@ -103,12 +103,12 @@ export const blitzapiEndpointMeta = {
 	'companies.getCountryDistribution': {
 		riskLevel: 'read',
 		description:
-			"Returns the distribution of a company's employees grouped by ISO 3166-1 alpha-2 country code. Counts people, not jobs: a person with several jobs at the company is counted once. When the company is unknown or has no current employees, `found` is `false` and the call costs 0 records. Costs 1 record on success and 0 when found is false.",
+			"Returns the distribution of a company's employees grouped by ISO 3166-1 alpha-2 country code. Counts people, not jobs: a person with several jobs at the company is counted once. When the company is unknown or has no current employees, `found` is `false`. Costs 1 record on success and 0 when found is false.",
 	},
 	'companies.getDepartmentDistribution': {
 		riskLevel: 'read',
 		description:
-			'Returns the distribution of a company\'s employees grouped by department. It counts current jobs, not people: a person with two current jobs at the company counts twice, so `total_employees` can be higher than on [Company Distribution by Country](https://docs.blitz-api.ai/api-reference/utilities/company-employment-distribution). Employees with no classified department are counted under "Other". When the company is unknown or has no current employees, `found` is `false` and the call costs 0 records. Costs 1 record on success and 0 when found is false.',
+			'Returns the distribution of a company\'s employees grouped by department. It counts current jobs, not people: a person with two current jobs at the company counts twice, so `total_employees` can be higher than on [Company Distribution by Country](https://docs.blitz-api.ai/api-reference/utilities/company-employment-distribution). Employees with no classified department are counted under "Other". When the company is unknown or has no current employees, `found` is `false`. Costs 1 record on success and 0 when found is false.',
 	},
 	'companies.match': {
 		riskLevel: 'read',
@@ -133,12 +133,12 @@ export const blitzapiEndpointMeta = {
 	'companies.tamByPeople': {
 		riskLevel: 'read',
 		description:
-			'Returns the distinct companies whose current employees match the people and firmographic filters (deduplicated), each with its matched-people count. Takes the same filters as [Find People](https://docs.blitz-api.ai/api-reference/people-search/find-people), except `people.include_active_jobs` and `people.include_past_jobs`, which return 422 here since only current jobs count; `people.linkedin_url` and `people.min_per_company` are accepted here only. Optional people.min_per_company floors that count; when it filters heavily, a page may be partial, so keep paging until cursor is null. Cost: 1 record per result (max = max_results). Corsair caps each call at 100 results.',
+			'Returns the distinct companies whose current employees match the people and firmographic filters (deduplicated), each with its matched-people count. Takes the same filters as [Find People](https://docs.blitz-api.ai/api-reference/people-search/find-people), except `people.include_active_jobs` and `people.include_past_jobs`, which are rejected by the input schema. Only current jobs count; `people.linkedin_url` and `people.min_per_company` are accepted here only. Optional people.min_per_company floors that count; when it filters heavily, a page may be partial, so keep paging until cursor is null. Cost: 1 record per result (max = max_results). Corsair caps each call at 100 results.',
 	},
 	'feedback.send': {
 		riskLevel: 'destructive',
 		description:
-			'Send feedback, a bug report, a feature request, or praise directly to the Blitz team, about the Blitz API, data quality, the docs, or the MCP server. Every API key can call it, whatever routes the key has access to. Returns a confirmation that the feedback was recorded; it returns no ticket id and no reply. Cost: 0 records',
+			'Send feedback, a bug report, a feature request, or praise directly to the Blitz team, about the Blitz API, data quality, the docs, or the MCP server. Every API key can call it, whatever routes the key has access to. Returns a confirmation that the feedback was recorded; it returns no ticket id and no reply. Cost: 0 records.',
 	},
 	'jobs.listCompanyJobs': {
 		riskLevel: 'read',

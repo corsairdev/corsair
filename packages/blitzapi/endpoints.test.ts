@@ -82,7 +82,7 @@ afterEach(() => jest.restoreAllMocks());
 // Verify the documented wire paths independently from the manifest.
 const routes: Record<string, readonly [string, string]> = {
 	'account.getKeyInfo': ['GET', '/v2/account/key-info'],
-	'account.listChangelog': ['GET', '/changelog'],
+	'account.listChangelog': ['GET', '/changelog?limit=50'],
 	'companies.enrich': ['POST', '/v2/enrichment/company'],
 	'companies.getCountryDistribution': [
 		'POST',
@@ -106,7 +106,7 @@ const routes: Record<string, readonly [string, string]> = {
 	'people.match': ['POST', '/v2/identity/person-match'],
 	'people.resolveEmail': ['POST', '/v2/enrichment/email-to-person'],
 	'people.resolvePhone': ['POST', '/v2/enrichment/phone-to-person'],
-	'privacy.listOptOuts': ['GET', '/v2/privacy/opt-outs'],
+	'privacy.listOptOuts': ['GET', '/v2/privacy/opt-outs?max_results=50'],
 	'search.findCompanies': ['POST', '/v2/search/companies'],
 	'search.findEmployees': ['POST', '/v2/search/employee-finder'],
 	'search.findPeople': ['POST', '/v2/search/people'],
@@ -126,16 +126,53 @@ it.each(Object.entries(API_FIXTURES))(
 		const [method, path] = routes[id] ?? [];
 		expect(String(url)).toBe(`https://api.blitz-api.ai${path}`);
 		expect(request?.method).toBe(method);
-		if (
-			[
-				'search.findPeople',
-				'companies.tamByJobs',
-				'companies.tamByPeople',
-				'jobs.search',
-				'search.waterfall',
-			].includes(id)
-		)
-			expect(JSON.parse(String(request?.body))).toEqual(args);
+	},
+);
+
+const searchRequestBodies = {
+	'search.findPeople': {
+		max_results: 10,
+		company: { employee_range: ['11-50'], min_linkedin_followers: 0 },
+	},
+	'companies.tamByJobs': {
+		...docs.apiExamples['companies.tamByJobs']?.args,
+		job: { min_per_company: 0, title: { include: ['Software Engineer'] } },
+	},
+	'companies.tamByPeople': {
+		max_results: 10,
+		company: { employee_range: ['11-50'], min_linkedin_followers: 0 },
+	},
+	'jobs.search': docs.apiExamples['jobs.search']?.args,
+	'search.waterfall': {
+		...docs.apiExamples['search.waterfall']?.args,
+		profile_min_connections: 0,
+		cascade: (
+			docs.apiExamples['search.waterfall']?.args?.cascade as Record<
+				string,
+				unknown
+			>[]
+		).map((entry) => ({
+			...entry,
+			include_active_jobs: true,
+			include_past_jobs: false,
+			is_recent_hire: false,
+		})),
+	},
+} as const;
+
+it.each(Object.entries(searchRequestBodies))(
+	'sends the documented search body for %s',
+	async (id, expected) => {
+		fetchMock.mockResolvedValueOnce(
+			json(API_FIXTURES[id as keyof typeof API_FIXTURES]),
+		);
+		await createBlitzApiOperation(id as keyof typeof API_FIXTURES)(
+			context,
+			docs.apiExamples[id]?.args ?? {},
+		);
+		expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body))).toEqual(
+			expected,
+		);
 	},
 );
 
@@ -241,7 +278,10 @@ it('sends a plain geographic filter list to the documented search route', async 
 	await blitzapiEndpointsNested.search.findCompanies(context, args);
 	const [url, request] = fetchMock.mock.calls[0] ?? [];
 	expect(String(url)).toBe('https://api.blitz-api.ai/v2/search/companies');
-	expect(JSON.parse(String(request?.body))).toEqual(args);
+	expect(JSON.parse(String(request?.body))).toEqual({
+		...args,
+		company: { ...args.company, min_linkedin_followers: 0 },
+	});
 });
 
 it.each([
@@ -270,6 +310,11 @@ it.each([402, 423] as const)(
 			blitzapiEndpointsNested.search.findPeople(context, {}),
 		).rejects.toMatchObject({
 			status,
+			message: expect.stringContaining(
+				status === 402
+					? `resets at ${ERROR_EXAMPLES[402].fair_usage.next_reset_at}`
+					: 'account locked',
+			),
 			body:
 				status === 402
 					? { fair_usage: ERROR_EXAMPLES[402].fair_usage }
@@ -295,12 +340,15 @@ it('reaches provider normalization and preserves the 422 suggestion and request 
 				{
 					field: 'company.industry.include[0]',
 					message:
-						'Invalid value "[REDACTED]". Did you mean "Computer Software", "Software Development" or "Embedded Software Products"?',
+						'Invalid value "Software". Did you mean "Computer Software", "Software Development" or "Embedded Software Products"?',
 				},
 			],
 		},
 	});
-	expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body))).toEqual(args);
+	expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body))).toEqual({
+		...args,
+		company: { ...args.company, min_linkedin_followers: 0 },
+	});
 });
 
 it('describes local limits and the accepted keys without echoing unknown keys', async () => {
@@ -313,4 +361,38 @@ it('describes local limits and the accepted keys without echoing unknown keys', 
 		} as never),
 	).rejects.toThrow('this operation takes');
 	expect(fetchMock).not.toHaveBeenCalled();
+});
+
+it('adds validation details beyond the top-level summary', async () => {
+	fetchMock.mockResolvedValueOnce(
+		json(
+			{
+				message:
+					'Invalid request body. field_one: First. field_two: Second. field_three: Third.',
+				errors: [
+					{ field: 'field_one', message: 'First' },
+					{ field: 'field_two', message: 'Second' },
+					{ field: 'field_three', message: 'Third' },
+					{
+						field: 'company.employee_range[0]',
+						message: 'Choose a supported range',
+					},
+					{ field: 'bad@example.test', message: 'Check the value' },
+				],
+			},
+			422,
+		),
+	);
+	await expect(
+		blitzapiEndpointsNested.search.findPeople(context, {}),
+	).rejects.toMatchObject({
+		message: expect.stringContaining(
+			'company.employee_range[0]: Choose a supported range',
+		),
+		body: {
+			errors: expect.arrayContaining([
+				{ field: undefined, message: 'Check the value' },
+			]),
+		},
+	});
 });
