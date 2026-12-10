@@ -7,7 +7,9 @@ import ringcentralManifestJson from '../ringcentral-manifest.json';
  * input schema (path, query, header and body fields in one object, each
  * property marked with `x-corsair-in`), the request and response kind and the
  * response schema, plus the component schemas they reference in
- * `definitions`. Each operation's `id` is its Corsair name.
+ * `definitions`. Each operation's `id` is its Corsair name. One entry is not
+ * in the spec: `media.download` fetches a media-host link another operation
+ * returned (its `path`, `/`, is replaced by the link's path at run time).
  *
  * The manifest is not run through zod at import: that would copy the JSON into
  * a second object graph on every load. `RingCentralManifestSchema` checks the file

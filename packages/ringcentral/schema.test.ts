@@ -13,7 +13,7 @@ import {
 import { RINGCENTRAL_OPERATION_IDS } from './endpoints/operation-types';
 
 const ids = ringcentralOperations.map((operation) => operation.id);
-const OPERATION_COUNT = 462;
+const OPERATION_COUNT = 463;
 
 describe('ringcentral-manifest.json', () => {
 	it('matches the manifest schema', () => {
@@ -84,6 +84,32 @@ describe('ringcentral-manifest.json', () => {
 });
 
 describe('schemas', () => {
+	it('makes every upload take a file: a call with no file part is refused (Y59)', () => {
+		const loose: string[] = [];
+		for (const operation of ringcentralOperations) {
+			if (operation.request !== 'multipart') continue;
+			const properties = (operation.input.properties ?? {}) as Record<
+				string,
+				// `unknown` because property schemas are raw JSON Schema documents.
+				Record<string, unknown>
+			>;
+			const required = new Set(
+				(operation.input.required as string[] | undefined) ?? [],
+			);
+			const files = Object.entries(properties).filter(([, schema]) => {
+				const items = schema.items as Record<string, unknown> | undefined;
+				return schema.format === 'binary' || items?.format === 'binary';
+			});
+			if (!files.some(([name]) => required.has(name))) loose.push(operation.id);
+			const input = getRingCentralInputSchema(operation.id).safeParse({
+				accountId: '~',
+				extensionId: '~',
+			});
+			if (input.success) loose.push(`${operation.id} (accepts no file)`);
+		}
+		expect(loose).toEqual([]);
+	});
+
 	it('builds every input and output schema', () => {
 		const failed: string[] = [];
 		for (const id of ids) {
@@ -153,7 +179,8 @@ describe('schemas', () => {
 			.filter((entry): entry is readonly [string, string[]] =>
 				Array.isArray(entry[1]),
 			);
-		// Join passwords and host codes, PubNub channel keys, voice call tokens, the
+		// Join passwords and host codes, PubNub channel keys and the webhook
+		// verification token, SIP device passwords, voice call tokens, the
 		// avatar CDN token, the video bridge host PIN and join link (it carries the
 		// password), personal webinar join and cancel links, recording and chat links,
 		// and incoming-webhook post links.
@@ -169,7 +196,12 @@ describe('schemas', () => {
 			InviteeGeneratedModel: ['joinUri', 'phoneParticipantCode'],
 			InviteeModel: ['avatarToken'],
 			InviteeResource: ['joinUri', 'phoneParticipantCode'],
-			NotificationDeliveryMode: ['encryptionKey', 'secretKey', 'subscriberKey'],
+			NotificationDeliveryMode: [
+				'encryptionKey',
+				'secretKey',
+				'subscriberKey',
+				'verificationToken',
+			],
 			ParticipantBaseModel: ['avatarToken'],
 			ParticipantExtendedModel: ['avatarToken'],
 			ParticipantReducedModel: ['avatarToken'],
@@ -187,6 +219,8 @@ describe('schemas', () => {
 			],
 			RegistrantModelWithQuestionnaire: ['cancellationUri', 'joinUri'],
 			SessionGlobalListEntry: ['hostJoinUri'],
+			SipInfoResource: ['password'],
+			SipInfoResponse: ['password'],
 			TMWebhookInfoOutput: ['uri'],
 			WcsSessionBaseModel: ['hostJoinUri'],
 			WcsSessionGeneratedModel: [
@@ -212,6 +246,71 @@ describe('schemas', () => {
 			});
 			expect([name, parsed]).toEqual([name, { id: '1306488004' }]);
 		}
+	});
+
+	it('returns no field named like a credential unless it is listed here as safe (Y27)', () => {
+		const SECRET =
+			/pass|secret|otp|passcode|signature|(^|[a-z])pin($|[A-Z])|^pins?$|(key|token|secret)$/i;
+		// Not credentials: grouping and parameter keys, paging and sync cursors,
+		// a flag saying a bridge has a password, SIP and shipping objects (their
+		// password field is dropped above), and the participants' dial-in PIN
+		// that meeting invitations carry (the host PIN is dropped).
+		const SAFE = new Set([
+			'AccountHistoryRecordDetailsParameters.key',
+			'AggregationResponseRecord.key',
+			'TimelineResponseRecord.key',
+			'BridgeResponse.pins',
+			'BridgeResponseSecurity.passwordProtected',
+			'CreateSipRegistrationResponse.sipInfo',
+			'CreateSipRegistrationResponse.sipInfoPstn',
+			'DeviceResource.shipping',
+			'SipRegistrationDeviceInfo.shipping',
+			'GetAccountInfoResponse.signupInfo',
+			'ScimProviderConfig.changePassword',
+			'CallLogSyncInfo.syncToken',
+			'SyncInfo.syncToken',
+			'SyncInfoMessages.syncToken',
+			'NonEnumeratedPagingModel.pageToken',
+			'NonEnumeratedPagingModel.nextPageToken',
+			'NonEnumeratedPagingModel.previousPageToken',
+			'NonEnumeratedPagingModel.firstPageToken',
+			'Paging.currentPageToken',
+			'Paging.nextPageToken',
+			'PagingResource.pageToken',
+			'PagingResource.firstPageToken',
+			'PagingResource.previousPageToken',
+			'PagingResource.nextPageToken',
+			'RcwPagingForwardModel.pageToken',
+			'RcwPagingForwardModel.nextPageToken',
+			'RcwPagingForwardModel.previousPageToken',
+			'TMNavigationInfo.prevPageToken',
+			'TMNavigationInfo.nextPageToken',
+		]);
+		const reachable = new Set<string>();
+		// `unknown` because the walk covers raw JSON Schema documents.
+		const visit = (value: unknown) => {
+			if (Array.isArray(value)) return value.forEach(visit);
+			if (typeof value !== 'object' || value === null) return;
+			for (const [key, inner] of Object.entries(value)) {
+				if (key === '$ref' && typeof inner === 'string') {
+					if (reachable.has(inner)) continue;
+					reachable.add(inner);
+					visit(ringcentralDefinitions[inner]);
+				} else visit(inner);
+			}
+		};
+		for (const operation of ringcentralOperations) visit(operation.output);
+		const named: string[] = [];
+		for (const name of reachable) {
+			const definition = ringcentralDefinitions[name] as
+				| { properties?: Record<string, unknown> }
+				| undefined;
+			for (const field of Object.keys(definition?.properties ?? {})) {
+				const path = `${name}.${field}`;
+				if (SECRET.test(field) && !SAFE.has(path)) named.push(path);
+			}
+		}
+		expect(named).toEqual([]);
 	});
 });
 

@@ -5,6 +5,7 @@
 import { ApiError } from 'corsair/http';
 import {
 	RINGCENTRAL_API_BASE,
+	RINGCENTRAL_MAX_TOTAL_WAIT_MS,
 	RINGCENTRAL_RATE_LIMIT_CONFIG,
 	ringCentralRetryWaitMs,
 	withoutRequestData,
@@ -156,9 +157,28 @@ describe('429 retries (core would sleep any Retry-After in full)', () => {
 	it('waits the Retry-After, else the 60-second penalty interval, three times at most', () => {
 		expect(ringCentralRetryWaitMs(limited(30_000), 1)).toBe(30_000);
 		expect(ringCentralRetryWaitMs(limited(), 1)).toBe(60_000);
-		expect(ringCentralRetryWaitMs(limited(), 2)).toBe(60_000);
-		expect(ringCentralRetryWaitMs(limited(), 3)).toBe(60_000);
-		expect(ringCentralRetryWaitMs(limited(), 4)).toBeUndefined();
+		expect(
+			ringCentralRetryWaitMs(limited(10_000), 2, { waitedMs: 10_000 }),
+		).toBe(10_000);
+		expect(
+			ringCentralRetryWaitMs(limited(10_000), 3, { waitedMs: 20_000 }),
+		).toBe(10_000);
+		expect(
+			ringCentralRetryWaitMs(limited(10_000), 4, { waitedMs: 30_000 }),
+		).toBeUndefined();
+	});
+
+	it('waits a minute in all, never more (a call must not look hung)', () => {
+		expect(
+			ringCentralRetryWaitMs(limited(), 2, { waitedMs: 60_000 }),
+		).toBeUndefined();
+		expect(
+			ringCentralRetryWaitMs(limited(30_000), 2, { waitedMs: 30_000 }),
+		).toBe(30_000);
+		expect(
+			ringCentralRetryWaitMs(limited(30_000), 3, { waitedMs: 60_000 }),
+		).toBeUndefined();
+		expect(RINGCENTRAL_MAX_TOTAL_WAIT_MS).toBe(60_000);
 	});
 
 	it('fails at once when Retry-After is past 60 seconds', () => {
@@ -166,7 +186,52 @@ describe('429 retries (core would sleep any Retry-After in full)', () => {
 		expect(ringCentralRetryWaitMs(limited(3_600_000), 1)).toBeUndefined();
 	});
 
-	it('never retries another status, a 503 included (a send may have gone out)', () => {
+	function unavailable(method: 'GET' | 'POST', retryAfter?: number) {
+		return new ApiError(
+			{ method, url: '/restapi/v1.0/account/~/extension/~/call-log' },
+			{
+				url: `${RINGCENTRAL_API_BASE}/restapi/v1.0/account/~/extension/~/call-log`,
+				ok: false,
+				status: 503,
+				statusText: 'Service Unavailable',
+				body: {
+					errorCode: 'CMN-201',
+					message: 'Service Temporary Unavailable',
+				},
+			},
+			'Service Unavailable',
+			retryAfter === undefined ? undefined : { retryAfter },
+		);
+	}
+
+	it('waits a 503 Retry-After on a call that may be sent again (errors guide)', () => {
+		expect(
+			ringCentralRetryWaitMs(unavailable('GET', 5_000), 1, { retryable: true }),
+		).toBe(5_000);
+		// Past the per-wait or total limit: the 503 reaches the caller with its retryAfter.
+		expect(
+			ringCentralRetryWaitMs(unavailable('GET', 90_000), 1, {
+				retryable: true,
+			}),
+		).toBeUndefined();
+		// No header: left to core's backoff for reads.
+		expect(
+			ringCentralRetryWaitMs(unavailable('GET'), 1, { retryable: true }),
+		).toBeUndefined();
+	});
+
+	it('never retries a 503 on a call that must not be sent twice', () => {
+		expect(
+			ringCentralRetryWaitMs(unavailable('POST', 5_000), 1, {
+				retryable: false,
+			}),
+		).toBeUndefined();
+		expect(
+			ringCentralRetryWaitMs(unavailable('POST', 5_000), 1),
+		).toBeUndefined();
+	});
+
+	it('never retries another status, a 503 without the retryable flag included (a send may have gone out)', () => {
 		for (const status of [404, 500, 503]) {
 			const error = new ApiError(
 				{ method: 'POST', url: '/restapi/v1.0/account/~/extension/~/sms' },

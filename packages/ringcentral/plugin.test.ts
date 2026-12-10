@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { RINGCENTRAL_RETRYABLE_POSTS } from './client';
 import { ringcentralEndpointMeta } from './endpoints/catalog';
 import { ringcentralOperations } from './endpoints/manifest';
 import { errorHandlers } from './error-handlers';
@@ -21,6 +22,7 @@ function apiError(
 	status: number,
 	method = 'GET',
 	url = '/restapi/v1.0/account/~',
+	retryAfter?: number,
 ): ApiError {
 	return new ApiError(
 		{ method: method as 'GET', url },
@@ -32,6 +34,7 @@ function apiError(
 			body: {},
 		},
 		`RingCentral ${status}`,
+		retryAfter === undefined ? undefined : { retryAfter },
 	);
 }
 
@@ -114,9 +117,18 @@ describe('error handlers', () => {
 		expect(errorHandlers.SERVER_ERROR.match(apiError(503))).toBe(true);
 	});
 
-	it('retries a 5xx only for reads', async () => {
+	it('retries a 5xx only for calls that may be sent again (GETs and query POSTs)', async () => {
 		await expect(
-			errorHandlers.SERVER_ERROR.handler(apiError(503, 'GET')),
+			errorHandlers.SERVER_ERROR.handler(apiError(500, 'GET')),
+		).resolves.toEqual({ maxRetries: 2, retryStrategy: 'exponential_backoff' });
+		const search = ringcentralOperations.find(
+			(o) => o.id === 'auditTrail.search',
+		);
+		assert.ok(search);
+		await expect(
+			errorHandlers.SERVER_ERROR.handler(
+				apiError(502, search.method, search.path),
+			),
 		).resolves.toEqual({ maxRetries: 2, retryStrategy: 'exponential_backoff' });
 		const write = ringcentralOperations.find(
 			(o) =>
@@ -129,5 +141,24 @@ describe('error handlers', () => {
 				apiError(503, write.method, write.path),
 			),
 		).resolves.toEqual({ maxRetries: 0 });
+	});
+
+	it('leaves a 503 with Retry-After to the client, which waited it (or found it too long)', async () => {
+		const error = apiError(503, 'GET', '/restapi/v1.0/account/~', 5_000);
+		await expect(errorHandlers.SERVER_ERROR.handler(error)).resolves.toEqual({
+			maxRetries: 0,
+		});
+	});
+
+	it('names every query POST it retries, each an operation that only reads', () => {
+		for (const id of RINGCENTRAL_RETRYABLE_POSTS) {
+			const operation = ringcentralOperations.find((o) => o.id === id);
+			expect([id, operation?.method]).toEqual([id, 'POST']);
+			expect([
+				id,
+				ringcentralEndpointMeta[id as keyof typeof ringcentralEndpointMeta]
+					?.riskLevel,
+			]).toEqual([id, 'read']);
+		}
 	});
 });

@@ -142,9 +142,9 @@ describe('every operation', () => {
 				expect(result).toEqual({ success: true });
 			}
 			const url = new URL(String(calls[0]?.url));
-			// The `x-media-api` downloads go to the media host.
+			// The `x-media-api` downloads and media links go to the media host.
 			const base = new URL(
-				RINGCENTRAL_MEDIA_OPERATIONS.has(id)
+				RINGCENTRAL_MEDIA_OPERATIONS.has(id) || id === 'media.download'
 					? RINGCENTRAL_MEDIA_BASE
 					: RINGCENTRAL_API_BASE,
 			);
@@ -153,9 +153,12 @@ describe('every operation', () => {
 				// `unknown` because property schemas are raw JSON Schema documents.
 				Record<string, unknown>
 			>;
-			const route = operation.path.replace(/\{(\w+)\}/g, (_, name: string) =>
-				encodeURIComponent(String(args[name])),
-			);
+			const route =
+				id === 'media.download'
+					? new URL(String(args.url)).pathname
+					: operation.path.replace(/\{(\w+)\}/g, (_, name: string) =>
+							encodeURIComponent(String(args[name])),
+						);
 			expect(url.host).toBe(base.host);
 			expect(decodeURIComponent(url.pathname)).toBe(
 				decodeURIComponent(`${base.pathname.replace(/\/$/, '')}${route}`),
@@ -544,5 +547,110 @@ describe('errors', () => {
 		expect(ringcentralErrorMessage(502, 'Bad Gateway', '<html></html>')).toBe(
 			'RingCentral 502: Bad Gateway',
 		);
+	});
+});
+
+describe('media.download', () => {
+	const RECORDING =
+		'https://media.ringcentral.com/rcvideo/v1/recordings/8a4f3c2e-5b1d-4e7a-9c6f-2d8e1b7a3f90';
+	const ARCHIVE =
+		'https://media.ringcentral.com/restapi/v1.0/account/37439510/message-store-report/400142200008/archive/1?contentDisposition=Attachment&part=a&part=b';
+	const download = (url: unknown) =>
+		endpointFor('media.download')(ctx(), { url });
+
+	it('fetches a media-host link with the access token and returns the file', async () => {
+		reply(200, new Uint8Array([0, 0, 0, 24, 102, 116, 121, 112]), 'video/mp4');
+		const file = (await download(RECORDING)) as Record<string, unknown>;
+		expect(calls).toHaveLength(1);
+		expect(calls[0]?.url).toBe(RECORDING);
+		expect(calls[0]?.method).toBe('GET');
+		expect(calls[0]?.headers['authorization']).toBe(`Bearer ${KEY}`);
+		expect(file).toMatchObject({
+			contentType: 'video/mp4',
+			byteLength: 8,
+			filename: 'ringcentral-media-download.mp4',
+		});
+	});
+
+	it("keeps the link's query string, repeated names included", async () => {
+		reply(200, new Uint8Array([80, 75, 3, 4]), 'application/zip');
+		await download(ARCHIVE);
+		const url = new URL(String(calls[0]?.url));
+		expect(url.pathname).toBe(
+			'/restapi/v1.0/account/37439510/message-store-report/400142200008/archive/1',
+		);
+		expect(url.searchParams.get('contentDisposition')).toBe('Attachment');
+		expect(url.searchParams.getAll('part')).toEqual(['a', 'b']);
+	});
+
+	it.each([
+		['the API host', 'https://platform.ringcentral.com/restapi/v1.0/account/~'],
+		['plain http', 'http://media.ringcentral.com/rcvideo/v1/recordings/1'],
+		[
+			'a lookalike host',
+			'https://media.ringcentral.com.evil.example/rcvideo/v1/recordings/1',
+		],
+		[
+			'user info',
+			'https://user:pass@media.ringcentral.com/rcvideo/v1/recordings/1',
+		],
+		[
+			'another port',
+			'https://media.ringcentral.com:8443/rcvideo/v1/recordings/1',
+		],
+		[
+			'a pre-signed storage link',
+			'https://glip-vault-1.s3.amazonaws.com/file.pdf?X-Amz-Signature=abc',
+		],
+		['not a link', 'recordings/1'],
+	])('refuses %s without sending the token anywhere', async (_, url) => {
+		await expect(download(url)).rejects.toThrow(
+			/^Invalid input for ringcentral media\.download: url: /,
+		);
+		expect(calls).toHaveLength(0);
+	});
+
+	it('never repeats the link it refused (it can name a recording)', async () => {
+		const error = await download(
+			'https://media.ringcentral.com.evil.example/rcvideo/v1/recordings/8a4f3c2e',
+		).catch((caught: unknown) => caught);
+		expect(String((error as Error).message)).not.toContain('8a4f3c2e');
+	});
+
+	it('refuses an HTML page in place of the file (a login or proxy page)', async () => {
+		reply(200, '<!DOCTYPE html><html><body>Sign in</body></html>', 'text/html');
+		await expect(download(RECORDING)).rejects.toThrow(
+			'RingCentral media.download answered without a file',
+		);
+	});
+
+	it("keeps RingCentral's reason when the link is forbidden or gone (403, 404)", async () => {
+		reply(403, {
+			errorCode: 'CMN-408',
+			message:
+				'In order to call this API endpoint, user needs to have [ReadMeetings] permission',
+			errors: [
+				{
+					errorCode: 'CMN-408',
+					message:
+						'In order to call this API endpoint, user needs to have [ReadMeetings] permission',
+				},
+			],
+		});
+		await expect(download(RECORDING)).rejects.toThrow(
+			'RingCentral 403: CMN-408 In order to call this API endpoint, user needs to have [ReadMeetings] permission',
+		);
+		calls = [];
+		reply(404, {
+			errorCode: 'CMN-102',
+			message: 'Resource for parameter [recordingId] is not found',
+		});
+		const gone = await download(RECORDING).catch((caught: unknown) => caught);
+		expect(gone).toBeInstanceOf(ApiError);
+		expect((gone as ApiError).message).toBe(
+			'RingCentral 404: CMN-102 Resource for parameter [recordingId] is not found',
+		);
+		expect(JSON.stringify(gone)).not.toContain('8a4f3c2e');
+		expect((gone as ApiError).url).toBe(`${RINGCENTRAL_MEDIA_BASE}/[REDACTED]`);
 	});
 });

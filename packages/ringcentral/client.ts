@@ -94,6 +94,17 @@ export type RingCentralRequest = {
 	/** Sends the call to the media host instead of the API host. */
 	media?: boolean;
 	/**
+	 * The call may be sent again after a 503 (a GET, or a POST that only
+	 * queries: `RINGCENTRAL_RETRYABLE_POSTS`). Set per operation, apart from
+	 * its risk level.
+	 */
+	retryable?: boolean;
+	/**
+	 * The route an error names instead of the one called: `media.download`
+	 * calls a path taken from a link, which can name a recording or export.
+	 */
+	errorRoute?: string;
+	/**
 	 * Values the transport can't see: the fields of an upload's `request.json`
 	 * part (core reads text parts and file names, not file bytes). Scrubbed
 	 * from error bodies like the values sent.
@@ -129,10 +140,12 @@ function configFor(base: string, key: string) {
  * (seconds), or with no header after the group's penalty interval, since "the
  * original request should be retried in 30 seconds or later" and "every new
  * request during the penalty interval restarts the penalty" (60 seconds by
- * default). Three retries at most; a `Retry-After` past 60 seconds fails at
- * once, so that 429 reaches the caller with its `retryAfter`. Other statuses
- * are not retried here: a write such as an SMS or fax may already have gone
- * out (core's SERVER_ERROR handler retries reads on 5xx).
+ * default). Three retries at most and a minute of waiting in all; a
+ * `Retry-After` past that fails at once, so the 429 reaches the caller with
+ * its `retryAfter`. A 503 with `Retry-After` is retried the same way, but
+ * only on a call that may be sent again (`retryable`). Other statuses are not
+ * retried here: a write such as an SMS or fax may already have gone out
+ * (core's SERVER_ERROR handler retries reads on other 5xx).
  */
 export const RINGCENTRAL_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	enabled: true,
@@ -155,18 +168,56 @@ export const RINGCENTRAL_MAX_RETRY_WAIT_MS = 60_000;
 /** RingCentral's default penalty interval, waited when a 429 has no `Retry-After`. */
 export const RINGCENTRAL_PENALTY_MS = 60_000;
 
+/** The longest total wait across every retry of one call, so a call never blocks for minutes. */
+export const RINGCENTRAL_MAX_TOTAL_WAIT_MS = 60_000;
+
+/**
+ * POST routes that only query (a search or a fetch sent as POST, with no
+ * job or record behind it), so sending one again is safe. Every GET is.
+ */
+export const RINGCENTRAL_RETRYABLE_POSTS: ReadonlySet<string> = new Set([
+	'analytics.aggregateCalls',
+	'analytics.callsTimeline',
+	'auditTrail.search',
+	'directory.search',
+	'phoneNumbers.parse',
+	'scimUsers.search',
+	'switches.validateMany',
+	'wirelessPoints.validateMany',
+]);
+
 /**
  * The wait before retrying a failed call, or undefined when it must not be
- * retried: not a 429, out of retries, a wait past a minute.
+ * retried. A 429 waits `Retry-After`, else the penalty interval. A 503 on a
+ * call that may be sent again waits its `Retry-After` too: RingCentral's
+ * errors guide asks clients to "retry in an indicated interval returned in
+ * the `Retry-After` header" for both (a 503 without the header is left to
+ * core's backoff for reads). Three retries at most, no single wait past a
+ * minute, and no more than a minute in all (`waitedMs` so far).
  */
 export function ringCentralRetryWaitMs(
 	error: ApiError,
 	attempt: number,
+	options: { retryable?: boolean; waitedMs?: number } = {},
 ): number | undefined {
-	if (error.status !== 429 || attempt > RINGCENTRAL_MAX_RETRIES)
+	if (attempt > RINGCENTRAL_MAX_RETRIES) return undefined;
+	let wait: number;
+	if (error.status === 429) {
+		wait = error.retryAfter ?? RINGCENTRAL_PENALTY_MS;
+	} else if (
+		error.status === 503 &&
+		options.retryable &&
+		error.retryAfter !== undefined
+	) {
+		wait = error.retryAfter;
+	} else {
 		return undefined;
-	const wait = error.retryAfter ?? RINGCENTRAL_PENALTY_MS;
-	return wait > RINGCENTRAL_MAX_RETRY_WAIT_MS ? undefined : wait;
+	}
+	if (wait > RINGCENTRAL_MAX_RETRY_WAIT_MS) return undefined;
+	if ((options.waitedMs ?? 0) + wait > RINGCENTRAL_MAX_TOTAL_WAIT_MS) {
+		return undefined;
+	}
+	return wait;
 }
 
 function mediaTypeFor(options: RingCentralRequest): string | undefined {
@@ -201,7 +252,10 @@ export async function makeRingCentralRequest(
 		body: options.body,
 		mediaType: mediaTypeFor(options),
 		...(options.responseType ? { responseType: options.responseType } : {}),
+		// A 503 keeps its `Retry-After`, so a call that may be sent again waits it.
+		includeServerRetryAfter: true,
 	};
+	let waitedMs = 0;
 	for (let attempt = 1; ; attempt++) {
 		try {
 			return await request<unknown>(config, requestOptions, {
@@ -210,9 +264,13 @@ export async function makeRingCentralRequest(
 		} catch (error) {
 			const wait =
 				error instanceof ApiError
-					? ringCentralRetryWaitMs(error, attempt)
+					? ringCentralRetryWaitMs(error, attempt, {
+							retryable: options.retryable,
+							waitedMs,
+						})
 					: undefined;
 			if (wait !== undefined) {
+				waitedMs += wait;
 				await new Promise((done) => setTimeout(done, wait));
 				continue;
 			}
@@ -223,6 +281,7 @@ export async function makeRingCentralRequest(
 					base,
 					options.sensitive,
 					options.documented,
+					options.errorRoute,
 				);
 			}
 			throw error;
@@ -252,6 +311,7 @@ export function withoutRequestData(
 	base: string = RINGCENTRAL_API_BASE,
 	sensitive: readonly string[] = [],
 	documented: ReadonlySet<string> = new Set(),
+	route: string | undefined = error.request.url,
 ): ApiError {
 	const sent = [
 		...(key ? [{ text: key, wholeWord: false }] : []),
@@ -274,6 +334,7 @@ export function withoutRequestData(
 	return new ApiError(
 		{
 			...error.request,
+			url: route ?? error.request.url,
 			body: error.request.body === undefined ? undefined : REDACTED,
 			formData: undefined,
 			headers: undefined,
@@ -281,7 +342,7 @@ export function withoutRequestData(
 			query: redactedValues(error.request.query),
 		},
 		{
-			url: routeUrl(error.url, error.request.url, base),
+			url: routeUrl(error.url, route, base),
 			ok: false,
 			status: error.status,
 			statusText: statusDescription(error.status),

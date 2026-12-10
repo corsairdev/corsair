@@ -11117,6 +11117,29 @@
 			}
 		},
 		{
+			"id": "media.download",
+			"method": "GET",
+			"path": "/",
+			"tag": "Media",
+			"summary": "Download Media Link",
+			"request": "none",
+			"response": "file",
+			"fileTypes": [],
+			"input": {
+				"type": "object",
+				"properties": {
+					"url": {
+						"type": "string",
+						"pattern": "^https://media\\.ringcentral\\.com/",
+						"description": "A link on RingCentral's media host (`https://media.ringcentral.com/...`), as a read returns it: a video meeting's `recordings[].url` or `chatUrl` (`videoMeetings.list`, `videoMeetings.get`), a message export archive's `uri` (`messageExports.getArchive`), a compliance export dataset's `uri` (`complianceExports.get`), a call recording's `contentUri` or a message attachment's `uri`. Links on any other host are refused, since the account's access token is only sent to the media host."
+					}
+				},
+				"required": [
+					"url"
+				]
+			}
+		},
+		{
 			"id": "messageExports.create",
 			"method": "POST",
 			"path": "/restapi/v1.0/account/{accountId}/message-store-report",
@@ -13614,7 +13637,8 @@
 				},
 				"required": [
 					"accountId",
-					"extensionId"
+					"extensionId",
+					"image"
 				]
 			}
 		},
@@ -35864,7 +35888,8 @@
 			"x-corsair-omit": [
 				"encryptionKey",
 				"secretKey",
-				"subscriberKey"
+				"subscriberKey",
+				"verificationToken"
 			]
 		},
 		"NotificationDeliveryModeRequest": {
@@ -41076,15 +41101,14 @@
 					"type": "string",
 					"description": "User credentials"
 				},
-				"password": {
-					"type": "string",
-					"description": "User password"
-				},
 				"authorizationId": {
 					"type": "string",
 					"description": "Internal identifier for SIP authorization"
 				}
-			}
+			},
+			"x-corsair-omit": [
+				"password"
+			]
 		},
 		"SipInfoResponse": {
 			"type": "object",
@@ -41092,10 +41116,6 @@
 				"username": {
 					"type": "string",
 					"description": "User credentials"
-				},
-				"password": {
-					"type": "string",
-					"description": "User password. Not returned if SipDigest is not enabled"
 				},
 				"authorizationTypes": {
 					"type": "array",
@@ -41153,7 +41173,10 @@
 						"type": "string"
 					}
 				}
-			}
+			},
+			"x-corsair-omit": [
+				"password"
+			]
 		},
 		"SipRegistrationDeviceEmergencyInfo": {
 			"type": "object",

@@ -5,7 +5,9 @@ import { resolveFileInput, toFileOutput } from 'corsair/http';
 import type { RingCentralRequest } from '../client';
 import {
 	makeRingCentralRequest,
+	RINGCENTRAL_MEDIA_BASE,
 	RINGCENTRAL_MEDIA_OPERATIONS,
+	RINGCENTRAL_RETRYABLE_POSTS,
 	RINGCENTRAL_UPLOAD_MAX_BYTES,
 } from '../client';
 import type { RingCentralContext } from '../index';
@@ -321,6 +323,53 @@ export function ringcentralDocumentedValues(id: string): ReadonlySet<string> {
 	return found;
 }
 
+/** The one host `media.download` sends the access token to. */
+const MEDIA_HOST = new URL(RINGCENTRAL_MEDIA_BASE).host;
+
+/**
+ * The link `media.download` fetches: https on RingCentral's media host, no
+ * port or user info, since the call carries the account's access token. The
+ * message never repeats the link (it can name a recording or an export).
+ */
+// `unknown` because the value is the validated input's `url` field.
+export function ringcentralMediaLink(value: unknown): URL {
+	let link: URL | undefined;
+	try {
+		link = typeof value === 'string' ? new URL(value) : undefined;
+	} catch {
+		link = undefined;
+	}
+	if (!link) {
+		throw new Error(
+			'Invalid input for ringcentral media.download: url: expected a link',
+		);
+	}
+	if (
+		link.protocol !== 'https:' ||
+		link.host !== MEDIA_HOST ||
+		link.username !== '' ||
+		link.password !== ''
+	) {
+		throw new Error(
+			`Invalid input for ringcentral media.download: url: only links on ${RINGCENTRAL_MEDIA_BASE} are fetched, since the access token is sent with the call`,
+		);
+	}
+	return link;
+}
+
+/** A link's query string as request values; a repeated name becomes a list. */
+function queryOf(link: URL): Record<string, string | string[]> {
+	const query: Record<string, string | string[]> = {};
+	for (const [name, value] of link.searchParams) {
+		const seen = query[name];
+		query[name] =
+			seen === undefined
+				? value
+				: [...(Array.isArray(seen) ? seen : [seen]), value];
+	}
+	return query;
+}
+
 /**
  * One endpoint per manifest operation. The caller passes one flat object;
  * each named field goes to the path, query string or a header as the spec
@@ -381,7 +430,29 @@ export function createRingCentralOperation<Id extends RingCentralOperationId>(
 				: {}),
 			// Recordings, greetings, prompts, images and attachments come from the media host.
 			...(RINGCENTRAL_MEDIA_OPERATIONS.has(id) ? { media: true } : {}),
+			retryable:
+				operation.method === 'GET' || RINGCENTRAL_RETRYABLE_POSTS.has(id),
 		};
+		if (id === 'media.download') {
+			// The route takes no body, so `url` goes nowhere else.
+			const link = ringcentralMediaLink(valid.url);
+			request.path = link.pathname;
+			request.query = queryOf(link);
+			request.media = true;
+			// The link's path can name a recording or an export: an error names
+			// neither, and drops its id-like parts if RingCentral quotes them.
+			request.errorRoute = '/[REDACTED]';
+			request.sensitive = link.pathname
+				.split('/')
+				.map((part) => {
+					try {
+						return decodeURIComponent(part);
+					} catch {
+						return part;
+					}
+				})
+				.filter((part) => /\d/.test(part));
+		}
 		// Fields the vendor sets itself never go back, even when the caller passes an object it read.
 		for (const name of operation.serverSetFields ?? []) delete valid[name];
 		// `unknown` because each body field keeps its validated type.

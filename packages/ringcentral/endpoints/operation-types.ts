@@ -256,6 +256,7 @@ export const RINGCENTRAL_OPERATION_IDS = [
 	'messageExports.getArchive',
 	'messageStoreSettings.get',
 	'messageStoreSettings.update',
+	'media.download',
 	'messages.delete',
 	'messages.deleteMany',
 	'messages.downloadAttachment',
@@ -10478,8 +10479,6 @@ export type RingCentralSipInfoResource = {
 	outboundProxies?: Array<RingCentralOutboundProxyInfo> | null;
 	/** User credentials */
 	userName?: string | null;
-	/** User password */
-	password?: string | null;
 	/** Internal identifier for SIP authorization */
 	authorizationId?: string | null;
 };
@@ -10487,8 +10486,6 @@ export type RingCentralSipInfoResource = {
 export type RingCentralSipInfoResponse = {
 	/** User credentials */
 	username?: string | null;
-	/** User password. Not returned if SipDigest is not enabled */
-	password?: string | null;
 	/** Supported authorization types and their priority for clients */
 	authorizationTypes?: Array<RingCentralAuthorizationType> | null;
 	/** Identifier for SIP authorization */
@@ -14813,6 +14810,10 @@ export type RingCentralOperationInputs = {
 		/** Retention policy setting, specifying how long to keep messages; the supported value range is 7-90 days. Currently, the retention period is supported for `Fax` and `Voicemail` messages only. SMS messages are stored with no time limits */
 		retentionPeriod?: number;
 	};
+	'media.download': {
+		/** A link on RingCentral's media host (`https://media.ringcentral.com/...`), as a read returns it: a video meeting's `recordings[].url` or `chatUrl` (`videoMeetings.list`, `videoMeetings.get`), a message export archive's `uri` (`messageExports.getArchive`), a compliance export dataset's `uri` (`complianceExports.get`), a call recording's `contentUri` or a message attachment's `uri`. Links on any other host are refused, since the account's access token is only sent to the media host. */
+		url: string;
+	};
 	'messages.delete': {
 		/** Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) */
 		accountId: string;
@@ -15323,7 +15324,7 @@ export type RingCentralOperationInputs = {
 		accountId: string;
 		/** Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) */
 		extensionId: string;
-		image?: FileInput;
+		image: FileInput;
 	};
 	'profileImage.upload': {
 		/** Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) */
@@ -17237,6 +17238,7 @@ export type RingCentralOperationOutputs = {
 	'messageExports.getArchive': RingCentralMessageStoreReportArchive;
 	'messageStoreSettings.get': RingCentralMessageStoreConfiguration;
 	'messageStoreSettings.update': RingCentralMessageStoreConfiguration;
+	'media.download': FileOutput;
 	'messages.delete': {
 		/** RingCentral accepted the call; it answered with no body. */
 		success: true;

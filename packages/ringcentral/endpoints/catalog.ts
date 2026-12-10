@@ -336,6 +336,9 @@ export const ringcentralEndpointsNested = {
 		get: op('messageStoreSettings.get'),
 		update: op('messageStoreSettings.update'),
 	},
+	media: {
+		download: op('media.download'),
+	},
 	messages: {
 		delete: op('messages.delete'),
 		deleteMany: op('messages.deleteMany'),
@@ -1069,6 +1072,7 @@ export const ringcentralEndpointSchemas = {
 	'messageStoreSettings.update': ringcentralSchemaEntry(
 		'messageStoreSettings.update',
 	),
+	'media.download': ringcentralSchemaEntry('media.download'),
 	'messages.delete': ringcentralSchemaEntry('messages.delete'),
 	'messages.deleteMany': ringcentralSchemaEntry('messages.deleteMany'),
 	'messages.downloadAttachment': ringcentralSchemaEntry(
@@ -2593,6 +2597,11 @@ export const ringcentralEndpointMeta = {
 		riskLevel: 'destructive',
 		description:
 			'Update Message Store Configuration. Updates message store settings. A shorter `retentionPeriod` deletes older messages for the whole account. App permission: EditAccounts. Rate limit group: Light.',
+	},
+	'media.download': {
+		riskLevel: 'read',
+		description:
+			"Download Media Link. Downloads a file from a link on RingCentral's media host (`https://media.ringcentral.com`) that another operation returned (meeting recordings and chats, message export archives, compliance export datasets, call recordings, message attachments), sending the account's access token, which those links need. Returns the file. Links on other hosts are refused.",
 	},
 	'messages.delete': {
 		riskLevel: 'destructive',

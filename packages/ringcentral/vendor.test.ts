@@ -63,12 +63,16 @@ type KeyBuilder = (ctx: unknown, source: string) => Promise<string>;
 
 type Stored = Partial<
 	Record<
-		'api_key' | 'client_id' | 'client_secret' | 'webhook_signature',
+		| 'api_key'
+		| 'client_id'
+		| 'client_secret'
+		| 'webhook_signature'
+		| 'owner_id',
 		string
 	>
 >;
 
-/** A key-builder context whose stored values are `stored`. */
+/** A key-builder context whose stored values are `stored` (`owner_id` can be written). */
 function keysOf(stored: Stored, tenantId?: string, authType = 'api_key') {
 	const get = (name: keyof Stored) => async () => stored[name] ?? null;
 	return {
@@ -79,6 +83,11 @@ function keysOf(stored: Stored, tenantId?: string, authType = 'api_key') {
 			get_client_id: get('client_id'),
 			get_client_secret: get('client_secret'),
 			get_webhook_signature: get('webhook_signature'),
+			get_owner_id: get('owner_id'),
+			set_owner_id: async (value: string | null) => {
+				if (value === null) stored.owner_id = undefined;
+				else stored.owner_id = value;
+			},
 		},
 	};
 }
@@ -195,27 +204,157 @@ describe('RingCentral sign-in', () => {
 		expect(sent).toHaveLength(2);
 	});
 
-	it('asks the account to connect again when RingCentral refuses the JWT (400 invalid_grant)', async () => {
-		respond([
-			[
-				400,
+	const STORED = {
+		api_key: JWT,
+		client_id: CLIENT_ID,
+		client_secret: CLIENT_SECRET,
+	};
+
+	/** The keyBuilder's failure for one token-endpoint answer. */
+	async function refusal(
+		status: number,
+		body: unknown,
+		headers?: Record<string, string>,
+	): Promise<Error> {
+		respond([[status, body, headers]]);
+		const failure = await keyBuilderOf(ringcentral())(
+			keysOf({ ...STORED }),
+			'endpoint',
+		).then(
+			() => undefined,
+			(error: unknown) => error,
+		);
+		if (!(failure instanceof Error)) throw new Error('the exchange passed');
+		return failure;
+	}
+
+	it('asks for new credentials with the reason when the JWT is refused (400 invalid_grant, OAU-213)', async () => {
+		const error = await refusal(400, {
+			error: 'invalid_grant',
+			errors: [{ errorCode: 'OAU-213', message: 'Token not found' }],
+			error_description: 'Token not found',
+		});
+		expect(error).toBeInstanceOf(AuthMissingError);
+		expect((error as AuthMissingError).reason).toBe('revoked');
+		expect(error.message).toBe(
+			'RingCentral token exchange 400: OAU-213 Token not found (invalid_grant)',
+		);
+	});
+
+	it('asks for new credentials with the reason when the client id or secret is wrong (401 invalid_client, OAU-140)', async () => {
+		const error = await refusal(401, {
+			error: 'invalid_client',
+			errors: [
 				{
-					error: 'invalid_grant',
-					errors: [{ errorCode: 'OAU-213', message: 'Token not found' }],
-					error_description: 'Token not found',
+					errorCode: 'OAU-140',
+					message: 'Invalid resource owner credentials.',
 				},
 			],
-		]);
-		await expect(
-			keyBuilderOf(ringcentral())(
-				keysOf({
-					api_key: JWT,
-					client_id: CLIENT_ID,
-					client_secret: CLIENT_SECRET,
-				}),
-				'endpoint',
-			),
-		).rejects.toBeInstanceOf(AuthMissingError);
+			error_description: 'Invalid resource owner credentials.',
+		});
+		expect(error).toBeInstanceOf(AuthMissingError);
+		expect((error as AuthMissingError).reason).toBeUndefined();
+		expect(error.message).toBe(
+			'RingCentral token exchange 401: OAU-140 Invalid resource owner credentials. (invalid_client)',
+		);
+	});
+
+	it("says the app must allow the JWT grant when it can't use it (400 unauthorized_client, OAU-251), without asking to connect again", async () => {
+		// The body RingCentral answers (stackoverflow.com/questions/47679082).
+		const error = await refusal(400, {
+			error: 'unauthorized_client',
+			error_description: 'Unauthorized for this grant type',
+			errors: [
+				{ errorCode: 'OAU-251', message: 'Unauthorized for this grant type' },
+			],
+		});
+		expect(error).not.toBeInstanceOf(AuthMissingError);
+		expect(error.message).toBe(
+			"RingCentral token exchange 400: OAU-251 Unauthorized for this grant type (unauthorized_client). The app must allow the JWT grant (Developer Console: the app's Auth settings)",
+		);
+	});
+
+	it('keeps a locked account apart from bad credentials (400 OAU-147)', async () => {
+		const error = await refusal(400, {
+			error: 'invalid_request',
+			errors: [
+				{
+					errorCode: 'OAU-147',
+					message:
+						'The account is locked out due to multiple unsuccessful logon attempts.',
+				},
+			],
+			error_description:
+				'The account is locked out due to multiple unsuccessful logon attempts.',
+		});
+		expect(error).not.toBeInstanceOf(AuthMissingError);
+		expect(error.message).toBe(
+			'RingCentral token exchange 400: OAU-147 The account is locked out due to multiple unsuccessful logon attempts. (invalid_request)',
+		);
+	});
+
+	it('says when to try again after a rate-limited exchange (429, Auth group)', async () => {
+		const error = await refusal(
+			429,
+			{
+				errorCode: 'CMN-301',
+				message: 'Request rate exceeded',
+				errors: [{ errorCode: 'CMN-301', message: 'Request rate exceeded' }],
+			},
+			{ 'retry-after': '60' },
+		);
+		expect(error).not.toBeInstanceOf(AuthMissingError);
+		expect(error.message).toBe(
+			'RingCentral token exchange 429: CMN-301 Request rate exceeded; retry after 60 seconds (Auth group: 5 requests a minute)',
+		);
+	});
+
+	it('never repeats the JWT or client secret RingCentral quotes back', async () => {
+		const error = await refusal(400, {
+			error: 'invalid_grant',
+			error_description: `JWT ${JWT} was issued for client ${CLIENT_ID} (secret ${CLIENT_SECRET})`,
+		});
+		expect(error.message).not.toContain(JWT);
+		expect(error.message).not.toContain(CLIENT_SECRET);
+		expect(error.message).not.toContain(CLIENT_ID);
+		expect(error.message).toBe(
+			'RingCentral token exchange 400: JWT [REDACTED] was issued for client [REDACTED] (secret [REDACTED]) (invalid_grant)',
+		);
+	});
+
+	it("stores the token's owner_id on a JWT account, once, so its webhooks route (X48)", async () => {
+		respond([[200, tokenAnswer()]]);
+		const stored: Stored = { ...STORED };
+		const build = keyBuilderOf(ringcentral());
+		const writes = jest.fn();
+		const ctx = keysOf(stored, 'acme');
+		const setOwner = ctx.keys.set_owner_id;
+		ctx.keys.set_owner_id = async (value) => {
+			writes(value);
+			await setOwner(value);
+		};
+		await expect(build(ctx, 'endpoint')).resolves.toBe(ACCESS_TOKEN);
+		await expect(build(ctx, 'endpoint')).resolves.toBe(ACCESS_TOKEN);
+		expect(stored.owner_id).toBe('256440016');
+		expect(writes).toHaveBeenCalledTimes(1);
+	});
+
+	it('replaces a stored owner_id that names another extension (a new JWT for another user)', async () => {
+		respond([[200, tokenAnswer()]]);
+		const stored: Stored = { ...STORED, owner_id: '11111111' };
+		await keyBuilderOf(ringcentral())(keysOf(stored, 'acme'), 'endpoint');
+		expect(stored.owner_id).toBe('256440016');
+	});
+
+	it("doesn't fail the call when the owner_id can't be stored", async () => {
+		respond([[200, tokenAnswer()]]);
+		const ctx = keysOf({ ...STORED }, 'acme');
+		ctx.keys.set_owner_id = async () => {
+			throw new Error('database is read-only');
+		};
+		await expect(keyBuilderOf(ringcentral())(ctx, 'endpoint')).resolves.toBe(
+			ACCESS_TOKEN,
+		);
 	});
 
 	it('applies options to the default tenant only (X19)', async () => {
@@ -831,5 +970,70 @@ describe('RingCentral errors', () => {
 		const result = await call;
 		expect(sent).toHaveLength(2);
 		expect(result?.records).toEqual([]);
+	});
+
+	it('stops retrying 429s after a minute of waiting in all, keeping the last retryAfter', async () => {
+		jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate'] });
+		const limited: [number, unknown, Record<string, string>] = [
+			429,
+			{ errorCode: 'CMN-301', message: 'Request rate exceeded' },
+			{ 'retry-after': '40' },
+		];
+		respond([limited, limited, limited]);
+		const call = createRingCentralOperation('callLog.list')(
+			context(ACCESS_TOKEN),
+			{ accountId: '~', extensionId: '~' },
+		).catch((error: unknown) => error);
+		await jest.advanceTimersByTimeAsync(40_000);
+		const error = await call;
+		expect(sent).toHaveLength(2);
+		expect(error).toBeInstanceOf(ApiError);
+		expect((error as ApiError).status).toBe(429);
+		expect((error as ApiError).retryAfter).toBe(40_000);
+	});
+
+	it('retries a 503 on a read after its Retry-After (errors guide), then succeeds', async () => {
+		jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate'] });
+		respond([
+			[
+				503,
+				{ errorCode: 'CMN-201', message: 'Service Temporary Unavailable' },
+				{ 'retry-after': '5' },
+			],
+			[200, { uri: 'x', records: [], paging: { page: 1 }, navigation: {} }],
+		]);
+		const call = createRingCentralOperation('callLog.list')(
+			context(ACCESS_TOKEN),
+			{ accountId: '~', extensionId: '~' },
+		);
+		await jest.advanceTimersByTimeAsync(4_000);
+		expect(sent).toHaveLength(1);
+		await jest.advanceTimersByTimeAsync(1_000);
+		await expect(call).resolves.toMatchObject({ records: [] });
+		expect(sent).toHaveLength(2);
+	});
+
+	it('never resends an SMS after a 503, whatever Retry-After says (it may have gone out)', async () => {
+		respond([
+			[
+				503,
+				{ errorCode: 'CMN-201', message: 'Service Temporary Unavailable' },
+				{ 'retry-after': '5' },
+			],
+		]);
+		const error = await createRingCentralOperation('sms.send')(
+			context(ACCESS_TOKEN),
+			{
+				accountId: '~',
+				extensionId: '~',
+				from: { phoneNumber: '+16505550100' },
+				to: [{ phoneNumber: '+14155550123' }],
+				text: 'Your appointment is confirmed for 3 PM.',
+			},
+		).catch((caught: unknown) => caught);
+		expect(sent).toHaveLength(1);
+		expect(error).toBeInstanceOf(ApiError);
+		expect((error as ApiError).status).toBe(503);
+		expect((error as ApiError).retryAfter).toBe(5_000);
 	});
 });

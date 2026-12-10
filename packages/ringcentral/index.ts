@@ -67,7 +67,10 @@ export type RingCentralPluginOptions = {
  * app's `client_id` and `client_secret` (an `api_key` stored without them is
  * an access token, sent as is). `oauth_2` is RingCentral's authorization code
  * flow. `owner_id` is the extension the token belongs to (RingCentral returns
- * it with every token); webhooks are routed to the account by it.
+ * it with every token); webhooks are routed to the account by it. Core stores
+ * it after an OAuth sign-in, and the plugin stores it after the first JWT
+ * exchange. An `api_key` that is a bare access token has no exchange, so its
+ * `owner_id` is set by hand (`extensions.get` with `~` answers it as `id`).
  */
 export const ringcentralAuthConfig = {
 	api_key: {
@@ -139,6 +142,33 @@ export function ringcentral<const T extends RingCentralPluginOptions>(
 		authType: incomingOptions.authType ?? defaultAuthType,
 	};
 	const resolveToken = createRingCentralTokenResolver();
+	// Tenants whose stored `owner_id` was checked against their token's owner.
+	const ownersChecked = new Set<string>();
+	/**
+	 * Stores the JWT token's `owner_id` on the tenant's account when it is
+	 * missing or names another extension (a new JWT for another user), so
+	 * webhooks for that account route to it without a hand-set value. Once per
+	 * tenant and owner; a failed write doesn't fail the call.
+	 */
+	const recordOwner = async (
+		ctx: RingCentralKeyBuilderContext,
+		tenant: string,
+		ownerId: string,
+	) => {
+		const checked = `${tenant}\n${ownerId}`;
+		if (ownersChecked.has(checked)) return;
+		if (ownersChecked.size >= 256) ownersChecked.clear();
+		ownersChecked.add(checked);
+		if (ctx.authType !== 'api_key' || !ctx.keys) return;
+		const keys = ctx.keys;
+		// The accessors exist for every `api_key` account; a key manager
+		// without them (a custom one) just doesn't store the owner.
+		const stored = await tryGetStoredKey(
+			async () => (await keys.get_owner_id?.()) ?? null,
+		);
+		if (stored === ownerId || !keys.set_owner_id) return;
+		await keys.set_owner_id(ownerId).catch(() => undefined);
+	};
 	return {
 		id: 'ringcentral',
 		schema: RingCentralSchema,
@@ -215,7 +245,13 @@ export function ringcentral<const T extends RingCentralPluginOptions>(
 						tryGetStoredKey(() => ctx.keys?.get_client_secret?.()),
 					]);
 			if (jwt && clientId && clientSecret) {
-				return resolveToken(tenant, { jwt, clientId, clientSecret });
+				const token = await resolveToken(tenant, {
+					jwt,
+					clientId,
+					clientSecret,
+				});
+				if (token.ownerId) await recordOwner(ctx, tenant, token.ownerId);
+				return token.accessToken;
 			}
 			// No credential (or a partial one in options): AuthMissingError makes
 			// core ask the tenant to connect.

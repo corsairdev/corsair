@@ -1,5 +1,6 @@
 import { AuthMissingError } from 'corsair/core';
 import { z } from 'zod';
+import { ringcentralErrorMessage } from './client';
 
 /**
  * RingCentral's OAuth endpoints (developers.ringcentral.com/guide/authentication).
@@ -32,7 +33,12 @@ export type RingCentralJwtCredential = {
 	clientSecret: string;
 };
 
-type Token = { accessToken: string; expiresAt: number };
+/** A minted token and the extension it belongs to (`owner_id`). */
+export type RingCentralToken = {
+	accessToken: string;
+	expiresAt: number;
+	ownerId?: string;
+};
 
 function sameCredential(
 	a: RingCentralJwtCredential,
@@ -52,7 +58,9 @@ function sameCredential(
  * RingCentral asks clients not to repeat a 400 (bad credential) and to wait
  * out a 429 or 503 (Auth group: 5 requests a minute), so none is retried here.
  */
-async function mint(credential: RingCentralJwtCredential): Promise<Token> {
+async function mint(
+	credential: RingCentralJwtCredential,
+): Promise<RingCentralToken> {
 	const basic = Buffer.from(
 		`${credential.clientId}:${credential.clientSecret}`,
 	).toString('base64');
@@ -72,24 +80,7 @@ async function mint(credential: RingCentralJwtCredential): Promise<Token> {
 	}).catch(() => {
 		throw new Error('Could not reach the RingCentral token endpoint');
 	});
-	if (!response.ok) {
-		await response.body?.cancel().catch(() => undefined);
-		// 400 invalid_grant (a revoked, expired or mistyped JWT, or a JWT the app
-		// may not use) and 401 invalid_client (OAU-140, a wrong client id or
-		// secret): ask the account to connect again.
-		if (response.status === 400 || response.status === 401) {
-			throw new AuthMissingError('ringcentral', 'api_key');
-		}
-		if (response.status === 429) {
-			const wait = response.headers.get('retry-after');
-			throw new Error(
-				`RingCentral token exchange was rate limited (Auth group, 5 a minute)${wait ? `; retry after ${wait} seconds` : ''}`,
-			);
-		}
-		throw new Error(
-			`RingCentral token exchange failed with HTTP ${response.status}`,
-		);
-	}
+	if (!response.ok) throw await exchangeFailure(response, credential);
 	const parsed = tokenResponse.safeParse(
 		await response.json().catch(() => undefined),
 	);
@@ -97,7 +88,83 @@ async function mint(credential: RingCentralJwtCredential): Promise<Token> {
 	return {
 		accessToken: parsed.data.access_token,
 		expiresAt: Date.now() + parsed.data.expires_in * 1000,
+		...(parsed.data.owner_id ? { ownerId: parsed.data.owner_id } : {}),
 	};
+}
+
+/**
+ * OAuth errors that new credentials fix: an expired, revoked or mistyped JWT
+ * (`invalid_grant`, OAU-213 "Token not found") and a wrong client id or
+ * secret (`invalid_client`). The account is asked to connect again.
+ */
+const RECONNECT_ERRORS: ReadonlySet<string> = new Set([
+	'invalid_grant',
+	'invalid_client',
+]);
+
+/**
+ * The error for a refused exchange, with RingCentral's reason: its
+ * `errors[].errorCode` (OAU-251), `error_description` and OAuth `error`,
+ * read the same way as an API error. `invalid_grant` and `invalid_client`
+ * (and a 401 without an OAuth error) raise `AuthMissingError` with that
+ * reason, so core asks for new credentials; anything else, such as an app
+ * that may not use the JWT grant (400 `unauthorized_client`, OAU-251), or a
+ * locked account (OAU-147), is a plain error, since connecting again with
+ * the same app won't fix it. The JWT, client id and secret never appear in
+ * the message, even if RingCentral quotes one back.
+ */
+async function exchangeFailure(
+	response: Response,
+	credential: RingCentralJwtCredential,
+): Promise<Error> {
+	const text = await response.text().catch(() => '');
+	// `unknown` because the body is untrusted provider JSON or text.
+	let body: unknown = text;
+	try {
+		body = JSON.parse(text);
+	} catch {
+		// Not JSON: the reader keeps a plain text body and skips an HTML page.
+	}
+	let message = ringcentralErrorMessage(
+		response.status,
+		response.statusText,
+		body,
+	).replace(/^RingCentral /, 'RingCentral token exchange ');
+	for (const secret of [
+		credential.jwt,
+		credential.clientSecret,
+		credential.clientId,
+	]) {
+		if (secret) message = message.split(secret).join('[REDACTED]');
+	}
+	const fields =
+		typeof body === 'object' && body !== null
+			? // `unknown` because the body's fields are narrowed one by one.
+				(body as Record<string, unknown>)
+			: {};
+	const oauth = typeof fields.error === 'string' ? fields.error : undefined;
+	if (
+		(response.status === 400 || response.status === 401) &&
+		((oauth !== undefined && RECONNECT_ERRORS.has(oauth)) ||
+			(oauth === undefined && response.status === 401))
+	) {
+		return new AuthMissingError('ringcentral', 'api_key', message, {
+			connectUrl: null,
+			tenantId: null,
+			...(oauth === 'invalid_grant' ? { reason: 'revoked' as const } : {}),
+		});
+	}
+	if (oauth === 'unauthorized_client') {
+		message +=
+			". The app must allow the JWT grant (Developer Console: the app's Auth settings)";
+	}
+	if (response.status === 429 || response.status === 503) {
+		const wait = response.headers.get('retry-after');
+		if (wait && /^\d+$/.test(wait)) {
+			message += `; retry after ${wait} seconds (Auth group: 5 requests a minute)`;
+		}
+	}
+	return new Error(message);
 }
 
 /**
@@ -113,19 +180,19 @@ async function mint(credential: RingCentralJwtCredential): Promise<Token> {
 export function createRingCentralTokenResolver() {
 	const cache = new Map<
 		string,
-		{ credential: RingCentralJwtCredential; next: Promise<Token> }
+		{ credential: RingCentralJwtCredential; next: Promise<RingCentralToken> }
 	>();
 	return async function resolve(
 		tenant: string,
 		credential: RingCentralJwtCredential,
-	): Promise<string> {
+	): Promise<RingCentralToken> {
 		for (;;) {
 			const cached = cache.get(tenant);
 			if (cached && sameCredential(cached.credential, credential)) {
 				// Rejects with the shared exchange's own error when it fails.
 				const token = await cached.next;
 				if (token.expiresAt > Date.now() + REFRESH_MARGIN_MS) {
-					return token.accessToken;
+					return token;
 				}
 				// Near expiry. Another call may have published the replacement while
 				// this one waited: join it rather than start a second exchange.
@@ -141,7 +208,7 @@ export function createRingCentralTokenResolver() {
 				if (oldest !== undefined) cache.delete(oldest);
 			}
 			try {
-				return (await entry.next).accessToken;
+				return await entry.next;
 			} catch (error) {
 				if (cache.get(tenant) === entry) cache.delete(tenant);
 				throw error;

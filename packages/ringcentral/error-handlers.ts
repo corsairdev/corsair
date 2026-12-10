@@ -1,6 +1,6 @@
 import type { CorsairErrorHandler } from 'corsair/core';
 import { ApiError } from 'corsair/http';
-import { ringcentralEndpointMeta } from './endpoints/catalog';
+import { RINGCENTRAL_RETRYABLE_POSTS } from './client';
 import { ringcentralOperations } from './endpoints/manifest';
 
 // RingCentral errors keep its errorCode and message and drop the request data.
@@ -14,23 +14,22 @@ function status(error: Error): number | undefined {
 	return error instanceof ApiError ? error.status : undefined;
 }
 
-/** Routes that only read, whatever their method (a search sent as POST). */
-const READ_ROUTES = new Set(
+/**
+ * Routes that may be sent again after a server error: every GET, and the
+ * POST routes that only query (`RINGCENTRAL_RETRYABLE_POSTS`). Set apart
+ * from risk levels, so a read that starts a job is never repeated.
+ */
+const RETRYABLE_POSTS = new Set(
 	ringcentralOperations
-		.filter(
-			(operation) =>
-				ringcentralEndpointMeta[
-					operation.id as keyof typeof ringcentralEndpointMeta
-				]?.riskLevel === 'read',
-		)
+		.filter((operation) => RINGCENTRAL_RETRYABLE_POSTS.has(operation.id))
 		.map((operation) => `${operation.method} ${operation.path}`),
 );
 
-function isRead(error: Error): boolean {
+function isRetryable(error: Error): boolean {
 	if (!(error instanceof ApiError)) return false;
 	const method = error.request?.method;
 	if (method === 'GET') return true;
-	return READ_ROUTES.has(`${method} ${error.request?.url}`);
+	return RETRYABLE_POSTS.has(`${method} ${error.request?.url}`);
 }
 
 export const errorHandlers = {
@@ -88,10 +87,17 @@ export const errorHandlers = {
 			const code = status(error);
 			return code !== undefined && code >= 500;
 		},
-		// Only reads are retried: a write may already have happened, and
-		// RingCentral documents no idempotency keys.
+		// Only calls that may be sent again are retried: a write may already
+		// have happened, and RingCentral documents no idempotency keys. A 503
+		// with `Retry-After` was already retried by the client as the header
+		// asks (or the wait was too long), so it isn't retried again here.
 		handler: async (error: Error) =>
-			isRead(error)
+			isRetryable(error) &&
+			!(
+				error instanceof ApiError &&
+				error.status === 503 &&
+				error.retryAfter !== undefined
+			)
 				? { maxRetries: 2, retryStrategy: 'exponential_backoff' as const }
 				: { maxRetries: 0 },
 	},
