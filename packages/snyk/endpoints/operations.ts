@@ -244,7 +244,10 @@ export function createSnykOperation<Id extends SnykOperationId>(
 				case 'query':
 					query[field.wire] = queryValue(value, field.join);
 					if (field.join !== undefined && Array.isArray(value)) {
-						for (const item of value) joined.push(String(item));
+						for (const item of value) {
+							// Under 3 characters an item is a common word (Y49): kept.
+							if (String(item).length >= 3) joined.push(String(item));
+						}
 					}
 					break;
 			}

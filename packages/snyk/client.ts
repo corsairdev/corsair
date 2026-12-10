@@ -538,14 +538,52 @@ export function snykErrorMessage(
 }
 
 /**
- * Strings shorter than this are matched as whole words only, down to one
- * character (a last name `Q`), so they can't take out letters or digits
- * inside other words.
+ * Strings shorter than this are matched as whole words only, so they can't
+ * take out letters or digits inside other words; under 3 characters only
+ * path ids and secret fields are matched at all.
  */
 const WHOLE_WORD_BELOW = 6;
-/** Numbers under keys like these (a phone number, a code) are scrubbed. */
-const SECRET_KEY =
-	/pass|secret|token|credential|key$|otp|code$|phone|number|email|address|to$|from$/i;
+/**
+ * Whether a field holds a secret or contact value, read by whole name
+ * segments (`api_key`, `accessToken`, `otp_code`, `phone_number`), never
+ * inside ordinary names (`max_tokens`, `page_number`, `country_code`,
+ * `keyword`). Numbers sent under such a field are scrubbed.
+ */
+function isSecretKey(key: string): boolean {
+	const parts = key
+		.replace(/([a-z0-9])([A-Z])/g, '$1_$2')
+		.toLowerCase()
+		.split(/[^a-z0-9]+/)
+		.filter((part) => part.length > 0);
+	const has = (...words: string[]) =>
+		words.some((word) => parts.includes(word));
+	if (
+		has(
+			'pass',
+			'password',
+			'passcode',
+			'passphrase',
+			'secret',
+			'token',
+			'credential',
+			'credentials',
+			'otp',
+			'pin',
+			'ssn',
+			'phone',
+			'email',
+			'signature',
+		)
+	)
+		return true;
+	// `api_key`, `privateKey`; a bare `key` is a lookup key (an asset's natural key).
+	if (parts.length > 1 && parts[parts.length - 1] === 'key') return true;
+	if (has('code') && has('otp', 'verification', 'auth', 'mfa', 'recovery'))
+		return true;
+	if (has('number') && has('phone', 'card', 'account', 'tax', 'passport'))
+		return true;
+	return parts.length === 1 && (parts[0] === 'to' || parts[0] === 'from');
+}
 
 type SentString = { text: string; wholeWord: boolean };
 
@@ -563,7 +601,9 @@ function sentStrings(request: SnykSentRequest): SentString[] {
 		// Deep enough for any request body a route takes; still bounded.
 		if (depth > 64 || value === undefined || value === null) return;
 		if (typeof value === 'string') {
-			if (value.length >= 1 && !found.has(value)) {
+			// A value under 3 characters (`US`, `is`) is a common word: it is
+			// scrubbed only as a path id or under a secret field (Y49).
+			if ((value.length >= 3 || secret) && !found.has(value)) {
 				found.set(value, value.length < WHOLE_WORD_BELOW);
 			}
 			return;
@@ -593,7 +633,7 @@ function sentStrings(request: SnykSentRequest): SentString[] {
 		if (value instanceof Uint8Array || value instanceof ArrayBuffer) return;
 		if (typeof value === 'object') {
 			for (const [key, inner] of Object.entries(value)) {
-				visit(inner, depth + 1, secret || SECRET_KEY.test(key));
+				visit(inner, depth + 1, secret || isSecretKey(key));
 			}
 		}
 	};

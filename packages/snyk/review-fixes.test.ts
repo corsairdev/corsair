@@ -151,6 +151,71 @@ describe('error reasons', () => {
 	});
 });
 
+describe('which sent values are scrubbed (Y49, Y78, Y79)', () => {
+	const rejected = (message: string) =>
+		new ApiError(
+			{ method: 'POST', url: `/v1/org/${ORG}/invite` },
+			{
+				url: `https://api.snyk.io/v1/org/${ORG}/invite`,
+				ok: false,
+				status: 422,
+				statusText: 'Unprocessable Entity',
+				body: { code: 422, message },
+			},
+			'Unprocessable Entity',
+		);
+
+	it('reads secret fields by whole name segment, not inside ordinary names', () => {
+		const error = withoutRequestData(
+			rejected(
+				'page 3 of 5, 4000 tokens max, country 44: code 918273 expired for +1 phone 4155550142',
+			),
+			KEY,
+			'https://api.snyk.io',
+			[],
+			[],
+			{
+				sent: {
+					body: {
+						page_number: 3,
+						max_tokens: 4000,
+						country_code: 44,
+						otp_code: 918273,
+						phoneNumber: 4155550142,
+					},
+				},
+			},
+		);
+		expect(error.message).toBe(
+			'Snyk 422: page 3 of 5, 4000 tokens max, country 44: code [REDACTED] expired for +1 phone [REDACTED]',
+		);
+	});
+
+	it('scrubs a sent name where it stands alone and keeps the words it is part of', async () => {
+		jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+			answer(400, {
+				jsonapi: { version: '1.0' },
+				errors: [
+					{
+						status: '400',
+						detail:
+							'project pay is archived; payments and repay projects match, the name is in use',
+					},
+				],
+			}),
+		);
+		const error = await failureOf(
+			createSnykOperation('projects.list')(ctx(), {
+				org_id: ORG,
+				names: ['pay', 'is'],
+			}),
+		);
+		expect(error.message).toBe(
+			'Snyk 400: project [REDACTED] is archived; payments and repay projects match, the name is in use',
+		);
+	});
+});
+
 describe('retries', () => {
 	const failed = (
 		method: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE',
