@@ -412,6 +412,7 @@ export const BaseProviders = [
 	'fundable',
 	'gagelist',
 	'gamma',
+	'garmin',
 	'gatherup',
 	'gemini',
 	'genderapi',
@@ -1543,6 +1544,7 @@ export const ProviderDisplayNames = {
 	fundable: 'Fundable',
 	gagelist: 'Gagelist',
 	gamma: 'Gamma',
+	garmin: 'Garmin',
 	gatherup: 'GatherUp',
 	gemini: 'Gemini',
 	genderapi: 'Gender API',
@@ -2681,6 +2683,7 @@ export type AllProviders =
 	| 'fundable'
 	| 'gagelist'
 	| 'gamma'
+	| 'garmin'
 	| 'gatherup'
 	| 'gemini'
 	| 'genderapi'
