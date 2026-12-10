@@ -329,9 +329,40 @@ describe('requests', () => {
 });
 
 describe('responses', () => {
+	it("hands back a landed write's answer of an unexpected shape (Y90)", async () => {
+		const write = amazonsellingpartnerOperations.find(
+			(o) =>
+				o.method !== 'GET' &&
+				o.response === 'json' &&
+				!o.emptyOk &&
+				resolveSchema(o.output).type === 'object',
+		);
+		assert.ok(write);
+		reply(200, [1, 2]);
+		await expect(
+			endpointFor(write.id)(ctx(), docs.apiExamples[write.id]?.args ?? {}),
+		).resolves.toEqual([1, 2]);
+		reply(200, '<html>proxy</html>', 'text/html');
+		await expect(
+			endpointFor(write.id)(ctx(), docs.apiExamples[write.id]?.args ?? {}),
+		).resolves.toBe('<html>proxy</html>');
+		const removal = amazonsellingpartnerOperations.find(
+			(o) => o.method !== 'GET' && o.response === 'empty',
+		);
+		if (removal) {
+			reply(200, { id: 'x1' });
+			await expect(
+				endpointFor(removal.id)(
+					ctx(),
+					docs.apiExamples[removal.id]?.args ?? {},
+				),
+			).resolves.toEqual({ success: true, body: { id: 'x1' } });
+		}
+	});
+
 	it('refuses a JSON route that answers something other than JSON', async () => {
 		const operation = amazonsellingpartnerOperations.find(
-			(o) => o.response === 'json' && o.emptyOk,
+			(o) => o.method === 'GET' && o.response === 'json' && o.emptyOk,
 		);
 		assert.ok(operation);
 		reply(200, '<html>proxy</html>', 'text/html');
@@ -346,6 +377,7 @@ describe('responses', () => {
 	it('refuses an object route that answers a list', async () => {
 		const operation = amazonsellingpartnerOperations.find(
 			(o) =>
+				o.method === 'GET' &&
 				o.response === 'json' &&
 				!o.emptyOk &&
 				resolveSchema(o.output).type === 'object',

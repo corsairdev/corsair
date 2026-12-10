@@ -202,7 +202,7 @@ export function createAmazonSellingPartnerOperation<
 			// only the second is an error.
 			...(operation.emptyOk || operation.response === 'empty'
 				? { responseType: 'binary' as const }
-				: operation.response === 'json'
+				: operation.response === 'json' && operation.method === 'GET'
 					? { requireJsonResponse: true }
 					: {}),
 		};
@@ -217,6 +217,9 @@ export function createAmazonSellingPartnerOperation<
 			request.body = operation.bodyField ? rawBody : body;
 		}
 
+		// A write answered with a 2xx has landed: an answer of an unexpected shape is
+		// returned as it came instead of thrown, so the agent doesn't send it again (Y90).
+		const landed = operation.method !== 'GET';
 		// `unknown` because the response is untrusted until the output schema parses it.
 		let response: unknown;
 		// A body came back on a route that may answer without one.
@@ -224,21 +227,38 @@ export function createAmazonSellingPartnerOperation<
 		if (operation.response === 'empty') {
 			// The spec documents no body, so the 2xx status is the answer. A body
 			// is still read: any body there (JSON or not) means the route did
-			// something other than documented, so it throws instead of counting
-			// as a success.
-			const answer = decodeMaybeEmpty(
-				id,
-				await makeAmazonSellingPartnerRequest(ctx, request),
-			);
-			if (answer !== EMPTY) {
+			// something other than documented, so a read throws instead of
+			// counting as a success, and a write that landed hands it back.
+			const raw = await makeAmazonSellingPartnerRequest(ctx, request);
+			// `unknown` because the body is untrusted until it is decoded.
+			let answer: unknown;
+			try {
+				answer = decodeMaybeEmpty(id, raw);
+			} catch (error) {
+				if (!landed) throw error;
+				answer = isBinaryResponse(raw)
+					? new TextDecoder().decode(raw.bytes).slice(0, 2000)
+					: raw;
+			}
+			if (answer !== EMPTY && !landed) {
 				throw new Error(
 					`Amazon SP-API ${id} answered with a body; the route is documented without one`,
 				);
 			}
-			response = { success: true };
+			response =
+				answer === EMPTY
+					? { success: true }
+					: {
+							success: true,
+							body: withoutLinkSecrets(
+								`${request.method} ${request.path}`,
+								answer,
+							),
+						};
 		} else {
-			// A JSON route requires a JSON body (requireJsonResponse): core throws
-			// on anything else, a proxy's text or HTML page included.
+			// A JSON read requires a JSON body (requireJsonResponse): core throws
+			// on anything else, a proxy's text or HTML page included. A write's
+			// text answer comes back as it came (Y90).
 			let result = await makeAmazonSellingPartnerRequest(ctx, request).catch(
 				(error: unknown) => {
 					if (
@@ -253,12 +273,19 @@ export function createAmazonSellingPartnerOperation<
 				},
 			);
 			if (operation.emptyOk) {
-				result = decodeMaybeEmpty(id, result);
+				try {
+					result = decodeMaybeEmpty(id, result);
+				} catch (error) {
+					if (!landed) throw error;
+				}
 			}
 			if (result === undefined) {
-				throw new Error(
-					`Amazon SP-API ${id} answered without a valid JSON body`,
-				);
+				if (!landed) {
+					throw new Error(
+						`Amazon SP-API ${id} answered without a valid JSON body`,
+					);
+				}
+				result = EMPTY;
 			}
 			bodyOnly = operation.emptyOk === true && result !== EMPTY;
 			response = result === EMPTY ? { success: true } : result;
@@ -268,14 +295,24 @@ export function createAmazonSellingPartnerOperation<
 				: withoutLinkSecrets(`${request.method} ${request.path}`, response);
 		}
 
-		// The output schema is built from the documented response; a body that
-		// doesn't match it is an error, never replaced with a default.
+		// The output schema is built from the documented response; a read whose
+		// body doesn't match it is an error, never replaced with a default.
 		const parsedOutput = (
 			bodyOnly
 				? getAmazonSellingPartnerResponseBodySchema(id)
 				: getAmazonSellingPartnerOutputSchema(id)
 		).safeParse(response);
 		if (!parsedOutput.success) {
+			if (landed) {
+				await logEventFromContext(
+					ctx,
+					'amazonsellingpartner.operation',
+					{ operationId: id, unexpectedAnswer: true },
+					'completed',
+				);
+				// The write landed: hand back the answer as it came (Y90).
+				return response as AmazonSellingPartnerOperationOutputs[Id];
+			}
 			throw new Error(
 				`Amazon SP-API ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,
 			);
