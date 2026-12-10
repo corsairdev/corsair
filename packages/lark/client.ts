@@ -30,6 +30,12 @@ export { tryGetStoredKey } from './auth';
 export type LarkCallContext = {
 	key: string;
 	base: string;
+	/**
+	 * Core's `_refreshAuth`: a new token after Lark refused this one. Lark's
+	 * user-token refresh ends the old access token a minute later, so a call
+	 * made with it gets one refresh and one replay, on any method (Y94).
+	 */
+	refresh?: () => Promise<string>;
 };
 
 /**
@@ -66,6 +72,12 @@ export type LarkRequest = {
 	 * refused (`receive_id_type`, `user_id_type`).
 	 */
 	documented?: ReadonlySet<string>;
+	/**
+	 * A write: once Lark answers it with a 2xx it has landed, so an answer
+	 * without the envelope (no body, an HTML page) comes back as it came
+	 * instead of as an error that invites the agent to send it again (Y90).
+	 */
+	write?: boolean;
 };
 
 function configFor(base: string, key: string, timeout?: number) {
@@ -291,7 +303,9 @@ function unwrap(
  * `larkRetryWaitMs` allows, and returns the envelope's `data` (`{}` when a
  * success has none) or the bytes of a download. A non-zero `code` under any
  * status raises `ApiError` with the status `larkStatusFor` gives. A refused
- * tenant token is forgotten, so the next call mints a new one.
+ * tenant token is forgotten, so the next call mints a new one; when the
+ * context can refresh, the call is sent once more with the new token. A
+ * refused token means Lark ran nothing, so a write is replayed too (Y94).
  */
 export async function makeLarkRequest(
 	ctx: LarkCallContext,
@@ -300,7 +314,9 @@ export async function makeLarkRequest(
 	if (!ctx.key) {
 		throw new AuthMissingError('lark', 'api_key');
 	}
-	const config = configFor(ctx.base, ctx.key, options.timeout);
+	let key = ctx.key;
+	let config = configFor(ctx.base, key, options.timeout);
+	let refreshed = false;
 	const isForm =
 		typeof FormData !== 'undefined' && options.body instanceof FormData;
 	const requestOptions: ApiRequestOptions = {
@@ -315,7 +331,9 @@ export async function makeLarkRequest(
 				: 'application/json; charset=utf-8',
 		...(options.responseType
 			? { responseType: options.responseType }
-			: { requireJsonResponse: true }),
+			: options.write
+				? {}
+				: { requireJsonResponse: true }),
 	};
 	let waitedMs = 0;
 	for (let attempt = 1; ; attempt++) {
@@ -324,6 +342,10 @@ export async function makeLarkRequest(
 				rateLimitConfig: LARK_RATE_LIMIT_CONFIG,
 			});
 			if (options.responseType !== 'binary') {
+				if (options.write && larkCodeOf(result) === undefined) {
+					// The write landed (2xx) without Lark's envelope: its answer as it came.
+					return result === undefined || result === '' ? {} : result;
+				}
 				return unwrap(requestOptions, ctx.base, result);
 			}
 			const failed = failedDownload(result);
@@ -341,9 +363,18 @@ export async function makeLarkRequest(
 			}
 			const code = larkCodeOf(error.body);
 			if (code !== undefined && TOKEN_CODES.has(code)) {
-				forgetLarkTenantToken(ctx.key);
+				forgetLarkTenantToken(key);
+				if (!refreshed && ctx.refresh) {
+					refreshed = true;
+					const fresh = await ctx.refresh();
+					if (fresh && fresh !== key) {
+						key = fresh;
+						config = configFor(ctx.base, key, options.timeout);
+						continue;
+					}
+				}
 			}
-			throw withoutRequestData(error, ctx.key, ctx.base, options.documented);
+			throw withoutRequestData(error, key, ctx.base, options.documented);
 		}
 	}
 }
@@ -613,8 +644,8 @@ type SentString = { text: string; wholeWord: boolean };
  * such as a message's `content`), longest first, so a message that quotes one
  * back loses it while keeping its reason. Any of them can be user data (a
  * message, a name), so length doesn't exempt one; short ones are matched as
- * whole words, and one or two characters only under an id field or in the
- * path.
+ * whole words, and one or two characters only under an id or secret field,
+ * wherever it was sent.
  */
 function sentStrings(request: ApiError['request']): SentString[] {
 	const found = new Map<string, boolean>();
@@ -696,7 +727,10 @@ function sentStrings(request: ApiError['request']): SentString[] {
 	};
 	visit(request.body, 0, false, true);
 	visit(request.query, 0, false);
-	visit(request.path, 0, true);
+	// Path values by their own names, like body fields: an id or a token
+	// (`message_id`, `app_token`) at any length, anything else (a sheet
+	// `range`) from three characters (Y81).
+	visit(request.path, 0, false);
 	return [...found]
 		.map(([text, wholeWord]) => ({ text, wholeWord }))
 		.sort((a, b) => b.text.length - a.text.length);

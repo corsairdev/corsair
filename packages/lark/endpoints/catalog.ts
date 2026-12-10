@@ -2230,7 +2230,7 @@ export const larkEndpointMeta = {
 	'exportTasks.create': {
 		riskLevel: 'write',
 		description:
-			'Create an export task and export the Docs to a local file in the specified format. Currently, the Upgraded Docs, Sheets, Bitable and Docs are supported. This API is asynchronous. The task is created and returned immediately. It will not block and wait until the task is executed successfully. Therefore, it is necessary to combine the Query Export Task Results to obtain the export results. Scopes (any one): `drive:export:readonly`. Rate limit: 100 per minute.',
+			'Create an export task and export the Docs to a local file in the specified format. Currently, the Upgraded Docs, Sheets, Bitable and Docs are supported. This API is asynchronous. The task is created and returned immediately. It will not block and wait until the task is executed successfully. Therefore, it is necessary to combine the Query Export Task Results to obtain the export results. It answers a `ticket` at once: poll `exportTasks.get` with it until the job is done, then fetch the file with `exportTasks.download`. Scopes (any one): `drive:export:readonly`. Rate limit: 100 per minute.',
 	},
 	'exportTasks.download': {
 		riskLevel: 'read',
@@ -2240,7 +2240,7 @@ export const larkEndpointMeta = {
 	'exportTasks.get': {
 		riskLevel: 'read',
 		description:
-			'get export task result. According to the result of the ticket polling export task returned by the Create an export task, after obtaining the file token of the export product through this API, the Download export file API can be invoked to download the export product to the local. Scopes (any one): `drive:export:readonly`. Rate limit: 100 per minute.',
+			'get export task result. According to the result of the ticket polling export task returned by the Create an export task, after obtaining the file token of the export product through this API, the Download export file API can be invoked to download the export product to the local. Once the job is done, fetch the file with `exportTasks.download` and the `file_token` it returns. Scopes (any one): `drive:export:readonly`. Rate limit: 100 per minute.',
 	},
 	'externalApprovals.checkInstances': {
 		riskLevel: 'read',
@@ -2317,7 +2317,7 @@ export const larkEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			"Delete File/Folder. Delete a file or folder from user's Space. After the file or folder is deleted, it will go to the user's recycle bin. Scopes (any one): `drive:drive`.",
+			"Delete File/Folder. Delete a file or folder from user's Space. After the file or folder is deleted, it will go to the user's recycle bin. Deleting a folder answers a `task_id`: poll `files.getTaskStatus` with it until the task is done. Scopes (any one): `drive:drive`.",
 	},
 	'files.download': {
 		riskLevel: 'read',
@@ -2352,7 +2352,7 @@ export const larkEndpointMeta = {
 	'files.move': {
 		riskLevel: 'destructive',
 		description:
-			"Move File/Folder. Move a file or folder to a different location in the user's Space. The file moves and takes the permissions of its new folder. Scopes (any one): `drive:drive`.",
+			"Move File/Folder. Move a file or folder to a different location in the user's Space. The file moves and takes the permissions of its new folder. Moving a folder answers a `task_id`: poll `files.getTaskStatus` with it until the task is done. Scopes (any one): `drive:drive`.",
 	},
 	'files.subscribe': {
 		riskLevel: 'destructive',
@@ -2554,7 +2554,7 @@ export const larkEndpointMeta = {
 	'importTasks.create': {
 		riskLevel: 'write',
 		description:
-			'Create import tasks. Supports importing Upgraded Docs, Sheets, Bitable and Docs. This API is asynchronous, you need to get the import result by Query the import task result . Detailed operation steps can be found in the Import Usage Guide. Scopes (any one): `drive:drive`. Rate limit: 100 per minute.',
+			'Create import tasks. Supports importing Upgraded Docs, Sheets, Bitable and Docs. This API is asynchronous, you need to get the import result by Query the import task result . Detailed operation steps can be found in the Import Usage Guide. It answers a `ticket` at once: poll `importTasks.get` with it until the job is done. Scopes (any one): `drive:drive`. Rate limit: 100 per minute.',
 	},
 	'importTasks.get': {
 		riskLevel: 'read',
@@ -2779,9 +2779,9 @@ export const larkEndpointMeta = {
 			'Get sheet. This interface is used to get all sheets and their properties under the spreadsheet. Scopes (any one): `drive:drive`, `drive:drive:readonly`, `sheets:spreadsheet`, `sheets:spreadsheet:readonly`. Rate limit: 100 per minute.',
 	},
 	'sheets.replace': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Replace cells. Find data that matches specified conditions in a certain range of the sheet, replace the values, and return the location of the successfully replaced cell. You can replace up to 5,000 cells at a time. If the number of matching cells exceeds the limit, narrow the range before the action. The range, find, and replacement fields are required in the request body. Scopes (any one): `drive:drive`, `sheets:spreadsheet`.',
+			'Replace cells. Find data that matches specified conditions in a certain range of the sheet, replace the values, and return the location of the successfully replaced cell. You can replace up to 5,000 cells at a time. If the number of matching cells exceeds the limit, narrow the range before the action. Every match in the range is overwritten, so `find` and `range` must not be empty. The range, find, and replacement fields are required in the request body. Scopes (any one): `drive:drive`, `sheets:spreadsheet`.',
 	},
 	'spreadsheets.create': {
 		riskLevel: 'write',
@@ -2801,7 +2801,7 @@ export const larkEndpointMeta = {
 	'spreadsheets.import': {
 		riskLevel: 'write',
 		description:
-			'Import Spreadsheet. This API imports local spreadsheet to Drive. Scopes (any one): `drive:drive`, `sheets:spreadsheet`.',
+			'Import Spreadsheet. This API imports local spreadsheet to Drive. It answers a `ticket` at once: poll `spreadsheets.getImportResult` with it until the import is done. Scopes (any one): `drive:drive`, `sheets:spreadsheet`.',
 	},
 	'spreadsheets.updateProperties': {
 		riskLevel: 'write',
@@ -3320,7 +3320,7 @@ export const larkEndpointMeta = {
 	'wikiNodes.moveDocToWiki': {
 		riskLevel: 'destructive',
 		description:
-			"Add an existing document to Wiki space. This interface allows to move existing cloud documents to the Wiki at given location. The document moves into the wiki space and takes the space's permissions. Scopes (any one): `wiki:wiki`.",
+			"Add an existing document to Wiki space. This interface allows to move existing cloud documents to the Wiki at given location. The document moves into the wiki space and takes the space's permissions. When the move runs in the background it answers a `task_id`: poll `wikiNodes.getTask` with it (task type `move`). Scopes (any one): `wiki:wiki`.",
 	},
 	'wikiNodes.updateTitle': {
 		riskLevel: 'write',

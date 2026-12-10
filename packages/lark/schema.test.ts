@@ -429,6 +429,25 @@ describe('links and secrets in outputs (Y54, Y62)', () => {
 	});
 });
 
+describe('bulk writes that act on whatever a pattern matches (Y92)', () => {
+	it('rates sheets.replace destructive and refuses an empty find or range', () => {
+		expect(larkEndpointMeta['sheets.replace'].riskLevel).toBe('destructive');
+		const schema = getLarkInputSchema('sheets.replace');
+		const valid = {
+			spreadsheet_token: 'shtcngNygNfuqhxTBf588jwgWbJ',
+			sheet_id: '0b12a3',
+			find_condition: { range: '0b12a3!A1:C5' },
+			find: 'Q3',
+			replacement: 'Q4',
+		};
+		expect(schema.safeParse(valid).success).toBe(true);
+		expect(schema.safeParse({ ...valid, find: '' }).success).toBe(false);
+		expect(
+			schema.safeParse({ ...valid, find_condition: { range: '' } }).success,
+		).toBe(false);
+	});
+});
+
 describe('uploads (Y59)', () => {
 	it('requires a file on every multipart route, so no empty form is sent', () => {
 		const uploads = larkOperations.filter((o) => o.request === 'multipart');

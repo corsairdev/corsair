@@ -6,9 +6,9 @@ import { lark } from './index';
 import {
 	decryptLarkEvent,
 	larkWebhookSchemas,
+	larkWebhookSecrets,
 	larkWebhooksNested,
 	matchLarkTenant,
-	larkWebhookSecrets,
 	matchLarkWebhook,
 	verifyLarkSignature,
 	verifyLarkToken,

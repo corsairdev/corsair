@@ -307,6 +307,50 @@ describe('scrub keeps Lark words (Y49, Y66, Y78, Y79)', () => {
 		);
 	});
 
+	it('keeps a short path value and an upload form enum, scrubbing the rest (Y81)', () => {
+		const form = new FormData();
+		form.append('file_type', 'pdf');
+		form.append('file_name', 'Q3 payroll.pdf');
+		const range = withoutRequestData(
+			failed(
+				{
+					method: 'GET',
+					url: '/open-apis/sheets/v2/spreadsheets/{spreadsheetToken}/values/{range}',
+					path: {
+						spreadsheetToken: 'shtcnmBA6gRvOXEXoUyRsNoWeuh',
+						range: 'A1',
+					},
+				},
+				{
+					code: 90202,
+					msg: 'range A1 is out of shtcnmBA6gRvOXEXoUyRsNoWeuh',
+				},
+				400,
+			),
+			KEY,
+			BASE,
+		);
+		expect(range.message).toBe(
+			'Lark 400: range A1 is out of [REDACTED] (code 90202)',
+		);
+		const upload = withoutRequestData(
+			failed(
+				{ method: 'POST', url: '/open-apis/im/v1/files', body: form },
+				{
+					code: 234001,
+					msg: 'file_type pdf does not match Q3 payroll.pdf',
+				},
+				400,
+			),
+			KEY,
+			BASE,
+			new Set(['opus', 'mp4', 'pdf', 'doc']),
+		);
+		expect(upload.message).toBe(
+			'Lark 400: file_type pdf does not match [REDACTED] (code 234001)',
+		);
+	});
+
 	it('scrubs the values inside a JSON string field, such as message content (Y66)', () => {
 		const error = withoutRequestData(
 			failed(

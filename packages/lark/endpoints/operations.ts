@@ -348,6 +348,7 @@ export function createLarkOperation<Id extends LarkOperationId>(
 			pathParameters,
 			query,
 			documented: larkDocumentedValues(id),
+			...(operation.method === 'GET' ? {} : { write: true }),
 			...(operation.timeoutSeconds
 				? { timeout: operation.timeoutSeconds * 1000 }
 				: {}),
@@ -363,9 +364,14 @@ export function createLarkOperation<Id extends LarkOperationId>(
 			request.body = await buildForm(operation, body);
 		}
 
+		// `unknown` because core adds `_refreshAuth` to the context untyped.
+		const refresh = (ctx as Record<string, unknown>)._refreshAuth;
 		const call = {
 			key: ctx.key,
 			base: larkApiBase(await larkRegionFor(ctx)),
+			...(typeof refresh === 'function'
+				? { refresh: refresh as () => Promise<string> }
+				: {}),
 		};
 		// `unknown` because the response is untrusted until the output schema parses it.
 		let response: unknown;
@@ -383,10 +389,21 @@ export function createLarkOperation<Id extends LarkOperationId>(
 			response = await makeLarkRequest(call, request);
 		}
 
-		// The output schema is built from the documented response; a body that
-		// doesn't match it is an error, never replaced with a default.
+		// The output schema is built from the documented response; a read whose
+		// body doesn't match it is an error, never replaced with a default. A
+		// write Lark answered with a 2xx has landed, so its answer comes back as
+		// it came instead of an error that invites a second send (Y90).
 		const parsedOutput = getLarkOutputSchema(id).safeParse(response);
 		if (!parsedOutput.success) {
+			if (operation.method !== 'GET' && operation.response !== 'file') {
+				await logEventFromContext(
+					ctx,
+					'lark.operation',
+					{ operationId: id, unexpectedAnswer: true },
+					'completed',
+				);
+				return response as LarkOperationOutputs[Id];
+			}
 			throw new Error(
 				`Lark ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,
 			);

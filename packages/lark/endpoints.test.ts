@@ -441,27 +441,117 @@ describe('responses', () => {
 		).resolves.toEqual({});
 	});
 
-	it('refuses an answer without the { code, msg, data } envelope', async () => {
+	it('refuses a read answered without the { code, msg, data } envelope', async () => {
 		reply(200, { message_id: 'om_dc13264520392913993dd051dba21dcf' });
 		await expect(
-			endpointFor('messages.create')(ctx(), args('messages.create')),
+			endpointFor('messages.get')(ctx(), args('messages.get')),
 		).rejects.toThrow('Lark answered without its { code, msg, data } envelope');
 	});
 
-	it('refuses a JSON route that answers an HTML page', async () => {
+	it('refuses a JSON read that answers an HTML page', async () => {
 		reply(200, '<html>proxy</html>', 'text/html');
 		await expect(
-			endpointFor('messages.create')(ctx(), args('messages.create')),
+			endpointFor('messages.get')(ctx(), args('messages.get')),
 		).rejects.toThrow('Expected a valid JSON response');
 	});
 
-	it('refuses data of the wrong shape', async () => {
+	it('refuses read data of the wrong shape', async () => {
 		reply(200, { code: 0, msg: 'success', data: [1, 2] });
 		await expect(
-			endpointFor('messages.create')(ctx(), args('messages.create')),
+			endpointFor('messages.get')(ctx(), args('messages.get')),
 		).rejects.toThrow(
-			/^Lark messages\.create response did not match its documented schema: /,
+			/^Lark messages\.get response did not match its documented schema: /,
 		);
+	});
+
+	describe('a refused token gets one refresh and one replay, on any method (Y94)', () => {
+		const FRESH = 'u-fresh7QX2refreshedUserAccessToken01';
+		const refusedThenSent = () =>
+			replies(
+				{ status: 401, body: { code: 99991677, msg: 'token expire' } },
+				{
+					status: 200,
+					body: {
+						code: 0,
+						msg: 'success',
+						data: documented.examples['messages.create'],
+					},
+				},
+			);
+
+		it('replays a write once with the refreshed token', async () => {
+			refusedThenSent();
+			const refresh = jest.fn(() => Promise.resolve(FRESH));
+			const result = (await endpointFor('messages.create')(
+				ctx(TENANT, {}, { _refreshAuth: refresh }),
+				args('messages.create'),
+			)) as { message_id: string };
+			expect(result.message_id).toBe('om_dc13264520392913993dd051dba21dcf');
+			expect(refresh).toHaveBeenCalledTimes(1);
+			expect(calls.map((call) => call.headers.authorization)).toEqual([
+				`Bearer ${TENANT}`,
+				`Bearer ${FRESH}`,
+			]);
+		});
+
+		it('replays only once, and not at all without a way to refresh', async () => {
+			replies(
+				{ status: 401, body: { code: 99991677, msg: 'token expire' } },
+				{ status: 401, body: { code: 99991677, msg: 'token expire' } },
+			);
+			const refresh = jest.fn(() => Promise.resolve(FRESH));
+			await expect(
+				endpointFor('messages.create')(
+					ctx(TENANT, {}, { _refreshAuth: refresh }),
+					args('messages.create'),
+				),
+			).rejects.toThrow('token expire');
+			expect(refresh).toHaveBeenCalledTimes(1);
+			expect(calls).toHaveLength(2);
+			calls.length = 0;
+			replies({ status: 401, body: { code: 99991677, msg: 'token expire' } });
+			await expect(
+				endpointFor('messages.create')(ctx(), args('messages.create')),
+			).rejects.toThrow('token expire');
+			expect(calls).toHaveLength(1);
+		});
+	});
+
+	describe('a landed write is never thrown (Y90)', () => {
+		it('returns an answer without the envelope as it came', async () => {
+			reply(200, { message_id: 'om_dc13264520392913993dd051dba21dcf' });
+			await expect(
+				endpointFor('messages.create')(ctx(), args('messages.create')),
+			).resolves.toEqual({ message_id: 'om_dc13264520392913993dd051dba21dcf' });
+		});
+
+		it('returns an HTML page or an empty body as it came', async () => {
+			reply(200, '<html>proxy</html>', 'text/html');
+			await expect(
+				endpointFor('messages.create')(ctx(), args('messages.create')),
+			).resolves.toBe('<html>proxy</html>');
+			reply(200, '', 'text/plain');
+			await expect(
+				endpointFor('messages.recall')(ctx(), args('messages.recall')),
+			).resolves.toEqual({});
+		});
+
+		it('returns data of an unexpected shape as it came', async () => {
+			reply(200, { code: 0, msg: 'success', data: [1, 2] });
+			await expect(
+				endpointFor('messages.create')(ctx(), args('messages.create')),
+			).resolves.toEqual([1, 2]);
+		});
+
+		it('still raises a non-zero code on a write', async () => {
+			reply(200, {
+				code: 230002,
+				msg: 'The bot can not be outside the group.',
+			});
+			await expect(
+				endpointFor('messages.create')(ctx(), args('messages.create')),
+			).rejects.toThrow('The bot can not be outside the group.');
+		});
 	});
 
 	it('returns a download as a file named after the operation', async () => {
