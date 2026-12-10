@@ -1484,9 +1484,9 @@ export const samsaraEndpointMeta = {
 			'List stats for all reefers. Fetches all reefers and reefer-specific stats. Token scope: Read Trailers (Trailers).',
 	},
 	'assets.markMissing': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Mark an asset as missing. Optionally specify a note and notification recipients who will receive email updates. Rate limit: 100 requests/min. Token scope: Write Assets (Assets). Samsara marks this endpoint beta.',
+			'Mark an asset as missing. Optionally specify a note and notification recipients who will receive email updates. Rate limit: 100 requests/min. Token scope: Write Assets (Assets). Samsara marks this endpoint beta. Needs approval: it marks an asset missing, which emails the people set up for recovery alerts.',
 	},
 	'assets.recover': {
 		riskLevel: 'destructive',
@@ -1949,9 +1949,9 @@ export const samsaraEndpointMeta = {
 			'List all gateways Rate limit: 5 requests/sec. Token scope: Read Gateways (Setup & Administration).',
 	},
 	'gateways.pair': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Pair gateways to devices. Reassign one or more gateways to different devices in a single call. Mirrors the dashboard\'s "Pair Gateway" flow and accepts up to 50 gateway-device pairs per request. Works for any device type: vehicles, assets, equipment, trailers, industrial machines, and asset tags. By default, devices that the reassigned gateways were previously linked to remain in their current group. Pass `removeOrphanDevices: true` to move those orphaned devices to the unassigned group and clear their tags. The endpoint is currently in Beta and gated behind a feature configuration; contact your Samsara representative to enable access. Rate limit: 100 requests/min. Token scope: Write Gateways (Setup & Administration). Samsara marks this endpoint beta.',
+			'Pair gateways to devices. Reassign one or more gateways to different devices in a single call. Mirrors the dashboard\'s "Pair Gateway" flow and accepts up to 50 gateway-device pairs per request. Works for any device type: vehicles, assets, equipment, trailers, industrial machines, and asset tags. By default, devices that the reassigned gateways were previously linked to remain in their current group. Pass `removeOrphanDevices: true` to move those orphaned devices to the unassigned group and clear their tags. The endpoint is currently in Beta and gated behind a feature configuration; contact your Samsara representative to enable access. Rate limit: 100 requests/min. Token scope: Write Gateways (Setup & Administration). Samsara marks this endpoint beta. Needs approval: it pairs a gateway to an asset, and removeOrphanDevices clears devices no longer paired.',
 	},
 	'groundIntelligence.createWatchpoint': {
 		riskLevel: 'write',
@@ -2004,9 +2004,9 @@ export const samsaraEndpointMeta = {
 			"Get all driver HOS violations. Get active Hours of Service violations for the specified drivers. The day object time range for a violation is defined by the `driver`'s `eldDayStartHour`. This value is configurable per driver. The `startTime` and `endTime` parameters indicate the datetime range you'd like to retrieve violations for.",
 	},
 	'hoursOfService.setCurrentDutyStatus': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			"Set a duty status for a specific driver. Set an individual driver’s current duty status to 'On Duty' or 'Off Duty'. To ensure compliance with the ELD Mandate, only authenticated drivers can make direct duty status changes on their own logbook. Any system external to the Samsara Driver App using this endpoint to trigger duty status changes must ensure that such changes are only triggered directly by the driver in question and that the driver has been properly authenticated. This endpoint should not be used to algorithmically trigger duty status changes nor should it be used by personnel besides the driver to trigger duty status changes on the driver’s behalf. Carriers and their drivers are ultimately responsible for maintaining accurate logs and should confirm that their use of the endpoint is compliant with the ELD Mandate. Token scope: Write ELD Hours of Service (US) (Compliance).",
+			"Set a duty status for a specific driver. Set an individual driver’s current duty status to 'On Duty' or 'Off Duty'. To ensure compliance with the ELD Mandate, only authenticated drivers can make direct duty status changes on their own logbook. Any system external to the Samsara Driver App using this endpoint to trigger duty status changes must ensure that such changes are only triggered directly by the driver in question and that the driver has been properly authenticated. This endpoint should not be used to algorithmically trigger duty status changes nor should it be used by personnel besides the driver to trigger duty status changes on the driver’s behalf. Carriers and their drivers are ultimately responsible for maintaining accurate logs and should confirm that their use of the endpoint is compliant with the ELD Mandate. Token scope: Write ELD Hours of Service (US) (Compliance). Needs approval: it writes the driver's duty status, a legal ELD record.",
 	},
 	'hoursOfService.updateShippingDocs': {
 		riskLevel: 'write',
@@ -2573,9 +2573,9 @@ export const samsaraEndpointMeta = {
 			'Gets work order templates. Optionally filter to specific template ids; ids that do not resolve to a template (e.g. deleted) are omitted from the response. Rate limit: 5 requests/sec. Token scope: Read Work Orders (Work Orders). Samsara marks this endpoint beta.',
 	},
 	'maintenance.replaceWarrantyAssetAssignments': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Replace warranty asset assignments. Replaces the full set of assets assigned to a warranty. Rate limit: 5 requests/sec. Token scope: Write Warranties (Work Orders).',
+			'Replace warranty asset assignments. Replaces the full set of assets assigned to a warranty. Rate limit: 5 requests/sec. Token scope: Write Warranties (Work Orders). Needs approval: it replaces which assets a warranty covers (anything left out is removed).',
 	},
 	'maintenance.streamDefects': {
 		riskLevel: 'read',
@@ -3108,9 +3108,9 @@ export const samsaraEndpointMeta = {
 			'List all tags. Return all of the tags for an organization. Token scope: Read Tags (Setup & Administration).',
 	},
 	'tags.replace': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update a tag with a new name and new members. This API call would replace all old members of a tag with new members specified in the request body. Token scope: Write Tags (Setup & Administration).',
+			"Update a tag with a new name and new members. This API call would replace all old members of a tag with new members specified in the request body. Token scope: Write Tags (Setup & Administration). Needs approval: it replaces the tag's members and settings in one go (anything left out is removed).",
 	},
 	'tags.update': {
 		riskLevel: 'write',

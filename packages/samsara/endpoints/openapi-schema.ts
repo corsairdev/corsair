@@ -477,7 +477,9 @@ function schemaFromOpenApi(
 	} else if (type === 'integer' || type === 'number') {
 		let numberSchema = z.number();
 		// A cursor or count that comes back fractional would be refused when sent back.
-		if (type === 'integer') numberSchema = numberSchema.int();
+		// Answers can carry integers past 2^53-1 (an ongoing trip's `endMs` is
+		// 9223372036854775807), which `.int()` refuses: only inputs are checked.
+		if (type === 'integer' && strict) numberSchema = numberSchema.int();
 		// OpenAPI 3.0 writes an exclusive bound as `exclusiveMinimum: true` next to
 		// `minimum`; 3.1 writes the bound itself as `exclusiveMinimum: 0`. The spec
 		// uses both.

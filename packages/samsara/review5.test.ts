@@ -116,3 +116,18 @@ describe('an empty 2xx answer is success (Y105)', () => {
 		).resolves.toEqual({ success: true });
 	});
 });
+
+describe('an ongoing trip is read (review 7)', () => {
+	it("parses endMs 9223372036854775807, Samsara's value for a trip still in progress", async () => {
+		answer(
+			200,
+			'{"trips":[{"startMs":1462881998034,"endMs":9223372036854775807,"startLocation":"Ramen Tatsunoya, Honolulu","distanceMeters":2500}]}',
+		);
+		const result = await createSamsaraOperation('trips.getFleet')(context(), {
+			vehicleId: 112,
+			startMs: 1462881998034,
+			endMs: 1462885598034,
+		} as never);
+		expect(JSON.stringify(result)).toContain('"distanceMeters":2500');
+	});
+});
