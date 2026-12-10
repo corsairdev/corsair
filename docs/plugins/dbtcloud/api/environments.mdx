@@ -1,0 +1,560 @@
+---
+title: "dbt Cloud API: Environments"
+sidebarTitle: "Environments"
+description: "dbt Cloud API reference for Environments: 6 `dbtcloud.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [dbt Cloud API reference](/plugins/dbtcloud/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## clearSaoCache
+
+`environments.clearSaoCache`
+
+Clear the environment SAO (State Aware Orchestration) cache in Redis for the given environment. The next run of the environment's jobs rebuilds every model, and each successful model built counts toward the plan's monthly models-built quota.
+
+**Risk:** `write`
+
+```ts
+await corsair.dbtcloud.api.environments.clearSaoCache({ account_id: 43786, environment_id: 218762 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `environment_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | dbt Cloud accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`environments.create`
+
+Create a new Environment.
+
+**Risk:** `write`
+
+```ts
+await corsair.dbtcloud.api.environments.create({
+	account_id: 43786,
+	project_id: 270542,
+	name: 'Production',
+	type: 'deployment',
+	deployment_type: 'production',
+	dbt_version: 'latest',
+	enable_dbt_state_model_lock: true,
+	supports_docs: true,
+	use_custom_branch: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `project_id` | `number` | Yes | — |
+| `credentials_id` | `number \| null` | No | The id of the associated credentials. Null for development environments. Must be included when updating a deployment environment or the value will be reset to null. |
+| `connection_id` | `number \| null` | No | The id of the associated connection. Must be included when updating an environment or the value will be reset to null. |
+| `extended_attributes_id` | `number` | No | — |
+| `name` | `string` | Yes | The name of the environment |
+| `dbt_version` | `string` | Yes | The default dbt Version to use for this environment |
+| `type` | `development \| deployment` | Yes | * `development` - DEVELOPMENT * `deployment` - DEPLOYMENT |
+| `use_custom_branch` | `boolean` | Yes | — |
+| `custom_branch` | `string` | No | — |
+| `supports_docs` | `boolean` | Yes | — |
+| `deployment_type` | `production \| staging` | No | * `production` - production * `staging` - staging |
+| `enable_model_query_history` | `boolean` | No | — |
+| `enable_dbt_state` | `boolean` | No | Turning this on for a deployment environment, on an account with dbt State, sets its jobs to inherit dbt State from the environment. Hybrid jobs, jobs that run a dbt version without dbt State, and jobs already using dbt State are unchanged. |
+| `enable_dbt_state_model_lock` | `boolean` | Yes | — |
+| `primary_profile_id` | `number` | No | The id of the primary profile for this environment |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  account_id?: number | null,
+  project_id?: number | null,
+  credentials_id?: number | null,
+  connection_id?: number | null,
+  extended_attributes_id?: number | null,
+  name?: string | null,
+  dbt_version?: string | null,
+  raw_dbt_version?: string | null,
+  type?: string | null,
+  use_custom_branch?: boolean | null,
+  custom_branch?: string | null,
+  supports_docs?: boolean | null,
+  deployment_type?: string | null,
+  is_deferrable?: boolean | null,
+  enable_model_query_history?: boolean | null,
+  enable_dbt_state?: boolean | null,
+  enable_dbt_state_model_lock?: boolean | null,
+  state?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  project?: {
+    name?: string | null,
+    account_id?: number | null,
+    description?: string | null,
+    connection_id?: number | null,
+    repository_id?: number | null,
+    semantic_layer_config_id?: number | null,
+    state?: number | null,
+    dbt_project_subdirectory?: string | null,
+    docs_job_id?: number | null,
+    freshness_job_id?: number | null,
+    type?: number | null
+  } | null,
+  primary_profile_id?: number | null,
+  credentials?: {
+    account_id?: number | null,
+    project_id?: number | null,
+    type?: string | null,
+    state?: number | null,
+    threads?: number | null,
+    username?: string | null,
+    default_schema?: string | null,
+    target_name?: string | null,
+    adapter_version?: string | null
+  } | null,
+  fusion_readiness?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`environments.delete`
+
+Delete an Environment. Needs approval: Deletes the environment and its jobs.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dbtcloud.api.environments.delete({ account_id: 43786, id: 1, project_id: 270542 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `id` | `number` | Yes | — |
+| `project_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | dbt Cloud accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`environments.get`
+
+Retrieve an Environment.
+
+**Risk:** `read`
+
+```ts
+await corsair.dbtcloud.api.environments.get({ account_id: 43786, id: 1, project_id: 270542 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `id` | `number` | Yes | — |
+| `include_related` | `(project \| connection \| credentials \| repository)[]` | No | Related objects to include in the answer: `project`, `connection`, `credentials`, `repository`. |
+| `project_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  account_id?: number | null,
+  project_id?: number | null,
+  credentials_id?: number | null,
+  connection_id?: number | null,
+  extended_attributes_id?: number | null,
+  name?: string | null,
+  dbt_version?: string | null,
+  raw_dbt_version?: string | null,
+  type?: string | null,
+  use_custom_branch?: boolean | null,
+  custom_branch?: string | null,
+  supports_docs?: boolean | null,
+  deployment_type?: string | null,
+  is_deferrable?: boolean | null,
+  enable_model_query_history?: boolean | null,
+  enable_dbt_state?: boolean | null,
+  enable_dbt_state_model_lock?: boolean | null,
+  state?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  project?: {
+    name?: string | null,
+    account_id?: number | null,
+    description?: string | null,
+    connection_id?: number | null,
+    repository_id?: number | null,
+    semantic_layer_config_id?: number | null,
+    state?: number | null,
+    dbt_project_subdirectory?: string | null,
+    docs_job_id?: number | null,
+    freshness_job_id?: number | null,
+    type?: number | null
+  } | null,
+  primary_profile_id?: number | null,
+  credentials?: {
+    account_id?: number | null,
+    project_id?: number | null,
+    type?: string | null,
+    state?: number | null,
+    threads?: number | null,
+    username?: string | null,
+    default_schema?: string | null,
+    target_name?: string | null,
+    adapter_version?: string | null
+  } | null,
+  fusion_readiness?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`environments.list`
+
+List the account's environments (development and deployment), filterable by project and type.
+
+**Risk:** `read`
+
+```ts
+await corsair.dbtcloud.api.environments.list({ account_id: 43786, project_id: 270542 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `credentials_id` | `number` | No | — |
+| `dbt_version` | `string` | No | — |
+| `dbt_version__in` | `string[]` | No | — |
+| `deployment_type` | `production \| staging` | No | — |
+| `deployment_type__in` | `(production \| staging)[]` | No | — |
+| `id__gt` | `number` | No | — |
+| `include_related` | `(project \| connection \| credentials \| repository)[]` | No | Related objects to include in the answer: `project`, `connection`, `credentials`, `repository`. |
+| `limit` | `number` | No | — |
+| `name` | `string` | No | — |
+| `name__icontains` | `string` | No | — |
+| `offset` | `number` | No | — |
+| `order_by` | `string` | No | Field to order results by. Prefix with '-' for descending order. |
+| `pk` | `number` | No | — |
+| `pk__in` | `number[]` | No | — |
+| `project_id` | `number` | Yes | — |
+| `project_id__in` | `number[]` | No | — |
+| `state` | `number \| active \| deleted \| all` | No | Filters by soft deletion state. "active" / 1: Only active resources; "deleted" / 2: Only deleted resources; "all": All resources. |
+| `type` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `extra` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  account_id?: number | null,
+  project_id?: number | null,
+  credentials_id?: number | null,
+  connection_id?: number | null,
+  extended_attributes_id?: number | null,
+  name?: string | null,
+  dbt_version?: string | null,
+  raw_dbt_version?: string | null,
+  type?: string | null,
+  use_custom_branch?: boolean | null,
+  custom_branch?: string | null,
+  supports_docs?: boolean | null,
+  deployment_type?: string | null,
+  is_deferrable?: boolean | null,
+  enable_model_query_history?: boolean | null,
+  enable_dbt_state?: boolean | null,
+  enable_dbt_state_model_lock?: boolean | null,
+  state?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  project?: {
+    name?: string | null,
+    account_id?: number | null,
+    description?: string | null,
+    connection_id?: number | null,
+    repository_id?: number | null,
+    semantic_layer_config_id?: number | null,
+    state?: number | null,
+    dbt_project_subdirectory?: string | null,
+    docs_job_id?: number | null,
+    freshness_job_id?: number | null,
+    type?: number | null
+  } | null,
+  primary_profile_id?: number | null,
+  credentials?: {
+    account_id?: number | null,
+    project_id?: number | null,
+    type?: string | null,
+    state?: number | null,
+    threads?: number | null,
+    username?: string | null,
+    default_schema?: string | null,
+    target_name?: string | null,
+    adapter_version?: string | null
+  } | null,
+  fusion_readiness?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="extra full type">
+
+```text
+{
+  filters?: Record<string, any> | null,
+  order_by?: string | null,
+  pagination?: {
+    count?: number | null,
+    total_count?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`environments.update`
+
+Replace an Environment. This is a full replace operation — all fields must be provided. Any omitted fields will be reset to their default values (typically null), except enable_dbt_state and enable_dbt_state_model_lock, which keep their current values; send enable_dbt_state: false to turn dbt State off. To avoid unintentionally clearing fields such as credentials_id or connection_id, first retrieve the environment with a GET request and include all current values in the update payload. Needs approval: Can point the environment's runs at other warehouse credentials or another connection.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dbtcloud.api.environments.update({
+	account_id: 43786,
+	id: 1,
+	project_id: 270542,
+	dbt_version: 'latest',
+	enable_dbt_state_model_lock: true,
+	name: 'Production',
+	supports_docs: true,
+	type: 'development',
+	use_custom_branch: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `id` | `number` | Yes | — |
+| `project_id` | `number` | Yes | — |
+| `credentials_id` | `number \| null` | No | The id of the associated credentials. Null for development environments. Must be included when updating a deployment environment or the value will be reset to null. |
+| `connection_id` | `number \| null` | No | The id of the associated connection. Must be included when updating an environment or the value will be reset to null. |
+| `extended_attributes_id` | `number` | No | — |
+| `name` | `string` | Yes | The name of the environment |
+| `dbt_version` | `string` | Yes | The default dbt Version to use for this environment |
+| `type` | `development \| deployment` | Yes | * `development` - DEVELOPMENT * `deployment` - DEPLOYMENT |
+| `use_custom_branch` | `boolean` | Yes | — |
+| `custom_branch` | `string` | No | — |
+| `supports_docs` | `boolean` | Yes | — |
+| `deployment_type` | `production \| staging` | No | * `production` - production * `staging` - staging |
+| `enable_model_query_history` | `boolean` | No | — |
+| `enable_dbt_state` | `boolean` | No | Turning this on for a deployment environment, on an account with dbt State, sets its jobs to inherit dbt State from the environment. Hybrid jobs, jobs that run a dbt version without dbt State, and jobs already using dbt State are unchanged. |
+| `enable_dbt_state_model_lock` | `boolean` | Yes | — |
+| `primary_profile_id` | `number` | No | The id of the primary profile for this environment |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  account_id?: number | null,
+  project_id?: number | null,
+  credentials_id?: number | null,
+  connection_id?: number | null,
+  extended_attributes_id?: number | null,
+  name?: string | null,
+  dbt_version?: string | null,
+  raw_dbt_version?: string | null,
+  type?: string | null,
+  use_custom_branch?: boolean | null,
+  custom_branch?: string | null,
+  supports_docs?: boolean | null,
+  deployment_type?: string | null,
+  is_deferrable?: boolean | null,
+  enable_model_query_history?: boolean | null,
+  enable_dbt_state?: boolean | null,
+  enable_dbt_state_model_lock?: boolean | null,
+  state?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  project?: {
+    name?: string | null,
+    account_id?: number | null,
+    description?: string | null,
+    connection_id?: number | null,
+    repository_id?: number | null,
+    semantic_layer_config_id?: number | null,
+    state?: number | null,
+    dbt_project_subdirectory?: string | null,
+    docs_job_id?: number | null,
+    freshness_job_id?: number | null,
+    type?: number | null
+  } | null,
+  primary_profile_id?: number | null,
+  credentials?: {
+    account_id?: number | null,
+    project_id?: number | null,
+    type?: string | null,
+    state?: number | null,
+    threads?: number | null,
+    username?: string | null,
+    default_schema?: string | null,
+    target_name?: string | null,
+    adapter_version?: string | null
+  } | null,
+  fusion_readiness?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
