@@ -12,7 +12,7 @@ import {
 import { BILLCOM_OPERATION_IDS } from './endpoints/operation-types';
 
 const ids = billcomOperations.map((operation) => operation.id);
-const OPERATION_COUNT = 312;
+const OPERATION_COUNT = 314;
 
 describe('billcom-manifest.json', () => {
 	it('matches the manifest schema', () => {
@@ -97,7 +97,7 @@ describe('schemas', () => {
 
 	it('requires path parameters and refuses unknown keys on body-less routes', () => {
 		const bodyless = billcomOperations.filter((o) => o.request === 'none');
-		expect(bodyless).toHaveLength(191);
+		expect(bodyless).toHaveLength(193);
 		for (const operation of bodyless) {
 			const schema = getBillcomInputSchema(operation.id);
 			if (/\{[\w.-]+\}/.test(operation.path)) {
@@ -123,7 +123,7 @@ describe('schemas', () => {
 				Boolean(resolved.properties)
 			);
 		});
-		expect(objects).toHaveLength(236);
+		expect(objects).toHaveLength(238);
 		const failed = objects
 			.map((operation) => ({
 				id: operation.id,

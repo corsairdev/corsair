@@ -12,7 +12,11 @@ import type {
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
 import type { BillcomAuthOptions } from './auth';
-import { billcomAccountFields, resolveBillcomCredential } from './auth';
+import {
+	billcomAccountFields,
+	billcomRouteAuth,
+	resolveBillcomCredential,
+} from './auth';
 import { tryGetStoredKey } from './client';
 import {
 	billcomEndpointSchemas,
@@ -170,12 +174,25 @@ export function billcom<const T extends BillcomPluginOptions>(
 				return stored;
 			}
 			if (source !== 'endpoint') return '';
-			// Each route takes its own credential (auth.ts): mint only that one.
-			const path = billcomOperations.find(
-				(operation) => operation.id === ctx.meteredOperationId,
-			)?.path;
+			// Each route takes its own credential (auth.ts BILLCOM_ROUTE_AUTH):
+			// mint only that one. A webhooks API route's credential depends on the
+			// call's events (AP/AR or Spend & Expense), which the key builder
+			// can't see: it checks one exists and the operation mints it. A call
+			// made outside an operation takes OAuth.
+			const operation = billcomOperations.find(
+				(entry) => entry.id === ctx.meteredOperationId,
+			);
+			const auth = operation
+				? billcomRouteAuth(operation.method, operation.path)
+				: 'oauth';
 			return JSON.stringify(
-				await resolveBillcomCredential(tenant, local, ctx.keys, path, read),
+				await resolveBillcomCredential(
+					tenant,
+					local,
+					ctx.keys,
+					{ auth, defer: auth === 'events' },
+					read,
+				),
 			);
 		},
 	} satisfies InternalBillcomPlugin;

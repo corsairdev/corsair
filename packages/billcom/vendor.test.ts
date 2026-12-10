@@ -314,6 +314,18 @@ describe('developer-key sessions (webhooks API)', () => {
 			},
 			'endpoint',
 		);
+		// The key builder can't see the events, so it signs in for nothing: the
+		// operation does, once it knows which product the call is for (Y65).
+		expect(JSON.parse(key)).toEqual({
+			environment: 'production',
+			deferred: true,
+		});
+		expect(sent).toHaveLength(0);
+
+		const list = await createBillcomOperation('webhookSubscriptions.list')(
+			context(key, keys, 'session-renew'),
+			{},
+		);
 		expect(sent[0]?.url).toBe('https://gateway.prod.bill.com/connect/v3/login');
 		expect(JSON.parse(String(sent[0]?.body))).toEqual({
 			username: 'ap@harborcoffee.co',
@@ -321,11 +333,6 @@ describe('developer-key sessions (webhooks API)', () => {
 			organizationId: ORG_ID,
 			devKey: DEV_KEY,
 		});
-
-		const list = await createBillcomOperation('webhookSubscriptions.list')(
-			context(key, keys),
-			{},
-		);
 		expect(sent[1]?.url).toBe(
 			'https://gateway.prod.bill.com/connect-events/v3/subscriptions',
 		);
@@ -385,7 +392,7 @@ describe('developer-key sessions (webhooks API)', () => {
 			'endpoint',
 		);
 		const answer = await createBillcomOperation('webhookSubscriptions.create')(
-			context(key, keys),
+			context(key, keys, 'create-sub'),
 			{
 				name: 'Bill events',
 				status: { enabled: true },
@@ -661,5 +668,356 @@ describe('review 3 rules (Y43, Y47, Y49, Y50, Y54)', () => {
 			{ exportId: 4012 },
 		);
 		expect(exported.downloadLink).toBe(signed);
+	});
+});
+
+describe('review 4 rules (Y44, Y50, Y51, Y54-Y56, Y64, Y66)', () => {
+	// "Vendor created notification payloads", word for word.
+	const VENDOR_CREATED = {
+		metadata: {
+			eventId: '625947c4-8e6b-48f0-ae72-ea9c9375ec27',
+			subscriptionId: 'f6d06930-e3e2-4509-be37-4dbda29efc6i',
+			organizationId: '00802DEVKGROHKDIY4zyx',
+			eventType: 'vendor.created',
+			version: '1',
+		},
+		vendor: {
+			id: '00902BILKFECNEV2oji1',
+			name: 'Happy Music Supplies',
+			shortName: 'Happy',
+			archived: false,
+			email: 'info@happymusicsupplies.org',
+			phone: '9876543210',
+			networkStatus: 'NOT_CONNECTED',
+			accountNumber: 987000654,
+			address: {
+				line1: '123 Main St',
+				line2: 'Suite 200',
+				city: 'San Jose',
+				stateOrProvince: 'CA',
+				zipOrPostalCode: '95002',
+				country: 'US',
+			},
+			paymentInformation: {
+				payeeName: 'Happy Music Supplies',
+				email: 'info@happymusicsupplies.org',
+				payByType: 'CHECK',
+				virtualCard: { status: 'UNKNOWN' },
+			},
+			additionalInfo: {
+				taxId: '9998887777',
+				taxIdType: 'SSN',
+				track1099: true,
+				leadTimeInDays: 10,
+				combinePayments: true,
+				companyName: 'Happy Music Supplies',
+			},
+			recurringPayments: false,
+			billCurrency: 'USD',
+			balance: { amount: 0 },
+			autoPay: { enabled: false },
+			createdTime: '2026-12-15T22:53:15.127+00:00',
+			updatedTime: '2026-12-15T22:53:15.127+00:00',
+		},
+	};
+	// "Bank account notification payloads", bank-account.created, word for word.
+	const BANK_ACCOUNT_CREATED = {
+		metadata: {
+			eventId: '625947c4-8e6b-48f0-ae72-ea9c9375ec27',
+			subscriptionId: 'f6d06930-e3e2-4509-be37-4dbda29efc6i',
+			organizationId: '00802DEVKGROHKDIY4zyx',
+			eventType: 'bank-account.created',
+			version: '1',
+		},
+		'bank-account': {
+			id: 'bac01123ABC456DEF789',
+			archived: true,
+			accountNumber: '*****2333',
+			nameOnAccount: 'Noodle Soupsmith',
+			routingNumber: '074000010',
+			bankName: 'Chase',
+			status: 'PENDING',
+			createdBy: '00602NNWYXSZQYLTa41g',
+			type: 'CHECKING',
+			ownerType: 'BUSINESS',
+			createdTime: '2026-12-16T23:15:23.127+00:00',
+			updatedTime: '2026-12-16T23:15:23.127+00:00',
+			default: { payables: false, receivables: false },
+		},
+	};
+
+	it('masks tax IDs and routing numbers inside event-log payload strings (Y44, Y66)', async () => {
+		respond([
+			[200, { sessionId: 'sess-events', organizationId: ORG_ID }],
+			[
+				200,
+				{
+					results: [
+						{
+							id: VENDOR_CREATED.metadata.eventId,
+							type: 'vendor.created',
+							version: '1',
+							subscriptionId: SUBSCRIPTION_ID,
+							// "The payload is JSON escaped and presented as a string."
+							payload: JSON.stringify(VENDOR_CREATED),
+							createdTime: '2026-12-15T22:53:16.000+00:00',
+						},
+						{
+							id: '625947c4-8e6b-48f0-ae72-ea9c9375ec28',
+							type: 'bank-account.created',
+							version: '1',
+							subscriptionId: SUBSCRIPTION_ID,
+							payload: JSON.stringify(BANK_ACCOUNT_CREATED),
+							createdTime: '2026-12-16T23:15:24.000+00:00',
+						},
+					],
+				},
+			],
+		]);
+		const keys = keysOf({
+			dev_key: DEV_KEY,
+			username: 'contact@paperlessband.org',
+			password: 'correct horse battery',
+			organization_id: ORG_ID,
+		});
+		const key = await keyBuilder(
+			{ tenantId: 'event-log', meteredOperationId: 'webhookEvents.list', keys },
+			'endpoint',
+		);
+		const answer = await createBillcomOperation('webhookEvents.list')(
+			context(key, keys, 'event-log'),
+			{ subscriptionId: SUBSCRIPTION_ID },
+		);
+		const text = JSON.stringify(answer);
+		expect(text).not.toContain('9998887777');
+		expect(text).not.toContain('074000010');
+		const [vendor, bank] = (answer.results ?? []).map((event) =>
+			JSON.parse(String(event.payload)),
+		);
+		expect(vendor.vendor.additionalInfo).toMatchObject({
+			taxId: '****7777',
+			taxIdType: 'SSN',
+		});
+		expect(bank['bank-account'].routingNumber).toBe('****0010');
+		expect(bank['bank-account'].accountNumber).toBe('****2333');
+	});
+
+	it("keeps the gateway's code and reads a message that is itself JSON (Y51)", async () => {
+		respond([
+			[
+				403,
+				[
+					{
+						code: 'FORBIDDEN',
+						severity: 'ERROR',
+						category: 'DOWNSTREAM',
+						message:
+							'{"message":"Forbidden","logref":null,"path":null,"_links":{"self":{"href":"/connect/v3/login/enterprise-organizations"}}}',
+					},
+				],
+			],
+		]);
+		const failure = createBillcomOperation(
+			'session.listEnterpriseOrganizations',
+		)(context(ACCESS_TOKEN), {});
+		await expect(failure).rejects.toThrow('BILL 403: FORBIDDEN: Forbidden');
+		await expect(failure).rejects.not.toThrow('_links');
+	});
+
+	it('strips `code` and `secret` from a subscription receiver URL (Y50)', async () => {
+		respond([
+			[200, { sessionId: 'sess-sub', organizationId: ORG_ID }],
+			[
+				200,
+				{
+					id: SUBSCRIPTION_ID,
+					name: 'Bill events',
+					status: { enabled: true },
+					events: [{ type: 'bill.created', version: '1' }],
+					notificationUrl:
+						'https://paperless-hooks.azurewebsites.net/api/billcom?code=fn-key-9c1d7e&secret=rcv-3a8f&view=full',
+				},
+			],
+		]);
+		const keys = keysOf({
+			dev_key: DEV_KEY,
+			username: 'contact@paperlessband.org',
+			password: 'correct horse battery',
+			organization_id: ORG_ID,
+		});
+		const key = await keyBuilder(
+			{
+				tenantId: 'receiver-url',
+				meteredOperationId: 'webhookSubscriptions.get',
+				keys,
+			},
+			'endpoint',
+		);
+		const subscription = await createBillcomOperation(
+			'webhookSubscriptions.get',
+		)(context(key, keys, 'receiver-url'), { subscriptionId: SUBSCRIPTION_ID });
+		expect(subscription.notificationUrl).toBe(
+			'https://paperless-hooks.azurewebsites.net/api/billcom?view=full',
+		);
+	});
+
+	it('gives up once the retries would wait more than 60 s in all (Y64)', async () => {
+		jest.useFakeTimers({
+			doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'],
+		});
+		try {
+			let calls = 0;
+			jest.spyOn(globalThis, 'fetch').mockImplementation(async () => {
+				calls += 1;
+				return new Response(JSON.stringify({ message: 'Too Many Requests' }), {
+					status: 429,
+					headers: { 'content-type': 'application/json', 'retry-after': '40' },
+				});
+			});
+			const failure = createBillcomOperation('vendors.get')(
+				context(ACCESS_TOKEN),
+				{ vendorId: VENDOR_ID },
+			);
+			failure.catch(() => undefined);
+			await jest.advanceTimersByTimeAsync(40_000);
+			await expect(failure).rejects.toThrow('BILL 429');
+			// 40 s waited once; a second 40 s wait would pass 60 s in all.
+			expect(calls).toBe(2);
+		} finally {
+			jest.useRealTimers();
+		}
+	});
+
+	it('rates sign-ins, unrestorable archives and the invoice PDF upload by their effect', () => {
+		const level = (id: string): { riskLevel: string; irreversible?: boolean } =>
+			billcomEndpointMeta[id as keyof typeof billcomEndpointMeta];
+		for (const id of [
+			'customerContacts.create',
+			'customerContacts.update',
+			'customerContacts.archive',
+			'customerContacts.restore',
+			'attachments.uploadForInvoice',
+		]) {
+			expect([id, level(id).riskLevel]).toEqual([id, 'destructive']);
+		}
+		for (const id of [
+			'vendorCredits.archive',
+			'vendorCredits.archiveMany',
+			'customerBankAccounts.archive',
+		]) {
+			expect([id, level(id).riskLevel, level(id).irreversible]).toEqual([
+				id,
+				'destructive',
+				true,
+			]);
+		}
+		// Y56: a download that returns the file is a read.
+		expect(level('attachments.download').riskLevel).toBe('read');
+		expect(level('documents.download').riskLevel).toBe('read');
+	});
+});
+
+describe('attachment and document downloads (Y54, Y55)', () => {
+	const ATTACHMENT_ID = 'att01HQZKXWTRLPJM7b2c';
+	const LINK = `https://gateway.prod.bill.com/connect/AttachDownload?id=${ATTACHMENT_ID}`;
+	const PDF = new TextEncoder().encode('%PDF-1.7 W-9 Paperless Band');
+
+	/** The attachment record ("Documents and attachments"), then `file` for the link. */
+	function serve(downloadLink: string, file: Response) {
+		jest.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+			sent.push({
+				url: String(input),
+				method: String(init?.method ?? 'GET'),
+				headers: new Headers(init?.headers),
+				body: init?.body,
+			});
+			if (sent.length === 1) {
+				return Response.json({
+					id: ATTACHMENT_ID,
+					name: 'w9-paperless-band.pdf',
+					createdTime: '2026-12-16T23:19:20.000+00:00',
+					downloadLink,
+				});
+			}
+			return file;
+		});
+	}
+
+	it('reads the attachment, fetches its link with the credential and returns the file', async () => {
+		serve(
+			LINK,
+			new Response(PDF, {
+				status: 200,
+				headers: { 'content-type': 'application/pdf' },
+			}),
+		);
+		const file = await createBillcomOperation('attachments.download')(
+			context(ACCESS_TOKEN),
+			{ attachmentId: ATTACHMENT_ID },
+		);
+		expect(sent.map((request) => request.url)).toEqual([
+			`https://gateway.prod.bill.com/connect/v3/attachments/${ATTACHMENT_ID}`,
+			LINK,
+		]);
+		expect(sent[1]?.headers.get('authorization')).toBe(
+			`Bearer ${ACCESS_TOKEN}`,
+		);
+		expect(file).toMatchObject({
+			contentType: 'application/pdf',
+			byteLength: PDF.byteLength,
+			filename: 'w9-paperless-band.pdf',
+			contentBase64: Buffer.from(PDF).toString('base64'),
+		});
+	});
+
+	it('never sends the credential to a link outside bill.com', async () => {
+		serve('https://files.example.net/w9.pdf', new Response(PDF));
+		await expect(
+			createBillcomOperation('attachments.download')(context(ACCESS_TOKEN), {
+				attachmentId: ATTACHMENT_ID,
+			}),
+		).rejects.toThrow('not an https bill.com address');
+		expect(sent).toHaveLength(1);
+	});
+
+	it.each([
+		[403, "BILL refused the attachment's downloadLink (HTTP 403)"],
+		[404, "BILL answered 404 for the attachment's downloadLink"],
+		[500, "BILL answered HTTP 500 for the attachment's downloadLink"],
+	])('keeps the reason of a %i (Y55)', async (status, reason) => {
+		serve(LINK, new Response('nope', { status }));
+		await expect(
+			createBillcomOperation('attachments.download')(context(ACCESS_TOKEN), {
+				attachmentId: ATTACHMENT_ID,
+			}),
+		).rejects.toThrow(reason);
+	});
+
+	it('refuses a file over 25 MiB without reading it (Y55)', async () => {
+		serve(
+			LINK,
+			new Response(PDF, {
+				status: 200,
+				headers: { 'content-length': String(30 * 1024 * 1024) },
+			}),
+		);
+		await expect(
+			createBillcomOperation('attachments.download')(context(ACCESS_TOKEN), {
+				attachmentId: ATTACHMENT_ID,
+			}),
+		).rejects.toThrow('over the 25 MiB download limit');
+	});
+
+	it('says a document still being processed has no link yet', async () => {
+		jest
+			.spyOn(globalThis, 'fetch')
+			.mockImplementation(async () =>
+				Response.json({ id: '0du01QWZKRXTLPJM5j7d', name: 'invoice-1042.pdf' }),
+			);
+		await expect(
+			createBillcomOperation('documents.download')(context(ACCESS_TOKEN), {
+				documentId: '0du01QWZKRXTLPJM5j7d',
+			}),
+		).rejects.toThrow('has none yet');
 	});
 });

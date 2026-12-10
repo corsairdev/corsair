@@ -338,6 +338,30 @@
       }
     },
     {
+      "id": "attachments.download",
+      "method": "GET",
+      "path": "/corsair/attachments/{attachmentId}/download",
+      "tag": "attachments",
+      "summary": "Download a attachment file",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "attachmentId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "BILL-generated ID of the attachment. The value begins with `att`.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["attachmentId"]
+      },
+      "output": {
+        "$ref": "CorsairFileOutput"
+      }
+    },
+    {
       "id": "attachments.get",
       "method": "GET",
       "path": "/connect/v3/attachments/{attachmentId}",
@@ -3690,6 +3714,30 @@
       },
       "output": {
         "$ref": "ClassificationDepartmentBulkResponseDto"
+      }
+    },
+    {
+      "id": "documents.download",
+      "method": "GET",
+      "path": "/corsair/documents/{documentId}/download",
+      "tag": "documents",
+      "summary": "Download a bill document file",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "documentId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "BILL-generated ID of the bill document. The value begins with `0du`.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["documentId"]
+      },
+      "output": {
+        "$ref": "CorsairFileOutput"
       }
     },
     {
@@ -11293,6 +11341,12 @@
             "description": "Next page of results. When a list has multiple pages, the `nextPage` value in the response enables you to navigate to the next page of results. Set `page` as the `nextPage` value for navigation.",
             "nullable": true,
             "x-corsair-in": "query"
+          },
+          "product": {
+            "type": "string",
+            "enum": ["ap_ar", "spend"],
+            "description": "Corsair only, not sent to BILL: which events this call is for. `ap_ar` (AP/AR events) signs in with the developer key; `spend` (Spend & Expense events) sends the Spend & Expense API token. Left out: taken from the event types in the body, else the sign-in when one is stored, else the token.",
+            "x-corsair-in": "query"
           }
         },
         "required": ["subscriptionId"]
@@ -11311,7 +11365,14 @@
       "response": "json",
       "input": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "product": {
+            "type": "string",
+            "enum": ["ap_ar", "spend"],
+            "description": "Corsair only, not sent to BILL: which events this call is for. `ap_ar` (AP/AR events) signs in with the developer key; `spend` (Spend & Expense events) sends the Spend & Expense API token. Left out: taken from the event types in the body, else the sign-in when one is stored, else the token.",
+            "x-corsair-in": "query"
+          }
+        }
       },
       "output": {
         "type": "array",
@@ -11342,6 +11403,12 @@
             "type": "string",
             "description": "BILL-generated ID of the event",
             "x-corsair-in": "path"
+          },
+          "product": {
+            "type": "string",
+            "enum": ["ap_ar", "spend"],
+            "description": "Corsair only, not sent to BILL: which events this call is for. `ap_ar` (AP/AR events) signs in with the developer key; `spend` (Spend & Expense events) sends the Spend & Expense API token. Left out: taken from the event types in the body, else the sign-in when one is stored, else the token.",
+            "x-corsair-in": "query"
           }
         },
         "required": ["subscriptionId", "eventId"]
@@ -11366,6 +11433,12 @@
             "description": "Idempotency key. The key must be in the UUID4 format.",
             "x-corsair-in": "header",
             "x-corsair-header": "X-Idempotent-Key"
+          },
+          "product": {
+            "type": "string",
+            "enum": ["ap_ar", "spend"],
+            "description": "Corsair only, not sent to BILL: which events this call is for. `ap_ar` (AP/AR events) signs in with the developer key; `spend` (Spend & Expense events) sends the Spend & Expense API token. Left out: taken from the event types in the body, else the sign-in when one is stored, else the token.",
+            "x-corsair-in": "query"
           },
           "name": {
             "minLength": 1,
@@ -11418,6 +11491,12 @@
             "type": "string",
             "description": "BILL-generated ID of the subscription",
             "x-corsair-in": "path"
+          },
+          "product": {
+            "type": "string",
+            "enum": ["ap_ar", "spend"],
+            "description": "Corsair only, not sent to BILL: which events this call is for. `ap_ar` (AP/AR events) signs in with the developer key; `spend` (Spend & Expense events) sends the Spend & Expense API token. Left out: taken from the event types in the body, else the sign-in when one is stored, else the token.",
+            "x-corsair-in": "query"
           }
         },
         "required": ["subscriptionId"]
@@ -11439,6 +11518,12 @@
             "type": "string",
             "description": "BILL-generated ID of the subscription",
             "x-corsair-in": "path"
+          },
+          "product": {
+            "type": "string",
+            "enum": ["ap_ar", "spend"],
+            "description": "Corsair only, not sent to BILL: which events this call is for. `ap_ar` (AP/AR events) signs in with the developer key; `spend` (Spend & Expense events) sends the Spend & Expense API token. Left out: taken from the event types in the body, else the sign-in when one is stored, else the token.",
+            "x-corsair-in": "query"
           }
         },
         "required": ["subscriptionId"]
@@ -11471,6 +11556,12 @@
             "description": "Next page of results. When a list has multiple pages, the `nextPage` value in the response enables you to navigate to the next page of results. Set `page` as the `nextPage` value for navigation.",
             "nullable": true,
             "x-corsair-in": "query"
+          },
+          "product": {
+            "type": "string",
+            "enum": ["ap_ar", "spend"],
+            "description": "Corsair only, not sent to BILL: which events this call is for. `ap_ar` (AP/AR events) signs in with the developer key; `spend` (Spend & Expense events) sends the Spend & Expense API token. Left out: taken from the event types in the body, else the sign-in when one is stored, else the token.",
+            "x-corsair-in": "query"
           }
         }
       },
@@ -11494,6 +11585,12 @@
             "type": "string",
             "description": "BILL-generated ID of the subscription",
             "x-corsair-in": "path"
+          },
+          "product": {
+            "type": "string",
+            "enum": ["ap_ar", "spend"],
+            "description": "Corsair only, not sent to BILL: which events this call is for. `ap_ar` (AP/AR events) signs in with the developer key; `spend` (Spend & Expense events) sends the Spend & Expense API token. Left out: taken from the event types in the body, else the sign-in when one is stored, else the token.",
+            "x-corsair-in": "query"
           },
           "name": {
             "minLength": 1,
@@ -11558,6 +11655,12 @@
             "type": "string",
             "description": "BILL-generated ID of the subscription",
             "x-corsair-in": "path"
+          },
+          "product": {
+            "type": "string",
+            "enum": ["ap_ar", "spend"],
+            "description": "Corsair only, not sent to BILL: which events this call is for. `ap_ar` (AP/AR events) signs in with the developer key; `spend` (Spend & Expense events) sends the Spend & Expense API token. Left out: taken from the event types in the body, else the sign-in when one is stored, else the token.",
+            "x-corsair-in": "query"
           }
         },
         "required": ["subscriptionId"]
@@ -11582,6 +11685,12 @@
             "type": "string",
             "description": "BILL-generated ID of the subscription",
             "x-corsair-in": "path"
+          },
+          "product": {
+            "type": "string",
+            "enum": ["ap_ar", "spend"],
+            "description": "Corsair only, not sent to BILL: which events this call is for. `ap_ar` (AP/AR events) signs in with the developer key; `spend` (Spend & Expense events) sends the Spend & Expense API token. Left out: taken from the event types in the body, else the sign-in when one is stored, else the token.",
+            "x-corsair-in": "query"
           },
           "eventType": {
             "type": "string",
@@ -11714,6 +11823,12 @@
             "type": "string",
             "description": "BILL-generated ID of the subscription",
             "x-corsair-in": "path"
+          },
+          "product": {
+            "type": "string",
+            "enum": ["ap_ar", "spend"],
+            "description": "Corsair only, not sent to BILL: which events this call is for. `ap_ar` (AP/AR events) signs in with the developer key; `spend` (Spend & Expense events) sends the Spend & Expense API token. Left out: taken from the event types in the body, else the sign-in when one is stored, else the token.",
+            "x-corsair-in": "query"
           },
           "name": {
             "type": "string",
@@ -15441,6 +15556,41 @@
         }
       },
       "description": "DTO for convenience fee in invoice responses."
+    },
+    "CorsairFileOutput": {
+      "type": "object",
+      "required": ["contentType", "byteLength"],
+      "properties": {
+        "contentBase64": {
+          "type": "string",
+          "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+        },
+        "text": {
+          "type": "string",
+          "description": "The file as text, in place of contentBase64, when it is a UTF-8 text file."
+        },
+        "contentType": {
+          "type": "string",
+          "description": "Media type of the file, for example application/pdf."
+        },
+        "byteLength": {
+          "type": "number",
+          "description": "Size of the file in bytes."
+        },
+        "filename": {
+          "type": "string",
+          "description": "The file name BILL keeps for the attachment or document."
+        },
+        "contentOmitted": {
+          "type": "string",
+          "enum": ["not_requested", "over_limit"],
+          "description": "Set when the content was left out because the file was over the inline limit."
+        },
+        "fileId": {
+          "type": "string",
+          "description": "Where the host saved a file too large to return inline (on Corsair, a Files id)."
+        }
+      }
     },
     "CountryCode": {
       "type": "string",

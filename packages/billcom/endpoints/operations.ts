@@ -1,14 +1,28 @@
 import { randomUUID } from 'node:crypto';
 import type { CorsairEndpoint } from 'corsair/core';
-import { logEventFromContext } from 'corsair/core';
-import type { BinaryResponse, FileInput } from 'corsair/http';
+import { AuthMissingError, logEventFromContext } from 'corsair/core';
+import type { BinaryResponse, FileInput, FileOutput } from 'corsair/http';
 import { resolveFileInput } from 'corsair/http';
+import type { BillcomEventsProduct } from '../auth';
+import {
+	billcomCredentialOf,
+	billcomEventsProduct,
+	billcomRouteAuth,
+	resolveBillcomCredential,
+} from '../auth';
 import type { BillcomRequest } from '../client';
 import {
 	BILLCOM_UPLOAD_MAX_BYTES,
 	makeBillcomRequest,
 	tryGetStoredKey,
 } from '../client';
+import type { BillcomDownloadId } from '../download';
+import {
+	BILLCOM_DOWNLOADS,
+	billcomDownloadLink,
+	fetchBillcomLink,
+	isBillcomDownload,
+} from '../download';
 import type { BillcomContext } from '../index';
 import { BILLCOM_KEEP_LINKS, withoutAnyLinkCredentials } from '../links';
 import { maskBillcomAnswer } from '../mask';
@@ -156,6 +170,67 @@ async function forgetSecurityKey(
 	}
 }
 
+const readStored = (getter?: () => Promise<string | null | undefined>) =>
+	tryGetStoredKey(async () => getter?.());
+
+/**
+ * The credential a call takes once its input is known (auth.ts): the key
+ * builder sees only the operation, and a webhooks API call's credential
+ * depends on its events.
+ */
+async function credentialFor(
+	ctx: BillcomContext,
+	auth: 'events' | 'session',
+	product?: BillcomEventsProduct,
+): Promise<string> {
+	const tenant = ctx.tenantId ?? 'default';
+	return JSON.stringify(
+		await resolveBillcomCredential(
+			tenant,
+			// Options configure the default tenant only (rule 13).
+			tenant === 'default' ? ctx.options : undefined,
+			ctx.keys,
+			{ auth, product },
+			readStored,
+		),
+	);
+}
+
+/**
+ * attachments.download / documents.download (download.ts): the record is read
+ * with the call's OAuth token, then its downloadLink is fetched with the same
+ * token, or with the sign-in session when BILL refuses the token and a sign-in
+ * is stored (BILL's guide opens these links with `sessionId`).
+ */
+async function downloadFile(
+	ctx: BillcomContext,
+	id: BillcomDownloadId,
+	input: Record<string, unknown>,
+): Promise<FileOutput> {
+	const route = BILLCOM_DOWNLOADS[id];
+	const record = await makeBillcomRequest(ctx, {
+		method: 'GET',
+		path: route.path,
+		pathParameters: { [route.param]: String(input[route.param]) },
+	});
+	const link = billcomDownloadLink(id, record);
+	return fetchBillcomLink(
+		id,
+		link,
+		billcomCredentialOf(ctx.key),
+		async () => {
+			try {
+				return billcomCredentialOf(await credentialFor(ctx, 'session'));
+			} catch (error) {
+				if (error instanceof AuthMissingError) return undefined;
+				throw error;
+			}
+		},
+		// `unknown` because the record's fields are read one by one.
+		record as Record<string, unknown>,
+	);
+}
+
 /** Marks a 2xx that came back without a body. */
 const EMPTY = Symbol('empty');
 
@@ -216,6 +291,29 @@ export function createBillcomOperation<Id extends BillcomOperationId>(
 				`Invalid input for billcom ${id}: ${describeIssues(id, parsedInput.error.issues, 'input', 5)}`,
 			);
 		}
+		if (isBillcomDownload(id)) {
+			const file = getBillcomOutputSchema(id).safeParse(
+				await downloadFile(
+					ctx,
+					id,
+					// `unknown` because the fields differ per operation; each was just validated.
+					parsedInput.data as Record<string, unknown>,
+				),
+			);
+			if (!file.success) {
+				throw new Error(
+					`BILL ${id} file did not match its schema: ${describeIssues(id, file.error.issues, 'output', 3)}`,
+				);
+			}
+			await logEventFromContext(
+				ctx,
+				'billcom.operation',
+				{ operationId: id },
+				'completed',
+			);
+			return file.data as BillcomOperationOutputs[Id];
+		}
+
 		// Send what was validated, not the caller's object.
 		// `unknown` is necessary because the fields differ per operation; each was just validated.
 		const valid: Record<string, unknown> = { ...parsedInput.data };
@@ -258,6 +356,25 @@ export function createBillcomOperation<Id extends BillcomOperationId>(
 			headers[name] ??= randomUUID();
 		}
 
+		// Y65: a webhooks API call's credential depends on its events (AP/AR or
+		// Spend & Expense); `product` picks it and never reaches BILL.
+		let callCtx = ctx;
+		if (billcomRouteAuth(operation.method, operation.path) === 'events') {
+			// Core leaves undefined query values out of the URL.
+			query.product = undefined;
+			callCtx = {
+				...ctx,
+				key: await credentialFor(
+					ctx,
+					'events',
+					billcomEventsProduct(
+						// `unknown` because the fields differ per operation; each was just validated.
+						parsedInput.data as Record<string, unknown>,
+					),
+				),
+			};
+		}
+
 		const request: BillcomRequest = {
 			plain: plainSentValues(operation.input, parsedInput.data),
 			method: operation.method,
@@ -295,7 +412,7 @@ export function createBillcomOperation<Id extends BillcomOperationId>(
 			// as a success.
 			const answer = decodeMaybeEmpty(
 				id,
-				await makeBillcomRequest(ctx, request),
+				await makeBillcomRequest(callCtx, request),
 			);
 			if (answer !== EMPTY) {
 				throw new Error(
@@ -304,7 +421,7 @@ export function createBillcomOperation<Id extends BillcomOperationId>(
 			}
 			response = { success: true };
 		} else {
-			const result = await makeBillcomRequest(ctx, request);
+			const result = await makeBillcomRequest(callCtx, request);
 			// Core hands back a non-JSON body as a string; an HTML page there is a
 			// proxy or login page, never a BILL answer.
 			if (typeof result === 'string' && /^\s*<(!doctype|html)/i.test(result)) {

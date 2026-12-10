@@ -6,6 +6,11 @@
  * (`****2333`). Rule 15 / X68: credential-like and banking values in reads are
  * dropped or masked.
  *
+ * Event logs (webhookEvents.list, resend, a subscription's test event) carry
+ * each notification as a JSON string ("The payload is JSON escaped and
+ * presented as a string"): it is parsed, masked like a webhook event and
+ * written back (Y44, Y66).
+ *
  * A Spend & Expense receipt's `url` is the presigned upload URL the image went
  * up with (BILL's "Add a transaction receipt" reuses it), which still writes to
  * that slot, so receipts keep only their `uuid` and `filename` (Y20, Y32).
@@ -49,6 +54,10 @@ export function maskBillcomBankDetails(
 	// `unknown` because each field keeps its own type.
 	const result: Record<string, unknown> = {};
 	for (const [key, inner] of Object.entries(value)) {
+		if (key === 'payload' && typeof inner === 'string') {
+			result[key] = maskJsonString(inner, depth);
+			continue;
+		}
 		if (key === 'receipts' && Array.isArray(inner)) {
 			result[key] = inner.map(withoutReceiptUrl);
 			continue;
@@ -65,6 +74,20 @@ export function maskBillcomBankDetails(
 		result[key] = maskBillcomBankDetails(inner, innerIsBank, depth + 1);
 	}
 	return result;
+}
+
+/** A JSON document carried as a string, masked and written back; any other string as is. */
+function maskJsonString(text: string, depth: number): string {
+	const trimmed = text.trim();
+	if (!trimmed.startsWith('{') && !trimmed.startsWith('[')) return text;
+	// `unknown` because the payload is untrusted provider JSON.
+	let parsed: unknown;
+	try {
+		parsed = JSON.parse(trimmed);
+	} catch {
+		return text;
+	}
+	return JSON.stringify(maskBillcomBankDetails(parsed, false, depth + 1));
 }
 
 // `unknown` because a receipt is untrusted JSON.

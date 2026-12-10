@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { ApiError } from 'corsair/http';
+import type { BillcomRouteAuth } from './auth';
+import { BILLCOM_ROUTE_AUTH, billcomRouteAuth } from './auth';
 import {
 	BILLCOM_API_BASE,
 	baseUrlOf,
@@ -10,6 +12,7 @@ import { billcomEndpointsNested } from './endpoints/catalog';
 import { billcomDefinitions, billcomOperations } from './endpoints/manifest';
 import { queryValue } from './endpoints/operations';
 import type { BillcomContext } from './index';
+import { billcom } from './index';
 
 // Every call goes through the real client and core transport; only fetch is fake.
 
@@ -17,7 +20,7 @@ type Captured = {
 	url: string;
 	method: string;
 	headers: Record<string, string>;
-	// `unknown` because the sent body is a JSON string, a FormData or a Blob.
+	// `unknown` because the sent body is a JSON string or an upload's raw bytes.
 	body: unknown;
 };
 
@@ -30,6 +33,17 @@ function reply(
 	contentType = 'application/json',
 ) {
 	jest.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+		const url = String(input);
+		if (url === 'https://auth.bill.com/authx/token') {
+			return Response.json({
+				access_token: ACCESS_TOKEN,
+				token_type: 'Bearer',
+				expires_in: 3600,
+			});
+		}
+		if (url === `${BILLCOM_API_BASE}/connect/v3/login`) {
+			return Response.json({ sessionId: SESSION_ID, organizationId: ORG });
+		}
 		const headers: Record<string, string> = {};
 		new Headers(init?.headers).forEach((value, key) => {
 			headers[key] = value;
@@ -62,6 +76,66 @@ const docs = require('./plugin-docs.yaml') as {
 };
 
 const KEY = 'bill-test-token-5c1e9a';
+const ACCESS_TOKEN = 'at-minted-3f9a7c2e1b';
+const SESSION_ID = 'sess-signed-in-8d4e2a6c';
+const DEV_KEY = 'dev-key-01ab5f7e9c';
+const SPEND_TOKEN = 'se-token-6b2d8f4a1c';
+const ORG = '00802DEVKGROHKDIY4zy';
+
+/** Every credential kind stored on the account (Y65). */
+function storedKeys() {
+	const values: Record<string, string> = {
+		get_environment: 'production',
+		get_client_id: 'bill-client-7e5d',
+		get_api_key: 'bill-client-secret-2c9a',
+		get_dev_key: DEV_KEY,
+		get_username: 'contact@paperlessband.org',
+		get_password: 'sign-in-password-4f1e',
+		get_organization_id: ORG,
+		get_spend_api_token: SPEND_TOKEN,
+	};
+	return Object.fromEntries(
+		Object.entries(values).map(([name, value]) => [
+			name,
+			() => Promise.resolve(value),
+		]),
+	);
+}
+
+/** The headers each kind of route sends, from BILL's reference pages. */
+const HEADERS: Record<BillcomRouteAuth, Record<string, string | undefined>> = {
+	oauth: {
+		authorization: `Bearer ${ACCESS_TOKEN}`,
+		sessionid: undefined,
+		devkey: undefined,
+		apitoken: undefined,
+	},
+	session: {
+		authorization: undefined,
+		sessionid: SESSION_ID,
+		devkey: DEV_KEY,
+		apitoken: undefined,
+	},
+	// AP/AR events by default: the sign-in is stored.
+	events: {
+		authorization: undefined,
+		sessionid: SESSION_ID,
+		devkey: DEV_KEY,
+		apitoken: undefined,
+	},
+	none: {
+		authorization: undefined,
+		sessionid: undefined,
+		devkey: undefined,
+		apitoken: undefined,
+	},
+};
+
+const keyBuilder = billcom().keyBuilder as (
+	// `unknown` because a test context fills only the fields the key builder reads.
+	ctx: unknown,
+	source: 'endpoint' | 'webhook',
+) => Promise<string>;
 
 function ctx(options: Record<string, string> = {}): BillcomContext {
 	return {
@@ -106,8 +180,13 @@ afterEach(() => {
 });
 
 describe('every operation', () => {
-	it.each(billcomOperations.map((o) => [o.id, o] as const))(
-		'%s sends its documented method, route and auth',
+	// The two download operations fetch a record and then its link: requests.test.ts.
+	it.each(
+		billcomOperations
+			.filter((o) => !o.path.startsWith('/corsair/'))
+			.map((o) => [o.id, o] as const),
+	)(
+		'%s sends its documented method, route and credential',
 		async (id, operation) => {
 			const output = resolveSchema(operation.output);
 			if (operation.response === 'empty') {
@@ -127,7 +206,17 @@ describe('every operation', () => {
 				);
 			}
 			const args = docs.apiExamples[id]?.args ?? {};
-			const result = await endpointFor(id)(ctx(), args);
+			// The real key builder, with every credential kind stored (Y65).
+			const keys = storedKeys();
+			const key = await keyBuilder(
+				{ keys, meteredOperationId: id },
+				'endpoint',
+			);
+			const result = await endpointFor(id)(
+				// `unknown` because a test context fills only the fields the endpoints read.
+				{ ...ctx(), key, keys } as unknown as BillcomContext,
+				args,
+			);
 			expect(calls).toHaveLength(1);
 			if (operation.response === 'empty') {
 				expect(result).toEqual({ success: true });
@@ -147,7 +236,17 @@ describe('every operation', () => {
 				decodeURIComponent(`${base.pathname.replace(/\/$/, '')}${route}`),
 			);
 			expect(calls[0]?.method).toBe(operation.method);
-			expect(calls[0]?.headers['authorization']).toBe(`Bearer ${KEY}`);
+			const headers = calls[0]?.headers ?? {};
+			expect({
+				authorization: headers.authorization,
+				sessionid: headers.sessionid,
+				devkey: headers.devkey,
+				apitoken: headers.apitoken,
+			}).toEqual(HEADERS[billcomRouteAuth(operation.method, operation.path)]);
+			// `product` picks the credential; BILL never sees it.
+			expect(new URL(String(calls[0]?.url)).searchParams.has('product')).toBe(
+				false,
+			);
 			if (operation.request === 'json' && !operation.bodyField) {
 				const body = JSON.parse(String(calls[0]?.body ?? '{}'));
 				for (const [name, value] of Object.entries(args)) {
@@ -167,7 +266,8 @@ describe('every operation', () => {
 			}
 			// Every query field of the example reaches the URL.
 			const queryArgs = Object.entries(args).filter(
-				([name]) => properties[name]?.['x-corsair-in'] === 'query',
+				([name]) =>
+					properties[name]?.['x-corsair-in'] === 'query' && name !== 'product',
 			);
 			for (const [name, value] of queryArgs) {
 				const wire = name;
@@ -179,6 +279,32 @@ describe('every operation', () => {
 			}
 		},
 	);
+});
+
+describe('credentials per route (Y65)', () => {
+	it('lists every webhooks API and sign-in route, so none falls back to OAuth', () => {
+		const special = billcomOperations
+			.filter(
+				(o) =>
+					o.path.startsWith('/connect-events/') ||
+					o.path.startsWith('/connect/v3/login/') ||
+					o.path.endsWith('/health'),
+			)
+			.map((o) => `${o.method} ${o.path}`)
+			.sort();
+		expect(special).toEqual(Object.keys(BILLCOM_ROUTE_AUTH).sort());
+	});
+
+	it('reads enterprise organizations with the Bearer token, never the session', () => {
+		// "This endpoint requires an `Authorization` bearer token. It does not accept `sessionId` and `devKey`."
+		expect(
+			billcomRouteAuth('GET', '/connect/v3/login/enterprise-organizations'),
+		).toBe('oauth');
+		expect(billcomRouteAuth('GET', '/connect/v3/login/organizations')).toBe(
+			'session',
+		);
+		expect(billcomRouteAuth('GET', '/connect-events/v3/health')).toBe('none');
+	});
 });
 
 describe('requests', () => {
@@ -214,7 +340,7 @@ describe('requests', () => {
 		expect(calls[0]?.url).toContain('a%2F..%2Fb%20c');
 	});
 
-	it('uses the baseUrl option for a self-hosted server or proxy', async () => {
+	it('uses the baseUrl option for a proxy', async () => {
 		expect(baseUrlOf({ key: KEY, options: {} })).toBe(BILLCOM_API_BASE);
 		expect(
 			baseUrlOf({

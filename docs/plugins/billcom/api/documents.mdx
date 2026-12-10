@@ -1,12 +1,48 @@
 ---
 title: "BILL API: Documents"
 sidebarTitle: "Documents"
-description: "BILL API reference for Documents: 4 `billcom.api.*` operations with input and output types."
+description: "BILL API reference for Documents: 5 `billcom.api.*` operations with input and output types."
 ---
 
 <Info>
 Part of the [BILL API reference](/plugins/billcom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
+
+## download
+
+`documents.download`
+
+Download a bill document's file: reads the document, fetches its `downloadLink` with the account's BILL credential (BILL's links need it) and returns the file (base64, type, size, name). A document still being processed has no link yet. Only bill.com links get the credential. Files over 25 MiB are refused.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.documents.download({ documentId: '0du01QWZKRXTLPJM5j7d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `string` | Yes | BILL-generated ID of the bill document. The value begins with `0du`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string \| null` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string \| null` | No | The file as text, in place of contentBase64, when it is a UTF-8 text file. |
+| `contentType` | `string \| null` | No | Media type of the file, for example application/pdf. |
+| `byteLength` | `number \| null` | No | Size of the file in bytes. |
+| `filename` | `string \| null` | No | The file name BILL keeps for the attachment or document. |
+| `contentOmitted` | `string \| null` | No | Set when the content was left out because the file was over the inline limit. |
+| `fileId` | `string \| null` | No | Where the host saved a file too large to return inline (on Corsair, a Files id). |
+
+
+
+---
 
 ## get
 

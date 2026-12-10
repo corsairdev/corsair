@@ -26,6 +26,7 @@ export const billcomEndpointsNested = {
 	},
 	attachments: {
 		delete: op('attachments.delete'),
+		download: op('attachments.download'),
 		get: op('attachments.get'),
 		listForCustomer: op('attachments.listForCustomer'),
 		listForInvoice: op('attachments.listForInvoice'),
@@ -143,6 +144,7 @@ export const billcomEndpointsNested = {
 		updateMany: op('departments.updateMany'),
 	},
 	documents: {
+		download: op('documents.download'),
 		get: op('documents.get'),
 		getUploadStatus: op('documents.getUploadStatus'),
 		listForBill: op('documents.listForBill'),
@@ -460,6 +462,7 @@ export const billcomEndpointSchemas = {
 	),
 	'apCards.list': billcomSchemaEntry('apCards.list'),
 	'attachments.delete': billcomSchemaEntry('attachments.delete'),
+	'attachments.download': billcomSchemaEntry('attachments.download'),
 	'attachments.get': billcomSchemaEntry('attachments.get'),
 	'attachments.listForCustomer': billcomSchemaEntry(
 		'attachments.listForCustomer',
@@ -581,6 +584,7 @@ export const billcomEndpointSchemas = {
 	'departments.restoreMany': billcomSchemaEntry('departments.restoreMany'),
 	'departments.update': billcomSchemaEntry('departments.update'),
 	'departments.updateMany': billcomSchemaEntry('departments.updateMany'),
+	'documents.download': billcomSchemaEntry('documents.download'),
 	'documents.get': billcomSchemaEntry('documents.get'),
 	'documents.getUploadStatus': billcomSchemaEntry('documents.getUploadStatus'),
 	'documents.listForBill': billcomSchemaEntry('documents.listForBill'),
@@ -946,6 +950,11 @@ export const billcomEndpointMeta = {
 		description:
 			'Delete the existing attachment. A deleted attachment cannot be restored. The deleted attachment is not available in the list of attachments.',
 	},
+	'attachments.download': {
+		riskLevel: 'read',
+		description:
+			"Download an attachment's file: reads the attachment, fetches its `downloadLink` with the account's BILL credential (BILL's links need it) and returns the file (base64, type, size, name). Only bill.com links get the credential. Files over 25 MiB are refused.",
+	},
 	'attachments.get': {
 		riskLevel: 'read',
 		description:
@@ -969,17 +978,17 @@ export const billcomEndpointMeta = {
 	'attachments.uploadForCustomer': {
 		riskLevel: 'write',
 		description:
-			'Upload an attachment for an existing customer. The file size limit is 6 MB. **Note**: When you upload an attachment, it takes a few minutes for BILL to complete the upload process. See Documents and attachments in the Guides section for more information, sample requests, and responses.',
+			'Upload an attachment for an existing customer. The file size limit is 6 MB. **Note**: When you upload an attachment, it takes a few minutes for BILL to complete the upload process. BILL guide "Documents and attachments": https://developer.bill.com/docs/documents-attachments.',
 	},
 	'attachments.uploadForInvoice': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Upload an attachment for an existing invoice. The file size limit is 6 MB. **Note**: When you upload an attachment, it takes a few minutes for BILL to complete the upload process. See Documents and attachments in the Guides section for more information, sample requests, and responses.',
+			'Upload an attachment for an existing invoice. The file size limit is 6 MB. **Note**: When you upload an attachment, it takes a few minutes for BILL to complete the upload process. BILL guide "Documents and attachments": https://developer.bill.com/docs/documents-attachments. With `replaceInvoicePdf` set, the file replaces the invoice PDF the customer gets by email and behind the payment link; the old PDF is not kept, so the call needs approval.',
 	},
 	'attachments.uploadForVendor': {
 		riskLevel: 'write',
 		description:
-			'Upload an attachment for an existing vendor. The file size limit is 6 MB. **Note**: When you upload an attachment, it takes a few minutes for BILL to complete the upload process. See Documents and attachments in the Guides section for more information, sample requests, and responses.',
+			'Upload an attachment for an existing vendor. The file size limit is 6 MB. **Note**: When you upload an attachment, it takes a few minutes for BILL to complete the upload process. BILL guide "Documents and attachments": https://developer.bill.com/docs/documents-attachments.',
 	},
 	'bankAccountUsers.archive': {
 		riskLevel: 'destructive',
@@ -994,7 +1003,7 @@ export const billcomEndpointMeta = {
 	'bankAccountUsers.nominate': {
 		riskLevel: 'destructive',
 		description:
-			'Nominate a bank account user. When you nominate a user, BILL performs a set of operations. * The bank account user `verificationStatus` is set as `NOMINATED`. * BILL sends the user an email asking them to sign in to the BILL web app and complete identity verification. See Verify your identity in the Guides section for test verification information you can enter in the sandbox environment. After user identity verification is successful, the bank account user `verificationStatus` is set as `VERIFIED` and the user can pay with the specified bank account. **Note**: The bank account `status` must be set as `VERIFIED` before you can nominate bank account users.',
+			'Nominate a bank account user. When you nominate a user, BILL performs a set of operations. * The bank account user `verificationStatus` is set as `NOMINATED`. * BILL sends the user an email asking them to sign in to the BILL web app and complete identity verification. BILL guide "Verify your identity": https://developer.bill.com/docs/sandbox-bank-account-setupverify-your-identity. After user identity verification is successful, the bank account user `verificationStatus` is set as `VERIFIED` and the user can pay with the specified bank account. **Note**: The bank account `status` must be set as `VERIFIED` before you can nominate bank account users.',
 	},
 	'bankAccounts.archive': {
 		riskLevel: 'destructive',
@@ -1071,12 +1080,12 @@ export const billcomEndpointMeta = {
 	'bills.create': {
 		riskLevel: 'destructive',
 		description:
-			'Create a new bill. See Bills in the Guides section for more information, sample requests, and responses.',
+			'Create a new bill. BILL guide "Bills": https://developer.bill.com/docs/ap-bills.',
 	},
 	'bills.createMany': {
 		riskLevel: 'destructive',
 		description:
-			'Create multiple bills with one API request. You can create up to 100 bills with one `POST /v3/bills/bulk` request. Bulk bill creation at BILL follow a set of rules. * **Successful response**: In your bulk bill creation request, all your bills must be successfully created for a successful response. If any bill creation is not successful, the entire request fails and none of the bills in the request are created. * **You can create bills for multiple vendors**: You can create bills for one vendor or for multiple vendors with one `POST /v3/bills/bulk` request. See Bills in the Guides section for more information, sample requests, and responses.',
+			'Create multiple bills with one API request. You can create up to 100 bills with one `POST /v3/bills/bulk` request. Bulk bill creation at BILL follow a set of rules. * **Successful response**: In your bulk bill creation request, all your bills must be successfully created for a successful response. If any bill creation is not successful, the entire request fails and none of the bills in the request are created. * **You can create bills for multiple vendors**: You can create bills for one vendor or for multiple vendors with one `POST /v3/bills/bulk` request. BILL guide "Bills": https://developer.bill.com/docs/ap-bills.',
 	},
 	'bills.get': {
 		riskLevel: 'read',
@@ -1178,7 +1187,7 @@ export const billcomEndpointMeta = {
 	'creditMemos.create': {
 		riskLevel: 'write',
 		description:
-			'Create a new credit memo. With a credit memo, you can adjust the invoice amount owed by a customer. See Credit memos in the Guides section for more information, sample requests, and responses.',
+			'Create a new credit memo. With a credit memo, you can adjust the invoice amount owed by a customer. BILL guide "Credit memos": https://developer.bill.com/docs/ar-credit-memos.',
 	},
 	'creditMemos.createMany': {
 		riskLevel: 'write',
@@ -1224,6 +1233,7 @@ export const billcomEndpointMeta = {
 	},
 	'customerBankAccounts.archive': {
 		riskLevel: 'destructive',
+		irreversible: true,
 		description:
 			'Archive an existing customer bank account. An archived customer bank account cannot be restored.',
 	},
@@ -1246,12 +1256,12 @@ export const billcomEndpointMeta = {
 			'Update details about an existing customer bank account. You can update only the `nickname` and `ownerType` fields for a customer bank account. If you want to update any of the other fields, create a new customer bank account with `POST /v3/customers/{customerId}/bank-accounts`.',
 	},
 	'customerContacts.archive': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Archive an existing customer contact. You can restore an archived customer with `POST /v3/customers/{customerId}/contacts/{contactId}/restore`. There is no change when you archive an archived customer contact.',
 	},
 	'customerContacts.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Create a new customer contact. When you create a customer contact, BILL enables the customer to sign in to the BILL web app with the `email` value and a random password. The signed-in customer can view invoices, make payments, and manage their account.',
 	},
@@ -1264,12 +1274,12 @@ export const billcomEndpointMeta = {
 		description: 'Get a list of customer contact objects.',
 	},
 	'customerContacts.restore': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Restore an archived customer contact. You can perform any valid BILL operation on restored customer contacts. There is no change when you restore a restored customer contact.',
 	},
 	'customerContacts.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Update details about an existing customer contact.',
 	},
 	'customers.archive': {
@@ -1285,7 +1295,7 @@ export const billcomEndpointMeta = {
 	'customers.create': {
 		riskLevel: 'write',
 		description:
-			'Create a new customer. See Customers in the Guides section for more information, sample requests, and responses.',
+			'Create a new customer. BILL guide "Customers": https://developer.bill.com/docs/ar-customers.',
 	},
 	'customers.get': {
 		riskLevel: 'read',
@@ -1344,6 +1354,11 @@ export const billcomEndpointMeta = {
 	'departments.updateMany': {
 		riskLevel: 'write',
 		description: 'Update multiple departments with one API request.',
+	},
+	'documents.download': {
+		riskLevel: 'read',
+		description:
+			"Download a bill document's file: reads the document, fetches its `downloadLink` with the account's BILL credential (BILL's links need it) and returns the file (base64, type, size, name). A document still being processed has no link yet. Only bill.com links get the credential. Files over 25 MiB are refused.",
 	},
 	'documents.get': {
 		riskLevel: 'read',
@@ -1420,12 +1435,12 @@ export const billcomEndpointMeta = {
 	'exports.getDownloadLink': {
 		riskLevel: 'destructive',
 		description:
-			'Get the download URL for an exported record file. From the response, use `downloadLink` in a GET request to download the file. See Export BILL records in the Guides section for more information, sample requests, and responses. The download link opens the export for anyone who has it, so the call needs approval.',
+			'Get the download URL for an exported record file. From the response, use `downloadLink` in a GET request to download the file. BILL guide "Export BILL records": https://developer.bill.com/docs/export-bill-records. The download link opens the export for anyone who has it, so the call needs approval.',
 	},
 	'exports.list': {
 		riskLevel: 'read',
 		description:
-			'Get a list of exported BILL records available for you to download. From the response, use `exportId` to get the download URL for an exported record file with `GET /v3/exports/{exportId}/download-link`. You can export records, such as vendors, customers, bills, and invoices. In addition, you can export AP payments and AR payments. The **Import and export** section in the BILL web app (**Settings > Import & export > Custom File Integration**) provides the complete list of entities that you can export. See Export BILL records in the Guides section for more information, sample requests, and responses.',
+			'Get a list of exported BILL records available for you to download. From the response, use `exportId` to get the download URL for an exported record file with `GET /v3/exports/{exportId}/download-link`. You can export records, such as vendors, customers, bills, and invoices. In addition, you can export AP payments and AR payments. The **Import and export** section in the BILL web app (**Settings > Import & export > Custom File Integration**) provides the complete list of entities that you can export. BILL guide "Export BILL records": https://developer.bill.com/docs/export-bill-records.',
 	},
 	'fundingAccounts.getPermissions': {
 		riskLevel: 'read',
@@ -1448,12 +1463,12 @@ export const billcomEndpointMeta = {
 	'invoices.create': {
 		riskLevel: 'destructive',
 		description:
-			'Create a new invoice. See Invoices in the Guides section for more information, sample requests, and responses.',
+			'Create a new invoice. BILL guide "Invoices": https://developer.bill.com/docs/ar-invoices.',
 	},
 	'invoices.createPaymentLink': {
 		riskLevel: 'destructive',
 		description:
-			'Get an invoice payment link. In the response, BILL sends you a payment link based on the provided invoice and customer information. You can send the invoice payment link to your customer for getting paid by the customer. With this link, the customer can complete the invoice payment without the need to set up a BILL account. When a customer payment is made with the invoice payment link, BILL sends a payment receipt to the provided email address. **Note**: You get valid invoice payment links only for customers that are NOT connected with your organization in the BILL network. See Invoices in the Guides section for more information, sample requests, and responses.',
+			'Get an invoice payment link. In the response, BILL sends you a payment link based on the provided invoice and customer information. You can send the invoice payment link to your customer for getting paid by the customer. With this link, the customer can complete the invoice payment without the need to set up a BILL account. When a customer payment is made with the invoice payment link, BILL sends a payment receipt to the provided email address. **Note**: You get valid invoice payment links only for customers that are NOT connected with your organization in the BILL network. BILL guide "Invoices": https://developer.bill.com/docs/ar-invoices.',
 	},
 	'invoices.get': {
 		riskLevel: 'read',
@@ -1466,7 +1481,7 @@ export const billcomEndpointMeta = {
 	'invoices.recordPayment': {
 		riskLevel: 'destructive',
 		description:
-			'Record an offline AR payment received from a customer. An offline payment is a payment that you receive outside the BILL system. BILL simply applies the recorded payment amount to one or more invoices for the customer. Any recorded unapplied amount is an overpayment and is available as a customer credit in the BILL system. See Recording an AR payment in the Guides section for more information, sample requests, and responses.',
+			'Record an offline AR payment received from a customer. An offline payment is a payment that you receive outside the BILL system. BILL simply applies the recorded payment amount to one or more invoices for the customer. Any recorded unapplied amount is an overpayment and is available as a customer credit in the BILL system. BILL guide "Recording an AR payment": https://developer.bill.com/docs/recording-an-ar-payment.',
 	},
 	'invoices.replace': {
 		riskLevel: 'destructive',
@@ -1481,7 +1496,7 @@ export const billcomEndpointMeta = {
 	'invoices.send': {
 		riskLevel: 'destructive',
 		description:
-			'Send an invoice to a customer email address. You can send the invoice to multiple email addresses. See Invoices in the Guides section for more information, sample requests, and responses.',
+			'Send an invoice to a customer email address. You can send the invoice to multiple email addresses. BILL guide "Invoices": https://developer.bill.com/docs/ar-invoices.',
 	},
 	'invoices.update': {
 		riskLevel: 'destructive',
@@ -1617,7 +1632,7 @@ export const billcomEndpointMeta = {
 	'massPayments.create': {
 		riskLevel: 'destructive',
 		description:
-			'Create a mass payment request for up to 2000 bills. BILL processes each payment in the mass payment request asynchronously. In the response, a BILL-generated payment batch ID is available. You can track the current status of each payment in a mass payment batch with `GET /v3/payments/mass/{paymentBatchId}`. **Note**: Creating a mass payment requires an MFA-trusted API session. See MFA setup for information about the BILL MFA process.',
+			'Create a mass payment request for up to 2000 bills. BILL processes each payment in the mass payment request asynchronously. In the response, a BILL-generated payment batch ID is available. You can track the current status of each payment in a mass payment batch with `GET /v3/payments/mass/{paymentBatchId}`. **Note**: Creating payments needs a BILL developer app with the "Full access" scope; "Accounting data access" excludes payment creation and funding account updates. A payment funded by a card account carries BILL card fees: payments.listOptions shows them per vendor (`feeInfo`, "Estimated card account fees").',
 	},
 	'massPayments.get': {
 		riskLevel: 'read',
@@ -1632,7 +1647,7 @@ export const billcomEndpointMeta = {
 	'networkConnections.accept': {
 		riskLevel: 'destructive',
 		description:
-			'Accept a connection request sent by a vendor or customer. The organization receiving the connection request must have auto-connections disabled. If auto-connections are not disabled, BILL automatically connects the organizations in the BILL Network. When the invitation is accepted, BILL connects the two organizations in the BILL Network. See BILL Network in the Guides section for more information, sample requests, and responses.',
+			'Accept a connection request sent by a vendor or customer. The organization receiving the connection request must have auto-connections disabled. If auto-connections are not disabled, BILL automatically connects the organizations in the BILL Network. When the invitation is accepted, BILL connects the two organizations in the BILL Network. BILL guide "BILL Network": https://developer.bill.com/docs/bill-network.',
 	},
 	'networkConnections.deleteCustomer': {
 		riskLevel: 'destructive',
@@ -1647,12 +1662,12 @@ export const billcomEndpointMeta = {
 	'networkConnections.getCustomer': {
 		riskLevel: 'read',
 		description:
-			'Get the status of an existing connection request sent with `POST /v3/network/invitation/customer/{customerId}`. When you send a connection request to a customer organization that has auto-connections enabled, BILL automatically connects you with the organization. If the organization has auto-connections disabled, the connection request status changes when the customer accepts the request. **Note**: If the customer does not respond to the connection request for 60 days, the request expires. See BILL Network in the Guides section for more information, sample requests, and responses.',
+			'Get the status of an existing connection request sent with `POST /v3/network/invitation/customer/{customerId}`. When you send a connection request to a customer organization that has auto-connections enabled, BILL automatically connects you with the organization. If the organization has auto-connections disabled, the connection request status changes when the customer accepts the request. **Note**: If the customer does not respond to the connection request for 60 days, the request expires. BILL guide "BILL Network": https://developer.bill.com/docs/bill-network.',
 	},
 	'networkConnections.getVendor': {
 		riskLevel: 'read',
 		description:
-			'Get the status of an existing connection request sent with `POST /v3/network/invitation/vendor/{vendorId}`. When you send a connection request to a vendor organization that has auto-connections enabled, BILL automatically connects you with the organization. If the organization has auto-connections disabled, the connection request status changes when the vendor accepts the request. **Note**: If the vendor does not respond to the connection request for 60 days, the request expires. See BILL Network in the Guides section for more information, sample requests, and responses.',
+			'Get the status of an existing connection request sent with `POST /v3/network/invitation/vendor/{vendorId}`. When you send a connection request to a vendor organization that has auto-connections enabled, BILL automatically connects you with the organization. If the organization has auto-connections disabled, the connection request status changes when the vendor accepts the request. **Note**: If the vendor does not respond to the connection request for 60 days, the request expires. BILL guide "BILL Network": https://developer.bill.com/docs/bill-network.',
 	},
 	'networkConnections.inviteCustomer': {
 		riskLevel: 'destructive',
@@ -1667,12 +1682,12 @@ export const billcomEndpointMeta = {
 	'networkConnections.inviteVendorByEmail': {
 		riskLevel: 'destructive',
 		description:
-			'Send a connection request to a vendor not in the BILL Network. BILL sends an invitation email to the provided vendor email address. When the vendor accepts the invitation and sets up a BILL account, BILL connects the vendor organization with the vendor record in your BILL organization. **Note**: * The vendor organization must exist before BILL can send an invitation email. * If the vendor does not respond to a connection request for 60 days, the request expires. See BILL Network in the Guides section for more information, sample requests, and responses.',
+			'Send a connection request to a vendor not in the BILL Network. BILL sends an invitation email to the provided vendor email address. When the vendor accepts the invitation and sets up a BILL account, BILL connects the vendor organization with the vendor record in your BILL organization. **Note**: * The vendor organization must exist before BILL can send an invitation email. * If the vendor does not respond to a connection request for 60 days, the request expires. BILL guide "BILL Network": https://developer.bill.com/docs/bill-network.',
 	},
 	'organizations.get': {
 		riskLevel: 'read',
 		description:
-			'Get details about an existing organization. The currently signed-in user must have the `ADMINISTRATOR` user role in the BILL organization to perform this operation. See Organizations and Users in the Guides section for more information, sample requests, and responses.',
+			'Get details about an existing organization. The currently signed-in user must have the `ADMINISTRATOR` user role in the BILL organization to perform this operation. BILL guide "Organizations and Users": https://developer.bill.com/docs/organizations-users.',
 	},
 	'organizations.getPricePlan': {
 		riskLevel: 'read',
@@ -1687,7 +1702,7 @@ export const billcomEndpointMeta = {
 	'organizations.update': {
 		riskLevel: 'destructive',
 		description:
-			'Update details about an existing organization. The currently signed-in user must have the `ADMINISTRATOR` user role in the BILL organization to perform this operation. See Organizations and Users in the Guides section for more information, sample requests, and responses.',
+			'Update details about an existing organization. The currently signed-in user must have the `ADMINISTRATOR` user role in the BILL organization to perform this operation. BILL guide "Organizations and Users": https://developer.bill.com/docs/organizations-users.',
 	},
 	'paymentTerms.create': {
 		riskLevel: 'write',
@@ -1715,12 +1730,12 @@ export const billcomEndpointMeta = {
 	'payments.create': {
 		riskLevel: 'destructive',
 		description:
-			'Create a payment. See Get list of vendor payment options to get details about vendor payment options and payment process dates. **Note**: Creating a payment requires an MFA-trusted API session. See MFA setup for information about the BILL MFA process. See Payments in the Guides section for more information, sample requests, and responses.',
+			'Create a payment. See Get list of vendor payment options to get details about vendor payment options and payment process dates. **Note**: Creating payments needs a BILL developer app with the "Full access" scope; "Accounting data access" excludes payment creation and funding account updates. BILL guide "Payments": https://developer.bill.com/docs/ap-payments. A payment funded by a card account carries BILL card fees: payments.listOptions shows them per vendor (`feeInfo`, "Estimated card account fees").',
 	},
 	'payments.createBulk': {
 		riskLevel: 'destructive',
 		description:
-			'Create a request for paying multiple bills. You can pay up to 50 bills with one `POST /v3/payments/bulk` request. Bulk payments at BILL follow a set of rules. * **Successful response**: In your bulk payment request, all your bill payments must be successful for a successful response. If any bill payment is not successful, the entire request fails and none of the bills in the request are paid. * **You can pay multiple vendors**: You can pay multiple vendors with one `POST /v3/payments/bulk` request. In this case, make sure that you do not set `vendorId` in your request.',
+			'Create a request for paying multiple bills. You can pay up to 50 bills with one `POST /v3/payments/bulk` request. Bulk payments at BILL follow a set of rules. * **Successful response**: In your bulk payment request, all your bill payments must be successful for a successful response. If any bill payment is not successful, the entire request fails and none of the bills in the request are paid. * **You can pay multiple vendors**: You can pay multiple vendors with one `POST /v3/payments/bulk` request. In this case, make sure that you do not set `vendorId` in your request. A payment funded by a card account carries BILL card fees: payments.listOptions shows them per vendor (`feeInfo`, "Estimated card account fees").',
 	},
 	'payments.get': {
 		riskLevel: 'read',
@@ -1738,7 +1753,7 @@ export const billcomEndpointMeta = {
 	'payments.listOptions': {
 		riskLevel: 'read',
 		description:
-			"Get a list of vendor payment options available based on the funding account options available in the signed-in user's BILL organization and on the payment methods accepted by a vendor. See Vendor payment options in the Guides section for more information, sample requests, and responses.",
+			'Get a list of vendor payment options available based on the funding account options available in the signed-in user\'s BILL organization and on the payment methods accepted by a vendor. BILL guide "Vendor payment options": https://developer.bill.com/docs/vendor-payment-options.',
 	},
 	'payments.void': {
 		riskLevel: 'destructive',
@@ -1767,7 +1782,7 @@ export const billcomEndpointMeta = {
 	'recurringBills.create': {
 		riskLevel: 'destructive',
 		description:
-			'Create a recurring bill. See Recurring bills in the Guides section for more information, sample requests, and responses.',
+			'Create a recurring bill. BILL guide "Recurring bills": https://developer.bill.com/docs/ap-recurring-bills.',
 	},
 	'recurringBills.get': {
 		riskLevel: 'read',
@@ -1800,7 +1815,7 @@ export const billcomEndpointMeta = {
 	'recurringInvoices.create': {
 		riskLevel: 'destructive',
 		description:
-			'Create a recurring invoice. See Recurring invoices in the Guides section for more information, sample requests, and responses.',
+			'Create a recurring invoice. BILL guide "Recurring invoices": https://developer.bill.com/docs/ar-recurring-invoices.',
 	},
 	'recurringInvoices.get': {
 		riskLevel: 'read',
@@ -1885,7 +1900,7 @@ export const billcomEndpointMeta = {
 	'spend.budgets.create': {
 		riskLevel: 'destructive',
 		description:
-			'Create a new budget for a company. See Budgets and Users in the Guides section for more information, sample requests, and responses.',
+			'Create a new budget for a company. BILL guide "Budgets and Users": https://developer.bill.com/docs/budgets-and-users.',
 	},
 	'spend.budgets.delete': {
 		riskLevel: 'destructive',
@@ -1913,7 +1928,7 @@ export const billcomEndpointMeta = {
 	'spend.cards.create': {
 		riskLevel: 'destructive',
 		description:
-			'Create a new vendor card. See Vendor cards in the Guides section for more information, sample requests, and responses.',
+			'Create a new vendor card. BILL guide "Vendor cards": https://developer.bill.com/docs/virtual-cards.',
 	},
 	'spend.cards.delete': {
 		riskLevel: 'destructive',
@@ -1999,7 +2014,7 @@ export const billcomEndpointMeta = {
 	'spend.customFields.create': {
 		riskLevel: 'write',
 		description:
-			'Create a new custom field. See Transactions in the Guides section for more information, sample requests, and responses.',
+			'Create a new custom field. BILL guide "Transactions": https://developer.bill.com/docs/transaction-management.',
 	},
 	'spend.customFields.delete': {
 		riskLevel: 'destructive',
@@ -2027,17 +2042,17 @@ export const billcomEndpointMeta = {
 	'spend.reimbursements.approveOrDeny': {
 		riskLevel: 'destructive',
 		description:
-			'Approve or deny a reimbursement request. See Reimbursements in the Guides section for more information, sample requests, and responses.',
+			'Approve or deny a reimbursement request. BILL guide "Reimbursements": https://developer.bill.com/docs/reimbursements.',
 	},
 	'spend.reimbursements.create': {
 		riskLevel: 'write',
 		description:
-			'Create a new reimbursement. See Reimbursements in the Guides section for more information, sample requests, and responses.',
+			'Create a new reimbursement. BILL guide "Reimbursements": https://developer.bill.com/docs/reimbursements.',
 	},
 	'spend.reimbursements.createUploadUrl': {
 		riskLevel: 'destructive',
 		description:
-			'Create a reimbursement image upload URL. From the response, use the upload `url` to upload a receipt image for the reimbursement. For example, upload a JPEG image with `Content-Type: image/jpeg`. To upload a PNG image, set the content type as `image/png`. **Note**: BILL supports JPG and PNG file formats for reimbursement images. See Reimbursements in the Guides section for more information, sample requests, and responses. The `url` is presigned: whoever holds it can upload to that slot, so pass it only to the upload and to addReceipt. Reads leave receipt URLs out.',
+			'Create a reimbursement image upload URL. From the response, use the upload `url` to upload a receipt image for the reimbursement. For example, upload a JPEG image with `Content-Type: image/jpeg`. To upload a PNG image, set the content type as `image/png`. **Note**: BILL supports JPG and PNG file formats for reimbursement images. BILL guide "Reimbursements": https://developer.bill.com/docs/reimbursements. The `url` is presigned: whoever holds it can upload to that slot, so pass it only to the upload and to addReceipt. Reads leave receipt URLs out.',
 	},
 	'spend.reimbursements.delete': {
 		riskLevel: 'destructive',
@@ -2076,7 +2091,7 @@ export const billcomEndpointMeta = {
 	'spend.transactions.createUploadUrl': {
 		riskLevel: 'destructive',
 		description:
-			'Create a transaction image upload URL. From the response, use the upload `url` to upload a receipt image for the transaction. For example, upload a JPEG image with `Content-Type: image/jpeg`. To upload a PNG image, set the content type as `image/png`. **Note**: BILL supports JPG and PNG file formats for transaction images. See Transactions in the Guides section for more information, sample requests, and responses. The `url` is presigned: whoever holds it can upload to that slot, so pass it only to the upload and to addReceipt. Reads leave receipt URLs out.',
+			'Create a transaction image upload URL. From the response, use the upload `url` to upload a receipt image for the transaction. For example, upload a JPEG image with `Content-Type: image/jpeg`. To upload a PNG image, set the content type as `image/png`. **Note**: BILL supports JPG and PNG file formats for transaction images. BILL guide "Transactions": https://developer.bill.com/docs/transaction-management. The `url` is presigned: whoever holds it can upload to that slot, so pass it only to the upload and to addReceipt. Reads leave receipt URLs out.',
 	},
 	'spend.transactions.deleteReceipt': {
 		riskLevel: 'destructive',
@@ -2116,7 +2131,7 @@ export const billcomEndpointMeta = {
 	'spend.users.create': {
 		riskLevel: 'destructive',
 		description:
-			'Create a new user. See Budgets and Users in the Guides section for more information, sample requests, and responses.',
+			'Create a new user. BILL guide "Budgets and Users": https://developer.bill.com/docs/budgets-and-users.',
 	},
 	'spend.users.delete': {
 		riskLevel: 'destructive',
@@ -2156,7 +2171,7 @@ export const billcomEndpointMeta = {
 	'users.create': {
 		riskLevel: 'destructive',
 		description:
-			'Create a new user. The currently signed-in user must have the `ADMINISTRATOR` user role in the BILL organization to perform this operation. When you create a user, BILL sends an email to the user for them to complete their sign-up. After user sign-up is complete, the user can access features in your BILL organization depending on the user role. See Organizations and Users in the Guides section for more information, sample requests, and responses.',
+			'Create a new user. The currently signed-in user must have the `ADMINISTRATOR` user role in the BILL organization to perform this operation. When you create a user, BILL sends an email to the user for them to complete their sign-up. After user sign-up is complete, the user can access features in your BILL organization depending on the user role. BILL guide "Organizations and Users": https://developer.bill.com/docs/organizations-users.',
 	},
 	'users.get': {
 		riskLevel: 'read',
@@ -2191,19 +2206,21 @@ export const billcomEndpointMeta = {
 		description: 'Get details about an existing vendor bank account.',
 	},
 	'vendorCredits.archive': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description:
 			'Archive an existing vendor credit. An archived vendor credit cannot be restored.',
 	},
 	'vendorCredits.archiveMany': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
+		irreversible: true,
 		description:
 			'Archive multiple vendor credits with one API request. An archived vendor credit cannot be restored.',
 	},
 	'vendorCredits.create': {
 		riskLevel: 'write',
 		description:
-			'Create a vendor credit. With a vendor credit, you can adjust the amount that you owe a vendor. See Vendor credits in the Guides section for more information, sample requests, and responses.',
+			'Create a vendor credit. With a vendor credit, you can adjust the amount that you owe a vendor. BILL guide "Vendor credits": https://developer.bill.com/docs/ap-vendor-credits.',
 	},
 	'vendorCredits.createMany': {
 		riskLevel: 'write',
@@ -2260,7 +2277,7 @@ export const billcomEndpointMeta = {
 	'vendors.getAuditTrail': {
 		riskLevel: 'read',
 		description:
-			'Get audit trail details about changes made to a vendor object. The audit trail lists records for each create and edit operation. See Get audit trail details in the Guides section for more information, sample requests, and responses.',
+			'Get audit trail details about changes made to a vendor object. The audit trail lists records for each create and edit operation. BILL guide "Get audit trail details": https://developer.bill.com/docs/getting-audit-trail-details.',
 	},
 	'vendors.getConfiguration': {
 		riskLevel: 'read',
@@ -2289,22 +2306,22 @@ export const billcomEndpointMeta = {
 	'webhookEvents.list': {
 		riskLevel: 'read',
 		description:
-			'Get a list of event notifications sent to you for a subscription. You can use this endpoint to address any issues with notification retries. In the request, set `createdTimeFrom` and `createdTimeTo` to get event notifications for the specified time range. If you do not set `createdTimeTo`, the current date and time is used. **Note**: In this list operation, pagination is available only in one direction. The `nextPage` value is available in the response for you to retrieve the next page of results. However, you cannot retrieve the previous page of results. See Webhooks in the Guides section for more information, sample requests, and notification payloads for BILL events.',
+			'Get a list of event notifications sent to you for a subscription. You can use this endpoint to address any issues with notification retries. In the request, set `createdTimeFrom` and `createdTimeTo` to get event notifications for the specified time range. If you do not set `createdTimeTo`, the current date and time is used. **Note**: In this list operation, pagination is available only in one direction. The `nextPage` value is available in the response for you to retrieve the next page of results. However, you cannot retrieve the previous page of results. BILL guide "Webhooks": https://developer.bill.com/docs/webhooks.',
 	},
 	'webhookEvents.listTypes': {
 		riskLevel: 'read',
 		description:
-			'Get the complete list of available events that you can subscribe to. See Webhooks in the Guides section for more information, sample requests, and notification payloads for BILL events.',
+			'Get the complete list of available events that you can subscribe to. BILL guide "Webhooks": https://developer.bill.com/docs/webhooks.',
 	},
 	'webhookEvents.resend': {
 		riskLevel: 'write',
 		description:
-			'Resend an existing event notification. **Note**: When an event notification fails, BILL tries to send the notification again with exponential backoff. See Webhooks in the Guides section for more information, sample requests, and notification payloads for BILL events.',
+			'Resend an existing event notification. **Note**: When an event notification fails, BILL tries to send the notification again with exponential backoff. BILL guide "Webhooks": https://developer.bill.com/docs/webhooks.',
 	},
 	'webhookSubscriptions.create': {
 		riskLevel: 'destructive',
 		description:
-			'Create a new event subscription. You can subscribe to multiple events with a single request. You can create up to 10 webhook subscriptions per organization. BILL provides a full catalog of all the events that you can subscribe to with `GET /v3/events/catalog`. See Get events catalog in the API reference for more information. See Webhooks in the Guides section for more information, sample requests, and notification payloads for BILL events. The one-time securityKey in the answer is stored on the connected account (it signs every notification) and removed from the answer; securityKeyStored says whether it was stored.',
+			'Create a new event subscription. You can subscribe to multiple events with a single request. You can create up to 10 webhook subscriptions per organization. BILL provides a full catalog of all the events that you can subscribe to with `GET /v3/events/catalog`. See Get events catalog in the API reference for more information. BILL guide "Webhooks": https://developer.bill.com/docs/webhooks. The one-time securityKey in the answer is stored on the connected account (it signs every notification) and removed from the answer; securityKeyStored says whether it was stored.',
 	},
 	'webhookSubscriptions.delete': {
 		riskLevel: 'destructive',
@@ -2318,7 +2335,7 @@ export const billcomEndpointMeta = {
 	'webhookSubscriptions.list': {
 		riskLevel: 'read',
 		description:
-			'Get a list of all your created subscriptions. **Note**: In this list operation, pagination is available only in one direction. The `nextPage` value is available in the response for you to retrieve the next page of results. However, you cannot retrieve the previous page of results. See Webhooks in the Guides section for more information, sample requests, and notification payloads for BILL events.',
+			'Get a list of all your created subscriptions. **Note**: In this list operation, pagination is available only in one direction. The `nextPage` value is available in the response for you to retrieve the next page of results. However, you cannot retrieve the previous page of results. BILL guide "Webhooks": https://developer.bill.com/docs/webhooks.',
 	},
 	'webhookSubscriptions.replace': {
 		riskLevel: 'destructive',
@@ -2328,12 +2345,12 @@ export const billcomEndpointMeta = {
 	'webhookSubscriptions.rotateSecurityKey': {
 		riskLevel: 'destructive',
 		description:
-			'Create a new security key for your subscription. When you create a new subscription, a one-time `securityKey` is one of the generated values in the response. All event notifications sent to your `notificationUrl` are signed with this key using the HMAC-SHA256 algorithm. The key is sent as the `x-bill-sha-signature` header value in the notification. You can use the security key to verify all notifications sent to you. It is good practice to keep the security key for your subscription updated in a timely manner. You can use this endpoint to generate a new security key based on your desired frequency. The one-time securityKey in the answer is stored on the connected account (it signs every notification) and removed from the answer; securityKeyStored says whether it was stored.',
+			'Create a new security key for your subscription. When you create a new subscription, a one-time `securityKey` is one of the generated values in the response. All event notifications sent to your `notificationUrl` are signed with this key using the HMAC-SHA256 algorithm. The key is sent as the `x-bill-sha-signature` header value in the notification. You can use the security key to verify all notifications sent to you. It is good practice to keep the security key for your subscription updated in a timely manner. You can use this endpoint to generate a new security key based on your desired frequency. BILL guide "Webhooks": https://developer.bill.com/docs/webhooks. The one-time securityKey in the answer is stored on the connected account (it signs every notification) and removed from the answer; securityKeyStored says whether it was stored.',
 	},
 	'webhookSubscriptions.sendTest': {
 		riskLevel: 'write',
 		description:
-			'Generate a new test event notification. After you create a subscription, use this endpoint for BILL to send a test event notification to your specified notification URL. In your request, all the fields are optional. To see specific information in the test event notification, you can set `eventType`, `version`, and any details. You can get the BILL events catalog with `GET /v3/events/catalog`. **Note**: All the fields in the test event notification are test values. You cannot use any of the test values for any other operation. See Webhooks in the Guides section for more information, sample requests, and notification payloads for BILL events.',
+			'Generate a new test event notification. After you create a subscription, use this endpoint for BILL to send a test event notification to your specified notification URL. In your request, all the fields are optional. To see specific information in the test event notification, you can set `eventType`, `version`, and any details. You can get the BILL events catalog with `GET /v3/events/catalog`. **Note**: All the fields in the test event notification are test values. You cannot use any of the test values for any other operation. BILL guide "Webhooks": https://developer.bill.com/docs/webhooks.',
 	},
 	'webhookSubscriptions.update': {
 		riskLevel: 'destructive',

@@ -12,7 +12,7 @@ Part of the [BILL API reference](/plugins/billcom/api), which lists every operat
 
 `webhookEvents.list`
 
-Get a list of event notifications sent to you for a subscription. You can use this endpoint to address any issues with notification retries. In the request, set `createdTimeFrom` and `createdTimeTo` to get event notifications for the specified time range. If you do not set `createdTimeTo`, the current date and time is used. **Note**: In this list operation, pagination is available only in one direction. The `nextPage` value is available in the response for you to retrieve the next page of results. However, you cannot retrieve the previous page of results. See Webhooks in the Guides section for more information, sample requests, and notification payloads for BILL events.
+Get a list of event notifications sent to you for a subscription. You can use this endpoint to address any issues with notification retries. In the request, set `createdTimeFrom` and `createdTimeTo` to get event notifications for the specified time range. If you do not set `createdTimeTo`, the current date and time is used. **Note**: In this list operation, pagination is available only in one direction. The `nextPage` value is available in the response for you to retrieve the next page of results. However, you cannot retrieve the previous page of results. BILL guide "Webhooks": https://developer.bill.com/docs/webhooks.
 
 **Risk:** `read`
 
@@ -31,6 +31,7 @@ await corsair.billcom.api.webhookEvents.list({ subscriptionId: 'f6d06930-e3e2-45
 | `createdTimeTo` | `string \| null` | No | Event notification created end date and time. The value is in the ISO 8601 DateTime (UTC) format. For example, `2026-12-31T00:00:00Z`. If you do not set `createdTimeTo`, the current date and time is used. |
 | `ascending` | `boolean \| null` | No | Set as `true` to sort event notifications in the ascending order. By default, filtered notifications are sorted in the descending order. **Note**: You must set `createdTimeFrom` for the notifications in the response to be sorted. If you do not set `createdTimeFrom`, the notifications in the response are not sorted. |
 | `page` | `string \| null` | No | Next page of results. When a list has multiple pages, the `nextPage` value in the response enables you to navigate to the next page of results. Set `page` as the `nextPage` value for navigation. |
+| `product` | `ap_ar \| spend` | No | Corsair only, not sent to BILL: which events this call is for. `ap_ar` (AP/AR events) signs in with the developer key; `spend` (Spend & Expense events) sends the Spend & Expense API token. Left out: taken from the event types in the body, else the sign-in when one is stored, else the token. |
 
 
 
@@ -71,7 +72,7 @@ await corsair.billcom.api.webhookEvents.list({ subscriptionId: 'f6d06930-e3e2-45
 
 `webhookEvents.listTypes`
 
-Get the complete list of available events that you can subscribe to. See Webhooks in the Guides section for more information, sample requests, and notification payloads for BILL events.
+Get the complete list of available events that you can subscribe to. BILL guide "Webhooks": https://developer.bill.com/docs/webhooks.
 
 **Risk:** `read`
 
@@ -79,7 +80,12 @@ Get the complete list of available events that you can subscribe to. See Webhook
 await corsair.billcom.api.webhookEvents.listTypes({});
 ```
 
-**Input:** _empty object_
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `ap_ar \| spend` | No | Corsair only, not sent to BILL: which events this call is for. `ap_ar` (AP/AR events) signs in with the developer key; `spend` (Spend & Expense events) sends the Spend & Expense API token. Left out: taken from the event types in the body, else the sign-in when one is stored, else the token. |
+
 
 
 **Output:** `object[]`
@@ -103,7 +109,7 @@ await corsair.billcom.api.webhookEvents.listTypes({});
 
 `webhookEvents.resend`
 
-Resend an existing event notification. **Note**: When an event notification fails, BILL tries to send the notification again with exponential backoff. See Webhooks in the Guides section for more information, sample requests, and notification payloads for BILL events.
+Resend an existing event notification. **Note**: When an event notification fails, BILL tries to send the notification again with exponential backoff. BILL guide "Webhooks": https://developer.bill.com/docs/webhooks.
 
 **Risk:** `write`
 
@@ -117,6 +123,7 @@ await corsair.billcom.api.webhookEvents.resend({ subscriptionId: 'f6d06930-e3e2-
 |------|------|----------|-------------|
 | `subscriptionId` | `string` | Yes | BILL-generated ID of the subscription |
 | `eventId` | `string` | Yes | BILL-generated ID of the event |
+| `product` | `ap_ar \| spend` | No | Corsair only, not sent to BILL: which events this call is for. `ap_ar` (AP/AR events) signs in with the developer key; `spend` (Spend & Expense events) sends the Spend & Expense API token. Left out: taken from the event types in the body, else the sign-in when one is stored, else the token. |
 
 
 

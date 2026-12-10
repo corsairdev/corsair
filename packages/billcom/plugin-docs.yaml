@@ -4,16 +4,18 @@
 displayName: BILL
 domain: bill.com
 category: finance
-description: "Pay bills, send invoices and manage vendors, customers, payments, BILL Network connections, Spend & Expense cards and budgets, and webhook subscriptions through the BILL v3 API (312 operations)."
+description: "Pay bills, send invoices and manage vendors, customers, payments, BILL Network connections, Spend & Expense cards and budgets, and webhook subscriptions through the BILL v3 API (314 operations)."
 recommendedAuth: api_key
 overviewNote: |
   Create a developer app in BILL (profile icon > **Connected apps** > **Create app**) and store its client ID as `client_id` and its client secret as the API key, with `environment` set to `sandbox` or `production` (production when left out). The plugin exchanges them at BILL's token endpoint for an access token (one hour), keeps it per tenant and mints a new one before it expires. The app's scope decides what works: **Accounting data access** leaves out payments and funding-account changes, **Full access** needs MFA when the app is created.
 
-  BILL's webhooks API does not take OAuth client credentials. For `webhookSubscriptions.*` and `webhookEvents.*`, also store a developer-key sign-in: `dev_key`, `username`, `password` and `organization_id`. The plugin signs in with `POST /v3/login` only for those routes (and `session.*`), keeps the session and signs in again when BILL ends it. Spend & Expense event subscriptions can use a Spend & Expense API token instead (`spend_api_token`).
+  BILL's webhooks API does not take OAuth client credentials. AP/AR event subscriptions take a developer-key sign-in: store `dev_key`, `username`, `password` and `organization_id`. Spend & Expense event subscriptions take the Spend & Expense API token (`spend_api_token`). `webhookSubscriptions.create` and `replace` pick the credential from the event types in the body (all `spend.*` or none); the other `webhookSubscriptions.*` and `webhookEvents.*` operations take `product: "ap_ar"` or `"spend"` (left out: the sign-in when one is stored, else the token). `session.get` and `session.listOrganizations` read the sign-in session too; every other route, `session.listEnterpriseOrganizations` included, takes OAuth, and the two health checks take no credential. The plugin signs in with `POST /v3/login` only when a route needs it, keeps the session and signs in again when BILL ends it.
 
-  Lists take `max` (1-100) and return `nextPage`; pass it back as `page` for the next page. Bank account and routing numbers and tax IDs come back masked to their last 4 characters. Payments, charges, invoice emails, connection requests, card and budget changes, and user access changes need approval.
+  Lists take `max` (1-100) and return `nextPage`; pass it back as `page` for the next page (filters and sorting: https://developer.bill.com/docs/search-op-with-lists). Bank account and routing numbers and tax IDs come back masked to their last 4 characters, in event payloads too. Payments, charges, invoice emails, connection requests, customer contact sign-ins, card and budget changes, and user access changes need approval. `attachments.download` and `documents.download` fetch a file's `downloadLink` with the account's credential and return the file.
 
-  Webhook notifications are signed with each subscription's `securityKey` (HMAC-SHA256, base64, `x-bill-sha-signature`); `webhookSubscriptions.create` and `rotateSecurityKey` store it on the connected account and answer `securityKeyStored`. Notifications reach the account whose `organization_id` (AP/AR events) or `spend_company_id` (Spend & Expense events) they name.
+  Limits: 20,000 calls per developer key per hour, 200 sign-ins per hour, 3 concurrent calls per developer key per organization, and 60 Spend & Expense calls per token per minute. The plugin retries a 429 and a fourth concurrent call for up to 60 seconds in all; the hourly limit is never retried.
+
+  Webhook notifications are signed with each subscription's `securityKey` (HMAC-SHA256, base64, `x-bill-sha-signature`); `webhookSubscriptions.create` and `rotateSecurityKey` store it on the connected account and answer `securityKeyStored`. Notifications reach the account whose `organization_id` (AP/AR events) or `spend_company_id` (Spend & Expense events) they name. Store `spend_company_id` on the account by hand (the Spend & Expense company ID); the plugin does not learn it.
 examples:
   read:
     path: bills.list
@@ -47,6 +49,8 @@ apiExamples:
   apCards.list:
     args: {}
   attachments.delete:
+    args: {"attachmentId": "att01HQZKXWTRLPJM7b2c"}
+  attachments.download:
     args: {"attachmentId": "att01HQZKXWTRLPJM7b2c"}
   attachments.get:
     args: {"attachmentId": "att01HQZKXWTRLPJM7b2c"}
@@ -193,7 +197,7 @@ apiExamples:
   customers.authorizeCharge:
     args: {"customerId": "0cu01AFKYWQCKHRT0b55", "authorizedToCharge": true}
   customers.create:
-    args: {"name": "Harbor Coffee Roasters", "companyName": "Paperless Band LLC", "contact": {"firstName": "Check", "lastName": "Mailworth"}, "email": "contact@paperlessband.org", "accountType": "BUSINESS", "phone": "9998887654", "billingAddress": {"line1": "987 Side Street", "city": "San Jose", "stateOrProvince": "CA", "zipOrPostalCode": "95002", "country": "US"}}
+    args: {"name": "Paperless Band", "companyName": "Paperless Band LLC", "contact": {"firstName": "Check", "lastName": "Mailworth"}, "email": "contact@paperlessband.org", "accountType": "BUSINESS", "phone": "9998887654", "billingAddress": {"line1": "987 Side Street", "city": "San Jose", "stateOrProvince": "CA", "zipOrPostalCode": "95002", "country": "US"}}
   customers.get:
     args: {"customerId": "0cu01AFKYWQCKHRT0b55"}
   customers.list:
@@ -201,7 +205,7 @@ apiExamples:
   customers.restore:
     args: {"customerId": "0cu01AFKYWQCKHRT0b55"}
   customers.update:
-    args: {"customerId": "0cu01AFKYWQCKHRT0b55", "name": "Harbor Coffee Roasters", "accountType": "PERSON"}
+    args: {"customerId": "0cu01AFKYWQCKHRT0b55", "name": "Paperless Band", "accountType": "PERSON"}
   departments.archive:
     args: {"id": "0de01LPKZQWRTXBF6m3n"}
   departments.archiveMany:
@@ -222,6 +226,8 @@ apiExamples:
     args: {"id": "0de01LPKZQWRTXBF6m3n", "name": "Finance and accounting"}
   departments.updateMany:
     args: {"items": [{"id": "0de01LPKZQWRTXBF6m3n"}]}
+  documents.download:
+    args: {"documentId": "0du01QWZKRXTLPJM5j7d"}
   documents.get:
     args: {"documentId": "0du01QWZKRXTLPJM5j7d"}
   documents.getUploadStatus:
@@ -269,7 +275,7 @@ apiExamples:
   invoices.create:
     args: {"customer": {"id": "0cu01AFKYWQCKHRT0b55"}, "invoiceLineItems": [{"quantity": 2, "description": "Classic extreme drum sticks", "price": 14.99}, {"quantity": 1, "description": "Metal guitar picks (5-pack)", "price": 50}], "invoiceNumber": "202602", "dueDate": "2026-12-31", "processingOptions": {"sendEmail": false}}
   invoices.createPaymentLink:
-    args: {"invoiceId": "00e01QJHIBCVGJIV2q1k", "customerId": "0cu01AFKYWQCKHRT0b55", "email": "ap@harborcoffee.co"}
+    args: {"invoiceId": "00e01QJHIBCVGJIV2q1k", "customerId": "0cu01AFKYWQCKHRT0b55", "email": "contact@paperlessband.org"}
   invoices.get:
     args: {"invoiceId": "00e01QJHIBCVGJIV2q1k"}
   invoices.list:
@@ -281,7 +287,7 @@ apiExamples:
   invoices.restore:
     args: {"invoiceId": "00e01QJHIBCVGJIV2q1k"}
   invoices.send:
-    args: {"invoiceId": "00e01QJHIBCVGJIV2q1k", "recipient": {"to": ["ap@harborcoffee.co"]}, "replyTo": {"userId": "00601QZKWRXTLPJM8s1e"}}
+    args: {"invoiceId": "00e01QJHIBCVGJIV2q1k", "recipient": {"to": ["contact@paperlessband.org"]}, "replyTo": {"userId": "00601QZKWRXTLPJM8s1e"}}
   invoices.update:
     args: {"invoiceId": "00e01QJHIBCVGJIV2q1k", "invoiceLineItems": [{"id": "0il01QZKWRXTLPJM1a1", "quantity": 2, "description": "Classic extreme drum sticks (amount updated)", "price": 19.99}]}
   items.archive:
@@ -349,7 +355,7 @@ apiExamples:
   massPayments.get:
     args: {"paymentBatchId": "bbq01ZKQWRXTLPJM1k4e"}
   network.search:
-    args: {"name": "Northwind Office Supply"}
+    args: {"name": "Happy Music Supplies"}
   networkConnections.accept:
     args: {"networkId": "0194683672", "type": "VENDOR"}
   networkConnections.deleteCustomer:
@@ -365,7 +371,7 @@ apiExamples:
   networkConnections.inviteVendor:
     args: {"vendorId": "00901ZTKAMYJXLRP3gd4", "networkId": "0194683672", "networkType": "BILL"}
   networkConnections.inviteVendorByEmail:
-    args: {"vendorId": "00901ZTKAMYJXLRP3gd4", "email": "billing@northwindsupply.co"}
+    args: {"vendorId": "00901ZTKAMYJXLRP3gd4", "email": "info@happymusicsupplies.org"}
   organizations.get:
     args: {"organizationId": "00802DEVKGROHKDIY4zy"}
   organizations.getPricePlan:
@@ -515,11 +521,11 @@ apiExamples:
   spend.customFields.update:
     args: {"customFieldId": "4f7c2d1e-9b3a-4e6f-8a2d-5c1b7e9f3a20", "description": "Engineering team offsite 2026"}
   spend.reimbursements.addReceipt:
-    args: {"reimbursementId": "e7a5c9d1-6f8b-4d0e-8a4c-5b7d9e1f3a6c", "url": "https://bill-se-receipts.s3.amazonaws.com/uploads/receipt-1042.png", "filename": "w9-form.pdf"}
+    args: {"reimbursementId": "e7a5c9d1-6f8b-4d0e-8a4c-5b7d9e1f3a6c", "url": "https://bill-se-receipts.s3.amazonaws.com/uploads/receipt-1042.png", "filename": "receipt-1042.png"}
   spend.reimbursements.approveOrDeny:
     args: {"reimbursementId": "e7a5c9d1-6f8b-4d0e-8a4c-5b7d9e1f3a6c", "action": "APPROVE", "note": "Team lunch expense approved"}
   spend.reimbursements.create:
-    args: {"budgetId": "a3c1e5f7-2b4d-4f6a-8c0e-1d3f5a7b9c2e", "userId": "7c9e2f4a-1b3d-4e5f-8a6b-9c0d1e2f3a4b", "occurredDate": "2026-12-25", "note": "Team lunch", "merchantName": "Jasmine Thai", "amount": 50, "receipts": [{"url": "https://bill-se-receipts.s3.amazonaws.com/uploads/receipt-1042.png", "filename": "w9-form.pdf"}]}
+    args: {"budgetId": "a3c1e5f7-2b4d-4f6a-8c0e-1d3f5a7b9c2e", "userId": "7c9e2f4a-1b3d-4e5f-8a6b-9c0d1e2f3a4b", "occurredDate": "2026-12-25", "note": "Team lunch", "merchantName": "Jasmine Thai", "amount": 50, "receipts": [{"url": "https://bill-se-receipts.s3.amazonaws.com/uploads/receipt-1042.png", "filename": "receipt-1042.png"}]}
   spend.reimbursements.createUploadUrl:
     args: {}
   spend.reimbursements.delete:
@@ -609,7 +615,7 @@ apiExamples:
   vendors.archive:
     args: {"vendorId": "00901ZTKAMYJXLRP3gd4"}
   vendors.create:
-    args: {"name": "Northwind Office Supply", "accountType": "BUSINESS", "email": "info@happymusicsupplies.org", "phone": "9876543210", "address": {"line1": "123 Main Street", "city": "San Jose", "stateOrProvince": "CA", "zipOrPostalCode": "95002", "country": "US"}, "paymentInformation": {"payeeName": "Happy Music Supplies", "bankAccount": {"nameOnAccount": "Bill Vendorson", "accountNumber": "111222333", "routingNumber": "074000010"}}, "billCurrency": "USD"}
+    args: {"name": "Happy Music Supplies", "accountType": "BUSINESS", "email": "info@happymusicsupplies.org", "phone": "9876543210", "address": {"line1": "123 Main Street", "city": "San Jose", "stateOrProvince": "CA", "zipOrPostalCode": "95002", "country": "US"}, "paymentInformation": {"payeeName": "Happy Music Supplies", "bankAccount": {"nameOnAccount": "Bill Vendorson", "accountNumber": "111222333", "routingNumber": "074000010"}}, "billCurrency": "USD"}
   vendors.createMany:
     args: {"items": [{"name": "Happy Music Supplies", "accountType": "BUSINESS", "email": "info@happymusicsupplies.org", "phone": "9876543210", "address": {"line1": "123 Main Street", "city": "San Jose", "stateOrProvince": "CA", "zipOrPostalCode": "95002", "country": "US"}, "paymentInformation": {"payeeName": "Happy Music Supplies", "bankAccount": {"nameOnAccount": "Bill Vendorson", "accountNumber": "111222333", "routingNumber": "074000010"}}, "billCurrency": "USD"}]}
   vendors.get:
@@ -625,7 +631,7 @@ apiExamples:
   vendors.restore:
     args: {"vendorId": "00901ZTKAMYJXLRP3gd4"}
   vendors.update:
-    args: {"vendorId": "00901ZTKAMYJXLRP3gd4", "name": "Northwind Office Supply", "accountType": "PERSON"}
+    args: {"vendorId": "00901ZTKAMYJXLRP3gd4", "name": "Happy Music Supplies", "accountType": "PERSON"}
   webhookEvents.list:
     args: {"subscriptionId": "f6d06930-e3e2-4509-be37-4dbda29efc60"}
   webhookEvents.listTypes:

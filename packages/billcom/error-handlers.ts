@@ -1,8 +1,6 @@
 import type { CorsairErrorHandler } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { billcomErrorCode } from './client';
-import { billcomEndpointMeta } from './endpoints/catalog';
-import { billcomOperations } from './endpoints/manifest';
 
 // BILL errors keep their code (BDC_xxxx) and message and drop the request data.
 // The status is the signal; the message text is a fallback for an error that
@@ -25,22 +23,20 @@ const RATE_LIMIT_CODES = new Set(['BDC_1144', 'BDC_1322']);
 /** BDC_1109: the session ended. BDC_1101/BDC_1102: wrong sign-in or developer key. */
 const AUTH_CODES = new Set(['BDC_1109', 'BDC_1101', 'BDC_1102']);
 
-/** Routes that only read, whatever their method (a search sent as POST). */
-const READ_ROUTES = new Set(
-	billcomOperations
-		.filter(
-			(operation) =>
-				billcomEndpointMeta[operation.id as keyof typeof billcomEndpointMeta]
-					?.riskLevel === 'read',
-		)
-		.map((operation) => `${operation.method} ${operation.path}`),
-);
+/**
+ * POST routes a 5xx may be sent again on (Y61, Y67): lookups sent as POST,
+ * where a second send changes nothing. Retry safety is its own list, not the
+ * risk level: a POST that starts a job, sends or charges is never retried.
+ */
+const RETRY_SAFE_POSTS: ReadonlySet<string> = new Set([
+	'POST /connect/v3/payments/exchange-rate',
+]);
 
-function isRead(error: Error): boolean {
+function isRetrySafe(error: Error): boolean {
 	if (!(error instanceof ApiError)) return false;
 	const method = error.request?.method;
 	if (method === 'GET') return true;
-	return READ_ROUTES.has(`${method} ${error.request?.url}`);
+	return RETRY_SAFE_POSTS.has(`${method} ${error.request?.url}`);
 }
 
 export const errorHandlers = {
@@ -100,10 +96,10 @@ export const errorHandlers = {
 			const code = status(error);
 			return code !== undefined && code >= 500;
 		},
-		// Only reads are retried: a write may already have happened, and
+		// Only GETs and the listed lookups are retried: a write may already have happened, and
 		// BILL takes idempotency keys on two webhook routes only.
 		handler: async (error: Error) =>
-			isRead(error)
+			isRetrySafe(error)
 				? { maxRetries: 2, retryStrategy: 'exponential_backoff' as const }
 				: { maxRetries: 0 },
 	},

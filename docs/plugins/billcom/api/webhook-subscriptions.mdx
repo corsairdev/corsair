@@ -12,7 +12,7 @@ Part of the [BILL API reference](/plugins/billcom/api), which lists every operat
 
 `webhookSubscriptions.create`
 
-Create a new event subscription. You can subscribe to multiple events with a single request. You can create up to 10 webhook subscriptions per organization. BILL provides a full catalog of all the events that you can subscribe to with `GET /v3/events/catalog`. See Get events catalog in the API reference for more information. See Webhooks in the Guides section for more information, sample requests, and notification payloads for BILL events. The one-time securityKey in the answer is stored on the connected account (it signs every notification) and removed from the answer; securityKeyStored says whether it was stored.
+Create a new event subscription. You can subscribe to multiple events with a single request. You can create up to 10 webhook subscriptions per organization. BILL provides a full catalog of all the events that you can subscribe to with `GET /v3/events/catalog`. See Get events catalog in the API reference for more information. BILL guide "Webhooks": https://developer.bill.com/docs/webhooks. The one-time securityKey in the answer is stored on the connected account (it signs every notification) and removed from the answer; securityKeyStored says whether it was stored.
 
 **Risk:** `destructive`
 
@@ -30,6 +30,7 @@ await corsair.billcom.api.webhookSubscriptions.create({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `idempotencyKey` | `string` | No | Idempotency key. The key must be in the UUID4 format. |
+| `product` | `ap_ar \| spend` | No | Corsair only, not sent to BILL: which events this call is for. `ap_ar` (AP/AR events) signs in with the developer key; `spend` (Spend & Expense events) sends the Spend & Expense API token. Left out: taken from the event types in the body, else the sign-in when one is stored, else the token. |
 | `name` | `string` | Yes | Subscription name |
 | `status` | `object` | Yes | Subscription status information |
 | `events` | `object[]` | Yes | Subscription events information. You can retrieve event `type` and `version` with `GET /v3/events/catalog`. |
@@ -117,6 +118,7 @@ await corsair.billcom.api.webhookSubscriptions.delete({ subscriptionId: 'f6d0693
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `subscriptionId` | `string` | Yes | BILL-generated ID of the subscription |
+| `product` | `ap_ar \| spend` | No | Corsair only, not sent to BILL: which events this call is for. `ap_ar` (AP/AR events) signs in with the developer key; `spend` (Spend & Expense events) sends the Spend & Expense API token. Left out: taken from the event types in the body, else the sign-in when one is stored, else the token. |
 
 
 
@@ -147,6 +149,7 @@ await corsair.billcom.api.webhookSubscriptions.get({ subscriptionId: 'f6d06930-e
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `subscriptionId` | `string` | Yes | BILL-generated ID of the subscription |
+| `product` | `ap_ar \| spend` | No | Corsair only, not sent to BILL: which events this call is for. `ap_ar` (AP/AR events) signs in with the developer key; `spend` (Spend & Expense events) sends the Spend & Expense API token. Left out: taken from the event types in the body, else the sign-in when one is stored, else the token. |
 
 
 
@@ -194,7 +197,7 @@ await corsair.billcom.api.webhookSubscriptions.get({ subscriptionId: 'f6d06930-e
 
 `webhookSubscriptions.list`
 
-Get a list of all your created subscriptions. **Note**: In this list operation, pagination is available only in one direction. The `nextPage` value is available in the response for you to retrieve the next page of results. However, you cannot retrieve the previous page of results. See Webhooks in the Guides section for more information, sample requests, and notification payloads for BILL events.
+Get a list of all your created subscriptions. **Note**: In this list operation, pagination is available only in one direction. The `nextPage` value is available in the response for you to retrieve the next page of results. However, you cannot retrieve the previous page of results. BILL guide "Webhooks": https://developer.bill.com/docs/webhooks.
 
 **Risk:** `read`
 
@@ -208,6 +211,7 @@ await corsair.billcom.api.webhookSubscriptions.list({});
 |------|------|----------|-------------|
 | `max` | `number \| null` | No | Maximum number of results |
 | `page` | `string \| null` | No | Next page of results. When a list has multiple pages, the `nextPage` value in the response enables you to navigate to the next page of results. Set `page` as the `nextPage` value for navigation. |
+| `product` | `ap_ar \| spend` | No | Corsair only, not sent to BILL: which events this call is for. `ap_ar` (AP/AR events) signs in with the developer key; `spend` (Spend & Expense events) sends the Spend & Expense API token. Left out: taken from the event types in the body, else the sign-in when one is stored, else the token. |
 
 
 
@@ -270,6 +274,7 @@ await corsair.billcom.api.webhookSubscriptions.replace({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `subscriptionId` | `string` | Yes | BILL-generated ID of the subscription |
+| `product` | `ap_ar \| spend` | No | Corsair only, not sent to BILL: which events this call is for. `ap_ar` (AP/AR events) signs in with the developer key; `spend` (Spend & Expense events) sends the Spend & Expense API token. Left out: taken from the event types in the body, else the sign-in when one is stored, else the token. |
 | `name` | `string` | Yes | Subscription name |
 | `status` | `object` | Yes | Subscription status information |
 | `events` | `object[]` | Yes | Subscription events information. You can retrieve event `type` and `version` with `GET /v3/events/catalog`. |
@@ -343,7 +348,7 @@ await corsair.billcom.api.webhookSubscriptions.replace({
 
 `webhookSubscriptions.rotateSecurityKey`
 
-Create a new security key for your subscription. When you create a new subscription, a one-time `securityKey` is one of the generated values in the response. All event notifications sent to your `notificationUrl` are signed with this key using the HMAC-SHA256 algorithm. The key is sent as the `x-bill-sha-signature` header value in the notification. You can use the security key to verify all notifications sent to you. It is good practice to keep the security key for your subscription updated in a timely manner. You can use this endpoint to generate a new security key based on your desired frequency. The one-time securityKey in the answer is stored on the connected account (it signs every notification) and removed from the answer; securityKeyStored says whether it was stored.
+Create a new security key for your subscription. When you create a new subscription, a one-time `securityKey` is one of the generated values in the response. All event notifications sent to your `notificationUrl` are signed with this key using the HMAC-SHA256 algorithm. The key is sent as the `x-bill-sha-signature` header value in the notification. You can use the security key to verify all notifications sent to you. It is good practice to keep the security key for your subscription updated in a timely manner. You can use this endpoint to generate a new security key based on your desired frequency. BILL guide "Webhooks": https://developer.bill.com/docs/webhooks. The one-time securityKey in the answer is stored on the connected account (it signs every notification) and removed from the answer; securityKeyStored says whether it was stored.
 
 **Risk:** `destructive`
 
@@ -357,6 +362,7 @@ await corsair.billcom.api.webhookSubscriptions.rotateSecurityKey({ subscriptionI
 |------|------|----------|-------------|
 | `idempotencyKey` | `string` | No | Idempotency key. The key must be in the UUID4 format. |
 | `subscriptionId` | `string` | Yes | BILL-generated ID of the subscription |
+| `product` | `ap_ar \| spend` | No | Corsair only, not sent to BILL: which events this call is for. `ap_ar` (AP/AR events) signs in with the developer key; `spend` (Spend & Expense events) sends the Spend & Expense API token. Left out: taken from the event types in the body, else the sign-in when one is stored, else the token. |
 
 
 
@@ -374,7 +380,7 @@ await corsair.billcom.api.webhookSubscriptions.rotateSecurityKey({ subscriptionI
 
 `webhookSubscriptions.sendTest`
 
-Generate a new test event notification. After you create a subscription, use this endpoint for BILL to send a test event notification to your specified notification URL. In your request, all the fields are optional. To see specific information in the test event notification, you can set `eventType`, `version`, and any details. You can get the BILL events catalog with `GET /v3/events/catalog`. **Note**: All the fields in the test event notification are test values. You cannot use any of the test values for any other operation. See Webhooks in the Guides section for more information, sample requests, and notification payloads for BILL events.
+Generate a new test event notification. After you create a subscription, use this endpoint for BILL to send a test event notification to your specified notification URL. In your request, all the fields are optional. To see specific information in the test event notification, you can set `eventType`, `version`, and any details. You can get the BILL events catalog with `GET /v3/events/catalog`. **Note**: All the fields in the test event notification are test values. You cannot use any of the test values for any other operation. BILL guide "Webhooks": https://developer.bill.com/docs/webhooks.
 
 **Risk:** `write`
 
@@ -392,6 +398,7 @@ await corsair.billcom.api.webhookSubscriptions.sendTest({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `subscriptionId` | `string` | Yes | BILL-generated ID of the subscription |
+| `product` | `ap_ar \| spend` | No | Corsair only, not sent to BILL: which events this call is for. `ap_ar` (AP/AR events) signs in with the developer key; `spend` (Spend & Expense events) sends the Spend & Expense API token. Left out: taken from the event types in the body, else the sign-in when one is stored, else the token. |
 | `eventType` | `string` | No | Event type. You can get the BILL events catalog with `GET /v3/events/catalog`. |
 | `version` | `string` | No | Event type version |
 | `vendor` | `object` | No | Test `vendor` event payload |
@@ -743,6 +750,7 @@ await corsair.billcom.api.webhookSubscriptions.update({ subscriptionId: 'f6d0693
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `subscriptionId` | `string` | Yes | BILL-generated ID of the subscription |
+| `product` | `ap_ar \| spend` | No | Corsair only, not sent to BILL: which events this call is for. `ap_ar` (AP/AR events) signs in with the developer key; `spend` (Spend & Expense events) sends the Spend & Expense API token. Left out: taken from the event types in the body, else the sign-in when one is stored, else the token. |
 | `name` | `string` | No | Subscription name |
 | `status` | `object` | No | Subscription status information |
 | `events` | `object[]` | No | Subscription events information. You can retrieve event `type` and `version` with `GET /v3/events/catalog`. |

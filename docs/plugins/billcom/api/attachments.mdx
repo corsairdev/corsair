@@ -1,7 +1,7 @@
 ---
 title: "BILL API: Attachments"
 sidebarTitle: "Attachments"
-description: "BILL API reference for Attachments: 8 `billcom.api.*` operations with input and output types."
+description: "BILL API reference for Attachments: 9 `billcom.api.*` operations with input and output types."
 ---
 
 <Info>
@@ -33,6 +33,42 @@ await corsair.billcom.api.attachments.delete({ attachmentId: 'att01HQZKXWTRLPJM7
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `status` | `string \| null` | No | Request status |
+
+
+
+---
+
+## download
+
+`attachments.download`
+
+Download an attachment's file: reads the attachment, fetches its `downloadLink` with the account's BILL credential (BILL's links need it) and returns the file (base64, type, size, name). Only bill.com links get the credential. Files over 25 MiB are refused.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.attachments.download({ attachmentId: 'att01HQZKXWTRLPJM7b2c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachmentId` | `string` | Yes | BILL-generated ID of the attachment. The value begins with `att`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string \| null` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string \| null` | No | The file as text, in place of contentBase64, when it is a UTF-8 text file. |
+| `contentType` | `string \| null` | No | Media type of the file, for example application/pdf. |
+| `byteLength` | `number \| null` | No | Size of the file in bytes. |
+| `filename` | `string \| null` | No | The file name BILL keeps for the attachment or document. |
+| `contentOmitted` | `string \| null` | No | Set when the content was left out because the file was over the inline limit. |
+| `fileId` | `string \| null` | No | Where the host saved a file too large to return inline (on Corsair, a Files id). |
 
 
 
@@ -219,7 +255,7 @@ await corsair.billcom.api.attachments.listForVendor({ vendorId: '00901ZTKAMYJXLR
 
 `attachments.uploadForCustomer`
 
-Upload an attachment for an existing customer. The file size limit is 6 MB. **Note**: When you upload an attachment, it takes a few minutes for BILL to complete the upload process. See Documents and attachments in the Guides section for more information, sample requests, and responses.
+Upload an attachment for an existing customer. The file size limit is 6 MB. **Note**: When you upload an attachment, it takes a few minutes for BILL to complete the upload process. BILL guide "Documents and attachments": https://developer.bill.com/docs/documents-attachments.
 
 **Risk:** `write`
 
@@ -275,9 +311,9 @@ string | {
 
 `attachments.uploadForInvoice`
 
-Upload an attachment for an existing invoice. The file size limit is 6 MB. **Note**: When you upload an attachment, it takes a few minutes for BILL to complete the upload process. See Documents and attachments in the Guides section for more information, sample requests, and responses.
+Upload an attachment for an existing invoice. The file size limit is 6 MB. **Note**: When you upload an attachment, it takes a few minutes for BILL to complete the upload process. BILL guide "Documents and attachments": https://developer.bill.com/docs/documents-attachments. With `replaceInvoicePdf` set, the file replaces the invoice PDF the customer gets by email and behind the payment link; the old PDF is not kept, so the call needs approval.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.billcom.api.attachments.uploadForInvoice({
@@ -332,7 +368,7 @@ string | {
 
 `attachments.uploadForVendor`
 
-Upload an attachment for an existing vendor. The file size limit is 6 MB. **Note**: When you upload an attachment, it takes a few minutes for BILL to complete the upload process. See Documents and attachments in the Guides section for more information, sample requests, and responses.
+Upload an attachment for an existing vendor. The file size limit is 6 MB. **Note**: When you upload an attachment, it takes a few minutes for BILL to complete the upload process. BILL guide "Documents and attachments": https://developer.bill.com/docs/documents-attachments.
 
 **Risk:** `write`
 

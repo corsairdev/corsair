@@ -27,6 +27,7 @@ export const BILLCOM_OPERATION_IDS = [
 	'accountingClasses.updateMany',
 	'apCards.list',
 	'attachments.delete',
+	'attachments.download',
 	'attachments.get',
 	'attachments.listForCustomer',
 	'attachments.listForInvoice',
@@ -114,6 +115,7 @@ export const BILLCOM_OPERATION_IDS = [
 	'departments.restoreMany',
 	'departments.update',
 	'departments.updateMany',
+	'documents.download',
 	'documents.get',
 	'documents.getUploadStatus',
 	'documents.listForBill',
@@ -3716,6 +3718,23 @@ export type BillcomConvenienceFeeResponseDto = {
 	percentage?: number | null;
 };
 
+export type BillcomCorsairFileOutput = {
+	/** The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. */
+	contentBase64?: string | null;
+	/** The file as text, in place of contentBase64, when it is a UTF-8 text file. */
+	text?: string | null;
+	/** Media type of the file, for example application/pdf. */
+	contentType?: string | null;
+	/** Size of the file in bytes. */
+	byteLength?: number | null;
+	/** The file name BILL keeps for the attachment or document. */
+	filename?: string | null;
+	/** Set when the content was left out because the file was over the inline limit. */
+	contentOmitted?: string | null;
+	/** Where the host saved a file too large to return inline (on Corsair, a Files id). */
+	fileId?: string | null;
+};
+
 /** Enumeration based on the ISO2 country code specification. */
 export type BillcomCountryCode = string;
 
@@ -6761,6 +6780,10 @@ export type BillcomOperationInputs = {
 		/** BILL-generated ID of the attachment. The value begins with `att`. */
 		attachmentId: string;
 	};
+	'attachments.download': {
+		/** BILL-generated ID of the attachment. The value begins with `att`. */
+		attachmentId: string;
+	};
 	'attachments.get': {
 		/** BILL-generated ID of the attachment. The value begins with `att`. */
 		attachmentId: string;
@@ -7474,6 +7497,10 @@ export type BillcomOperationInputs = {
 	};
 	'departments.updateMany': {
 		items: Array<BillcomUpdateClassificationDepartmentWithIdRequestDtoInput>;
+	};
+	'documents.download': {
+		/** BILL-generated ID of the bill document. The value begins with `0du`. */
+		documentId: string;
 	};
 	'documents.get': {
 		/** BILL-generated ID of the document. The value begins with `0du` or `00h`. */
@@ -9094,17 +9121,26 @@ export type BillcomOperationInputs = {
 		ascending?: boolean | null;
 		/** Next page of results. When a list has multiple pages, the `nextPage` value in the response enables you to navigate to the next page of results. Set `page` as the `nextPage` value for navigation. */
 		page?: string | null;
+		/** Corsair only, not sent to BILL: which events this call is for. `ap_ar` (AP/AR events) signs in with the developer key; `spend` (Spend & Expense events) sends the Spend & Expense API token. Left out: taken from the event types in the body, else the sign-in when one is stored, else the token. */
+		product?: 'ap_ar' | 'spend';
 	};
-	'webhookEvents.listTypes': Record<string, never>;
+	'webhookEvents.listTypes': {
+		/** Corsair only, not sent to BILL: which events this call is for. `ap_ar` (AP/AR events) signs in with the developer key; `spend` (Spend & Expense events) sends the Spend & Expense API token. Left out: taken from the event types in the body, else the sign-in when one is stored, else the token. */
+		product?: 'ap_ar' | 'spend';
+	};
 	'webhookEvents.resend': {
 		/** BILL-generated ID of the subscription */
 		subscriptionId: string;
 		/** BILL-generated ID of the event */
 		eventId: string;
+		/** Corsair only, not sent to BILL: which events this call is for. `ap_ar` (AP/AR events) signs in with the developer key; `spend` (Spend & Expense events) sends the Spend & Expense API token. Left out: taken from the event types in the body, else the sign-in when one is stored, else the token. */
+		product?: 'ap_ar' | 'spend';
 	};
 	'webhookSubscriptions.create': {
 		/** Idempotency key. The key must be in the UUID4 format. */
 		idempotencyKey?: string;
+		/** Corsair only, not sent to BILL: which events this call is for. `ap_ar` (AP/AR events) signs in with the developer key; `spend` (Spend & Expense events) sends the Spend & Expense API token. Left out: taken from the event types in the body, else the sign-in when one is stored, else the token. */
+		product?: 'ap_ar' | 'spend';
 		/** Subscription name */
 		name: string;
 		status: BillcomSubscriptionStatusDtoInput & BillcomJsonValue;
@@ -9116,20 +9152,28 @@ export type BillcomOperationInputs = {
 	'webhookSubscriptions.delete': {
 		/** BILL-generated ID of the subscription */
 		subscriptionId: string;
+		/** Corsair only, not sent to BILL: which events this call is for. `ap_ar` (AP/AR events) signs in with the developer key; `spend` (Spend & Expense events) sends the Spend & Expense API token. Left out: taken from the event types in the body, else the sign-in when one is stored, else the token. */
+		product?: 'ap_ar' | 'spend';
 	};
 	'webhookSubscriptions.get': {
 		/** BILL-generated ID of the subscription */
 		subscriptionId: string;
+		/** Corsair only, not sent to BILL: which events this call is for. `ap_ar` (AP/AR events) signs in with the developer key; `spend` (Spend & Expense events) sends the Spend & Expense API token. Left out: taken from the event types in the body, else the sign-in when one is stored, else the token. */
+		product?: 'ap_ar' | 'spend';
 	};
 	'webhookSubscriptions.list': {
 		/** Maximum number of results */
 		max?: number | null;
 		/** Next page of results. When a list has multiple pages, the `nextPage` value in the response enables you to navigate to the next page of results. Set `page` as the `nextPage` value for navigation. */
 		page?: string | null;
+		/** Corsair only, not sent to BILL: which events this call is for. `ap_ar` (AP/AR events) signs in with the developer key; `spend` (Spend & Expense events) sends the Spend & Expense API token. Left out: taken from the event types in the body, else the sign-in when one is stored, else the token. */
+		product?: 'ap_ar' | 'spend';
 	};
 	'webhookSubscriptions.replace': {
 		/** BILL-generated ID of the subscription */
 		subscriptionId: string;
+		/** Corsair only, not sent to BILL: which events this call is for. `ap_ar` (AP/AR events) signs in with the developer key; `spend` (Spend & Expense events) sends the Spend & Expense API token. Left out: taken from the event types in the body, else the sign-in when one is stored, else the token. */
+		product?: 'ap_ar' | 'spend';
 		/** Subscription name */
 		name: string;
 		status: BillcomSubscriptionStatusDtoInput & BillcomJsonValue;
@@ -9143,10 +9187,14 @@ export type BillcomOperationInputs = {
 		idempotencyKey?: string;
 		/** BILL-generated ID of the subscription */
 		subscriptionId: string;
+		/** Corsair only, not sent to BILL: which events this call is for. `ap_ar` (AP/AR events) signs in with the developer key; `spend` (Spend & Expense events) sends the Spend & Expense API token. Left out: taken from the event types in the body, else the sign-in when one is stored, else the token. */
+		product?: 'ap_ar' | 'spend';
 	};
 	'webhookSubscriptions.sendTest': {
 		/** BILL-generated ID of the subscription */
 		subscriptionId: string;
+		/** Corsair only, not sent to BILL: which events this call is for. `ap_ar` (AP/AR events) signs in with the developer key; `spend` (Spend & Expense events) sends the Spend & Expense API token. Left out: taken from the event types in the body, else the sign-in when one is stored, else the token. */
+		product?: 'ap_ar' | 'spend';
 		/** Event type. You can get the BILL events catalog with `GET /v3/events/catalog`. */
 		eventType?: string;
 		/** Event type version */
@@ -9166,6 +9214,8 @@ export type BillcomOperationInputs = {
 	'webhookSubscriptions.update': {
 		/** BILL-generated ID of the subscription */
 		subscriptionId: string;
+		/** Corsair only, not sent to BILL: which events this call is for. `ap_ar` (AP/AR events) signs in with the developer key; `spend` (Spend & Expense events) sends the Spend & Expense API token. Left out: taken from the event types in the body, else the sign-in when one is stored, else the token. */
+		product?: 'ap_ar' | 'spend';
 		/** Subscription name */
 		name?: string;
 		status?: BillcomSubscriptionStatusDtoInput & BillcomJsonValue;
@@ -9189,6 +9239,7 @@ export type BillcomOperationOutputs = {
 	'accountingClasses.updateMany': BillcomClassificationAccountingClassBulkResponseDto;
 	'apCards.list': Array<BillcomAPCardResponseDto>;
 	'attachments.delete': BillcomStatusDto;
+	'attachments.download': BillcomCorsairFileOutput;
 	'attachments.get': BillcomAttachmentResponseDto;
 	'attachments.listForCustomer': BillcomListAttachmentResponseDto;
 	'attachments.listForInvoice': BillcomListAttachmentResponseDto;
@@ -9276,6 +9327,7 @@ export type BillcomOperationOutputs = {
 	'departments.restoreMany': BillcomClassificationDepartmentBulkResponseDto;
 	'departments.update': BillcomClassificationDepartmentResponseDto;
 	'departments.updateMany': BillcomClassificationDepartmentBulkResponseDto;
+	'documents.download': BillcomCorsairFileOutput;
 	'documents.get': BillcomDocumentResponseDto;
 	'documents.getUploadStatus': Array<BillcomDocumentUploadStatusResponseDto>;
 	'documents.listForBill': BillcomListDocumentResponseDto;

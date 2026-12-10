@@ -55,15 +55,16 @@ describe('billcom plugin', () => {
 		});
 	});
 
-	it('takes the Spend & Expense token from options for the webhooks API', async () => {
+	it('leaves the webhooks API credential to the operation (it depends on the events)', async () => {
 		const plugin = billcom({ spendApiToken: 'se-token-from-options' });
 		const key = await keyBuilderOf(plugin)(
 			{ keys: {}, meteredOperationId: 'webhookEvents.listTypes' },
 			'endpoint',
 		);
+		// Nothing minted, nothing signed in: the operation does that with its input.
 		expect(JSON.parse(key)).toEqual({
 			environment: 'production',
-			spendToken: 'se-token-from-options',
+			deferred: true,
 		});
 	});
 
@@ -80,10 +81,21 @@ describe('billcom plugin', () => {
 			},
 			'endpoint',
 		);
-		expect(JSON.parse(key)).toEqual({
-			environment: 'sandbox',
-			spendToken: 'se-token-stored',
-		});
+		expect(JSON.parse(key)).toEqual({ environment: 'sandbox', deferred: true });
+	});
+
+	it('sends no credential to the health checks', async () => {
+		const plugin = billcom();
+		for (const id of ['health.check', 'health.checkWebhooks']) {
+			const key = await keyBuilderOf(plugin)(
+				{ keys: {}, meteredOperationId: id },
+				'endpoint',
+			);
+			expect(JSON.parse(key)).toEqual({
+				environment: 'production',
+				anonymous: true,
+			});
+		}
 	});
 
 	it('keeps options to the default tenant (rule 13)', async () => {

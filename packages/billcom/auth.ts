@@ -161,9 +161,19 @@ function remember<T>(cache: Map<string, T>, key: string, value: T) {
 export function createBillcomTokenResolver() {
 	const cache = new Map<
 		string,
-		{ credential: BillcomClientCredential; next: Promise<Token> }
+		{
+			credential: BillcomClientCredential;
+			next: Promise<Token>;
+			token?: string;
+		}
 	>();
-	return async function resolve(
+	/** Drops a token BILL refused (401), so the next call mints a new one (Y63). */
+	function forget(accessToken: string) {
+		for (const [tenant, entry] of cache) {
+			if (entry.token === accessToken) cache.delete(tenant);
+		}
+	}
+	async function resolve(
 		tenant: string,
 		credential: BillcomClientCredential,
 	): Promise<string> {
@@ -177,16 +187,23 @@ export function createBillcomTokenResolver() {
 				// Another call may already have started the replacement: join it.
 				if (cache.get(tenant) !== cached) continue;
 			}
-			const entry = { credential, next: mintToken(credential) };
+			const entry: {
+				credential: BillcomClientCredential;
+				next: Promise<Token>;
+				token?: string;
+			} = { credential, next: mintToken(credential) };
 			remember(cache, tenant, entry);
 			try {
-				return (await entry.next).accessToken;
+				const token = await entry.next;
+				entry.token = token.accessToken;
+				return token.accessToken;
 			} catch (error) {
 				if (cache.get(tenant) === entry) cache.delete(tenant);
 				throw error;
 			}
 		}
-	};
+	}
+	return Object.assign(resolve, { forget });
 }
 
 /** A developer-key sign-in (`POST /v3/login`). */
@@ -345,6 +362,14 @@ export type BillcomCredential = {
 	session?: { tenant: string; devKey: string; sessionId: string };
 	/** Spend & Expense API token: the webhooks API for Spend & Expense events. */
 	spendToken?: string;
+	/** A route that takes no credential (the two health checks). */
+	anonymous?: true;
+	/**
+	 * A webhooks API route whose credential depends on the call's input
+	 * (AP/AR or Spend & Expense events): the operation resolves it, so the
+	 * key builder signs in for nothing (auth.ts `billcomEventsProduct`).
+	 */
+	deferred?: true;
 };
 
 const credentialSchema = z
@@ -360,6 +385,8 @@ const credentialSchema = z
 			.strict()
 			.optional(),
 		spendToken: z.string().min(1).optional(),
+		anonymous: z.literal(true).optional(),
+		deferred: z.literal(true).optional(),
 	})
 	.strict();
 
@@ -391,17 +418,93 @@ export function billcomSecretsOf(credential: BillcomCredential): string[] {
 	);
 }
 
+export type BillcomRouteAuth = 'oauth' | 'session' | 'events' | 'none';
+
 /**
- * Which credential a route takes (developer.bill.com/docs/bill-keys-tokens,
- * /docs/oauth-client-credentials): OAuth client credentials cover AP, AR,
- * organization and Spend & Expense routes but not the webhooks API, which takes
- * a developer-key session (organization events) or a Spend & Expense API token
- * (Spend & Expense events). `/connect/v3/login/*` reads the session itself.
+ * Routes whose credential is not the OAuth access token, by method and path
+ * (Y65: per route, never by path prefix). Each comes from the route's own
+ * reference page:
+ * - the webhooks API takes a developer-key session (AP/AR events) or the
+ *   Spend & Expense `apiToken` (Spend & Expense events), not OAuth
+ *   (developer.bill.com/docs/bill-keys-tokens);
+ * - `/login/session` and `/login/organizations` read the sign-in session;
+ * - `/login/enterprise-organizations` "requires an `Authorization` bearer
+ *   token. It does not accept `sessionId` and `devKey`";
+ * - the two health checks document no credential (both answer 200 without
+ *   one).
  */
-export function billcomRouteAuth(path: string): 'oauth' | 'session' | 'events' {
-	if (path.startsWith('/connect-events/')) return 'events';
-	if (path.startsWith('/connect/v3/login/')) return 'session';
-	return 'oauth';
+export const BILLCOM_ROUTE_AUTH: Readonly<Record<string, BillcomRouteAuth>> = {
+	'GET /connect/v3/health': 'none',
+	'GET /connect-events/v3/health': 'none',
+	'GET /connect/v3/login/enterprise-organizations': 'oauth',
+	'GET /connect/v3/login/session': 'session',
+	'GET /connect/v3/login/organizations': 'session',
+	'GET /connect-events/v3/events/catalog': 'events',
+	'GET /connect-events/v3/events/subscription/{subscriptionId}': 'events',
+	'POST /connect-events/v3/events/subscription/{subscriptionId}/event/{eventId}':
+		'events',
+	'GET /connect-events/v3/subscriptions': 'events',
+	'POST /connect-events/v3/subscriptions': 'events',
+	'GET /connect-events/v3/subscriptions/{subscriptionId}': 'events',
+	'PUT /connect-events/v3/subscriptions/{subscriptionId}': 'events',
+	'PATCH /connect-events/v3/subscriptions/{subscriptionId}': 'events',
+	'DELETE /connect-events/v3/subscriptions/{subscriptionId}': 'events',
+	'POST /connect-events/v3/subscriptions/{subscriptionId}/security_key':
+		'events',
+	'POST /connect-events/v3/subscriptions/{subscriptionId}/test': 'events',
+};
+
+/** The credential one route takes; every route not listed takes OAuth. */
+export function billcomRouteAuth(
+	method: string,
+	path: string,
+): BillcomRouteAuth {
+	return BILLCOM_ROUTE_AUTH[`${method} ${path}`] ?? 'oauth';
+}
+
+/** Which product a webhooks API call is for: AP/AR events or Spend & Expense events. */
+export type BillcomEventsProduct = 'ap_ar' | 'spend';
+
+/**
+ * The product of a webhooks API call: the `product` input when given, else
+ * the event types the body names (`events[].type`, or `eventType` on a test
+ * event): all `spend.*` is Spend & Expense, none is AP/AR. A body that mixes
+ * both is refused, because BILL authenticates them with different
+ * credentials ("When you create a subscription ... for a Spend & Expense
+ * event, the `apiToken` header value is required").
+ */
+// `unknown` because the input is the operation's validated fields, any shape.
+export function billcomEventsProduct(
+	input: Record<string, unknown>,
+): BillcomEventsProduct | undefined {
+	const types: string[] = [];
+	if (Array.isArray(input.events)) {
+		for (const event of input.events) {
+			if (typeof event === 'object' && event !== null) {
+				const type = (event as Record<string, unknown>).type;
+				if (typeof type === 'string') types.push(type);
+			}
+		}
+	}
+	if (typeof input.eventType === 'string') types.push(input.eventType);
+	const spend = types.filter((type) => type.startsWith('spend.')).length;
+	if (spend > 0 && spend < types.length) {
+		throw new Error(
+			'A BILL subscription takes Spend & Expense events (spend.*) or AP/AR events, not both: BILL authenticates them with different credentials. Create one subscription for each.',
+		);
+	}
+	const fromBody: BillcomEventsProduct | undefined =
+		types.length === 0 ? undefined : spend > 0 ? 'spend' : 'ap_ar';
+	const given = input.product;
+	if (given === 'ap_ar' || given === 'spend') {
+		if (fromBody && fromBody !== given) {
+			throw new Error(
+				`product is ${given}, but the events are ${fromBody === 'spend' ? 'Spend & Expense (spend.*)' : 'AP/AR'} events.`,
+			);
+		}
+		return given;
+	}
+	return fromBody;
 }
 
 /** The account values the key builder reads, beside `api_key` (the OAuth client secret). */
@@ -525,30 +628,66 @@ async function valuesFor(
 /** Shared by every plugin instance in the process. */
 const billcomTokens = createBillcomTokenResolver();
 
+/**
+ * A token BILL answered 401 to (revoked, or the app's secret rotated) leaves
+ * the cache, so the next call mints a new one instead of reusing it until it
+ * expires (Y63).
+ */
+export function forgetBillcomToken(accessToken: string): void {
+	billcomTokens.forget(accessToken);
+}
+
 const MISSING_OAUTH =
 	'Store the BILL developer app client ID (client_id) and client secret (api_key).';
 const MISSING_EVENTS =
 	'The BILL webhooks API does not take OAuth: store dev_key, username, password and organization_id (or spend_api_token for Spend & Expense events).';
+const MISSING_AP_AR =
+	'AP/AR webhook subscriptions take a BILL developer-key sign-in: store dev_key, username, password and organization_id.';
+const MISSING_SPEND =
+	'Spend & Expense webhook subscriptions take the Spend & Expense API token: store spend_api_token.';
 const MISSING_SESSION =
 	'This route reads a BILL sign-in session: store dev_key, username, password and organization_id.';
 
+/** What one call needs: its route's credential, and for the webhooks API the product. */
+export type BillcomCallAuth = {
+	auth: BillcomRouteAuth;
+	product?: BillcomEventsProduct;
+	/** Key builder only: check a webhooks API credential exists, mint nothing. */
+	defer?: boolean;
+};
+
+function hasSignIn(values: Values): values is Values & {
+	devKey: string;
+	username: string;
+	password: string;
+	organizationId: string;
+} {
+	return Boolean(
+		values.devKey &&
+			values.username &&
+			values.password &&
+			values.organizationId,
+	);
+}
+
 /**
- * The credential one call takes, minted only for its route: an OAuth token
- * for `/connect/v3`, a developer-key session (or the Spend & Expense token)
- * for the webhooks API. `path` is unknown for a call made outside an
- * operation: then OAuth.
+ * The credential one call takes, minted only for its route: an OAuth token,
+ * a developer-key session, the Spend & Expense token, or none. On the
+ * webhooks API the product decides: Spend & Expense takes `apiToken`, AP/AR
+ * the session; with no product given, the session when a sign-in is stored,
+ * else the token.
  */
 export async function resolveBillcomCredential(
 	tenant: string,
 	local: BillcomAuthOptions | undefined,
 	keys: BillcomStoredKeys | undefined,
-	path: string | undefined,
+	call: BillcomCallAuth,
 	read: (getter?: Getter) => Promise<string | undefined>,
 ): Promise<BillcomCredential> {
 	const values = await valuesFor(local, keys, read);
 	const environment = billcomEnvironment(values.environment);
-	const route = path ? billcomRouteAuth(path) : 'oauth';
-	if (route === 'oauth') {
+	if (call.auth === 'none') return { environment, anonymous: true };
+	if (call.auth === 'oauth') {
 		if (!values.clientId || !values.clientSecret) {
 			throw new AuthMissingError('billcom', 'api_key', MISSING_OAUTH);
 		}
@@ -561,32 +700,37 @@ export async function resolveBillcomCredential(
 			}),
 		};
 	}
-	if (
-		values.devKey &&
-		values.username &&
-		values.password &&
-		values.organizationId
-	) {
-		const sessionId = await billcomSessions.session(tenant, {
-			environment,
-			devKey: values.devKey,
-			username: values.username,
-			password: values.password,
-			organizationId: values.organizationId,
-		});
-		return {
-			environment,
-			session: { tenant, devKey: values.devKey, sessionId },
-		};
+	if (call.auth === 'events') {
+		const spendToken = values.spendApiToken;
+		if (!hasSignIn(values) && !spendToken) {
+			throw new AuthMissingError('billcom', 'api_key', MISSING_EVENTS);
+		}
+		if (call.defer) return { environment, deferred: true };
+		if (call.product === 'spend' || (!call.product && !hasSignIn(values))) {
+			if (!spendToken) {
+				throw new AuthMissingError('billcom', 'api_key', MISSING_SPEND);
+			}
+			return { environment, spendToken };
+		}
 	}
-	if (route === 'events' && values.spendApiToken) {
-		return { environment, spendToken: values.spendApiToken };
+	if (!hasSignIn(values)) {
+		throw new AuthMissingError(
+			'billcom',
+			'api_key',
+			call.auth === 'events' ? MISSING_AP_AR : MISSING_SESSION,
+		);
 	}
-	throw new AuthMissingError(
-		'billcom',
-		'api_key',
-		route === 'events' ? MISSING_EVENTS : MISSING_SESSION,
-	);
+	const sessionId = await billcomSessions.session(tenant, {
+		environment,
+		devKey: values.devKey,
+		username: values.username,
+		password: values.password,
+		organizationId: values.organizationId,
+	});
+	return {
+		environment,
+		session: { tenant, devKey: values.devKey, sessionId },
+	};
 }
 
 /** The headers a credential sends. */
@@ -603,5 +747,6 @@ export function billcomAuthHeaders(
 		return { Authorization: `Bearer ${credential.accessToken}` };
 	}
 	if (credential.spendToken) return { apiToken: credential.spendToken };
+	if (credential.anonymous) return {};
 	throw new AuthMissingError('billcom', 'api_key');
 }

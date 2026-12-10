@@ -1,22 +1,24 @@
 ---
 title: "BILL plugin"
 sidebarTitle: "Overview"
-description: "Pay bills, send invoices and manage vendors, customers, payments, BILL Network connections, Spend & Expense cards and budgets, and webhook subscriptions through the BILL v3 API (312 operations)."
+description: "Pay bills, send invoices and manage vendors, customers, payments, BILL Network connections, Spend & Expense cards and budgets, and webhook subscriptions through the BILL v3 API (314 operations)."
 ---
 
 Use **BILL** through Corsair: one client, typed API calls, and incoming webhooks.
 
 Create a developer app in BILL (profile icon &gt; **Connected apps** &gt; **Create app**) and store its client ID as `client_id` and its client secret as the API key, with `environment` set to `sandbox` or `production` (production when left out). The plugin exchanges them at BILL's token endpoint for an access token (one hour), keeps it per tenant and mints a new one before it expires. The app's scope decides what works: **Accounting data access** leaves out payments and funding-account changes, **Full access** needs MFA when the app is created.
 
-BILL's webhooks API does not take OAuth client credentials. For `webhookSubscriptions.*` and `webhookEvents.*`, also store a developer-key sign-in: `dev_key`, `username`, `password` and `organization_id`. The plugin signs in with `POST /v3/login` only for those routes (and `session.*`), keeps the session and signs in again when BILL ends it. Spend & Expense event subscriptions can use a Spend & Expense API token instead (`spend_api_token`).
+BILL's webhooks API does not take OAuth client credentials. AP/AR event subscriptions take a developer-key sign-in: store `dev_key`, `username`, `password` and `organization_id`. Spend & Expense event subscriptions take the Spend & Expense API token (`spend_api_token`). `webhookSubscriptions.create` and `replace` pick the credential from the event types in the body (all `spend.*` or none); the other `webhookSubscriptions.*` and `webhookEvents.*` operations take `product: "ap_ar"` or `"spend"` (left out: the sign-in when one is stored, else the token). `session.get` and `session.listOrganizations` read the sign-in session too; every other route, `session.listEnterpriseOrganizations` included, takes OAuth, and the two health checks take no credential. The plugin signs in with `POST /v3/login` only when a route needs it, keeps the session and signs in again when BILL ends it.
 
-Lists take `max` (1-100) and return `nextPage`; pass it back as `page` for the next page. Bank account and routing numbers and tax IDs come back masked to their last 4 characters. Payments, charges, invoice emails, connection requests, card and budget changes, and user access changes need approval.
+Lists take `max` (1-100) and return `nextPage`; pass it back as `page` for the next page (filters and sorting: https://developer.bill.com/docs/search-op-with-lists). Bank account and routing numbers and tax IDs come back masked to their last 4 characters, in event payloads too. Payments, charges, invoice emails, connection requests, customer contact sign-ins, card and budget changes, and user access changes need approval. `attachments.download` and `documents.download` fetch a file's `downloadLink` with the account's credential and return the file.
 
-Webhook notifications are signed with each subscription's `securityKey` (HMAC-SHA256, base64, `x-bill-sha-signature`); `webhookSubscriptions.create` and `rotateSecurityKey` store it on the connected account and answer `securityKeyStored`. Notifications reach the account whose `organization_id` (AP/AR events) or `spend_company_id` (Spend & Expense events) they name.
+Limits: 20,000 calls per developer key per hour, 200 sign-ins per hour, 3 concurrent calls per developer key per organization, and 60 Spend & Expense calls per token per minute. The plugin retries a 429 and a fourth concurrent call for up to 60 seconds in all; the hourly limit is never retried.
+
+Webhook notifications are signed with each subscription's `securityKey` (HMAC-SHA256, base64, `x-bill-sha-signature`); `webhookSubscriptions.create` and `rotateSecurityKey` store it on the connected account and answer `securityKeyStored`. Notifications reach the account whose `organization_id` (AP/AR events) or `spend_company_id` (Spend & Expense events) they name. Store `spend_company_id` on the account by hand (the Spend & Expense company ID); the plugin does not learn it.
 
 **What you get:**
 
-- 312 typed API operations
+- 314 typed API operations
 - 27 incoming webhook event types
 
 ## Setup

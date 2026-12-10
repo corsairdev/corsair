@@ -12,6 +12,7 @@ import {
 	billcomGatewayBase,
 	billcomSecretsOf,
 	billcomSessions,
+	forgetBillcomToken,
 } from './auth';
 
 /**
@@ -160,7 +161,9 @@ export function billcomErrorCode(body: unknown): string | undefined {
 	const first: unknown = body[0];
 	if (typeof first !== 'object' || first === null) return undefined;
 	const code = (first as Record<string, unknown>).code;
-	return typeof code === 'string' && /^BDC_\d+$/.test(code) ? code : undefined;
+	return typeof code === 'string' && /^[A-Za-z][\w.-]{0,63}$/.test(code)
+		? code
+		: undefined;
 }
 
 /** A session BILL no longer takes: BDC_1109 ("Session is invalid. Please log in.") or a 401. */
@@ -173,6 +176,12 @@ export const BILLCOM_MAX_RETRIES = 3;
 
 /** The longest wait before a retry; a longer `Retry-After` fails at once. */
 export const BILLCOM_MAX_RETRY_WAIT_MS = 60_000;
+
+/**
+ * The longest one call waits in all its retries together (Y64): a call
+ * that blocks for minutes looks hung, so past this the error goes back.
+ */
+export const BILLCOM_MAX_TOTAL_RETRY_WAIT_MS = 60_000;
 
 /**
  * The wait before retrying a failed call, or undefined when it must not be
@@ -223,6 +232,7 @@ export async function makeBillcomRequest(
 		mediaType: mediaTypeFor(options),
 		...(options.responseType ? { responseType: options.responseType } : {}),
 	};
+	let waited = 0;
 	for (let attempt = 1; ; attempt++) {
 		try {
 			const answer = await request<unknown>(config, requestOptions, {
@@ -254,11 +264,24 @@ export async function makeBillcomRequest(
 					continue;
 				}
 			}
+			// Y63: a token BILL refused leaves the cache, so the next call mints
+			// a new one instead of reusing it until it expires.
+			if (
+				credential.accessToken &&
+				error instanceof ApiError &&
+				error.status === 401
+			) {
+				forgetBillcomToken(credential.accessToken);
+			}
 			const wait =
 				error instanceof ApiError
 					? billcomRetryWaitMs(error, attempt)
 					: undefined;
-			if (wait !== undefined) {
+			if (
+				wait !== undefined &&
+				waited + wait <= BILLCOM_MAX_TOTAL_RETRY_WAIT_MS
+			) {
+				waited += wait;
 				await new Promise((done) => setTimeout(done, wait));
 				continue;
 			}
@@ -407,6 +430,28 @@ function textOf(value: unknown): string | undefined {
 	return undefined;
 }
 
+/**
+ * An entry's message. The gateway can put a whole JSON error in it
+ * (`"{\"message\":\"Forbidden\",\"logref\":null,...}"`): its own
+ * `message` is read then, never the raw JSON.
+ */
+// `unknown` because the message is untrusted provider JSON.
+function nestedMessage(value: unknown): string | undefined {
+	const text = textOf(value);
+	if (!text?.trim().startsWith('{')) return text;
+	try {
+		// `unknown` because the nested JSON is untrusted too.
+		const inner: unknown = JSON.parse(text);
+		if (typeof inner === 'object' && inner !== null) {
+			const message = textOf((inner as Record<string, unknown>).message);
+			if (message) return message;
+		}
+	} catch {
+		return text;
+	}
+	return undefined;
+}
+
 /** `BDC_1109: Session is invalid. Please log in.` for each entry of BILL's error list (up to 3). */
 // `unknown` because the body is untrusted provider JSON.
 function billcomErrorEntries(body: unknown): string | undefined {
@@ -418,10 +463,11 @@ function billcomErrorEntries(body: unknown): string | undefined {
 			// `unknown` because each entry's fields are narrowed one by one.
 			const entry = item as Record<string, unknown>;
 			const code =
-				typeof entry.code === 'string' && /^BDC_\d+$/.test(entry.code)
+				typeof entry.code === 'string' &&
+				/^[A-Za-z][\w.-]{0,63}$/.test(entry.code)
 					? entry.code
 					: undefined;
-			const message = textOf(entry.message);
+			const message = nestedMessage(entry.message);
 			return code && message ? `${code}: ${message}` : (message ?? code);
 		})
 		.filter((part): part is string => typeof part === 'string');
@@ -469,6 +515,9 @@ const WHOLE_WORD_BELOW = 6;
 const SECRET_KEY =
 	/pass|secret|token|credential|key$|otp|code$|phone|number|email|address|to$|from$/i;
 
+/** Keys whose values are ids (`id`, `vendorId`, `ids`, `vendor_id`): short ones are scrubbed too. */
+const IDENTIFIER_KEY = /(?:^ids?|Ids?|IDs?|_ids?)$/;
+
 type SentString = { text: string; wholeWord: boolean };
 
 /**
@@ -486,11 +535,14 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		depth: number,
 		secret: boolean,
 		sentBody = false,
+		identifier = false,
 	) => {
 		// Deep enough for any request body a route takes; still bounded.
 		if (depth > 64 || value === undefined || value === null) return;
 		if (typeof value === 'string') {
-			if (value.length >= 1 && !found.has(value)) {
+			// Y49: under 3 characters only in an id field; elsewhere a value like
+			// `US` or `in` would erase the vendor's own words.
+			if ((value.length >= 3 || identifier) && !found.has(value)) {
 				found.set(value, value.length < WHOLE_WORD_BELOW);
 			}
 			return;
@@ -502,23 +554,33 @@ function sentStrings(request: ApiError['request']): SentString[] {
 			(secret || sentBody || Math.abs(value) >= 10_000)
 		) {
 			const text = String(value);
-			if (!found.has(text)) found.set(text, true);
+			if ((text.length >= 3 || identifier || secret) && !found.has(text)) {
+				found.set(text, true);
+			}
 			return;
 		}
 		if (Array.isArray(value)) {
-			for (const item of value) visit(item, depth + 1, secret, sentBody);
+			for (const item of value) {
+				visit(item, depth + 1, secret, sentBody, identifier);
+			}
 			return;
 		}
 		if (value instanceof Uint8Array || value instanceof ArrayBuffer) return;
 		if (typeof value === 'object') {
 			for (const [key, inner] of Object.entries(value)) {
-				visit(inner, depth + 1, secret || SECRET_KEY.test(key), sentBody);
+				visit(
+					inner,
+					depth + 1,
+					secret || SECRET_KEY.test(key),
+					sentBody,
+					identifier || IDENTIFIER_KEY.test(key),
+				);
 			}
 		}
 	};
 	visit(request.body, 0, false, true);
 	visit(request.query, 0, false);
-	visit(request.path, 0, true);
+	visit(request.path, 0, true, false, true);
 	return [...found]
 		.map(([text, wholeWord]) => ({ text, wholeWord }))
 		.sort((a, b) => b.text.length - a.text.length);
@@ -535,6 +597,9 @@ function escapeRegExp(text: string): string {
  */
 const EMAIL =
 	/(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g;
+
+/** The vendor's own addresses (support@, help@...), kept in its error text (Y49). */
+const VENDOR_ADDRESS = /@(?:[A-Za-z0-9-]+\.)*bill\.com$/i;
 
 /**
  * A phone number: `+` and 7 to 15 digits, or ten digits written
@@ -565,6 +630,7 @@ function scrubText(text: string, sent: SentString[]): string {
 	const marks: { start: number; end: number; label: string }[] = [];
 	for (const [pattern, label] of UNSENT) {
 		for (const match of text.matchAll(pattern)) {
+			if (pattern === EMAIL && VENDOR_ADDRESS.test(match[0])) continue;
 			const at = match.index ?? 0;
 			marks.push({
 				start: at + (match[1]?.length ?? 0),
