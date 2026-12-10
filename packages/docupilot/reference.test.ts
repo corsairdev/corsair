@@ -480,3 +480,168 @@ it('preserves the original CSV header names in the batch upload response', async
 		suggested_mapping: { header_mapping: { headers: 'priority' } },
 	});
 });
+
+it('reads the current organization from its documented account route', async () => {
+	const fetch = mockFetch().mockResolvedValueOnce(
+		Response.json({
+			name: 'Example Workspace',
+			subdomain: 'example',
+			logo: null,
+		}),
+	);
+	await expect(api().organization.get({})).resolves.toMatchObject({
+		name: 'Example Workspace',
+	});
+	expect(fetch.mock.calls[0]?.[0]).toBe(
+		'https://api-us1.docupilot.app/dashboard/accounts/v2/organization/current/',
+	);
+});
+
+it('reads verification records from the documented domain route', async () => {
+	const fetch = mockFetch().mockResolvedValueOnce(
+		Response.json({
+			id: 42,
+			domain_name: 'example.com',
+			spf_record: 'v=spf1 -all',
+			txt_record: 'example-verification',
+		}),
+	);
+	await expect(api().domains.get({ id: '42' })).resolves.toMatchObject({
+		domain_name: 'example.com',
+	});
+	expect(fetch.mock.calls[0]?.[0]).toBe(
+		'https://api-us1.docupilot.app/dashboard/api/v2/domain/42/',
+	);
+});
+
+it('lists only the selected template’s merge links on the published route', async () => {
+	const fetch = mockFetch().mockResolvedValueOnce(
+		Response.json([{ id: 9, path: '/merge/example' }]),
+	);
+	await expect(
+		api().mergeLinks.list({ template_id: 42 }),
+	).resolves.toMatchObject([{ id: 9, path: '/merge/example' }]);
+	expect(fetch.mock.calls[0]?.[0]).toBe(
+		'https://api-us1.docupilot.app/dashboard/api/v2/templates/42/merge_links/',
+	);
+});
+
+const emptyPage = { count: 0, results: [] };
+const accountUser = {
+	id: 7,
+	guid: 'user-7',
+	first_name: 'Test',
+	last_name: 'Reviewer',
+	email: 'reviewer@example.com',
+	timezone: 'UTC',
+	locale: null,
+	theme: 'system',
+	g2_verified: false,
+	role: 'member',
+	is_mfa_enabled: true,
+};
+
+it.each([
+	[
+		'/dashboard/api/v2/content_blocks/',
+		() => api().contentBlocks.list({}),
+		emptyPage,
+	],
+	[
+		'/dashboard/esign/envelopes/8/documents/3/download/?response_type=url',
+		() =>
+			api().envelopeDocuments.download({
+				id: '8',
+				document_id: '3',
+				response_type: 'url',
+			}),
+		{
+			file_url: 'https://example.com/supplier-agreement.pdf',
+			file_name: 'supplier-agreement.pdf',
+		},
+	],
+	[
+		'/dashboard/esign/envelopes/8/recipients/',
+		() => api().envelopeRecipients.list({ envelope_id: '8' }),
+		emptyPage,
+	],
+	[
+		'/dashboard/esign/envelopes/count/',
+		() => api().envelopes.countByStatus({}),
+		{ completed: 2, created: 1, declined: 0, pending: 3, voided: 0 },
+	],
+	[
+		'/dashboard/extensions/workspace_test/extension_test/config/',
+		() =>
+			api().extensions.get({
+				workspace_unique: 'workspace_test',
+				extension_unique: 'extension_test',
+			}),
+		{ config: { display_name: 'Contract review' } },
+	],
+	[
+		'/dashboard/api/v2/folders/',
+		() => api().folders.list({}),
+		[
+			{
+				id: 5,
+				name: 'Vendor contracts',
+				created_time: null,
+				updated_time: null,
+				created_by: 7,
+				updated_by: null,
+			},
+		],
+	],
+	['/dashboard/api/v2/history/', () => api().history.list({}), emptyPage],
+	[
+		'/dashboard/accounts/v2/team/',
+		() => api().team.list({}),
+		[{ id: 12, role: 'member', user: accountUser }],
+	],
+	[
+		'/dashboard/api/v2/templates/42/versions/',
+		() => api().templateVersions.list({ template_id: 42 }),
+		emptyPage,
+	],
+	['/dashboard/api/v2/templates/', () => api().templates.list({}), emptyPage],
+	[
+		'/dashboard/accounts/v2/users/me/',
+		() => api().users.getMe({}),
+		accountUser,
+	],
+	[
+		'/dashboard/ai/word-add-in/list_prompt_suggestions/',
+		() =>
+			api().wordAddIn.listPromptSuggestions({ title: 'Supplier agreement' }),
+		{ title: 'Supplier agreement', prompts: ['Summarize the payment terms'] },
+	],
+	[
+		'/dashboard/accounts/v2/workspaces/',
+		() => api().workspaces.list({}),
+		[
+			{
+				active: true,
+				created_time: '2026-01-01T00:00:00Z',
+				id: 6,
+				mfa_enforced: true,
+				org_name: 'Example Workspace',
+				plan_id: null,
+				plan_status: 'active',
+				role: 'member',
+				timezone: 'UTC',
+				unique_key: 'workspace_test',
+			},
+		],
+	],
+] as const)(
+	'parses the published response fields and sends %s',
+	async (path, call, body) => {
+		const fetch = mockFetch().mockResolvedValueOnce(Response.json(body));
+		await expect(call()).resolves.toEqual(body);
+		expect(fetch.mock.calls[0]?.[0]).toBe(
+			`https://api-us1.docupilot.app${path}`,
+		);
+		expect(fetch).toHaveBeenCalledTimes(1);
+	},
+);

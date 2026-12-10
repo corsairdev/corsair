@@ -434,7 +434,7 @@ export const docupilotEndpointMeta = {
 	},
 	'contentBlocks.update': {
 		riskLevel: 'write',
-		description: 'Update content_block.',
+		description: 'Update content block metadata.',
 	},
 	'contentBlocks.updateContent': {
 		riskLevel: 'destructive',
@@ -442,7 +442,7 @@ export const docupilotEndpointMeta = {
 	},
 	'deliveries.addAttachments': {
 		riskLevel: 'destructive',
-		description: 'upload email delivery attachments.',
+		description: 'Upload attachments to an email delivery.',
 	},
 	'deliveries.create': {
 		riskLevel: 'destructive',
@@ -455,11 +455,11 @@ export const docupilotEndpointMeta = {
 	},
 	'deliveries.deleteAttachment': {
 		riskLevel: 'destructive',
-		description: 'delete email delivery attachment.',
+		description: 'Remove an attachment from an email delivery.',
 	},
 	'deliveries.downloadAttachment': {
 		riskLevel: 'read',
-		description: 'download delivery attachment.',
+		description: 'Download an email delivery attachment.',
 	},
 	'deliveries.get': {
 		riskLevel: 'read',
@@ -477,7 +477,8 @@ export const docupilotEndpointMeta = {
 	},
 	'deliveries.upgradeDocusign': {
 		riskLevel: 'destructive',
-		description: 'Upgrade docusign delivery api version.',
+		description:
+			'Upgrade the configured DocuSign delivery to the current API version.',
 	},
 	'documents.generate': {
 		riskLevel: 'destructive',
@@ -564,7 +565,7 @@ export const docupilotEndpointMeta = {
 	},
 	'envelopes.delete': {
 		riskLevel: 'destructive',
-		description: 'Delete a envelope permanently from trash.',
+		description: 'Permanently delete an envelope from the trash.',
 	},
 	'envelopes.export': {
 		riskLevel: 'read',
@@ -572,7 +573,7 @@ export const docupilotEndpointMeta = {
 	},
 	'envelopes.get': {
 		riskLevel: 'read',
-		description: 'details of an envelope.',
+		description: 'Retrieve the details of an envelope.',
 	},
 	'envelopes.getHistory': {
 		riskLevel: 'read',
@@ -597,7 +598,7 @@ export const docupilotEndpointMeta = {
 	},
 	'envelopes.restore': {
 		riskLevel: 'destructive',
-		description: 'Restore a envelope from trash.',
+		description: 'Restore an envelope from the trash.',
 	},
 	'envelopes.send': {
 		riskLevel: 'destructive',
@@ -606,7 +607,7 @@ export const docupilotEndpointMeta = {
 	},
 	'envelopes.sendCopy': {
 		riskLevel: 'destructive',
-		description: 'send copy via email.',
+		description: 'Email a copy of the envelope.',
 	},
 	'envelopes.sendReminder': {
 		riskLevel: 'destructive',
@@ -689,7 +690,7 @@ export const docupilotEndpointMeta = {
 	},
 	'mergeLinks.delete': {
 		riskLevel: 'destructive',
-		description: 'delete a Docupilot mergeLinks resource.',
+		description: 'Revoke a public merge link.',
 	},
 	'mergeLinks.list': {
 		riskLevel: 'destructive',
@@ -698,7 +699,7 @@ export const docupilotEndpointMeta = {
 	},
 	'organization.get': {
 		riskLevel: 'read',
-		description: 'get current organization details.',
+		description: 'Retrieve details of the current organization.',
 	},
 	'team.list': {
 		riskLevel: 'read',
@@ -771,8 +772,7 @@ export const docupilotEndpointMeta = {
 	},
 	'templates.listAll': {
 		riskLevel: 'read',
-		description:
-			'Will return all templates without pagination, excluding templates in trashed.',
+		description: 'List all active templates in one response.',
 	},
 	'templates.listTrash': {
 		riskLevel: 'read',

@@ -33,17 +33,17 @@ pnpm add @corsair-dev/docupilot
 | `contentBlocks.preview` | `docupilot.api.contentBlocks.preview` | `read` | Preview content block file. |
 | `contentBlocks.setEditorVersion` | `docupilot.api.contentBlocks.setEditorVersion` | `write` | Update the content block editor version between v1 and v2. |
 | `contentBlocks.test` | `docupilot.api.contentBlocks.test` | `destructive` | Test a content block. |
-| `contentBlocks.update` | `docupilot.api.contentBlocks.update` | `write` | Update content_block. |
+| `contentBlocks.update` | `docupilot.api.contentBlocks.update` | `write` | Update content block metadata. |
 | `contentBlocks.updateContent` | `docupilot.api.contentBlocks.updateContent` | `destructive` | Update content block data. |
-| `deliveries.addAttachments` | `docupilot.api.deliveries.addAttachments` | `destructive` | upload email delivery attachments. |
+| `deliveries.addAttachments` | `docupilot.api.deliveries.addAttachments` | `destructive` | Upload attachments to an email delivery. |
 | `deliveries.create` | `docupilot.api.deliveries.create` | `destructive` | Add a configured delivery to a document template. Email deliveries require an account ID and an array of recipient addresses. |
 | `deliveries.delete` | `docupilot.api.deliveries.delete` | `destructive` | Remove a delivery from its document template. |
-| `deliveries.deleteAttachment` | `docupilot.api.deliveries.deleteAttachment` | `destructive` | delete email delivery attachment. |
-| `deliveries.downloadAttachment` | `docupilot.api.deliveries.downloadAttachment` | `read` | download delivery attachment. |
+| `deliveries.deleteAttachment` | `docupilot.api.deliveries.deleteAttachment` | `destructive` | Remove an attachment from an email delivery. |
+| `deliveries.downloadAttachment` | `docupilot.api.deliveries.downloadAttachment` | `read` | Download an email delivery attachment. |
 | `deliveries.get` | `docupilot.api.deliveries.get` | `read` | Retrieve delivery metadata for a document template. Callback credentials and webhook destinations are omitted. |
 | `deliveries.list` | `docupilot.api.deliveries.list` | `read` | Get deliveries configured under this template. |
 | `deliveries.update` | `docupilot.api.deliveries.update` | `destructive` | Replace settings for a template delivery. Email deliveries require an account ID and an array of recipient addresses. |
-| `deliveries.upgradeDocusign` | `docupilot.api.deliveries.upgradeDocusign` | `destructive` | Upgrade docusign delivery api version. |
+| `deliveries.upgradeDocusign` | `docupilot.api.deliveries.upgradeDocusign` | `destructive` | Upgrade the configured DocuSign delivery to the current API version. |
 | `documents.generate` | `docupilot.api.documents.generate` | `destructive` | Generate document from template. Each generated or delivered document uses one document from the monthly quota. |
 | `documents.getTestData` | `docupilot.api.documents.getTestData` | `read` | Get test data used for testing template. |
 | `documents.suggestTestData` | `docupilot.api.documents.suggestTestData` | `read` | Generates a test data used for testing template. |
@@ -64,17 +64,17 @@ pnpm add @corsair-dev/docupilot
 | `envelopes.cancel` | `docupilot.api.envelopes.cancel` | `destructive` | Cancel an eSignature envelope and stop the signing workflow. |
 | `envelopes.countByStatus` | `docupilot.api.envelopes.countByStatus` | `read` | Get envelope count grouped by status. |
 | `envelopes.create` | `docupilot.api.envelopes.create` | `destructive` | Create a new envelope. |
-| `envelopes.delete` | `docupilot.api.envelopes.delete` | `destructive` | Delete a envelope permanently from trash. |
+| `envelopes.delete` | `docupilot.api.envelopes.delete` | `destructive` | Permanently delete an envelope from the trash. |
 | `envelopes.export` | `docupilot.api.envelopes.export` | `read` | Export envelope documents. |
-| `envelopes.get` | `docupilot.api.envelopes.get` | `read` | details of an envelope. |
+| `envelopes.get` | `docupilot.api.envelopes.get` | `read` | Retrieve the details of an envelope. |
 | `envelopes.getHistory` | `docupilot.api.envelopes.getHistory` | `read` | List the recorded events and actions for an eSignature envelope. |
 | `envelopes.getResponses` | `docupilot.api.envelopes.getResponses` | `read` | Get consolidated field responses for an envelope. |
 | `envelopes.getSigningLink` | `docupilot.api.envelopes.getSigningLink` | `destructive` | Get signing link for the envelope (sender self-sign). |
 | `envelopes.list` | `docupilot.api.envelopes.list` | `read` | Get list of envelopes. |
 | `envelopes.listTrash` | `docupilot.api.envelopes.listTrash` | `read` | List all envelopes in trash. |
-| `envelopes.restore` | `docupilot.api.envelopes.restore` | `destructive` | Restore a envelope from trash. |
+| `envelopes.restore` | `docupilot.api.envelopes.restore` | `destructive` | Restore an envelope from the trash. |
 | `envelopes.send` | `docupilot.api.envelopes.send` | `destructive` | Send an Envelope. Sending an envelope uses one eSignature credit. |
-| `envelopes.sendCopy` | `docupilot.api.envelopes.sendCopy` | `destructive` | send copy via email. |
+| `envelopes.sendCopy` | `docupilot.api.envelopes.sendCopy` | `destructive` | Email a copy of the envelope. |
 | `envelopes.sendReminder` | `docupilot.api.envelopes.sendReminder` | `destructive` | Send a reminder for Envelope Signers. |
 | `envelopes.trash` | `docupilot.api.envelopes.trash` | `destructive` | Move envelope to trash. |
 | `envelopes.update` | `docupilot.api.envelopes.update` | `destructive` | Update envelope config. |
@@ -93,9 +93,9 @@ pnpm add @corsair-dev/docupilot
 | `history.listMerges` | `docupilot.api.history.listMerges` | `read` | Get created documents merge history. |
 | `history.retryDelivery` | `docupilot.api.history.retryDelivery` | `destructive` | Retry delivery of a previously generated document. Each generated or delivered document uses one document from the monthly quota. |
 | `mergeLinks.create` | `docupilot.api.mergeLinks.create` | `destructive` | Create a link that anyone who knows the path can use to generate documents. A request to the public merge link uses one document from the monthly quota per generated file. |
-| `mergeLinks.delete` | `docupilot.api.mergeLinks.delete` | `destructive` | delete a Docupilot mergeLinks resource. |
+| `mergeLinks.delete` | `docupilot.api.mergeLinks.delete` | `destructive` | Revoke a public merge link. |
 | `mergeLinks.list` | `docupilot.api.mergeLinks.list` | `destructive` | List public merge links for the template. Anyone holding one of these links can generate documents that count against the workspace quota. |
-| `organization.get` | `docupilot.api.organization.get` | `read` | get current organization details. |
+| `organization.get` | `docupilot.api.organization.get` | `read` | Retrieve details of the current organization. |
 | `team.list` | `docupilot.api.team.list` | `read` | List all team members. |
 | `templates.copy` | `docupilot.api.templates.copy` | `write` | Copy template including preferences, deliveries. |
 | `templates.create` | `docupilot.api.templates.create` | `write` | Create a template to use for subsequent document generation. |
@@ -104,7 +104,7 @@ pnpm add @corsair-dev/docupilot
 | `templates.get` | `docupilot.api.templates.get` | `read` | Get the details of an existing document template. |
 | `templates.getSchema` | `docupilot.api.templates.getSchema` | `read` | Get template schema. |
 | `templates.list` | `docupilot.api.templates.list` | `read` | Get list of templates. |
-| `templates.listAll` | `docupilot.api.templates.listAll` | `read` | Will return all templates without pagination, excluding templates in trashed. |
+| `templates.listAll` | `docupilot.api.templates.listAll` | `read` | List all active templates in one response. |
 | `templates.listTrash` | `docupilot.api.templates.listTrash` | `read` | List all templates in trash. |
 | `templates.migrateNativeSyntax` | `docupilot.api.templates.migrateNativeSyntax` | `destructive` | Migrate DocuSign template to native signature delivery. |
 | `templates.moveMany` | `docupilot.api.templates.moveMany` | `write` | Move templates to another folder. |
