@@ -4155,6 +4155,8 @@ export type PromptLayerOperationInputs = {
 				scope?: {
 					name?: string;
 					version?: string;
+					attributes?: Array<PromptLayerOtlpKeyValueInput>;
+					droppedAttributesCount?: number;
 				};
 				/** Array of Span objects. */
 				spans?: Array<PromptLayerOtlpSpanInput>;

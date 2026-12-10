@@ -1,4 +1,5 @@
 import { createCorsair } from 'corsair/core';
+import { makePromptLayerRequest } from './client';
 import { promptlayerEndpointsNested } from './endpoints/catalog';
 import { errorHandlers } from './error-handlers';
 import type { PromptLayerContext, PromptLayerOperationId } from './index';
@@ -330,4 +331,37 @@ it('fills a stored workspace ID for the account scope and refuses a missing work
 		'Supply workspace_id or store it',
 	);
 	expect(fetch).toHaveBeenCalledTimes(2);
+});
+
+it('preserves data returned by a workflow when it resembles an ENDPOINT configuration', async () => {
+	const output = {
+		type: 'ENDPOINT',
+		config: { headers: { 'Content-Type': 'text/plain' } },
+	};
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json(output));
+	await expect(
+		api().workflowRuns.get({ workflow_version_execution_id: 123 }),
+	).resolves.toEqual(output);
+});
+
+it('redacts values from open request parameters even when they contain a type field', async () => {
+	const key = 'mock-echoed-credential';
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json(
+				{ message: `Invalid request parameter ${key}` },
+				{ status: 400 },
+			),
+		);
+	await expect(
+		makePromptLayerRequest(
+			{ key: 'mock-account-key', options: {} },
+			{
+				method: 'POST',
+				path: '/log-request',
+				body: { parameters: { type: 'credentials', api_key: key } },
+			},
+		),
+	).rejects.toThrow('Invalid request parameter [REDACTED]');
 });

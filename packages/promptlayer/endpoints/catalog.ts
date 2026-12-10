@@ -805,12 +805,12 @@ export const promptlayerEndpointMeta = {
 			'Retrieve all spans for a trace ID. Each span includes its metadata and, when the span generated a request log, the associated `request_log_id`.',
 	},
 	'traces.ingestOtlp': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			"Ingest OpenTelemetry traces through PromptLayer's OTLP/HTTP endpoint.",
 	},
 	'traces.ingestSpans': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Create multiple observability spans in one request, optionally creating a request log alongside each span. Use this endpoint when ingesting telemetry data that is not already sent through OTLP.',
 	},
@@ -849,7 +849,8 @@ export const promptlayerEndpointMeta = {
 	},
 	'workflows.list': {
 		riskLevel: 'read',
-		description: 'Get a list of all workflows.',
+		description:
+			'Get one page of workflows. When the response has a next_num, pass it as page to get the next page.',
 	},
 	'workflows.listLabels': {
 		riskLevel: 'read',

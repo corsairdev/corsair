@@ -11,13 +11,14 @@ export function maskPromptLayerConfiguration(value: unknown): unknown {
 	if (typeof value !== 'object' || value === null) return value;
 	const fields = value as Record<string, unknown>;
 	const type = fields.node_type ?? fields.column_type ?? fields.type;
-	const endpoint =
-		typeof type === 'string' && type.toUpperCase() === 'ENDPOINT';
+	const tag = typeof type === 'string' ? type.toUpperCase() : undefined;
+	const endpoint = tag === 'ENDPOINT';
+	const mcp = tag === 'MCP';
 	return Object.fromEntries(
 		Object.entries(fields).map(([key, child]) => {
 			if (
 				((endpoint && (key === 'configuration' || key === 'config')) ||
-					(type === 'mcp' && key === 'config')) &&
+					(mcp && (key === 'config' || key === 'configuration'))) &&
 				typeof child === 'object' &&
 				child !== null &&
 				!Array.isArray(child)
@@ -26,10 +27,7 @@ export function maskPromptLayerConfiguration(value: unknown): unknown {
 					Object.entries(child).map(([name, item]) => {
 						if (name.toLowerCase() === 'headers')
 							return [name, maskHeaders(item)];
-						if (
-							type === 'mcp' &&
-							/^(authorization|authorization_token)$/i.test(name)
-						) {
+						if (mcp && /^(authorization|authorization_token)$/i.test(name)) {
 							return [name, item == null ? item : '***'];
 						}
 						return [name, maskPromptLayerConfiguration(item)];

@@ -100,6 +100,22 @@ function isBinaryResponse(value: unknown): value is BinaryResponse {
 }
 
 /** Bind the validated path, query and JSON body fields to a documented route. */
+const configurationOutputs = new Set<PromptLayerOperationId>([
+	'workflows.get',
+	'workflows.create',
+	'workflows.update',
+	'workflows.list',
+	'sheetColumns.create',
+	'sheetColumns.update',
+	'sheetColumns.list',
+	'sheetRows.list',
+	'prompts.get',
+	'prompts.getRaw',
+	'prompts.list',
+	'prompts.publish',
+	'requests.log',
+]);
+
 export function createPromptLayerOperation<Id extends PromptLayerOperationId>(
 	id: Id,
 ): PromptLayerOperationEndpoint<Id> {
@@ -186,8 +202,10 @@ export function createPromptLayerOperation<Id extends PromptLayerOperationId>(
 			);
 		}
 
-		return maskPromptLayerConfiguration(
-			parsedOutput.data,
+		return (
+			configurationOutputs.has(id)
+				? maskPromptLayerConfiguration(parsedOutput.data)
+				: parsedOutput.data
 		) as PromptLayerOperationOutputs[Id];
 	};
 }

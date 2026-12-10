@@ -103,7 +103,7 @@ await corsair.promptlayer.api.traces.get({ trace_id: 'a1b2c3d4e5f6a7b8c9d0e1f2a3
 
 Ingest OpenTelemetry traces through PromptLayer's OTLP/HTTP endpoint.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.promptlayer.api.traces.ingestOtlp({
@@ -115,7 +115,15 @@ await corsair.promptlayer.api.traces.ingestOtlp({
 			}],
 		},
 		scopeSpans: [{
-			scope: { name: 'openai.instrumentation', version: '1.0.0' },
+			scope: {
+				name: 'openai.instrumentation',
+				version: '1.0.0',
+				attributes: [{
+					key: 'component',
+					value: { stringValue: 'completion' },
+				}],
+				droppedAttributesCount: 0,
+			},
 			spans: [{
 				traceId: 'a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6',
 				spanId: '1a2b3c4d5e6f7a8b',
@@ -173,7 +181,21 @@ await corsair.promptlayer.api.traces.ingestOtlp({
   scopeSpans?: {
     scope?: {
       name?: string,
-      version?: string
+      version?: string,
+      attributes?: {
+        key: string,
+        value: {
+          stringValue?: string,
+          intValue?: string,
+          doubleValue?: number,
+          boolValue?: boolean,
+          arrayValue?: {
+            values?: {
+            }[]
+          }
+        }
+      }[],
+      droppedAttributesCount?: number
     },
     spans?: {
       traceId: string,
@@ -271,7 +293,7 @@ await corsair.promptlayer.api.traces.ingestOtlp({
 
 Create multiple observability spans in one request, optionally creating a request log alongside each span. Use this endpoint when ingesting telemetry data that is not already sent through OTLP.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.promptlayer.api.traces.ingestSpans({
