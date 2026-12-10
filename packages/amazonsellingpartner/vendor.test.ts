@@ -410,6 +410,48 @@ describe('Amazon SP-API calls', () => {
 		);
 	});
 
+	it('keeps a package count: only whole secret words in a field name mark it secret (Y78, Y79)', async () => {
+		// NumberOfPackages (4) and NumberOfPallets (1) were matched as secret by
+		// `number` inside the name; Amazon's sentence repeats both and stays whole.
+		respond([
+			400,
+			{
+				errors: [
+					{
+						code: 'InvalidInput',
+						message:
+							'NumberOfPackages 4 is more than the 1 pallet in this shipment can hold',
+					},
+				],
+			},
+		]);
+		const error = await call('fulfillmentInbound.getLabels', {
+			shipmentId: 'FBA15DJ8SQMKY',
+			PageType: 'PackageLabel_Letter_2',
+			LabelType: 'UNIQUE',
+			NumberOfPackages: 4,
+			NumberOfPallets: 1,
+		}).catch((caught: unknown) => caught);
+		expect(error).toBeInstanceOf(ApiError);
+		expect((error as ApiError).message).toBe(
+			'Amazon SP-API 400: NumberOfPackages 4 is more than the 1 pallet in this shipment can hold (InvalidInput)',
+		);
+	});
+
+	it('refuses a 2xx that is not JSON on a JSON route', async () => {
+		jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+			new Response('Service unavailable', {
+				status: 200,
+				headers: { 'content-type': 'text/plain' },
+			}),
+		);
+		await expect(
+			call('sellers.getMarketplaceParticipations', {}),
+		).rejects.toThrow(
+			'Amazon SP-API sellers.getMarketplaceParticipations answered without a valid JSON body',
+		);
+	});
+
 	it('keeps short words the call sent outside id, SKU, code and name fields (Y49)', async () => {
 		respond([
 			400,

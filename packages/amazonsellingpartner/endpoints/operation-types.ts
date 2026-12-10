@@ -11623,6 +11623,7 @@ export type AmazonSellingPartnerHttpResponseHeaders = {
 	Date?: string | null;
 	/** Unique request reference identifier. */
 	"x-amzn-RequestId"?: string | null;
+	[key: string]: string | string | null | undefined;
 };
 
 /** The type of product identifier used in a `FeesEstimateByIdRequest`. */
