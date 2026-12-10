@@ -134,3 +134,25 @@ describe('429 retries (core would sleep any Retry-After in full)', () => {
 		expect(billcomRetryWaitMs(notFound, 1)).toBeUndefined();
 	});
 });
+
+describe('empty sent values (Y91)', () => {
+	it('keep the whole message when a secret, id or plain field is sent empty', () => {
+		const message =
+			'status: one of ACTIVE, BLOCKED (see the reference); amount must be > 0.';
+		const error = withoutRequestData(
+			failed(
+				{
+					method: 'POST',
+					url: '/connect/v3/vendors',
+					body: { password: '', accountId: '', note: '' },
+					path: { id: '' },
+				},
+				{ message },
+			),
+			'key-7d1e9c',
+			'https://gateway.prod.bill.com',
+		);
+		expect(error.message).toContain(message);
+		expect(error.message).not.toContain('[REDACTED]');
+	});
+});

@@ -586,7 +586,12 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		if (typeof value === 'string') {
 			// Y49: under 3 characters only in an id field; elsewhere a value like
 			// `US` or `in` would erase the vendor's own words.
-			if ((value.length >= 3 || identifier) && !found.has(value)) {
+			// Y91: an empty value is never collected (it matches everywhere).
+			if (
+				value.length > 0 &&
+				(value.length >= 3 || identifier) &&
+				!found.has(value)
+			) {
 				found.set(value, value.length < WHOLE_WORD_BELOW);
 			}
 			return;
@@ -684,6 +689,9 @@ function scrubText(text: string, sent: SentString[]): string {
 		}
 	}
 	for (const item of sent) {
+		// Y91: indexOf('') never moves past its start, and an empty whole-word
+		// pattern matches at every word boundary.
+		if (!item.text) continue;
 		if (item.wholeWord) {
 			const pattern = new RegExp(
 				`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,
