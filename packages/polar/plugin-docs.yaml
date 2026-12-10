@@ -17,9 +17,9 @@ overviewNote: |
 
   Credentials are left out of every answer and webhook delivery: a license key's `key` (the masked `display_key` stays; only `licenseKeys.rotate` returns a key string, the new one), a license key grant's `user_provided_key`, a webhook endpoint's signing secret (copy it from the dashboard, also after `webhookEndpoints.resetSecret`), the path and query of every webhook endpoint `url` (a Discord, Slack or MCP URL is an incoming-webhook credential, and a raw endpoint's URL can carry a token; the host stays), a Slack shared-channel grant's invite link and a checkout's `client_secret`. A checkout's `url` embeds that client secret (`buy.polar.sh/polar_c_…`) and stays: it is the payment page to send the customer. The event payloads `webhookDeliveries.list` returns are cleaned the same way. Two places still hold the delivery as Polar sent it: a `before` hook on a webhook receives the verified request (its `rawBody` and payload, a checkout's `client_secret` and a grant's `user_provided_key` included), and the `body` that `processWebhook` returns is the delivery as received; the cleaned payload is the handler's `data`. Don't log or store either as is.
 
-  Left out (57 routes, each with the auth its spec entry names): the Customer Portal API (`/v1/customer-portal/*`, 43: 37 take a customer or member session token, and 6 take no auth: the email-change check and verify routes for the customer's browser, the license key validate, activate and deactivate routes for the customer's software, which the Core API ops here cover with the organization's token, and the public organization page), the OAuth 2.0 routes (`/v1/oauth2/*`, 9: client registration takes a user session or personal token, the sign-in page and token, revoke and introspect routes belong to the OAuth flow, userinfo takes a user session token), the browser-side checkout routes keyed by a checkout's client secret (`/v1/checkouts/client/*`, 3: two take no auth, the confirm route takes a user session or personal token) and the seat-claim routes for an invited member's browser (`/v1/customer-seats/claim*`, 2, no auth). Deprecated request fields are left out too; every other documented parameter and body field is an input: `product_price_id` on checkouts.update (send `product_id`), `amount` and `currency` on discounts.create and discounts.update (send `amounts`), `active` on subscriptions.list (send `status`), and the organizations' `details` (every field in it is deprecated).
+  Left out (57 routes, each with the auth its spec entry names): the Customer Portal API (`/v1/customer-portal/*`, 43: 37 take a customer or member session token, and 6 take no auth: the email-change check and verify routes for the customer's browser, the license key validate, activate and deactivate routes for the customer's software, which the Core API ops here cover with the organization's token, and the public organization page), the OAuth 2.0 routes (`/v1/oauth2/*`, 9: client registration takes a user session or personal token, the sign-in page and token, revoke and introspect routes belong to the OAuth flow, userinfo takes a user session token), the browser-side checkout routes keyed by a checkout's client secret (`/v1/checkouts/client/*`, 3: two take no auth, the confirm route takes a user session or personal token) and the seat-claim routes for an invited member's browser (`/v1/customer-seats/claim*`, 2, no auth). Deprecated request fields are left out too; every other documented parameter and body field is an input: `product_price_id` on checkouts.update (send `product_id`), `amount` and `currency` on discounts.create and discounts.update (send `amounts`), `active` on subscriptions.list (send `status`), and five deprecated fields of the organizations' `details` (`about`, `intended_use`, `customer_acquisition`, `future_annual_revenue`, `previous_annual_revenue`; its other five fields are inputs).
 
-  Webhooks: Polar signs each delivery with Standard Webhooks (`webhook-id`, `webhook-timestamp`, `webhook-signature: v1,<base64 HMAC-SHA256>`). Store the endpoint's secret (`whsec_…`) as the tenant's `webhook_signature`; several secrets (one per endpoint, or the old and new one while rotating) can be stored separated by commas or new lines (never spaces: each secret is compared whole). Secrets created before 2026-09-08 use Polar's original key (the UTF-8 bytes of the whole `whsec_…` string) and newer ones the Standard Webhooks key: both are tried, as Polar's SDKs do. Most deliveries name the organization (`data.organization_id`; `data.customer.organization_id` for orders, subscriptions, disputes and benefit grants; `data.id` for `organization.updated`), so store each tenant's `organization_id`: core routes a delivery to the tenant with that organization. It isn't learned at connect (`organizations.list` returns the token's one organization): until it is stored, deliveries for that organization don't reach the account. Member and customer seat events name none; with several tenants they need the tenant in the webhook URL (`?tenantId=`). Create the endpoint with API version `2026-10`, the version the payload schemas follow. This works with `processWebhook` (self-hosted); delivery through Hub needs Hub support.
+  Webhooks: Polar signs each delivery with Standard Webhooks (`webhook-id`, `webhook-timestamp`, `webhook-signature: v1,<base64 HMAC-SHA256>`). Store the endpoint's secret (`whsec_…`) as the tenant's `webhook_signature` (the `webhookSecret` plugin option covers only the default tenant); several secrets (one per endpoint, or the old and new one while rotating) can be stored separated by commas or new lines (never spaces: each secret is compared whole). Secrets created before 2026-09-08 use Polar's original key (the UTF-8 bytes of the whole `whsec_…` string) and newer ones the Standard Webhooks key: both are tried, as Polar's SDKs do. Most deliveries name the organization (`data.organization_id`; `data.customer.organization_id` for orders, subscriptions, disputes and benefit grants; `data.id` for `organization.updated`), so store each tenant's `organization_id`: core routes a delivery to the tenant with that organization. It isn't learned at connect (`organizations.list` returns the token's one organization): until it is stored, deliveries for that organization match no tenant, and core runs them in the default tenant's scope. Member and customer seat events name none; with several tenants they need the tenant in the webhook URL (`?tenantId=`). Create the endpoint with API version `2026-10`, the version the payload schemas follow. This works with `processWebhook` (self-hosted); delivery through Hub needs Hub support.
 examples:
   read:
     path: customers.getStateByExternalId
@@ -28,12 +28,12 @@ examples:
   write:
     path: checkouts.create
     title: Create a checkout for a product
-    args: {"products": ["d8dd2de1-21b7-4a41-8bc3-ce909c0cfe23"], "customer_email": "dana.reyes@lumenlabs.dev", "external_customer_id": "usr_8f14e45f", "success_url": "https://app.lumenlabs.dev/billing/success?checkout_id={CHECKOUT_ID}"}
+    args: {"products": ["d8dd2de1-21b7-4a41-8bc3-ce909c0cfe23"], "customer_email": "customer@example.com", "external_customer_id": "usr_8f14e45f", "success_url": "https://app.example.com/billing/success?checkout_id={CHECKOUT_ID}"}
 apiExamples:
   benefitGrants.list:
     args: {}
   benefits.create:
-    args: {"type": "license_keys", "description": "Lumen CLI Pro license", "properties": {"prefix": "LUMEN", "activations": {"limit": 3, "enable_customer_admin": true}}}
+    args: {"type": "license_keys", "description": "Example CLI Pro license", "properties": {"prefix": "PRO", "activations": {"limit": 3, "enable_customer_admin": true}}}
   benefits.delete:
     args: {"id": "7b1f4f38-6a3c-4f0d-a5f6-3c2b2d8a9e10"}
   benefits.get:
@@ -45,9 +45,9 @@ apiExamples:
   benefits.listGrants:
     args: {"id": "7b1f4f38-6a3c-4f0d-a5f6-3c2b2d8a9e10"}
   benefits.update:
-    args: {"id": "7b1f4f38-6a3c-4f0d-a5f6-3c2b2d8a9e10", "type": "license_keys", "description": "Lumen CLI Pro license (3 machines)"}
+    args: {"id": "7b1f4f38-6a3c-4f0d-a5f6-3c2b2d8a9e10", "type": "license_keys", "description": "Example CLI Pro license (3 machines)"}
   checkoutLinks.create:
-    args: {"payment_processor": "stripe", "products": ["d8dd2de1-21b7-4a41-8bc3-ce909c0cfe23"], "label": "Pricing page: Pro monthly", "success_url": "https://app.lumenlabs.dev/billing/success?checkout_id={CHECKOUT_ID}"}
+    args: {"payment_processor": "stripe", "products": ["d8dd2de1-21b7-4a41-8bc3-ce909c0cfe23"], "label": "Pricing page: Pro monthly", "success_url": "https://app.example.com/billing/success?checkout_id={CHECKOUT_ID}"}
   checkoutLinks.delete:
     args: {"id": "4b8e2c6a-1d3f-4a5b-9c7e-8f0a2b4c6d13"}
   checkoutLinks.get:
@@ -57,13 +57,13 @@ apiExamples:
   checkoutLinks.update:
     args: {"id": "4b8e2c6a-1d3f-4a5b-9c7e-8f0a2b4c6d13", "label": "Pricing page: Pro yearly", "allow_discount_codes": false}
   checkouts.create:
-    args: {"products": ["d8dd2de1-21b7-4a41-8bc3-ce909c0cfe23"], "customer_email": "dana.reyes@lumenlabs.dev", "external_customer_id": "usr_8f14e45f", "success_url": "https://app.lumenlabs.dev/billing/success?checkout_id={CHECKOUT_ID}"}
+    args: {"products": ["d8dd2de1-21b7-4a41-8bc3-ce909c0cfe23"], "customer_email": "customer@example.com", "external_customer_id": "usr_8f14e45f", "success_url": "https://app.example.com/billing/success?checkout_id={CHECKOUT_ID}"}
   checkouts.get:
     args: {"id": "2c4e6a8b-0d1f-4e3a-b5c7-9d1e3f5a7b24"}
   checkouts.list:
     args: {}
   checkouts.update:
-    args: {"id": "2c4e6a8b-0d1f-4e3a-b5c7-9d1e3f5a7b24", "customer_name": "Dana Reyes", "customer_email": "dana.reyes@lumenlabs.dev"}
+    args: {"id": "2c4e6a8b-0d1f-4e3a-b5c7-9d1e3f5a7b24", "customer_name": "John Doe", "customer_email": "customer@example.com"}
   customFields.create:
     args: {"type": "select", "slug": "company_size", "name": "Company size", "properties": {"options": [{"value": "1-10", "label": "1 to 10"}, {"value": "11-50", "label": "11 to 50"}, {"value": "51+", "label": "More than 50"}]}}
   customFields.delete:
@@ -79,7 +79,7 @@ apiExamples:
   customerMeters.list:
     args: {}
   customerSeats.assign:
-    args: {"subscription_id": "e5149aae-e521-42b9-b24c-abb3d71eef2e", "email": "sam.cho@lumenlabs.dev"}
+    args: {"subscription_id": "e5149aae-e521-42b9-b24c-abb3d71eef2e", "email": "member@example.com"}
   customerSeats.list:
     args: {}
   customerSeats.resendInvitation:
@@ -87,9 +87,9 @@ apiExamples:
   customerSeats.revoke:
     args: {"seat_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c77"}
   customerSessions.create:
-    args: {"external_customer_id": "usr_8f14e45f", "return_url": "https://app.lumenlabs.dev/settings/billing"}
+    args: {"external_customer_id": "usr_8f14e45f", "return_url": "https://app.example.com/settings/billing"}
   customers.create:
-    args: {"email": "dana.reyes@lumenlabs.dev", "name": "Dana Reyes", "external_id": "usr_8f14e45f", "billing_address": {"country": "US", "line1": "500 Howard St", "city": "San Francisco", "state": "US-CA", "postal_code": "94105"}, "metadata": {"plan_source": "signup-form"}}
+    args: {"email": "customer@example.com", "name": "John Doe", "external_id": "usr_8f14e45f", "billing_address": {"country": "US", "line1": "500 Howard St", "city": "San Francisco", "state": "US-CA", "postal_code": "94105"}, "metadata": {"plan_source": "signup-form"}}
   customers.delete:
     args: {"id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b"}
   customers.deleteByExternalId:
@@ -103,13 +103,13 @@ apiExamples:
   customers.getStateByExternalId:
     args: {"external_id": "usr_8f14e45f"}
   customers.list:
-    args: {"email": "dana.reyes@lumenlabs.dev", "limit": 25}
+    args: {"email": "customer@example.com", "limit": 25}
   customers.listPaymentMethods:
     args: {"id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b"}
   customers.listPaymentMethodsByExternalId:
     args: {"external_id": "usr_8f14e45f"}
   customers.update:
-    args: {"id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b", "name": "Dana Reyes-Okafor", "metadata": {"team": "platform"}}
+    args: {"id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b", "name": "John Doe-Okafor", "metadata": {"team": "platform"}}
   customers.updateByExternalId:
     args: {"external_id": "usr_8f14e45f", "tax_id": "DE123456789"}
   discounts.create:
@@ -141,19 +141,19 @@ apiExamples:
   events.listNames:
     args: {}
   files.completeUpload:
-    args: {"id": "a4c1d9e7-3b2f-4e6a-8d5c-9f0e1b2c3d44", "path": "downloadable/1dbfc517/lumen-cli-2.4.0.tar.gz", "parts": [{"number": 1, "checksum_etag": "\"9b2cf535f27731c974343645a3985328\"", "checksum_sha256_base64": "n4bQgYhMfWWaL+qgxVrQFaO/TxsrC4Is0V1sFbDwCgg="}]}
+    args: {"id": "a4c1d9e7-3b2f-4e6a-8d5c-9f0e1b2c3d44", "path": "downloadable/1dbfc517/example-cli-2.4.0.tar.gz", "parts": [{"number": 1, "checksum_etag": "\"9b2cf535f27731c974343645a3985328\"", "checksum_sha256_base64": "n4bQgYhMfWWaL+qgxVrQFaO/TxsrC4Is0V1sFbDwCgg="}]}
   files.create:
-    args: {"name": "lumen-cli-2.4.0.tar.gz", "mime_type": "application/gzip", "size": 18342510, "service": "downloadable", "upload": {"parts": [{"number": 1, "chunk_start": 0, "chunk_end": 18342510}]}}
+    args: {"name": "example-cli-2.4.0.tar.gz", "mime_type": "application/gzip", "size": 18342510, "service": "downloadable", "upload": {"parts": [{"number": 1, "chunk_start": 0, "chunk_end": 18342510}]}}
   files.delete:
     args: {"id": "a4c1d9e7-3b2f-4e6a-8d5c-9f0e1b2c3d44"}
   files.list:
     args: {}
   files.update:
-    args: {"id": "a4c1d9e7-3b2f-4e6a-8d5c-9f0e1b2c3d44", "name": "lumen-cli-2.4.1.tar.gz", "version": "2.4.1"}
+    args: {"id": "a4c1d9e7-3b2f-4e6a-8d5c-9f0e1b2c3d44", "name": "example-cli-2.4.1.tar.gz", "version": "2.4.1"}
   licenseKeys.activate:
-    args: {"key": "LUMEN-5C1B8F2E-9A4D-4E7B-B3C6-0D8F1A2E4B9C", "organization_id": "1dbfc517-0bbf-4301-9ba8-555ca42b9737", "label": "dana-macbook-pro"}
+    args: {"key": "PRO-5C1B8F2E-9A4D-4E7B-B3C6-0D8F1A2E4B9C", "organization_id": "1dbfc517-0bbf-4301-9ba8-555ca42b9737", "label": "john-macbook-pro"}
   licenseKeys.deactivate:
-    args: {"key": "LUMEN-5C1B8F2E-9A4D-4E7B-B3C6-0D8F1A2E4B9C", "organization_id": "1dbfc517-0bbf-4301-9ba8-555ca42b9737", "activation_id": "f2d4c6b8-0a1e-4c3b-9d5f-7e8a9b0c1d66"}
+    args: {"key": "PRO-5C1B8F2E-9A4D-4E7B-B3C6-0D8F1A2E4B9C", "organization_id": "1dbfc517-0bbf-4301-9ba8-555ca42b9737", "activation_id": "f2d4c6b8-0a1e-4c3b-9d5f-7e8a9b0c1d66"}
   licenseKeys.get:
     args: {"id": "b6e2f1a9-4c3d-4e5f-8a7b-0c1d2e3f4a55"}
   licenseKeys.getActivation:
@@ -165,11 +165,11 @@ apiExamples:
   licenseKeys.update:
     args: {"id": "b6e2f1a9-4c3d-4e5f-8a7b-0c1d2e3f4a55", "limit_activations": 5}
   licenseKeys.validate:
-    args: {"key": "LUMEN-5C1B8F2E-9A4D-4E7B-B3C6-0D8F1A2E4B9C", "organization_id": "1dbfc517-0bbf-4301-9ba8-555ca42b9737", "activation_id": "f2d4c6b8-0a1e-4c3b-9d5f-7e8a9b0c1d66"}
+    args: {"key": "PRO-5C1B8F2E-9A4D-4E7B-B3C6-0D8F1A2E4B9C", "organization_id": "1dbfc517-0bbf-4301-9ba8-555ca42b9737", "activation_id": "f2d4c6b8-0a1e-4c3b-9d5f-7e8a9b0c1d66"}
   members.create:
-    args: {"id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b", "email": "sam.cho@lumenlabs.dev", "name": "Sam Cho", "role": "billing_manager"}
+    args: {"id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b", "email": "member@example.com", "name": "Jane Doe", "role": "billing_manager"}
   members.createByCustomerExternalId:
-    args: {"external_id": "usr_8f14e45f", "email": "dana.reyes@lumenlabs.dev"}
+    args: {"external_id": "usr_8f14e45f", "email": "customer@example.com"}
   members.delete:
     args: {"id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b", "member_id": "2f7c9a1e-6b4d-4e8f-a3c5-1d9b7e5f3a88"}
   members.deleteByExternalId:
@@ -185,7 +185,7 @@ apiExamples:
   members.update:
     args: {"id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b", "member_id": "2f7c9a1e-6b4d-4e8f-a3c5-1d9b7e5f3a88", "role": "billing_manager"}
   members.updateByExternalId:
-    args: {"external_id": "usr_8f14e45f", "member_external_id": "mem_2c9e71", "name": "Sam Cho"}
+    args: {"external_id": "usr_8f14e45f", "member_external_id": "mem_2c9e71", "name": "Jane Doe"}
   meters.create:
     args: {"name": "AI tokens", "filter": {"conjunction": "and", "clauses": [{"property": "name", "operator": "eq", "value": "ai_usage"}]}, "aggregation": {"func": "sum", "property": "tokens"}}
   meters.get:
@@ -217,21 +217,21 @@ apiExamples:
   orders.list:
     args: {"customer_id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b", "limit": 25}
   orders.update:
-    args: {"id": "3e2a6b0c-91b4-4f53-8f8e-0f2c1b6d7a41", "billing_name": "Lumen Labs Inc.", "billing_address": {"country": "US", "line1": "500 Howard St", "city": "San Francisco", "state": "US-CA", "postal_code": "94105"}}
+    args: {"id": "3e2a6b0c-91b4-4f53-8f8e-0f2c1b6d7a41", "billing_name": "Example Inc.", "billing_address": {"country": "US", "line1": "500 Howard St", "city": "San Francisco", "state": "US-CA", "postal_code": "94105"}}
   organizations.create:
-    args: {"name": "Lumen Labs", "slug": "lumen-labs"}
+    args: {"name": "Example Inc", "slug": "example-inc"}
   organizations.get:
     args: {"id": "1dbfc517-0bbf-4301-9ba8-555ca42b9737"}
   organizations.list:
     args: {}
   organizations.update:
-    args: {"id": "1dbfc517-0bbf-4301-9ba8-555ca42b9737", "website": "https://lumenlabs.dev"}
+    args: {"id": "1dbfc517-0bbf-4301-9ba8-555ca42b9737", "website": "https://example.com"}
   payments.get:
     args: {"id": "5b7d9f1a-3c4e-4d6f-b8a0-2c4e6a8c0f57"}
   payments.list:
     args: {}
   products.create:
-    args: {"name": "Lumen CLI Pro", "description": "Unlimited projects and team sync for the Lumen CLI.", "visibility": "private", "recurring_interval": "month", "prices": [{"amount_type": "fixed", "price_amount": 1900, "price_currency": "usd"}]}
+    args: {"name": "Example CLI Pro", "description": "Unlimited projects and team sync for the Example CLI.", "visibility": "private", "recurring_interval": "month", "prices": [{"amount_type": "fixed", "price_amount": 1900, "price_currency": "usd"}]}
   products.delete:
     args: {"id": "d8dd2de1-21b7-4a41-8bc3-ce909c0cfe23"}
   products.get:
@@ -259,7 +259,7 @@ apiExamples:
   webhookDeliveries.list:
     args: {}
   webhookEndpoints.create:
-    args: {"url": "https://app.lumenlabs.dev/api/polar/webhooks", "format": "raw", "api_version": "2026-10", "events": ["order.paid", "subscription.updated", "customer.state_changed"]}
+    args: {"url": "https://app.example.com/api/polar/webhooks", "format": "raw", "api_version": "2026-10", "events": ["order.paid", "subscription.updated", "customer.state_changed"]}
   webhookEndpoints.delete:
     args: {"id": "e1d2c3b4-a5f6-4e7d-8c9b-0a1f2e3d4c22"}
   webhookEndpoints.get:

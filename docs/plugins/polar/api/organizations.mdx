@@ -12,12 +12,12 @@ Part of the [Polar API reference](/plugins/polar/api), which lists every operati
 
 `organizations.create`
 
-Creates an organization owned by the signed-in user. Needs an oauth_2 connection: an organization access token can't create organizations. Body: name (required), slug (required), avatar_url, legal_entity, email, website, socials, country, feature_settings, subscription_settings, and more. Scope: organizations:write.
+Creates an organization owned by the signed-in user. Needs an oauth_2 connection: an organization access token can't create organizations. Body: name (required), slug (required), avatar_url, legal_entity, email, website, socials, details, country, feature_settings, and more. Scope: organizations:write.
 
 **Risk:** `write`
 
 ```ts
-await corsair.polar.api.organizations.create({ name: 'Lumen Labs', slug: 'lumen-labs' });
+await corsair.polar.api.organizations.create({ name: 'Example Inc', slug: 'example-inc' });
 ```
 
 **Input**
@@ -31,6 +31,7 @@ await corsair.polar.api.organizations.create({ name: 'Lumen Labs', slug: 'lumen-
 | `email` | `string \| null` | No | Public support email. |
 | `website` | `string \| null` | No | Official website of the organization. |
 | `socials` | `object[] \| null` | No | Link to social profiles. |
+| `details` | `object \| null` | No | Additional, private, business details Polar needs about active organizations for compliance (KYC). |
 | `country` | `AD \| AE \| AF \| AG \| AI \| AL \| AM \| AO \| AQ \| AR \| AS \| AT \| AU \| AW \| AX \| AZ \| BA \| BB \| BD \| BE \| BF \| BG \| BH \| BI \| BJ \| BL \| BM \| BN \| BO \| BQ \| BR \| BS \| BT \| BV \| BW \| BY \| BZ \| CA \| CC \| CD \| CF \| CG \| CH \| CI \| CK \| CL \| CM \| CN \| CO \| CR \| CV \| CW \| CX \| CY \| CZ \| DE \| DJ \| DK \| DM \| DO \| DZ \| EC \| EE \| EG \| EH \| ER \| ES \| ET \| FI \| FJ \| FK \| FM \| FO \| FR \| GA \| GB \| GD \| GE \| GF \| GG \| GH \| GI \| GL \| GM \| GN \| GP \| GQ \| GR \| GS \| GT \| GU \| GW \| GY \| HK \| HM \| HN \| HR \| HT \| HU \| ID \| IE \| IL \| IM \| IN \| IO \| IQ \| IS \| IT \| JE \| JM \| JO \| JP \| KE \| KG \| KH \| KI \| KM \| KN \| KR \| KW \| KY \| KZ \| LA \| LB \| LC \| LI \| LK \| LR \| LS \| LT \| LU \| LV \| LY \| MA \| MC \| MD \| ME \| MF \| MG \| MH \| MK \| ML \| MM \| MN \| MO \| MP \| MQ \| MR \| MS \| MT \| MU \| MV \| MW \| MX \| MY \| MZ \| NA \| NC \| NE \| NF \| NG \| NI \| NL \| NO \| NP \| NR \| NU \| NZ \| OM \| PA \| PE \| PF \| PG \| PH \| PK \| PL \| PM \| PN \| PR \| PS \| PT \| PW \| PY \| QA \| RE \| RO \| RS \| RW \| SA \| SB \| SC \| SD \| SE \| SG \| SH \| SI \| SJ \| SK \| SL \| SM \| SN \| SO \| SR \| SS \| ST \| SV \| SX \| SZ \| TC \| TD \| TF \| TG \| TH \| TJ \| TK \| TL \| TM \| TN \| TO \| TR \| TT \| TV \| TW \| TZ \| UA \| UG \| UM \| US \| UY \| UZ \| VA \| VC \| VE \| VG \| VI \| VN \| VU \| WF \| WS \| YE \| YT \| ZA \| ZM \| ZW \| null` | No | Two-letter country code (ISO 3166-1 alpha-2). |
 | `feature_settings` | `object \| null` | No | Feature settings that organizations can update themselves. Other feature settings are managed by Polar staff: they're ignored if provided and keep their current value. |
 | `subscription_settings` | `object \| null` | No | — |
@@ -59,6 +60,19 @@ await corsair.polar.api.organizations.create({ name: 'Lumen Labs', slug: 'lumen-
   platform: x | github | facebook | instagram | youtube | tiktok | linkedin | threads | discord | other,
   url: string
 }[] | null
+```
+</Accordion>
+
+<Accordion title="details full type">
+
+```text
+{
+  product_description?: string | null,
+  selling_categories?: string[],
+  pricing_models?: string[],
+  switching?: boolean,
+  switching_from?: paddle | lemon_squeezy | gumroad | stripe | other | null
+} | null
 ```
 </Accordion>
 
@@ -596,12 +610,12 @@ await corsair.polar.api.organizations.list({});
 
 `organizations.update`
 
-Update an organization. Body: name, avatar_url, email, website, socials, country, feature_settings, subscription_settings, customer_email_settings, customer_portal_settings, and more. Scope: organizations:write. Can turn on automatic acceptance of disputes below an amount (each one conceded like disputes.accept), enforce SSO for members (who are locked out without it), turn customer emails off and change how plan changes are prorated and billed.
+Update an organization. Body: name, avatar_url, email, website, socials, details, country, feature_settings, subscription_settings, customer_email_settings, and more. Scope: organizations:write. Can turn on automatic acceptance of disputes below an amount (each one conceded like disputes.accept), enforce SSO for members (who are locked out without it), turn customer emails off and change how plan changes are prorated and billed.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.polar.api.organizations.update({ id: '1dbfc517-0bbf-4301-9ba8-555ca42b9737', website: 'https://lumenlabs.dev' });
+await corsair.polar.api.organizations.update({ id: '1dbfc517-0bbf-4301-9ba8-555ca42b9737', website: 'https://example.com' });
 ```
 
 **Input**
@@ -614,6 +628,7 @@ await corsair.polar.api.organizations.update({ id: '1dbfc517-0bbf-4301-9ba8-555c
 | `email` | `string \| null` | No | Public support email. |
 | `website` | `string \| null` | No | Official website of the organization. |
 | `socials` | `object[] \| null` | No | Links to social profiles. |
+| `details` | `object \| null` | No | Additional, private, business details Polar needs about active organizations for compliance (KYC). |
 | `country` | `AD \| AE \| AF \| AG \| AI \| AL \| AM \| AO \| AQ \| AR \| AS \| AT \| AU \| AW \| AX \| AZ \| BA \| BB \| BD \| BE \| BF \| BG \| BH \| BI \| BJ \| BL \| BM \| BN \| BO \| BQ \| BR \| BS \| BT \| BV \| BW \| BY \| BZ \| CA \| CC \| CD \| CF \| CG \| CH \| CI \| CK \| CL \| CM \| CN \| CO \| CR \| CV \| CW \| CX \| CY \| CZ \| DE \| DJ \| DK \| DM \| DO \| DZ \| EC \| EE \| EG \| EH \| ER \| ES \| ET \| FI \| FJ \| FK \| FM \| FO \| FR \| GA \| GB \| GD \| GE \| GF \| GG \| GH \| GI \| GL \| GM \| GN \| GP \| GQ \| GR \| GS \| GT \| GU \| GW \| GY \| HK \| HM \| HN \| HR \| HT \| HU \| ID \| IE \| IL \| IM \| IN \| IO \| IQ \| IS \| IT \| JE \| JM \| JO \| JP \| KE \| KG \| KH \| KI \| KM \| KN \| KR \| KW \| KY \| KZ \| LA \| LB \| LC \| LI \| LK \| LR \| LS \| LT \| LU \| LV \| LY \| MA \| MC \| MD \| ME \| MF \| MG \| MH \| MK \| ML \| MM \| MN \| MO \| MP \| MQ \| MR \| MS \| MT \| MU \| MV \| MW \| MX \| MY \| MZ \| NA \| NC \| NE \| NF \| NG \| NI \| NL \| NO \| NP \| NR \| NU \| NZ \| OM \| PA \| PE \| PF \| PG \| PH \| PK \| PL \| PM \| PN \| PR \| PS \| PT \| PW \| PY \| QA \| RE \| RO \| RS \| RW \| SA \| SB \| SC \| SD \| SE \| SG \| SH \| SI \| SJ \| SK \| SL \| SM \| SN \| SO \| SR \| SS \| ST \| SV \| SX \| SZ \| TC \| TD \| TF \| TG \| TH \| TJ \| TK \| TL \| TM \| TN \| TO \| TR \| TT \| TV \| TW \| TZ \| UA \| UG \| UM \| US \| UY \| UZ \| VA \| VC \| VE \| VG \| VI \| VN \| VU \| WF \| WS \| YE \| YT \| ZA \| ZM \| ZW \| null` | No | Two-letter country code (ISO 3166-1 alpha-2). |
 | `feature_settings` | `object \| null` | No | Feature settings that organizations can update themselves. Other feature settings are managed by Polar staff: they're ignored if provided and keep their current value. |
 | `subscription_settings` | `object \| null` | No | — |
@@ -633,6 +648,19 @@ await corsair.polar.api.organizations.update({ id: '1dbfc517-0bbf-4301-9ba8-555c
   platform: x | github | facebook | instagram | youtube | tiktok | linkedin | threads | discord | other,
   url: string
 }[] | null
+```
+</Accordion>
+
+<Accordion title="details full type">
+
+```text
+{
+  product_description?: string | null,
+  selling_categories?: string[],
+  pricing_models?: string[],
+  switching?: boolean,
+  switching_from?: paddle | lemon_squeezy | gumroad | stripe | other | null
+} | null
 ```
 </Accordion>
 

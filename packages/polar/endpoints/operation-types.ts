@@ -924,6 +924,25 @@ export type PolarOrganizationCustomerPortalSettingsInput = {
 	customer?: PolarCustomerPortalCustomerSettingsInput;
 };
 
+export type PolarOrganizationDetailsInput = {
+	/** Description of digital products being sold. */
+	product_description?: string | null;
+	/** Categories of products being sold. */
+	selling_categories?: Array<string>;
+	/** Pricing models used by the organization. */
+	pricing_models?: Array<string>;
+	/** Switching from another platform? */
+	switching?: boolean;
+	/** Which platform the organization is migrating from. */
+	switching_from?:
+		| 'paddle'
+		| 'lemon_squeezy'
+		| 'gumroad'
+		| 'stripe'
+		| 'other'
+		| null;
+};
+
 export type PolarOrganizationDisputeSettingsUpdateInput = {
 	/** Concede disputes below this amount, in USD cents, without asking the organization. A dispute charged in another currency converts at the rate its payment settled at. `null` turns it off. The disputed amount and the processor's dispute fee are still deducted. */
 	auto_accept_below_amount?: number | null;
@@ -9233,6 +9252,8 @@ export type PolarOperationInputs = {
 		website?: string | null;
 		/** Link to social profiles. */
 		socials?: Array<PolarOrganizationSocialLinkInput> | null;
+		/** Additional, private, business details Polar needs about active organizations for compliance (KYC). */
+		details?: PolarOrganizationDetailsInput | null;
 		/** Two-letter country code (ISO 3166-1 alpha-2). */
 		country?:
 			| 'AD'
@@ -9514,6 +9535,8 @@ export type PolarOperationInputs = {
 		website?: string | null;
 		/** Links to social profiles. */
 		socials?: Array<PolarOrganizationSocialLinkInput> | null;
+		/** Additional, private, business details Polar needs about active organizations for compliance (KYC). */
+		details?: PolarOrganizationDetailsInput | null;
 		/** Two-letter country code (ISO 3166-1 alpha-2). */
 		country?:
 			| 'AD'
@@ -10120,46 +10143,54 @@ export type PolarOperationInputs = {
 	};
 };
 
+/** A 2xx answered with no body: a success on every route (Y105). */
+export type PolarEmptyAnswer = {
+	/** Polar accepted the call; it answered with no body. */
+	success: true;
+};
+
 export type PolarOperationOutputs = {
-	'benefitGrants.list': PolarListResourceBenefitGrant;
-	'benefits.create': PolarBenefit;
+	'benefitGrants.list': PolarListResourceBenefitGrant | PolarEmptyAnswer;
+	'benefits.create': PolarBenefit | PolarEmptyAnswer;
 	'benefits.delete': {
 		/** Polar accepted the call; it answered with no body. */
 		success: true;
 	};
-	'benefits.get': PolarBenefit;
-	'benefits.list': PolarListResourceBenefit;
-	'benefits.listFiles': PolarListResourceBenefitDownloadableFile;
-	'benefits.listGrants': PolarListResourceBenefitGrant;
-	'benefits.update': PolarBenefit;
-	'checkoutLinks.create': PolarCheckoutLink;
+	'benefits.get': PolarBenefit | PolarEmptyAnswer;
+	'benefits.list': PolarListResourceBenefit | PolarEmptyAnswer;
+	'benefits.listFiles':
+		| PolarListResourceBenefitDownloadableFile
+		| PolarEmptyAnswer;
+	'benefits.listGrants': PolarListResourceBenefitGrant | PolarEmptyAnswer;
+	'benefits.update': PolarBenefit | PolarEmptyAnswer;
+	'checkoutLinks.create': PolarCheckoutLink | PolarEmptyAnswer;
 	'checkoutLinks.delete': {
 		/** Polar accepted the call; it answered with no body. */
 		success: true;
 	};
-	'checkoutLinks.get': PolarCheckoutLink;
-	'checkoutLinks.list': PolarListResourceCheckoutLink;
-	'checkoutLinks.update': PolarCheckoutLink;
-	'checkouts.create': PolarCheckout;
-	'checkouts.get': PolarCheckout;
-	'checkouts.list': PolarListResourceCheckout;
-	'checkouts.update': PolarCheckout;
-	'customFields.create': PolarCustomField;
+	'checkoutLinks.get': PolarCheckoutLink | PolarEmptyAnswer;
+	'checkoutLinks.list': PolarListResourceCheckoutLink | PolarEmptyAnswer;
+	'checkoutLinks.update': PolarCheckoutLink | PolarEmptyAnswer;
+	'checkouts.create': PolarCheckout | PolarEmptyAnswer;
+	'checkouts.get': PolarCheckout | PolarEmptyAnswer;
+	'checkouts.list': PolarListResourceCheckout | PolarEmptyAnswer;
+	'checkouts.update': PolarCheckout | PolarEmptyAnswer;
+	'customFields.create': PolarCustomField | PolarEmptyAnswer;
 	'customFields.delete': {
 		/** Polar accepted the call; it answered with no body. */
 		success: true;
 	};
-	'customFields.get': PolarCustomField;
-	'customFields.list': PolarListResourceCustomField;
-	'customFields.update': PolarCustomField;
-	'customerMeters.get': PolarCustomerMeter;
-	'customerMeters.list': PolarListResourceCustomerMeter;
-	'customerSeats.assign': PolarCustomerSeat;
-	'customerSeats.list': PolarSeatsList;
-	'customerSeats.resendInvitation': PolarCustomerSeat;
-	'customerSeats.revoke': PolarCustomerSeat;
-	'customerSessions.create': PolarCustomerSession;
-	'customers.create': PolarCustomer;
+	'customFields.get': PolarCustomField | PolarEmptyAnswer;
+	'customFields.list': PolarListResourceCustomField | PolarEmptyAnswer;
+	'customFields.update': PolarCustomField | PolarEmptyAnswer;
+	'customerMeters.get': PolarCustomerMeter | PolarEmptyAnswer;
+	'customerMeters.list': PolarListResourceCustomerMeter | PolarEmptyAnswer;
+	'customerSeats.assign': PolarCustomerSeat | PolarEmptyAnswer;
+	'customerSeats.list': PolarSeatsList | PolarEmptyAnswer;
+	'customerSeats.resendInvitation': PolarCustomerSeat | PolarEmptyAnswer;
+	'customerSeats.revoke': PolarCustomerSeat | PolarEmptyAnswer;
+	'customerSessions.create': PolarCustomerSession | PolarEmptyAnswer;
+	'customers.create': PolarCustomer | PolarEmptyAnswer;
 	'customers.delete': {
 		/** Polar accepted the call; it answered with no body. */
 		success: true;
@@ -10168,55 +10199,60 @@ export type PolarOperationOutputs = {
 		/** Polar accepted the call; it answered with no body. */
 		success: true;
 	};
-	'customers.get': PolarCustomer;
-	'customers.getByExternalId': PolarCustomer;
-	'customers.getState': PolarCustomerState;
-	'customers.getStateByExternalId': PolarCustomerState;
-	'customers.list': PolarListResourceCustomer;
-	'customers.listPaymentMethods': PolarListResourcePaymentMethod;
-	'customers.listPaymentMethodsByExternalId': PolarListResourcePaymentMethod;
-	'customers.update': PolarCustomer;
-	'customers.updateByExternalId': PolarCustomer;
-	'discounts.create': PolarDiscount;
+	'customers.get': PolarCustomer | PolarEmptyAnswer;
+	'customers.getByExternalId': PolarCustomer | PolarEmptyAnswer;
+	'customers.getState': PolarCustomerState | PolarEmptyAnswer;
+	'customers.getStateByExternalId': PolarCustomerState | PolarEmptyAnswer;
+	'customers.list': PolarListResourceCustomer | PolarEmptyAnswer;
+	'customers.listPaymentMethods':
+		| PolarListResourcePaymentMethod
+		| PolarEmptyAnswer;
+	'customers.listPaymentMethodsByExternalId':
+		| PolarListResourcePaymentMethod
+		| PolarEmptyAnswer;
+	'customers.update': PolarCustomer | PolarEmptyAnswer;
+	'customers.updateByExternalId': PolarCustomer | PolarEmptyAnswer;
+	'discounts.create': PolarDiscount | PolarEmptyAnswer;
 	'discounts.delete': {
 		/** Polar accepted the call; it answered with no body. */
 		success: true;
 	};
-	'discounts.get': PolarDiscount;
-	'discounts.list': PolarListResourceDiscount;
-	'discounts.update': PolarDiscount;
-	'disputes.accept': PolarDispute;
-	'disputes.get': PolarDispute;
-	'disputes.list': PolarListResourceDispute;
-	'eventTypes.list': PolarListResourceEventTypeWithStats;
-	'eventTypes.update': PolarEventType;
-	'events.get': PolarEvent;
-	'events.ingest': PolarEventsIngestResponse;
+	'discounts.get': PolarDiscount | PolarEmptyAnswer;
+	'discounts.list': PolarListResourceDiscount | PolarEmptyAnswer;
+	'discounts.update': PolarDiscount | PolarEmptyAnswer;
+	'disputes.accept': PolarDispute | PolarEmptyAnswer;
+	'disputes.get': PolarDispute | PolarEmptyAnswer;
+	'disputes.list': PolarListResourceDispute | PolarEmptyAnswer;
+	'eventTypes.list': PolarListResourceEventTypeWithStats | PolarEmptyAnswer;
+	'eventTypes.update': PolarEventType | PolarEmptyAnswer;
+	'events.get': PolarEvent | PolarEmptyAnswer;
+	'events.ingest': PolarEventsIngestResponse | PolarEmptyAnswer;
 	'events.list':
 		| PolarListResourceEvent
-		| PolarListResourceWithCursorPaginationEvent;
-	'events.listNames': PolarListResourceEventName;
-	'files.completeUpload': PolarFileRead;
-	'files.create': PolarFileUpload;
+		| PolarListResourceWithCursorPaginationEvent
+		| PolarEmptyAnswer;
+	'events.listNames': PolarListResourceEventName | PolarEmptyAnswer;
+	'files.completeUpload': PolarFileRead | PolarEmptyAnswer;
+	'files.create': PolarFileUpload | PolarEmptyAnswer;
 	'files.delete': {
 		/** Polar accepted the call; it answered with no body. */
 		success: true;
 	};
-	'files.list': PolarListResourceFileRead;
-	'files.update': PolarFileRead;
-	'licenseKeys.activate': PolarLicenseKeyActivationCreated;
+	'files.list': PolarListResourceFileRead | PolarEmptyAnswer;
+	'files.update': PolarFileRead | PolarEmptyAnswer;
+	'licenseKeys.activate': PolarLicenseKeyActivationCreated | PolarEmptyAnswer;
 	'licenseKeys.deactivate': {
 		/** Polar accepted the call; it answered with no body. */
 		success: true;
 	};
-	'licenseKeys.get': PolarLicenseKeyWithActivations;
-	'licenseKeys.getActivation': PolarLicenseKeyActivationRead;
-	'licenseKeys.list': PolarListResourceLicenseKeyRead;
-	'licenseKeys.rotate': PolarRotatedLicenseKey;
-	'licenseKeys.update': PolarLicenseKeyRead;
-	'licenseKeys.validate': PolarValidatedLicenseKey;
-	'members.create': PolarMember;
-	'members.createByCustomerExternalId': PolarMember;
+	'licenseKeys.get': PolarLicenseKeyWithActivations | PolarEmptyAnswer;
+	'licenseKeys.getActivation': PolarLicenseKeyActivationRead | PolarEmptyAnswer;
+	'licenseKeys.list': PolarListResourceLicenseKeyRead | PolarEmptyAnswer;
+	'licenseKeys.rotate': PolarRotatedLicenseKey | PolarEmptyAnswer;
+	'licenseKeys.update': PolarLicenseKeyRead | PolarEmptyAnswer;
+	'licenseKeys.validate': PolarValidatedLicenseKey | PolarEmptyAnswer;
+	'members.create': PolarMember | PolarEmptyAnswer;
+	'members.createByCustomerExternalId': PolarMember | PolarEmptyAnswer;
 	'members.delete': {
 		/** Polar accepted the call; it answered with no body. */
 		success: true;
@@ -10225,63 +10261,65 @@ export type PolarOperationOutputs = {
 		/** Polar accepted the call; it answered with no body. */
 		success: true;
 	};
-	'members.get': PolarMember;
-	'members.getByExternalId': PolarMember;
-	'members.list': PolarListResourceMember;
-	'members.listByCustomerExternalId': PolarListResourceMember;
-	'members.update': PolarMember;
-	'members.updateByExternalId': PolarMember;
-	'meters.create': PolarMeter;
-	'meters.get': PolarMeter;
-	'meters.getQuantities': PolarMeterQuantities;
-	'meters.list': PolarListResourceMeter;
-	'meters.update': PolarMeter;
-	'metrics.get': PolarMetricsResponse;
-	'metrics.getLimits': PolarMetricsLimits;
-	'orders.create': PolarOrder;
+	'members.get': PolarMember | PolarEmptyAnswer;
+	'members.getByExternalId': PolarMember | PolarEmptyAnswer;
+	'members.list': PolarListResourceMember | PolarEmptyAnswer;
+	'members.listByCustomerExternalId':
+		| PolarListResourceMember
+		| PolarEmptyAnswer;
+	'members.update': PolarMember | PolarEmptyAnswer;
+	'members.updateByExternalId': PolarMember | PolarEmptyAnswer;
+	'meters.create': PolarMeter | PolarEmptyAnswer;
+	'meters.get': PolarMeter | PolarEmptyAnswer;
+	'meters.getQuantities': PolarMeterQuantities | PolarEmptyAnswer;
+	'meters.list': PolarListResourceMeter | PolarEmptyAnswer;
+	'meters.update': PolarMeter | PolarEmptyAnswer;
+	'metrics.get': PolarMetricsResponse | PolarEmptyAnswer;
+	'metrics.getLimits': PolarMetricsLimits | PolarEmptyAnswer;
+	'orders.create': PolarOrder | PolarEmptyAnswer;
 	'orders.export': FileOutput;
-	'orders.finalize': PolarOrder;
-	'orders.generateInvoice': PolarJsonValue;
-	'orders.get': PolarOrder;
-	'orders.getInvoice': PolarOrderInvoice;
+	'orders.finalize': PolarOrder | PolarEmptyAnswer;
+	'orders.generateInvoice': PolarJsonValue | PolarEmptyAnswer;
+	'orders.get': PolarOrder | PolarEmptyAnswer;
+	'orders.getInvoice': PolarOrderInvoice | PolarEmptyAnswer;
 	'orders.getReceipt':
 		| PolarOrderReceipt
 		| {
 				/** Polar accepted the call; it answered with no body. */ success: true;
 		  };
-	'orders.list': PolarListResourceOrder;
-	'orders.update': PolarOrder;
-	'organizations.create': PolarOrganization;
-	'organizations.get': PolarOrganization;
-	'organizations.list': PolarListResourceOrganization;
-	'organizations.update': PolarOrganization;
-	'payments.get': PolarPayment;
-	'payments.list': PolarListResourcePayment;
-	'products.create': PolarProduct;
+	'orders.list': PolarListResourceOrder | PolarEmptyAnswer;
+	'orders.update': PolarOrder | PolarEmptyAnswer;
+	'organizations.create': PolarOrganization | PolarEmptyAnswer;
+	'organizations.get': PolarOrganization | PolarEmptyAnswer;
+	'organizations.list': PolarListResourceOrganization | PolarEmptyAnswer;
+	'organizations.update': PolarOrganization | PolarEmptyAnswer;
+	'payments.get': PolarPayment | PolarEmptyAnswer;
+	'payments.list': PolarListResourcePayment | PolarEmptyAnswer;
+	'products.create': PolarProduct | PolarEmptyAnswer;
 	'products.delete': {
 		/** Polar accepted the call; it answered with no body. */
 		success: true;
 	};
-	'products.get': PolarProduct;
-	'products.list': PolarListResourceProduct;
-	'products.update': PolarProduct;
-	'products.updateBenefits': PolarProduct;
-	'refunds.create': PolarRefund;
-	'refunds.list': PolarListResourceRefund;
-	'subscriptions.create': PolarSubscription;
-	'subscriptions.get': PolarSubscription;
-	'subscriptions.list': PolarListResourceSubscription;
-	'subscriptions.revoke': PolarSubscription;
-	'subscriptions.update': PolarSubscription;
-	'webhookDeliveries.list': PolarListResourceWebhookDelivery;
-	'webhookEndpoints.create': PolarWebhookEndpoint;
+	'products.get': PolarProduct | PolarEmptyAnswer;
+	'products.list': PolarListResourceProduct | PolarEmptyAnswer;
+	'products.update': PolarProduct | PolarEmptyAnswer;
+	'products.updateBenefits': PolarProduct | PolarEmptyAnswer;
+	'refunds.create': PolarRefund | PolarEmptyAnswer;
+	'refunds.list': PolarListResourceRefund | PolarEmptyAnswer;
+	'subscriptions.create': PolarSubscription | PolarEmptyAnswer;
+	'subscriptions.get': PolarSubscription | PolarEmptyAnswer;
+	'subscriptions.list': PolarListResourceSubscription | PolarEmptyAnswer;
+	'subscriptions.revoke': PolarSubscription | PolarEmptyAnswer;
+	'subscriptions.update': PolarSubscription | PolarEmptyAnswer;
+	'webhookDeliveries.list': PolarListResourceWebhookDelivery | PolarEmptyAnswer;
+	'webhookEndpoints.create': PolarWebhookEndpoint | PolarEmptyAnswer;
 	'webhookEndpoints.delete': {
 		/** Polar accepted the call; it answered with no body. */
 		success: true;
 	};
-	'webhookEndpoints.get': PolarWebhookEndpoint;
-	'webhookEndpoints.list': PolarListResourceWebhookEndpoint;
-	'webhookEndpoints.resetSecret': PolarWebhookEndpoint;
-	'webhookEndpoints.update': PolarWebhookEndpoint;
-	'webhookEvents.redeliver': PolarJsonValue;
+	'webhookEndpoints.get': PolarWebhookEndpoint | PolarEmptyAnswer;
+	'webhookEndpoints.list': PolarListResourceWebhookEndpoint | PolarEmptyAnswer;
+	'webhookEndpoints.resetSecret': PolarWebhookEndpoint | PolarEmptyAnswer;
+	'webhookEndpoints.update': PolarWebhookEndpoint | PolarEmptyAnswer;
+	'webhookEvents.redeliver': PolarJsonValue | PolarEmptyAnswer;
 };

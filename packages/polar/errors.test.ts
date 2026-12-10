@@ -64,7 +64,7 @@ describe("Polar's documented errors", () => {
 		],
 		[
 			'products.update',
-			{ id: PRODUCT, name: 'Lumen CLI Pro' },
+			{ id: PRODUCT, name: 'Example CLI Pro' },
 			403,
 			{
 				error: 'NotPermitted',
@@ -141,12 +141,12 @@ describe("Polar's documented errors", () => {
 					type: 'missing',
 					loc: ['body', 'organization_id'],
 					msg: 'Field required',
-					input: { name: 'Lumen CLI Pro' },
+					input: { name: 'Example CLI Pro' },
 				},
 			],
 		});
 		const error = await failure('products.create', {
-			name: 'Lumen CLI Pro',
+			name: 'Example CLI Pro',
 			recurring_interval: 'month',
 			prices: [
 				{ amount_type: 'fixed', price_amount: 1900, price_currency: 'usd' },
@@ -228,8 +228,8 @@ describe("Polar's documented errors", () => {
 					external_customer_id: 'usr_8f14e45f',
 					metadata: {
 						_llm: {
-							vendor: 'lumen',
-							model: 'lumen-large',
+							vendor: 'example',
+							model: 'example-large',
 							input_tokens: 12,
 							output_tokens: 64,
 							total_tokens: 70,
@@ -355,11 +355,11 @@ describe('rebuilt errors', () => {
 				method: 'PATCH',
 				url: '/customers/{id}',
 				path: { id: CUSTOMER },
-				body: { name: 'Dana Reyes', email: 'dana.reyes@lumenlabs.dev' },
+				body: { name: 'John Doe', email: 'customer@example.com' },
 			},
 			{
 				error: 'AmbiguousExternalCustomerID',
-				detail: `Dana Reyes conflicts with sam.cho@lumenlabs.dev (+1 415-555-0142, 415.555.0123) on ${CUSTOMER} (${KEY})`,
+				detail: `John Doe conflicts with member@example.com (+1 415-555-0142, 415.555.0123) on ${CUSTOMER} (${KEY})`,
 			},
 		);
 		expect(error.message).toBe(
@@ -367,16 +367,16 @@ describe('rebuilt errors', () => {
 		);
 		expect(error.url).toBe(`${POLAR_API_BASE}/customers/{id}`);
 		expect(error.request.headers).toBeUndefined();
-		expect(JSON.stringify(error.request)).not.toContain('Dana');
+		expect(JSON.stringify(error.request)).not.toContain('John');
 		expect(JSON.stringify(error)).not.toContain(KEY);
 	});
 
 	it('scans a long error body quickly', () => {
 		const started = Date.now();
 		const error = rebuilt(
-			{ method: 'POST', url: '/customers/', body: { name: 'Lumen Labs' } },
+			{ method: 'POST', url: '/customers/', body: { name: 'Example Inc' } },
 			{
-				detail: `dana.reyes@Lumen.example is already a customer ${'a'.repeat(40_000)}`,
+				detail: `customer@Example.test is already a customer ${'a'.repeat(40_000)}`,
 			},
 		);
 		expect(Date.now() - started).toBeLessThan(process.env.CI ? 10_000 : 500);
@@ -412,5 +412,83 @@ describe('429 retries (core would sleep any Retry-After in full)', () => {
 		expect(polarRetryWaitMs(limited(), 2)).toBe(2000);
 		expect(polarRetryWaitMs(limited(), 3)).toBe(4000);
 		expect(polarRetryWaitMs(limited(), 4)).toBeUndefined();
+	});
+});
+
+describe('review 6 rules (Y106, Y115, Y117)', () => {
+	it('keeps the message whole when a sent identifier or name is only a space (Y106)', async () => {
+		// A value with no letter or digit matched all over the message: every
+		// space, every ` - ` and the gap before the full stop became [REDACTED].
+		answer(404, {
+			error: 'ResourceNotFound',
+			detail: 'Customer with external ID   not found - check the id.',
+		});
+		const lookup = await failure('customers.getByExternalId', {
+			external_id: ' ',
+		});
+		expect(lookup.message).toBe(
+			'Polar 404: Customer with external ID   not found - check the id. (ResourceNotFound)',
+		);
+		answer(422, {
+			detail: [
+				{
+					type: 'value_error',
+					loc: ['body', 'name'],
+					msg: "Value error, name ' ' is blank - send a name or leave it out",
+				},
+			],
+		});
+		const named = await failure('customers.create', {
+			email: 'customer@example.com',
+			name: ' ',
+		});
+		expect(named.message).toBe(
+			"Polar 422: name: Value error, name ' ' is blank - send a name or leave it out",
+		);
+	});
+
+	it("scrubs a webhook URL's secret query value on its own, reordered or encoded (Y115)", async () => {
+		// The whole URL is a sent value too, but Polar may echo it with its query
+		// reordered (the secret decoded) or the secret alone, still encoded.
+		const secret = 'q9Xv2L/mT7+rWc4=';
+		const encoded = encodeURIComponent(secret);
+		answer(422, {
+			detail: [
+				{
+					type: 'value_error',
+					loc: ['body', 'url'],
+					msg: `Value error, https://hooks.example.com/in?team=ops&secret=${secret} did not answer (sent secret=${encoded})`,
+				},
+			],
+		});
+		const error = await failure('webhookEndpoints.create', {
+			url: `https://hooks.example.com/in?secret=${encoded}&team=ops`,
+			format: 'raw',
+			events: ['order.paid'],
+		});
+		expect(error.message).not.toContain('q9Xv2L');
+		expect(error.message).toBe(
+			'Polar 422: url: Value error, https://hooks.example.com/in?team=ops&secret=[REDACTED] did not answer (sent secret=[REDACTED])',
+		);
+	});
+
+	it("keeps only Polar's own address out of a sent value that holds one (Y117)", async () => {
+		answer(422, {
+			detail: [
+				{
+					type: 'value_error',
+					loc: ['body', 'name'],
+					msg: 'Value error, Private Client support@polar.sh is not a name; Northwind.polar.sh.evil.net is not a host; write to support@polar.sh',
+				},
+			],
+		});
+		const error = await failure('customers.create', {
+			email: 'customer@example.com',
+			name: 'Private Client support@polar.sh',
+			metadata: { site: 'Northwind.polar.sh.evil.net' },
+		});
+		expect(error.message).toBe(
+			'Polar 422: name: Value error, [REDACTED]support@polar.sh is not a name; [REDACTED] is not a host; write to support@polar.sh',
+		);
 	});
 });

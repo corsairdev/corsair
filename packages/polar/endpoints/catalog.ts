@@ -810,7 +810,7 @@ export const polarEndpointMeta = {
 	'organizations.create': {
 		riskLevel: 'write',
 		description:
-			"Creates an organization owned by the signed-in user. Needs an oauth_2 connection: an organization access token can't create organizations. Body: name (required), slug (required), avatar_url, legal_entity, email, website, socials, country, feature_settings, subscription_settings, and more. Scope: organizations:write.",
+			"Creates an organization owned by the signed-in user. Needs an oauth_2 connection: an organization access token can't create organizations. Body: name (required), slug (required), avatar_url, legal_entity, email, website, socials, details, country, feature_settings, and more. Scope: organizations:write.",
 	},
 	'organizations.get': {
 		riskLevel: 'read',
@@ -825,7 +825,7 @@ export const polarEndpointMeta = {
 	'organizations.update': {
 		riskLevel: 'destructive',
 		description:
-			'Update an organization. Body: name, avatar_url, email, website, socials, country, feature_settings, subscription_settings, customer_email_settings, customer_portal_settings, and more. Scope: organizations:write. Can turn on automatic acceptance of disputes below an amount (each one conceded like disputes.accept), enforce SSO for members (who are locked out without it), turn customer emails off and change how plan changes are prorated and billed.',
+			'Update an organization. Body: name, avatar_url, email, website, socials, details, country, feature_settings, subscription_settings, customer_email_settings, and more. Scope: organizations:write. Can turn on automatic acceptance of disputes below an amount (each one conceded like disputes.accept), enforce SSO for members (who are locked out without it), turn customer emails off and change how plan changes are prorated and billed.',
 	},
 	'payments.get': {
 		riskLevel: 'read',

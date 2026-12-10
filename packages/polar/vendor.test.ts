@@ -5,7 +5,10 @@ import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { createPolarOperation } from './endpoints';
 import { polarEndpointMeta } from './endpoints/catalog';
-import type { PolarOperationOutputs } from './endpoints/operation-types';
+import type {
+	PolarEmptyAnswer,
+	PolarOperationOutputs,
+} from './endpoints/operation-types';
 import type { PolarContext } from './index';
 import { POLAR_DEFAULT_SCOPES, polar } from './index';
 
@@ -57,16 +60,16 @@ beforeEach(() => {
 afterEach(() => jest.restoreAllMocks());
 
 // The customer object on the Get Customer page, trimmed to the fields the tests read.
-const DANA = {
+const JOHN = {
 	id: CUSTOMER,
 	created_at: '2026-11-02T09:14:00Z',
 	modified_at: null,
 	metadata: { plan_source: 'signup-form' },
 	external_id: 'usr_8f14e45f',
-	email: 'dana.reyes@lumenlabs.dev',
+	email: 'customer@example.com',
 	email_verified: true,
 	type: 'individual',
-	name: 'Dana Reyes',
+	name: 'John Doe',
 	billing_address: { country: 'US', postal_code: '94105' },
 	tax_id: null,
 	organization_id: ORG,
@@ -78,19 +81,19 @@ const DANA = {
 describe('Polar API', () => {
 	it('lists customers one page at a time', async () => {
 		const page = {
-			items: [DANA],
+			items: [JOHN],
 			pagination: { total_count: 31, max_page: 2 },
 		};
 		respond([200, page]);
 		const result = await createPolarOperation('customers.list')(context(), {
-			email: 'dana.reyes@lumenlabs.dev',
+			email: 'customer@example.com',
 			page: 2,
 			limit: 25,
 		});
 		const url = new URL(String(sent[0]?.url));
 		expect(`${url.origin}${url.pathname}`).toBe(`${API}/customers/`);
 		expect(Object.fromEntries(url.searchParams)).toEqual({
-			email: 'dana.reyes@lumenlabs.dev',
+			email: 'customer@example.com',
 			page: '2',
 			limit: '25',
 		});
@@ -99,7 +102,7 @@ describe('Polar API', () => {
 	});
 
 	it('sends the token and the API version on every call', async () => {
-		respond([200, DANA]);
+		respond([200, JOHN]);
 		await createPolarOperation('customers.get')(context(), { id: CUSTOMER });
 		expect(sent[0]?.url).toBe(`${API}/customers/${CUSTOMER}`);
 		expect(sent[0]?.headers.get('authorization')).toBe(`Bearer ${KEY}`);
@@ -108,7 +111,7 @@ describe('Polar API', () => {
 	});
 
 	it('sends an account stored as sandbox to sandbox-api.polar.sh', async () => {
-		respond([200, DANA]);
+		respond([200, JOHN]);
 		await createPolarOperation('customers.get')(context('sandbox'), {
 			id: CUSTOMER,
 		});
@@ -134,20 +137,20 @@ describe('Polar API', () => {
 		]);
 		const result = await createPolarOperation('checkouts.create')(context(), {
 			products: [PRODUCT],
-			customer_email: 'dana.reyes@lumenlabs.dev',
+			customer_email: 'customer@example.com',
 			external_customer_id: 'usr_8f14e45f',
 			success_url:
-				'https://app.lumenlabs.dev/billing/success?checkout_id={CHECKOUT_ID}',
+				'https://app.example.com/billing/success?checkout_id={CHECKOUT_ID}',
 		});
 		expect(sent[0]?.method).toBe('POST');
 		expect(sent[0]?.url).toBe(`${API}/checkouts/`);
 		expect(sent[0]?.headers.get('content-type')).toBe('application/json');
 		expect(JSON.parse(String(sent[0]?.body))).toEqual({
 			products: [PRODUCT],
-			customer_email: 'dana.reyes@lumenlabs.dev',
+			customer_email: 'customer@example.com',
 			external_customer_id: 'usr_8f14e45f',
 			success_url:
-				'https://app.lumenlabs.dev/billing/success?checkout_id={CHECKOUT_ID}',
+				'https://app.example.com/billing/success?checkout_id={CHECKOUT_ID}',
 		});
 		expect(result).not.toHaveProperty('client_secret');
 		expect(result).toMatchObject({
@@ -189,26 +192,26 @@ describe('Polar API', () => {
 					{
 						type: 'value_error',
 						loc: ['body', 'customer_email'],
-						msg: 'value is not a valid email address',
-						input: 'dana.reyes@lumenlabs',
+						msg: 'value is not a valid email address: The part after the @-sign is a special-use or reserved name that cannot be used with email.',
+						input: 'customer@example.invalid',
 					},
 				],
 			},
 		]);
 		const error = (await createPolarOperation('checkouts.create')(context(), {
 			products: [PRODUCT],
-			customer_email: 'dana.reyes@lumenlabs',
+			customer_email: 'customer@example.invalid',
 		}).catch((caught: unknown) => caught)) as ApiError;
 		expect(error.status).toBe(422);
 		expect(error.message).toBe(
-			'Polar 422: customer_email: value is not a valid email address',
+			'Polar 422: customer_email: value is not a valid email address: The part after the @-sign is a special-use or reserved name that cannot be used with email.',
 		);
-		expect(JSON.stringify(error.body)).not.toContain('dana.reyes');
+		expect(JSON.stringify(error.body)).not.toContain('customer@example');
 	});
 
 	// Polar documents only the Retry-After header on a 429, no body.
 	it('retries a 429 after its Retry-After, and fails at once past a minute', async () => {
-		respond([429, undefined, { 'retry-after': '0' }], [200, DANA]);
+		respond([429, undefined, { 'retry-after': '0' }], [200, JOHN]);
 		await expect(
 			createPolarOperation('customers.get')(context(), { id: CUSTOMER }),
 		).resolves.toMatchObject({ id: CUSTOMER });
@@ -248,7 +251,7 @@ describe('Polar API', () => {
 			200,
 			{
 				id: '0c7e2a9d-4b1f-4e6c-8a3d-5f9b1e7c2a40',
-				url: 'https://app.lumenlabs.dev/webhooks/polar',
+				url: 'https://app.example.com/webhooks/polar',
 				format: 'raw',
 				secret: 'whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw',
 				organization_id: ORG,
@@ -270,7 +273,7 @@ describe('Polar API', () => {
 			organization_id: ORG,
 			customer_id: CUSTOMER,
 			benefit_id: '7b1f4f38-6a3c-4f0d-a5f6-3c2b2d8a9e10',
-			key: 'LUMEN-5C1B8F2E-9A4D-4E7B-B3C6-0D8F1A2E4B9C',
+			key: 'PRO-5C1B8F2E-9A4D-4E7B-B3C6-0D8F1A2E4B9C',
 			display_key: '****-4B9C',
 			status: 'granted',
 			limit_activations: 3,
@@ -279,7 +282,7 @@ describe('Polar API', () => {
 		};
 		const rotated = {
 			...key,
-			key: 'LUMEN-0A7D3C1E-6B2F-4D8A-9E5C-1F4B7D2A8C6E',
+			key: 'PRO-0A7D3C1E-6B2F-4D8A-9E5C-1F4B7D2A8C6E',
 			display_key: '****-8C6E',
 		};
 		respond(
@@ -313,7 +316,7 @@ describe('Polar API', () => {
 			benefit_id: '7b1f4f38-6a3c-4f0d-a5f6-3c2b2d8a9e10',
 			is_granted: true,
 			properties: {
-				user_provided_key: 'LUMEN-5C1B8F2E-9A4D-4E7B-B3C6-0D8F1A2E4B9C',
+				user_provided_key: 'PRO-5C1B8F2E-9A4D-4E7B-B3C6-0D8F1A2E4B9C',
 				license_key_id: 'b6e2f1a9-4c3d-4e5f-8a7b-0c1d2e3f4a55',
 				display_key: '****-4B9C',
 			},
@@ -323,7 +326,7 @@ describe('Polar API', () => {
 			[
 				200,
 				{
-					...DANA,
+					...JOHN,
 					granted_benefits: [{ ...grant, benefit_type: 'license_keys' }],
 				},
 			],
@@ -360,7 +363,7 @@ describe('Polar API', () => {
 					{
 						...endpoint,
 						format: 'raw',
-						url: 'https://app.lumenlabs.dev/webhooks/polar?token=f3a9c1',
+						url: 'https://app.example.com/webhooks/polar?token=f3a9c1',
 					},
 				],
 				pagination: { total_count: 2, max_page: 1 },
@@ -375,16 +378,16 @@ describe('Polar API', () => {
 		expect(result).toMatchObject({
 			items: [
 				{ format: 'slack', url: 'https://hooks.slack.com/…' },
-				{ format: 'raw', url: 'https://app.lumenlabs.dev/…' },
+				{ format: 'raw', url: 'https://app.example.com/…' },
 			],
 		});
 	});
 
 	it('refuses an unknown key inside a request object before sending (Y36)', async () => {
-		respond([201, DANA]);
+		respond([201, JOHN]);
 		await expect(
 			createPolarOperation('customers.create')(context(), {
-				email: 'dana.reyes@lumenlabs.dev',
+				email: 'customer@example.com',
 				billing_address: {
 					country: 'US',
 					postal_code: '94105',
@@ -399,7 +402,7 @@ describe('Polar API', () => {
 	});
 
 	it("keeps zod's reason for a wrong input type, without the value (Y47)", async () => {
-		respond([200, DANA]);
+		respond([200, JOHN]);
 		const error = await createPolarOperation('customers.list')(context(), {
 			limit: 'twenty-five',
 		} as never).catch((caught: unknown) => caught);
@@ -451,7 +454,7 @@ describe('Polar API', () => {
 			} as never),
 		).rejects.toThrow(
 			// The two event shapes are a union: zod names the event, not the field.
-			/^Invalid input for polar events\.ingest: events\.0: Invalid input$/,
+			/^Invalid input for polar events\.ingest: events\.0\.metadata\.<key>: Invalid input$/,
 		);
 		expect(sent).toHaveLength(0);
 		// Typed without a cast: scalar keys sit next to the named ones.
@@ -460,7 +463,7 @@ describe('Polar API', () => {
 				{
 					name: 'tokens.used',
 					external_customer_id: 'usr_8f14e45f',
-					metadata: { model: 'lumen-large', tokens: 812, cached: false },
+					metadata: { model: 'example-large', tokens: 812, cached: false },
 				},
 			],
 		});
@@ -470,7 +473,7 @@ describe('Polar API', () => {
 				{
 					name: 'tokens.used',
 					external_customer_id: 'usr_8f14e45f',
-					metadata: { model: 'lumen-large', tokens: 812, cached: false },
+					metadata: { model: 'example-large', tokens: 812, cached: false },
 				},
 			],
 		});
@@ -546,11 +549,21 @@ describe('Polar API', () => {
 	});
 
 	it('types license key reads without the key string; rotate keeps it', () => {
-		type Get = PolarOperationOutputs['licenseKeys.get'];
+		// An empty 2xx is a success on every route (Y105): the documented shape is the other branch.
+		type Get = Exclude<
+			PolarOperationOutputs['licenseKeys.get'],
+			PolarEmptyAnswer
+		>;
 		type Item = NonNullable<
-			PolarOperationOutputs['licenseKeys.list']['items']
+			Exclude<
+				PolarOperationOutputs['licenseKeys.list'],
+				PolarEmptyAnswer
+			>['items']
 		>[number];
-		type Rotated = PolarOperationOutputs['licenseKeys.rotate'];
+		type Rotated = Exclude<
+			PolarOperationOutputs['licenseKeys.rotate'],
+			PolarEmptyAnswer
+		>;
 		const getHasKey: 'key' extends keyof Get ? true : false = false;
 		const listHasKey: 'key' extends keyof Item ? true : false = false;
 		const rotatedHasKey: 'key' extends keyof Rotated ? true : false = true;
@@ -808,5 +821,118 @@ describe('credentials', () => {
 				'webhook',
 			),
 		).rejects.toBeInstanceOf(AuthMissingError);
+	});
+});
+
+describe('review 6 rules (Y105, Y110)', () => {
+	const ENDPOINT = '0c7e2a9d-4b1f-4e6c-8a3d-5f9b1e7c2a40';
+	const ORDER = '6f1c3b0e-4a8d-4c3e-9b1a-2f0e7d5c8a14';
+	// `unknown` because each case answers its own JSON body.
+	const json = (status: number, body: unknown) =>
+		new Response(JSON.stringify(body), {
+			status,
+			headers: { 'content-type': 'application/json' },
+		});
+
+	it("refuses inputs that break the spec's format before sending (Y103)", async () => {
+		respond([200, {}]);
+		const refused = async (id: string, input: Record<string, unknown>) =>
+			createPolarOperation(id as Parameters<typeof createPolarOperation>[0])(
+				context(),
+				input as never,
+			).catch((caught: unknown) => (caught as Error).message);
+		expect(
+			await refused('metrics.get', {
+				start_date: 'yesterday',
+				end_date: '2026-02-30',
+				interval: 'day',
+			}),
+		).toMatch(
+			/start_date: Invalid date: expected YYYY-MM-DD.*end_date: Invalid date/s,
+		);
+		expect(
+			await refused('meters.getQuantities', {
+				id: '42',
+				start_timestamp: '2026-12-01T00:00:00Z',
+				end_timestamp: 'now',
+				interval: 'day',
+			}),
+		).toMatch(/id: Invalid UUID.*end_timestamp: Invalid date-time/s);
+		expect(
+			await refused('customers.create', { email: 'john.doe at example.com' }),
+		).toMatch(/email: Invalid email address/);
+		expect(sent).toEqual([]);
+	});
+
+	it('sends a two-value list filter as repeated keys, the form FastAPI reads (Y112)', async () => {
+		const OTHER = '7a0d5e3c-2b9f-4c1a-8e6d-3f4b2a1c9e07';
+		respond([200, { items: [], pagination: { total_count: 0, max_page: 0 } }]);
+		await createPolarOperation('customers.list')(context(), {
+			organization_id: [ORG, OTHER],
+		});
+		expect(sent[0]?.url).toBe(
+			`${API}/customers/?organization_id=${ORG}&organization_id=${OTHER}`,
+		);
+	});
+
+	it('returns { success: true } for an empty 2xx on reads and writes (Y105)', async () => {
+		jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(new Response(null, { status: 200 }))
+			.mockResolvedValueOnce(
+				new Response(' \n', {
+					status: 200,
+					headers: { 'content-type': 'application/json' },
+				}),
+			)
+			.mockResolvedValueOnce(new Response(null, { status: 201 }))
+			.mockResolvedValueOnce(new Response(null, { status: 202 }));
+		await expect(
+			createPolarOperation('customers.get')(context(), { id: CUSTOMER }),
+		).resolves.toEqual({ success: true });
+		await expect(
+			createPolarOperation('customers.list')(context(), {}),
+		).resolves.toEqual({ success: true });
+		await expect(
+			createPolarOperation('customers.create')(context(), {
+				email: 'customer@example.com',
+			}),
+		).resolves.toEqual({ success: true });
+		await expect(
+			createPolarOperation('orders.generateInvoice')(context(), { id: ORDER }),
+		).resolves.toEqual({ success: true });
+	});
+
+	it('masks the body of a delete that answers with one, and a landed write of an unexpected shape (Y110)', async () => {
+		const leaked = {
+			id: ENDPOINT,
+			url: 'https://hooks.slack.com/services/T0/B0/SECRETPATH',
+			secret: 'whsec_LEAK',
+			format: 'slack',
+		};
+		jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(json(200, leaked))
+			.mockResolvedValueOnce(json(200, { ...leaked, events: 'order.paid' }));
+		const deleted = await createPolarOperation('webhookEndpoints.delete')(
+			context(),
+			{ id: ENDPOINT },
+		);
+		expect(deleted).toEqual({
+			success: true,
+			body: { id: ENDPOINT, url: 'https://hooks.slack.com/…', format: 'slack' },
+		});
+		// `events` is a list in Polar's schema: this answer doesn't parse, and
+		// the write landed, so it comes back as it came, masked first.
+		const updated = await createPolarOperation('webhookEndpoints.update')(
+			context(),
+			{ id: ENDPOINT, enabled: false },
+		);
+		expect(updated).toEqual({
+			id: ENDPOINT,
+			url: 'https://hooks.slack.com/…',
+			format: 'slack',
+			events: 'order.paid',
+		});
 	});
 });

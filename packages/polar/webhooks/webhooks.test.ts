@@ -192,10 +192,10 @@ describe('Polar webhook events', () => {
 				modified_at: null,
 				metadata: { plan_source: 'signup-form' },
 				external_id: 'usr_8f14e45f',
-				email: 'dana.reyes@lumenlabs.dev',
+				email: 'customer@example.com',
 				email_verified: false,
 				type: 'individual',
-				name: 'Dana Reyes',
+				name: 'John Doe',
 				billing_name: null,
 				billing_address: null,
 				tax_id: null,
@@ -222,7 +222,7 @@ describe('Polar webhook events', () => {
 			success: true,
 			data: {
 				type: 'customer.created',
-				data: { email: 'dana.reyes@lumenlabs.dev', organization_id: ORG },
+				data: { email: 'customer@example.com', organization_id: ORG },
 			},
 		});
 	});

@@ -129,7 +129,7 @@ it("sends each tenant's calls to its own environment and token", async () => {
 			url: String(input),
 			authorization: new Headers(init?.headers).get('authorization'),
 		});
-		return new Response(JSON.stringify({ id: ORG, name: 'Lumen Labs' }), {
+		return new Response(JSON.stringify({ id: ORG, name: 'Example Inc' }), {
 			status: 200,
 			headers: { 'content-type': 'application/json' },
 		});

@@ -682,6 +682,46 @@ function vocabulary(): ReadonlySet<string> {
 	return words;
 }
 
+/** Query parameter names that carry a credential in a URL (Y101, Y115). */
+const QUERY_CREDENTIALS: ReadonlySet<string> = new Set([
+	'secret',
+	'token',
+	'key',
+	'sig',
+	'signature',
+	'code',
+	'password',
+	'access_token',
+	'api_key',
+	'apikey',
+	'auth',
+]);
+
+/**
+ * The values of a URL's credential query parameters, raw and percent-encoded
+ * (Y115): `https://hooks.example.com/in?secret=abc` gives `abc`.
+ */
+function queryCredentials(value: string): string[] {
+	const at = value.indexOf('?');
+	if (at === -1 || !value.includes('=')) return [];
+	let params: URLSearchParams;
+	try {
+		params = new URLSearchParams(value.slice(at + 1).split('#')[0]);
+	} catch {
+		return [];
+	}
+	const out: string[] = [];
+	for (const [name, inner] of params) {
+		const lower = name.toLowerCase();
+		if (!QUERY_CREDENTIALS.has(lower) && !isSecretKey(name)) continue;
+		if (inner.length < 3 || !/[\p{L}\p{N}]/u.test(inner)) continue;
+		out.push(inner);
+		const encoded = encodeURIComponent(inner);
+		if (encoded !== inner) out.push(encoded);
+	}
+	return out;
+}
+
 /**
  * Every string this call sent (JSON body, query values, path values), longest
  * first, so a message that quotes one back loses it while keeping its reason.
@@ -697,7 +737,8 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		if (depth > 64 || value === undefined || value === null) return;
 		if (typeof value === 'string') {
 			if (
-				value.length > 0 &&
+				// A value with no letter or digit (' ', '-', '""') matches all over a message (Y106).
+				/[\p{L}\p{N}]/u.test(value) &&
 				// A number written as text counts like a number (Y98).
 				(secret || !/^[-+]?\d+(?:[.,]\d+)?$/.test(value)) &&
 				(value.length >= SHORT_BELOW || secret) &&
@@ -705,6 +746,11 @@ function sentStrings(request: ApiError['request']): SentString[] {
 				!vocabulary().has(value)
 			) {
 				found.set(value, value.length < WHOLE_WORD_BELOW);
+			}
+			// A credential in a URL's query (`?secret=`, `&token=`) is a sent value of
+			// its own, so an echo that reorders or re-encodes the URL loses it (Y115).
+			for (const credential of queryCredentials(value)) {
+				if (!found.has(credential)) found.set(credential, false);
 			}
 			return;
 		}
@@ -775,7 +821,7 @@ const UNSENT: readonly (readonly [RegExp, string])[] = [
  * value matches inside one (Y97).
  */
 const VENDOR_ADDRESS: RegExp | undefined =
-	/(?<![A-Za-z0-9._%+-])(?:[A-Za-z0-9._%+-]+@)?(?:[A-Za-z0-9-]+\.)*(?:polar\.sh)(?![A-Za-z0-9-])/gi;
+	/(?<![A-Za-z0-9._%+-])(?:[A-Za-z0-9._%+-]+@)?(?:[A-Za-z0-9-]+\.)*(?:polar\.sh)(?![A-Za-z0-9-]|\.[A-Za-z0-9])/gi;
 
 /**
  * Marks every sent string and every UNSENT match on the text as it came
@@ -796,8 +842,9 @@ function scrubText(text: string, sent: SentString[]): string {
 		}
 	}
 	for (const item of sent) {
-		// indexOf('') finds the same place forever, so an empty value would never end the loop (Y91).
-		if (!item.text) continue;
+		// indexOf('') finds the same place forever (Y91), and a value with no letter or
+		// digit (' ', '-') matches all over the message (Y106): neither is scrubbed.
+		if (!/[\p{L}\p{N}]/u.test(item.text)) continue;
 		if (item.wholeWord) {
 			const pattern = new RegExp(
 				`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,
@@ -824,13 +871,28 @@ function scrubText(text: string, sent: SentString[]): string {
 				end: (match.index ?? 0) + match[0].length,
 			}))
 		: [];
+	// A vendor address protects only its own span (Y117): a mark that overlaps
+	// one is cut around it, and the rest of the sent value is still redacted.
+	const cut = marks.flatMap((mark) => {
+		let pieces = [mark];
+		for (const p of vendorAddresses) {
+			pieces = pieces.flatMap((piece) =>
+				piece.start < p.end && p.start < piece.end
+					? [
+							{ ...piece, end: p.start },
+							{ ...piece, start: p.end },
+						].filter((part) =>
+							/[\p{L}\p{N}]/u.test(text.slice(part.start, part.end)),
+						)
+					: [piece],
+			);
+		}
+		return pieces;
+	});
 	// Earliest first, and the longest of those, so a run starts on its outermost mark.
-	const [first, ...rest] = marks
-		.filter(
-			(mark) =>
-				!vendorAddresses.some((p) => mark.start < p.end && p.start < mark.end),
-		)
-		.sort((a, b) => a.start - b.start || b.end - a.end);
+	const [first, ...rest] = cut.sort(
+		(a, b) => a.start - b.start || b.end - a.end,
+	);
 	if (!first) return text;
 	let result = '';
 	let kept = 0;
