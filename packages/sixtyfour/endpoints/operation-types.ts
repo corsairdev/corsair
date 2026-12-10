@@ -1891,14 +1891,14 @@ export type SixtyfourOperationInputs = {
 		/** Investigation id, as returned by list or by an xhigh enrichment. */
 		investigation_id: string;
 		/** Identifies a revision so an unchanged retry returns the same report job for 24 hours. Reusing a key with a different body returns 409. */
-		idempotencyKey?: string;
+		idempotencyKey: string;
 		/** The corrections to use when rewriting the report. An empty string clears the custom brief. */
 		feedback: string;
 		/** Uploaded file_<uuid> IDs or bare UUIDs to add as evidence. People may use their own uploads; API keys may use only files uploaded by that key. Default: no added files. */
 		evidence?: Array<string>;
 	};
 	'atlas.startBatch': {
-		idempotencyKey?: string;
+		idempotencyKey: string;
 		leads: Array<SixtyfourBatchLeadInput>;
 		engine?: 'xhigh' | 'scout' | null;
 		max_credits?: number | null;

@@ -8,9 +8,19 @@ function encodings(value: string) {
 	];
 }
 
-const identifier =
-	/(?:^ids?$|_ids?$|Ids?$|IDs?$|uuid|phone|^number$|secret|password|api.?key|token|^lat$|^lng$|^latitude$|^longitude$)/i;
+function csvDataRows(csv: string): string {
+	let quoted = false;
+	for (let index = 0; index < csv.length; index++) {
+		const char = csv[index];
+		if (char === '"') quoted = !quoted;
+		if (!quoted && (char === '\n' || char === '\r'))
+			return csv.slice(index + 1);
+	}
+	return '';
+}
 
+const identifier =
+	/(?:^ids?$|_ids?$|Ids?$|IDs?$|uuid|phone|^number$|secret|password|api.?key|token|^(?:first|last|full)_?name$|^lat$|^lng$|^latitude$|^longitude$)/i;
 /** Scrub only credentials, sent identifiers and free text from provider errors. */
 export function redactProviderText(
 	key: string,
@@ -33,9 +43,7 @@ export function redactProviderText(
 			if (/^(?:first|last|full)_?name$/i.test(field))
 				for (const word of value.match(/[\p{L}\p{N}]{4,}/gu) ?? []) add(word);
 			if (field === 'csv')
-				for (const cell of value
-					.replace(/^(?:"(?:[^"]|"")*"|[^"\r\n])*\r?\n/, '')
-					.split(/[\r\n,;|]+/))
+				for (const cell of csvDataRows(value).split(/[\r\n,;|]+/))
 					add(cell.trim().replace(/^"|"$/g, '').replace(/""/g, '"'));
 		} else if (typeof value === 'number' && identifier.test(field)) {
 			add(String(value));

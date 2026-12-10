@@ -3,6 +3,7 @@ import { logEventFromContext } from 'corsair/core';
 import type { FileInput } from 'corsair/http';
 import { resolveFileInput } from 'corsair/http';
 import { sendSixtyfour } from '../client';
+import { asErrorRecord } from '../error-detail';
 import type { SixtyfourContext } from '../index';
 import { errorEchoInput, inputFieldsAt } from './error-echo-input';
 import {
@@ -92,11 +93,34 @@ export function createSixtyfourOperation<Id extends SixtyfourOperationId>(
 			);
 		}
 		const values = parsed.data;
+		const sent = asErrorRecord(args);
+		const search = id === 'search.people' || id === 'search.companies';
+		const continuation = search && values.cursor != null;
+		if (
+			continuation &&
+			Object.entries(sent).some(
+				([key, value]) => key !== 'cursor' && value !== undefined,
+			)
+		)
+			throw new Error('Continue a Sixtyfour search using cursor by itself.');
+		const existingInvestigation =
+			id === 'monitors.createMonitor' &&
+			typeof asErrorRecord(values.atlas).investigation_id === 'string';
+		if (existingInvestigation && sent.first_check === undefined)
+			values.first_check = 'next_tick';
 		let path = operation.path;
 		const query = new URLSearchParams();
 		const header = new Headers();
 		const json: Record<string, unknown> = {};
 		for (const field of sixtyfourInputFields(id)) {
+			if (continuation && field.name !== 'cursor') continue;
+			if (
+				search &&
+				values.page_size != null &&
+				field.name === 'max_results' &&
+				sent.max_results === undefined
+			)
+				continue;
 			const value = values[field.name];
 			if (value === undefined) continue;
 			if (field.in === 'header') {

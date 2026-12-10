@@ -556,3 +556,20 @@ it('reports the bulk cap and accepted input fields before fetch', async () => {
 	);
 	expect(fetchMock).not.toHaveBeenCalled();
 });
+
+it('sends a search continuation with only the cursor', async () => {
+	fetchMock.mockResolvedValueOnce(Response.json({ results: [] }));
+	await api.search.people({ cursor: 'cursor_example' });
+	const request = fetchMock.mock.calls[0]?.[1];
+	expect(JSON.parse(String(request?.body))).toEqual({
+		cursor: 'cursor_example',
+	});
+});
+
+it('does not send the bulk result default on a paged search', async () => {
+	fetchMock.mockResolvedValueOnce(Response.json({ results: [] }));
+	await api.search.companies({ query: 'A software company', page_size: 20 });
+	const request = fetchMock.mock.calls[0]?.[1];
+	expect(JSON.parse(String(request?.body))).toMatchObject({ page_size: 20 });
+	expect(JSON.parse(String(request?.body))).not.toHaveProperty('max_results');
+});
