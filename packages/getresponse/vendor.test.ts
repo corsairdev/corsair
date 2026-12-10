@@ -1020,6 +1020,18 @@ describe('GetResponse error scrub (Y49, review 4)', () => {
 		);
 	});
 
+	it('scrubs a name sent as a filter even when the same text is also the `fields` list', async () => {
+		respond([400, { ...VALIDATION, message: 'No contact named Alice' }]);
+		const error = await failure(
+			createGetResponseOperation('contacts.list')(context(), {
+				'query[name]': 'Alice',
+				fields: 'Alice',
+			}),
+		);
+		expect(error.message).toContain('No contact named [REDACTED]');
+		expect(error.message).not.toContain('Alice');
+	});
+
 	it('leaves a short free value in the reason, and still scrubs a short id', () => {
 		const error = withoutRequestData(
 			failedWith(

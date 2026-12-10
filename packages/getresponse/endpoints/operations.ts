@@ -324,6 +324,35 @@ export function queryValue(value: unknown): unknown {
 }
 
 /**
+ * Whether `text` also went out as a value other than the `fields` list (a
+ * query value, a path value or anywhere in the body).
+ */
+function sentElsewhere(
+	text: string,
+	// `unknown` because query values are validated scalars, lists or maps.
+	query: Record<string, unknown>,
+	// `unknown` because path and body values are any validated JSON.
+	...rest: unknown[]
+): boolean {
+	// `unknown` because the walk covers any validated JSON.
+	const holds = (value: unknown, depth: number): boolean => {
+		if (depth > 64) return false;
+		if (typeof value === 'string') return value === text;
+		if (Array.isArray(value))
+			return value.some((item) => holds(item, depth + 1));
+		if (typeof value === 'object' && value !== null) {
+			return Object.values(value).some((item) => holds(item, depth + 1));
+		}
+		return false;
+	};
+	return (
+		Object.entries(query).some(
+			([key, value]) => key !== 'fields' && holds(value, 0),
+		) || rest.some((value) => holds(value, 0))
+	);
+}
+
+/**
  * One endpoint per manifest operation. The caller passes one flat object;
  * each named field goes to the path or the query string as the spec says, and everything else is the request body.
  */
@@ -377,8 +406,12 @@ export function createGetResponseOperation<Id extends GetResponseOperationId>(
 			...(operation.singleAttempt ? { singleAttempt: true } : {}),
 			plain: [
 				...getresponsePlainValues(id),
-				// `fields` names answer fields: GetResponse's words, not user data.
-				...(typeof query.fields === 'string' ? [query.fields] : []),
+				// `fields` names answer fields: GetResponse's words, unless the same
+				// text also went out as a value, which keeps it scrubbed.
+				...(typeof query.fields === 'string' &&
+				!sentElsewhere(query.fields, query, pathParameters, valid)
+					? [query.fields]
+					: []),
 			],
 		};
 		// `unknown` because each body field keeps its validated type.
