@@ -456,6 +456,24 @@ it('drops callback data from a delivery with a null type', async () => {
 	expect(result).toEqual({ id: 7, type: null, name: 'Example' });
 });
 
+it('drops Eversign signer PINs from a delivery', async () => {
+	mockFetch().mockResolvedValueOnce(
+		Response.json({
+			id: 7,
+			type: 'eversign',
+			name: 'Example',
+			signers: [
+				{ name: 'Jane Doe', email: 'jane@example.com', order: '1', pin: '4821' },
+			],
+		}),
+	);
+	const result = await api().deliveries.get({ template_id: 1, id: '7' });
+	expect(JSON.stringify(result)).not.toContain('4821');
+	expect(result).toMatchObject({
+		signers: [{ name: 'Jane Doe', email: 'jane@example.com', order: '1' }],
+	});
+});
+
 it('preserves the original CSV header names in the batch upload response', async () => {
 	const payload = {
 		id: 7,

@@ -257,6 +257,8 @@ export function queryValue(value: unknown, join?: string): unknown {
 
 const privateOutputFields = new Set([
 	'password',
+	// An Eversign signer's PIN opens the document it signs.
+	'pin',
 	'success_callback_headers',
 	'success_callback_url',
 	'success_callback_payload',
