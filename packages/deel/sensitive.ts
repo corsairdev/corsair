@@ -58,7 +58,8 @@ export function isSignedLink(value: string): boolean {
 	return /^https?:\/\//i.test(value.trim()) && SIGNED_LINK.test(value);
 }
 
-const MAX_DEPTH = 30;
+/** Deeper than this, an answer is refused: its levels below could not all be checked. */
+const MAX_DEPTH = 64;
 
 /**
  * The signer-session link of a child-account onboarding step: the one thing
@@ -67,6 +68,14 @@ const MAX_DEPTH = 30;
  */
 export const DEEL_LINK_OPERATIONS: ReadonlySet<string> = new Set([
 	'intents.runChildAccountOnboardingAction',
+	// Pre-signed download links to files Deel offers no other route for (Y32,
+	// Y54, Y62): benefit plan attachments, a worker's immigration documents and
+	// an uploaded timesheet file. The link is the answer, so these reads need
+	// approval.
+	'eorHiring.listBenefits',
+	'immigration.getRightToWorkDocument',
+	'immigration.listWorkerDocuments',
+	'timeTrackingTimesheets.get',
 ]);
 
 export type SensitiveOptions = {
@@ -86,7 +95,21 @@ export function withoutSensitive(
 	options: SensitiveOptions = {},
 	depth = 0,
 ): unknown {
-	if (depth > MAX_DEPTH) return value;
+	if (depth > MAX_DEPTH) {
+		throw new Error(
+			`Deel answered with data nested more than ${MAX_DEPTH} levels deep; it was not returned because its tax, identity and bank numbers could not all be checked`,
+		);
+	}
+	// JSON sent as text (`form_builder_stringified`, custom field values) is
+	// checked like the rest of the answer and written back as text (Y66).
+	if (typeof value === 'string') {
+		const inner = jsonInside(value);
+		if (inner === undefined) return value;
+		const cleaned = withoutSensitive(inner, options, depth + 1);
+		return JSON.stringify(cleaned) === JSON.stringify(inner)
+			? value
+			: JSON.stringify(cleaned);
+	}
 	const signed = (item: unknown) =>
 		!options.keepLinks && typeof item === 'string' && isSignedLink(item);
 	if (Array.isArray(value)) {
@@ -108,6 +131,19 @@ export function withoutSensitive(
 		out[key] = withoutSensitive(item, options, depth + 1);
 	}
 	return out;
+}
+
+/** The object or list a string holds as JSON, else undefined. */
+// `unknown` because the text is untrusted provider JSON.
+function jsonInside(text: string): unknown {
+	const trimmed = text.trim();
+	if (!trimmed.startsWith('{') && !trimmed.startsWith('[')) return undefined;
+	try {
+		const parsed: unknown = JSON.parse(trimmed);
+		return typeof parsed === 'object' && parsed !== null ? parsed : undefined;
+	} catch {
+		return undefined;
+	}
 }
 
 /** What `withoutSensitive` keeps for an operation's answer. */

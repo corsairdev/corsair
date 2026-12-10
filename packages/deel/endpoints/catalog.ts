@@ -1297,9 +1297,9 @@ export const deelEndpointMeta = {
 			'Lists the candidates of the organization that the caller may see. Use it to find a candidate before reading or updating them, or to keep an external system in sync by fetching only the candidates changed since its last run. Deel scopes: ats:read, worker:read.',
 	},
 	'atsCandidates.setTags': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			"Replaces the full set of tags on a candidate, removing any tag that is not sent. Use it to sync a candidate's labels from another system after finding tag ids with `GET /rest/ats/tags` or creating them with `POST /rest/ats/upsertions/bulk-tags`. This action is reversible: removed tags can be set again with this same endpoint. Deel scopes: ats:write, worker:write.",
+			"Replaces the full set of tags on a candidate, removing any tag that is not sent. Use it to sync a candidate's labels from another system after finding tag ids with `GET /rest/ats/tags` or creating them with `POST /rest/ats/upsertions/bulk-tags`. This action is reversible: removed tags can be set again with this same endpoint. The call replaces every tag on the candidate, so it needs approval. Deel scopes: ats:write, worker:write.",
 	},
 	'atsCandidates.update': {
 		riskLevel: 'write',
@@ -1443,9 +1443,9 @@ export const deelEndpointMeta = {
 			'Returns the custom field values set on the specified contract. Use it to read the values recorded for one contract, for example to show or sync them in your own system, rather than the contract custom field definitions; GET /contracts/custom_fields lists those definitions, and GET /contracts/custom_fields/{id} returns one of them. Deel scope: contracts:read.',
 	},
 	'contractCustomFields.setForContract': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Creates or updates custom field values on the specified contract. This is a full replacement operation — any custom field values not included in the request body will be removed. Deel scope: contracts:write.',
+			'Creates or updates custom field values on the specified contract. This is a full replacement operation — any custom field values not included in the request body will be removed. The call replaces every custom field value on the contract, so it needs approval. Deel scope: contracts:write.',
 	},
 	'contractTemplates.list': {
 		riskLevel: 'read',
@@ -1699,9 +1699,9 @@ export const deelEndpointMeta = {
 			'Returns the earliest allowed start date for a new EOR contract quote based on the specified employment country, nationality, and visa requirements. The response also includes payroll timing parameters — `start_date_buffer`, `first_payroll_lock`, and `is_same_month_payment_country` — that govern when the contract can take effect. Deel scope: contracts:read.',
 	},
 	'eorHiring.listBenefits': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
-			'Returns benefits available in a specific country, scoped by work visa requirement, weekly work hours, employment type, team, and legal entity. Attachment URLs in the response are short-lived pre-signed links that can expire within minutes; call this endpoint again for fresh URLs instead of storing them. Deel scope: benefits:read.',
+			"Returns benefits available in a specific country, scoped by work visa requirement, weekly work hours, employment type, team, and legal entity. Attachment URLs in the response are short-lived pre-signed links that can expire within minutes; call this endpoint again for fresh URLs instead of storing them. The answer carries pre-signed links to the benefit plans' attachments (`url`), valid for minutes; anyone holding one can open the file, and Deel has no other route to it, so this read needs approval. Deel scope: benefits:read.",
 	},
 	'eorJobScopes.list': {
 		riskLevel: 'read',
@@ -2031,9 +2031,9 @@ export const deelEndpointMeta = {
 			'Retrieves one immigration case of the calling organization to check its status and progress, using a case id returned by POST /immigration/client/cases or GET /immigration/client/cases. Use it when acting for the organization; when acting as the worker, use GET /immigration/workers/cases/{case_id}, which returns only the cases of the calling worker. Deel scope: immigration:read.',
 	},
 	'immigration.getRightToWorkDocument': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
-			'Retrieves the right to work requirement of a case. Use it to find which document to upload, or to read the approved document. Deel scopes: immigration:read, worker:read.',
+			"Retrieves the right to work requirement of a case. Use it to find which document to upload, or to read the approved document. The answer carries pre-signed links to the document's files (`download_link`), valid for minutes; anyone holding one can open the file, and Deel has no other route to it, so this read needs approval. Deel scopes: immigration:read, worker:read.",
 	},
 	'immigration.listCases': {
 		riskLevel: 'read',
@@ -2051,9 +2051,9 @@ export const deelEndpointMeta = {
 			'Returns the visa types supported for immigration processing in a country, identified by its Alpha-2 country code. Deel scope: immigration:read.',
 	},
 	'immigration.listWorkerDocuments': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
-			'Retrieves the current right to work document and the latest identity document of a worker. Use it to check whether a worker can work and when their documents expire. It is not tied to a case, and a worker token only sees its own documents. Deel scopes: immigration:read, worker:read.',
+			"Retrieves the current right to work document and the latest identity document of a worker. Use it to check whether a worker can work and when their documents expire. It is not tied to a case, and a worker token only sees its own documents. The answer carries pre-signed links to the documents' files (`download_link`), valid for minutes; anyone holding one can open the file, and Deel has no other route to it, so this read needs approval. Deel scopes: immigration:read, worker:read.",
 	},
 	'immigration.uploadRightToWorkDocument': {
 		riskLevel: 'write',
@@ -2579,9 +2579,9 @@ export const deelEndpointMeta = {
 			'Use this endpoint when processing payroll for an HRIS worker to retrieve the active bank account details needed for payment disbursement. Deel scope: people:read.',
 	},
 	'people.setDepartment': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Assigns a worker to a department by their HRIS profile ID. By default the new assignment appends to existing positions; set `replace_other_positions` to true to replace all current positions instead. Deel scope: people:write.',
+			'Assigns a worker to a department by their HRIS profile ID. By default the new assignment appends to existing positions; set `replace_other_positions` to true to replace all current positions instead. With `replace_other_positions: true` the call removes every other position, so it needs approval. Deel scope: people:write.',
 	},
 	'people.setWorkingLocation': {
 		riskLevel: 'destructive',
@@ -2625,9 +2625,9 @@ export const deelEndpointMeta = {
 			'Creates or updates a custom field value for a worker; if a value for the specified field already exists it is overwritten. Deel scope: people:write.',
 	},
 	'positions.applyChanges': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Applies a batch of add, edit, and delete operations to positions within a single request. Multiple operation types may be submitted together; callers should ensure each operation in the batch targets a valid, existing position where applicable. Deel scope: profile:write.',
+			'Applies a batch of add, edit, and delete operations to positions within a single request. Multiple operation types may be submitted together; callers should ensure each operation in the batch targets a valid, existing position where applicable. A batch can delete positions, so the call needs approval. Deel scope: profile:write.',
 	},
 	'positions.listForProfile': {
 		riskLevel: 'read',
@@ -2995,9 +2995,9 @@ export const deelEndpointMeta = {
 			"Changes a project's title, description or external_id; fields not sent keep their value and its contracts are not touched. An archived project cannot change. Deel scope: time-tracking:write.",
 	},
 	'timeTrackingTimesheets.get': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
-			'Retrieves a timesheet by `timesheet_id`, including its submission, review, and processing status. Pass `expand=file_data` to include file name and download URL in the response. Deel scope: time-tracking:read.',
+			'Retrieves a timesheet by `timesheet_id`, including its submission, review, and processing status. Pass `expand=file_data` to include file name and download URL in the response. The answer carries pre-signed links to the uploaded file (`file_data.download_url`), valid for minutes; anyone holding one can open the file, and Deel has no other route to it, so this read needs approval. Deel scope: time-tracking:read.',
 	},
 	'timeTrackingTimesheets.review': {
 		riskLevel: 'destructive',
@@ -3217,14 +3217,14 @@ export const deelEndpointMeta = {
 			'Lists the parent and child worker relations of a profile that is identified by its external id, with external ids included alongside the Deel ids. Use it when your system holds the external id rather than the Deel id; to look the profile up by its Deel id, use GET /hris/worker_relations/profile/{hris_profile_oid} instead, which lists the same relations for a profile addressed by its Deel id. Deel scope: profile:read.',
 	},
 	'workerRelations.setChild': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Replaces all child relationships of a given type for the specified HRIS profile. Any existing child relationships of that type not included in the request will be removed. Deel scope: profile:write.',
+			'Replaces all child relationships of a given type for the specified HRIS profile. Any existing child relationships of that type not included in the request will be removed. The call replaces every child relation of that type, so it needs approval. Deel scope: profile:write.',
 	},
 	'workerRelations.setChildByExternalId': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Creates or replaces the child worker relation for the HrisProfile identified by the given external ID. If a child relation already exists for this profile, it is overwritten with the supplied data. Deel scope: profile:write.',
+			'Creates or replaces the child worker relation for the HrisProfile identified by the given external ID. If a child relation already exists for this profile, it is overwritten with the supplied data. The call replaces the child relation, so it needs approval. Deel scope: profile:write.',
 	},
 	'workerRelations.setParent': {
 		riskLevel: 'write',

@@ -141,6 +141,9 @@ export const DEEL_MAX_RETRIES = 3;
 /** The longest wait before a retry; a longer `Retry-After` fails at once. */
 export const DEEL_MAX_RETRY_WAIT_MS = 60_000;
 
+/** The longest the 429 waits of one call may add up to (Y64). */
+export const DEEL_MAX_TOTAL_RETRY_WAIT_MS = 60_000;
+
 /**
  * The wait before retrying a failed call, or undefined when it must not be
  * retried: not a 429, out of retries, a wait past a minute.
@@ -148,10 +151,14 @@ export const DEEL_MAX_RETRY_WAIT_MS = 60_000;
 export function deelRetryWaitMs(
 	error: ApiError,
 	attempt: number,
+	waited = 0,
 ): number | undefined {
 	if (error.status !== 429 || attempt > DEEL_MAX_RETRIES) return undefined;
 	const wait = error.retryAfter ?? 1000 * 2 ** (attempt - 1);
-	return wait > DEEL_MAX_RETRY_WAIT_MS ? undefined : wait;
+	return wait > DEEL_MAX_RETRY_WAIT_MS ||
+		waited + wait > DEEL_MAX_TOTAL_RETRY_WAIT_MS
+		? undefined
+		: wait;
 }
 
 function mediaTypeFor(options: DeelRequest): string | undefined {
@@ -189,6 +196,7 @@ export async function makeDeelRequest(
 		mediaType: mediaTypeFor(options),
 		...(options.responseType ? { responseType: options.responseType } : {}),
 	};
+	let waited = 0;
 	for (let attempt = 1; ; attempt++) {
 		try {
 			return await request<unknown>(config, requestOptions, {
@@ -196,9 +204,12 @@ export async function makeDeelRequest(
 			});
 		} catch (error) {
 			const wait =
-				error instanceof ApiError ? deelRetryWaitMs(error, attempt) : undefined;
+				error instanceof ApiError
+					? deelRetryWaitMs(error, attempt, waited)
+					: undefined;
 			if (wait !== undefined) {
 				await new Promise((done) => setTimeout(done, wait));
+				waited += wait;
 				continue;
 			}
 			if (error instanceof ApiError) {
@@ -506,6 +517,16 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		if (typeof value === 'string') {
 			if (value.length >= 1 && !found.has(value)) {
 				found.set(value, value.length < WHOLE_WORD_BELOW);
+			}
+			// A list sent as one joined query value (`a,b`): an error can quote
+			// one item of it.
+			if (!sentBody && value.includes(',')) {
+				for (const item of value.split(',')) {
+					const part = item.trim();
+					if (part.length >= 1 && !found.has(part)) {
+						found.set(part, part.length < WHOLE_WORD_BELOW);
+					}
+				}
 			}
 			return;
 		}

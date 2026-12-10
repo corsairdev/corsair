@@ -1,6 +1,5 @@
 import type { CorsairErrorHandler } from 'corsair/core';
 import { ApiError } from 'corsair/http';
-import { deelEndpointMeta } from './endpoints/catalog';
 import { deelOperations } from './endpoints/manifest';
 import { DEEL_IDEMPOTENT_OPERATIONS } from './endpoints/versions';
 
@@ -16,19 +15,30 @@ function status(error: Error): number | undefined {
 }
 
 /**
- * Routes a 5xx may be retried on (developer.deel.com/api/best-practices): a
- * 5xx "does not mean the request failed to execute", so only reads (a search
- * sent as POST too), DELETE, and the writes that carry an `Idempotency-Key`
- * (the plugin sends one on every route Deel requires it).
+ * Non-GET routes that only check or calculate: sending one twice changes
+ * nothing. Retrying is its own flag, not the risk level (Y67).
+ */
+const REPLAYABLE_OPERATIONS: ReadonlySet<string> = new Set([
+	'eorAmendments.validate',
+	'eorHiring.calculateCost',
+	'eorJobScopes.validate',
+	'forms.listEorContractForms',
+	'timeOffs.validate',
+]);
+
+/**
+ * Routes a 5xx may be retried on besides GET (developer.deel.com/api/best-practices:
+ * a 5xx "does not mean the request failed to execute"): the ones above, and
+ * the writes that carry an `Idempotency-Key`, which stays the same on core's
+ * retries of one call (endpoints/operations.ts). A DELETE or any other write
+ * is not sent again (Y61).
  */
 const READ_ROUTES = new Set(
 	deelOperations
 		.filter(
 			(operation) =>
-				operation.method === 'DELETE' ||
-				DEEL_IDEMPOTENT_OPERATIONS.has(operation.id) ||
-				deelEndpointMeta[operation.id as keyof typeof deelEndpointMeta]
-					?.riskLevel === 'read',
+				REPLAYABLE_OPERATIONS.has(operation.id) ||
+				DEEL_IDEMPOTENT_OPERATIONS.has(operation.id),
 		)
 		.map((operation) => `${operation.method} ${operation.path}`),
 );
@@ -95,7 +105,7 @@ export const errorHandlers = {
 			const code = status(error);
 			return code !== undefined && code >= 500;
 		},
-		// Reads, DELETE and Idempotency-Key writes only: another write may
+		// GET, checks and Idempotency-Key writes only: another write may
 		// already have happened.
 		handler: async (error: Error) =>
 			isRead(error)

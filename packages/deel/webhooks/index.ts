@@ -134,6 +134,26 @@ function eventTypeOf(request: BodySource): string | undefined {
 		: undefined;
 }
 
+/**
+ * The organization this tenant connected (the account's `organization_id`),
+ * or undefined when none is stored.
+ */
+async function storedOrganization(
+	ctx: DeelContext,
+): Promise<string | undefined> {
+	const keys = ctx.keys as
+		| { get_organization_id?: () => Promise<string | null | undefined> }
+		| undefined;
+	try {
+		const organization = await keys?.get_organization_id?.();
+		return typeof organization === 'string' && organization.length > 0
+			? organization
+			: undefined;
+	} catch {
+		return undefined;
+	}
+}
+
 const event: CorsairWebhook<DeelContext, unknown, DeelWebhookEvent> = {
 	// Routes on the body's `data.meta.event_type`: Hub keeps the body for
 	// retries and replays but drops the signature header.
@@ -152,6 +172,19 @@ const event: CorsairWebhook<DeelContext, unknown, DeelWebhookEvent> = {
 		const parsed = DeelWebhookEventSchema.safeParse(bodyOf(request));
 		if (!parsed.success) {
 			return { success: false, statusCode: 400, error: 'Invalid Deel event' };
+		}
+		// A caller that names a tenant gets that tenant's handler: an event for
+		// another organization is refused even when its signature checks out
+		// (one signing key used by subscriptions of two organizations).
+		const organization = await storedOrganization(ctx);
+		const named = parsed.data.data.meta.organization_id;
+		if (organization !== undefined && named !== organization) {
+			return {
+				success: false,
+				statusCode: 403,
+				error:
+					'Deel event names an organization this tenant is not connected to',
+			};
 		}
 		// The same identifiers and signed links an answer drops never reach a
 		// handler either (Y44).

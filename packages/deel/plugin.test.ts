@@ -246,13 +246,8 @@ describe('tenant link at sign-in', () => {
 		expect(headers.get('x-client-id')).toBe('deel-client-id');
 	});
 
-	it('links nothing without the client id option or on a refused call', async () => {
-		const fetchMock = jest.spyOn(globalThis, 'fetch').mockResolvedValue(
-			new Response(JSON.stringify({ errors: [{ message: 'Forbidden' }] }), {
-				status: 403,
-				headers: { 'content-type': 'application/json' },
-			}),
-		);
+	it('links nothing without the client id option', async () => {
+		const fetchMock = jest.spyOn(globalThis, 'fetch');
 		const without = deel({
 			authType: 'oauth_2',
 		}).oauthWebhookTenantLinkResolver;
@@ -261,6 +256,17 @@ describe('tenant link at sign-in', () => {
 			without({ access_token: 'fresh-access' } as never),
 		).resolves.toBeNull();
 		expect(fetchMock).not.toHaveBeenCalled();
+	});
+
+	it("throws Deel's reason when the lookup is refused (Y75)", async () => {
+		jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+			new Response(
+				JSON.stringify({
+					errors: [{ message: 'Invalid token', code: 'INVALID_TOKEN' }],
+				}),
+				{ status: 401, headers: { 'content-type': 'application/json' } },
+			),
+		);
 		const refused = deel({
 			authType: 'oauth_2',
 			clientId: 'deel-client-id',
@@ -268,7 +274,9 @@ describe('tenant link at sign-in', () => {
 		assert.ok(refused);
 		await expect(
 			refused({ access_token: 'fresh-access' } as never),
-		).resolves.toBeNull();
+		).rejects.toThrow(
+			'Deel organization lookup 401: Invalid token (INVALID_TOKEN)',
+		);
 	});
 });
 
@@ -288,7 +296,7 @@ describe('error handlers', () => {
 		expect(errorHandlers.SERVER_ERROR.match(apiError(503))).toBe(true);
 	});
 
-	it('retries a 5xx on reads, DELETE and Idempotency-Key writes only (best practices)', async () => {
+	it('retries a 5xx on GET, checks and Idempotency-Key writes only (Y61)', async () => {
 		const retried = { maxRetries: 2, retryStrategy: 'exponential_backoff' };
 		await expect(
 			errorHandlers.SERVER_ERROR.handler(apiError(503, 'GET', '/people')),
@@ -297,7 +305,7 @@ describe('error handlers', () => {
 			errorHandlers.SERVER_ERROR.handler(
 				apiError(500, 'DELETE', '/time_offs/{time_off_id}'),
 			),
-		).resolves.toEqual(retried);
+		).resolves.toEqual({ maxRetries: 0 });
 		await expect(
 			errorHandlers.SERVER_ERROR.handler(
 				apiError(500, 'POST', '/intents/eor-hires'),

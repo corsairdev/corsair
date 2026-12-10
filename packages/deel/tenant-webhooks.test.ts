@@ -125,3 +125,37 @@ it("refuses an event signed with the other tenant's key or the default tenant's 
 		testDb.cleanup();
 	}
 });
+
+it("refuses another organization's event for a named tenant, even with a matching signature", async () => {
+	const { corsair, testDb } = await twoTenants();
+	try {
+		// One signing key used by both organizations' subscriptions.
+		await corsair
+			.withTenant('northside')
+			.deel.keys.set_webhook_signature(TENANTS.harbor.signingKey);
+		const northsideEvent = contractCreated(TENANTS.northside.organization);
+		await expect(
+			processWebhook(
+				corsair,
+				signed(northsideEvent, TENANTS.harbor.signingKey),
+				northsideEvent,
+				{ tenantId: 'harbor' },
+			),
+		).resolves.toMatchObject({
+			plugin: 'deel',
+			response: { success: false, statusCode: 403 },
+		});
+		await expect(
+			processWebhook(
+				corsair,
+				signed(northsideEvent, TENANTS.harbor.signingKey),
+				northsideEvent,
+			),
+		).resolves.toMatchObject({
+			plugin: 'deel',
+			response: { success: true },
+		});
+	} finally {
+		testDb.cleanup();
+	}
+});

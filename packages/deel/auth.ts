@@ -159,34 +159,107 @@ export async function deelClientIdOf(
 }
 
 /**
+ * Deel's reason in an error answer: `errors[0]` (`message` with its `code` or
+ * `error_code`), an OAuth `{ error, error_description }`, or `{ error }` as
+ * text, else the status text.
+ */
+export async function deelLookupReason(response: Response): Promise<string> {
+	// `unknown` because the body is untrusted provider JSON.
+	let body: unknown;
+	try {
+		body = await response.json();
+	} catch {
+		return response.statusText || 'no reason given';
+	}
+	const field = (value: unknown, name: string): unknown =>
+		typeof value === 'object' && value !== null && !Array.isArray(value)
+			? Object.entries(value).find(([key]) => key === name)?.[1]
+			: undefined;
+	const text = (value: unknown) =>
+		typeof value === 'string' && value.length > 0 ? value : undefined;
+	const errors = field(body, 'errors');
+	const first = Array.isArray(errors) ? errors[0] : undefined;
+	const message = text(field(first, 'message'));
+	if (message) {
+		const code = text(field(first, 'code')) ?? text(field(first, 'error_code'));
+		return code ? `${message} (${code})` : message;
+	}
+	const error = field(body, 'error');
+	const description = text(field(body, 'error_description'));
+	if (text(error)) {
+		return description ? `${description} (${error})` : (error as string);
+	}
+	const nested = text(field(error, 'message'));
+	if (nested) {
+		const code = text(field(error, 'code'));
+		return code ? `${nested} (${code})` : nested;
+	}
+	return response.statusText || 'no reason given';
+}
+
+/**
  * After OAuth, the organization the token belongs to (`GET /organizations`,
  * the first `data[].id`): webhook events name it as
  * `data.meta.organization_id`. Deel's token response carries no organization,
  * and the call needs the app's client id, so it runs only when the
- * `clientId` option names it.
+ * `clientId` option names it. A 429, a 5xx or a network failure is tried
+ * again after each wait in `retryMs`; a lookup that still fails throws with
+ * Deel's status and reason (core logs it) rather than linking nothing in
+ * silence (Y75).
  */
-export function createDeelTenantLinkResolver(clientId: string | undefined) {
+export function createDeelTenantLinkResolver(
+	clientId: string | undefined,
+	retryMs: readonly number[] = [1000, 2000],
+) {
 	return async (tokens: TokenResponse): Promise<WebhookTenantMatch | null> => {
 		const accessToken = tokens.access_token;
 		if (!accessToken || !clientId) return null;
-		try {
-			const response = await fetch(`${DEEL_HOSTS.production}/organizations`, {
-				headers: {
-					Accept: 'application/json',
-					Authorization: `Bearer ${accessToken}`,
-					'x-client-id': clientId,
-					'X-Version': '2026-01-01',
-				},
-				signal: AbortSignal.timeout(10_000),
-			});
-			if (!response.ok) return null;
-			const body = (await response.json()) as {
-				data?: { id?: string }[] | null;
-			};
-			const id = toExternalId(body.data?.[0]?.id);
+		for (let attempt = 0; ; attempt++) {
+			let response: Response;
+			try {
+				response = await fetch(`${DEEL_HOSTS.production}/organizations`, {
+					headers: {
+						Accept: 'application/json',
+						Authorization: `Bearer ${accessToken}`,
+						'x-client-id': clientId,
+						'X-Version': '2026-01-01',
+					},
+					signal: AbortSignal.timeout(10_000),
+				});
+			} catch (error) {
+				if (attempt < retryMs.length) {
+					await new Promise((done) => setTimeout(done, retryMs[attempt]));
+					continue;
+				}
+				throw new Error(
+					`Deel organization lookup could not be reached: ${error instanceof Error ? error.message : String(error)}`,
+				);
+			}
+			if (
+				(response.status === 429 || response.status >= 500) &&
+				attempt < retryMs.length
+			) {
+				await new Promise((done) => setTimeout(done, retryMs[attempt]));
+				continue;
+			}
+			if (!response.ok) {
+				throw new Error(
+					`Deel organization lookup ${response.status}: ${await deelLookupReason(response)}`,
+				);
+			}
+			// `unknown` because the body is untrusted provider JSON.
+			let body: unknown;
+			try {
+				body = await response.json();
+			} catch {
+				throw new Error('Deel organization lookup answered without JSON');
+			}
+			const data =
+				typeof body === 'object' && body !== null && 'data' in body
+					? (body as { data?: { id?: string }[] | null }).data
+					: undefined;
+			const id = toExternalId(Array.isArray(data) ? data[0]?.id : undefined);
 			return id ? { linkType: 'organization_id', externalId: id } : null;
-		} catch {
-			return null;
 		}
 	};
 }

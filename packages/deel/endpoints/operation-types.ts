@@ -11516,6 +11516,8 @@ export type DeelEORPatchEorContractsByContractIdRejectV20260910Response200 = {
 export type DeelEORPostIntentsEorHiresV20261119Response200 = {
 	/** The EOR hire intent, in the Deel Intent Standard envelope */
 	data?: DeelIntentsEorHiresPostResponsesContentApplicationJsonSchemaData | null;
+	/** The Idempotency-Key the plugin sent (yours, or one it made). Send it again as `idempotency_key` to repeat this call without doing it twice. */
+	idempotency_key?: string | null;
 };
 
 export type DeelEORPostIntentsEorHiresByContractIdActionsInviteWorkerV20261106Response200 = {
@@ -20188,6 +20190,8 @@ export type DeelIntentsGetIntentsChildAccountOnboardingsByIntentIdV20261116Respo
 export type DeelIntentsPostIntentsChildAccountOnboardingsV20261116Response201 = {
 	/** The intent. */
 	data?: DeelIntentsChildAccountOnboardingsPostResponsesContentApplicationJsonSchemaData | null;
+	/** The Idempotency-Key the plugin sent (yours, or one it made). Send it again as `idempotency_key` to repeat this call without doing it twice. */
+	idempotency_key?: string | null;
 };
 
 export type DeelIntentsPostIntentsChildAccountOnboardingsByIntentIdActionsByActionKeyV20261116Response200 = {
@@ -20195,11 +20199,15 @@ export type DeelIntentsPostIntentsChildAccountOnboardingsByIntentIdActionsByActi
 	data?: DeelIntentsChildAccountOnboardingsIntentIdActionsActionKeyPostResponsesContentApplicationJsonSchemaData | null;
 	/** What the partner does next for the action. */
 	action_result?: DeelIntentsChildAccountOnboardingsIntentIdActionsActionKeyPostResponsesContentApplicationJsonSchemaActionResult | null;
+	/** The Idempotency-Key the plugin sent (yours, or one it made). Send it again as `idempotency_key` to repeat this call without doing it twice. */
+	idempotency_key?: string | null;
 };
 
 export type DeelIntentsPostIntentsChildAccountOnboardingsByIntentIdCancelV20261117Response200 = {
 	/** The intent. */
 	data?: DeelIntentsChildAccountOnboardingsIntentIdCancelPostResponsesContentApplicationJsonSchemaData | null;
+	/** The Idempotency-Key the plugin sent (yours, or one it made). Send it again as `idempotency_key` to repeat this call without doing it twice. */
+	idempotency_key?: string | null;
 };
 
 export type DeelInvoiceAdjustmentsGetResponsesContentApplicationJsonSchemaDataItems = {
@@ -26731,6 +26739,8 @@ export type DeelPaymentsGetPaymentsStatementsByPaymentStatementIdV20260723Respon
 
 export type DeelPaymentsPostPaymentsStatementsV20260723Response201 = {
 	data?: DeelPaymentsStatementsPostResponsesContentApplicationJsonSchemaData | null;
+	/** The Idempotency-Key the plugin sent (yours, or one it made). Send it again as `idempotency_key` to repeat this call without doing it twice. */
+	idempotency_key?: string | null;
 };
 
 export type DeelPayoutsEmployeesMethodsBankTransfersRequirementsGetResponsesContentApplicationJsonSchemaDataItems = {

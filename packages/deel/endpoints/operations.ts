@@ -294,6 +294,23 @@ export function queryValue(value: unknown): unknown {
  * each named field goes to the path, query string or a header as the spec
  * says, and everything else is the request body.
  */
+/**
+ * The key the plugin makes for one call. Core retries a failed call with the
+ * same input object, so the retry sends the same key.
+ */
+const generatedIdempotencyKeys = new WeakMap<object, string>();
+
+// `unknown` because the input is the caller's, before validation.
+function deelIdempotencyKeyFor(input: unknown): string {
+	if (typeof input !== 'object' || input === null) return randomUUID();
+	let key = generatedIdempotencyKeys.get(input);
+	if (key === undefined) {
+		key = randomUUID();
+		generatedIdempotencyKeys.set(input, key);
+	}
+	return key;
+}
+
 export function createDeelOperation<Id extends DeelOperationId>(
 	id: Id,
 ): DeelOperationEndpoint<Id> {
@@ -357,14 +374,17 @@ export function createDeelOperation<Id extends DeelOperationId>(
 			...request.headers,
 			'X-Version': DEEL_API_VERSIONS[id],
 		};
-		// Deel requires an Idempotency-Key on these; one per call, kept across retries.
-		if (
-			DEEL_IDEMPOTENT_OPERATIONS.has(id) &&
-			!Object.keys(request.headers).some(
-				(name) => name.toLowerCase() === 'idempotency-key',
-			)
-		) {
-			request.headers['Idempotency-Key'] = randomUUID();
+		// Deel requires an Idempotency-Key on these. The caller's
+		// `idempotency_key` is sent as given; otherwise the plugin makes one,
+		// kept for core's retries of the same call. The key comes back in the
+		// answer and in any error after the send (Y70).
+		let idempotencyKey: string | undefined;
+		if (DEEL_IDEMPOTENT_OPERATIONS.has(id)) {
+			const sent = Object.entries(request.headers).find(
+				([name]) => name.toLowerCase() === 'idempotency-key',
+			);
+			idempotencyKey = sent?.[1] ?? deelIdempotencyKeyFor(input);
+			if (!sent) request.headers['Idempotency-Key'] = idempotencyKey;
 		}
 		// `unknown` because each body field keeps its validated type.
 		const body: Record<string, unknown> = {};
@@ -380,80 +400,101 @@ export function createDeelOperation<Id extends DeelOperationId>(
 			request.body = {};
 		}
 
-		// `unknown` because the response is untrusted until the output schema parses it.
-		let response: unknown;
-		// A body came back on a route that may answer without one.
-		let bodyOnly = false;
-		if (DEEL_FORM_UPLOADS.has(id)) {
-			response = await deelFormUpload(
-				call,
-				id,
-				operation,
-				valid,
-				request.headers ?? {},
-			);
-		} else if (DEEL_LINK_DOWNLOADS.has(id)) {
-			response = await deelLinkedFile(call, id, request);
-		} else if (operation.response === 'file') {
-			request.responseType = 'binary';
-			const binary = await makeDeelRequest(call, request);
-			if (!isBinaryResponse(binary)) throw new Error('Deel returned no file');
-			if (!isUsableFile(operation, binary.bytes, binary.contentType)) {
-				throw new Error(`Deel ${id} answered without a file`);
+		try {
+			// `unknown` because the response is untrusted until the output schema parses it.
+			let response: unknown;
+			// A body came back on a route that may answer without one.
+			let bodyOnly = false;
+			if (DEEL_FORM_UPLOADS.has(id)) {
+				response = await deelFormUpload(
+					call,
+					id,
+					operation,
+					valid,
+					request.headers ?? {},
+				);
+			} else if (DEEL_LINK_DOWNLOADS.has(id)) {
+				response = await deelLinkedFile(call, id, request);
+			} else if (operation.response === 'file') {
+				request.responseType = 'binary';
+				const binary = await makeDeelRequest(call, request);
+				if (!isBinaryResponse(binary)) throw new Error('Deel returned no file');
+				if (!isUsableFile(operation, binary.bytes, binary.contentType)) {
+					throw new Error(`Deel ${id} answered without a file`);
+				}
+				response = toFileOutput(binary.bytes, binary.contentType, {
+					filename: fileNameFor(id, binary.contentType),
+				});
+			} else {
+				let result = await makeDeelRequest(call, request);
+				// Core hands back a non-JSON body as a string; an HTML page there is a
+				// proxy or login page, never a Deel answer.
+				if (
+					typeof result === 'string' &&
+					/^\s*<(!doctype|html)/i.test(result)
+				) {
+					throw new Error(`Deel ${id} answered with an HTML page, not JSON`);
+				}
+				if (operation.emptyOk) {
+					result = decodeMaybeEmpty(id, result);
+				}
+				if (result === undefined) {
+					throw new Error(`Deel ${id} answered without a valid JSON body`);
+				}
+				bodyOnly = operation.emptyOk === true && result !== EMPTY;
+				response = result === EMPTY ? { success: true } : result;
 			}
-			response = toFileOutput(binary.bytes, binary.contentType, {
-				filename: fileNameFor(id, binary.contentType),
-			});
-		} else {
-			let result = await makeDeelRequest(call, request);
-			// Core hands back a non-JSON body as a string; an HTML page there is a
-			// proxy or login page, never a Deel answer.
-			if (typeof result === 'string' && /^\s*<(!doctype|html)/i.test(result)) {
-				throw new Error(`Deel ${id} answered with an HTML page, not JSON`);
-			}
-			if (operation.emptyOk) {
-				result = decodeMaybeEmpty(id, result);
-			}
-			if (result === undefined) {
-				throw new Error(`Deel ${id} answered without a valid JSON body`);
-			}
-			bodyOnly = operation.emptyOk === true && result !== EMPTY;
-			response = result === EMPTY ? { success: true } : result;
-		}
 
-		// The output schema is built from the documented response; a body that
-		// doesn't match it is an error, never replaced with a default.
-		const outputSchema = bodyOnly
-			? getDeelResponseBodySchema(id)
-			: getDeelOutputSchema(id);
-		const parsedOutput = outputSchema.safeParse(
-			deelEmptyAsNull(outputSchema, response),
-		);
-		if (!parsedOutput.success) {
-			throw new Error(
-				`Deel ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,
+			// The output schema is built from the documented response; a body that
+			// doesn't match it is an error, never replaced with a default.
+			const outputSchema = bodyOnly
+				? getDeelResponseBodySchema(id)
+				: getDeelOutputSchema(id);
+			const parsedOutput = outputSchema.safeParse(
+				deelEmptyAsNull(outputSchema, response),
 			);
-		}
-
-		// Inputs and results hold employee, contract, pay and tax details: log only which operation ran.
-		await logEventFromContext(
-			ctx,
-			'deel.operation',
-			{ operationId: id },
-			'completed',
-		);
-		// A subscription's signing key goes to the `onSigningKey` option, never
-		// into the answer.
-		if (id.startsWith('webhooks.')) {
-			for (const key of signingKeysOf(response)) {
-				await ctx.options.onSigningKey?.(key);
+			if (!parsedOutput.success) {
+				throw new Error(
+					`Deel ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,
+				);
 			}
+
+			// Inputs and results hold employee, contract, pay and tax details: log only which operation ran.
+			await logEventFromContext(
+				ctx,
+				'deel.operation',
+				{ operationId: id },
+				'completed',
+			);
+			// A subscription's signing key goes to the `onSigningKey` option, never
+			// into the answer.
+			if (id.startsWith('webhooks.')) {
+				for (const key of signingKeysOf(response)) {
+					await ctx.options.onSigningKey?.(key);
+				}
+			}
+			// Full tax, identity and bank numbers and signed links never reach the
+			// caller (see sensitive.ts); the same names go on every route.
+			const answer = withoutSensitive(
+				parsedOutput.data,
+				sensitiveOptionsFor(id),
+			);
+			return (
+				idempotencyKey !== undefined &&
+				typeof answer === 'object' &&
+				answer !== null &&
+				!Array.isArray(answer)
+					? { ...answer, idempotency_key: idempotencyKey }
+					: answer
+			) as DeelOperationOutputs[Id];
+		} catch (error) {
+			// Deel may have acted before this failed: the agent repeats the call with
+			// the same key instead of starting a second one.
+			if (idempotencyKey !== undefined && error instanceof Error) {
+				error.message += ` (Idempotency-Key ${idempotencyKey}: send it as idempotency_key to repeat this call without doing it twice)`;
+				Object.assign(error, { idempotencyKey });
+			}
+			throw error;
 		}
-		// Full tax, identity and bank numbers and signed links never reach the
-		// caller (see sensitive.ts); the same names go on every route.
-		return withoutSensitive(
-			parsedOutput.data,
-			sensitiveOptionsFor(id),
-		) as DeelOperationOutputs[Id];
 	};
 }
