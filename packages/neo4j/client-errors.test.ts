@@ -29,6 +29,33 @@ function failed(
 }
 
 describe('rebuilt errors', () => {
+	it('scrubs a sent name where it stands alone and keeps the words it is part of (Y79)', () => {
+		const error = withoutRequestData(
+			failed(
+				{
+					method: 'POST',
+					url: '/v2beta1/organizations/{organization_id}/projects',
+					query: { page_size: 25 },
+					body: { name: 'pay', region: 'eu' },
+				},
+				{
+					errors: [
+						{
+							message:
+								'project pay exists; payments and repay are free in eu, 25 per page',
+							reason: 'conflict',
+						},
+					],
+				},
+				409,
+			),
+			'aura-token-7d1e9c',
+		);
+		expect(error.message).toBe(
+			'Neo4j 409: project [REDACTED] exists; payments and repay are free in eu, 25 per page (conflict)',
+		);
+	});
+
 	it('drops phone numbers the call never sent', () => {
 		const error = withoutRequestData(
 			failed(

@@ -144,20 +144,26 @@ export const NEO4J_RATE_LIMIT_CONFIG: RateLimitConfig = {
 /** How many times a 429 is retried. */
 export const NEO4J_MAX_RETRIES = 3;
 
-/** The longest wait before a retry; a longer `Retry-After` fails at once. */
+/**
+ * The longest wait before a retry, and for all of a call's retries together;
+ * past it the 429 reaches the caller at once.
+ */
 export const NEO4J_MAX_RETRY_WAIT_MS = 60_000;
 
 /**
  * The wait before retrying a failed call, or undefined when it must not be
- * retried: not a 429, out of retries, a wait past a minute.
+ * retried: not a 429, out of retries, a wait past a minute (alone or with
+ * the waits before it).
  */
 export function neo4jRetryWaitMs(
 	error: ApiError,
 	attempt: number,
+	waited = 0,
 ): number | undefined {
 	if (error.status !== 429 || attempt > NEO4J_MAX_RETRIES) return undefined;
 	const wait = error.retryAfter ?? 1000 * 2 ** (attempt - 1);
-	return wait > NEO4J_MAX_RETRY_WAIT_MS ? undefined : wait;
+	// All the waits of one call together stay within the cap too.
+	return waited + wait > NEO4J_MAX_RETRY_WAIT_MS ? undefined : wait;
 }
 
 function mediaTypeFor(options: Neo4jRequest): string | undefined {
@@ -212,6 +218,7 @@ export async function makeNeo4jRequest(
 		mediaType: mediaTypeFor(options),
 		...(options.responseType ? { responseType: options.responseType } : {}),
 	};
+	let waited = 0;
 	for (let attempt = 1; ; attempt++) {
 		try {
 			return await request<unknown>(config, requestOptions, {
@@ -235,9 +242,10 @@ export async function makeNeo4jRequest(
 			}
 			const wait =
 				error instanceof ApiError && !options.singleAttempt
-					? neo4jRetryWaitMs(error, attempt)
+					? neo4jRetryWaitMs(error, attempt, waited)
 					: undefined;
 			if (wait !== undefined) {
+				waited += wait;
 				await new Promise((done) => setTimeout(done, wait));
 				continue;
 			}
@@ -445,14 +453,52 @@ export function neo4jErrorMessage(
 }
 
 /**
- * Strings shorter than this are matched as whole words only, down to one
- * character (a last name `Q`), so they can't take out letters or digits
- * inside other words.
+ * Strings shorter than this are matched as whole words only, so they can't
+ * take out letters or digits inside other words; under 3 characters only
+ * path ids and secret fields are matched at all.
  */
 const WHOLE_WORD_BELOW = 6;
-/** Numbers under keys like these (a phone number, a code) are scrubbed at any size. */
-const SECRET_KEY =
-	/pass|secret|token|credential|key$|otp|code$|phone|number|email|address|to$|from$/i;
+/**
+ * Whether a field holds a secret or contact value, read by whole name
+ * segments (`api_key`, `accessToken`, `otp_code`, `phone_number`), never
+ * inside ordinary names (`max_tokens`, `page_number`, `country_code`,
+ * `keyword`). Numbers sent under such a field are scrubbed.
+ */
+function isSecretKey(key: string): boolean {
+	const parts = key
+		.replace(/([a-z0-9])([A-Z])/g, '$1_$2')
+		.toLowerCase()
+		.split(/[^a-z0-9]+/)
+		.filter((part) => part.length > 0);
+	const has = (...words: string[]) =>
+		words.some((word) => parts.includes(word));
+	if (
+		has(
+			'pass',
+			'password',
+			'passcode',
+			'passphrase',
+			'secret',
+			'token',
+			'credential',
+			'credentials',
+			'otp',
+			'pin',
+			'ssn',
+			'phone',
+			'email',
+			'signature',
+		)
+	)
+		return true;
+	// `api_key`, `privateKey`; a bare `key` is a lookup key.
+	if (parts.length > 1 && parts[parts.length - 1] === 'key') return true;
+	if (has('code') && has('otp', 'verification', 'auth', 'mfa', 'recovery'))
+		return true;
+	if (has('number') && has('phone', 'card', 'account', 'tax', 'passport'))
+		return true;
+	return parts.length === 1 && (parts[0] === 'to' || parts[0] === 'from');
+}
 
 type SentString = { text: string; wholeWord: boolean };
 
@@ -475,7 +521,9 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		// Deep enough for any request body a route takes; still bounded.
 		if (depth > 64 || value === undefined || value === null) return;
 		if (typeof value === 'string') {
-			if (value.length >= 1 && !found.has(value)) {
+			// A value under 3 characters (`US`, `is`) is a common word: it is
+			// scrubbed only as a path id or under a secret field (Y49).
+			if ((value.length >= 3 || secret) && !found.has(value)) {
 				found.set(value, value.length < WHOLE_WORD_BELOW);
 			}
 			return;
@@ -496,7 +544,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		}
 		if (typeof value === 'object') {
 			for (const [key, inner] of Object.entries(value)) {
-				visit(inner, depth + 1, secret || SECRET_KEY.test(key), sentBody);
+				visit(inner, depth + 1, secret || isSecretKey(key), sentBody);
 			}
 		}
 	};

@@ -1,7 +1,5 @@
 import type { CorsairErrorHandler } from 'corsair/core';
 import { ApiError } from 'corsair/http';
-import { neo4jEndpointMeta } from './endpoints/catalog';
-import { neo4jOperations } from './endpoints/manifest';
 
 // Neo4j errors keep their message, reason or code and field, and drop the request data.
 // The status is the signal; the message text is a fallback for an error that
@@ -14,22 +12,13 @@ function status(error: Error): number | undefined {
 	return error instanceof ApiError ? error.status : undefined;
 }
 
-/** Routes that only read, whatever their method (a search sent as POST). */
-const READ_ROUTES = new Set(
-	neo4jOperations
-		.filter(
-			(operation) =>
-				neo4jEndpointMeta[operation.id as keyof typeof neo4jEndpointMeta]
-					?.riskLevel === 'read',
-		)
-		.map((operation) => `${operation.method} ${operation.path}`),
-);
-
+/**
+ * Only a GET is retried on a 5xx. A POST that reads (a search, a test run)
+ * can still start a job on the vendor's side, and a retry after it was
+ * accepted would start a second one.
+ */
 function isRead(error: Error): boolean {
-	if (!(error instanceof ApiError)) return false;
-	const method = error.request?.method;
-	if (method === 'GET') return true;
-	return READ_ROUTES.has(`${method} ${error.request?.url}`);
+	return error instanceof ApiError && error.request?.method === 'GET';
 }
 
 export const errorHandlers = {
@@ -87,8 +76,8 @@ export const errorHandlers = {
 			const code = status(error);
 			return code !== undefined && code >= 500;
 		},
-		// Only reads are retried: a write may already have happened, and
-		// Neo4j documents no idempotency keys.
+		// Only GETs are retried: a write or a job-starting POST may already have
+		// happened, and Neo4j documents no idempotency keys.
 		handler: async (error: Error) =>
 			isRead(error)
 				? { maxRetries: 2, retryStrategy: 'exponential_backoff' as const }

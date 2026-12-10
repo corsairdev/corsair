@@ -198,22 +198,82 @@ async function exchange(credential: Neo4jAuraCredential): Promise<Response> {
 	});
 }
 
-async function readToken(response: Response): Promise<Token> {
+/**
+ * Neo4j's reason for each token failure, from the Aura API authentication
+ * page; used when the answer names none itself.
+ */
+const TOKEN_FAILURES: Readonly<Record<number, string>> = {
+	401: 'the provided credentials are invalid, expired, or revoked',
+	403: 'the request body is invalid',
+	404: 'the request body is missing',
+};
+
+/**
+ * The token endpoint's own words for a failure: an OAuth `error` and
+ * `error_description`, or the first Aura `errors[].message`. Each is cut to
+ * 200 characters and the client ID and secret are removed; the body is never
+ * repeated whole.
+ */
+function tokenErrorReason(
+	text: string,
+	credential: Neo4jAuraCredential,
+): string | undefined {
+	// `unknown` because the body is untrusted provider JSON, narrowed below.
+	let body: unknown;
+	try {
+		body = JSON.parse(text);
+	} catch {
+		return undefined;
+	}
+	if (typeof body !== 'object' || body === null || Array.isArray(body)) {
+		return undefined;
+	}
+	// `unknown` because each field is checked before it is read.
+	const fields = body as Record<string, unknown>;
+	const words = (value: unknown): string | undefined => {
+		if (typeof value !== 'string' || value.trim().length === 0)
+			return undefined;
+		let said = value.trim().slice(0, 200);
+		for (const secret of [credential.clientSecret, credential.clientId]) {
+			said = said.split(secret).join('[REDACTED]');
+		}
+		return said;
+	};
+	const code = words(fields.error);
+	const description = words(fields.error_description);
+	if (code || description) {
+		return code && description
+			? `${code}: ${description}`
+			: (code ?? description);
+	}
+	const first = Array.isArray(fields.errors) ? fields.errors[0] : undefined;
+	if (typeof first === 'object' && first !== null) {
+		return words((first as Record<string, unknown>).message);
+	}
+	return words(fields.message);
+}
+
+async function readToken(
+	response: Response,
+	credential: Neo4jAuraCredential,
+): Promise<Token> {
 	if (!response.ok) {
-		await response.body?.cancel().catch(() => undefined);
-		// Neo4j: 401 "The provided credentials are invalid, expired, or
-		// revoked"; 400, 403 and 404 describe a malformed request, which a
-		// missing or garbled client ID or secret also produces.
+		const reason =
+			tokenErrorReason(await response.text().catch(() => ''), credential) ??
+			TOKEN_FAILURES[response.status];
+		const said = reason
+			? `HTTP ${response.status}: ${reason}`
+			: `HTTP ${response.status}`;
+		// 400, 403 and 404 describe a malformed request, which a missing or
+		// garbled client ID or secret also produces.
 		if ([400, 401, 403, 404].includes(response.status)) {
 			throw new AuthMissingError(
 				'neo4j',
 				'api_key',
-				`Neo4j refused the Aura API client ID and secret (HTTP ${response.status}).`,
+				`Neo4j refused the Aura API client ID and secret (${said}).`,
 			);
 		}
-		throw new Error(
-			`Neo4j Aura token request failed with HTTP ${response.status}`,
-		);
+		throw new Error(`Neo4j Aura token request failed (${said})`);
 	}
 	const parsed = tokenAnswer.safeParse(
 		await response.json().catch(() => undefined),
@@ -228,7 +288,7 @@ async function readToken(response: Response): Promise<Token> {
 async function mint(credential: Neo4jAuraCredential): Promise<Token> {
 	for (let attempt = 0; ; attempt++) {
 		const response = await exchange(credential);
-		if (response.status !== 429) return readToken(response);
+		if (response.status !== 429) return readToken(response, credential);
 		await response.body?.cancel().catch(() => undefined);
 		const retryAfter = retryAfterMs(response.headers.get('retry-after'));
 		const wait = retryAfter ?? 1000 * 2 ** attempt;

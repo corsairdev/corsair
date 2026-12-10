@@ -156,9 +156,38 @@ describe('Aura API login (client credentials)', () => {
 		).catch((e: unknown) => e);
 		expect(error).toBeInstanceOf(AuthMissingError);
 		expect((error as Error).message).toBe(
-			'Neo4j refused the Aura API client ID and secret (HTTP 401).',
+			'Neo4j refused the Aura API client ID and secret (HTTP 401: invalid_client).',
 		);
 		expect((error as Error).message).not.toContain(CLIENT_SECRET);
+	});
+
+	it("keeps the token endpoint's own reason, without the client ID or secret (Y75)", async () => {
+		jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+			answer(401, {
+				error: 'invalid_client',
+				error_description: `client ${CLIENT_ID} is disabled`,
+			}),
+		);
+		const error = await createNeo4jOperation('instances.list')(
+			ctx(AURA),
+			{},
+		).catch((e: unknown) => e);
+		expect((error as Error).message).toBe(
+			'Neo4j refused the Aura API client ID and secret (HTTP 401: invalid_client: client [REDACTED] is disabled).',
+		);
+	});
+
+	it("uses Neo4j's documented reason when the answer names none", async () => {
+		jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(new Response('', { status: 403 }));
+		const error = await createNeo4jOperation('instances.list')(
+			ctx(AURA),
+			{},
+		).catch((e: unknown) => e);
+		expect((error as Error).message).toBe(
+			'Neo4j refused the Aura API client ID and secret (HTTP 403: the request body is invalid).',
+		);
 	});
 
 	it('never sends a Query API login to api.neo4j.io', async () => {
