@@ -52,7 +52,7 @@ pnpm add @corsair-dev/vlmrun
 | `gatewayModels.list` | `vlmrun.api.gatewayModels.list` | `read` | List the model IDs and capabilities available on the VLM Run Gateway. |
 | `health.get` | `vlmrun.api.health.get` | `read` | Check the VLM Run Agents service health. |
 | `hub.getVersion` | `vlmrun.api.hub.getVersion` | `read` | Read the version and basic metadata of the hosted schema hub. |
-| `images.generate` | `vlmrun.api.images.generate` | `destructive` | Generate a structured prediction for the given image. By default batch mode returns a pending prediction to poll with predictions.get, or you can supply callback_url. Set batch to false to wait for the result in the same request. Billing depends on model and media usage. VLM Run bills usage in USD by model tokens and tools without a per-run dollar cap. Priority, where offered, is 1.8 times standard. |
+| `images.generate` | `vlmrun.api.images.generate` | `destructive` | Generate a structured prediction for the given image. The default waits for the result in the same request. Set batch to true to return a pending prediction for predictions.get or set callback_url to receive completion. Billing depends on model and media usage. VLM Run bills usage in USD by model tokens and tools without a per-run dollar cap. Priority, where offered, is 1.8 times standard. |
 | `models.list` | `vlmrun.api.models.list` | `read` | Get the list of supported models. |
 | `predictions.get` | `vlmrun.api.predictions.get` | `read` | Get prediction JSON by request ID. |
 | `predictions.getDomain` | `vlmrun.api.predictions.getDomain` | `read` | Get the domain name and additional info for a prediction by its ID. |

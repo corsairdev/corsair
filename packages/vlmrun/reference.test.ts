@@ -327,7 +327,7 @@ it('omits a chat media token and keyed media URLs while retaining ordinary image
 						{
 							type: 'image_url',
 							image_url: {
-								url: 'https://api.vlm.run/media/one?media_token=mock-session-media',
+								url: '/media/one?media_token=mock-session-media',
 							},
 						},
 						{

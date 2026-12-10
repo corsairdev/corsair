@@ -246,7 +246,7 @@ function omitChatMediaCredentials(value: unknown): unknown {
 			: undefined;
 	function signed(value: string) {
 		try {
-			const url = new URL(value);
+			const url = new URL(value, 'https://api.vlm.run');
 			return (
 				[...url.searchParams].some(
 					([key, item]) =>
