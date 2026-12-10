@@ -109,3 +109,81 @@ describe('risk levels (R8)', () => {
 		expect(missing).toEqual([]);
 	});
 });
+
+it('validates documented employee limits and email validation aliases', () => {
+	const url = 'https://www.linkedin.com/company/enrich-layer';
+	const employees = getEnrichLayerInputSchema('employees.list');
+	expect(
+		employees.safeParse({
+			url,
+			page_size: '1',
+			boolean_role_search: 'x'.repeat(255),
+		}).success,
+	).toBe(true);
+	expect(
+		employees.safeParse({
+			url,
+			page_size: '1',
+			boolean_role_search: 'x'.repeat(256),
+		}).success,
+	).toBe(false);
+	const search = getEnrichLayerInputSchema('employees.search');
+	expect(
+		search.safeParse({
+			company_profile_url: url,
+			page_size: '1',
+			keyword_boolean: 'x'.repeat(256),
+		}).success,
+	).toBe(false);
+	const email = getEnrichLayerInputSchema('emails.findPersonal');
+	const profile_url = 'https://www.linkedin.com/in/williamhgates';
+	expect(
+		email.safeParse({
+			profile_url,
+			page_size: '1',
+			email_validation: 'include',
+		}).success,
+	).toBe(true);
+	expect(
+		email.safeParse({
+			profile_url,
+			page_size: '1',
+			email_validation: 'exclude',
+		}).success,
+	).toBe(true);
+});
+
+it('normalizes documented case-insensitive job filters and rejects unknown values', () => {
+	for (const id of ['jobs.count', 'jobs.list'] as const) {
+		const schema = getEnrichLayerInputSchema(id);
+		const args = {
+			search_id: '1035',
+			job_type: 'FULL-TIME',
+			when: 'Past-Week',
+		};
+		expect(schema.safeParse(args).data).toMatchObject({
+			job_type: 'full-time',
+			when: 'past-week',
+		});
+		expect(
+			schema.safeParse({ ...args, job_type: 'unrecognized' }).success,
+		).toBe(false);
+	}
+});
+
+it('rejects a blank second identifier on profile, email and phone endpoints', () => {
+	const profile_url = 'https://www.linkedin.com/in/williamhgates';
+	for (const id of [
+		'people.get',
+		'emails.findPersonal',
+		'phones.findPersonal',
+	] as const) {
+		const schema = getEnrichLayerInputSchema(id);
+		const args =
+			id === 'people.get' ? { profile_url } : { profile_url, page_size: '1' };
+		expect(schema.safeParse(args).success).toBe(true);
+		expect(
+			schema.safeParse({ ...args, twitter_profile_url: ' ' }).success,
+		).toBe(false);
+	}
+});

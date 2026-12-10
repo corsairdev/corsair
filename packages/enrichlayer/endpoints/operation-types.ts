@@ -1020,7 +1020,7 @@ export type EnrichLayerOperationInputs = {
 		/** The Facebook Profile URL from which you wish to extract personal email addresses. Include only one of: `profile_url`, `twitter_profile_url`, or `facebook_profile_url`. */
 		facebook_profile_url?: string;
 		/** How to validate each email. Takes the following values: * `none` (default) - Do not perform email validation. * `fast` - Perform fast email validation (does not cost extra credit). * `precise` - Perform deliverability validation (costs 1 extra credit per email found). For backward-compatibility… */
-		email_validation?: 'none' | 'fast' | 'precise';
+		email_validation?: 'none' | 'fast' | 'precise' | 'include' | 'exclude';
 		/** Results per request, from 1 to 10. */
 		page_size: string;
 	};
@@ -1090,26 +1090,13 @@ export type EnrichLayerOperationInputs = {
 	};
 	'jobs.count': {
 		/** The nature of the job. It accepts the following 7 case-insensitive values only: - `full-time` - `part-time` - `contract` - `internship` - `temporary` - `volunteer` - `anything` (default) */
-		job_type?:
-			| 'full-time'
-			| 'part-time'
-			| 'contract'
-			| 'internship'
-			| 'temporary'
-			| 'volunteer'
-			| 'anything';
+		job_type?: string;
 		/** The experience level needed for the job. It accepts the following 6 case-insensitive values only: - `internship` - `entry_level` - `associate` - `mid_senior_level` - `director` - `anything` (default) */
-		experience_level?:
-			| 'internship'
-			| 'entry_level'
-			| 'associate'
-			| 'mid_senior_level'
-			| 'director'
-			| 'anything';
+		experience_level?: string;
 		/** The time when the job is posted, It accepts the following case-insensitive values only: - `yesterday` - `past-week` - `past-month` - `anytime` (default) */
-		when?: 'yesterday' | 'past-week' | 'past-month' | 'anytime';
+		when?: string;
 		/** The flexibility of the job. It accepts the following 3 case insensitive values only: - `remote` - `on-site` - `hybrid` - `anything` (default) */
-		flexibility?: 'remote' | 'on-site' | 'hybrid' | 'anything';
+		flexibility?: string;
 		/** The `geo_id` of the location to search for. For example, `92000000` is the `geo_id` of world wide. */
 		geo_id?: string;
 		/** The keyword to search for. */
@@ -1123,26 +1110,13 @@ export type EnrichLayerOperationInputs = {
 	};
 	'jobs.list': {
 		/** The nature of the job. It accepts the following 7 case-insensitive values only: - `full-time` - `part-time` - `contract` - `internship` - `temporary` - `volunteer` - `anything` (default) */
-		job_type?:
-			| 'full-time'
-			| 'part-time'
-			| 'contract'
-			| 'internship'
-			| 'temporary'
-			| 'volunteer'
-			| 'anything';
+		job_type?: string;
 		/** The experience level needed for the job. It accepts the following 6 case-insensitive values only: - `internship` - `entry_level` - `associate` - `mid_senior_level` - `director` - `anything` (default) */
-		experience_level?:
-			| 'internship'
-			| 'entry_level'
-			| 'associate'
-			| 'mid_senior_level'
-			| 'director'
-			| 'anything';
+		experience_level?: string;
 		/** The time when the job is posted, It accepts the following case-insensitive values only: - `yesterday` - `past-week` - `past-month` - `anytime` (default) */
-		when?: 'yesterday' | 'past-week' | 'past-month' | 'anytime';
+		when?: string;
 		/** The flexibility of the job. It accepts the following 3 case insensitive values only: - `remote` - `on-site` - `hybrid` - `anything` (default) */
-		flexibility?: 'remote' | 'on-site' | 'hybrid' | 'anything';
+		flexibility?: string;
 		/** The `geo_id` of the location to search for. For example, `92000000` is the `geo_id` of world wide. */
 		geo_id?: string;
 		/** The keyword to search for. */

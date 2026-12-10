@@ -310,3 +310,59 @@ it('rejects a malformed authorization value before fetch', async () => {
 	);
 	expect(mock).not.toHaveBeenCalled();
 });
+
+it('retains the age on a documented v3 freshness conflict', async () => {
+	const data = {
+		code: 409,
+		name: 'Conflict',
+		description:
+			'A fresh profile could not be fetched; a cached profile exists but is older than the requested maxAgeSeconds. Retry the request, or raise maxAgeSeconds to accept the cached profile.',
+		cachedProfileAgeSeconds: 5184000,
+	};
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockRejectedValue(new Error('Unexpected vendor request'))
+		.mockResolvedValueOnce(Response.json(data, { status: 409 }));
+	await expect(
+		api.people.identify({
+			profile: 'https://linkedin.com/in/williamhgates/',
+			maxAgeSeconds: 3600,
+		}),
+	).rejects.toMatchObject({ status: 409, body: data });
+});
+
+it('reports a body-less v2 credit exhaustion response as a credit error', async () => {
+	const mock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockRejectedValue(new Error('Unexpected vendor request'))
+		.mockResolvedValueOnce(new Response(null, { status: 403 }));
+	const err = await api.employees
+		.list({
+			url: 'https://www.linkedin.com/company/enrich-layer',
+			page_size: '1',
+		})
+		.catch((failure: unknown) => failure);
+	expect(err).toBeInstanceOf(ApiError);
+	expect(errorHandlers.CREDIT_ERROR.match(err as Error)).toBe(true);
+	expect(mock).toHaveBeenCalledTimes(1);
+});
+
+it('keeps status and retry metadata when provider reason text is oversized', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockRejectedValue(new Error('Unexpected vendor request'))
+		.mockResolvedValueOnce(
+			Response.json(
+				{ code: 400, name: 'Bad Request', description: 'a'.repeat(32768) },
+				{
+					status: 400,
+					headers: { 'Retry-After': '91' },
+				},
+			),
+		);
+	await expect(api.credits.get({})).rejects.toMatchObject({
+		status: 400,
+		retryAfter: 91000,
+		body: { description: '[Provider error text exceeded 4096 characters]' },
+	});
+});

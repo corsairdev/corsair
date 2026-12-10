@@ -278,6 +278,12 @@ function schemaFromOpenApi(
 		if (value.enum.includes(null)) nullable = true;
 		const members = value.enum.filter((member) => member !== null);
 		schema = strict ? enumSchema(members) : openScalarSchema(type, members);
+		if (strict && value['x-corsair-case-insensitive'] === true) {
+			const strings = members.filter(
+				(member): member is string => typeof member === 'string',
+			);
+			schema = z.string().toLowerCase().pipe(z.enum(strings));
+		}
 	} else if (type === 'string') {
 		let stringSchema = z.string();
 		// JSON Schema counts characters (code points), not UTF-16 units: an emoji is one.
@@ -469,6 +475,15 @@ function buildInputSchema(
 	return schema.strict().superRefine((values, ctx) => {
 		const choice = identifiers[operation.id];
 		if (choice) {
+			for (const field of choice.fields) {
+				const value = values[field];
+				if (typeof value === 'string' && !value.trim())
+					ctx.addIssue({
+						code: 'custom',
+						path: [field],
+						message: 'Identifier must not be blank',
+					});
+			}
 			const count = choice.fields.filter(
 				(field) =>
 					typeof values[field] === 'string' && values[field].trim().length > 0,

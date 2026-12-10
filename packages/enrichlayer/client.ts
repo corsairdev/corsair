@@ -87,6 +87,15 @@ export async function getEnrichLayer(
 		}
 		const body: unknown = await response.json().catch(() => undefined);
 		const vendor = readVendorError(body, key, input);
+		const cachedProfileAgeSeconds = asErrorRecord(body).cachedProfileAgeSeconds;
+		const freshness =
+			response.status === 409 &&
+			v3 &&
+			typeof cachedProfileAgeSeconds === 'number' &&
+			Number.isSafeInteger(cachedProfileAgeSeconds) &&
+			cachedProfileAgeSeconds >= 0;
+		if (!v3 && response.status === 403 && !vendor.name && !vendor.description)
+			vendor.description = 'You have run out of credits';
 		const reason = [vendor.name, vendor.description].filter(Boolean).join(': ');
 		throw new ApiError(
 			{ method: 'GET', url: path },
@@ -95,7 +104,7 @@ export async function getEnrichLayer(
 				ok: false,
 				status: response.status,
 				statusText: '',
-				body: vendor,
+				body: { ...vendor, ...(freshness ? { cachedProfileAgeSeconds } : {}) },
 			},
 			`Enrich Layer HTTP ${response.status}${reason ? `: ${reason}` : ''}`,
 			{ retryAfter },
