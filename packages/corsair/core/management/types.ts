@@ -116,8 +116,11 @@ export type DisconnectInput = {
 	/** Remove only this account (row id, provider id or label); omit for all. */
 	account?: string;
 	/**
-	 * Also end the grant at the provider, where the plugin names a revocation
-	 * endpoint (`oauthConfig.revokeUrl`). Best effort: the result counts how it went.
+	 * Also end the grant at the provider, where the plugin has a revocation
+	 * endpoint (`oauthConfig.revokeUrl`, or one core knows, as Google's). Skipped
+	 * while another account in the tenant is, or could be, the same login. Only
+	 * the tenant is checked: a caller whose tenants or deployments can share a
+	 * login checks those first. Best effort: the result counts how it went.
 	 */
 	revoke?: boolean;
 };

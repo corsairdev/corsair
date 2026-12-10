@@ -56,21 +56,32 @@ const KNOWN_REVOKE_URLS: Record<string, string> = {
 };
 
 /** The plugin's own `oauthConfig.revokeUrl`, else its provider's known one. */
-export function revokeUrlOf(plugin: unknown): string | undefined {
-	const oauth = (plugin as { oauthConfig?: OAuthConfig } | undefined)
-		?.oauthConfig;
+export function revokeUrlOf(
+	plugin: { oauthConfig?: OAuthConfig } | undefined,
+): string | undefined {
+	const oauth = plugin?.oauthConfig;
 	const url =
 		oauth?.revokeUrl ??
 		(oauth?.tokenUrl ? KNOWN_REVOKE_URLS[oauth.tokenUrl] : undefined);
 	return typeof url === 'string' && url ? url : undefined;
 }
 
+// Who signed in, as far as the SDK can say: the account's ref, unless it is an
+// id Corsair made up for an account whose login it never learned
+// (oauth/index.ts names those `acct_…`). Null: the login is unknown.
+const loginOf = (sealed: Sealed): string | null => {
+	const ref = sealed.account_ref;
+	return ref && !ref.startsWith('acct_') ? ref.toLowerCase() : null;
+};
+
+/** null: the row could not be decrypted, so whether it holds a token is unknown. */
 async function unseal(
 	row: { config: AccountConfig; dek?: string | null },
 	kek: string,
-): Promise<Sealed> {
+): Promise<Sealed | null> {
 	if (!row.dek) return {};
-	// Sealed field values are ciphertext strings; the column's own type is looser.
+	// Field names are a plugin's own (runtime-defined), so the sealed map is
+	// open, as account-lookup's SealedFields; typed per-plugin config is #2572.
 	const raw = (
 		typeof row.config === 'string' ? JSON.parse(row.config) : row.config
 	) as Record<string, string> | null;
@@ -78,27 +89,30 @@ async function unseal(
 	try {
 		return decryptConfig(raw, await decryptDEK(row.dek, kek)) as Sealed;
 	} catch {
-		return {};
+		return null;
 	}
 }
 
 /**
- * The logins still signed in after the delete, among the plugins that share
- * `revokeUrl`: `ref` per tenant, plus tenants with an account whose login is
- * unknown (an account saved before logins were recorded could be any of them).
+ * Whether any account left in the tenant, under a plugin with the same
+ * revocation endpoint, could be signed in as `login`: one that is, or one whose
+ * login is unknown (it could be any). Read right before each revoke, so a
+ * connect that landed after the delete is seen. The tenant's accounts only:
+ * they are few, each costs a decrypt, and a caller whose tenants (or projects)
+ * can share one login checks those before asking, as Corsair Hub does.
  */
-async function stillSignedIn(
+async function anotherCouldBe(
 	db: Kysely<CorsairKyselyDatabase>,
 	kek: string,
 	plugins: readonly CorsairPlugin[],
 	revokeUrl: string,
-): Promise<{ refs: Set<string>; unknownTenants: Set<string> }> {
+	tenantId: string,
+	login: string,
+): Promise<boolean> {
 	const names = plugins
 		.filter((p) => revokeUrlOf(p) === revokeUrl)
 		.map((p) => p.id);
-	const refs = new Set<string>();
-	const unknownTenants = new Set<string>();
-	if (names.length === 0) return { refs, unknownTenants };
+	if (names.length === 0) return false;
 	const rows = await db
 		.selectFrom('corsair_accounts')
 		.innerJoin(
@@ -107,26 +121,32 @@ async function stillSignedIn(
 			'corsair_accounts.integration_id',
 		)
 		.select([
-			'corsair_accounts.tenant_id as tenantId',
 			'corsair_accounts.config as config',
 			'corsair_accounts.dek as dek',
 		])
 		.where('corsair_integrations.name', 'in', names)
+		.where('corsair_accounts.tenant_id', '=', tenantId)
 		.execute();
 	for (const row of rows) {
-		const ref = (await unseal(row, kek)).account_ref;
-		if (ref) refs.add(ref.toLowerCase());
-		else unknownTenants.add(row.tenantId);
+		const sealed = await unseal(row, kek);
+		const other = sealed ? loginOf(sealed) : null;
+		if (other === null || other === login) return true;
 	}
-	return { refs, unknownTenants };
+	return false;
 }
 
 /**
  * Revokes each deleted account's grant at the provider, best effort: a
  * failure is counted, never thrown, because the account is already gone here
  * and the person can still remove the grant in the provider's settings.
- * Call it after the delete has committed, so "still signed in" reads the
- * accounts that remain.
+ * Call it after the delete has committed, so the check reads the accounts
+ * that remain.
+ *
+ * A grant is revoked only when the account's login is known and no account
+ * left in its tenant under the same endpoint is, or could be, that login: the
+ * provider may end the grant for every app signed in as it. A connect for the same login
+ * that lands between the check and the request can still lose its grant; the
+ * check runs right before each request to keep that window to one round trip.
  */
 export async function revokeDeleted(i: {
 	db: Kysely<CorsairKyselyDatabase>;
@@ -142,27 +162,36 @@ export async function revokeDeleted(i: {
 		failed: 0,
 		noToken: 0,
 	};
-	if (i.deleted.length === 0) return outcome;
-	const left = await stillSignedIn(i.db, i.kek, i.plugins, i.revokeUrl);
 	const doFetch = i.fetchImpl ?? fetch;
 	for (const row of i.deleted) {
-		const sealed = await unseal(row, i.kek);
-		const ref = sealed.account_ref?.toLowerCase();
-		const shared = ref
-			? left.refs.has(ref)
-			: // Unknown login: any account left beside it in its tenant could be the same one.
-				left.unknownTenants.has(row.tenantId) || left.refs.size > 0;
-		if (shared) {
-			outcome.shared++;
-			continue;
-		}
-		// The refresh token ends the grant; an access token alone may only end itself.
-		const token = sealed.refresh_token || sealed.access_token;
-		if (!token) {
-			outcome.noToken++;
-			continue;
-		}
 		try {
+			const sealed = await unseal(row, i.kek);
+			if (!sealed) {
+				outcome.failed++;
+				continue;
+			}
+			const login = loginOf(sealed);
+			// A login it can't name could be any connection's: never revoked.
+			if (
+				login === null ||
+				(await anotherCouldBe(
+					i.db,
+					i.kek,
+					i.plugins,
+					i.revokeUrl,
+					row.tenantId,
+					login,
+				))
+			) {
+				outcome.shared++;
+				continue;
+			}
+			// The refresh token ends the grant; an access token alone may only end itself.
+			const token = sealed.refresh_token || sealed.access_token;
+			if (!token) {
+				outcome.noToken++;
+				continue;
+			}
 			const res = await doFetch(i.revokeUrl, {
 				method: 'POST',
 				headers: { 'content-type': 'application/x-www-form-urlencoded' },
@@ -179,6 +208,7 @@ export async function revokeDeleted(i: {
 				outcome.revoked++;
 			else outcome.failed++;
 		} catch {
+			// A read or network failure after the delete committed: counted, never thrown.
 			outcome.failed++;
 		}
 	}

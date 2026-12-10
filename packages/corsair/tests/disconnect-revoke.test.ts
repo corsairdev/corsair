@@ -346,6 +346,80 @@ describe('disconnect with revoke', () => {
 		expect(sent()).toEqual([{ url: REVOKE, body: 'token=at-1' }]);
 	});
 
+	test('never revokes an account whose login Corsair made up (acct_…)', async () => {
+		await seedAccount(env.db, 'gmail', 'g1', {
+			account_ref: 'acct_Zq8xYw',
+			refresh_token: 'rt-1',
+		});
+		const result = await disconnectConnection(internalFor(env.db), {
+			plugin: 'gmail',
+			tenantId: 't1',
+			revoke: true,
+		});
+		expect(result.revoke?.shared).toBe(1);
+		expect(fetchSpy).not.toHaveBeenCalled();
+	});
+
+	test('a known login is kept while an account left in its tenant could be it (no recorded login)', async () => {
+		await seedAccount(env.db, 'gmail', 'g1', {
+			account_ref: 'a@x.com',
+			refresh_token: 'rt-1',
+		});
+		await seedAccount(env.db, 'googledrive', 'd1', { refresh_token: 'rt-d' });
+		const result = await disconnectConnection(internalFor(env.db), {
+			plugin: 'gmail',
+			tenantId: 't1',
+			revoke: true,
+		});
+		expect(result.revoke?.shared).toBe(1);
+		expect(fetchSpy).not.toHaveBeenCalled();
+	});
+
+	test("another tenant's accounts don't hold the revoke back: the caller checks across tenants", async () => {
+		await seedAccount(env.db, 'gmail', 'g1', {
+			account_ref: 'a@x.com',
+			refresh_token: 'rt-1',
+		});
+		await seedAccount(
+			env.db,
+			'googledrive',
+			'd2',
+			{ refresh_token: 'rt-d' },
+			't2',
+		);
+		const result = await disconnectConnection(internalFor(env.db), {
+			plugin: 'gmail',
+			tenantId: 't1',
+			revoke: true,
+		});
+		expect(result.revoke?.revoked).toBe(1);
+	});
+
+	test('an account that cannot be decrypted counts as failed, not as having no token', async () => {
+		await seedAccount(env.db, 'gmail', 'g1', {
+			account_ref: 'a@x.com',
+			refresh_token: 'rt-1',
+		});
+		await env.db
+			.updateTable('corsair_accounts')
+			.set({ dek: 'not-a-sealed-dek' })
+			.where('id', '=', 'g1')
+			.execute();
+		const result = await disconnectConnection(internalFor(env.db), {
+			plugin: 'gmail',
+			tenantId: 't1',
+			revoke: true,
+		});
+		expect(result.disconnected).toBe(true);
+		expect(result.revoke).toEqual({
+			revoked: 0,
+			shared: 0,
+			failed: 1,
+			noToken: 0,
+		});
+		expect(fetchSpy).not.toHaveBeenCalled();
+	});
+
 	test('a login saved before logins were recorded is not revoked while its tenant has another Google account', async () => {
 		await seedAccount(env.db, 'gmail', 'g1', { refresh_token: 'rt-1' });
 		await seedAccount(env.db, 'googledrive', 'd1', { refresh_token: 'rt-d' });
