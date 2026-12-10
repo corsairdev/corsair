@@ -314,9 +314,10 @@ export async function accountNames(
 
 /** The lowest "Account N" no account uses, so a disconnect's gap is filled. */
 export function nextAccountLabel(labels: (string | undefined)[]): string {
-	const taken = new Set(labels);
+	// Compared as `as` matches: without regard to case, so "account 2" is taken too.
+	const taken = new Set(labels.map((l) => l?.toLowerCase()));
 	let n = 1;
-	while (taken.has(`Account ${n}`)) n++;
+	while (taken.has(`account ${n}`)) n++;
 	return `Account ${n}`;
 }
 

@@ -26,6 +26,7 @@ import type {
 	IntegrationKeyManagerFor,
 	PluginAuthConfig,
 } from '../auth/types';
+import { callAccount, rememberCallAccount } from '../call-accounts';
 import type { CorsairChatsNamespace } from '../chats';
 import { buildChatsNamespace } from '../chats';
 import type { AuthTypes } from '../constants';
@@ -343,6 +344,12 @@ function createAccountIdResolver(
 			throw new Error('Selecting an account requires a kek');
 		}
 
+		// No account named: within one call, the account this call already
+		// resolved (call-accounts.ts), so its key and its data match.
+		if (account && !account.ref) {
+			const sameCall = callAccount(tenantId, integrationName);
+			if (sameCall) return sameCall;
+		}
 		const asked = account?.ref ? (binding.ref ?? account.ref) : undefined;
 		const resolve = (ref: string | undefined) =>
 			resolveIntegrationAccountIds({
@@ -355,7 +362,10 @@ function createAccountIdResolver(
 		let { accountId, accountRef } = await resolve(asked);
 
 		// An unbound scope re-resolves each call so a later second account is seen.
-		if (account && !account.ref) return accountId;
+		if (account && !account.ref) {
+			rememberCallAccount(tenantId, integrationName, accountId);
+			return accountId;
+		}
 		// The key manager may have bound first while this lookup was in flight:
 		// follow its binding rather than keep a different account.
 		if (account?.ref && binding.ref && binding.ref !== asked) {

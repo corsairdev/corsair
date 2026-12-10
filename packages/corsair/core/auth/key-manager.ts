@@ -2,6 +2,7 @@ import { reencryptSealedAccountData } from '../../db/data-at-rest';
 import type { CorsairDatabase } from '../../db/kysely/database';
 import type { AccountConfig } from '../account-lookup';
 import { answersTo, findAccountRow, resolveAccount } from '../account-lookup';
+import { callAccount, rememberCallAccount } from '../call-accounts';
 import type { AuthTypes } from '../constants';
 import {
 	decryptConfig,
@@ -401,6 +402,19 @@ export function createAccountKeyManager<T extends AuthTypes>(
 						pinnedAccountId = undefined;
 					}
 				}
+				// No account named: within one call, the account this call already
+				// resolved (call-accounts.ts), so its key and its data match.
+				const sameCall = !scope.ref
+					? callAccount(tenantId, integrationName)
+					: undefined;
+				if (!account && sameCall) {
+					account = await database.db
+						.selectFrom('corsair_accounts')
+						.selectAll()
+						.where('id', '=', sameCall)
+						.where('tenant_id', '=', tenantId)
+						.executeTakeFirst();
+				}
 				if (!account) {
 					// Once bound, by the identity it bound to: never a replacement that only shares the name.
 					const asked = binding.ref ?? scope.ref;
@@ -420,6 +434,8 @@ export function createAccountKeyManager<T extends AuthTypes>(
 							ref: binding.ref,
 						});
 					}
+					if (account && !scope.ref)
+						rememberCallAccount(tenantId, integrationName, account.id);
 					if (account && scope.ref) {
 						pinnedAccountId = account.id;
 						binding.ref ??= (account as { ref?: string }).ref ?? scope.ref;
@@ -565,39 +581,67 @@ export function createAccountKeyManager<T extends AuthTypes>(
 		// matches the row — the next read then fails to decrypt and the catch below
 		// discards the config. One read keeps DEK and config consistent. A write
 		// reads fresh, never a shared read that may predate another writer's commit.
-		const account = await readAccount();
-		if (!account.dek) {
-			throw new Error(
-				`No DEK found for account (tenant: "${tenantId}", integration: "${integrationName}"). Initialize the account first.`,
-			);
-		}
-		const dek = await decryptDEK(account.dek, kek);
-		let currentConfig: Record<string, string>;
-		try {
-			const config = account.config as Record<string, string>;
-			currentConfig =
-				!config || Object.keys(config).length === 0
-					? {}
-					: decryptConfig(config, dek);
-		} catch (err) {
-			console.error(
-				`[corsair] Failed to decrypt config for account (tenant: "${tenantId}", integration: "${integrationName}"), starting fresh:`,
-				err,
-			);
-			currentConfig = {};
-		}
-
-		const newConfig = { ...currentConfig };
-		for (const [key, value] of Object.entries(updates)) {
-			if (value === null) {
-				delete newConfig[key];
-			} else {
-				newConfig[key] = value;
+		const located = await readAccount();
+		// The row is read again and written in one transaction holding its lock: a
+		// name, note or default saved meanwhile (writeAccountChoices, which locks the
+		// row too) is kept, never replaced by an older copy.
+		await database.db.transaction().execute(async (trx) => {
+			// Touching the row first takes its write lock on Postgres (SQLite has
+			// one writer anyway) with SQL both accept, unlike FOR UPDATE.
+			await trx
+				.updateTable('corsair_accounts')
+				.set({ updated_at: new Date() })
+				.where('id', '=', located.id)
+				.execute();
+			const account =
+				(await trx
+					.selectFrom('corsair_accounts')
+					.selectAll()
+					.where('id', '=', located.id)
+					.executeTakeFirst()) ?? located;
+			if (!account.dek) {
+				throw new Error(
+					`No DEK found for account (tenant: "${tenantId}", integration: "${integrationName}"). Initialize the account first.`,
+				);
 			}
-		}
+			const dek = await decryptDEK(account.dek, kek);
+			let currentConfig: Record<string, string>;
+			try {
+				// Read straight from the table, the config may still be its JSON text.
+				const config = (
+					typeof account.config === 'string'
+						? JSON.parse(account.config)
+						: account.config
+				) as Record<string, string>;
+				currentConfig =
+					!config || Object.keys(config).length === 0
+						? {}
+						: decryptConfig(config, dek);
+			} catch (err) {
+				console.error(
+					`[corsair] Failed to decrypt config for account (tenant: "${tenantId}", integration: "${integrationName}"), starting fresh:`,
+					err,
+				);
+				currentConfig = {};
+			}
 
-		const encryptedConfig = encryptConfig(newConfig, dek);
-		await ctx.updateAccount({ config: encryptedConfig });
+			const newConfig = { ...currentConfig };
+			for (const [key, value] of Object.entries(updates)) {
+				if (value === null) {
+					delete newConfig[key];
+				} else {
+					newConfig[key] = value;
+				}
+			}
+
+			await trx
+				.updateTable('corsair_accounts')
+				.set({ config: encryptConfig(newConfig, dek), updated_at: new Date() })
+				.where('id', '=', account.id)
+				.execute();
+		});
+		// A read already in flight started before this write.
+		accountRead = undefined;
 	};
 
 	// Build the key manager

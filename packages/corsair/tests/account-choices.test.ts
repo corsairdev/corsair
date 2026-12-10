@@ -269,6 +269,50 @@ describe('account names, notes and the default', () => {
 		expect((await resolveAccount(scope(t, 'Account 2')))?.id).toBe('w');
 	});
 
+	test('a name reserves its label without regard to case', async () => {
+		await seedAccount(t, 'x', '2026-01-03', {
+			account_ref: 'acct_x',
+			account_label: 'Account 1',
+		});
+		await update(t, { account: 'w', name: 'account 2' });
+		const added = await upsertAccount({
+			database: t.database,
+			kek: KEK,
+			integrationName: 'gmail',
+			tenantId: 't1',
+			identity: { id: 'acct_new2' },
+			allowMany: true,
+			nameNew: true,
+		});
+		const list = await listAccounts(scope(t));
+		expect(list.find((a) => a.id === added.accountId)?.label).toBe('Account 3');
+	});
+
+	test("a token write keeps the account's login, name, note and default", async () => {
+		await update(t, { account: 'w', name: 'work', note: 'n', default: true });
+		const { createAccountKeyManager } = await import(
+			'../core/auth/key-manager'
+		);
+		const m = createAccountKeyManager({
+			authType: 'oauth_2',
+			integrationName: 'gmail',
+			tenantId: 't1',
+			kek: KEK,
+			database: t.database,
+			account: { ref: 'work' },
+		});
+		await m.set_access_token('fresh-token');
+		const w = (await listAccounts(scope(t))).find((a) => a.id === 'w');
+		expect(w).toMatchObject({
+			ref: 'pranay@corsair.dev',
+			label: 'pranay@corsair.dev',
+			name: 'work',
+			note: 'n',
+			isDefault: true,
+		});
+		expect(await m.get_access_token()).toBe('fresh-token');
+	});
+
 	test('a tenant given as anything but a string is refused, not read as the default tenant', async () => {
 		const err = await update(t, {
 			tenantId: 123,
