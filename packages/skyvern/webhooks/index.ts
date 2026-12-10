@@ -6,6 +6,7 @@ import type {
 } from 'corsair/core';
 import { readBodyRecord } from 'corsair/core';
 import { z } from 'zod';
+import { sanitizeSkyvernRead } from '../endpoints/sanitize';
 import type { InternalSkyvernPlugin, SkyvernContext } from '../index';
 
 const descriptions = {
@@ -108,7 +109,12 @@ function hook<E extends Event>(
 			}
 			const { recording_url, screenshot_urls, downloaded_files, ...data } =
 				parsed.data;
-			return { success: true, data };
+			return {
+				success: true,
+				data: sanitizeSkyvernRead('runs.get', data) as z.infer<
+					ReturnType<typeof hookResult<E>>
+				>,
+			};
 		},
 	};
 }

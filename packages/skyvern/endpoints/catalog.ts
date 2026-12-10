@@ -245,7 +245,7 @@ export const skyvernEndpointMeta = {
 	'agents.run': {
 		riskLevel: 'destructive',
 		description:
-			'Start a billable execution of an agent with supplied run inputs, optional browser configuration and callback.',
+			'Start a billable execution of an agent with supplied run inputs, optional browser configuration and callback. Each action costs up to 30 credits (15 for a cached action), bounded by the configured max_steps.',
 	},
 	'agents.update': {
 		riskLevel: 'destructive',
@@ -305,7 +305,8 @@ export const skyvernEndpointMeta = {
 	},
 	'browserSessions.create': {
 		riskLevel: 'destructive',
-		description: 'Create a browser session that persists across multiple runs.',
+		description:
+			'Create a browser session that persists across multiple runs. Browser uptime costs 200 credits per hour, up to 800 credits for 240 minutes. Retry after a few seconds if Skyvern returns HTTP 504.',
 	},
 	'browserSessions.extend': {
 		riskLevel: 'destructive',
@@ -315,7 +316,7 @@ export const skyvernEndpointMeta = {
 	'browserSessions.get': {
 		riskLevel: 'destructive',
 		description:
-			'Get details about a specific browser session, including the browser address for cdp connection.',
+			'Get details about a specific browser session, including the browser address for cdp connection. Browser uptime costs 200 credits per hour, up to 1,200 credits across a 360-minute session.',
 	},
 	'browserSessions.list': {
 		riskLevel: 'destructive',
@@ -394,7 +395,7 @@ export const skyvernEndpointMeta = {
 	'jobApplications.extract': {
 		riskLevel: 'destructive',
 		description:
-			'Start a workflow run that extracts structured details from a job posting.',
+			'Start a workflow run that extracts structured details from a job posting. Each attempt costs 50 credits.',
 	},
 	'jobApplications.listRuns': {
 		riskLevel: 'read',
@@ -403,7 +404,7 @@ export const skyvernEndpointMeta = {
 	'jobApplications.submit': {
 		riskLevel: 'destructive',
 		description:
-			'Start a workflow run that applies to a job with a résumé and optional credentials.',
+			'Start a workflow run that applies to a job with a résumé and optional credentials. A run costs 200 credits per application or 400 with sign-in, charged when it starts even if it stops early.',
 	},
 	'runs.cancel': {
 		riskLevel: 'destructive',
@@ -492,12 +493,12 @@ export const skyvernEndpointMeta = {
 	'smsNumbers.provision': {
 		riskLevel: 'destructive',
 		description:
-			'Purchase and configure a Skyvern-managed SMS number for the authenticated organization.',
+			'Purchase and configure a Skyvern-managed SMS number for the authenticated organization. Skyvern charges $10 per month, with the first month charged at setup.',
 	},
 	'smsNumbers.release': {
 		riskLevel: 'destructive',
 		description:
-			'For billing-exempt numbers, forwarding stops immediately. For numbers with a subscription, billing and forwarding continue until the current billing period ends. Skyvern then holds the number for 30 days before it can be reassigned.',
+			'For billing-exempt numbers, forwarding stops immediately. For numbers with a subscription, billing and forwarding continue until the current billing period ends. Skyvern then holds the number for 30 days before it can be reassigned. Release a provisioned SMS number.',
 	},
 	'smsNumbers.search': {
 		riskLevel: 'read',
@@ -507,17 +508,17 @@ export const skyvernEndpointMeta = {
 	'tasks.login': {
 		riskLevel: 'destructive',
 		description:
-			'Start a billable browser sign-in with a stored Skyvern, Bitwarden, 1Password or Azure Vault credential. Poll the returned run ID.',
+			'Start a billable browser sign-in with a stored Skyvern, Bitwarden, 1Password or Azure Vault credential. Poll the returned run ID. Each action costs up to 30 credits (15 for a cached action), bounded by the configured max_steps.',
 	},
 	'tasks.downloadFiles': {
 		riskLevel: 'destructive',
 		description:
-			'Start a billable browser task that follows navigation instructions to download a file. Poll the returned run ID.',
+			'Start a billable browser task that follows navigation instructions to download a file. Poll the returned run ID. Each action costs up to 30 credits (15 for a cached action), bounded by the configured max_steps.',
 	},
 	'tasks.run': {
 		riskLevel: 'destructive',
 		description:
-			'Start a billable browser task with a natural language prompt and optional starting URL.',
+			'Start a billable browser task with a natural language prompt and optional starting URL. Each action costs up to 30 credits (15 for a cached action), bounded by the configured max_steps.',
 	},
 	'twilioCredentials.connect': {
 		riskLevel: 'destructive',

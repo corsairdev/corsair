@@ -1,7 +1,10 @@
 import type { SkyvernOperationId } from './operation-types';
 
-const agentReads = new Set<SkyvernOperationId>([
+const agentDefinitions = new Set<SkyvernOperationId>([
 	'agents.get',
+	'agents.create',
+	'agents.update',
+	'agents.move',
 	'agents.list',
 	'agents.listVersions',
 ]);
@@ -14,6 +17,8 @@ const runReads = new Set<SkyvernOperationId>([
 	'runs.list',
 	'runs.listAgents',
 	'runs.listByAgent',
+	'agents.run',
+	'runs.cancel',
 ]);
 
 const privateRunFields = new Set([
@@ -24,6 +29,42 @@ const privateRunFields = new Set([
 	'screenshot_urls',
 	'signed_url',
 ]);
+
+function maskBlockLinks(value: unknown): unknown {
+	if (typeof value !== 'object' || value === null || Array.isArray(value))
+		return value;
+	return Object.fromEntries(
+		Object.entries(value).flatMap(([key, child]) => {
+			if (key === 'artifact_url' || key === 'downloaded_file_urls') return [];
+			if (
+				(key === 'downloaded_files' || key === 'emails') &&
+				Array.isArray(child)
+			) {
+				return [
+					[
+						key,
+						child.map((item) =>
+							item && typeof item === 'object' && !Array.isArray(item)
+								? Object.fromEntries(
+										Object.entries(item).filter(([field]) => field !== 'url'),
+									)
+								: item,
+						),
+					],
+				];
+			}
+			return [[key, child]];
+		}),
+	);
+}
+
+function maskWorkflowOutput(value: unknown): unknown {
+	if (typeof value !== 'object' || value === null || Array.isArray(value))
+		return value;
+	return Object.fromEntries(
+		Object.entries(value).map(([label, data]) => [label, maskBlockLinks(data)]),
+	);
+}
 
 function walk(
 	value: unknown,
@@ -59,10 +100,12 @@ export function sanitizeSkyvernRead(
 	id: SkyvernOperationId,
 	value: unknown,
 ): unknown {
-	if (agentReads.has(id)) {
+	if (agentDefinitions.has(id)) {
 		return walk(value, (key, child, parent) => {
 			if (parent.block_type !== 'http_request' || child == null) return child;
 			if (key === 'body') return null;
+			if (key === 'url' && typeof child === 'string')
+				return child.split(/[?#]/, 1)[0];
 			if (
 				key === 'headers' &&
 				typeof child === 'object' &&
@@ -76,12 +119,18 @@ export function sanitizeSkyvernRead(
 		});
 	}
 	if (runReads.has(id)) {
-		return walk(value, (key, child, _parent, field) =>
-			privateRunFields.has(key) ||
-			(field === 'downloaded_files' && key === 'url')
+		return walk(value, (key, child, parent, field) => {
+			if (key === 'output' && parent.run_type === 'workflow_run') {
+				return maskWorkflowOutput(child);
+			}
+			if (key === 'output' && id === 'runs.getTimeline' && field === 'block') {
+				return maskBlockLinks(child);
+			}
+			return privateRunFields.has(key) ||
+				(field === 'downloaded_files' && key === 'url')
 				? undefined
-				: child,
-		);
+				: child;
+		});
 	}
 	return value;
 }

@@ -145,33 +145,44 @@ it('starts a file download run using the documented suffix', async () => {
 	);
 });
 
-it('masks HTTP request headers and bodies inside live agent definitions and loops', async () => {
-	const http = {
-		block_type: 'http_request',
-		label: 'precheck',
-		headers: { Authorization: 'Bearer stored-token' },
-		body: { secret: 'stored-body' },
-	};
-	const workflow = {
-		workflow_permanent_id: 'wpid_123',
-		workflow_definition: {
-			parameters: [],
-			blocks: [
-				http,
-				{ block_type: 'for_loop', label: 'retry', loop_blocks: [http] },
-			],
-		},
-	};
-	jest
-		.spyOn(globalThis, 'fetch')
-		.mockResolvedValueOnce(Response.json(workflow));
-	const result = await api().agents.get({ workflow_permanent_id: 'wpid_123' });
-	const masked = { ...http, headers: { Authorization: '***' }, body: null };
-	expect(result.workflow_definition?.blocks).toEqual([
-		masked,
-		{ block_type: 'for_loop', label: 'retry', loop_blocks: [masked] },
-	]);
-});
+it.each(['get', 'move'] as const)(
+	'masks HTTP request headers, bodies and query values on agents.%s',
+	async (action) => {
+		const http = {
+			block_type: 'http_request',
+			label: 'precheck',
+			url: 'https://example.test/work?api_key=stored-token',
+			headers: { Authorization: 'Bearer stored-token' },
+			body: { secret: 'stored-body' },
+		};
+		const workflow = {
+			workflow_permanent_id: 'wpid_123',
+			workflow_definition: {
+				parameters: [],
+				blocks: [
+					http,
+					{ block_type: 'for_loop', label: 'retry', loop_blocks: [http] },
+				],
+			},
+		};
+		jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(Response.json(workflow));
+		const result = await api().agents[action]({
+			workflow_permanent_id: 'wpid_123',
+		});
+		const masked = {
+			...http,
+			url: 'https://example.test/work',
+			headers: { Authorization: '***' },
+			body: null,
+		};
+		expect(result.workflow_definition?.blocks).toEqual([
+			masked,
+			{ block_type: 'for_loop', label: 'retry', loop_blocks: [masked] },
+		]);
+	},
+);
 
 it('returns run metadata and strips signed links and its live browser address', async () => {
 	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
@@ -295,4 +306,36 @@ it('checks known run variants before removing their provider links', async () =>
 		'output.file_url',
 		'https://example.com/application-report',
 	);
+});
+
+it('rejects misspelled task and nested credential fields before fetching', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch');
+	const run = { prompt: 'Read the headline', browser_sesion_id: 'pbs_1' };
+	const login = {
+		name: 'Portal',
+		credential_type: 'password' as const,
+		credential: {
+			username: 'example',
+			password: 'mock-password',
+			unexpected: true,
+		},
+	};
+	await expect(api().tasks.run(run)).rejects.toThrow('unknown field');
+	await expect(api().credentials.create(login)).rejects.toThrow('credential');
+	expect(fetch).not.toHaveBeenCalled();
+});
+
+it('keeps the browser session error code next to the vendor message', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json(
+			{
+				message: 'Browser session has expired',
+				error_code: 'browser_session_expired',
+			},
+			{ status: 410 },
+		),
+	);
+	await expect(
+		api().browserSessions.get({ browser_session_id: 'pbs_1' }),
+	).rejects.toThrow('Browser session has expired (browser_session_expired)');
 });

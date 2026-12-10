@@ -18,7 +18,7 @@ pnpm add @corsair-dev/skyvern
 | `agents.list` | `skyvern.api.agents.list` | `read` | List agent definitions for the organization. HTTP request headers and bodies are masked. |
 | `agents.listVersions` | `skyvern.api.agents.listVersions` | `read` | List saved versions of an agent. HTTP request headers and bodies are masked. |
 | `agents.move` | `skyvern.api.agents.move` | `write` | Update a workflow's folder assignment for the latest version. |
-| `agents.run` | `skyvern.api.agents.run` | `destructive` | Start a billable execution of an agent with supplied run inputs, optional browser configuration and callback. |
+| `agents.run` | `skyvern.api.agents.run` | `destructive` | Start a billable execution of an agent with supplied run inputs, optional browser configuration and callback. Each action costs up to 30 credits (15 for a cached action), bounded by the configured max_steps. |
 | `agents.update` | `skyvern.api.agents.update` | `destructive` | Submit an updated agent definition using the workflow ID to create a new version. |
 | `artifacts.download` | `skyvern.api.artifacts.download` | `destructive` | Download the raw content of an artifact (supports bundled artifacts). |
 | `artifacts.list` | `skyvern.api.artifacts.list` | `read` | List artifact metadata for a run. Use the artifact ID with artifacts.download to retrieve its bytes. |
@@ -31,9 +31,9 @@ pnpm add @corsair-dev/skyvern
 | `browserProfiles.list` | `skyvern.api.browserProfiles.list` | `read` | Get all browser profiles for the organization. |
 | `browserProfiles.update` | `skyvern.api.browserProfiles.update` | `write` | Update a browser profile's name and/or description. |
 | `browserSessions.close` | `skyvern.api.browserSessions.close` | `destructive` | Close a session. Once closed, the session cannot be used again. |
-| `browserSessions.create` | `skyvern.api.browserSessions.create` | `destructive` | Create a browser session that persists across multiple runs. |
+| `browserSessions.create` | `skyvern.api.browserSessions.create` | `destructive` | Create a browser session that persists across multiple runs. Browser uptime costs 200 credits per hour, up to 800 credits for 240 minutes. Retry after a few seconds if Skyvern returns HTTP 504. |
 | `browserSessions.extend` | `skyvern.api.browserSessions.extend` | `destructive` | Extend a live browser session by a number of minutes. Sessions are created with a timeout of at most 240 minutes and can be extended, one or more times, up to a total lifetime of 360 minutes (6 hours). The minutes are added to the session's current deadline. A request for more than the remaining headroom is granted the remainder, and the response carries a warning. The response's `timeout` is the session's new total budget in minutes, counted from when the session started. |
-| `browserSessions.get` | `skyvern.api.browserSessions.get` | `destructive` | Get details about a specific browser session, including the browser address for cdp connection. |
+| `browserSessions.get` | `skyvern.api.browserSessions.get` | `destructive` | Get details about a specific browser session, including the browser address for cdp connection. Browser uptime costs 200 credits per hour, up to 1,200 credits across a 360-minute session. |
 | `browserSessions.list` | `skyvern.api.browserSessions.list` | `destructive` | Get all active browser sessions for the organization. |
 | `browserSessions.update` | `skyvern.api.browserSessions.update` | `destructive` | Update a live browser session. Currently supports toggling generate_browser_profile, which is read when the session ends to decide whether to save its browser profile. A session hosted by an external browser provider fixes it at creation and returns 409. |
 | `browserTypes.list` | `skyvern.api.browserTypes.list` | `read` | List the selectable browser engines for the workflow/run browser_type setting. The list is runtime-capability aware: a runtime that can honor an explicit engine (the cloud dynamic-browser capability) returns all supported engines, while a runtime without it (OSS/self-host) returns an empty list rather than advertising selections the server would reject. |
@@ -50,9 +50,9 @@ pnpm add @corsair-dev/skyvern
 | `folders.get` | `skyvern.api.folders.get` | `read` | Get a specific folder by ID. |
 | `folders.list` | `skyvern.api.folders.list` | `read` | List folders for the current organization so workflows can be organized by folder ID. |
 | `folders.update` | `skyvern.api.folders.update` | `write` | Update a folder's title or description. |
-| `jobApplications.extract` | `skyvern.api.jobApplications.extract` | `destructive` | Start a workflow run that extracts structured details from a job posting. |
+| `jobApplications.extract` | `skyvern.api.jobApplications.extract` | `destructive` | Start a workflow run that extracts structured details from a job posting. Each attempt costs 50 credits. |
 | `jobApplications.listRuns` | `skyvern.api.jobApplications.listRuns` | `read` | List workflow runs started by job recipe requests. |
-| `jobApplications.submit` | `skyvern.api.jobApplications.submit` | `destructive` | Start a workflow run that applies to a job with a résumé and optional credentials. |
+| `jobApplications.submit` | `skyvern.api.jobApplications.submit` | `destructive` | Start a workflow run that applies to a job with a résumé and optional credentials. A run costs 200 credits per application or 400 with sign-in, charged when it starts even if it stops early. |
 | `runs.cancel` | `skyvern.api.runs.cancel` | `destructive` | Cancel a run (task or workflow). |
 | `runs.cancelMany` | `skyvern.api.runs.cancelMany` | `destructive` | Cancel multiple runs (tasks or workflows) in a single request. |
 | `runs.get` | `skyvern.api.runs.get` | `read` | Get run information (task run, workflow run). |
@@ -73,12 +73,12 @@ pnpm add @corsair-dev/skyvern
 | `schedules.update` | `skyvern.api.schedules.update` | `destructive` | Replace a schedule's cron expression, interval or one-time run_at, timezone, run parameters, and enabled state. A one-time schedule stays one-time and can change only until it fires; afterwards this returns 409. Returns the updated schedule and its next upcoming run times. |
 | `server.getVersion` | `skyvern.api.server.getVersion` | `read` | Return the git commit SHA of the Skyvern server build. |
 | `smsNumbers.list` | `skyvern.api.smsNumbers.list` | `read` | List the Skyvern-managed SMS numbers for the authenticated organization. |
-| `smsNumbers.provision` | `skyvern.api.smsNumbers.provision` | `destructive` | Purchase and configure a Skyvern-managed SMS number for the authenticated organization. |
-| `smsNumbers.release` | `skyvern.api.smsNumbers.release` | `destructive` | For billing-exempt numbers, forwarding stops immediately. For numbers with a subscription, billing and forwarding continue until the current billing period ends. Skyvern then holds the number for 30 days before it can be reassigned. |
+| `smsNumbers.provision` | `skyvern.api.smsNumbers.provision` | `destructive` | Purchase and configure a Skyvern-managed SMS number for the authenticated organization. Skyvern charges $10 per month, with the first month charged at setup. |
+| `smsNumbers.release` | `skyvern.api.smsNumbers.release` | `destructive` | For billing-exempt numbers, forwarding stops immediately. For numbers with a subscription, billing and forwarding continue until the current billing period ends. Skyvern then holds the number for 30 days before it can be reassigned. Release a provisioned SMS number. |
 | `smsNumbers.search` | `skyvern.api.smsNumbers.search` | `read` | Search for available US Skyvern-managed SMS numbers, optionally by area code. |
-| `tasks.downloadFiles` | `skyvern.api.tasks.downloadFiles` | `destructive` | Start a billable browser task that follows navigation instructions to download a file. Poll the returned run ID. |
-| `tasks.login` | `skyvern.api.tasks.login` | `destructive` | Start a billable browser sign-in with a stored Skyvern, Bitwarden, 1Password or Azure Vault credential. Poll the returned run ID. |
-| `tasks.run` | `skyvern.api.tasks.run` | `destructive` | Start a billable browser task with a natural language prompt and optional starting URL. |
+| `tasks.downloadFiles` | `skyvern.api.tasks.downloadFiles` | `destructive` | Start a billable browser task that follows navigation instructions to download a file. Poll the returned run ID. Each action costs up to 30 credits (15 for a cached action), bounded by the configured max_steps. |
+| `tasks.login` | `skyvern.api.tasks.login` | `destructive` | Start a billable browser sign-in with a stored Skyvern, Bitwarden, 1Password or Azure Vault credential. Poll the returned run ID. Each action costs up to 30 credits (15 for a cached action), bounded by the configured max_steps. |
+| `tasks.run` | `skyvern.api.tasks.run` | `destructive` | Start a billable browser task with a natural language prompt and optional starting URL. Each action costs up to 30 credits (15 for a cached action), bounded by the configured max_steps. |
 | `twilioCredentials.connect` | `skyvern.api.twilioCredentials.connect` | `destructive` | Validate and store Twilio credentials for the current organization. |
 | `twilioCredentials.disconnect` | `skyvern.api.twilioCredentials.disconnect` | `destructive` | Remove the stored Twilio credentials after connected phone numbers are disabled. |
 | `twilioCredentials.get` | `skyvern.api.twilioCredentials.get` | `read` | Get the safe Twilio credential metadata for the current organization. |

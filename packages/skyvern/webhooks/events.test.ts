@@ -129,3 +129,44 @@ it('accepts only the named tenant’s signing key and supports new run types', a
 		response: { success: false, statusCode: 401 },
 	});
 });
+
+it('removes authenticated artifact links and the live browser address from a signed workflow result', async () => {
+	const after = jest.fn();
+	const client = createCorsair({
+		plugins: [skyvern({ key, webhookHooks: { completed: { after } } })],
+	});
+	const body = JSON.stringify({
+		...task,
+		status: 'completed',
+		run_type: 'workflow_run',
+		run_request: { browser_address: 'wss://skyvern.example/cdp' },
+		output: {
+			fill_output: {
+				artifact_url:
+					'https://skyvern.example/artifact?X-Amz-Signature=mock-signature',
+				downloaded_files: [
+					{ filename: 'report.pdf', url: 'https://skyvern.example/file' },
+				],
+			},
+		},
+	});
+	const signature = createHmac('sha256', key).update(body).digest('hex');
+	const result = await processWebhook(
+		client,
+		{ 'x-skyvern-signature': signature },
+		body,
+	);
+	expect(result?.response).toMatchObject({ success: true });
+	expect(after.mock.calls[0]?.[1]).toMatchObject({
+		success: true,
+		data: {
+			run_request: {},
+			output: {
+				fill_output: { downloaded_files: [{ filename: 'report.pdf' }] },
+			},
+		},
+	});
+	expect(JSON.stringify(after.mock.calls[0]?.[1])).not.toMatch(
+		/mock-signature|skyvern[.]example/,
+	);
+});
