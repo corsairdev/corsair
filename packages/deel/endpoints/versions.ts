@@ -21,6 +21,7 @@ export const DEEL_API_VERSIONS: Readonly<Record<DeelOperationId, string>> = {
 	'atsApplications.moveToStage': '2026-01-01',
 	'atsApplications.sendInterviewBookingLink': '2026-11-30',
 	'atsApplications.update': '2026-09-17',
+	'atsAttachments.download': '2026-01-01',
 	'atsAttachments.list': '2026-01-01',
 	'atsCandidates.addNote': '2026-11-06',
 	'atsCandidates.create': '2026-01-01',
@@ -102,6 +103,7 @@ export const DEEL_API_VERSIONS: Readonly<Record<DeelOperationId, string>> = {
 	'eorContracts.update': '2026-01-01',
 	'eorContracts.updateEmployeeInformation': '2026-01-01',
 	'eorHiring.calculateCost': '2026-01-01',
+	'eorHiring.downloadBenefitAttachment': '2026-01-01',
 	'eorHiring.getAdditionalCosts': '2026-01-01',
 	'eorHiring.getHiringGuide': '2026-01-01',
 	'eorHiring.getStartDate': '2026-01-01',
@@ -168,6 +170,8 @@ export const DEEL_API_VERSIONS: Readonly<Record<DeelOperationId, string>> = {
 	'icInvoicingTaxes.list': '2026-01-01',
 	'icInvoicingTaxes.update': '2026-01-01',
 	'immigration.createCase': '2026-01-01',
+	'immigration.downloadRightToWorkDocument': '2026-11-30',
+	'immigration.downloadWorkerDocument': '2026-11-30',
 	'immigration.getBusinessVisaRequirements': '2026-01-01',
 	'immigration.getCase': '2026-01-01',
 	'immigration.getRightToWorkDocument': '2026-11-30',
@@ -189,6 +193,7 @@ export const DEEL_API_VERSIONS: Readonly<Record<DeelOperationId, string>> = {
 	'intents.signEorHireQuote': '2026-11-02',
 	'invoiceAdjustments.create': '2026-01-01',
 	'invoiceAdjustments.delete': '2026-01-01',
+	'invoiceAdjustments.downloadAttachment': '2026-01-01',
 	'invoiceAdjustments.get': '2026-01-01',
 	'invoiceAdjustments.list': '2026-01-01',
 	'invoiceAdjustments.listForContract': '2026-01-01',
@@ -359,6 +364,7 @@ export const DEEL_API_VERSIONS: Readonly<Record<DeelOperationId, string>> = {
 	'timeTrackingProjects.listContracts': '2026-11-25',
 	'timeTrackingProjects.removeContract': '2026-11-25',
 	'timeTrackingProjects.update': '2026-11-25',
+	'timeTrackingTimesheets.downloadFile': '2026-01-01',
 	'timeTrackingTimesheets.get': '2026-01-01',
 	'timeTrackingTimesheets.review': '2026-01-01',
 	'timeTrackingTimesheets.upload': '2026-01-01',
@@ -372,6 +378,7 @@ export const DEEL_API_VERSIONS: Readonly<Record<DeelOperationId, string>> = {
 	'timesheetPresets.update': '2026-01-01',
 	'timesheets.create': '2026-01-01',
 	'timesheets.delete': '2026-01-01',
+	'timesheets.downloadAttachment': '2026-01-01',
 	'timesheets.get': '2026-01-01',
 	'timesheets.list': '2026-01-01',
 	'timesheets.listForContract': '2026-01-01',
@@ -407,6 +414,44 @@ export const DEEL_API_VERSIONS: Readonly<Record<DeelOperationId, string>> = {
 	'workerRelations.setParent': '2026-01-01',
 	'workerRelations.setParentByExternalId': '2026-01-01',
 };
+
+/**
+ * Routes that exist only in Beta (their `X-Beta` header is required): the
+ * plugin sends `X-Beta: true` on them (developer.deel.com/api/api-versioning).
+ */
+export const DEEL_BETA_OPERATIONS: ReadonlySet<string> = new Set([
+	'atsApplications.sendInterviewBookingLink',
+	'atsJobs.listActivities',
+	'immigration.downloadRightToWorkDocument',
+	'immigration.downloadWorkerDocument',
+	'immigration.getRightToWorkDocument',
+	'immigration.listWorkerDocuments',
+	'immigration.uploadRightToWorkDocument',
+	'intents.cancelChildAccountOnboarding',
+	'intents.createChildAccountOnboarding',
+	'intents.createEorHire',
+	'intents.getChildAccountOnboarding',
+	'intents.getChildAccountOnboardingType',
+	'intents.getEorHire',
+	'intents.inviteEorHireWorker',
+	'intents.list',
+	'intents.runChildAccountOnboardingAction',
+	'intents.signEorHireQuote',
+	'itServiceRequests.cancelItem',
+	'payrollGroups.create',
+	'payrollReports.getCycleTotals',
+	'scopesOfWork.list',
+	'secureVault.listItems',
+	'timeTracking.listInterpretedHours',
+	'timeTrackingProjects.assignContracts',
+	'timeTrackingProjects.create',
+	'timeTrackingProjects.delete',
+	'timeTrackingProjects.get',
+	'timeTrackingProjects.list',
+	'timeTrackingProjects.listContracts',
+	'timeTrackingProjects.removeContract',
+	'timeTrackingProjects.update',
+]);
 
 /** Routes Deel documents with a required `Idempotency-Key` header. */
 export const DEEL_IDEMPOTENT_OPERATIONS: ReadonlySet<string> = new Set([

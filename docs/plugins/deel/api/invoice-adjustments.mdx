@@ -1,7 +1,7 @@
 ---
 title: "Deel API: Invoice Adjustments"
 sidebarTitle: "Invoice Adjustments"
-description: "Deel API reference for Invoice Adjustments: 7 `deel.api.*` operations with input and output types."
+description: "Deel API reference for Invoice Adjustments: 8 `deel.api.*` operations with input and output types."
 ---
 
 <Info>
@@ -84,7 +84,7 @@ await corsair.deel.api.invoiceAdjustments.create({
 
 `invoiceAdjustments.delete`
 
-Removes an invoice adjustment that is still new, pending, approved or declined, and it cannot be undone through the API. Use PATCH /invoice-adjustments/&#123;id&#125; instead if you only need to change the adjustment. Deel scope: invoice-adjustments:write.
+Removes an invoice adjustment that is still new, pending, approved or declined, and it cannot be undone through the API. Use `invoiceAdjustments.update` instead if you only need to change the adjustment. Deel scope: invoice-adjustments:write.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -121,11 +121,47 @@ await corsair.deel.api.invoiceAdjustments.delete({ id: '238d7155-c535-51b8-8eaa-
 
 ---
 
+## downloadAttachment
+
+`invoiceAdjustments.downloadAttachment`
+
+Reads the invoice adjustment and returns its attached file. Deel answers with a time-limited link; the plugin downloads the file and returns it, never the link. Deel scopes: invoice-adjustments:read, worker:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.invoiceAdjustments.downloadAttachment({ id: '238d7155-c535-51b8-8eaa-63cd807e1b3c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of an existing invoice |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
 ## get
 
 `invoiceAdjustments.get`
 
-Returns the full details of one invoice adjustment when you already know its id. Use GET /invoice-adjustments to discover adjustments across contracts, or GET /contracts/&#123;contract_id&#125;/invoice-adjustments to browse a single contract. Deel scopes: invoice-adjustments:read, worker:read.
+Returns the full details of one invoice adjustment when you already know its id. Use `invoiceAdjustments.list` to discover adjustments across contracts, or `invoiceAdjustments.listForContract` to browse a single contract. The attachment's `download_url` (a signed link that expires within minutes) is left out of the answer; invoiceAdjustments.downloadAttachment returns the file itself. Deel scopes: invoice-adjustments:read, worker:read.
 
 **Risk:** `read`
 
@@ -175,8 +211,7 @@ await corsair.deel.api.invoiceAdjustments.get({ id: '238d7155-c535-51b8-8eaa-63c
   } | null | null,
   attachment?: {
     key?: string | null,
-    filename?: string | null,
-    download_url?: string | null | null
+    filename?: string | null
   } | null | null,
   created_at?: string | null,
   invoice_id?: number | null | null,
@@ -213,7 +248,7 @@ await corsair.deel.api.invoiceAdjustments.get({ id: '238d7155-c535-51b8-8eaa-63c
 
 `invoiceAdjustments.list`
 
-Lists invoice adjustments across contracts, so you can find them without knowing the contract in advance. Use GET /contracts/&#123;contract_id&#125;/invoice-adjustments when you only need one contract, or GET /invoice-adjustments/&#123;id&#125; when you already know the adjustment id. Deel scope: invoice-adjustments:read.
+Lists invoice adjustments across contracts, so you can find them without knowing the contract in advance. Use `invoiceAdjustments.listForContract` when you only need one contract, or `invoiceAdjustments.get` when you already know the adjustment id. The attachments' `download_url` (a signed link that expires within minutes) is left out of the answer; invoiceAdjustments.downloadAttachment returns the file itself. Deel scope: invoice-adjustments:read.
 
 **Risk:** `read`
 
@@ -268,8 +303,7 @@ await corsair.deel.api.invoiceAdjustments.list({});
   } | null | null,
   attachment?: {
     key?: string | null,
-    filename?: string | null,
-    download_url?: string | null | null
+    filename?: string | null
   } | null | null,
   created_at?: string | null,
   invoice_id?: number | null | null,

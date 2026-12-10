@@ -184,7 +184,7 @@ await corsair.deel.api.contracts.cancelInvitation({ contract_id: '3kx9m2p' });
 
 `contracts.create`
 
-Creates a new contractor contract and returns it with its assigned `id`. After creation, invite the contractor to sign via `POST /contracts/{contract_id}/invitations`. The contract binds the organization once both sides sign; creating it is rated destructive: with a permission policy set, it waits for approval. Deel scope: contracts:write.
+Creates a new contractor contract and returns it with its assigned `id`. After creation, invite the contractor to sign via `contracts.sendInvitation`. The contract binds the organization once both sides sign; creating it is rated destructive: with a permission policy set, it waits for approval. Deel scope: contracts:write.
 
 **Risk:** `destructive`
 
@@ -614,7 +614,7 @@ await corsair.deel.api.contracts.create({
 
 `contracts.get`
 
-Retrieves the full record of a single contract once you know its ID, typically after finding it with GET /contracts, which returns only summaries. Optional related data can be included when you need more than the core contract details. Deel scope: contracts:read.
+Retrieves the full record of a single contract once you know its ID, typically after finding it with `contracts.list`, which returns only summaries. Optional related data can be included when you need more than the core contract details. Deel scope: contracts:read.
 
 **Risk:** `read`
 
@@ -788,7 +788,7 @@ await corsair.deel.api.contracts.get({ contract_id: '3kx9m2p' });
 
 `contracts.getAdditionalInfo`
 
-Returns the values a worker submitted for the country-specific additional-information fields on a contract - details local law requires before payroll can run, such as local identifiers, demographic data and emergency contacts. The field set varies per country, so it is kept out of the core contract payload: call this to mirror those values into an external HRIS or payroll system, or to check what a worker supplied during onboarding. Use GET /contracts/&#123;contract_id&#125; for the contract terms. EOR and GP. Deel scope: contracts:read.
+Returns the values a worker submitted for the country-specific additional-information fields on a contract - details local law requires before payroll can run, such as local identifiers, demographic data and emergency contacts. The field set varies per country, so it is kept out of the core contract payload: call this to mirror those values into an external HRIS or payroll system, or to check what a worker supplied during onboarding. Use `contracts.get` for the contract terms. EOR and GP. Deel scope: contracts:read.
 
 **Risk:** `read`
 
@@ -818,9 +818,9 @@ await corsair.deel.api.contracts.getAdditionalInfo({ contract_id: '3kx9m2p' });
 
 `contracts.getInviteLink`
 
-Returns a link for the invited worker to open the contract, for a client caller on a contract that has an invited worker email and no worker attached yet. Use it when you need the link itself, since POST /contracts/&#123;contract_id&#125;/invitations delivers the invitation by email instead. Deel scope: contracts:read.
+Returns a link for the invited worker to open the contract, for a client caller on a contract that has an invited worker email and no worker attached yet. Use it when you need the link itself, since `contracts.sendInvitation` delivers the invitation by email instead. The link opens the contract for the invited worker, as sending the invitation does, so this read is rated destructive: with a permission policy set, it waits for approval. Deel scope: contracts:read.
 
-**Risk:** `read`
+**Risk:** `destructive`
 
 ```ts
 await corsair.deel.api.contracts.getInviteLink({ contract_id: '3kx9m2p' });
@@ -849,7 +849,7 @@ await corsair.deel.api.contracts.getInviteLink({ contract_id: '3kx9m2p' });
 
 `contracts.list`
 
-Lists contract summaries for the organization, for finding contracts that match given criteria or browsing them in bulk. Use GET /contracts/&#123;contract_id&#125; instead when you need the full details of one contract. Deel scope: contracts:read.
+Lists contract summaries for the organization, for finding contracts that match given criteria or browsing them in bulk. Use `contracts.get` instead when you need the full details of one contract. Deel scope: contracts:read.
 
 **Risk:** `read`
 
@@ -1175,7 +1175,7 @@ Sends a signing invitation email to a worker for the specified contract, setting
 ```ts
 await corsair.deel.api.contracts.sendInvitation({
 	contract_id: '3kx9m2p',
-	data: { email: 'aoife.byrne@acme.com', locale: 'en', message: 'Welcome aboard. Please review and sign your contract.' },
+	data: { email: 'aoife.byrne@example.com', locale: 'en', message: 'Welcome aboard. Please review and sign your contract.' },
 });
 ```
 
@@ -1537,12 +1537,15 @@ await corsair.deel.api.contracts.sign({
 
 `contracts.uploadDocument`
 
-Uploads a file and attaches it as a document to the specified contract by creating an amendment with the attachment. Only supported for ongoing_time_based, milestones, payg_tasks, time_based, pay_as_you_go_time_based, and eor contract types. Deel scope: contracts:write.
+Uploads a file and attaches it as a document to the specified contract by creating an amendment with the attachment. Only supported for ongoing_time_based, milestones, payg_tasks, time_based, pay_as_you_go_time_based, and eor contract types. The upload creates an amendment, as contracts.amend does, so the call is rated destructive: with a permission policy set, it waits for approval. Deel scope: contracts:write.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
-await corsair.deel.api.contracts.uploadDocument({ contract_id: '3kx9m2p' });
+await corsair.deel.api.contracts.uploadDocument({
+	contract_id: '3kx9m2p',
+	file: { base64: 'JVBERi0xLjQKJeLjz9MKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyA+PgplbmRvYmoKJSVFT0YK', filename: 'signed-nda-2026.pdf', contentType: 'application/pdf' },
+});
 ```
 
 **Input**
@@ -1550,7 +1553,7 @@ await corsair.deel.api.contracts.uploadDocument({ contract_id: '3kx9m2p' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `contract_id` | `string` | Yes | Deel contract id. |
-| `file` | `string \| object \| custom` | No | Upload the file you want to attach to this entry. |
+| `file` | `string \| object \| custom` | Yes | Upload the file you want to attach to this entry. |
 
 <AccordionGroup>
 <Accordion title="file full type">

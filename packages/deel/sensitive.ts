@@ -1,7 +1,8 @@
 /**
  * Personal identifiers Deel answers with that never reach the caller (batch Y
- * rule Y42): full social security and tax ids, VAT numbers, passport and
- * identity document numbers, and bank account, routing, sort, RIB and SWIFT
+ * rules Y42, Y100): full social security and tax ids, VAT numbers, passport
+ * and national id numbers (`personal_id`: "Passport or national ID number"),
+ * and bank account, routing, sort, RIB, SWIFT, bank, branch, BSB and IFSC
  * codes of workers' bank accounts. The same names are dropped on every
  * operation and webhook event that carries them (Y44). Dates of birth stay.
  */
@@ -12,8 +13,10 @@ export const DEEL_DROPPED_FIELDS: ReadonlySet<string> = new Set([
 	'tax_identifier',
 	'tax_number',
 	'vat_number',
+	'vat_id',
 	'passport_number',
 	'identity_document_number',
+	'personal_id',
 	'iban',
 	'account_number',
 	'ach_routing_number',
@@ -23,6 +26,15 @@ export const DEEL_DROPPED_FIELDS: ReadonlySet<string> = new Set([
 	'rib_number',
 	'swift',
 	'swift_bic',
+	'bank_code',
+	'branch_code',
+	'bsb_code',
+	'ifsc_code',
+	// Short-lived signed file links (Deel: "Time-limited URL", "Pre-signed S3
+	// URL", "Short-lived download links"): the download ops return the file
+	// instead (transfers.ts DEEL_RECORD_DOWNLOADS).
+	'download_url',
+	'download_link',
 	// A webhook subscription's signing key (see takeSigningKeys).
 	'signing_key',
 	// The worker's short-lived benefits session link (eorContracts.listBenefits).
@@ -42,16 +54,53 @@ const BANK_FIELDS: ReadonlySet<string> = new Set([
 	'wire_routing_number',
 	'sort_code',
 	'swift',
+	'bank_code',
+	'branch_code',
+	'bsb_code',
+	'ifsc_code',
 ]);
+
+/**
+ * Fields dropped under one parent key on every route. An IT asset's
+ * `collection_survey.link` "signs them in, so treat it as a secret" (Deel's
+ * words; Y84, Y100); a benefit's `attachments[].url` is "a short-lived
+ * pre-signed link" (eorHiring.downloadBenefitAttachment returns the file).
+ */
+const DROPPED_UNDER: Readonly<Record<string, ReadonlySet<string>>> = {
+	collection_survey: new Set(['link']),
+	attachments: new Set(['url']),
+};
+
+/**
+ * File links an operation's answer names plainly, dropped under their parent
+ * key: an ATS attachment's `url` (a CV or offer letter; atsAttachments.download
+ * returns the file).
+ */
+export const DEEL_FILE_LINK_FIELDS: Readonly<
+	Record<string, Readonly<Record<string, ReadonlySet<string>>>>
+> = {
+	'atsAttachments.list': { data: new Set(['url']) },
+};
+
+/**
+ * `additional_details` on a person is a list of "Country-scoped additional
+ * employment data points (national IDs, tax IDs, etc.)": dropped whole when it
+ * is that list (elsewhere the name is an offer's note or a settings object).
+ */
+const IDENTIFIER_LISTS: ReadonlySet<string> = new Set(['additional_details']);
 
 export const DEEL_COLLECTION_ACCOUNT_OPERATIONS: ReadonlySet<string> = new Set([
 	'payments.getStatement',
 	'payments.payStatement',
 ]);
 
-/** Query parameters that make a URL a signed or keyed link (rule Y50). */
+/**
+ * Query parameters that make a URL a signed or keyed link (rule Y50): cloud
+ * signatures, tokens and keys, an OAuth or one-time `code`, a `secret`, and a
+ * meeting passcode (`pwd`, `passcode`: a Zoom link with one opens the call).
+ */
 const SIGNED_LINK =
-	/[?&](x-amz-(signature|credential|security-token)|x-goog-signature|signature|sig|token|access_key|accesskey|key-pair-id|policy)=/i;
+	/[?&](x-amz-(signature|credential|security-token)|x-goog-signature|signature|sig|token|access_key|accesskey|key-pair-id|policy|code|secret|pwd|passcode)=/i;
 
 /** A URL anyone holding it can use: S3/GCS/Azure signatures, tokens, access keys. */
 export function isSignedLink(value: string): boolean {
@@ -68,14 +117,6 @@ const MAX_DEPTH = 64;
  */
 export const DEEL_LINK_OPERATIONS: ReadonlySet<string> = new Set([
 	'intents.runChildAccountOnboardingAction',
-	// Pre-signed download links to files Deel offers no other route for (Y32,
-	// Y54, Y62): benefit plan attachments, a worker's immigration documents and
-	// an uploaded timesheet file. The link is the answer, so these reads need
-	// approval.
-	'eorHiring.listBenefits',
-	'immigration.getRightToWorkDocument',
-	'immigration.listWorkerDocuments',
-	'timeTrackingTimesheets.get',
 ]);
 
 export type SensitiveOptions = {
@@ -83,6 +124,8 @@ export type SensitiveOptions = {
 	keepBank?: boolean;
 	/** Keep signed links (the signer-session link of an onboarding step). */
 	keepLinks?: boolean;
+	/** Plain-named file links of this answer, by parent key. */
+	fileLinks?: Readonly<Record<string, ReadonlySet<string>>>;
 };
 
 /**
@@ -94,6 +137,7 @@ export function withoutSensitive(
 	value: unknown,
 	options: SensitiveOptions = {},
 	depth = 0,
+	parent?: string,
 ): unknown {
 	if (depth > MAX_DEPTH) {
 		throw new Error(
@@ -105,7 +149,7 @@ export function withoutSensitive(
 	if (typeof value === 'string') {
 		const inner = jsonInside(value);
 		if (inner === undefined) return value;
-		const cleaned = withoutSensitive(inner, options, depth + 1);
+		const cleaned = withoutSensitive(inner, options, depth + 1, parent);
 		return JSON.stringify(cleaned) === JSON.stringify(inner)
 			? value
 			: JSON.stringify(cleaned);
@@ -115,11 +159,14 @@ export function withoutSensitive(
 	if (Array.isArray(value)) {
 		return value
 			.filter((item) => !signed(item))
-			.map((item) => withoutSensitive(item, options, depth + 1));
+			.map((item) => withoutSensitive(item, options, depth + 1, parent));
 	}
 	if (typeof value !== 'object' || value === null) return value;
 	// `unknown` because each field keeps its own parsed type.
 	const out: Record<string, unknown> = {};
+	const under = parent === undefined ? undefined : DROPPED_UNDER[parent];
+	const linksUnder =
+		parent === undefined ? undefined : options.fileLinks?.[parent];
 	for (const [key, item] of Object.entries(value)) {
 		if (
 			DEEL_DROPPED_FIELDS.has(key) &&
@@ -127,8 +174,10 @@ export function withoutSensitive(
 		) {
 			continue;
 		}
+		if (under?.has(key) || linksUnder?.has(key)) continue;
+		if (IDENTIFIER_LISTS.has(key) && Array.isArray(item)) continue;
 		if (signed(item)) continue;
-		out[key] = withoutSensitive(item, options, depth + 1);
+		out[key] = withoutSensitive(item, options, depth + 1, key);
 	}
 	return out;
 }
@@ -148,9 +197,11 @@ function jsonInside(text: string): unknown {
 
 /** What `withoutSensitive` keeps for an operation's answer. */
 export function sensitiveOptionsFor(id: string): SensitiveOptions {
+	const fileLinks = DEEL_FILE_LINK_FIELDS[id];
 	return {
 		keepBank: DEEL_COLLECTION_ACCOUNT_OPERATIONS.has(id),
 		keepLinks: DEEL_LINK_OPERATIONS.has(id),
+		...(fileLinks ? { fileLinks } : {}),
 	};
 }
 

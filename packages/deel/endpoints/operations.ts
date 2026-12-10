@@ -16,7 +16,9 @@ import {
 	appendFormField,
 	DEEL_FORM_UPLOADS,
 	DEEL_LINK_DOWNLOADS,
+	DEEL_RECORD_DOWNLOADS,
 	downloadLinkOf,
+	findRecordFile,
 	readSignedFile,
 	sendToUploadForm,
 	uploadFormOf,
@@ -41,6 +43,7 @@ import type {
 } from './operation-types';
 import {
 	DEEL_API_VERSIONS,
+	DEEL_BETA_OPERATIONS,
 	DEEL_EMPTY_BODY_OPERATIONS,
 	DEEL_FILE_PATHS,
 	DEEL_IDEMPOTENT_OPERATIONS,
@@ -116,6 +119,39 @@ async function deelLinkedFile(
 	}
 	return toFileOutput(file.bytes, file.contentType, {
 		filename: fileNameFor(id, file.contentType),
+	});
+}
+
+/**
+ * A download op (review 5, item 7): reads the record from its source route
+ * (without the selector inputs), takes the file link and returns the file
+ * (Y50, Y54). The record read is a GET, so its errors and retries are a
+ * read's.
+ */
+async function deelRecordFile(
+	call: DeelCallContext,
+	id: string,
+	request: DeelRequest,
+) {
+	const plan = DEEL_RECORD_DOWNLOADS[id];
+	if (!plan) throw new Error(`Deel ${id} is not a download op`);
+	// `unknown` because query values are validated scalars or lists.
+	const query: Record<string, unknown> = { ...(request.query ?? {}) };
+	// `unknown` because the selectors are validated query values.
+	const pick: Record<string, unknown> = {};
+	for (const name of plan.selectors) {
+		pick[name] = query[name];
+		delete query[name];
+	}
+	const found = await findRecordFile(id, plan, pick, (extra) =>
+		makeDeelRequest(call, { ...request, query: { ...query, ...extra } }),
+	);
+	const file = await readSignedFile(id, found.url);
+	if (file.bytes.byteLength === 0) {
+		throw new Error(`Deel ${id}: the file link answered with no file`);
+	}
+	return toFileOutput(file.bytes, file.contentType, {
+		filename: found.filename ?? fileNameFor(id, file.contentType),
 	});
 }
 
@@ -208,7 +244,7 @@ const EXTENSIONS: Record<string, string> = {
 
 /**
  * What to call a downloaded file, from the operation and the content type:
- * `deel-eorAmendments-getPdf.zip`.
+ * `deel-atsAttachments-download.zip`.
  */
 export function fileNameFor(id: string, contentType?: string | null): string {
 	const what = id
@@ -311,6 +347,51 @@ function deelIdempotencyKeyFor(input: unknown): string {
 	return key;
 }
 
+/**
+ * Routes sent as POST (or another write method) that only read: a 2xx with an
+ * answer of another shape there is an error, as on GET (Y90).
+ */
+const READ_POSTS: ReadonlySet<string> = new Set([
+	'eorAmendments.validate',
+	'eorHiring.calculateCost',
+	'eorJobScopes.validate',
+	'forms.listEorContractForms',
+	'timeOffs.validate',
+]);
+
+/**
+ * Y90: a write Deel answered with a 2xx has landed. When its answer is not
+ * the documented shape (no body, a body where none is documented, an HTML
+ * page, other fields), it comes back as it came, masked, with a note: never
+ * as an error, which would invite the agent to send the write again. Core
+ * hands back a success without its exact code, so the status is `2xx`.
+ */
+function landedWrite(
+	id: string,
+	why: string,
+	// `unknown` because the answer is whatever Deel sent.
+	answer: unknown,
+): Record<string, unknown> {
+	return {
+		landed: true,
+		status: '2xx',
+		note: `Deel answered ${id} with a 2xx, so the write is done, but the answer was ${why}. Don't send it again: read the record to check it.`,
+		answer:
+			typeof answer === 'string' ? answer.slice(0, 2000) : (answer ?? null),
+	};
+}
+
+/** decodeMaybeEmpty, except a write's body that is not JSON comes back as text (Y90). */
+// `unknown` because the value is core's answer: bytes, JSON or text.
+function decodeLanded(write: boolean, id: string, value: unknown): unknown {
+	try {
+		return decodeMaybeEmpty(id, value);
+	} catch (error) {
+		if (!write || !isBinaryResponse(value)) throw error;
+		return new TextDecoder().decode(value.bytes);
+	}
+}
+
 export function createDeelOperation<Id extends DeelOperationId>(
 	id: Id,
 ): DeelOperationEndpoint<Id> {
@@ -374,6 +455,9 @@ export function createDeelOperation<Id extends DeelOperationId>(
 			...request.headers,
 			'X-Version': DEEL_API_VERSIONS[id],
 		};
+		// A route that exists only in Beta takes `X-Beta: true` (Deel: "A new endpoint
+		// that has no Stable version yet still enforces X-Beta: true"; Y99).
+		if (DEEL_BETA_OPERATIONS.has(id)) request.headers['X-Beta'] = 'true';
 		// Deel requires an Idempotency-Key on these. The caller's
 		// `idempotency_key` is sent as given; otherwise the plugin makes one,
 		// kept for core's retries of the same call. The key comes back in the
@@ -403,6 +487,9 @@ export function createDeelOperation<Id extends DeelOperationId>(
 		try {
 			// `unknown` because the response is untrusted until the output schema parses it.
 			let response: unknown;
+			// Y90: a write answered with a 2xx has landed (landedWrite).
+			const write = !READ_POSTS.has(id) && operation.method !== 'GET';
+			let unexpected: string | undefined;
 			// A body came back on a route that may answer without one.
 			let bodyOnly = false;
 			if (DEEL_FORM_UPLOADS.has(id)) {
@@ -415,6 +502,8 @@ export function createDeelOperation<Id extends DeelOperationId>(
 				);
 			} else if (DEEL_LINK_DOWNLOADS.has(id)) {
 				response = await deelLinkedFile(call, id, request);
+			} else if (id in DEEL_RECORD_DOWNLOADS) {
+				response = await deelRecordFile(call, id, request);
 			} else if (operation.response === 'file') {
 				request.responseType = 'binary';
 				const binary = await makeDeelRequest(call, request);
@@ -433,13 +522,19 @@ export function createDeelOperation<Id extends DeelOperationId>(
 					typeof result === 'string' &&
 					/^\s*<(!doctype|html)/i.test(result)
 				) {
-					throw new Error(`Deel ${id} answered with an HTML page, not JSON`);
+					if (!write) {
+						throw new Error(`Deel ${id} answered with an HTML page, not JSON`);
+					}
+					unexpected ??= 'an HTML page, not JSON';
 				}
 				if (operation.emptyOk) {
-					result = decodeMaybeEmpty(id, result);
+					result = decodeLanded(write, id, result);
 				}
 				if (result === undefined) {
-					throw new Error(`Deel ${id} answered without a valid JSON body`);
+					if (!write) {
+						throw new Error(`Deel ${id} answered without a valid JSON body`);
+					}
+					unexpected ??= 'no JSON body';
 				}
 				bodyOnly = operation.emptyOk === true && result !== EMPTY;
 				response = result === EMPTY ? { success: true } : result;
@@ -453,6 +548,36 @@ export function createDeelOperation<Id extends DeelOperationId>(
 			const parsedOutput = outputSchema.safeParse(
 				deelEmptyAsNull(outputSchema, response),
 			);
+			if (write && (unexpected !== undefined || !parsedOutput.success)) {
+				await logEventFromContext(
+					ctx,
+					'deel.operation',
+					{ operationId: id, unexpectedAnswer: true },
+					'completed',
+				);
+				if (id.startsWith('webhooks.')) {
+					for (const key of signingKeysOf(response)) {
+						await ctx.options.onSigningKey?.(key);
+					}
+				}
+				// The write landed: its answer comes back as it came (Y90).
+				const landed = withoutSensitive(
+					landedWrite(
+						id,
+						unexpected ??
+							(parsedOutput.success
+								? 'not the documented shape'
+								: `not the documented shape (${describeIssues(id, parsedOutput.error.issues, 'output', 3)})`),
+						response,
+					),
+					sensitiveOptionsFor(id),
+				) as Record<string, unknown>;
+				return (
+					idempotencyKey !== undefined
+						? { ...landed, idempotency_key: idempotencyKey }
+						: landed
+				) as DeelOperationOutputs[Id];
+			}
 			if (!parsedOutput.success) {
 				throw new Error(
 					`Deel ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,

@@ -12,7 +12,7 @@ Part of the [Deel API reference](/plugins/deel/api), which lists every operation
 
 `adjustments.create`
 
-Creates an expense or another payroll adjustment (such as a bonus or a deduction) on a contract, to be paid on an upcoming payment cycle. Use this endpoint to submit an expense for reimbursement or to apply a one-off adjustment. Each one must reference a valid category from `GET /rest/adjustments/categories`, which determines its type and accounting treatment. A worker token can only create expenses on the contract of that worker. Deel scopes: adjustments:write, worker:write.
+Creates an expense or another payroll adjustment (such as a bonus or a deduction) on a contract, to be paid on an upcoming payment cycle. Use this endpoint to submit an expense for reimbursement or to apply a one-off adjustment. Each one must reference a valid category from `adjustments.listCategories`, which determines its type and accounting treatment. Deel scopes: adjustments:write, worker:write.
 
 **Risk:** `destructive`
 
@@ -106,7 +106,7 @@ await corsair.deel.api.adjustments.create({
 
 `adjustments.delete`
 
-Permanently deletes an expense or other payroll adjustment by its id. Use this only when it should be removed outright; if it only needs correcting, use `PATCH /rest/adjustments/{id}` so it keeps its id. A worker token can only delete the expenses of that worker. Deel scopes: adjustments:write, worker:write.
+Permanently deletes an expense or other payroll adjustment by its id. Use this only when it should be removed outright; if it only needs correcting, use `adjustments.update` so it keeps its id. Deel scopes: adjustments:write, worker:write.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -321,7 +321,7 @@ await corsair.deel.api.adjustments.listCategories({});
 
 `adjustments.update`
 
-Updates an existing expense or other payroll adjustment identified by its id. Use it when one that has already been created needs correcting, such as a wrong amount, date, category or receipt, so the record keeps its id instead of being deleted with `DELETE /rest/adjustments/{id}` and recreated. Applies a partial update: only fields included in the request body are modified, and omitted fields keep their current values. A worker token can only update the expenses of that worker. Deel scopes: adjustments:write, worker:write.
+Updates an existing expense or other payroll adjustment identified by its id. Use it when one that has already been created needs correcting, such as a wrong amount, date, category or receipt, so the record keeps its id instead of being deleted with `adjustments.delete` and recreated. Applies a partial update: only fields included in the request body are modified, and omitted fields keep their current values. Deel scopes: adjustments:write, worker:write.
 
 **Risk:** `destructive`
 

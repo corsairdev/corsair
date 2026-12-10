@@ -52,7 +52,7 @@ function respond(...replies: Array<[number, unknown]>) {
 function subscription(extra: Record<string, unknown> = {}) {
 	return {
 		id: 'wh_5b2f8c',
-		url: 'https://hooks.corsair.dev/events',
+		url: 'https://hooks.example.com/events',
 		name: 'Contract events to HR system',
 		events: ['contract.created', 'contract.status.updated'],
 		status: 'enabled',
@@ -135,7 +135,7 @@ describe('webhook subscriptions', () => {
 		const created = await createDeelOperation('webhooks.create')(
 			context({ onSigningKey: (key: DeelSigningKey) => received.push(key) }),
 			{
-				url: 'https://hooks.corsair.dev/events',
+				url: 'https://hooks.example.com/events',
 				name: 'Contract events to HR system',
 				events: ['contract.created', 'contract.status.updated'],
 				status: 'enabled',

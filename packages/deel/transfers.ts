@@ -24,6 +24,247 @@ export const DEEL_LINK_DOWNLOADS: ReadonlySet<string> = new Set([
 	'eorContracts.previewEmployeeAgreement',
 ]);
 
+/** Pages read at most when a download op looks for its record in a list. */
+export const DEEL_RECORD_MAX_PAGES = 40;
+
+/** Where a download op found its file: the link, and the file's own name when Deel gives one. */
+export type DeelRecordFile = { url: string; filename?: string };
+
+/**
+ * A download op that reads a record and takes the file link from it (review 5,
+ * item 7): the read ops drop those links (sensitive.ts DEEL_FILE_LINK_FIELDS),
+ * so the file is only reachable here.
+ */
+export type DeelRecordDownload = {
+	/** Inputs that pick the file. They are never sent to Deel. */
+	selectors: readonly string[];
+	/** Query the route needs to include the link. */
+	query?: Readonly<Record<string, string>>;
+	/** How the source route pages: one answer, `offset` + `limit`, or `cursor`. */
+	paging: 'none' | 'offset' | 'cursor';
+	/**
+	 * The file in one answer (a page): its link, or a reason the record has no
+	 * file. `undefined` when the record is not in this page.
+	 */
+	find: (
+		// `unknown` because the answer is parsed Deel JSON.
+		answer: unknown,
+		// `unknown` because the selectors are validated query values (text).
+		pick: Readonly<Record<string, unknown>>,
+	) => { url?: unknown; filename?: unknown; none?: string } | undefined;
+	/** What the selectors name, for "not found" ("the attachment"). */
+	what: string;
+	/** How the caller narrows a list too long to search. */
+	narrow?: string;
+};
+
+// `unknown` because the value is parsed Deel JSON.
+function listOf(value: unknown): unknown[] {
+	return Array.isArray(value) ? value : [];
+}
+
+// `unknown` because ids are strings or numbers in Deel answers.
+function sameId(value: unknown, wanted: unknown): boolean {
+	return (
+		(typeof value === 'string' || typeof value === 'number') &&
+		String(value) === String(wanted)
+	);
+}
+
+/** File `file_index` of a document's `download_link` list. */
+function documentFile(
+	// `unknown` because the document is parsed Deel JSON.
+	document: unknown,
+	// `unknown` because the index is a validated query value (text).
+	index: unknown,
+	what: string,
+) {
+	if (typeof document !== 'object' || document === null) {
+		return { none: `there is no ${what}` };
+	}
+	const links = listOf(fieldOf(document, 'download_link'));
+	const at = index === undefined ? 0 : Number(index);
+	if (links.length === 0) return { none: `the ${what} has no files` };
+	if (at >= links.length) {
+		return {
+			none: `the ${what} has ${links.length} file${links.length === 1 ? '' : 's'}; file_index starts at 0`,
+		};
+	}
+	return { url: links[at] };
+}
+
+// `unknown` because the attachment is parsed Deel JSON.
+function attachmentFile(attachment: unknown, what: string) {
+	const url = fieldOf(attachment, 'download_url');
+	if (url === undefined || url === null)
+		return { none: `the ${what} has no attachment` };
+	return { url, filename: fieldOf(attachment, 'filename') };
+}
+
+export const DEEL_RECORD_DOWNLOADS: Readonly<
+	Record<string, DeelRecordDownload>
+> = {
+	'immigration.downloadRightToWorkDocument': {
+		selectors: ['file_index'],
+		paging: 'none',
+		what: 'right to work document',
+		find: (answer, pick) =>
+			documentFile(
+				fieldOf(fieldOf(answer, 'data'), 'document'),
+				pick.file_index,
+				'right to work document',
+			),
+	},
+	'immigration.downloadWorkerDocument': {
+		selectors: ['document', 'file_index'],
+		paging: 'none',
+		what: 'document',
+		find: (answer, pick) =>
+			documentFile(
+				fieldOf(fieldOf(answer, 'data'), String(pick.document)),
+				pick.file_index,
+				String(pick.document).replace(/_/g, ' '),
+			),
+	},
+	'eorHiring.downloadBenefitAttachment': {
+		selectors: ['attachment_id'],
+		paging: 'none',
+		what: 'benefit attachment',
+		find: (answer, pick) => {
+			for (const benefit of listOf(fieldOf(answer, 'data'))) {
+				for (const provider of listOf(fieldOf(benefit, 'providers'))) {
+					const attachments = [
+						...listOf(fieldOf(provider, 'attachments')),
+						...listOf(fieldOf(provider, 'plans')).flatMap((plan) =>
+							listOf(fieldOf(plan, 'attachments')),
+						),
+					];
+					const found = attachments.find((item) =>
+						sameId(fieldOf(item, 'id'), pick.attachment_id),
+					);
+					if (found !== undefined) return { url: fieldOf(found, 'url') };
+				}
+			}
+			return undefined;
+		},
+	},
+	'timeTrackingTimesheets.downloadFile': {
+		selectors: [],
+		query: { extend: 'file_data' },
+		paging: 'none',
+		what: 'timesheet',
+		find: (answer) => {
+			const file = fieldOf(fieldOf(answer, 'data'), 'file_data');
+			const url = fieldOf(file, 'download_url');
+			if (url === undefined || url === null) {
+				return { none: 'the timesheet has no uploaded file' };
+			}
+			return { url, filename: fieldOf(file, 'file_name') };
+		},
+	},
+	'invoiceAdjustments.downloadAttachment': {
+		selectors: [],
+		paging: 'none',
+		what: 'invoice adjustment',
+		find: (answer) =>
+			attachmentFile(
+				fieldOf(fieldOf(answer, 'data'), 'attachment'),
+				'invoice adjustment',
+			),
+	},
+	'timesheets.downloadAttachment': {
+		selectors: ['timesheet_id'],
+		paging: 'offset',
+		what: 'timesheet entry',
+		narrow: 'narrow it with date_from, date_to, statuses or reporter_id',
+		find: (answer, pick) => {
+			const entry = listOf(fieldOf(answer, 'data')).find((item) =>
+				sameId(fieldOf(item, 'id'), pick.timesheet_id),
+			);
+			return entry === undefined
+				? undefined
+				: attachmentFile(fieldOf(entry, 'attachment'), 'timesheet entry');
+		},
+	},
+	'atsAttachments.download': {
+		selectors: ['attachment_id'],
+		paging: 'cursor',
+		what: 'attachment',
+		find: (answer, pick) => {
+			const found = listOf(fieldOf(answer, 'data')).find((item) =>
+				sameId(fieldOf(item, 'id'), pick.attachment_id),
+			);
+			return found === undefined
+				? undefined
+				: { url: fieldOf(found, 'url'), filename: fieldOf(found, 'file_name') };
+		},
+	},
+};
+
+/** Entries asked for per page while looking for a record. */
+const RECORD_PAGE_SIZE = { offset: '50', cursor: '100' } as const;
+
+/**
+ * Reads the source route (page by page where it pages) until the record a
+ * download op names turns up, and returns its file link. `read` sends the
+ * source route with the extra query (paging, `extend`).
+ */
+export async function findRecordFile(
+	id: string,
+	plan: DeelRecordDownload,
+	// `unknown` because the selectors are validated query values (text).
+	pick: Readonly<Record<string, unknown>>,
+	// `unknown` because the answer is parsed Deel JSON.
+	read: (query: Record<string, string>) => Promise<unknown>,
+): Promise<DeelRecordFile> {
+	let offset = 0;
+	let cursor: string | undefined;
+	for (let page = 0; page < DEEL_RECORD_MAX_PAGES; page++) {
+		const query: Record<string, string> = { ...(plan.query ?? {}) };
+		if (plan.paging === 'offset') {
+			query.limit = RECORD_PAGE_SIZE.offset;
+			query.offset = String(offset);
+		} else if (plan.paging === 'cursor') {
+			query.limit = RECORD_PAGE_SIZE.cursor;
+			if (cursor) query.cursor = cursor;
+		}
+		const answer = await read(query);
+		const found = plan.find(answer, pick);
+		if (found?.none !== undefined) throw new Error(`Deel ${id}: ${found.none}`);
+		if (found !== undefined) {
+			return {
+				url: httpsUrl(id, found.url, 'a file link'),
+				...(typeof found.filename === 'string' && found.filename.trim()
+					? { filename: found.filename.trim() }
+					: {}),
+			};
+		}
+		if (plan.paging === 'offset') {
+			const rows = listOf(fieldOf(answer, 'data')).length;
+			const total = Number(fieldOf(fieldOf(answer, 'page'), 'total_rows'));
+			offset += rows;
+			if (rows === 0 || !(offset < total)) break;
+		} else if (plan.paging === 'cursor') {
+			const next = fieldOf(answer, 'next_cursor');
+			if (
+				fieldOf(answer, 'has_more') !== true ||
+				typeof next !== 'string' ||
+				!next
+			)
+				break;
+			cursor = next;
+		} else {
+			break;
+		}
+		if (page === DEEL_RECORD_MAX_PAGES - 1) {
+			throw new Error(
+				`Deel ${id}: the ${plan.what} was not in the first ${DEEL_RECORD_MAX_PAGES} pages${plan.narrow ? `; ${plan.narrow}` : ''}`,
+			);
+		}
+	}
+	throw new Error(`Deel ${id}: Deel's answer has no ${plan.what} with that id`);
+}
+
 /** Routes whose answer is an upload form the plugin fills itself (rule Y32). */
 export const DEEL_FORM_UPLOADS: ReadonlySet<string> = new Set([
 	'files.upload',
@@ -74,18 +315,35 @@ export function downloadLinkOf(id: string, answer: unknown): string {
 	return httpsUrl(id, fieldOf(data, 'url'), 'a file link');
 }
 
+/** Error names fetch uses for a timeout (AbortSignal.timeout) and an abort. */
+const TIMED_OUT: ReadonlySet<string> = new Set(['TimeoutError', 'AbortError']);
+
 /**
  * Reads a signed link without Deel's credentials (the signature is the
- * access). The link never reaches an error message: it opens the file.
+ * access). The link never reaches an error message: it opens the file. A
+ * timeout or a network failure (DNS, a refused connection) says which op and
+ * what to do, like core's own transport errors (Y55).
  */
 export async function readSignedFile(
 	id: string,
 	url: string,
 ): Promise<{ bytes: Uint8Array; contentType: string | null }> {
-	const response = await fetch(url, {
-		method: 'GET',
-		signal: AbortSignal.timeout(DEEL_TRANSFER_TIMEOUT_MS),
-	});
+	let response: Response;
+	try {
+		response = await fetch(url, {
+			method: 'GET',
+			signal: AbortSignal.timeout(DEEL_TRANSFER_TIMEOUT_MS),
+		});
+	} catch (error) {
+		if (error instanceof Error && TIMED_OUT.has(error.name)) {
+			throw new Error(
+				`Deel ${id}: the file link did not answer within ${DEEL_TRANSFER_TIMEOUT_MS / 1000} seconds; call ${id} again`,
+			);
+		}
+		throw new Error(
+			`Deel ${id}: the file link could not be reached (network error); call ${id} again`,
+		);
+	}
 	if (!response.ok) {
 		throw new Error(
 			`Deel ${id}: the file link answered ${response.status}; it lasts minutes, so call ${id} again`,

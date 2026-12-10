@@ -30,6 +30,7 @@ export const DEEL_OPERATION_IDS = [
 	'atsApplications.moveToStage',
 	'atsApplications.sendInterviewBookingLink',
 	'atsApplications.update',
+	'atsAttachments.download',
 	'atsAttachments.list',
 	'atsCandidates.addNote',
 	'atsCandidates.create',
@@ -111,6 +112,7 @@ export const DEEL_OPERATION_IDS = [
 	'eorContracts.update',
 	'eorContracts.updateEmployeeInformation',
 	'eorHiring.calculateCost',
+	'eorHiring.downloadBenefitAttachment',
 	'eorHiring.getAdditionalCosts',
 	'eorHiring.getHiringGuide',
 	'eorHiring.getStartDate',
@@ -177,6 +179,8 @@ export const DEEL_OPERATION_IDS = [
 	'icInvoicingTaxes.list',
 	'icInvoicingTaxes.update',
 	'immigration.createCase',
+	'immigration.downloadRightToWorkDocument',
+	'immigration.downloadWorkerDocument',
 	'immigration.getBusinessVisaRequirements',
 	'immigration.getCase',
 	'immigration.getRightToWorkDocument',
@@ -198,6 +202,7 @@ export const DEEL_OPERATION_IDS = [
 	'intents.signEorHireQuote',
 	'invoiceAdjustments.create',
 	'invoiceAdjustments.delete',
+	'invoiceAdjustments.downloadAttachment',
 	'invoiceAdjustments.get',
 	'invoiceAdjustments.list',
 	'invoiceAdjustments.listForContract',
@@ -368,6 +373,7 @@ export const DEEL_OPERATION_IDS = [
 	'timeTrackingProjects.listContracts',
 	'timeTrackingProjects.removeContract',
 	'timeTrackingProjects.update',
+	'timeTrackingTimesheets.downloadFile',
 	'timeTrackingTimesheets.get',
 	'timeTrackingTimesheets.review',
 	'timeTrackingTimesheets.upload',
@@ -381,6 +387,7 @@ export const DEEL_OPERATION_IDS = [
 	'timesheetPresets.update',
 	'timesheets.create',
 	'timesheets.delete',
+	'timesheets.downloadAttachment',
 	'timesheets.get',
 	'timesheets.list',
 	'timesheets.listForContract',
@@ -467,7 +474,7 @@ export type DeelAccountsPayableVendorBillsPostRequestBodyContentApplicationJsonS
 
 export type DeelAccountsPayableVendorBillsVendorBillIdAttachmentsPostRequestBodyContentMultipartFormDataSchemaDataInput = {
 	/** PDF file to upload (max 8MB) */
-	file?: FileInput;
+	file: FileInput;
 };
 
 export type DeelAdjustmentsCategoriesGetParametersContractTypesSchemaItemsInput = "peo" | "global_payroll" | "hris_direct_employee" | "eor" | "employee" | "independent_contractor";
@@ -3374,7 +3381,16 @@ export type DeelHrisOrganizationStructuresExternalExternalIdPatchRequestBodyCont
 	is_multiselect?: boolean;
 };
 
-export type DeelHrisOrganizationStructuresExternalExternalIdPatchRequestBodyContentApplicationJsonSchemaDataTeamsItemsInput = Record<string, DeelJsonValue>;
+export type DeelHrisOrganizationStructuresExternalExternalIdPatchRequestBodyContentApplicationJsonSchemaDataTeamsItemsInput = {
+	/** ID of an existing team to update. Omit to create a new team. A top-level item with an id and no name deletes that team. */
+	id?: string;
+	/** Name of the team. Required to create or update a team; omit it, and send only the id, to delete the team. */
+	name?: string;
+	/** Teams nested under this team. A team is a child of the item it is nested under; teams at the top level of the teams array are root teams. */
+	children?: Array<DeelHrisOrganizationStructuresHrisOrgStructureIdPatchRequestBodyContentApplicationJsonSchemaDataTeamsItemsChildrenItemsInput>;
+	/** External ID of the team. To set or clear one team's external ID, use PATCH /rest/hris/organization-structures/teams/{team_id}. */
+	externalId?: string | null;
+};
 
 export type DeelHrisOrganizationStructuresHrisOrgStructureIdPatchRequestBodyContentApplicationJsonSchemaDataInput = {
 	/** Name of the Org Structure */
@@ -3402,7 +3418,16 @@ export type DeelHrisOrganizationStructuresHrisOrgStructureIdPatchRequestBodyCont
 };
 
 /** A child team, with the same fields as a top-level item, nested to any depth. */
-export type DeelHrisOrganizationStructuresHrisOrgStructureIdPatchRequestBodyContentApplicationJsonSchemaDataTeamsItemsChildrenItemsInput = Record<string, DeelJsonValue>;
+export type DeelHrisOrganizationStructuresHrisOrgStructureIdPatchRequestBodyContentApplicationJsonSchemaDataTeamsItemsChildrenItemsInput = {
+	/** ID of an existing team to update. Omit to create a new team. A top-level item with an id and no name deletes that team. */
+	id?: string;
+	/** Name of the team. Required to create or update a team; omit it, and send only the id, to delete the team. */
+	name?: string;
+	/** Teams nested under this team. A team is a child of the item it is nested under; teams at the top level of the teams array are root teams. */
+	children?: Array<Record<string, DeelJsonValue>>;
+	/** External ID of the team. To set or clear one team's external ID, use PATCH /rest/hris/organization-structures/teams/{team_id}. */
+	externalId?: string | null;
+};
 
 export type DeelHrisOrganizationStructuresPostRequestBodyContentApplicationJsonSchemaDataInput = {
 	/** The name of the organization structure. */
@@ -6865,8 +6890,6 @@ export type DeelAtsApplicationsPostResponsesContentApplicationJsonSchemaData = {
 export type DeelAtsAttachmentsAttachableTypeSlugAttachableIdAttachmentTypeSlugGetResponsesContentApplicationJsonSchemaDataItems = {
 	/** Unique identifier for the attachment */
 	id?: string | null;
-	/** URL of the attachment */
-	url?: string | null;
 	/** Name of the file */
 	file_name?: string | null;
 	/** AI-generated summary of the attachment */
@@ -10380,8 +10403,6 @@ export type DeelContractsContractIdTimesheetsGetResponsesContentApplicationJsonS
 	key?: string | null;
 	/** Original filename you used to upload using attachments end-point. */
 	filename?: string | null;
-	/** Time-limited URL used to download the attachment. */
-	download_url?: string | null;
 };
 
 /** Contract associated with this timesheet. */
@@ -11710,8 +11731,6 @@ export type DeelEorBenefitsGetResponsesContentApplicationJsonSchemaDataItemsProv
 export type DeelEorBenefitsGetResponsesContentApplicationJsonSchemaDataItemsProvidersItemsAttachmentsItems = {
 	/** The unique ID of the attachment. */
 	id?: string | null;
-	/** The URL to download the attachment. The URL is a short-lived pre-signed link that can expire within minutes, so don't store it: call this endpoint again for a fresh URL each time the document is opened. */
-	url?: string | null;
 	/** The label of the attachment. */
 	label?: string | null;
 };
@@ -11736,8 +11755,6 @@ export type DeelEorBenefitsGetResponsesContentApplicationJsonSchemaDataItemsProv
 export type DeelEorBenefitsGetResponsesContentApplicationJsonSchemaDataItemsProvidersItemsPlansItemsAttachmentsItems = {
 	/** The unique ID of the attachment. */
 	id?: string | null;
-	/** The URL to download the attachment. The URL is a short-lived pre-signed link that can expire within minutes, so don't store it: call this endpoint again for a fresh URL each time the document is opened. */
-	url?: string | null;
 	/** The label of the attachment. */
 	label?: string | null;
 };
@@ -16812,14 +16829,10 @@ export type DeelGpContractsContractIdBanksGetResponsesContentApplicationJsonSche
 	phone?: string | null;
 	/** The user's postal or ZIP code. */
 	postal?: string | null;
-	/** The bank code. */
-	bank_code?: string | null;
 	/** Name of the user's bank. */
 	bank_name?: string | null;
 	/** Full name of the user. */
 	full_name?: string | null;
-	/** The branch code of the user's bank. */
-	branch_code?: string | null;
 	/** Bank account type. */
 	account_type?: string | null;
 	/** The country code of the user. */
@@ -17148,14 +17161,10 @@ export type DeelGpWorkersWorkerIdBanksGetResponsesContentApplicationJsonSchemaDa
 	phone?: string | null;
 	/** The user's postal or ZIP code. */
 	postal?: string | null;
-	/** The bank code. */
-	bank_code?: string | null;
 	/** Name of the user's bank. */
 	bank_name?: string | null;
 	/** Full name of the user. */
 	full_name?: string | null;
-	/** The branch code of the user's bank. */
-	branch_code?: string | null;
 	/** Bank account type. */
 	account_type?: string | null;
 	/** The country code of the user. */
@@ -17674,8 +17683,6 @@ export type DeelImmigrationCasesCaseIdRightToWorkDocumentGetResponsesContentAppl
 	country?: string | null;
 	/** When the document was issued. */
 	issue_date?: string | null;
-	/** Temporary links to download the files of the document. */
-	download_link?: Array<string> | null;
 	/** Whether the document expires. Null while in review. */
 	has_expiration?: boolean | null;
 	/** When the document expires. */
@@ -17937,8 +17944,6 @@ export type DeelImmigrationWorkersWorkerIdDocumentsGetResponsesContentApplicatio
 	country?: string | null;
 	/** The date the document was issued. */
 	issue_date?: string | null;
-	/** Short-lived download links to the files of the document. */
-	download_link?: Array<string> | null;
 	/** The date the document expires. */
 	expiration_date?: string | null;
 };
@@ -17963,8 +17968,6 @@ export type DeelImmigrationWorkersWorkerIdDocumentsGetResponsesContentApplicatio
 	country?: string | null;
 	/** The date the document was issued. */
 	issue_date?: string | null;
-	/** Short-lived download links to the files of the document. */
-	download_link?: Array<string> | null;
 	/** Whether the document expires. */
 	has_expiration?: boolean | null;
 	/** The date the document expires. */
@@ -20256,8 +20259,6 @@ export type DeelInvoiceAdjustmentsGetResponsesContentApplicationJsonSchemaDataIt
 	key?: string | null;
 	/** Original filename of the uploaded attachment, download link can be found on the individual invoice adjustment endpoint */
 	filename?: string | null;
-	/** Time-limited URL used to download the attachment. */
-	download_url?: string | null;
 };
 
 /** Contract associated with this invoice adjustment. */
@@ -20404,8 +20405,6 @@ export type DeelInvoiceAdjustmentsIdGetResponsesContentApplicationJsonSchemaData
 	key?: string | null;
 	/** Original filename of the uploaded attachment */
 	filename?: string | null;
-	/** URL used to download the uploaded attachment file. */
-	download_url?: string | null;
 };
 
 export type DeelInvoiceAdjustmentsIdGetResponsesContentApplicationJsonSchemaDataContract = {
@@ -20533,8 +20532,6 @@ export type DeelInvoicesGetResponsesContentApplicationJsonSchemaDataItems = {
 	amount?: string | null;
 	/** Current status of the invoice. */
 	status?: DeelInvoicesGetResponsesContentApplicationJsonSchemaDataItemsStatus | null;
-	/** VAT identification number related to the invoice. */
-	vat_id?: string | null;
 	/** Date/time when the invoice was paid (ISO-8601). May be null or empty string. */
 	paid_at?: DeelInvoicesGetResponsesContentApplicationJsonSchemaDataItemsPaidAt | null;
 	/** Three-letter currency code for the invoice. */
@@ -21776,8 +21773,6 @@ export type DeelItAssetsAssetIdGetResponsesContentApplicationJsonSchemaDataAssig
 
 /** Worker survey of the asset's open collection: the latest collection whose shipment is neither completed nor cancelled. Null when the asset has no open collection */
 export type DeelItAssetsAssetIdGetResponsesContentApplicationJsonSchemaDataCollectionSurvey = {
-	/** Link the worker opens to fill in the survey; it signs them in, so treat it as a secret. Returned only on GET /rest/it/assets/{asset_id} to tokens that may also collect the asset. Null otherwise, and when the survey cannot be shared now (not sent yet, already completed, or the device is already… */
-	link?: string | null;
 	/** Progress of the worker's collection survey */
 	status?: DeelItAssetsAssetIdGetResponsesContentApplicationJsonSchemaDataCollectionSurveyStatus | null;
 	/** When the link stops working. Null whenever link is null */
@@ -22780,8 +22775,6 @@ export type DeelLegalEntitiesGetResponsesContentApplicationJsonSchemaDataItems =
 	phone?: string | null;
 	/** The mapped legal entity lifecycle status, the same value as on the single legal entity endpoint. Returned only when the feature is enabled for the organization. */
 	status?: DeelLegalEntitiesGetResponsesContentApplicationJsonSchemaDataItemsStatus | null;
-	/** VAT ID */
-	vat_id?: string | null;
 	address?: DeelLegalEntitiesGetResponsesContentApplicationJsonSchemaDataItemsAddress | null;
 	/** Country of the legal entity */
 	country?: string | null;
@@ -22895,8 +22888,6 @@ export type DeelLegalEntitiesLegalEntityIdGetResponsesContentApplicationJsonSche
 	phone?: string | null;
 	/** The mapped legal entity lifecycle status. */
 	status?: DeelLegalEntitiesLegalEntityIdGetResponsesContentApplicationJsonSchemaDataStatus | null;
-	/** The VAT identifier of the legal entity. */
-	vat_id?: string | null;
 	address?: DeelLegalEntitiesLegalEntityIdGetResponsesContentApplicationJsonSchemaDataAddress | null;
 	/** The country of the legal entity (ISO 2-letter code). */
 	country?: string | null;
@@ -27127,8 +27118,6 @@ export type DeelPeopleGetResponsesContentApplicationJsonSchemaDataItems = {
 	completion_date?: string | null;
 	/** The new hiring status of the employee. */
 	new_hiring_status?: string | null;
-	/** Country-scoped additional employment data points (national IDs, tax IDs, etc.) sourced from hris_employment_eligibility.eligibility_data. Returned only when the caller's organization has the feature flag enable and the request is not redacting PII. */
-	additional_details?: Array<DeelPeopleGetResponsesContentApplicationJsonSchemaDataItemsAdditionalDetailsItems> | null;
 	/** The primary client legal entity associated with the employee. */
 	client_legal_entity?: DeelPeopleGetResponsesContentApplicationJsonSchemaDataItemsClientLegalEntity | null;
 	/** The preferred last name of the employee. */
@@ -27147,18 +27136,6 @@ export type DeelPeopleGetResponsesContentApplicationJsonSchemaDataItems = {
 
 /** The status of the active worker termination. */
 export type DeelPeopleGetResponsesContentApplicationJsonSchemaDataItemsActiveWorkerTerminationStatus = string;
-
-export type DeelPeopleGetResponsesContentApplicationJsonSchemaDataItemsAdditionalDetailsItems = {
-	/** Field name (the JSONB key from hris_employment_eligibility.eligibility_data, e.g. socialSecurity, idNumber, taxIdentificationNumber). */
-	type?: string | null;
-	/** Raw value associated with the field. May be a string, number, boolean, or null. */
-	value?: DeelPeopleGetResponsesContentApplicationJsonSchemaDataItemsAdditionalDetailsItemsValue | null;
-	/** ISO-2 country code that scopes this entry. */
-	country?: string | null;
-};
-
-/** Raw value associated with the field. May be a string, number, boolean, or null. */
-export type DeelPeopleGetResponsesContentApplicationJsonSchemaDataItemsAdditionalDetailsItemsValue = (string | number | boolean | Record<string, DeelJsonValue>);
 
 export type DeelPeopleGetResponsesContentApplicationJsonSchemaDataItemsAddressesItems = {
 	/** Region code. */
@@ -27404,8 +27381,6 @@ export type DeelPeopleHrisProfileIdGetResponsesContentApplicationJsonSchemaData 
 	completion_date?: string | null;
 	/** The new hiring status of the employee. */
 	new_hiring_status?: string | null;
-	/** Country-scoped additional employment data points (national IDs, tax IDs, etc.) sourced from hris_employment_eligibility.eligibility_data. Returned only when the caller's organization has the feature flag enabled and the request is not redacting PII. */
-	additional_details?: Array<DeelPeopleHrisProfileIdGetResponsesContentApplicationJsonSchemaDataAdditionalDetailsItems> | null;
 	/** The primary client legal entity associated with the employee. */
 	client_legal_entity?: DeelPeopleHrisProfileIdGetResponsesContentApplicationJsonSchemaDataClientLegalEntity | null;
 	/** The preferred last name of the employee. */
@@ -27426,18 +27401,6 @@ export type DeelPeopleHrisProfileIdGetResponsesContentApplicationJsonSchemaData 
 
 /** The status of the active worker termination. */
 export type DeelPeopleHrisProfileIdGetResponsesContentApplicationJsonSchemaDataActiveWorkerTerminationStatus = string;
-
-export type DeelPeopleHrisProfileIdGetResponsesContentApplicationJsonSchemaDataAdditionalDetailsItems = {
-	/** Field name (the JSONB key from hris_employment_eligibility.eligibility_data, e.g. socialSecurity, idNumber, taxIdentificationNumber). For PEO workers, socialSecurity comes from the PEO contract. */
-	type?: string | null;
-	/** Raw value associated with the field. May be a string, number, boolean, or null. */
-	value?: DeelPeopleHrisProfileIdGetResponsesContentApplicationJsonSchemaDataAdditionalDetailsItemsValue | null;
-	/** ISO-2 country code that scopes this entry. */
-	country?: string | null;
-};
-
-/** Raw value associated with the field. May be a string, number, boolean, or null. */
-export type DeelPeopleHrisProfileIdGetResponsesContentApplicationJsonSchemaDataAdditionalDetailsItemsValue = (string | number | boolean | Record<string, DeelJsonValue>);
 
 export type DeelPeopleHrisProfileIdGetResponsesContentApplicationJsonSchemaDataAddressesItems = {
 	/** Region code. */
@@ -27801,8 +27764,6 @@ export type DeelPeopleWorkerIdPersonalGetResponsesContentApplicationJsonSchemaDa
 	work_email?: string | null;
 	/** The external id of the worker. */
 	external_id?: string | null;
-	/** The personal id of the worker. */
-	personal_id?: string | null;
 	/** Demographic information for the worker, including gender and ethnicity. */
 	demographics?: DeelPeopleWorkerIdPersonalGetResponsesContentApplicationJsonSchemaDataDemographics | null;
 	/** The date of birth of the worker. */
@@ -30899,8 +30860,6 @@ export type DeelTimeTrackingTimesheetsTimesheetIdGetResponsesContentApplicationJ
 	file_id?: string | null;
 	/** Name of the timesheet file */
 	file_name?: string | null;
-	/** Pre-signed S3 URL for downloading the timesheet file */
-	download_url?: string | null;
 };
 
 /** Current status of the timesheet review */
@@ -31077,8 +31036,6 @@ export type DeelTimesheetsGetResponsesContentApplicationJsonSchemaDataItemsAttac
 	key?: string | null;
 	/** Original filename you used to upload using attachments end-point. */
 	filename?: string | null;
-	/** Time-limited URL used to download the attachment. */
-	download_url?: string | null;
 };
 
 /** Contract associated with this timesheet. */
@@ -34005,6 +33962,16 @@ export type DeelOperationInputs = {
 		application_id: string;
 		data: DeelAtsApplicationsApplicationIdPatchRequestBodyContentApplicationJsonSchemaDataInput;
 	};
+	'atsAttachments.download': {
+		/** Type of the attachable entity */
+		attachable_type_slug: DeelAtsAttachmentsAttachableTypeSlugAttachableIdAttachmentTypeSlugGetParametersAttachableTypeSlugInput;
+		/** Unique identifier for the attachable entity */
+		attachable_id: string;
+		/** Type of the attachment */
+		attachment_type_slug: DeelAtsAttachmentsAttachableTypeSlugAttachableIdAttachmentTypeSlugGetParametersAttachmentTypeSlugInput;
+		/** The `id` of the file, from atsAttachments.list. */
+		attachment_id: string;
+	};
 	'atsAttachments.list': {
 		/** Type of the attachable entity */
 		attachable_type_slug: DeelAtsAttachmentsAttachableTypeSlugAttachableIdAttachmentTypeSlugGetParametersAttachableTypeSlugInput;
@@ -34467,7 +34434,7 @@ export type DeelOperationInputs = {
 		/** Deel contract id. */
 		contract_id: string;
 		/** Upload the file you want to attach to this entry. */
-		file?: FileInput;
+		file: FileInput;
 	};
 	'costCenters.assignToContract': {
 		/** Employment's contract ID */
@@ -34625,6 +34592,22 @@ export type DeelOperationInputs = {
 	};
 	'eorHiring.calculateCost': {
 		data: DeelEorEmploymentCostPostRequestBodyContentApplicationJsonSchemaDataInput;
+	};
+	'eorHiring.downloadBenefitAttachment': {
+		/** Country code. */
+		country_code: string;
+		/** Indicates if work visa is required. */
+		work_visa: boolean;
+		/** Working hours per week */
+		work_hours_per_week: number;
+		/** Type of employment */
+		employment_type: DeelEorBenefitsGetParametersEmploymentTypeInput;
+		/** The ID of the team the worker belongs to. */
+		team_id: string;
+		/** The ID of the legal entity. */
+		legal_entity_id: string;
+		/** The `id` of the provider or plan attachment, from eorHiring.listBenefits. */
+		attachment_id: string;
 	};
 	'eorHiring.getAdditionalCosts': {
 		/** The two-letter ISO code of the country for which to retrieve the EOR additional costs. */
@@ -35094,6 +35077,20 @@ export type DeelOperationInputs = {
 	'immigration.createCase': {
 		data?: DeelImmigrationClientCasesPostRequestBodyContentApplicationJsonSchemaDataInput;
 	};
+	'immigration.downloadRightToWorkDocument': {
+		/** The unique identifier of the case. */
+		case_id: string;
+		/** Which file of the document, from 0 (the first, the default). */
+		file_index?: number;
+	};
+	'immigration.downloadWorkerDocument': {
+		/** The unique identifier of the worker. */
+		worker_id: string;
+		/** Which of the worker's documents. */
+		document: "identity_document" | "right_to_work_document";
+		/** Which file of the document, from 0 (the first, the default). */
+		file_index?: number;
+	};
 	'immigration.getBusinessVisaRequirements': {
 		/** The destination country code of the trip in ISO 3166-1 alpha-2 format */
 		destination_country: string;
@@ -35232,6 +35229,10 @@ export type DeelOperationInputs = {
 	};
 	'invoiceAdjustments.delete': {
 		/** Invoice adjustment id. */
+		id: string;
+	};
+	'invoiceAdjustments.downloadAttachment': {
+		/** ID of an existing invoice */
 		id: string;
 	};
 	'invoiceAdjustments.get': {
@@ -36409,6 +36410,10 @@ export type DeelOperationInputs = {
 		/** Fields to change; fields not sent keep their value. Contracts are changed through the contracts sub-collection. */
 		data: DeelTimeTrackingProjectsProjectIdPatchRequestBodyContentApplicationJsonSchemaDataInput;
 	};
+	'timeTrackingTimesheets.downloadFile': {
+		/** ID of the timesheet to fetch file for */
+		timesheet_id: string;
+	};
 	'timeTrackingTimesheets.get': {
 		/** ID of the timesheet to fetch file for */
 		timesheet_id: string;
@@ -36502,6 +36507,22 @@ export type DeelOperationInputs = {
 		timesheet_id: string;
 		/** Reason for deleting an existing task */
 		reason?: string;
+	};
+	'timesheets.downloadAttachment': {
+		/** Deel contract id. */
+		contract_id: string;
+		/** Filter results to timesheets associated with the specified contract types. */
+		contract_types?: Array<DeelContractsContractIdTimesheetsGetParametersContractTypesSchemaItemsInput>;
+		/** Filter results to timesheets with the specified statuses. */
+		statuses?: Array<DeelContractsContractIdTimesheetsGetParametersStatusesSchemaItemsInput>;
+		/** Filter results to timesheets submitted by this user ID. */
+		reporter_id?: string;
+		/** Filter results to timesheets submitted on or after this date (inclusive). Short date in format ISO-8601 (YYYY-MM-DD). For example: 2022-12-31. */
+		date_from?: string;
+		/** Filter results to timesheets submitted before this date (exclusive). Short date in format ISO-8601 (YYYY-MM-DD). For example: 2022-12-31. */
+		date_to?: string;
+		/** The timesheet entry whose attachment to download, from timesheets.listForContract. */
+		timesheet_id: string;
 	};
 	'timesheets.get': {
 		/** ID of an existing timesheet */
@@ -36725,6 +36746,7 @@ export type DeelOperationOutputs = {
 	'atsApplications.moveToStage': DeelAtsApplicationsAssociateApplicationWithAnInterviewPlanStageV20260101Response201;
 	'atsApplications.sendInterviewBookingLink': DeelATSPostAtsApplicationsByApplicationIdApplicationActivitiesByApplicationActivityIdInterviewBookingLinkSendsV20261130Response201;
 	'atsApplications.update': DeelATSPatchAtsApplicationsByApplicationIdV20260917Response200;
+	'atsAttachments.download': FileOutput;
 	'atsAttachments.list': DeelAtsAttachmentsRetrievePaginatedListOfAtsAttachmentFilesV20260101Response200;
 	'atsCandidates.addNote': DeelATSPostAtsCandidatesByCandidateIdNotesV20261106Response201;
 	'atsCandidates.create': DeelAtsCandidatesCreateAtsCandidateV20260101Response201;
@@ -36806,6 +36828,7 @@ export type DeelOperationOutputs = {
 	'eorContracts.update': DeelEorContractUpdateEORContractResponse200;
 	'eorContracts.updateEmployeeInformation': DeelEorHiringUpdateContractEmployeeInformationResponse200;
 	'eorHiring.calculateCost': DeelCostCalculatorGetEmploymentCostResponse200;
+	'eorHiring.downloadBenefitAttachment': FileOutput;
 	'eorHiring.getAdditionalCosts': DeelEorHiringGetAdditionalCostsResponse200;
 	'eorHiring.getHiringGuide': DeelEorHiringGetEORHiringGuideByCountryResponse200;
 	'eorHiring.getStartDate': DeelEorHiringGetStartDateResponse200;
@@ -36872,6 +36895,8 @@ export type DeelOperationOutputs = {
 	'icInvoicingTaxes.list': DeelICInvoicingTaxesGetContractsByContractIdIcInvoicingTaxesV20260101Response200;
 	'icInvoicingTaxes.update': (Record<string, DeelJsonValue>) | { /** Deel accepted the call; it answered with no body. */ success: true; };
 	'immigration.createCase': DeelImmigrationCreateClientCaseResponse201;
+	'immigration.downloadRightToWorkDocument': FileOutput;
+	'immigration.downloadWorkerDocument': FileOutput;
 	'immigration.getBusinessVisaRequirements': DeelImmigrationGetBusinessVisaRequirementResponse200;
 	'immigration.getCase': DeelImmigrationGetClientCaseResponse200;
 	'immigration.getRightToWorkDocument': DeelImmigrationGetImmigrationCasesByCaseIdRightToWorkDocumentV20261130Response200;
@@ -36893,6 +36918,7 @@ export type DeelOperationOutputs = {
 	'intents.signEorHireQuote': DeelEORPostIntentsEorHiresByContractIdActionsSignQuoteV20261102Response200;
 	'invoiceAdjustments.create': DeelInvoiceAdjustmentsCreateInvoiceAdjustmentResponse201;
 	'invoiceAdjustments.delete': DeelInvoiceAdjustmentsDeleteInvoiceAdjustmentResponse200;
+	'invoiceAdjustments.downloadAttachment': FileOutput;
 	'invoiceAdjustments.get': DeelInvoiceAdjustmentsGetInvoiceAdjustmentByIdResponse200;
 	'invoiceAdjustments.list': DeelInvoiceAdjustmentsGetInvoiceAdjustmentsResponse200;
 	'invoiceAdjustments.listForContract': DeelInvoiceAdjustmentsGetContractInvoiceAdjustmentsResponse200;
@@ -37063,6 +37089,7 @@ export type DeelOperationOutputs = {
 	'timeTrackingProjects.listContracts': DeelTimeTrackingProjectsGetTimeTrackingProjectsByProjectIdContractsV20261125Response200;
 	'timeTrackingProjects.removeContract': (Record<string, DeelJsonValue>) | { /** Deel accepted the call; it answered with no body. */ success: true; };
 	'timeTrackingProjects.update': DeelTimeTrackingProjectsPatchTimeTrackingProjectsByProjectIdV20261125Response200;
+	'timeTrackingTimesheets.downloadFile': FileOutput;
 	'timeTrackingTimesheets.get': DeelTimeTrackingGetTimeTrackingTimesheetByIdResponse200;
 	'timeTrackingTimesheets.review': DeelTimeTrackingReviewTimeTrackingTimesheetResponse201;
 	'timeTrackingTimesheets.upload': DeelTimeTrackingGetTimeTrackingTimesheetsUploadUrlResponse201;
@@ -37076,6 +37103,7 @@ export type DeelOperationOutputs = {
 	'timesheetPresets.update': DeelProjectsUpdateTimesheetsPresetResponse200;
 	'timesheets.create': DeelTimesheetsCreateTimesheetResponse201;
 	'timesheets.delete': DeelTimesheetsDeleteTimesheetsByTimesheetIdV20260101Response200;
+	'timesheets.downloadAttachment': FileOutput;
 	'timesheets.get': DeelTimesheetsGetTimesheetByIdResponse200;
 	'timesheets.list': DeelTimesheetsGetTimesheetsResponse200;
 	'timesheets.listForContract': DeelTimesheetsGetContractTimesheetsResponse200;

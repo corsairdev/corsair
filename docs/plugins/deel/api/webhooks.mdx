@@ -18,7 +18,7 @@ Register a webhook subscription so Deel delivers events to your endpoint as they
 
 ```ts
 await corsair.deel.api.webhooks.create({
-	url: 'https://hooks.corsair.dev/events',
+	url: 'https://hooks.example.com/events',
 	name: 'Contract events to HR system',
 	events: ['contract.created', 'contract.status.updated'],
 	status: 'enabled',
@@ -119,7 +119,7 @@ await corsair.deel.api.webhooks.delete({ id: 'b184378e-033c-53cd-b300-48b9ba5faf
 
 `webhooks.get`
 
-Retrieves the full configuration of a single webhook subscription by its id, including its signing key for verifying incoming payload signatures. Use this to check the current status and events of a subscription before updating it via PATCH or deleting it via DELETE /rest/webhooks/&#123;id&#125;. The subscription's signing key is not returned: the plugin passes it to the `onSigningKey` option. Deel scope: webhooks:read.
+Retrieves the full configuration of a single webhook subscription by its id, including its signing key for verifying incoming payload signatures. Use this to check the current status and events of a subscription before updating it via PATCH or deleting it via `webhooks.delete`. The subscription's signing key is not returned: the plugin passes it to the `onSigningKey` option. Deel scope: webhooks:read.
 
 **Risk:** `read`
 
@@ -245,7 +245,7 @@ await corsair.deel.api.webhooks.list({});
 
 `webhooks.listEventTypes`
 
-Lists the catalog of webhook event types available on the platform. Use this to discover valid event identifiers before populating the events array when creating a webhook via POST /rest/webhooks or updating one via PATCH /rest/webhooks/&#123;id&#125;. Deel scope: webhooks:read.
+Lists the catalog of webhook event types available on the platform. Use this to discover valid event identifiers before populating the events array when creating a webhook via `webhooks.create` or updating one via `webhooks.update`. Deel scope: webhooks:read.
 
 **Risk:** `read`
 
@@ -288,7 +288,7 @@ await corsair.deel.api.webhooks.listEventTypes({});
 
 `webhooks.update`
 
-Updates one or more fields of an existing webhook subscription without recreating it — for example, enabling or disabling delivery, changing the events it is subscribed to, or opting it in to also receive events from child organizations. Use this after creating a webhook via POST /rest/webhooks whenever its configuration needs to change. Changing the URL or events changes where this organization's events go, so the call is rated destructive: with a permission policy set, it waits for approval. The signing key is not returned: the plugin passes it to the `onSigningKey` option. Deel scope: webhooks:write.
+Updates one or more fields of an existing webhook subscription without recreating it — for example, enabling or disabling delivery, changing the events it is subscribed to, or opting it in to also receive events from child organizations. Use this after creating a webhook via `webhooks.create` whenever its configuration needs to change. Changing the URL or events changes where this organization's events go, so the call is rated destructive: with a permission policy set, it waits for approval. The signing key is not returned: the plugin passes it to the `onSigningKey` option. Deel scope: webhooks:write.
 
 **Risk:** `destructive`
 

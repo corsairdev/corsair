@@ -12,7 +12,7 @@ Part of the [Deel API reference](/plugins/deel/api), which lists every operation
 
 `intents.cancelChildAccountOnboarding`
 
-Cancels an intent that has not succeeded. The signer link stops working and the intent stays readable with status CANCELED. Canceling a canceled intent returns it unchanged. Answers 404 while the feature is not open to your organization. Deel scope: organizations:write.
+Cancels an intent that has not succeeded. The signer link stops working and the intent stays readable with status CANCELED. Canceling a canceled intent returns it unchanged. Answers 404 while the feature is not open to your organization. Beta in Deel: the plugin sends `X-Beta: true`, and Deel may change the route before it becomes stable. Deel scope: organizations:write.
 
 **Risk:** `destructive`
 
@@ -145,14 +145,14 @@ await corsair.deel.api.intents.cancelChildAccountOnboarding({
 
 `intents.createChildAccountOnboarding`
 
-Opens the intent that sets up the payment method of a Child Account. Name the Child Account and the person who signs for it. The answer lists the steps that are due. A Child Account has one open intent at a time. A repeat with the same Idempotency-Key and body returns the first intent. When version 2 (client onboarding) is open to your organization, send `billing_model`; `payment_method` is then optional, and the intent walks the Child Account to ready to hire. Deel scope: organizations:write.
+Opens the intent that sets up the payment method of a Child Account. Name the Child Account and the person who signs for it. The answer lists the steps that are due. A Child Account has one open intent at a time. A repeat with the same Idempotency-Key and body returns the first intent. When version 2 (client onboarding) is open to your organization, send `billing_model`; `payment_method` is then optional, and the intent walks the Child Account to ready to hire. Beta in Deel: the plugin sends `X-Beta: true`, and Deel may change the route before it becomes stable. Deel scope: organizations:write.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.deel.api.intents.createChildAccountOnboarding({
 	data: {
-		signer: { name: 'Marta Silva', email: 'jane.doe@acme.com' },
+		signer: { name: 'Marta Silva', email: 'marta.silva@example.com' },
 		organization_id: '9a8de6fc-2170-5903-9fca-97b888d72f4b',
 	},
 });
@@ -286,7 +286,7 @@ await corsair.deel.api.intents.createChildAccountOnboarding({
 
 `intents.createEorHire`
 
-Start an EOR hire and get its intent in one call. The body goes to POST /rest/eor unchanged and with your token, so it takes the same fields and gets the same checks. The response is the new hire’s intent, which says what comes next. Equivalent to POST /rest/eor followed by GET /rest/intents/eor-hires/&#123;contract_id&#125;. Send a new Idempotency-Key when you change the body. Deel scopes: contracts:write, contracts:read.
+Start an EOR hire and get its intent in one call. The body goes to `eorContracts.create` unchanged and with your token, so it takes the same fields and gets the same checks. The response is the new hire’s intent, which says what comes next. Equivalent to `eorContracts.create` followed by `intents.getEorHire`. Send a new Idempotency-Key when you change the body. Beta in Deel: the plugin sends `X-Beta: true`, and Deel may change the route before it becomes stable. Deel scopes: contracts:write, contracts:read.
 
 **Risk:** `destructive`
 
@@ -529,7 +529,7 @@ await corsair.deel.api.intents.createEorHire({
 
 `intents.getChildAccountOnboarding`
 
-Returns a Child Account onboarding intent that your organization opened, with its status, the steps still due and the next calls to make. Use it after opening the intent to check how far the onboarding has progressed and what to do next. With include=steps the answer also lists every step with its status. Deel scope: organizations:read.
+Returns a Child Account onboarding intent that your organization opened, with its status, the steps still due and the next calls to make. Use it after opening the intent to check how far the onboarding has progressed and what to do next. With include=steps the answer also lists every step with its status. Beta in Deel: the plugin sends `X-Beta: true`, and Deel may change the route before it becomes stable. Deel scope: organizations:read.
 
 **Risk:** `read`
 
@@ -645,7 +645,7 @@ await corsair.deel.api.intents.getChildAccountOnboarding({ intent_id: 'a2f5afd1-
 
 `intents.getChildAccountOnboardingType`
 
-Returns the definition of the Child Account onboarding intent type. Use it before opening an intent to learn what the onboarding involves, which steps a person must complete by hand and which steps the partner can do through the API. Deel scope: organizations:read.
+Returns the definition of the Child Account onboarding intent type. Use it before opening an intent to learn what the onboarding involves, which steps a person must complete by hand and which steps the partner can do through the API. Beta in Deel: the plugin sends `X-Beta: true`, and Deel may change the route before it becomes stable. Deel scope: organizations:read.
 
 **Risk:** `read`
 
@@ -707,7 +707,7 @@ await corsair.deel.api.intents.getChildAccountOnboardingType({});
 
 `intents.getEorHire`
 
-Read where an EOR hire stands and what comes next, without learning the order of calls yourself. The intent returns the hire’s status, whom it waits on, the next action with its public call, body schema and deel-cli command, what is due now, being verified or due later and by when, and every step. A step with no public endpoint yet is a REDIRECT into the Deel app, or MANUAL with written instructions. Deel scope: contracts:read.
+Read where an EOR hire stands and what comes next, without learning the order of calls yourself. The intent returns the hire’s status, whom it waits on, the next action with its public call, body schema and deel-cli command, what is due now, being verified or due later and by when, and every step. A step with no public endpoint yet is a REDIRECT into the Deel app, or MANUAL with written instructions. Beta in Deel: the plugin sends `X-Beta: true`, and Deel may change the route before it becomes stable. Deel scope: contracts:read.
 
 **Risk:** `read`
 
@@ -830,14 +830,14 @@ await corsair.deel.api.intents.getEorHire({ contract_id: 'm7q2v8d' });
 
 `intents.inviteEorHireWorker`
 
-Send the invite to the worker of an EOR hire again, then read the hire intent again. Use it when the worker did not get the invite. A second invite within 60 minutes gets 400. The token needs contracts:read and contracts:write; only contracts:write is listed. Send an Idempotency-Key to retry safely. Deel scope: contracts:write.
+Send the invite to the worker of an EOR hire again, then read the hire intent again. Use it when the worker did not get the invite. A second invite within 60 minutes gets 400. The token needs contracts:read and contracts:write; only contracts:write is listed. Send an Idempotency-Key to retry safely. Beta in Deel: the plugin sends `X-Beta: true`, and Deel may change the route before it becomes stable. Deel scope: contracts:write.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.deel.api.intents.inviteEorHireWorker({
 	contract_id: 'm7q2v8d',
-	data: { email: 'jane.doe@acme.com' },
+	data: { email: 'jane.doe@example.com' },
 });
 ```
 
@@ -970,7 +970,7 @@ await corsair.deel.api.intents.inviteEorHireWorker({
 
 `intents.list`
 
-Use this endpoint to monitor the onboarding intents of your Child Accounts and find the ones that are stuck, without keeping every intent id. Only intents opened by your own organization are listed, newest first. Deel scope: organizations:read.
+Use this endpoint to monitor the onboarding intents of your Child Accounts and find the ones that are stuck, without keeping every intent id. Only intents opened by your own organization are listed, newest first. Beta in Deel: the plugin sends `X-Beta: true`, and Deel may change the route before it becomes stable. Deel scope: organizations:read.
 
 **Risk:** `read`
 
@@ -1090,7 +1090,7 @@ await corsair.deel.api.intents.list({});
 
 `intents.runChildAccountOnboardingAction`
 
-Does the action of a step that is due. A signer step answers a one-time link in action_result.url: send the signer there. The link runs every signer step that is due. A new call stops the previous link if the signer has not opened it yet. A repeat with the same Idempotency-Key and body returns the first answer with a new token for the same link, or 409 ACTION_RESULT_EXPIRED when that link no longer works. An action that is not due answers 409. Answers 404 while the feature is not open to you. For a signer step the answer carries `url`, a one-time link to the signer's session: send it only to that signer. Deel scope: organizations:write.
+Does the action of a step that is due. A signer step answers a one-time link in action_result.url: send the signer there. The link runs every signer step that is due. A new call stops the previous link if the signer has not opened it yet. A repeat with the same Idempotency-Key and body returns the first answer with a new token for the same link, or 409 ACTION_RESULT_EXPIRED when that link no longer works. An action that is not due answers 409. Answers 404 while the feature is not open to you. For a signer step the answer carries `url`, a one-time link to the signer's session: send it only to that signer. Beta in Deel: the plugin sends `X-Beta: true`, and Deel may change the route before it becomes stable. Deel scope: organizations:write.
 
 **Risk:** `destructive`
 
@@ -1238,7 +1238,7 @@ await corsair.deel.api.intents.runChildAccountOnboardingAction({
 
 `intents.signEorHireQuote`
 
-Sign the quote of an EOR hire as the client, then read the hire intent again. Use it when the intent names sign_quote as the next action. The token needs the contracts:read and contracts:write scopes; only contracts:write is listed, because the gateway accepts a token with any one listed scope, and a token without contracts:read gets 403 INSUFFICIENT_SCOPES before the signature. Send an Idempotency-Key to retry safely. The response is the hire intent after the signature. Deel scope: contracts:write.
+Sign the quote of an EOR hire as the client, then read the hire intent again. Use it when the intent names sign_quote as the next action. The token needs the contracts:read and contracts:write scopes; only contracts:write is listed, because the gateway accepts a token with any one listed scope, and a token without contracts:read gets 403 INSUFFICIENT_SCOPES before the signature. Send an Idempotency-Key to retry safely. The response is the hire intent after the signature. Beta in Deel: the plugin sends `X-Beta: true`, and Deel may change the route before it becomes stable. Deel scope: contracts:write.
 
 **Risk:** `destructive` · **Irreversible**
 

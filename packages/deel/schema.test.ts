@@ -10,9 +10,10 @@ import {
 	getDeelOutputSchema,
 } from './endpoints/openapi-schema';
 import { DEEL_OPERATION_IDS } from './endpoints/operation-types';
+import { DEEL_RECORD_DOWNLOADS } from './transfers';
 
 const ids = deelOperations.map((operation) => operation.id);
-const OPERATION_COUNT = 400;
+const OPERATION_COUNT = 407;
 
 describe('deel-manifest.json', () => {
 	it('matches the manifest schema', () => {
@@ -25,8 +26,14 @@ describe('deel-manifest.json', () => {
 		expect(ids).toHaveLength(OPERATION_COUNT);
 		expect(new Set(ids).size).toBe(OPERATION_COUNT);
 		expect([...DEEL_OPERATION_IDS].sort()).toEqual([...ids].sort());
-		const routes = new Set(deelOperations.map((o) => `${o.method} ${o.path}`));
-		expect(routes.size).toBe(OPERATION_COUNT);
+		// A download op reads its source route (transfers.ts DEEL_RECORD_DOWNLOADS);
+		// every other op has a route of its own.
+		const own = deelOperations.filter((o) => !(o.id in DEEL_RECORD_DOWNLOADS));
+		const routes = new Set(own.map((o) => `${o.method} ${o.path}`));
+		expect(routes.size).toBe(own.length);
+		for (const o of deelOperations) {
+			expect(routes.has(`${o.method} ${o.path}`)).toBe(true);
+		}
 	});
 
 	it('resolves every schema reference', () => {

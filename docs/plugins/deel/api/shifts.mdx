@@ -12,7 +12,7 @@ Part of the [Deel API reference](/plugins/deel/api), which lists every operation
 
 `shifts.create`
 
-Creates categorised shifts, each with a shift type and rate, for a Global Payroll contract, including corrections to shifts already exported to payroll. Shifts are saved first and exported to payroll in the background, so the call returns before the export finishes. To create shifts with only clock-in and clock-out times, use `POST /rest/v2/time_tracking/shifts/raw`. Deel scope: time-tracking:write.
+Creates categorised shifts, each with a shift type and rate, for a Global Payroll contract, including corrections to shifts already exported to payroll. Shifts are saved first and exported to payroll in the background, so the call returns before the export finishes. To create shifts with only clock-in and clock-out times, use `shifts.createRaw`. Deel scope: time-tracking:write.
 
 **Risk:** `destructive`
 
@@ -370,7 +370,7 @@ await corsair.deel.api.shifts.delete({ external_id: 'EXT-ENG-001' });
 
 Permanently deletes multiple shifts in a single call using their external IDs; once deleted, the shifts cannot be retrieved or modified. Deletion is blocked once the payroll cycle a shift belongs to has closed. The call is all-or-nothing: if any referenced shift has a closed payroll cycle or cannot be found, no shifts are deleted and the request fails. Deel scope: time-tracking:write.
 
-**Risk:** `destructive`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.deel.api.shifts.deleteMany({
@@ -424,7 +424,7 @@ await corsair.deel.api.shifts.deleteMany({
 
 `shifts.get`
 
-Retrieves a shift by its external ID. Use it to review a single shift you created before correcting or removing it; to find the ID, use `GET /rest/v2/time_tracking/shifts`. Deel scope: time-tracking:read.
+Retrieves a shift by its external ID. Use it to review a single shift you created before correcting or removing it; to find the ID, use `shifts.list`. Deel scope: time-tracking:read.
 
 **Risk:** `read`
 
@@ -510,7 +510,7 @@ await corsair.deel.api.shifts.get({ external_id: 'EXT-ENG-001' });
 
 `shifts.list`
 
-Lists the shifts of your organization. Use it to review or reconcile the shifts of a contract; use `GET /rest/time_tracking/shifts/{external_id}` for a single shift. Only shifts created through this API are included; shifts from integrations or Deel time tracking are not. Deel scope: time-tracking:read.
+Lists the shifts of your organization. Use it to review or reconcile the shifts of a contract; use `shifts.get` for a single shift. Only shifts created through this API are included; shifts from integrations or Deel time tracking are not. Deel scope: time-tracking:read.
 
 **Risk:** `read`
 

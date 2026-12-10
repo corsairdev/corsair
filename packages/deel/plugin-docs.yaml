@@ -4,10 +4,10 @@
 displayName: Deel
 domain: deel.com
 category: hr
-description: "Read and manage Deel contracts, people, EOR and Global Payroll hires, invoices, payments, time off, timesheets and ATS through the Deel REST API (400 operations)."
+description: "Read and manage Deel contracts, people, EOR and Global Payroll hires, invoices, payments, time off, timesheets and ATS through the Deel REST API (407 operations)."
 recommendedAuth: api_key
 overviewNote: |
-
+  Two ways to connect. An API token (`api_key`): an organization token from Developer Center > Tokens. OAuth (`oauth_2`): create the app in Developer Center as "Integration, acting as the organization"; Deel says that choice cannot be changed later. Deel's OAuth is production only, and the sandbox (api-staging.letsdeel.com) is reachable only through the `environment: "sandbox"` plugin option, which applies to every tenant, so a hosted integration with no environment setting always uses production. Webhook events route to an account by its `organization_id`: store it by hand on API-token accounts (the `id` from `organizations.get`); OAuth accounts get it when the account is linked, which happens only when the `clientId` option is set. The plugin never returns a subscription's signing key: webhooks.create, get, list and update hand it to the `onSigningKey` option, to store as the account's webhook signature (or as the `webhookSecret` option for the default tenant).
 examples:
   read:
     path: contracts.list
@@ -48,12 +48,14 @@ apiExamples:
     args: {"application_id": "9015ebc4-2a46-52b1-93d2-01322ac56ea5", "application_activity_id": "f54ab943-6264-560f-985c-0b08d5b9b425", "data": {"email_template_id": "c03278c0-c51b-5fd2-a33a-e218a393925b"}}
   atsApplications.update:
     args: {"application_id": "9015ebc4-2a46-52b1-93d2-01322ac56ea5", "data": {"source_slug": "INTERNAL_REFERRAL_AWARE"}}
+  atsAttachments.download:
+    args: {"attachable_type_slug": "CANDIDATE", "attachable_id": "c7a5bf97-dc21-54e9-86cb-1ba791289007", "attachment_type_slug": "CV", "attachment_id": "124f869d-0246-54fd-afe9-4009c8647cad"}
   atsAttachments.list:
     args: {"attachable_type_slug": "CANDIDATE", "attachable_id": "c7a5bf97-dc21-54e9-86cb-1ba791289007", "attachment_type_slug": "CV"}
   atsCandidates.addNote:
     args: {"candidate_id": "c7a5bf97-dc21-54e9-86cb-1ba791289007", "data": {"richtext_content": "<p>Prefers a start date after 1 June.</p>"}}
   atsCandidates.create:
-    args: {"data": {"first_name": "Priya", "last_name": "Raman", "email": "priya.raman@acme.com", "job_id": "35a269cf-0ad3-5833-b4ba-f0dc21e8128e", "country_code": "IN"}}
+    args: {"data": {"first_name": "Priya", "last_name": "Raman", "email": "priya.raman@example.com", "job_id": "35a269cf-0ad3-5833-b4ba-f0dc21e8128e", "country_code": "IN"}}
   atsCandidates.get:
     args: {"candidate_id": "c7a5bf97-dc21-54e9-86cb-1ba791289007"}
   atsCandidates.list:
@@ -107,7 +109,7 @@ apiExamples:
   atsTeams.list:
     args: {}
   candidates.create:
-    args: {"data": {"id": "GH-58213", "link": "https://boards.greenhouse.io/acme/candidates/58213", "status": "offer-accepted", "last_name": "Raman", "first_name": "Priya", "start_date": "2026-04-09"}}
+    args: {"data": {"id": "GH-58213", "link": "https://ats.example.com/candidates/58213", "status": "offer-accepted", "last_name": "Raman", "first_name": "Priya", "start_date": "2026-04-09"}}
   contractCustomFields.deleteForContract:
     args: {"id": "1192a2e7-3fb8-5794-a345-7baaa9ba523c", "contract_id": "3kx9m2p"}
   contractCustomFields.get:
@@ -143,13 +145,13 @@ apiExamples:
   contracts.preview:
     args: {"contract_id": "3kx9m2p"}
   contracts.sendInvitation:
-    args: {"contract_id": "3kx9m2p", "data": {"email": "aoife.byrne@acme.com", "locale": "en", "message": "Welcome aboard. Please review and sign your contract."}}
+    args: {"contract_id": "3kx9m2p", "data": {"email": "aoife.byrne@example.com", "locale": "en", "message": "Welcome aboard. Please review and sign your contract."}}
   contracts.setExternalId:
     args: {"contract_id": "3kx9m2p", "data": {"external_id": "NETSUITE-VEN-2231"}}
   contracts.sign:
     args: {"contract_id": "3kx9m2p", "data": {"client_signature": "Marta Silva"}}
   contracts.uploadDocument:
-    args: {"contract_id": "3kx9m2p"}
+    args: {"contract_id": "3kx9m2p", "file": {"base64": "JVBERi0xLjQKJeLjz9MKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyA+PgplbmRvYmoKJSVFT0YK", "filename": "signed-nda-2026.pdf", "contentType": "application/pdf"}}
   costCenters.assignToContract:
     args: {"contract_id": "3kx9m2p", "data": {"value": [{"cost_center_id": 1, "allocation_percentage": 1}], "effective_date": "2026-04-09"}}
   costCenters.list:
@@ -205,11 +207,13 @@ apiExamples:
   eorContracts.signDocument:
     args: {"contract_id": "m7q2v8d", "type": "FRAMEWORK_AGREEMENT", "data": {"signature": "Marta Silva", "client_job_title": "Head of People"}}
   eorContracts.update:
-    args: {"contract_id": "m7q2v8d", "data": {"job_title": "Senior Product Designer", "start_date": "2026-04-09", "employee_email": "jane.doe@acme.com", "employment_type": "Full-time", "employee_last_name": "Vogel", "employment_country": "DE", "employee_first_name": "Lena"}}
+    args: {"contract_id": "m7q2v8d", "data": {"job_title": "Senior Product Designer", "start_date": "2026-04-09", "employee_email": "lena.vogel@example.com", "employment_type": "Full-time", "employee_last_name": "Vogel", "employment_country": "DE", "employee_first_name": "Lena"}}
   eorContracts.updateEmployeeInformation:
     args: {"contract_id": "m7q2v8d", "data": {"employee_first_name": "Lena", "employee_last_name": "Vogel-Hartmann"}}
   eorHiring.calculateCost:
     args: {"data": {"salary": 1, "country": "Germany", "currency": "EUR"}}
+  eorHiring.downloadBenefitAttachment:
+    args: {"country_code": "NL", "work_visa": true, "work_hours_per_week": 40, "employment_type": "Full-time", "team_id": "bbe25ff6-5595-5b7d-846a-480fb2706ba6", "legal_entity_id": "69c6841c-74a3-5e30-ae73-732711d4d052", "attachment_id": "aa6b4e35-378b-5fa6-91c0-9d1e6f596d6e"}
   eorHiring.getAdditionalCosts:
     args: {"country": "DE"}
   eorHiring.getHiringGuide:
@@ -217,11 +221,11 @@ apiExamples:
   eorHiring.getStartDate:
     args: {"employment_country": "FR", "team_id": "bbe25ff6-5595-5b7d-846a-480fb2706ba6"}
   eorHiring.listBenefits:
-    args: {"country_code": "NL", "work_visa": true, "work_hours_per_week": 1, "employment_type": "Full-time", "team_id": "459b42a0-b1fc-5de4-9b3c-825566042e50", "legal_entity_id": "69c6841c-74a3-5e30-ae73-732711d4d052"}
+    args: {"country_code": "NL", "work_visa": true, "work_hours_per_week": 40, "employment_type": "Full-time", "team_id": "bbe25ff6-5595-5b7d-846a-480fb2706ba6", "legal_entity_id": "69c6841c-74a3-5e30-ae73-732711d4d052"}
   eorJobScopes.list:
     args: {}
   eorJobScopes.validate:
-    args: {"data": {"team_id": "459b42a0-b1fc-5de4-9b3c-825566042e50", "job_scope": "Designs onboarding and checkout flows for the web and mobile apps, runs usability tests with customers and maintains the shared design system and its documentation.", "job_title": "Product Designer", "employee_name": "Lena Vogel", "employment_country": "DE", "client_legal_entity_id": "df0302da-13a7-58b9-a102-717a80913ee4"}}
+    args: {"data": {"team_id": "bbe25ff6-5595-5b7d-846a-480fb2706ba6", "job_scope": "Designs onboarding and checkout flows for the web and mobile apps, runs usability tests with customers and maintains the shared design system and its documentation.", "job_title": "Product Designer", "employee_name": "Lena Vogel", "employment_country": "DE", "client_legal_entity_id": "df0302da-13a7-58b9-a102-717a80913ee4"}}
   eorOffboarding.get:
     args: {"contract_id": "m7q2v8d"}
   eorOffboarding.getAttachment:
@@ -275,7 +279,7 @@ apiExamples:
   equity.listValuations:
     args: {}
   equity.requestExercise:
-    args: {"fmv": "4.20", "quantity": 1, "issuer_id": "5454d75c-4ac5-52b3-834e-a51bf11c918a", "worker_id": "651c8605-5bb8-5f8e-b951-70764ef9e24b", "address_zip": "1050-094", "exercise_id": "d265d47e-ac95-5501-a231-889c976841fa", "address_city": "Lisbon", "address_state": "Lisboa", "address_street": "Avenida da Liberdade 110", "stakeholder_id": "995b55bb-e19b-5db1-943d-b0c5a2f34c6a", "address_country": "PT", "option_grant_id": "20231", "fmv_currency_code": "USD", "stakeholder_email": "jane.doe@acme.com", "option_grant_issue": "2024-03-01", "option_grant_label": "ISO-2024-031", "option_grant_currency": "USD", "option_grant_issue_date": "2026-04-09", "option_grant_expiry_date": "2026-04-09", "stakeholder_relationship": "employee", "option_grant_strike_price": "1.15"}
+    args: {"fmv": "4.20", "quantity": 1, "issuer_id": "5454d75c-4ac5-52b3-834e-a51bf11c918a", "worker_id": "651c8605-5bb8-5f8e-b951-70764ef9e24b", "address_zip": "1050-094", "exercise_id": "d265d47e-ac95-5501-a231-889c976841fa", "address_city": "Lisbon", "address_state": "Lisboa", "address_street": "Avenida da Liberdade 110", "stakeholder_id": "995b55bb-e19b-5db1-943d-b0c5a2f34c6a", "address_country": "PT", "option_grant_id": "20231", "fmv_currency_code": "USD", "stakeholder_email": "jane.doe@example.com", "option_grant_issue": "2024-03-01", "option_grant_label": "ISO-2024-031", "option_grant_currency": "USD", "option_grant_issue_date": "2026-04-09", "option_grant_expiry_date": "2026-04-09", "stakeholder_relationship": "employee", "option_grant_strike_price": "1.15"}
   files.getStatus:
     args: {"fileid": "06a90425-a13b-54f2-80f2-ecf1f6880e61"}
   files.upload:
@@ -289,7 +293,7 @@ apiExamples:
   forms.listEorContractForms:
     args: {"data": {"countries": [{"country_code": "ES"}]}}
   gpContracts.create:
-    args: {"data": {"client": {"team": {"id": "c8283953-e8e8-54ae-9d7a-4d6123dcdf5c"}, "legal_entity": {"id": "c8283953-e8e8-54ae-9d7a-4d6123dcdf5c"}}, "employee": {"email": "jane.doe@acme.com", "address": {"zip": "D02 X285", "city": "Dublin", "street": "12 Fitzwilliam Square", "country": "AD"}, "last_name": "Byrne", "first_name": "Aoife", "work_email": "jane.doe@acme.com"}, "job_title": "Payroll Specialist", "employment": {"type": "Full-time", "holidays": {"allowance": 1, "start_date": "2026-04-09"}, "start_date": "2026-04-09"}, "compensation_details": {"scale": "YEAR", "salary": 1}}}
+    args: {"data": {"client": {"team": {"id": "bbe25ff6-5595-5b7d-846a-480fb2706ba6"}, "legal_entity": {"id": "69c6841c-74a3-5e30-ae73-732711d4d052"}}, "employee": {"email": "aoife.byrne@example.com", "address": {"zip": "D02 X285", "city": "Dublin", "street": "12 Fitzwilliam Square", "country": "AD"}, "last_name": "Byrne", "first_name": "Aoife", "work_email": "aoife.byrne@example.com"}, "job_title": "Payroll Specialist", "employment": {"type": "Full-time", "holidays": {"allowance": 1, "start_date": "2026-04-09"}, "start_date": "2026-04-09"}, "compensation_details": {"scale": "YEAR", "salary": 1}}}
   gpContracts.getBankGuide:
     args: {"contract_id": "p4n8w2k"}
   gpContracts.listBanks:
@@ -342,6 +346,10 @@ apiExamples:
     args: {"contract_id": "3kx9m2p", "data": {"tax_type": "WITHHOLDING_TAX", "percentage": 15}}
   immigration.createCase:
     args: {"data": {"case_type": "EOR_VISA", "contract_id": "m7q2v8d", "country_code": "DE", "visa_type_id": "505219fb-f61f-57d9-b171-d317be944143"}}
+  immigration.downloadRightToWorkDocument:
+    args: {"case_id": "845615e7-e259-52af-a21b-5b27de6e6673", "file_index": 0}
+  immigration.downloadWorkerDocument:
+    args: {"worker_id": "7fb93ed5-f710-5d85-baad-c9b587c6078a", "document": "right_to_work_document", "file_index": 0}
   immigration.getBusinessVisaRequirements:
     args: {"destination_country": "US", "nationality": "IN", "residence_country": "PT", "trip_start_date": "2026-04-09", "trip_end_date": "2026-04-09", "trip_reason": "INTERNAL_BUSINESS_WITHOUT_WORK_FOR_CLIENT"}
   immigration.getCase:
@@ -363,7 +371,7 @@ apiExamples:
   intents.cancelChildAccountOnboarding:
     args: {"intent_id": "a2f5afd1-6e67-5b5d-b486-a9f32f2ce743", "data": {"code": "REQUESTED", "reason": "Started twice by mistake; keeping the newer one."}}
   intents.createChildAccountOnboarding:
-    args: {"data": {"signer": {"name": "Marta Silva", "email": "jane.doe@acme.com"}, "organization_id": "9a8de6fc-2170-5903-9fca-97b888d72f4b"}}
+    args: {"data": {"signer": {"name": "Marta Silva", "email": "marta.silva@example.com"}, "organization_id": "9a8de6fc-2170-5903-9fca-97b888d72f4b"}}
   intents.createEorHire:
     args: {"data": {"client": {"team_id": "bbe25ff6-5595-5b7d-846a-480fb2706ba6"}, "employee": {"last_name": "Sato", "first_name": "Kenji", "nationality": "JP"}, "job_title": "Solutions Engineer", "employment": {"country": "DE", "start_date": "2026-06-01", "scope_of_work": "Runs technical demos and proofs of concept for customers in Germany, Austria and Switzerland, and helps the sales team answer security questionnaires.", "is_work_visa_required": true, "probation_period": 180}, "seniority_id": "3", "compensation_details": {"currency": "EUR", "salary": 82000}}}
   intents.getChildAccountOnboarding:
@@ -373,7 +381,7 @@ apiExamples:
   intents.getEorHire:
     args: {"contract_id": "m7q2v8d"}
   intents.inviteEorHireWorker:
-    args: {"contract_id": "m7q2v8d", "data": {"email": "jane.doe@acme.com"}}
+    args: {"contract_id": "m7q2v8d", "data": {"email": "jane.doe@example.com"}}
   intents.list:
     args: {}
   intents.runChildAccountOnboardingAction:
@@ -383,6 +391,8 @@ apiExamples:
   invoiceAdjustments.create:
     args: {"data": {"type": "bonus", "amount": 1, "contract_id": "3kx9m2p", "description": "Conference ticket, React Summit 2026", "date_submitted": "2026-04-09"}}
   invoiceAdjustments.delete:
+    args: {"id": "238d7155-c535-51b8-8eaa-63cd807e1b3c"}
+  invoiceAdjustments.downloadAttachment:
     args: {"id": "238d7155-c535-51b8-8eaa-63cd807e1b3c"}
   invoiceAdjustments.get:
     args: {"id": "238d7155-c535-51b8-8eaa-63cd807e1b3c"}
@@ -503,7 +513,7 @@ apiExamples:
   orgStructures.update:
     args: {"hris_org_structure_id": "5177ba79-47f9-588e-8eae-27746a4a53d2", "data": {"teams": [{"id": "73bd8695-a429-55c1-9beb-2f559254bdff", "name": "Platform Engineering"}]}}
   orgStructures.updateByExternalId:
-    args: {"external_id": "EXT-ENG-001", "data": {"teams": [{"name": "Data", "external_id": "TEAM-DATA"}]}}
+    args: {"external_id": "EXT-ENG-001", "data": {"teams": [{"name": "Data", "externalId": "TEAM-DATA"}]}}
   organizations.get:
     args: {}
   organizations.listRoles:
@@ -525,7 +535,7 @@ apiExamples:
   payouts.getBankTransferRequirements:
     args: {"country": "PH", "currency": "PHP"}
   payrollGroups.create:
-    args: {"data": {"name": "Ireland monthly", "team_id": "459b42a0-b1fc-5de4-9b3c-825566042e50", "legal_entity_id": "69c6841c-74a3-5e30-ae73-732711d4d052", "employee_pay_date": "LAST_DAY_OF_CYCLE", "regular_cycle_cadence": "WEEKLY", "first_pay_period_start_date": "2026-04-09"}}
+    args: {"data": {"name": "Ireland monthly", "team_id": "bbe25ff6-5595-5b7d-846a-480fb2706ba6", "legal_entity_id": "69c6841c-74a3-5e30-ae73-732711d4d052", "employee_pay_date": "LAST_DAY_OF_CYCLE", "regular_cycle_cadence": "WEEKLY", "first_pay_period_start_date": "2026-04-09"}}
   payrollGroups.list:
     args: {"legalEntityId": "c20976dc-a74d-549c-a27c-6450ef9256fe"}
   payrollMigrationImports.create:
@@ -547,9 +557,9 @@ apiExamples:
   payrollReports.list:
     args: {"legal_entity_id": "69c6841c-74a3-5e30-ae73-732711d4d052"}
   people.createDirectEmployee:
-    args: {"data": {"client": {"team": {"id": "c8283953-e8e8-54ae-9d7a-4d6123dcdf5c"}, "legal_entity": {"id": "c8283953-e8e8-54ae-9d7a-4d6123dcdf5c"}}, "employee": {"email": "jane.doe@acme.com", "country": "US", "last_name": "Ellis", "first_name": "Jordan", "nationality": "US"}, "employment": {"type": "PART_TIME", "job_title": "Account Executive", "seniority": "Mid", "start_date": "2026-04-09", "part_time_percentage": 1}, "compensation_details": {"salary": "98000", "currency": "USD"}}}
+    args: {"data": {"client": {"team": {"id": "bbe25ff6-5595-5b7d-846a-480fb2706ba6"}, "legal_entity": {"id": "69c6841c-74a3-5e30-ae73-732711d4d052"}}, "employee": {"email": "jordan.ellis@example.com", "country": "US", "last_name": "Ellis", "first_name": "Jordan", "nationality": "US"}, "employment": {"type": "PART_TIME", "job_title": "Account Executive", "seniority": "Mid", "start_date": "2026-04-09", "part_time_percentage": 1}, "compensation_details": {"salary": "98000", "currency": "USD"}}}
   people.createWithoutContract:
-    args: {"data": {"client": {"team": {"id": "c8283953-e8e8-54ae-9d7a-4d6123dcdf5c"}, "legal_entity": {"id": "c8283953-e8e8-54ae-9d7a-4d6123dcdf5c"}}, "person": {"email": "jane.doe@acme.com", "last_name": "Okafor", "first_name": "Sam", "start_date": "2026-04-09"}}}
+    args: {"data": {"client": {"team": {"id": "bbe25ff6-5595-5b7d-846a-480fb2706ba6"}, "legal_entity": {"id": "69c6841c-74a3-5e30-ae73-732711d4d052"}}, "person": {"email": "sam.okafor@example.com", "last_name": "Okafor", "first_name": "Sam", "start_date": "2026-04-09"}}}
   people.get:
     args: {"hris_profile_id": "7fb93ed5-f710-5d85-baad-c9b587c6078a"}
   people.getMe:
@@ -724,6 +734,8 @@ apiExamples:
     args: {"project_id": "25753957-d34a-5d15-9a76-44dc6ef3b050", "contract_id": "3kx9m2p"}
   timeTrackingProjects.update:
     args: {"project_id": "25753957-d34a-5d15-9a76-44dc6ef3b050", "data": {"description": "Hours for the iOS and Android v3 rebuild and launch"}}
+  timeTrackingTimesheets.downloadFile:
+    args: {"timesheet_id": "c141e947-6951-5cb8-a7c7-87f50e6817ac"}
   timeTrackingTimesheets.get:
     args: {"timesheet_id": "c141e947-6951-5cb8-a7c7-87f50e6817ac"}
   timeTrackingTimesheets.review:
@@ -750,6 +762,8 @@ apiExamples:
     args: {"data": {"quantity": 1, "contract_id": "3kx9m2p", "description": "API integration work, sprint 14", "date_submitted": "2026-04-09"}}
   timesheets.delete:
     args: {"timesheet_id": "c141e947-6951-5cb8-a7c7-87f50e6817ac"}
+  timesheets.downloadAttachment:
+    args: {"contract_id": "3kx9m2p", "timesheet_id": "c141e947-6951-5cb8-a7c7-87f50e6817ac"}
   timesheets.get:
     args: {"timesheet_id": "c141e947-6951-5cb8-a7c7-87f50e6817ac"}
   timesheets.list:
@@ -771,7 +785,7 @@ apiExamples:
   vendorBills.uploadAttachment:
     args: {"vendor_bill_id": "593eb5a5-dd5b-5b14-8ad6-c57a01b61398", "data": {"file": {"base64": "JVBERi0xLjQKJeLjz9MKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyA+PgplbmRvYmoKJSVFT0YK", "filename": "inv-2026-0418.pdf", "contentType": "application/pdf"}}}
   webhooks.create:
-    args: {"url": "https://hooks.corsair.dev/events", "name": "Contract events to HR system", "events": ["contract.created", "contract.status.updated"], "status": "enabled", "api_version": "v2"}
+    args: {"url": "https://hooks.example.com/events", "name": "Contract events to HR system", "events": ["contract.created", "contract.status.updated"], "status": "enabled", "api_version": "v2"}
   webhooks.delete:
     args: {"id": "b184378e-033c-53cd-b300-48b9ba5fafac"}
   webhooks.get:

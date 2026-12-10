@@ -97,7 +97,7 @@ describe("Deel's documented errors", () => {
 		[
 			'webhooks.create',
 			{
-				url: 'https://hooks.corsair.dev/events',
+				url: 'https://hooks.example.com/events',
 				name: 'Contract events to HR system',
 				events: ['contract.created'],
 				status: 'enabled',

@@ -1,7 +1,7 @@
 ---
 title: "Deel API: Immigration"
 sidebarTitle: "Immigration"
-description: "Deel API reference for Immigration: 9 `deel.api.*` operations with input and output types."
+description: "Deel API reference for Immigration: 11 `deel.api.*` operations with input and output types."
 ---
 
 <Info>
@@ -120,11 +120,86 @@ await corsair.deel.api.immigration.createCase({
 
 ---
 
+## downloadRightToWorkDocument
+
+`immigration.downloadRightToWorkDocument`
+
+Reads the case's right to work document and returns one of its files. Deel answers with a short-lived download link; the plugin downloads the file from it and returns the file, never the link. Beta in Deel: the plugin sends `X-Beta: true`, and Deel may change the route before it becomes stable. Deel scopes: immigration:read, worker:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.immigration.downloadRightToWorkDocument({ case_id: '845615e7-e259-52af-a21b-5b27de6e6673', file_index: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `case_id` | `string` | Yes | The unique identifier of the case. |
+| `file_index` | `number` | No | Which file of the document, from 0 (the first, the default). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## downloadWorkerDocument
+
+`immigration.downloadWorkerDocument`
+
+Reads the worker's immigration documents and returns one file of the identity or right to work document. Deel answers with short-lived download links; the plugin downloads the file and returns it, never the link. Beta in Deel: the plugin sends `X-Beta: true`, and Deel may change the route before it becomes stable. Deel scopes: immigration:read, worker:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.immigration.downloadWorkerDocument({ worker_id: '7fb93ed5-f710-5d85-baad-c9b587c6078a', document: 'right_to_work_document', file_index: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `worker_id` | `string` | Yes | The unique identifier of the worker. |
+| `document` | `identity_document \| right_to_work_document` | Yes | Which of the worker's documents. |
+| `file_index` | `number` | No | Which file of the document, from 0 (the first, the default). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
 ## getBusinessVisaRequirements
 
 `immigration.getBusinessVisaRequirements`
 
-Assesses whether a planned business trip needs a business visa and which visa type applies, so you can decide whether to create a business visa case with POST /immigration/client/cases. Use it for business travel to check the business visa rules. To check whether a work visa is needed to be employed in a country, use GET /immigration/visa-requirement/&#123;country_code&#125;. Deel scope: immigration:read.
+Assesses whether a planned business trip needs a business visa and which visa type applies, so you can decide whether to create a business visa case with `immigration.createCase`. Use it for business travel to check the business visa rules. Deel scope: immigration:read.
 
 **Risk:** `read`
 
@@ -184,7 +259,7 @@ await corsair.deel.api.immigration.getBusinessVisaRequirements({
 
 `immigration.getCase`
 
-Retrieves one immigration case of the calling organization to check its status and progress, using a case id returned by POST /immigration/client/cases or GET /immigration/client/cases. Use it when acting for the organization; when acting as the worker, use GET /immigration/workers/cases/&#123;case_id&#125;, which returns only the cases of the calling worker. Deel scope: immigration:read.
+Retrieves one immigration case of the calling organization to check its status and progress, using a case id returned by `immigration.createCase` or `immigration.listCases`. Use it when acting for the organization. Deel scope: immigration:read.
 
 **Risk:** `read`
 
@@ -247,9 +322,9 @@ await corsair.deel.api.immigration.getCase({ case_id: '845615e7-e259-52af-a21b-5
 
 `immigration.getRightToWorkDocument`
 
-Retrieves the right to work requirement of a case. Use it to find which document to upload, or to read the approved document. The answer carries pre-signed links to the document's files (`download_link`), valid for minutes; anyone holding one can open the file, and Deel has no other route to it, so this read is rated destructive: with a permission policy set, it waits for approval. Deel scopes: immigration:read, worker:read.
+Retrieves the right to work requirement of a case. Use it to find which document to upload, or to read the approved document. The document's `download_link` (a signed link that expires within minutes) is left out of the answer; immigration.downloadRightToWorkDocument returns the file itself. Beta in Deel: the plugin sends `X-Beta: true`, and Deel may change the route before it becomes stable. Deel scopes: immigration:read, worker:read.
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
 await corsair.deel.api.immigration.getRightToWorkDocument({ case_id: '845615e7-e259-52af-a21b-5b27de6e6673' });
@@ -280,7 +355,6 @@ await corsair.deel.api.immigration.getRightToWorkDocument({ case_id: '845615e7-e
     status?: string | null,
     country?: string | null | null,
     issue_date?: string | null | null,
-    download_link?: string[] | null,
     has_expiration?: boolean | null | null,
     expiration_date?: string | null | null,
     document_type_name?: string | null | null
@@ -471,9 +545,9 @@ await corsair.deel.api.immigration.listVisaTypes({ country_code: 'GB' });
 
 `immigration.listWorkerDocuments`
 
-Retrieves the current right to work document and the latest identity document of a worker. Use it to check whether a worker can work and when their documents expire. It is not tied to a case, and a worker token only sees its own documents. The answer carries pre-signed links to the documents' files (`download_link`), valid for minutes; anyone holding one can open the file, and Deel has no other route to it, so this read is rated destructive: with a permission policy set, it waits for approval. Deel scopes: immigration:read, worker:read.
+Retrieves the current right to work document and the latest identity document of a worker. Use it to check whether a worker can work and when their documents expire. It is not tied to a case. The documents' `download_link` (a signed link that expires within minutes) is left out of the answer; immigration.downloadWorkerDocument returns the file itself. Beta in Deel: the plugin sends `X-Beta: true`, and Deel may change the route before it becomes stable. Deel scopes: immigration:read, worker:read.
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
 await corsair.deel.api.immigration.listWorkerDocuments({ worker_id: '7fb93ed5-f710-5d85-baad-c9b587c6078a' });
@@ -505,7 +579,6 @@ await corsair.deel.api.immigration.listWorkerDocuments({ worker_id: '7fb93ed5-f7
     status?: string | null,
     country?: string | null | null,
     issue_date?: string | null | null,
-    download_link?: string[] | null,
     expiration_date?: string | null | null
   } | null | null,
   right_to_work_document?: {
@@ -515,7 +588,6 @@ await corsair.deel.api.immigration.listWorkerDocuments({ worker_id: '7fb93ed5-f7
     status?: string | null,
     country?: string | null | null,
     issue_date?: string | null | null,
-    download_link?: string[] | null,
     has_expiration?: boolean | null,
     expiration_date?: string | null | null,
     document_type_name?: string | null | null
@@ -533,7 +605,7 @@ await corsair.deel.api.immigration.listWorkerDocuments({ worker_id: '7fb93ed5-f7
 
 `immigration.uploadRightToWorkDocument`
 
-Uploads the files of the right to work document Deel asked for on a case, which then goes into review. Use it when the right to work document Deel asked for is still waiting for an upload. Deel scopes: immigration:write, worker:write.
+Uploads the files of the right to work document Deel asked for on a case, which then goes into review. Use it when the right to work document Deel asked for is still waiting for an upload. Beta in Deel: the plugin sends `X-Beta: true`, and Deel may change the route before it becomes stable. Deel scopes: immigration:write, worker:write.
 
 **Risk:** `write`
 

@@ -111,7 +111,7 @@ describe('Idempotency-Key (Y70)', () => {
 		expect(keySent(fetchMock)).toBe('hire-7a1c');
 	});
 
-	it('names the key in an error after the send, an unusable 2xx included', async () => {
+	it('names the key in an error after the send, and next to a landed answer', async () => {
 		failWith(503, { errors: [{ message: 'Try again' }] });
 		const failed = await createDeelOperation(id)(context, {
 			...input(),
@@ -121,15 +121,19 @@ describe('Idempotency-Key (Y70)', () => {
 		expect((failed as Error).message).toContain('Idempotency-Key hire-7a1c');
 		expect(failed).toHaveProperty('idempotencyKey', 'hire-7a1c');
 
+		// A 2xx of another shape landed: it comes back with the key, not as an error (Y90).
 		jest.restoreAllMocks();
 		failWith(200, { data: 'not an intent' });
-		const unusable = await createDeelOperation(id)(context, {
+		const landed = await createDeelOperation(id)(context, {
 			...input(),
 			idempotency_key: 'hire-7a1c',
-		} as never).catch((error: unknown) => error);
-		expect((unusable as Error).message).toMatch(
-			/did not match its documented schema.*Idempotency-Key hire-7a1c/,
-		);
+		} as never);
+		expect(landed).toMatchObject({
+			landed: true,
+			status: '2xx',
+			answer: { data: 'not an intent' },
+			idempotency_key: 'hire-7a1c',
+		});
 	});
 
 	it('returns the key it sent next to the answer', async () => {
@@ -232,27 +236,70 @@ describe('signed links found by what Deel calls them (Y62, Y32, Y54)', () => {
 	const signed =
 		'https://deel-files.s3.amazonaws.com/a.pdf?X-Amz-Signature=3f9a&X-Amz-Expires=300';
 
+	// Review 5, item 7: the link leaves the answer, signed or not (Deel calls
+	// each one short-lived or time-limited), the read stays a read, and a
+	// download op returns the file (transfers.test.ts, review8.test.ts).
+	const plain = 'https://files.example.com/d/7f3c2a/file.pdf';
 	it.each([
-		['eorHiring.listBenefits', { data: [{ attachments: [{ url: signed }] }] }],
+		[
+			'eorHiring.listBenefits',
+			{ data: [{ providers: [{ attachments: [{ id: 'a-1', url: plain }] }] }] },
+			{ data: [{ providers: [{ attachments: [{ id: 'a-1' }] }] }] },
+		],
 		[
 			'immigration.getRightToWorkDocument',
-			{ data: { document: { download_link: [signed] } } },
+			{ data: { document: { id: 'd-1', download_link: [plain] } } },
+			{ data: { document: { id: 'd-1' } } },
 		],
 		[
 			'immigration.listWorkerDocuments',
-			{ data: { identity_document: { download_link: [signed] } } },
+			{ data: { identity_document: { id: 'd-2', download_link: [plain] } } },
+			{ data: { identity_document: { id: 'd-2' } } },
 		],
 		[
 			'timeTrackingTimesheets.get',
-			{ data: { file_data: { download_url: signed } } },
+			{ data: { file_data: { file_name: 'week.csv', download_url: plain } } },
+			{ data: { file_data: { file_name: 'week.csv' } } },
 		],
-	])('%s keeps its link and needs approval', (id, answer) => {
-		expect(
-			JSON.stringify(withoutSensitive(answer, sensitiveOptionsFor(id))),
-		).toContain('X-Amz-Signature');
+		[
+			'invoiceAdjustments.get',
+			{ data: { attachment: { filename: 'r.pdf', download_url: plain } } },
+			{ data: { attachment: { filename: 'r.pdf' } } },
+		],
+		[
+			'invoiceAdjustments.list',
+			{ data: [{ attachment: { filename: 'r.pdf', download_url: plain } }] },
+			{ data: [{ attachment: { filename: 'r.pdf' } }] },
+		],
+		[
+			'timesheets.list',
+			{ data: [{ attachment: { filename: 't.pdf', download_url: plain } }] },
+			{ data: [{ attachment: { filename: 't.pdf' } }] },
+		],
+		[
+			'timesheets.listForContract',
+			{ data: [{ attachment: { filename: 't.pdf', download_url: plain } }] },
+			{ data: [{ attachment: { filename: 't.pdf' } }] },
+		],
+		[
+			'atsAttachments.list',
+			{ data: [{ id: 'f-1', file_name: 'cv.pdf', url: plain }] },
+			{ data: [{ id: 'f-1', file_name: 'cv.pdf' }] },
+		],
+	])('%s drops its file link and stays a read', (id, answer, kept) => {
+		expect(withoutSensitive(answer, sensitiveOptionsFor(id))).toEqual(kept);
 		expect(
 			deelEndpointMeta[id as keyof typeof deelEndpointMeta].riskLevel,
-		).toBe('destructive');
+		).toBe('read');
+	});
+
+	it('keeps a plain `url` where it is no file link', () => {
+		expect(
+			withoutSensitive(
+				{ data: [{ id: 'j-1', url: plain }] },
+				sensitiveOptionsFor('atsJobs.list'),
+			),
+		).toEqual({ data: [{ id: 'j-1', url: plain }] });
 	});
 
 	it('drops the same link from any other answer', () => {

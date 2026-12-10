@@ -567,6 +567,50 @@
 			}
 		},
 		{
+			"id": "atsAttachments.download",
+			"method": "GET",
+			"path": "/ats/attachments/{attachable_type_slug}/{attachable_id}/{attachment_type_slug}",
+			"tag": "Other",
+			"summary": "Download an ATS attachment",
+			"request": "none",
+			"response": "file",
+			"fileTypes": [
+				"application/octet-stream"
+			],
+			"input": {
+				"type": "object",
+				"properties": {
+					"attachable_type_slug": {
+						"$ref": "AtsAttachmentsAttachableTypeSlugAttachableIdAttachmentTypeSlugGetParametersAttachableTypeSlug",
+						"description": "Type of the attachable entity",
+						"x-corsair-in": "path"
+					},
+					"attachable_id": {
+						"type": "string",
+						"description": "Unique identifier for the attachable entity",
+						"x-corsair-in": "path"
+					},
+					"attachment_type_slug": {
+						"$ref": "AtsAttachmentsAttachableTypeSlugAttachableIdAttachmentTypeSlugGetParametersAttachmentTypeSlug",
+						"description": "Type of the attachment",
+						"x-corsair-in": "path"
+					},
+					"attachment_id": {
+						"type": "string",
+						"minLength": 1,
+						"description": "The `id` of the file, from atsAttachments.list.",
+						"x-corsair-in": "query"
+					}
+				},
+				"required": [
+					"attachable_type_slug",
+					"attachable_id",
+					"attachment_type_slug",
+					"attachment_id"
+				]
+			}
+		},
+		{
 			"id": "atsAttachments.list",
 			"method": "GET",
 			"path": "/ats/attachments/{attachable_type_slug}/{attachable_id}/{attachment_type_slug}",
@@ -2676,7 +2720,8 @@
 					}
 				},
 				"required": [
-					"contract_id"
+					"contract_id",
+					"file"
 				]
 			},
 			"output": {
@@ -3554,6 +3599,73 @@
 			},
 			"output": {
 				"$ref": "cost-calculator_getEmploymentCost_Response_200"
+			}
+		},
+		{
+			"id": "eorHiring.downloadBenefitAttachment",
+			"method": "GET",
+			"path": "/eor/benefits",
+			"tag": "Other",
+			"summary": "Download a benefit attachment",
+			"request": "none",
+			"response": "file",
+			"fileTypes": [
+				"application/octet-stream"
+			],
+			"input": {
+				"type": "object",
+				"properties": {
+					"country_code": {
+						"type": "string",
+						"pattern": "^[A-Z]{2}$",
+						"minLength": 2,
+						"maxLength": 2,
+						"description": "Country code.",
+						"x-corsair-in": "query"
+					},
+					"work_visa": {
+						"type": "boolean",
+						"description": "Indicates if work visa is required.",
+						"x-corsair-in": "query"
+					},
+					"work_hours_per_week": {
+						"type": "number",
+						"minimum": 0,
+						"maximum": 168,
+						"description": "Working hours per week",
+						"x-corsair-in": "query"
+					},
+					"employment_type": {
+						"$ref": "EorBenefitsGetParametersEmploymentType",
+						"description": "Type of employment",
+						"x-corsair-in": "query"
+					},
+					"team_id": {
+						"type": "string",
+						"description": "The ID of the team the worker belongs to.",
+						"x-corsair-in": "query"
+					},
+					"legal_entity_id": {
+						"type": "string",
+						"description": "The ID of the legal entity.",
+						"x-corsair-in": "query"
+					},
+					"attachment_id": {
+						"type": "string",
+						"minLength": 1,
+						"description": "The `id` of the provider or plan attachment, from eorHiring.listBenefits.",
+						"x-corsair-in": "query"
+					}
+				},
+				"required": [
+					"country_code",
+					"work_visa",
+					"work_hours_per_week",
+					"employment_type",
+					"team_id",
+					"legal_entity_id",
+					"attachment_id"
+				]
 			}
 		},
 		{
@@ -5815,6 +5927,78 @@
 			}
 		},
 		{
+			"id": "immigration.downloadRightToWorkDocument",
+			"method": "GET",
+			"path": "/immigration/cases/{case_id}/right-to-work-document",
+			"tag": "Other",
+			"summary": "Download a file of a case's right to work document",
+			"request": "none",
+			"response": "file",
+			"fileTypes": [
+				"application/octet-stream"
+			],
+			"input": {
+				"type": "object",
+				"properties": {
+					"case_id": {
+						"type": "string",
+						"description": "The unique identifier of the case.",
+						"x-corsair-in": "path"
+					},
+					"file_index": {
+						"type": "integer",
+						"minimum": 0,
+						"description": "Which file of the document, from 0 (the first, the default).",
+						"x-corsair-in": "query"
+					}
+				},
+				"required": [
+					"case_id"
+				]
+			}
+		},
+		{
+			"id": "immigration.downloadWorkerDocument",
+			"method": "GET",
+			"path": "/immigration/workers/{worker_id}/documents",
+			"tag": "Other",
+			"summary": "Download a file of a worker's immigration document",
+			"request": "none",
+			"response": "file",
+			"fileTypes": [
+				"application/octet-stream"
+			],
+			"input": {
+				"type": "object",
+				"properties": {
+					"worker_id": {
+						"type": "string",
+						"description": "The unique identifier of the worker.",
+						"x-corsair-in": "path"
+					},
+					"document": {
+						"type": "string",
+						"enum": [
+							"identity_document",
+							"right_to_work_document"
+						],
+						"description": "Which of the worker's documents.",
+						"x-corsair-in": "query"
+					},
+					"file_index": {
+						"type": "integer",
+						"minimum": 0,
+						"description": "Which file of the document, from 0 (the first, the default).",
+						"x-corsair-in": "query"
+					}
+				},
+				"required": [
+					"worker_id",
+					"document"
+				]
+			}
+		},
+		{
 			"id": "immigration.getBusinessVisaRequirements",
 			"method": "GET",
 			"path": "/immigration/visa-requirement/business",
@@ -6506,6 +6690,31 @@
 			},
 			"output": {
 				"$ref": "invoice-adjustments_deleteInvoiceAdjustment_Response_200"
+			}
+		},
+		{
+			"id": "invoiceAdjustments.downloadAttachment",
+			"method": "GET",
+			"path": "/invoice-adjustments/{id}",
+			"tag": "Other",
+			"summary": "Download an invoice adjustment's attachment",
+			"request": "none",
+			"response": "file",
+			"fileTypes": [
+				"application/octet-stream"
+			],
+			"input": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"description": "ID of an existing invoice",
+						"x-corsair-in": "path"
+					}
+				},
+				"required": [
+					"id"
+				]
 			}
 		},
 		{
@@ -12341,6 +12550,31 @@
 			}
 		},
 		{
+			"id": "timeTrackingTimesheets.downloadFile",
+			"method": "GET",
+			"path": "/time-tracking/timesheets/{timesheet_id}",
+			"tag": "Other",
+			"summary": "Download an uploaded timesheet file",
+			"request": "none",
+			"response": "file",
+			"fileTypes": [
+				"application/octet-stream"
+			],
+			"input": {
+				"type": "object",
+				"properties": {
+					"timesheet_id": {
+						"type": "string",
+						"description": "ID of the timesheet to fetch file for",
+						"x-corsair-in": "path"
+					}
+				},
+				"required": [
+					"timesheet_id"
+				]
+			}
+		},
+		{
 			"id": "timeTrackingTimesheets.get",
 			"method": "GET",
 			"path": "/time-tracking/timesheets/{timesheet_id}",
@@ -12787,6 +13021,69 @@
 			},
 			"output": {
 				"$ref": "Timesheets_deleteTimesheetsByTimesheetId-v2026-01-01_Response_200"
+			}
+		},
+		{
+			"id": "timesheets.downloadAttachment",
+			"method": "GET",
+			"path": "/contracts/{contract_id}/timesheets",
+			"tag": "Other",
+			"summary": "Download a timesheet entry's attachment",
+			"request": "none",
+			"response": "file",
+			"fileTypes": [
+				"application/octet-stream"
+			],
+			"input": {
+				"type": "object",
+				"properties": {
+					"contract_id": {
+						"type": "string",
+						"description": "Deel contract id.",
+						"x-corsair-in": "path"
+					},
+					"contract_types": {
+						"type": "array",
+						"items": {
+							"$ref": "ContractsContractIdTimesheetsGetParametersContractTypesSchemaItems"
+						},
+						"description": "Filter results to timesheets associated with the specified contract types.",
+						"x-corsair-in": "query"
+					},
+					"statuses": {
+						"type": "array",
+						"items": {
+							"$ref": "ContractsContractIdTimesheetsGetParametersStatusesSchemaItems"
+						},
+						"description": "Filter results to timesheets with the specified statuses.",
+						"x-corsair-in": "query"
+					},
+					"reporter_id": {
+						"type": "string",
+						"description": "Filter results to timesheets submitted by this user ID.",
+						"x-corsair-in": "query"
+					},
+					"date_from": {
+						"type": "string",
+						"description": "Filter results to timesheets submitted on or after this date (inclusive). Short date in format ISO-8601 (YYYY-MM-DD). For example: 2022-12-31.",
+						"x-corsair-in": "query"
+					},
+					"date_to": {
+						"type": "string",
+						"description": "Filter results to timesheets submitted before this date (exclusive). Short date in format ISO-8601 (YYYY-MM-DD). For example: 2022-12-31.",
+						"x-corsair-in": "query"
+					},
+					"timesheet_id": {
+						"type": "string",
+						"minLength": 1,
+						"description": "The timesheet entry whose attachment to download, from timesheets.listForContract.",
+						"x-corsair-in": "query"
+					}
+				},
+				"required": [
+					"contract_id",
+					"timesheet_id"
+				]
 			}
 		},
 		{
@@ -14554,7 +14851,10 @@
 					"format": "binary",
 					"description": "PDF file to upload (max 8MB)"
 				}
-			}
+			},
+			"required": [
+				"file"
+			]
 		},
 		"AccountsPayableVendorBillsVendorBillIdAttachmentsPostResponsesContentApplicationJsonSchemaData": {
 			"type": "object",
@@ -18509,10 +18809,6 @@
 				"id": {
 					"type": "string",
 					"description": "Unique identifier for the attachment"
-				},
-				"url": {
-					"type": "string",
-					"description": "URL of the attachment"
 				},
 				"file_name": {
 					"type": "string",
@@ -30451,13 +30747,6 @@
 				"filename": {
 					"type": "string",
 					"description": "Original filename you used to upload using attachments end-point."
-				},
-				"download_url": {
-					"type": [
-						"string",
-						"null"
-					],
-					"description": "Time-limited URL used to download the attachment."
 				}
 			},
 			"required": [
@@ -37160,10 +37449,6 @@
 					"type": "string",
 					"description": "The unique ID of the attachment."
 				},
-				"url": {
-					"type": "string",
-					"description": "The URL to download the attachment. The URL is a short-lived pre-signed link that can expire within minutes, so don't store it: call this endpoint again for a fresh URL each time the document is opened."
-				},
 				"label": {
 					"type": "string",
 					"description": "The label of the attachment."
@@ -37171,7 +37456,6 @@
 			},
 			"required": [
 				"id",
-				"url",
 				"label"
 			]
 		},
@@ -37228,10 +37512,6 @@
 					"type": "string",
 					"description": "The unique ID of the attachment."
 				},
-				"url": {
-					"type": "string",
-					"description": "The URL to download the attachment. The URL is a short-lived pre-signed link that can expire within minutes, so don't store it: call this endpoint again for a fresh URL each time the document is opened."
-				},
 				"label": {
 					"type": "string",
 					"description": "The label of the attachment."
@@ -37239,7 +37519,6 @@
 			},
 			"required": [
 				"id",
-				"url",
 				"label"
 			]
 		},
@@ -54862,10 +55141,6 @@
 					"type": "string",
 					"description": "The user's postal or ZIP code."
 				},
-				"bank_code": {
-					"type": "string",
-					"description": "The bank code."
-				},
 				"bank_name": {
 					"type": "string",
 					"description": "Name of the user's bank."
@@ -54873,10 +55148,6 @@
 				"full_name": {
 					"type": "string",
 					"description": "Full name of the user."
-				},
-				"branch_code": {
-					"type": "string",
-					"description": "The branch code of the user's bank."
 				},
 				"account_type": {
 					"type": "string",
@@ -55864,10 +56135,6 @@
 					"type": "string",
 					"description": "The user's postal or ZIP code."
 				},
-				"bank_code": {
-					"type": "string",
-					"description": "The bank code."
-				},
 				"bank_name": {
 					"type": "string",
 					"description": "Name of the user's bank."
@@ -55875,10 +56142,6 @@
 				"full_name": {
 					"type": "string",
 					"description": "Full name of the user."
-				},
-				"branch_code": {
-					"type": "string",
-					"description": "The branch code of the user's bank."
 				},
 				"account_type": {
 					"type": "string",
@@ -56656,7 +56919,30 @@
 		},
 		"HrisOrganizationStructuresExternalExternalIdPatchRequestBodyContentApplicationJsonSchemaDataTeamsItems": {
 			"type": "object",
-			"properties": {}
+			"properties": {
+				"id": {
+					"type": "string",
+					"description": "ID of an existing team to update. Omit to create a new team. A top-level item with an id and no name deletes that team."
+				},
+				"name": {
+					"type": "string",
+					"description": "Name of the team. Required to create or update a team; omit it, and send only the id, to delete the team."
+				},
+				"children": {
+					"type": "array",
+					"items": {
+						"$ref": "HrisOrganizationStructuresHrisOrgStructureIdPatchRequestBodyContentApplicationJsonSchemaDataTeamsItemsChildrenItems"
+					},
+					"description": "Teams nested under this team. A team is a child of the item it is nested under; teams at the top level of the teams array are root teams."
+				},
+				"externalId": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "External ID of the team. To set or clear one team's external ID, use PATCH /rest/hris/organization-structures/teams/{team_id}."
+				}
+			}
 		},
 		"HrisOrganizationStructuresGetResponsesContentApplicationJsonSchemaDataItems": {
 			"type": "object",
@@ -56898,7 +57184,31 @@
 		},
 		"HrisOrganizationStructuresHrisOrgStructureIdPatchRequestBodyContentApplicationJsonSchemaDataTeamsItemsChildrenItems": {
 			"type": "object",
-			"properties": {},
+			"properties": {
+				"id": {
+					"type": "string",
+					"description": "ID of an existing team to update. Omit to create a new team. A top-level item with an id and no name deletes that team."
+				},
+				"name": {
+					"type": "string",
+					"description": "Name of the team. Required to create or update a team; omit it, and send only the id, to delete the team."
+				},
+				"children": {
+					"type": "array",
+					"description": "Teams nested under this team. A team is a child of the item it is nested under; teams at the top level of the teams array are root teams.",
+					"items": {
+						"type": "object",
+						"description": "A child team, with the same fields as a top-level item, nested to any depth."
+					}
+				},
+				"externalId": {
+					"type": [
+						"string",
+						"null"
+					],
+					"description": "External ID of the team. To set or clear one team's external ID, use PATCH /rest/hris/organization-structures/teams/{team_id}."
+				}
+			},
 			"description": "A child team, with the same fields as a top-level item, nested to any depth."
 		},
 		"HrisOrganizationStructuresPostRequestBodyContentApplicationJsonSchemaData": {
@@ -57793,13 +58103,6 @@
 					],
 					"description": "When the document was issued."
 				},
-				"download_link": {
-					"type": "array",
-					"items": {
-						"type": "string"
-					},
-					"description": "Temporary links to download the files of the document."
-				},
 				"has_expiration": {
 					"type": [
 						"boolean",
@@ -57900,7 +58203,8 @@
 						"type": "string",
 						"format": "binary"
 					},
-					"description": "The files of the document: JPEG, PNG, HEIC or PDF, up to 10 MB each."
+					"description": "The files of the document: JPEG, PNG, HEIC or PDF, up to 10 MB each.",
+					"minItems": 1
 				}
 			},
 			"required": [
@@ -59005,13 +59309,6 @@
 					],
 					"description": "The date the document was issued."
 				},
-				"download_link": {
-					"type": "array",
-					"items": {
-						"type": "string"
-					},
-					"description": "Short-lived download links to the files of the document."
-				},
 				"expiration_date": {
 					"type": [
 						"string",
@@ -59026,7 +59323,6 @@
 				"status",
 				"country",
 				"issue_date",
-				"download_link",
 				"expiration_date"
 			],
 			"description": "The latest identity document of the worker. Null when the worker has none."
@@ -59095,13 +59391,6 @@
 					],
 					"description": "The date the document was issued."
 				},
-				"download_link": {
-					"type": "array",
-					"items": {
-						"type": "string"
-					},
-					"description": "Short-lived download links to the files of the document."
-				},
 				"has_expiration": {
 					"type": "boolean",
 					"description": "Whether the document expires."
@@ -59128,7 +59417,6 @@
 				"status",
 				"country",
 				"issue_date",
-				"download_link",
 				"has_expiration",
 				"expiration_date",
 				"document_type_name"
@@ -66535,13 +66823,6 @@
 				"filename": {
 					"type": "string",
 					"description": "Original filename of the uploaded attachment, download link can be found on the individual invoice adjustment endpoint"
-				},
-				"download_url": {
-					"type": [
-						"string",
-						"null"
-					],
-					"description": "Time-limited URL used to download the attachment."
 				}
 			},
 			"required": [
@@ -67011,13 +67292,6 @@
 				"filename": {
 					"type": "string",
 					"description": "Original filename of the uploaded attachment"
-				},
-				"download_url": {
-					"type": [
-						"string",
-						"null"
-					],
-					"description": "URL used to download the uploaded attachment file."
 				}
 			},
 			"required": [
@@ -67561,13 +67835,6 @@
 					"$ref": "InvoicesGetResponsesContentApplicationJsonSchemaDataItemsStatus",
 					"description": "Current status of the invoice."
 				},
-				"vat_id": {
-					"type": [
-						"string",
-						"null"
-					],
-					"description": "VAT identification number related to the invoice."
-				},
 				"paid_at": {
 					"$ref": "InvoicesGetResponsesContentApplicationJsonSchemaDataItemsPaidAt",
 					"description": "Date/time when the invoice was paid (ISO-8601). May be null or empty string."
@@ -67642,7 +67909,6 @@
 				"label",
 				"total",
 				"status",
-				"vat_id",
 				"paid_at",
 				"currency",
 				"due_date",
@@ -77845,13 +78111,6 @@
 		"ItAssetsAssetIdGetResponsesContentApplicationJsonSchemaDataCollectionSurvey": {
 			"type": "object",
 			"properties": {
-				"link": {
-					"type": [
-						"string",
-						"null"
-					],
-					"description": "Link the worker opens to fill in the survey; it signs them in, so treat it as a secret. Returned only on GET /rest/it/assets/{asset_id} to tokens that may also collect the asset. Null otherwise, and when the survey cannot be shared now (not sent yet, already completed, or the device is already with the courier) or the link has expired"
-				},
 				"status": {
 					"$ref": "ItAssetsAssetIdGetResponsesContentApplicationJsonSchemaDataCollectionSurveyStatus",
 					"description": "Progress of the worker's collection survey"
@@ -77865,7 +78124,6 @@
 				}
 			},
 			"required": [
-				"link",
 				"status",
 				"link_expires_at"
 			],
@@ -83857,13 +84115,6 @@
 					"$ref": "LegalEntitiesGetResponsesContentApplicationJsonSchemaDataItemsStatus",
 					"description": "The mapped legal entity lifecycle status, the same value as on the single legal entity endpoint. Returned only when the feature is enabled for the organization."
 				},
-				"vat_id": {
-					"type": [
-						"string",
-						"null"
-					],
-					"description": "VAT ID"
-				},
 				"address": {
 					"oneOf": [
 						{
@@ -84236,13 +84487,6 @@
 				"status": {
 					"$ref": "LegalEntitiesLegalEntityIdGetResponsesContentApplicationJsonSchemaDataStatus",
 					"description": "The mapped legal entity lifecycle status."
-				},
-				"vat_id": {
-					"type": [
-						"string",
-						"null"
-					],
-					"description": "The VAT identifier of the legal entity."
 				},
 				"address": {
 					"oneOf": [
@@ -97533,16 +97777,6 @@
 					],
 					"description": "The new hiring status of the employee."
 				},
-				"additional_details": {
-					"type": [
-						"array",
-						"null"
-					],
-					"items": {
-						"$ref": "PeopleGetResponsesContentApplicationJsonSchemaDataItemsAdditionalDetailsItems"
-					},
-					"description": "Country-scoped additional employment data points (national IDs, tax IDs, etc.) sourced from hris_employment_eligibility.eligibility_data. Returned only when the caller's organization has the feature flag enable and the request is not redacting PII."
-				},
 				"client_legal_entity": {
 					"$ref": "PeopleGetResponsesContentApplicationJsonSchemaDataItemsClientLegalEntity",
 					"description": "The primary client legal entity associated with the employee."
@@ -97600,46 +97834,6 @@
 				"CANCELED"
 			],
 			"description": "The status of the active worker termination."
-		},
-		"PeopleGetResponsesContentApplicationJsonSchemaDataItemsAdditionalDetailsItems": {
-			"type": "object",
-			"properties": {
-				"type": {
-					"type": "string",
-					"description": "Field name (the JSONB key from hris_employment_eligibility.eligibility_data, e.g. socialSecurity, idNumber, taxIdentificationNumber)."
-				},
-				"value": {
-					"$ref": "PeopleGetResponsesContentApplicationJsonSchemaDataItemsAdditionalDetailsItemsValue",
-					"description": "Raw value associated with the field. May be a string, number, boolean, or null."
-				},
-				"country": {
-					"type": "string",
-					"pattern": "^[A-Z]{2}$",
-					"minLength": 2,
-					"maxLength": 2,
-					"description": "ISO-2 country code that scopes this entry."
-				}
-			}
-		},
-		"PeopleGetResponsesContentApplicationJsonSchemaDataItemsAdditionalDetailsItemsValue": {
-			"oneOf": [
-				{
-					"type": "string"
-				},
-				{
-					"type": "number"
-				},
-				{
-					"type": "boolean"
-				},
-				{
-					"type": "object",
-					"additionalProperties": {
-						"description": "Any type"
-					}
-				}
-			],
-			"description": "Raw value associated with the field. May be a string, number, boolean, or null."
 		},
 		"PeopleGetResponsesContentApplicationJsonSchemaDataItemsAddressesItems": {
 			"type": "object",
@@ -98314,16 +98508,6 @@
 					"type": "string",
 					"description": "The new hiring status of the employee."
 				},
-				"additional_details": {
-					"type": [
-						"array",
-						"null"
-					],
-					"items": {
-						"$ref": "PeopleHrisProfileIdGetResponsesContentApplicationJsonSchemaDataAdditionalDetailsItems"
-					},
-					"description": "Country-scoped additional employment data points (national IDs, tax IDs, etc.) sourced from hris_employment_eligibility.eligibility_data. Returned only when the caller's organization has the feature flag enabled and the request is not redacting PII."
-				},
 				"client_legal_entity": {
 					"$ref": "PeopleHrisProfileIdGetResponsesContentApplicationJsonSchemaDataClientLegalEntity",
 					"description": "The primary client legal entity associated with the employee."
@@ -98388,46 +98572,6 @@
 				"CANCELED"
 			],
 			"description": "The status of the active worker termination."
-		},
-		"PeopleHrisProfileIdGetResponsesContentApplicationJsonSchemaDataAdditionalDetailsItems": {
-			"type": "object",
-			"properties": {
-				"type": {
-					"type": "string",
-					"description": "Field name (the JSONB key from hris_employment_eligibility.eligibility_data, e.g. socialSecurity, idNumber, taxIdentificationNumber). For PEO workers, socialSecurity comes from the PEO contract."
-				},
-				"value": {
-					"$ref": "PeopleHrisProfileIdGetResponsesContentApplicationJsonSchemaDataAdditionalDetailsItemsValue",
-					"description": "Raw value associated with the field. May be a string, number, boolean, or null."
-				},
-				"country": {
-					"type": "string",
-					"pattern": "^[A-Z]{2}$",
-					"minLength": 2,
-					"maxLength": 2,
-					"description": "ISO-2 country code that scopes this entry."
-				}
-			}
-		},
-		"PeopleHrisProfileIdGetResponsesContentApplicationJsonSchemaDataAdditionalDetailsItemsValue": {
-			"oneOf": [
-				{
-					"type": "string"
-				},
-				{
-					"type": "number"
-				},
-				{
-					"type": "boolean"
-				},
-				{
-					"type": "object",
-					"additionalProperties": {
-						"description": "Any type"
-					}
-				}
-			],
-			"description": "Raw value associated with the field. May be a string, number, boolean, or null."
 		},
 		"PeopleHrisProfileIdGetResponsesContentApplicationJsonSchemaDataAddressesItems": {
 			"type": "object",
@@ -99821,14 +99965,6 @@
 					],
 					"maxLength": 100,
 					"description": "The external id of the worker."
-				},
-				"personal_id": {
-					"type": [
-						"string",
-						"null"
-					],
-					"maxLength": 100,
-					"description": "The personal id of the worker."
 				},
 				"demographics": {
 					"oneOf": [
@@ -110313,16 +110449,11 @@
 				"file_name": {
 					"type": "string",
 					"description": "Name of the timesheet file"
-				},
-				"download_url": {
-					"type": "string",
-					"description": "Pre-signed S3 URL for downloading the timesheet file"
 				}
 			},
 			"required": [
 				"file_id",
-				"file_name",
-				"download_url"
+				"file_name"
 			],
 			"description": "Present only when `extend=file_data` is provided. Contains file details and download URL."
 		},
@@ -110938,13 +111069,6 @@
 				"filename": {
 					"type": "string",
 					"description": "Original filename you used to upload using attachments end-point."
-				},
-				"download_url": {
-					"type": [
-						"string",
-						"null"
-					],
-					"description": "Time-limited URL used to download the attachment."
 				}
 			},
 			"required": [

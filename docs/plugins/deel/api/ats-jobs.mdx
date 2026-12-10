@@ -12,9 +12,9 @@ Part of the [Deel API reference](/plugins/deel/api), which lists every operation
 
 `atsJobs.create`
 
-Creates a new job in the ATS. Call it once the interview plan, teams, locations and employment types the job needs exist; their ids come from `GET /rest/ats/teams`, `GET /rest/ats/locations` and `GET /rest/ats/employment-types`. Deel scopes: ats:write, worker:write.
+Creates a new job in the ATS. Call it once the interview plan, teams, locations and employment types the job needs exist; their ids come from `atsTeams.list`, `atsLocations.list` and `atsEmploymentTypes.list`. `status` can be APPROVED or OPEN, which skips the organization's approval rule, so the call is rated destructive: with a permission policy set, it waits for approval. Deel scopes: ats:write, worker:write.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.deel.api.atsJobs.create({
@@ -255,7 +255,7 @@ await corsair.deel.api.atsJobs.list({});
 
 `atsJobs.listActivities`
 
-Returns the activities (interviews, emails, evaluations, exercises, questionnaires, documents) configured on the stages of the job interview plan. Use it to find the activity ids to pass when moving an application between stages, or to spot activities that are not fully configured and block a stage move. Deel scopes: ats:read, worker:read.
+Returns the activities (interviews, emails, evaluations, exercises, questionnaires, documents) configured on the stages of the job interview plan. Use it to find the activity ids to pass when moving an application between stages, or to spot activities that are not fully configured and block a stage move. Beta in Deel: the plugin sends `X-Beta: true`, and Deel may change the route before it becomes stable. Deel scopes: ats:read, worker:read.
 
 **Risk:** `read`
 
@@ -330,7 +330,7 @@ await corsair.deel.api.atsJobs.listActivities({ job_id: '35a269cf-0ad3-5833-b4ba
 
 `atsJobs.listInterviewPlanStages`
 
-Returns the interview plan of a job in pipeline order, with how many applications are in each stage now and how many have ever reached it. Use it to read a pipeline snapshot of the job or to find a stage before filtering `GET /rest/ats/applications` or `GET /rest/ats/interviews` by it. Counts cover only the applications the caller may see. Deel scopes: ats:read, worker:read.
+Returns the interview plan of a job in pipeline order, with how many applications are in each stage now and how many have ever reached it. Use it to read a pipeline snapshot of the job or to find a stage before filtering `atsApplications.list` or `atsInterviews.list` by it. Counts cover only the applications the caller may see. Deel scopes: ats:read, worker:read.
 
 **Risk:** `read`
 

@@ -85,7 +85,7 @@ await corsair.deel.api.orgStructures.create({
 
 `orgStructures.delete`
 
-Deletes an organization structure identified by its Deel identifier. This action is irreversible. By default the deletion is checked against profiles still assigned to the structure, and that check can be overridden to remove the structure anyway; to delete by your own external identifier, use DELETE /hris/organization_structures/external/&#123;external_id&#125; instead. Deel scope: organizations:write.
+Deletes an organization structure identified by its Deel identifier. This action is irreversible. By default the deletion is checked against profiles still assigned to the structure, and that check can be overridden to remove the structure anyway; to delete by your own external identifier, use `orgStructures.deleteByExternalId` instead. Deel scope: organizations:write.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -111,7 +111,7 @@ await corsair.deel.api.orgStructures.delete({ hris_org_structure_id: '5177ba79-4
 
 `orgStructures.deleteByExternalId`
 
-Deletes an organization structure identified by the external identifier your own system uses for it, so the Deel identifier is not needed. This action is irreversible. By default the deletion is checked against profiles still assigned to the structure, and that check can be overridden to remove it anyway; to delete by Deel identifier, use DELETE /hris/organization_structures/&#123;hris_org_structure_id&#125; instead. Deel scope: organizations:write.
+Deletes an organization structure identified by the external identifier your own system uses for it, so the Deel identifier is not needed. This action is irreversible. By default the deletion is checked against profiles still assigned to the structure, and that check can be overridden to remove it anyway; to delete by Deel identifier, use `orgStructures.delete` instead. Deel scope: organizations:write.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -307,9 +307,9 @@ await corsair.deel.api.orgStructures.list({});
 
 `orgStructures.update`
 
-Avoid this endpoint for team changes. Use the single-team endpoints instead: POST /hris/organization-structures/&#123;hris_org_structure_id&#125;/teams, PATCH or DELETE /hris/organization-structures/teams/&#123;team_id&#125;. Here a team sent with only its id is deleted, and one call can rename, move or delete many teams. Use this only for the structure name or settings, or a deliberate bulk change to the whole hierarchy. Deel scope: organizations:write.
+Avoid this endpoint for team changes. Here a team sent with only its id is deleted, and one call can rename, move or delete many teams. Use this only for the structure name or settings, or a deliberate bulk change to the whole hierarchy. A team sent with only its id is deleted, so the call is rated destructive: with a permission policy set, it waits for approval. Deel scope: organizations:write.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.deel.api.orgStructures.update({
@@ -337,6 +337,11 @@ await corsair.deel.api.orgStructures.update({
     id?: string,
     name?: string,
     children?: {
+      id?: string,
+      name?: string,
+      children?: {
+      }[],
+      externalId?: string | null
     }[],
     externalId?: string | null
   }[],
@@ -359,15 +364,15 @@ await corsair.deel.api.orgStructures.update({
 
 `orgStructures.updateByExternalId`
 
-Avoid this endpoint for team changes. Use the single-team endpoints instead: POST /hris/organization-structures/&#123;hris_org_structure_id&#125;/teams, PATCH or DELETE /hris/organization-structures/teams/&#123;team_id&#125;. Here a team sent with only its id is deleted, and one call can rename, move or delete many teams. Use this only for the structure name or settings, or a deliberate bulk change to the whole hierarchy. Fields left out of the body keep their current values. Deel scope: organizations:write.
+Avoid this endpoint for team changes. Here a team sent with only its id is deleted, and one call can rename, move or delete many teams. Use this only for the structure name or settings, or a deliberate bulk change to the whole hierarchy. Fields left out of the body keep their current values. A team sent with only its id is deleted, so the call is rated destructive: with a permission policy set, it waits for approval. Deel scope: organizations:write.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.deel.api.orgStructures.updateByExternalId({
 	external_id: 'EXT-ENG-001',
 	data: {
-		teams: [{ name: 'Data', external_id: 'TEAM-DATA' }],
+		teams: [{ name: 'Data', externalId: 'TEAM-DATA' }],
 	},
 });
 ```
@@ -386,6 +391,16 @@ await corsair.deel.api.orgStructures.updateByExternalId({
 {
   name?: string,
   teams: {
+    id?: string,
+    name?: string,
+    children?: {
+      id?: string,
+      name?: string,
+      children?: {
+      }[],
+      externalId?: string | null
+    }[],
+    externalId?: string | null
   }[],
   external_id?: string,
   enable_roles?: boolean,

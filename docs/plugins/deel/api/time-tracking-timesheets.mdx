@@ -1,20 +1,56 @@
 ---
 title: "Deel API: Time Tracking Timesheets"
 sidebarTitle: "Time Tracking Timesheets"
-description: "Deel API reference for Time Tracking Timesheets: 3 `deel.api.*` operations with input and output types."
+description: "Deel API reference for Time Tracking Timesheets: 4 `deel.api.*` operations with input and output types."
 ---
 
 <Info>
 Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
+## downloadFile
+
+`timeTrackingTimesheets.downloadFile`
+
+Reads the timesheet with its file details and returns the uploaded file. Deel answers with a pre-signed S3 link; the plugin downloads the file and returns it, never the link. Deel scope: time-tracking:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.timeTrackingTimesheets.downloadFile({ timesheet_id: 'c141e947-6951-5cb8-a7c7-87f50e6817ac' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timesheet_id` | `string` | Yes | ID of the timesheet to fetch file for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
 ## get
 
 `timeTrackingTimesheets.get`
 
-Retrieves a timesheet by `timesheet_id`, including its submission, review, and processing status. Pass `expand=file_data` to include file name and download URL in the response. The answer carries pre-signed links to the uploaded file (`file_data.download_url`), valid for minutes; anyone holding one can open the file, and Deel has no other route to it, so this read is rated destructive: with a permission policy set, it waits for approval. Deel scope: time-tracking:read.
+Retrieves a timesheet by `timesheet_id`, including its submission, review, and processing status. Pass `expand=file_data` to include file name and download URL in the response. The file's `download_url` (a signed link that expires within minutes) is left out of the answer; timeTrackingTimesheets.downloadFile returns the file itself. Deel scope: time-tracking:read.
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
 await corsair.deel.api.timeTrackingTimesheets.get({ timesheet_id: 'c141e947-6951-5cb8-a7c7-87f50e6817ac' });
@@ -44,8 +80,7 @@ await corsair.deel.api.timeTrackingTimesheets.get({ timesheet_id: 'c141e947-6951
   end_date?: string | null,
   file_data?: {
     file_id?: string | null,
-    file_name?: string | null,
-    download_url?: string | null
+    file_name?: string | null
   } | null | null,
   created_at?: string | null,
   start_date?: string | null,

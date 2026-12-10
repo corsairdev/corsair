@@ -14,7 +14,7 @@ Part of the [Deel API reference](/plugins/deel/api), which lists every operation
 
 Cancels the time-off request identified by time_off_id. Use this when a previously submitted or approved time off needs to be withdrawn. This action immediately sets the request to CANCELED regardless of its current status and cannot be reversed. Deel scopes: time-off:write, worker:write.
 
-**Risk:** `destructive`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.deel.api.timeOffs.cancel({ time_off_id: '102e9e28-28a2-5782-9b87-0201638e042d' });
@@ -49,7 +49,7 @@ await corsair.deel.api.timeOffs.cancel({ time_off_id: '102e9e28-28a2-5782-9b87-0
 
 `timeOffs.create`
 
-Creates a time-off request for a worker under a policy; without a status it is created as approved. Use `POST /rest/time_offs/validate` first to check the request without creating it. A request created as REQUESTED stays pending until it is reviewed with `POST /rest/time_offs/review`, or handled through the Deel approval flow when you opt into it. Deel scopes: time-off:write, worker:write.
+Creates a time-off request for a worker under a policy; without a status it is created as approved. Use `timeOffs.validate` first to check the request without creating it. A request created as REQUESTED stays pending until it is reviewed with `timeOffs.review`, or handled through the Deel approval flow when you opt into it. Deel scopes: time-off:write, worker:write.
 
 **Risk:** `destructive`
 
@@ -383,7 +383,7 @@ await corsair.deel.api.timeOffs.getEntitlements({ hris_profile_id: '7fb93ed5-f71
 
 `timeOffs.list`
 
-Returns time-off requests across the entire authenticated organization; to list a single worker's requests, use GET /rest/time_offs/profile/&#123;hris_profile_id&#125; instead. Intended for bulk synchronization or auditing into an external HRIS, payroll, or reporting system. Only requests belonging to workers with an active primary employment are returned, and pending requests are included alongside approved and closed ones unless you filter by status. Deel scope: time-off:read.
+Returns time-off requests across the entire authenticated organization; to list a single worker's requests, use `timeOffs.listForProfile` instead. Intended for bulk synchronization or auditing into an external HRIS, payroll, or reporting system. Only requests belonging to workers with an active primary employment are returned, and pending requests are included alongside approved and closed ones unless you filter by status. Deel scope: time-off:read.
 
 **Risk:** `read`
 
@@ -499,7 +499,7 @@ await corsair.deel.api.timeOffs.list({});
 
 `timeOffs.listDailies`
 
-Returns working, non-working and holiday days over a date range for many workers in one call, based on each worker schedule and holidays, or holidays only when queried by country. Use it when you need several workers or country-level holidays in one call rather than a single worker schedule. It does not return time-off requests, which GET /rest/time_offs returns. Deel scope: time-off:read.
+Returns working, non-working and holiday days over a date range for many workers in one call, based on each worker schedule and holidays, or holidays only when queried by country. Use it when you need several workers or country-level holidays in one call rather than a single worker schedule. It does not return time-off requests, which `timeOffs.list` returns. Deel scope: time-off:read.
 
 **Risk:** `read`
 
@@ -574,7 +574,7 @@ await corsair.deel.api.timeOffs.listDailies({});
 
 `timeOffs.listEvents`
 
-Returns the parental-leave events linked to the time-off requests of a worker, which carry the birth or adoption context behind that leave. Use it when you need the parental-leave event behind a worker request; the requests themselves come from GET /rest/time_offs/profile/&#123;hris_profile_id&#125;. Only parental-leave events are currently supported. Deel scope: time-off:read.
+Returns the parental-leave events linked to the time-off requests of a worker, which carry the birth or adoption context behind that leave. Use it when you need the parental-leave event behind a worker request; the requests themselves come from `timeOffs.listForProfile`. Only parental-leave events are currently supported. Deel scope: time-off:read.
 
 **Risk:** `read`
 
@@ -631,7 +631,7 @@ await corsair.deel.api.timeOffs.listEvents({ hris_profile_id: '7fb93ed5-f710-5d8
 
 `timeOffs.listForProfile`
 
-Use this endpoint to retrieve a specific worker's time-off history or upcoming requests — e.g. to build a worker-facing view, check availability before scheduling, or reconcile attendance during payroll. Unlike GET /rest/time_offs, which lists requests org-wide, this scopes to a single hris_profile_id. Deel scope: time-off:read.
+Use this endpoint to retrieve a specific worker's time-off history or upcoming requests — e.g. to build a worker-facing view, check availability before scheduling, or reconcile attendance during payroll. Unlike `timeOffs.list`, which lists requests org-wide, this scopes to a single hris_profile_id. Deel scope: time-off:read.
 
 **Risk:** `read`
 
@@ -732,7 +732,7 @@ await corsair.deel.api.timeOffs.listForProfile({ hris_profile_id: '7fb93ed5-f710
 
 `timeOffs.listValidationTemplates`
 
-Use this endpoint to see the leave types that Deel supports in a country and the rules a policy of each type must follow. Call it before you set up time-off policies for workers in a new country, or to show the available leave types and their limits in an external HRIS. Only published templates are returned. The templates are country rules, not the policies of your organization: to get the policies of one worker, use GET /rest/time_offs/profile/&#123;hris_profile_id&#125;/policies. Deel scope: time-off:read.
+Use this endpoint to see the leave types that Deel supports in a country and the rules a policy of each type must follow. Call it before you set up time-off policies for workers in a new country, or to show the available leave types and their limits in an external HRIS. Only published templates are returned. The templates are country rules, not the policies of your organization: to get the policies of one worker, use `timeOffPolicies.listForProfile`. Deel scope: time-off:read.
 
 **Risk:** `read`
 
@@ -890,7 +890,7 @@ await corsair.deel.api.timeOffs.listValidationTemplates({
 
 Approves or rejects a batch of time-off requests in a single call. The desired status must be either APPROVED or REJECTED for each entry. Only time-offs currently in REQUESTED status can be reviewed; entries in any other status are returned as not reviewed. Rejecting a time-off request is irreversible: once rejected, its status cannot be changed through this API. The response distinguishes successfully processed requests from those that encountered errors. Deel scope: time-off:write.
 
-**Risk:** `destructive`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.deel.api.timeOffs.review({

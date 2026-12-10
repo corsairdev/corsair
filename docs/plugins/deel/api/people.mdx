@@ -20,11 +20,11 @@ Creates a direct employee record in Deel's HRIS, hired under the organization's 
 await corsair.deel.api.people.createDirectEmployee({
 	data: {
 		client: {
-			team: { id: 'c8283953-e8e8-54ae-9d7a-4d6123dcdf5c' },
-			legal_entity: { id: 'c8283953-e8e8-54ae-9d7a-4d6123dcdf5c' },
+			team: { id: 'bbe25ff6-5595-5b7d-846a-480fb2706ba6' },
+			legal_entity: { id: '69c6841c-74a3-5e30-ae73-732711d4d052' },
 		},
 		employee: {
-			email: 'jane.doe@acme.com',
+			email: 'jordan.ellis@example.com',
 			country: 'US',
 			last_name: 'Ellis',
 			first_name: 'Jordan',
@@ -154,19 +154,19 @@ await corsair.deel.api.people.createDirectEmployee({
 
 `people.createWithoutContract`
 
-Adds a person record in Deel's HRIS without an associated employment contract. It creates a people-only record, allowing you to track individuals in your organization's directory before or without formalizing an employment or agreement. Suitable for pre-boarding, contingent workers, or other scenarios where a contract is not yet applicable. Deel scope: people:write.
+Adds a person record in Deel's HRIS without an associated employment contract. It creates a people-only record, allowing you to track individuals in your organization's directory before or without formalizing an employment or agreement. Suitable for pre-boarding, contingent workers, or other scenarios where a contract is not yet applicable. Deel emails the hire an invitation unless `invitation.action` says otherwise (it defaults to IMMEDIATE), so the call is rated destructive: with a permission policy set, it waits for approval. Deel scope: people:write.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.deel.api.people.createWithoutContract({
 	data: {
 		client: {
-			team: { id: 'c8283953-e8e8-54ae-9d7a-4d6123dcdf5c' },
-			legal_entity: { id: 'c8283953-e8e8-54ae-9d7a-4d6123dcdf5c' },
+			team: { id: 'bbe25ff6-5595-5b7d-846a-480fb2706ba6' },
+			legal_entity: { id: '69c6841c-74a3-5e30-ae73-732711d4d052' },
 		},
 		person: {
-			email: 'jane.doe@acme.com',
+			email: 'sam.okafor@example.com',
 			last_name: 'Okafor',
 			first_name: 'Sam',
 			start_date: '2026-04-09',
@@ -280,7 +280,7 @@ await corsair.deel.api.people.createWithoutContract({
 
 `people.get`
 
-Retrieves the full profile of a single person by their unique ID — use this when you already hold a person's identifier and need their complete record, rather than the GET /rest/people list endpoint. Deel scopes: people:read, worker:read.
+Retrieves the full profile of a single person by their unique ID — use this when you already hold a person's identifier and need their complete record, rather than the `people.list` list endpoint. Deel scopes: people:read, worker:read.
 
 **Risk:** `read`
 
@@ -408,11 +408,6 @@ await corsair.deel.api.people.get({ hris_profile_id: '7fb93ed5-f710-5d85-baad-c9
   }[] | null | null,
   completion_date?: string | null | null,
   new_hiring_status?: string | null,
-  additional_details?: {
-    type?: string | null,
-    value?: string | number | boolean | Record<string, any> | null,
-    country?: string | null
-  }[] | null | null,
   client_legal_entity?: {
     id?: string | null | null,
     name?: string | null | null
@@ -499,7 +494,7 @@ await corsair.deel.api.people.getMe({});
 
 `people.getPersonal`
 
-Returns the personal information of a worker profile addressed by its Deel public worker ID, limited to profiles in the caller organization and legal entities the caller is allowed to access. Use it to read a worker's personal details, for example to sync them into your own system, when you hold the Deel public ID; GET /people/external/&#123;worker_id&#125;/personal, which returns the same information for a profile addressed by your own external worker ID, is the alternative when you only hold that external ID. Deel scope: people:read.
+Returns the personal information of a worker profile addressed by its Deel public worker ID, limited to profiles in the caller organization and legal entities the caller is allowed to access. Use it to read a worker's personal details, for example to sync them into your own system, when you hold the Deel public ID; `people.getPersonalByExternalId`, which returns the same information for a profile addressed by your own external worker ID, is the alternative when you only hold that external ID. Deel scope: people:read.
 
 **Risk:** `read`
 
@@ -549,7 +544,6 @@ await corsair.deel.api.people.getPersonal({ worker_id: '7fb93ed5-f710-5d85-baad-
   worker_id?: number | null,
   work_email?: string | null | null,
   external_id?: string | null | null,
-  personal_id?: string | null | null,
   demographics?: {
     gender?: {
       id?: string | null,
@@ -783,11 +777,6 @@ await corsair.deel.api.people.list({});
   }[] | null | null,
   completion_date?: string | null | null,
   new_hiring_status?: string | null | null,
-  additional_details?: {
-    type?: string | null,
-    value?: string | number | boolean | Record<string, any> | null,
-    country?: string | null
-  }[] | null | null,
   client_legal_entity?: {
     id?: string | null | null,
     name?: string | null | null

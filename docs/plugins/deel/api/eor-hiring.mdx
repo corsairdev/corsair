@@ -1,7 +1,7 @@
 ---
 title: "Deel API: Eor Hiring"
 sidebarTitle: "Eor Hiring"
-description: "Deel API reference for Eor Hiring: 5 `deel.api.*` operations with input and output types."
+description: "Deel API reference for Eor Hiring: 6 `deel.api.*` operations with input and output types."
 ---
 
 <Info>
@@ -105,6 +105,56 @@ await corsair.deel.api.eorHiring.calculateCost({
 ```
 </Accordion>
 </AccordionGroup>
+
+
+
+---
+
+## downloadBenefitAttachment
+
+`eorHiring.downloadBenefitAttachment`
+
+Reads the benefits Deel offers for the hire (same inputs as eorHiring.listBenefits) and returns the provider or plan attachment with this id. Deel answers with a pre-signed link that expires within minutes; the plugin downloads the file and returns it, never the link. Deel scope: benefits:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.eorHiring.downloadBenefitAttachment({
+	country_code: 'NL',
+	work_visa: true,
+	work_hours_per_week: 40,
+	employment_type: 'Full-time',
+	team_id: 'bbe25ff6-5595-5b7d-846a-480fb2706ba6',
+	legal_entity_id: '69c6841c-74a3-5e30-ae73-732711d4d052',
+	attachment_id: 'aa6b4e35-378b-5fa6-91c0-9d1e6f596d6e',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country_code` | `string` | Yes | Country code. |
+| `work_visa` | `boolean` | Yes | Indicates if work visa is required. |
+| `work_hours_per_week` | `number` | Yes | Working hours per week |
+| `employment_type` | `Full-time \| Part-time` | Yes | — |
+| `team_id` | `string` | Yes | The ID of the team the worker belongs to. |
+| `legal_entity_id` | `string` | Yes | The ID of the legal entity. |
+| `attachment_id` | `string` | Yes | The `id` of the provider or plan attachment, from eorHiring.listBenefits. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
 
 
 
@@ -288,17 +338,17 @@ await corsair.deel.api.eorHiring.getStartDate({ employment_country: 'FR', team_i
 
 `eorHiring.listBenefits`
 
-Returns benefits available in a specific country, scoped by work visa requirement, weekly work hours, employment type, team, and legal entity. Attachment URLs in the response are short-lived pre-signed links that can expire within minutes; call this endpoint again for fresh URLs instead of storing them. The answer carries pre-signed links to the benefit plans' attachments (`url`), valid for minutes; anyone holding one can open the file, and Deel has no other route to it, so this read is rated destructive: with a permission policy set, it waits for approval. Deel scope: benefits:read.
+Returns benefits available in a specific country, scoped by work visa requirement, weekly work hours, employment type, team, and legal entity. Attachment URLs in the response are short-lived pre-signed links that can expire within minutes; call this endpoint again for fresh URLs instead of storing them. The attachments' `url` (a signed link that expires within minutes) is left out of the answer; eorHiring.downloadBenefitAttachment returns the file itself. Deel scope: benefits:read.
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
 await corsair.deel.api.eorHiring.listBenefits({
 	country_code: 'NL',
 	work_visa: true,
-	work_hours_per_week: 1,
+	work_hours_per_week: 40,
 	employment_type: 'Full-time',
-	team_id: '459b42a0-b1fc-5de4-9b3c-825566042e50',
+	team_id: 'bbe25ff6-5595-5b7d-846a-480fb2706ba6',
 	legal_entity_id: '69c6841c-74a3-5e30-ae73-732711d4d052',
 });
 ```
@@ -338,7 +388,6 @@ await corsair.deel.api.eorHiring.listBenefits({
       price?: number | null,
       attachments?: {
         id?: string | null,
-        url?: string | null,
         label?: string | null
       }[] | null
     }[] | null,
@@ -347,7 +396,6 @@ await corsair.deel.api.eorHiring.listBenefits({
     is_unisure?: boolean | null,
     attachments?: {
       id?: string | null,
-      url?: string | null,
       label?: string | null
     }[] | null,
     client_info?: string | null | null,

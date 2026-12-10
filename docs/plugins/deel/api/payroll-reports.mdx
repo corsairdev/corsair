@@ -12,7 +12,7 @@ Part of the [Deel API reference](/plugins/deel/api), which lists every operation
 
 `payrollReports.downloadGrossToNet`
 
-Downloads the gross-to-net report for a payroll event as a CSV file, using an event id taken from the list returned by GET /gp/legal-entities/&#123;legal_entity_id&#125;/reports. Use it when you need a file export, use GET /gp/reports/&#123;id&#125;/gross_to_net for the rows as JSON, or use GET /reports/payroll/cycles/&#123;cycle_id&#125;/gross-to-net when you start from a payroll cycle. Deel scope: global-payroll:read.
+Downloads the gross-to-net report for a payroll event as a CSV file, using an event id taken from the list returned by `payrollReports.list`. Use it when you need a file export, use `payrollReports.getGrossToNet` for the rows as JSON, or use `payrollReports.getCycleGrossToNet` when you start from a payroll cycle. Deel scope: global-payroll:read.
 
 **Risk:** `read`
 
@@ -38,7 +38,7 @@ await corsair.deel.api.payrollReports.downloadGrossToNet({ id: '2a12e83a-b54d-5f
 
 `payrollReports.getCycleGrossToNet`
 
-Returns the gross-to-net breakdown for a payroll cycle so you can reconcile payroll cost against your own accounting, finance, or reporting systems. Use it once the cycle is published and its gross-to-net report is available, taking the cycle identifier from `GET /legal-entities/{legal_entity_id}/payroll-events`. To work from a payroll report rather than a cycle, use `GET /gp/reports/{id}/gross_to_net`, or `GET /gp/reports/{id}/gross_to_net/csv` for a CSV download. Deel scope: payslips:read.
+Returns the gross-to-net breakdown for a payroll cycle so you can reconcile payroll cost against your own accounting, finance, or reporting systems. Use it once the cycle is published and its gross-to-net report is available, taking the cycle identifier from `legalEntities.listPayrollCycles`. To work from a payroll report rather than a cycle, use `payrollReports.getGrossToNet`, or `payrollReports.downloadGrossToNet` for a CSV download. Deel scope: payslips:read.
 
 **Risk:** `read`
 
@@ -98,7 +98,7 @@ await corsair.deel.api.payrollReports.getCycleGrossToNet({ cycle_id: '2050917e-b
 
 `payrollReports.getCycleTotals`
 
-Returns the totals of a published payroll cycle, one entry per currency, to reconcile payroll cost against your accounting or finance systems. `net_salary_payments` sums each contract's `Totals / Net Pay` line and `total_employer_cost` sums each contract's `Totals / Employer Cost` line of the gross-to-net report. Contracts without a line are not counted as 0: they are reported in `contracts_missing_*`. Requires access to every contract of the cycle. Deel scope: payslips:read.
+Returns the totals of a published payroll cycle, one entry per currency, to reconcile payroll cost against your accounting or finance systems. `net_salary_payments` sums each contract's `Totals / Net Pay` line and `total_employer_cost` sums each contract's `Totals / Employer Cost` line of the gross-to-net report. Contracts without a line are not counted as 0: they are reported in `contracts_missing_*`. Requires access to every contract of the cycle. Beta in Deel: the plugin sends `X-Beta: true`, and Deel may change the route before it becomes stable. Deel scope: payslips:read.
 
 **Risk:** `read`
 
@@ -148,7 +148,7 @@ await corsair.deel.api.payrollReports.getCycleTotals({ cycle_id: '2050917e-b81f-
 
 `payrollReports.getGrossToNet`
 
-Returns one page of gross-to-net calculation rows for a payroll event, using an event id taken from the list returned by GET /gp/legal-entities/&#123;legal_entity_id&#125;/reports. Use it when you start from a payroll event and want JSON, use GET /gp/reports/&#123;id&#125;/gross_to_net/csv for a file export, or use GET /reports/payroll/cycles/&#123;cycle_id&#125;/gross-to-net when you start from a payroll cycle. Deel scope: global-payroll:read.
+Returns one page of gross-to-net calculation rows for a payroll event, using an event id taken from the list returned by `payrollReports.list`. Use it when you start from a payroll event and want JSON, use `payrollReports.downloadGrossToNet` for a file export, or use `payrollReports.getCycleGrossToNet` when you start from a payroll cycle. Deel scope: global-payroll:read.
 
 **Risk:** `read`
 

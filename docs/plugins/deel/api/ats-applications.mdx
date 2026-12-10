@@ -12,7 +12,7 @@ Part of the [Deel API reference](/plugins/deel/api), which lists every operation
 
 `atsApplications.addNote`
 
-Adds a note to a single application, recorded as written by the calling user. Use it to record context that applies to one job only; for a note that should stay visible across all of a candidate's applications, use `POST /rest/ats/candidates/{candidate_id}/notes`. Deel scopes: ats:write, worker:write.
+Adds a note to a single application, recorded as written by the calling user. Use it to record context that applies to one job only; for a note that should stay visible across all of a candidate's applications, use `atsCandidates.addNote`. Deel scopes: ats:write, worker:write.
 
 **Risk:** `write`
 
@@ -70,7 +70,7 @@ await corsair.deel.api.atsApplications.addNote({
 
 `atsApplications.create`
 
-Creates an application that links an existing candidate to an existing job. Call it after creating the candidate with `POST /rest/ats/candidates`; the application can then receive notes or be moved through the stages of its interview plan. Deel scopes: ats:write, worker:write.
+Creates an application that links an existing candidate to an existing job. Call it after creating the candidate with `atsCandidates.create`; the application can then receive notes or be moved through the stages of its interview plan. Deel scopes: ats:write, worker:write.
 
 **Risk:** `write`
 
@@ -565,9 +565,9 @@ await corsair.deel.api.atsApplications.list({});
 
 `atsApplications.moveToStage`
 
-Moves an application to a stage of its job's interview plan, or records a stage it already went through without changing its current stage. Use it to advance a candidate after an interview or a hiring decision; entering a stage can trigger that stage's job activities, and archiving the candidate can also send them a rejection email. Find stage ids with `GET /rest/ats/jobs/{job_id}/interview-plan-stages`. Deel scopes: ats:write, worker:write.
+Moves an application to a stage of its job's interview plan, or records a stage it already went through without changing its current stage. Use it to advance a candidate after an interview or a hiring decision; entering a stage can trigger that stage's job activities, and archiving the candidate can also send them a rejection email. Find stage ids with `atsJobs.listInterviewPlanStages`. A stage can run its job activities and archiving can email the candidate, so the call is rated destructive: with a permission policy set, it waits for approval. Deel scopes: ats:write, worker:write.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.deel.api.atsApplications.moveToStage({
@@ -639,7 +639,7 @@ await corsair.deel.api.atsApplications.moveToStage({
 
 `atsApplications.sendInterviewBookingLink`
 
-Emails the candidate the link to book an interview that is waiting to be scheduled, or sends it again, with a chosen email template or the one set on the interview. Interviews that ask the candidate to propose times send that link instead. Earlier links keep working, and a cancelled interview is reopened. Deel scopes: ats:write, worker:write.
+Emails the candidate the link to book an interview that is waiting to be scheduled, or sends it again, with a chosen email template or the one set on the interview. Interviews that ask the candidate to propose times send that link instead. Earlier links keep working, and a cancelled interview is reopened. Beta in Deel: the plugin sends `X-Beta: true`, and Deel may change the route before it becomes stable. Deel scopes: ats:write, worker:write.
 
 **Risk:** `destructive`
 

@@ -33,6 +33,7 @@ export const deelEndpointsNested = {
 		update: op('atsApplications.update'),
 	},
 	atsAttachments: {
+		download: op('atsAttachments.download'),
 		list: op('atsAttachments.list'),
 	},
 	atsCandidates: {
@@ -166,6 +167,7 @@ export const deelEndpointsNested = {
 	},
 	eorHiring: {
 		calculateCost: op('eorHiring.calculateCost'),
+		downloadBenefitAttachment: op('eorHiring.downloadBenefitAttachment'),
 		getAdditionalCosts: op('eorHiring.getAdditionalCosts'),
 		getHiringGuide: op('eorHiring.getHiringGuide'),
 		getStartDate: op('eorHiring.getStartDate'),
@@ -258,6 +260,8 @@ export const deelEndpointsNested = {
 	},
 	immigration: {
 		createCase: op('immigration.createCase'),
+		downloadRightToWorkDocument: op('immigration.downloadRightToWorkDocument'),
+		downloadWorkerDocument: op('immigration.downloadWorkerDocument'),
 		getBusinessVisaRequirements: op('immigration.getBusinessVisaRequirements'),
 		getCase: op('immigration.getCase'),
 		getRightToWorkDocument: op('immigration.getRightToWorkDocument'),
@@ -287,6 +291,7 @@ export const deelEndpointsNested = {
 	invoiceAdjustments: {
 		create: op('invoiceAdjustments.create'),
 		delete: op('invoiceAdjustments.delete'),
+		downloadAttachment: op('invoiceAdjustments.downloadAttachment'),
 		get: op('invoiceAdjustments.get'),
 		list: op('invoiceAdjustments.list'),
 		listForContract: op('invoiceAdjustments.listForContract'),
@@ -535,6 +540,7 @@ export const deelEndpointsNested = {
 		update: op('timeTrackingProjects.update'),
 	},
 	timeTrackingTimesheets: {
+		downloadFile: op('timeTrackingTimesheets.downloadFile'),
 		get: op('timeTrackingTimesheets.get'),
 		review: op('timeTrackingTimesheets.review'),
 		upload: op('timeTrackingTimesheets.upload'),
@@ -552,6 +558,7 @@ export const deelEndpointsNested = {
 	timesheets: {
 		create: op('timesheets.create'),
 		delete: op('timesheets.delete'),
+		downloadAttachment: op('timesheets.downloadAttachment'),
 		get: op('timesheets.get'),
 		list: op('timesheets.list'),
 		listForContract: op('timesheets.listForContract'),
@@ -619,6 +626,7 @@ export const deelEndpointSchemas = {
 		'atsApplications.sendInterviewBookingLink',
 	),
 	'atsApplications.update': deelSchemaEntry('atsApplications.update'),
+	'atsAttachments.download': deelSchemaEntry('atsAttachments.download'),
 	'atsAttachments.list': deelSchemaEntry('atsAttachments.list'),
 	'atsCandidates.addNote': deelSchemaEntry('atsCandidates.addNote'),
 	'atsCandidates.create': deelSchemaEntry('atsCandidates.create'),
@@ -726,6 +734,9 @@ export const deelEndpointSchemas = {
 		'eorContracts.updateEmployeeInformation',
 	),
 	'eorHiring.calculateCost': deelSchemaEntry('eorHiring.calculateCost'),
+	'eorHiring.downloadBenefitAttachment': deelSchemaEntry(
+		'eorHiring.downloadBenefitAttachment',
+	),
 	'eorHiring.getAdditionalCosts': deelSchemaEntry(
 		'eorHiring.getAdditionalCosts',
 	),
@@ -820,6 +831,12 @@ export const deelEndpointSchemas = {
 	'icInvoicingTaxes.list': deelSchemaEntry('icInvoicingTaxes.list'),
 	'icInvoicingTaxes.update': deelSchemaEntry('icInvoicingTaxes.update'),
 	'immigration.createCase': deelSchemaEntry('immigration.createCase'),
+	'immigration.downloadRightToWorkDocument': deelSchemaEntry(
+		'immigration.downloadRightToWorkDocument',
+	),
+	'immigration.downloadWorkerDocument': deelSchemaEntry(
+		'immigration.downloadWorkerDocument',
+	),
 	'immigration.getBusinessVisaRequirements': deelSchemaEntry(
 		'immigration.getBusinessVisaRequirements',
 	),
@@ -859,6 +876,9 @@ export const deelEndpointSchemas = {
 	'intents.signEorHireQuote': deelSchemaEntry('intents.signEorHireQuote'),
 	'invoiceAdjustments.create': deelSchemaEntry('invoiceAdjustments.create'),
 	'invoiceAdjustments.delete': deelSchemaEntry('invoiceAdjustments.delete'),
+	'invoiceAdjustments.downloadAttachment': deelSchemaEntry(
+		'invoiceAdjustments.downloadAttachment',
+	),
 	'invoiceAdjustments.get': deelSchemaEntry('invoiceAdjustments.get'),
 	'invoiceAdjustments.list': deelSchemaEntry('invoiceAdjustments.list'),
 	'invoiceAdjustments.listForContract': deelSchemaEntry(
@@ -1119,6 +1139,9 @@ export const deelEndpointSchemas = {
 		'timeTrackingProjects.removeContract',
 	),
 	'timeTrackingProjects.update': deelSchemaEntry('timeTrackingProjects.update'),
+	'timeTrackingTimesheets.downloadFile': deelSchemaEntry(
+		'timeTrackingTimesheets.downloadFile',
+	),
 	'timeTrackingTimesheets.get': deelSchemaEntry('timeTrackingTimesheets.get'),
 	'timeTrackingTimesheets.review': deelSchemaEntry(
 		'timeTrackingTimesheets.review',
@@ -1138,6 +1161,9 @@ export const deelEndpointSchemas = {
 	'timesheetPresets.update': deelSchemaEntry('timesheetPresets.update'),
 	'timesheets.create': deelSchemaEntry('timesheets.create'),
 	'timesheets.delete': deelSchemaEntry('timesheets.delete'),
+	'timesheets.downloadAttachment': deelSchemaEntry(
+		'timesheets.downloadAttachment',
+	),
 	'timesheets.get': deelSchemaEntry('timesheets.get'),
 	'timesheets.list': deelSchemaEntry('timesheets.list'),
 	'timesheets.listForContract': deelSchemaEntry('timesheets.listForContract'),
@@ -1198,13 +1224,13 @@ export const deelEndpointMeta = {
 	'adjustments.create': {
 		riskLevel: 'destructive',
 		description:
-			'Creates an expense or another payroll adjustment (such as a bonus or a deduction) on a contract, to be paid on an upcoming payment cycle. Use this endpoint to submit an expense for reimbursement or to apply a one-off adjustment. Each one must reference a valid category from `GET /rest/adjustments/categories`, which determines its type and accounting treatment. A worker token can only create expenses on the contract of that worker. Deel scopes: adjustments:write, worker:write.',
+			'Creates an expense or another payroll adjustment (such as a bonus or a deduction) on a contract, to be paid on an upcoming payment cycle. Use this endpoint to submit an expense for reimbursement or to apply a one-off adjustment. Each one must reference a valid category from `adjustments.listCategories`, which determines its type and accounting treatment. Deel scopes: adjustments:write, worker:write.',
 	},
 	'adjustments.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Permanently deletes an expense or other payroll adjustment by its id. Use this only when it should be removed outright; if it only needs correcting, use `PATCH /rest/adjustments/{id}` so it keeps its id. A worker token can only delete the expenses of that worker. Deel scopes: adjustments:write, worker:write.',
+			'Permanently deletes an expense or other payroll adjustment by its id. Use this only when it should be removed outright; if it only needs correcting, use `adjustments.update` so it keeps its id. Deel scopes: adjustments:write, worker:write.',
 	},
 	'adjustments.get': {
 		riskLevel: 'read',
@@ -1224,12 +1250,12 @@ export const deelEndpointMeta = {
 	'adjustments.update': {
 		riskLevel: 'destructive',
 		description:
-			'Updates an existing expense or other payroll adjustment identified by its id. Use it when one that has already been created needs correcting, such as a wrong amount, date, category or receipt, so the record keeps its id instead of being deleted with `DELETE /rest/adjustments/{id}` and recreated. Applies a partial update: only fields included in the request body are modified, and omitted fields keep their current values. A worker token can only update the expenses of that worker. Deel scopes: adjustments:write, worker:write.',
+			'Updates an existing expense or other payroll adjustment identified by its id. Use it when one that has already been created needs correcting, such as a wrong amount, date, category or receipt, so the record keeps its id instead of being deleted with `adjustments.delete` and recreated. Applies a partial update: only fields included in the request body are modified, and omitted fields keep their current values. Deel scopes: adjustments:write, worker:write.',
 	},
 	'atsApplicationForms.get': {
 		riskLevel: 'read',
 		description:
-			'Retrieves the definition of an application form, which holds the questions candidates answer when they apply to a job. Use it to interpret the form answers of an application returned by `GET /rest/ats/applications/{application_id}`. Deel scopes: ats:read, worker:read.',
+			'Retrieves the definition of an application form, which holds the questions candidates answer when they apply to a job. Use it to interpret the form answers of an application returned by `atsApplications.get`. Deel scopes: ats:read, worker:read.',
 	},
 	'atsApplicationSources.list': {
 		riskLevel: 'read',
@@ -1239,12 +1265,12 @@ export const deelEndpointMeta = {
 	'atsApplications.addNote': {
 		riskLevel: 'write',
 		description:
-			"Adds a note to a single application, recorded as written by the calling user. Use it to record context that applies to one job only; for a note that should stay visible across all of a candidate's applications, use `POST /rest/ats/candidates/{candidate_id}/notes`. Deel scopes: ats:write, worker:write.",
+			"Adds a note to a single application, recorded as written by the calling user. Use it to record context that applies to one job only; for a note that should stay visible across all of a candidate's applications, use `atsCandidates.addNote`. Deel scopes: ats:write, worker:write.",
 	},
 	'atsApplications.create': {
 		riskLevel: 'write',
 		description:
-			'Creates an application that links an existing candidate to an existing job. Call it after creating the candidate with `POST /rest/ats/candidates`; the application can then receive notes or be moved through the stages of its interview plan. Deel scopes: ats:write, worker:write.',
+			'Creates an application that links an existing candidate to an existing job. Call it after creating the candidate with `atsCandidates.create`; the application can then receive notes or be moved through the stages of its interview plan. Deel scopes: ats:write, worker:write.',
 	},
 	'atsApplications.get': {
 		riskLevel: 'read',
@@ -1257,24 +1283,29 @@ export const deelEndpointMeta = {
 			'Use this endpoint to track where candidates sit in the hiring pipeline and to surface stalled applications that need follow-up — for instance those that entered their current stage long ago and have not advanced. The full stage-transition history can be requested per item when the current stage alone is not enough. Deel scopes: ats:read, worker:read.',
 	},
 	'atsApplications.moveToStage': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			"Moves an application to a stage of its job's interview plan, or records a stage it already went through without changing its current stage. Use it to advance a candidate after an interview or a hiring decision; entering a stage can trigger that stage's job activities, and archiving the candidate can also send them a rejection email. Find stage ids with `GET /rest/ats/jobs/{job_id}/interview-plan-stages`. Deel scopes: ats:write, worker:write.",
+			"Moves an application to a stage of its job's interview plan, or records a stage it already went through without changing its current stage. Use it to advance a candidate after an interview or a hiring decision; entering a stage can trigger that stage's job activities, and archiving the candidate can also send them a rejection email. Find stage ids with `atsJobs.listInterviewPlanStages`. A stage can run its job activities and archiving can email the candidate, so the call is rated destructive: with a permission policy set, it waits for approval. Deel scopes: ats:write, worker:write.",
 	},
 	'atsApplications.sendInterviewBookingLink': {
 		riskLevel: 'destructive',
 		description:
-			'Emails the candidate the link to book an interview that is waiting to be scheduled, or sends it again, with a chosen email template or the one set on the interview. Interviews that ask the candidate to propose times send that link instead. Earlier links keep working, and a cancelled interview is reopened. Deel scopes: ats:write, worker:write.',
+			'Emails the candidate the link to book an interview that is waiting to be scheduled, or sends it again, with a chosen email template or the one set on the interview. Interviews that ask the candidate to propose times send that link instead. Earlier links keep working, and a cancelled interview is reopened. Beta in Deel: the plugin sends `X-Beta: true`, and Deel may change the route before it becomes stable. Deel scopes: ats:write, worker:write.',
 	},
 	'atsApplications.update': {
 		riskLevel: 'write',
 		description:
 			'Updates an existing application. Use it to correct how the application was sourced, for example to mark it as internally sourced or as an internal referral. Deel scopes: ats:write, worker:write.',
 	},
+	'atsAttachments.download': {
+		riskLevel: 'read',
+		description:
+			'Finds the file among the attachments of the candidate, offer or job activity and returns it (a CV, an offer letter). Deel answers with download links that expire; the plugin downloads the file and returns it, never the link. Deel scopes: ats:read, worker:read.',
+	},
 	'atsAttachments.list': {
 		riskLevel: 'read',
 		description:
-			'Lists the files attached to an ATS candidate, offer or job activity. Use it to read back or download documents uploaded earlier; download links expire, so list the files again when one is needed later. To add a file, use `POST /rest/ats/attachments/{attachable_type_slug}/{attachable_id}/{attachment_type_slug}`. Deel scopes: ats:read, worker:read.',
+			"Lists the files attached to an ATS candidate, offer or job activity. Use it to read back or download documents uploaded earlier; download links expire, so list the files again when one is needed later. The files' `url` (a signed link that expires within minutes) is left out of the answer; atsAttachments.download returns the file itself. Deel scopes: ats:read, worker:read.",
 	},
 	'atsCandidates.addNote': {
 		riskLevel: 'write',
@@ -1284,7 +1315,7 @@ export const deelEndpointMeta = {
 	'atsCandidates.create': {
 		riskLevel: 'write',
 		description:
-			'Creates a candidate, and optionally applies them to a job and saves a note in the same request, so nothing is left half-created. To apply an existing candidate to a job use `POST /rest/ats/applications`; to change one use `PATCH /rest/ats/candidates/{candidate_id}`, and to add a CV to one use `POST /rest/ats/candidates/{candidate_id}/attachments`. Deel scopes: ats:write, worker:write.',
+			'Creates a candidate, and optionally applies them to a job and saves a note in the same request, so nothing is left half-created. To apply an existing candidate to a job use `atsApplications.create`; to change one use `atsCandidates.update`, and to add a CV to one use `atsCandidates.uploadCv`. Deel scopes: ats:write, worker:write.',
 	},
 	'atsCandidates.get': {
 		riskLevel: 'read',
@@ -1299,7 +1330,7 @@ export const deelEndpointMeta = {
 	'atsCandidates.setTags': {
 		riskLevel: 'destructive',
 		description:
-			"Replaces the full set of tags on a candidate, removing any tag that is not sent. Use it to sync a candidate's labels from another system after finding tag ids with `GET /rest/ats/tags` or creating them with `POST /rest/ats/upsertions/bulk-tags`. This action is reversible: removed tags can be set again with this same endpoint. The call replaces every tag on the candidate, so it is rated destructive: with a permission policy set, it waits for approval. Deel scopes: ats:write, worker:write.",
+			"Replaces the full set of tags on a candidate, removing any tag that is not sent. Use it to sync a candidate's labels from another system after finding tag ids with `atsTags.list` or creating them with `atsTags.setBulk`. This action is reversible: removed tags can be set again with this same endpoint. The call replaces every tag on the candidate, so it is rated destructive: with a permission policy set, it waits for approval. Deel scopes: ats:write, worker:write.",
 	},
 	'atsCandidates.update': {
 		riskLevel: 'write',
@@ -1329,7 +1360,7 @@ export const deelEndpointMeta = {
 	'atsFeedbacks.list': {
 		riskLevel: 'read',
 		description:
-			'Lists interview feedback across the candidates and jobs of the organization. Use it to follow up on hiring decisions, for example to see which reviewers still owe feedback or what they recommended, without reading each application one by one; for a single application use `GET /rest/ats/applications/{application_id}/feedbacks`. Deel scopes: ats:read, worker:read.',
+			'Lists interview feedback across the candidates and jobs of the organization. Use it to follow up on hiring decisions, for example to see which reviewers still owe feedback or what they recommended, without reading each application one by one. Deel scopes: ats:read, worker:read.',
 	},
 	'atsHiringMembers.list': {
 		riskLevel: 'read',
@@ -1362,9 +1393,9 @@ export const deelEndpointMeta = {
 			'Returns job postings for a specific job board, including publication status and nested job details, to monitor active postings on that board integration. Deel scopes: ats:read, worker:read.',
 	},
 	'atsJobs.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Creates a new job in the ATS. Call it once the interview plan, teams, locations and employment types the job needs exist; their ids come from `GET /rest/ats/teams`, `GET /rest/ats/locations` and `GET /rest/ats/employment-types`. Deel scopes: ats:write, worker:write.',
+			"Creates a new job in the ATS. Call it once the interview plan, teams, locations and employment types the job needs exist; their ids come from `atsTeams.list`, `atsLocations.list` and `atsEmploymentTypes.list`. `status` can be APPROVED or OPEN, which skips the organization's approval rule, so the call is rated destructive: with a permission policy set, it waits for approval. Deel scopes: ats:write, worker:write.",
 	},
 	'atsJobs.list': {
 		riskLevel: 'read',
@@ -1374,17 +1405,17 @@ export const deelEndpointMeta = {
 	'atsJobs.listActivities': {
 		riskLevel: 'read',
 		description:
-			'Returns the activities (interviews, emails, evaluations, exercises, questionnaires, documents) configured on the stages of the job interview plan. Use it to find the activity ids to pass when moving an application between stages, or to spot activities that are not fully configured and block a stage move. Deel scopes: ats:read, worker:read.',
+			'Returns the activities (interviews, emails, evaluations, exercises, questionnaires, documents) configured on the stages of the job interview plan. Use it to find the activity ids to pass when moving an application between stages, or to spot activities that are not fully configured and block a stage move. Beta in Deel: the plugin sends `X-Beta: true`, and Deel may change the route before it becomes stable. Deel scopes: ats:read, worker:read.',
 	},
 	'atsJobs.listInterviewPlanStages': {
 		riskLevel: 'read',
 		description:
-			'Returns the interview plan of a job in pipeline order, with how many applications are in each stage now and how many have ever reached it. Use it to read a pipeline snapshot of the job or to find a stage before filtering `GET /rest/ats/applications` or `GET /rest/ats/interviews` by it. Counts cover only the applications the caller may see. Deel scopes: ats:read, worker:read.',
+			'Returns the interview plan of a job in pipeline order, with how many applications are in each stage now and how many have ever reached it. Use it to read a pipeline snapshot of the job or to find a stage before filtering `atsApplications.list` or `atsInterviews.list` by it. Counts cover only the applications the caller may see. Deel scopes: ats:read, worker:read.',
 	},
 	'atsLocations.list': {
 		riskLevel: 'read',
 		description:
-			'Lists the work locations of the organization. Use it to find location ids before creating a job with `POST /rest/ats/jobs` or filtering jobs by location with `GET /rest/ats/jobs`. Deel scopes: ats:read, worker:read.',
+			'Lists the work locations of the organization. Use it to find location ids before creating a job with `atsJobs.create` or filtering jobs by location with `atsJobs.list`. Deel scopes: ats:read, worker:read.',
 	},
 	'atsOffers.list': {
 		riskLevel: 'read',
@@ -1404,7 +1435,7 @@ export const deelEndpointMeta = {
 	'atsTags.list': {
 		riskLevel: 'read',
 		description:
-			'Lists the candidate tags of the organization. Use it to find tag ids before setting the tags of a candidate with `POST /rest/ats/candidates/{candidate_id}/tags` or filtering candidates by tag with `GET /rest/ats/candidates`. Deel scopes: ats:read, worker:read.',
+			'Lists the candidate tags of the organization. Use it to find tag ids before setting the tags of a candidate with `atsCandidates.setTags` or filtering candidates by tag with `atsCandidates.list`. Deel scopes: ats:read, worker:read.',
 	},
 	'atsTags.setBulk': {
 		riskLevel: 'write',
@@ -1414,7 +1445,7 @@ export const deelEndpointMeta = {
 	'atsTeams.list': {
 		riskLevel: 'read',
 		description:
-			'Lists the active teams in the Applicant Tracking System; archived teams are included only when requested. Use it to find the team ids to filter `GET /rest/ats/jobs` or `GET /rest/ats/openings` by team. Deel scopes: ats:read, worker:read.',
+			'Lists the active teams in the Applicant Tracking System; archived teams are included only when requested. Use it to find the team ids to filter `atsJobs.list` or `atsOpenings.list` by team. Deel scopes: ats:read, worker:read.',
 	},
 	'candidates.create': {
 		riskLevel: 'write',
@@ -1425,7 +1456,7 @@ export const deelEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Clears the value of a custom field on the specified contract, identified by the custom field `id`. Use it when the value no longer applies to the contract or was set by mistake. The cleared value is deleted and cannot be restored; to give the field a value again, set it with `PUT /rest/contracts/{contract_id}/custom_fields`. Deel scope: contracts:write.',
+			'Clears the value of a custom field on the specified contract, identified by the custom field `id`. Use it when the value no longer applies to the contract or was set by mistake. The cleared value is deleted and cannot be restored; to give the field a value again, set it with `contractCustomFields.setForContract`. Deel scope: contracts:write.',
 	},
 	'contractCustomFields.get': {
 		riskLevel: 'read',
@@ -1440,7 +1471,7 @@ export const deelEndpointMeta = {
 	'contractCustomFields.listForContract': {
 		riskLevel: 'read',
 		description:
-			'Returns the custom field values set on the specified contract. Use it to read the values recorded for one contract, for example to show or sync them in your own system, rather than the contract custom field definitions; GET /contracts/custom_fields lists those definitions, and GET /contracts/custom_fields/{id} returns one of them. Deel scope: contracts:read.',
+			'Returns the custom field values set on the specified contract. Use it to read the values recorded for one contract, for example to show or sync them in your own system, rather than the contract custom field definitions; `contractCustomFields.list` lists those definitions, and `contractCustomFields.get` returns one of them. Deel scope: contracts:read.',
 	},
 	'contractCustomFields.setForContract': {
 		riskLevel: 'destructive',
@@ -1465,27 +1496,27 @@ export const deelEndpointMeta = {
 	'contracts.create': {
 		riskLevel: 'destructive',
 		description:
-			'Creates a new contractor contract and returns it with its assigned `id`. After creation, invite the contractor to sign via `POST /contracts/{contract_id}/invitations`. The contract binds the organization once both sides sign; creating it is rated destructive: with a permission policy set, it waits for approval. Deel scope: contracts:write.',
+			'Creates a new contractor contract and returns it with its assigned `id`. After creation, invite the contractor to sign via `contracts.sendInvitation`. The contract binds the organization once both sides sign; creating it is rated destructive: with a permission policy set, it waits for approval. Deel scope: contracts:write.',
 	},
 	'contracts.get': {
 		riskLevel: 'read',
 		description:
-			'Retrieves the full record of a single contract once you know its ID, typically after finding it with GET /contracts, which returns only summaries. Optional related data can be included when you need more than the core contract details. Deel scope: contracts:read.',
+			'Retrieves the full record of a single contract once you know its ID, typically after finding it with `contracts.list`, which returns only summaries. Optional related data can be included when you need more than the core contract details. Deel scope: contracts:read.',
 	},
 	'contracts.getAdditionalInfo': {
 		riskLevel: 'read',
 		description:
-			'Returns the values a worker submitted for the country-specific additional-information fields on a contract - details local law requires before payroll can run, such as local identifiers, demographic data and emergency contacts. The field set varies per country, so it is kept out of the core contract payload: call this to mirror those values into an external HRIS or payroll system, or to check what a worker supplied during onboarding. Use GET /contracts/{contract_id} for the contract terms. EOR and GP. Deel scope: contracts:read.',
+			'Returns the values a worker submitted for the country-specific additional-information fields on a contract - details local law requires before payroll can run, such as local identifiers, demographic data and emergency contacts. The field set varies per country, so it is kept out of the core contract payload: call this to mirror those values into an external HRIS or payroll system, or to check what a worker supplied during onboarding. Use `contracts.get` for the contract terms. EOR and GP. Deel scope: contracts:read.',
 	},
 	'contracts.getInviteLink': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
-			'Returns a link for the invited worker to open the contract, for a client caller on a contract that has an invited worker email and no worker attached yet. Use it when you need the link itself, since POST /contracts/{contract_id}/invitations delivers the invitation by email instead. Deel scope: contracts:read.',
+			'Returns a link for the invited worker to open the contract, for a client caller on a contract that has an invited worker email and no worker attached yet. Use it when you need the link itself, since `contracts.sendInvitation` delivers the invitation by email instead. The link opens the contract for the invited worker, as sending the invitation does, so this read is rated destructive: with a permission policy set, it waits for approval. Deel scope: contracts:read.',
 	},
 	'contracts.list': {
 		riskLevel: 'read',
 		description:
-			'Lists contract summaries for the organization, for finding contracts that match given criteria or browsing them in bulk. Use GET /contracts/{contract_id} instead when you need the full details of one contract. Deel scope: contracts:read.',
+			'Lists contract summaries for the organization, for finding contracts that match given criteria or browsing them in bulk. Use `contracts.get` instead when you need the full details of one contract. Deel scope: contracts:read.',
 	},
 	'contracts.listAmendments': {
 		riskLevel: 'read',
@@ -1524,14 +1555,14 @@ export const deelEndpointMeta = {
 			'Signs a contract on behalf of the client (employer), advancing the contract through the hiring workflow. When the contract is awaiting the client signature, it transitions to a pending-contractor-signature state. Can also be used to sign a pending amendment on an already active contract. If a `custom_contract_file` was attached, this is an acknowledgement only — Deel never modifies the uploaded PDF. Deel scope: contracts:write.',
 	},
 	'contracts.uploadDocument': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Uploads a file and attaches it as a document to the specified contract by creating an amendment with the attachment. Only supported for ongoing_time_based, milestones, payg_tasks, time_based, pay_as_you_go_time_based, and eor contract types. Deel scope: contracts:write.',
+			'Uploads a file and attaches it as a document to the specified contract by creating an amendment with the attachment. Only supported for ongoing_time_based, milestones, payg_tasks, time_based, pay_as_you_go_time_based, and eor contract types. The upload creates an amendment, as contracts.amend does, so the call is rated destructive: with a permission policy set, it waits for approval. Deel scope: contracts:write.',
 	},
 	'costCenters.assignToContract': {
 		riskLevel: 'write',
 		description:
-			'Sets how a Global Payroll (GP) employment contract is split across cost centers that already exist for its legal entity, starting from a chosen date. Use it to allocate cost centers to one contract, after reading them with GET /legal-entities/{legal_entity_id}/cost-centers or defining them with POST /legal-entities/{legal_entity_id}/cost-centers/synchronize, since neither of those allocates to contracts. Deel scope: contracts:write.',
+			'Sets how a Global Payroll (GP) employment contract is split across cost centers that already exist for its legal entity, starting from a chosen date. Use it to allocate cost centers to one contract, after reading them with `costCenters.list` or defining them with `costCenters.sync`, since neither of those allocates to contracts. Deel scope: contracts:write.',
 	},
 	'costCenters.list': {
 		riskLevel: 'read',
@@ -1588,7 +1619,7 @@ export const deelEndpointMeta = {
 	'eorAmendments.getEffectiveDateLimits': {
 		riskLevel: 'read',
 		description:
-			'Returns the limits on when a specific amendment of an EOR contract can take effect. Use it to check the allowable timing for that one amendment; use GET /eor/contracts/{contract_id}/amendments/validation/settings, which returns the rules across all amendment data points. Deel scope: contracts:read.',
+			'Returns the limits on when a specific amendment of an EOR contract can take effect. Use it to check the allowable timing for that one amendment; use `eorAmendments.getValidationSettings`, which returns the rules across all amendment data points. Deel scope: contracts:read.',
 	},
 	'eorAmendments.getPdf': {
 		riskLevel: 'read',
@@ -1607,6 +1638,7 @@ export const deelEndpointMeta = {
 	},
 	'eorAmendments.update': {
 		riskLevel: 'destructive',
+		irreversible: true,
 		description:
 			'Applies a partial update to a specific EOR contract amendment. The amendment must be in DRAFT status; updates to amendments in any other state will be rejected. This operation overwrites existing draft data and cannot be undone. Deel scope: contracts:write.',
 	},
@@ -1683,6 +1715,11 @@ export const deelEndpointMeta = {
 		description:
 			'Calculates the total employment cost for an EOR arrangement in a specified country, returning a breakdown that includes employer costs, benefits, platform fees, and severance accrual.',
 	},
+	'eorHiring.downloadBenefitAttachment': {
+		riskLevel: 'read',
+		description:
+			'Reads the benefits Deel offers for the hire (same inputs as eorHiring.listBenefits) and returns the provider or plan attachment with this id. Deel answers with a pre-signed link that expires within minutes; the plugin downloads the file and returns it, never the link. Deel scope: benefits:read.',
+	},
 	'eorHiring.getAdditionalCosts': {
 		riskLevel: 'read',
 		description:
@@ -1699,9 +1736,9 @@ export const deelEndpointMeta = {
 			'Returns the earliest allowed start date for a new EOR contract quote based on the specified employment country, nationality, and visa requirements. The response also includes payroll timing parameters — `start_date_buffer`, `first_payroll_lock`, and `is_same_month_payment_country` — that govern when the contract can take effect. Deel scope: contracts:read.',
 	},
 	'eorHiring.listBenefits': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
-			"Returns benefits available in a specific country, scoped by work visa requirement, weekly work hours, employment type, team, and legal entity. Attachment URLs in the response are short-lived pre-signed links that can expire within minutes; call this endpoint again for fresh URLs instead of storing them. The answer carries pre-signed links to the benefit plans' attachments (`url`), valid for minutes; anyone holding one can open the file, and Deel has no other route to it, so this read is rated destructive: with a permission policy set, it waits for approval. Deel scope: benefits:read.",
+			"Returns benefits available in a specific country, scoped by work visa requirement, weekly work hours, employment type, team, and legal entity. Attachment URLs in the response are short-lived pre-signed links that can expire within minutes; call this endpoint again for fresh URLs instead of storing them. The attachments' `url` (a signed link that expires within minutes) is left out of the answer; eorHiring.downloadBenefitAttachment returns the file itself. Deel scope: benefits:read.",
 	},
 	'eorJobScopes.list': {
 		riskLevel: 'read',
@@ -1716,7 +1753,7 @@ export const deelEndpointMeta = {
 	'eorOffboarding.get': {
 		riskLevel: 'read',
 		description:
-			'Retrieves the offboarding request and termination details for one EOR contract. It can be called with worker tokens as well as organization or personal tokens. Use it to follow that contract through offboarding once a resignation or termination has been submitted; GET /offboarding/tracker/{id} looks up termination details by tracker id instead, and GET /eor/workers/resignations lists resignations rather than reading one contract. Deel scopes: contracts:read, worker:read.',
+			'Retrieves the offboarding request and termination details for one EOR contract. Use it to follow that contract through offboarding once a resignation or termination has been submitted; `offboarding.get` looks up termination details by tracker id instead. Deel scopes: contracts:read, worker:read.',
 	},
 	'eorOffboarding.getAttachment': {
 		riskLevel: 'read',
@@ -1746,6 +1783,7 @@ export const deelEndpointMeta = {
 	},
 	'eorOffboarding.reviewResignationPto': {
 		riskLevel: 'destructive',
+		irreversible: true,
 		description:
 			'Submits PTO details for a resignation request, triggers related notifications, and finalizes the PTO review step. Only callable when the resignation status is `AWAITING_PTO`. Deel scope: contracts:write.',
 	},
@@ -1764,7 +1802,7 @@ export const deelEndpointMeta = {
 	'eorProjectAssignments.approve': {
 		riskLevel: 'destructive',
 		description:
-			'Records client approval of a project assignment for an EOR contract once the client has reviewed the document, which GET /eor/contracts/{contract_id}/project-assignment returns. This is the client-side approval; the worker acknowledges with POST /eor/workers/contracts/{contract_id}/project-assignment/acknowledge, which records acknowledgement, and check-ins are submitted with POST /eor/contracts/{contract_id}/project-assignment/checkin, which submits them. Deel scope: contracts:write.',
+			'Records client approval of a project assignment for an EOR contract once the client has reviewed the document, which `eorProjectAssignments.get` returns. This is the client-side approval. Deel scope: contracts:write.',
 	},
 	'eorProjectAssignments.get': {
 		riskLevel: 'read',
@@ -1789,12 +1827,12 @@ export const deelEndpointMeta = {
 	'eorWorkers.downloadPayslip': {
 		riskLevel: 'read',
 		description:
-			'Returns a download link for a single payslip PDF of a worker on an EOR contract. Use it after GET /eor/workers/{worker_id}/payslips to pick the payslip; for Global Payroll employees use GET /gp/workers/{id}/payslips/{payslip_id}/download instead. Callable by the worker themself or by a client. Deel answers with a signed link valid for minutes; the plugin downloads the payslip PDF from it and returns the file itself, never the link. Deel scopes: payslips:read, worker:read.',
+			'Returns a download link for a single payslip PDF of a worker on an EOR contract. Use it after `eorWorkers.listPayslips` to pick the payslip; for Global Payroll employees use `gpWorkers.downloadPayslip` instead. Callable by the worker themself or by a client. Deel answers with a signed link valid for minutes; the plugin downloads the payslip PDF from it and returns the file itself, never the link. Deel scopes: payslips:read, worker:read.',
 	},
 	'eorWorkers.listPayslips': {
 		riskLevel: 'read',
 		description:
-			'Lists the payslips of a worker on an EOR contract, which is how you get the payslip ID to pass to GET /eor/workers/{worker_id}/payslips/{payslip_id}/download. Use it for EOR workers; for Global Payroll employees use GET /gp/workers/{id}/payslips instead. Callable by the worker themself or by a client. Deel scopes: payslips:read, worker:read.',
+			'Lists the payslips of a worker on an EOR contract, which is how you get the payslip ID to pass to `eorWorkers.downloadPayslip`. Use it for EOR workers; for Global Payroll employees use `gpWorkers.listPayslips` instead. Callable by the worker themself or by a client. Deel scopes: payslips:read, worker:read.',
 	},
 	'equity.approveExercise': {
 		riskLevel: 'destructive',
@@ -1875,7 +1913,7 @@ export const deelEndpointMeta = {
 	'forms.getGpWorkerFields': {
 		riskLevel: 'read',
 		description:
-			'Retrieves the country-specific additional fields a Global Payroll worker must provide to stay compliant with local regulations. Call this before creating a GP contract or submitting worker additional information via POST or PATCH `/gp/workers/contracts/{contract_id}/additional-information`, so you know which fields to include and whether each is required. Deel scope: forms:read.',
+			'Retrieves the country-specific additional fields a Global Payroll worker must provide to stay compliant with local regulations. Call this before creating a GP contract, so you know which fields to include and whether each is required. Deel scope: forms:read.',
 	},
 	'forms.listEorContractForms': {
 		riskLevel: 'read',
@@ -1885,7 +1923,7 @@ export const deelEndpointMeta = {
 	'gpContracts.create': {
 		riskLevel: 'destructive',
 		description:
-			'Creates a new Global Payroll contract. Country-specific fields required in the request body vary by country and must be retrieved in advance from `GET /forms/gp/worker-additional-fields/{country_code}`. Returns the created contract including its unique `id`. Deel scope: contracts:write.',
+			'Creates a new Global Payroll contract. Country-specific fields required in the request body vary by country and must be retrieved in advance from `forms.getGpWorkerFields`. Returns the created contract including its unique `id`. Deel scope: contracts:write.',
 	},
 	'gpContracts.getBankGuide': {
 		riskLevel: 'read',
@@ -1900,12 +1938,12 @@ export const deelEndpointMeta = {
 	'gpContracts.updateEmploymentType': {
 		riskLevel: 'destructive',
 		description:
-			'Changes the employment type of a Global Payroll contract (full-time, part-time or on leave) together with the share of full-time hours the worker is on, taking effect from a date you choose. Use it when a worker changes working pattern. To change the contract end date instead, use `PATCH /rest/gp/contracts/{contract_id}/end-date`. Deel scope: contracts:write.',
+			'Changes the employment type of a Global Payroll contract (full-time, part-time or on leave) together with the share of full-time hours the worker is on, taking effect from a date you choose. Use it when a worker changes working pattern. Deel scope: contracts:write.',
 	},
 	'gpWorkers.addAdditionalInformation': {
 		riskLevel: 'destructive',
 		description:
-			'Use this endpoint to provide the country-specific additional information a Global Payroll worker contract needs before payroll can run, typically right after the contract is created, for example tax identifiers, marital status or bank-related declarations. Send the values under `data`, keyed by the additional-information fields defined for the contract country (see `GET /rest/forms/gp/worker-additional-fields/{country_code}`). For fields the organization has configured as effective-dated, supply a date in `effective_dates` (`YYYY-MM-DD`) when setting a new value: today or a past date applies immediately, a future date schedules the change. Unchanged values and clears need no date. Deel scope: people:write.',
+			'Use this endpoint to provide the country-specific additional information a Global Payroll worker contract needs before payroll can run, typically right after the contract is created, for example tax identifiers, marital status or bank-related declarations. Send the values under `data`, keyed by the additional-information fields defined for the contract country (see `forms.getGpWorkerFields`). For fields the organization has configured as effective-dated, supply a date in `effective_dates` (`YYYY-MM-DD`) when setting a new value: today or a past date applies immediately, a future date schedules the change. Unchanged values and clears need no date. Deel scope: people:write.',
 	},
 	'gpWorkers.downloadPayslip': {
 		riskLevel: 'read',
@@ -1920,7 +1958,7 @@ export const deelEndpointMeta = {
 	'gpWorkers.listBanks': {
 		riskLevel: 'read',
 		description:
-			'Returns the bank accounts of a worker across all Global Payroll contracts of that worker that have not been terminated. Use it when you start from the worker rather than a specific contract; to see the accounts of one contract only, use GET /gp/contracts/{contract_id}/banks instead. Use the result to show the worker where their salary is paid, or to find the `bank_id` to update. Deel scope: people:read.',
+			'Returns the bank accounts of a worker across all Global Payroll contracts of that worker that have not been terminated. Use it when you start from the worker rather than a specific contract; to see the accounts of one contract only, use `gpContracts.listBanks` instead. Use the result to show the worker where their salary is paid, or to find the `bank_id` to update. Deel scope: people:read.',
 	},
 	'gpWorkers.listPayslips': {
 		riskLevel: 'read',
@@ -1936,7 +1974,7 @@ export const deelEndpointMeta = {
 	'gpWorkers.updateAdditionalInformation': {
 		riskLevel: 'destructive',
 		description:
-			'Use this endpoint to correct or change country-specific additional information already held on a Global Payroll worker contract, for example after the worker reports a new marital status or a tax identifier changes. Only the fields sent under `data` are modified; everything else is left untouched. Field keys must belong to the additional-information fields defined for the contract country (see `GET /rest/forms/gp/worker-additional-fields/{country_code}`). Deel scope: people:write.',
+			'Use this endpoint to correct or change country-specific additional information already held on a Global Payroll worker contract, for example after the worker reports a new marital status or a tax identifier changes. Only the fields sent under `data` are modified; everything else is left untouched. Field keys must belong to the additional-information fields defined for the contract country (see `forms.getGpWorkerFields`). Deel scope: people:write.',
 	},
 	'gpWorkers.updateAddress': {
 		riskLevel: 'destructive',
@@ -1951,7 +1989,7 @@ export const deelEndpointMeta = {
 	'gpWorkers.updateEmployeeInformation': {
 		riskLevel: 'destructive',
 		description:
-			'Updates the employee number recorded for a Global Payroll worker. Use it when only the employee number needs to change; to change the home address, use PATCH /gp/workers/{worker_id}/address, and to change the country-specific contract details of the worker, use PATCH /gp/workers/contracts/{contract_id}/additional-information. Deel scope: people:write.',
+			'Updates the employee number recorded for a Global Payroll worker. Use it when only the employee number needs to change; to change the home address, use `gpWorkers.updateAddress`, and to change the country-specific contract details of the worker, use `gpWorkers.updateAdditionalInformation`. Deel scope: people:write.',
 	},
 	'gpWorkers.updatePtoPolicy': {
 		riskLevel: 'destructive',
@@ -1966,7 +2004,7 @@ export const deelEndpointMeta = {
 	'groups.create': {
 		riskLevel: 'write',
 		description:
-			'Creates a new group in the organization. Use it when the group does not exist yet and its name is not already taken by another group in the organization; to change an existing group use PATCH /groups/{group_id}, and to see which groups already exist use GET /groups. Deel scopes: groups:read, groups:write.',
+			'Creates a new group in the organization. Use it when the group does not exist yet and its name is not already taken by another group in the organization; to change an existing group use `groups.update`, and to see which groups already exist use `groups.list`. Deel scopes: groups:read, groups:write.',
 	},
 	'groups.delete': {
 		riskLevel: 'destructive',
@@ -1977,7 +2015,7 @@ export const deelEndpointMeta = {
 	'groups.list': {
 		riskLevel: 'read',
 		description:
-			'Lists the groups available to the caller, including archived ones by default; set the `include_archived_groups` query parameter to false to exclude them. Use it for full group details; use GET /teams when you only need a lightweight list, and GET /groups/{group_id} when you already know which group you want. Deel scope: groups:read.',
+			'Lists the groups available to the caller, including archived ones by default; set the `include_archived_groups` query parameter to false to exclude them. Use it for full group details; use `organizations.listTeams` when you only need a lightweight list. Deel scope: groups:read.',
 	},
 	'groups.update': {
 		riskLevel: 'write',
@@ -1997,7 +2035,7 @@ export const deelEndpointMeta = {
 	'icInvoicingTaxes.create': {
 		riskLevel: 'destructive',
 		description:
-			'Adds a tax not yet set on an in-progress independent contractor contract so its invoices include it; to change a tax already set, use PATCH /contracts/{contract_id}/ic-invoicing-taxes instead. Adding it invalidates the invoices of the affected payment cycles: the active cycle for VAT, or every active, overdue and awaiting-payment cycle for withholding tax. Withholding tax needs a non-shielded contract in a client country that supports it. VAT can be added on top of the amounts or included in them. Deel scope: invoice-adjustments:write.',
+			'Adds a tax not yet set on an in-progress independent contractor contract so its invoices include it; to change a tax already set, use `icInvoicingTaxes.update` instead. Adding it invalidates the invoices of the affected payment cycles: the active cycle for VAT, or every active, overdue and awaiting-payment cycle for withholding tax. Withholding tax needs a non-shielded contract in a client country that supports it. VAT can be added on top of the amounts or included in them. Deel scope: invoice-adjustments:write.',
 	},
 	'icInvoicingTaxes.delete': {
 		riskLevel: 'destructive',
@@ -2013,27 +2051,37 @@ export const deelEndpointMeta = {
 	'icInvoicingTaxes.update': {
 		riskLevel: 'destructive',
 		description:
-			"Changes a tax that is already set on an in-progress independent contractor contract, for example its percentage or, for VAT, whether it is added on top or included, so the contractor's invoices reflect it; to set a tax for the first time, use POST /contracts/{contract_id}/ic-invoicing-taxes instead. Saving the change invalidates the existing invoices of the affected payment cycles: the active cycle for VAT, or every active, overdue and awaiting-payment cycle for withholding tax. Deel scope: invoice-adjustments:write.",
+			"Changes a tax that is already set on an in-progress independent contractor contract, for example its percentage or, for VAT, whether it is added on top or included, so the contractor's invoices reflect it; to set a tax for the first time, use `icInvoicingTaxes.create` instead. Saving the change invalidates the existing invoices of the affected payment cycles: the active cycle for VAT, or every active, overdue and awaiting-payment cycle for withholding tax. Deel scope: invoice-adjustments:write.",
 	},
 	'immigration.createCase': {
 		riskLevel: 'destructive',
 		description:
 			'Creates a new immigration case for a worker. The appropriate visa type must be determined before calling this endpoint. Deel scope: immigration:write.',
 	},
+	'immigration.downloadRightToWorkDocument': {
+		riskLevel: 'read',
+		description:
+			"Reads the case's right to work document and returns one of its files. Deel answers with a short-lived download link; the plugin downloads the file from it and returns the file, never the link. Beta in Deel: the plugin sends `X-Beta: true`, and Deel may change the route before it becomes stable. Deel scopes: immigration:read, worker:read.",
+	},
+	'immigration.downloadWorkerDocument': {
+		riskLevel: 'read',
+		description:
+			"Reads the worker's immigration documents and returns one file of the identity or right to work document. Deel answers with short-lived download links; the plugin downloads the file and returns it, never the link. Beta in Deel: the plugin sends `X-Beta: true`, and Deel may change the route before it becomes stable. Deel scopes: immigration:read, worker:read.",
+	},
 	'immigration.getBusinessVisaRequirements': {
 		riskLevel: 'read',
 		description:
-			'Assesses whether a planned business trip needs a business visa and which visa type applies, so you can decide whether to create a business visa case with POST /immigration/client/cases. Use it for business travel to check the business visa rules. To check whether a work visa is needed to be employed in a country, use GET /immigration/visa-requirement/{country_code}. Deel scope: immigration:read.',
+			'Assesses whether a planned business trip needs a business visa and which visa type applies, so you can decide whether to create a business visa case with `immigration.createCase`. Use it for business travel to check the business visa rules. Deel scope: immigration:read.',
 	},
 	'immigration.getCase': {
 		riskLevel: 'read',
 		description:
-			'Retrieves one immigration case of the calling organization to check its status and progress, using a case id returned by POST /immigration/client/cases or GET /immigration/client/cases. Use it when acting for the organization; when acting as the worker, use GET /immigration/workers/cases/{case_id}, which returns only the cases of the calling worker. Deel scope: immigration:read.',
+			'Retrieves one immigration case of the calling organization to check its status and progress, using a case id returned by `immigration.createCase` or `immigration.listCases`. Use it when acting for the organization. Deel scope: immigration:read.',
 	},
 	'immigration.getRightToWorkDocument': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
-			"Retrieves the right to work requirement of a case. Use it to find which document to upload, or to read the approved document. The answer carries pre-signed links to the document's files (`download_link`), valid for minutes; anyone holding one can open the file, and Deel has no other route to it, so this read is rated destructive: with a permission policy set, it waits for approval. Deel scopes: immigration:read, worker:read.",
+			"Retrieves the right to work requirement of a case. Use it to find which document to upload, or to read the approved document. The document's `download_link` (a signed link that expires within minutes) is left out of the answer; immigration.downloadRightToWorkDocument returns the file itself. Beta in Deel: the plugin sends `X-Beta: true`, and Deel may change the route before it becomes stable. Deel scopes: immigration:read, worker:read.",
 	},
 	'immigration.listCases': {
 		riskLevel: 'read',
@@ -2051,70 +2099,70 @@ export const deelEndpointMeta = {
 			'Returns the visa types supported for immigration processing in a country, identified by its Alpha-2 country code. Deel scope: immigration:read.',
 	},
 	'immigration.listWorkerDocuments': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
-			"Retrieves the current right to work document and the latest identity document of a worker. Use it to check whether a worker can work and when their documents expire. It is not tied to a case, and a worker token only sees its own documents. The answer carries pre-signed links to the documents' files (`download_link`), valid for minutes; anyone holding one can open the file, and Deel has no other route to it, so this read is rated destructive: with a permission policy set, it waits for approval. Deel scopes: immigration:read, worker:read.",
+			"Retrieves the current right to work document and the latest identity document of a worker. Use it to check whether a worker can work and when their documents expire. It is not tied to a case. The documents' `download_link` (a signed link that expires within minutes) is left out of the answer; immigration.downloadWorkerDocument returns the file itself. Beta in Deel: the plugin sends `X-Beta: true`, and Deel may change the route before it becomes stable. Deel scopes: immigration:read, worker:read.",
 	},
 	'immigration.uploadRightToWorkDocument': {
 		riskLevel: 'write',
 		description:
-			'Uploads the files of the right to work document Deel asked for on a case, which then goes into review. Use it when the right to work document Deel asked for is still waiting for an upload. Deel scopes: immigration:write, worker:write.',
+			'Uploads the files of the right to work document Deel asked for on a case, which then goes into review. Use it when the right to work document Deel asked for is still waiting for an upload. Beta in Deel: the plugin sends `X-Beta: true`, and Deel may change the route before it becomes stable. Deel scopes: immigration:write, worker:write.',
 	},
 	'industries.list': {
 		riskLevel: 'read',
 		description:
-			'Lists NAICS industry subcategories along with the name of each parent category. Use it to find the industry classification to attach when creating or editing a legal entity with POST /legal-entities or PATCH /legal-entities/{id}. Deel scope: legal-entity:read.',
+			'Lists NAICS industry subcategories along with the name of each parent category. Use it to find the industry classification to attach when creating or editing a legal entity with `legalEntities.create` or `legalEntities.update`. Deel scope: legal-entity:read.',
 	},
 	'intents.cancelChildAccountOnboarding': {
 		riskLevel: 'destructive',
 		description:
-			'Cancels an intent that has not succeeded. The signer link stops working and the intent stays readable with status CANCELED. Canceling a canceled intent returns it unchanged. Answers 404 while the feature is not open to your organization. Deel scope: organizations:write.',
+			'Cancels an intent that has not succeeded. The signer link stops working and the intent stays readable with status CANCELED. Canceling a canceled intent returns it unchanged. Answers 404 while the feature is not open to your organization. Beta in Deel: the plugin sends `X-Beta: true`, and Deel may change the route before it becomes stable. Deel scope: organizations:write.',
 	},
 	'intents.createChildAccountOnboarding': {
 		riskLevel: 'destructive',
 		description:
-			'Opens the intent that sets up the payment method of a Child Account. Name the Child Account and the person who signs for it. The answer lists the steps that are due. A Child Account has one open intent at a time. A repeat with the same Idempotency-Key and body returns the first intent. When version 2 (client onboarding) is open to your organization, send `billing_model`; `payment_method` is then optional, and the intent walks the Child Account to ready to hire. Deel scope: organizations:write.',
+			'Opens the intent that sets up the payment method of a Child Account. Name the Child Account and the person who signs for it. The answer lists the steps that are due. A Child Account has one open intent at a time. A repeat with the same Idempotency-Key and body returns the first intent. When version 2 (client onboarding) is open to your organization, send `billing_model`; `payment_method` is then optional, and the intent walks the Child Account to ready to hire. Beta in Deel: the plugin sends `X-Beta: true`, and Deel may change the route before it becomes stable. Deel scope: organizations:write.',
 	},
 	'intents.createEorHire': {
 		riskLevel: 'destructive',
 		description:
-			'Start an EOR hire and get its intent in one call. The body goes to POST /rest/eor unchanged and with your token, so it takes the same fields and gets the same checks. The response is the new hire’s intent, which says what comes next. Equivalent to POST /rest/eor followed by GET /rest/intents/eor-hires/{contract_id}. Send a new Idempotency-Key when you change the body. Deel scopes: contracts:write, contracts:read.',
+			'Start an EOR hire and get its intent in one call. The body goes to `eorContracts.create` unchanged and with your token, so it takes the same fields and gets the same checks. The response is the new hire’s intent, which says what comes next. Equivalent to `eorContracts.create` followed by `intents.getEorHire`. Send a new Idempotency-Key when you change the body. Beta in Deel: the plugin sends `X-Beta: true`, and Deel may change the route before it becomes stable. Deel scopes: contracts:write, contracts:read.',
 	},
 	'intents.getChildAccountOnboarding': {
 		riskLevel: 'read',
 		description:
-			'Returns a Child Account onboarding intent that your organization opened, with its status, the steps still due and the next calls to make. Use it after opening the intent to check how far the onboarding has progressed and what to do next. With include=steps the answer also lists every step with its status. Deel scope: organizations:read.',
+			'Returns a Child Account onboarding intent that your organization opened, with its status, the steps still due and the next calls to make. Use it after opening the intent to check how far the onboarding has progressed and what to do next. With include=steps the answer also lists every step with its status. Beta in Deel: the plugin sends `X-Beta: true`, and Deel may change the route before it becomes stable. Deel scope: organizations:read.',
 	},
 	'intents.getChildAccountOnboardingType': {
 		riskLevel: 'read',
 		description:
-			'Returns the definition of the Child Account onboarding intent type. Use it before opening an intent to learn what the onboarding involves, which steps a person must complete by hand and which steps the partner can do through the API. Deel scope: organizations:read.',
+			'Returns the definition of the Child Account onboarding intent type. Use it before opening an intent to learn what the onboarding involves, which steps a person must complete by hand and which steps the partner can do through the API. Beta in Deel: the plugin sends `X-Beta: true`, and Deel may change the route before it becomes stable. Deel scope: organizations:read.',
 	},
 	'intents.getEorHire': {
 		riskLevel: 'read',
 		description:
-			'Read where an EOR hire stands and what comes next, without learning the order of calls yourself. The intent returns the hire’s status, whom it waits on, the next action with its public call, body schema and deel-cli command, what is due now, being verified or due later and by when, and every step. A step with no public endpoint yet is a REDIRECT into the Deel app, or MANUAL with written instructions. Deel scope: contracts:read.',
+			'Read where an EOR hire stands and what comes next, without learning the order of calls yourself. The intent returns the hire’s status, whom it waits on, the next action with its public call, body schema and deel-cli command, what is due now, being verified or due later and by when, and every step. A step with no public endpoint yet is a REDIRECT into the Deel app, or MANUAL with written instructions. Beta in Deel: the plugin sends `X-Beta: true`, and Deel may change the route before it becomes stable. Deel scope: contracts:read.',
 	},
 	'intents.inviteEorHireWorker': {
 		riskLevel: 'destructive',
 		description:
-			'Send the invite to the worker of an EOR hire again, then read the hire intent again. Use it when the worker did not get the invite. A second invite within 60 minutes gets 400. The token needs contracts:read and contracts:write; only contracts:write is listed. Send an Idempotency-Key to retry safely. Deel scope: contracts:write.',
+			'Send the invite to the worker of an EOR hire again, then read the hire intent again. Use it when the worker did not get the invite. A second invite within 60 minutes gets 400. The token needs contracts:read and contracts:write; only contracts:write is listed. Send an Idempotency-Key to retry safely. Beta in Deel: the plugin sends `X-Beta: true`, and Deel may change the route before it becomes stable. Deel scope: contracts:write.',
 	},
 	'intents.list': {
 		riskLevel: 'read',
 		description:
-			'Use this endpoint to monitor the onboarding intents of your Child Accounts and find the ones that are stuck, without keeping every intent id. Only intents opened by your own organization are listed, newest first. Deel scope: organizations:read.',
+			'Use this endpoint to monitor the onboarding intents of your Child Accounts and find the ones that are stuck, without keeping every intent id. Only intents opened by your own organization are listed, newest first. Beta in Deel: the plugin sends `X-Beta: true`, and Deel may change the route before it becomes stable. Deel scope: organizations:read.',
 	},
 	'intents.runChildAccountOnboardingAction': {
 		riskLevel: 'destructive',
 		description:
-			"Does the action of a step that is due. A signer step answers a one-time link in action_result.url: send the signer there. The link runs every signer step that is due. A new call stops the previous link if the signer has not opened it yet. A repeat with the same Idempotency-Key and body returns the first answer with a new token for the same link, or 409 ACTION_RESULT_EXPIRED when that link no longer works. An action that is not due answers 409. Answers 404 while the feature is not open to you. For a signer step the answer carries `url`, a one-time link to the signer's session: send it only to that signer. Deel scope: organizations:write.",
+			"Does the action of a step that is due. A signer step answers a one-time link in action_result.url: send the signer there. The link runs every signer step that is due. A new call stops the previous link if the signer has not opened it yet. A repeat with the same Idempotency-Key and body returns the first answer with a new token for the same link, or 409 ACTION_RESULT_EXPIRED when that link no longer works. An action that is not due answers 409. Answers 404 while the feature is not open to you. For a signer step the answer carries `url`, a one-time link to the signer's session: send it only to that signer. Beta in Deel: the plugin sends `X-Beta: true`, and Deel may change the route before it becomes stable. Deel scope: organizations:write.",
 	},
 	'intents.signEorHireQuote': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Sign the quote of an EOR hire as the client, then read the hire intent again. Use it when the intent names sign_quote as the next action. The token needs the contracts:read and contracts:write scopes; only contracts:write is listed, because the gateway accepts a token with any one listed scope, and a token without contracts:read gets 403 INSUFFICIENT_SCOPES before the signature. Send an Idempotency-Key to retry safely. The response is the hire intent after the signature. Deel scope: contracts:write.',
+			'Sign the quote of an EOR hire as the client, then read the hire intent again. Use it when the intent names sign_quote as the next action. The token needs the contracts:read and contracts:write scopes; only contracts:write is listed, because the gateway accepts a token with any one listed scope, and a token without contracts:read gets 403 INSUFFICIENT_SCOPES before the signature. Send an Idempotency-Key to retry safely. The response is the hire intent after the signature. Beta in Deel: the plugin sends `X-Beta: true`, and Deel may change the route before it becomes stable. Deel scope: contracts:write.',
 	},
 	'invoiceAdjustments.create': {
 		riskLevel: 'destructive',
@@ -2125,17 +2173,22 @@ export const deelEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Removes an invoice adjustment that is still new, pending, approved or declined, and it cannot be undone through the API. Use PATCH /invoice-adjustments/{id} instead if you only need to change the adjustment. Deel scope: invoice-adjustments:write.',
+			'Removes an invoice adjustment that is still new, pending, approved or declined, and it cannot be undone through the API. Use `invoiceAdjustments.update` instead if you only need to change the adjustment. Deel scope: invoice-adjustments:write.',
+	},
+	'invoiceAdjustments.downloadAttachment': {
+		riskLevel: 'read',
+		description:
+			'Reads the invoice adjustment and returns its attached file. Deel answers with a time-limited link; the plugin downloads the file and returns it, never the link. Deel scopes: invoice-adjustments:read, worker:read.',
 	},
 	'invoiceAdjustments.get': {
 		riskLevel: 'read',
 		description:
-			'Returns the full details of one invoice adjustment when you already know its id. Use GET /invoice-adjustments to discover adjustments across contracts, or GET /contracts/{contract_id}/invoice-adjustments to browse a single contract. Deel scopes: invoice-adjustments:read, worker:read.',
+			"Returns the full details of one invoice adjustment when you already know its id. Use `invoiceAdjustments.list` to discover adjustments across contracts, or `invoiceAdjustments.listForContract` to browse a single contract. The attachment's `download_url` (a signed link that expires within minutes) is left out of the answer; invoiceAdjustments.downloadAttachment returns the file itself. Deel scopes: invoice-adjustments:read, worker:read.",
 	},
 	'invoiceAdjustments.list': {
 		riskLevel: 'read',
 		description:
-			'Lists invoice adjustments across contracts, so you can find them without knowing the contract in advance. Use GET /contracts/{contract_id}/invoice-adjustments when you only need one contract, or GET /invoice-adjustments/{id} when you already know the adjustment id. Deel scope: invoice-adjustments:read.',
+			"Lists invoice adjustments across contracts, so you can find them without knowing the contract in advance. Use `invoiceAdjustments.listForContract` when you only need one contract, or `invoiceAdjustments.get` when you already know the adjustment id. The attachments' `download_url` (a signed link that expires within minutes) is left out of the answer; invoiceAdjustments.downloadAttachment returns the file itself. Deel scope: invoice-adjustments:read.",
 	},
 	'invoiceAdjustments.listForContract': {
 		riskLevel: 'read',
@@ -2160,17 +2213,17 @@ export const deelEndpointMeta = {
 	'invoices.get': {
 		riskLevel: 'read',
 		description:
-			'Retrieves a single invoice when you already hold its identifier, which GET /invoices returns, instead of scanning that list. Deel scope: accounting:read.',
+			'Retrieves a single invoice when you already hold its identifier, which `invoices.list` returns, instead of scanning that list. Deel scope: accounting:read.',
 	},
 	'invoices.list': {
 		riskLevel: 'read',
 		description:
-			'Lists the invoices the caller can access, returning only paid and refunded invoices by default. Use GET /invoices/deel for Deel platform fee invoices, GET /billing/invoices for credit notes, and GET /invoices/{invoice_id} when you already hold an invoice id. Deel scope: accounting:read.',
+			'Lists the invoices the caller can access, returning only paid and refunded invoices by default. Deel scope: accounting:read.',
 	},
 	'invoices.listDeel': {
 		riskLevel: 'read',
 		description:
-			'Returns the Deel platform fee invoices for your organization, meaning the fees Deel charges for its services rather than the regular invoices returned by GET /invoices. Use it to reconcile or audit the platform fees your organization is charged. Deel scope: accounting:read.',
+			'Returns the Deel platform fee invoices for your organization, meaning the fees Deel charges for its services rather than the regular invoices returned by `invoices.list`. Use it to reconcile or audit the platform fees your organization is charged. Deel scope: accounting:read.',
 	},
 	'itAssets.get': {
 		riskLevel: 'read',
@@ -2199,8 +2252,9 @@ export const deelEndpointMeta = {
 	},
 	'itServiceRequests.cancelItem': {
 		riskLevel: 'destructive',
+		irreversible: true,
 		description:
-			'Cancels a service request for an item, such as a collection or a repair. Canceling is final and results in the service request item status being set to `CANCELED`. A new service request will need to be raised if it is decided that the service is required later. Not all service request items can be canceled: only `COLLECTION`, `STORE`, `TRANSFER`, `RETURN_TO_DEEL`, `REUSE` and `REPAIR`. These can only be canceled while they are in a `REQUESTED` or `PROCESSING` state; after that they are not cancelable. `COLLECTION` and `RETURN_TO_DEEL` items can only be canceled when they collect the asset at the end of its contract. Deel scope: it-service-requests:write.',
+			'Cancels a service request for an item, such as a collection or a repair. Canceling is final and results in the service request item status being set to `CANCELED`. A new service request will need to be raised if it is decided that the service is required later. Not all service request items can be canceled: only `COLLECTION`, `STORE`, `TRANSFER`, `RETURN_TO_DEEL`, `REUSE` and `REPAIR`. These can only be canceled while they are in a `REQUESTED` or `PROCESSING` state; after that they are not cancelable. `COLLECTION` and `RETURN_TO_DEEL` items can only be canceled when they collect the asset at the end of its contract. Beta in Deel: the plugin sends `X-Beta: true`, and Deel may change the route before it becomes stable. Deel scope: it-service-requests:write.',
 	},
 	'jobRequests.list': {
 		riskLevel: 'read',
@@ -2312,27 +2366,27 @@ export const deelEndpointMeta = {
 	'offCyclePayments.create': {
 		riskLevel: 'destructive',
 		description:
-			'Adds a one-off payment to a contract outside its regular payment cycle, such as a bonus, a reimbursement or a correction that the contractor should receive on top of the scheduled amount. Set is_auto_approved to skip the manual approval step. Use GET /contracts/{contract_id}/off-cycle-payments/{off_cycle_payment_id} to follow the payment afterwards. Deel scope: off-cycle-payments:write.',
+			'Adds a one-off payment to a contract outside its regular payment cycle, such as a bonus, a reimbursement or a correction that the contractor should receive on top of the scheduled amount. Set is_auto_approved to skip the manual approval step. Use `offCyclePayments.get` to follow the payment afterwards. Deel scope: off-cycle-payments:write.',
 	},
 	'offCyclePayments.get': {
 		riskLevel: 'read',
 		description:
-			'Retrieves one off-cycle payment on a contract by its id. Use it to check whether a payment you created with POST /contracts/{contract_id}/off-cycle-payments has been approved, declined or paid, instead of listing every off-cycle payment on the contract. Deel scope: off-cycle-payments:read.',
+			'Retrieves one off-cycle payment on a contract by its id. Use it to check whether a payment you created with `offCyclePayments.create` has been approved, declined or paid, instead of listing every off-cycle payment on the contract. Deel scope: off-cycle-payments:read.',
 	},
 	'offCyclePayments.list': {
 		riskLevel: 'read',
 		description:
-			'Lists the off-cycle payments recorded for a contract, so use it when you need every payment on the contract or want to find a payment id. To fetch one payment you already have the id for, use GET /contracts/{contract_id}/off-cycle-payments/{off_cycle_payment_id} instead. Requires a client profile with the hourly reports view permission on the contract. Deel scope: off-cycle-payments:read.',
+			'Lists the off-cycle payments recorded for a contract, so use it when you need every payment on the contract or want to find a payment id. To fetch one payment you already have the id for, use `offCyclePayments.get` instead. Requires a client profile with the hourly reports view permission on the contract. Deel scope: off-cycle-payments:read.',
 	},
 	'offboarding.get': {
 		riskLevel: 'read',
 		description:
-			'Retrieves the termination overview of one offboarding when you already have its tracker token from GET /rest/offboarding/tracker. Use GET /rest/offboarding/tracker/hris_profile/{oid} instead when you only have an HRIS profile identifier, or GET /rest/offboarding/tracker/{id}/checklist when you only need the checklist steps. Deel scopes: contracts:read, people:read.',
+			'Retrieves the termination overview of one offboarding when you already have its tracker token from `offboarding.list`. Deel scopes: contracts:read, people:read.',
 	},
 	'offboarding.getForProfile': {
 		riskLevel: 'read',
 		description:
-			'Returns the termination details for a contract looked up by its HRIS profile identifier. Use this when the offboarding tracker id is not known. If you already have the tracker id, use GET /offboarding/tracker/{id} instead. Deel scopes: contracts:read, people:read.',
+			'Returns the termination details for a contract looked up by its HRIS profile identifier. Use this when the offboarding tracker id is not known. If you already have the tracker id, use `offboarding.get` instead. Deel scopes: contracts:read, people:read.',
 	},
 	'offboarding.list': {
 		riskLevel: 'read',
@@ -2352,7 +2406,7 @@ export const deelEndpointMeta = {
 	'onDemandPayrolls.create': {
 		riskLevel: 'destructive',
 		description:
-			'Creates a new On-Demand Payroll for a contract from existing eligible entries and/or a salary advance. Use it when the contract has no active On-Demand Payroll yet, choosing entries from the eligible entries listed by GET /on-demand-payroll/contract/{contract_id}/entries; to add entries to a payroll that already exists, use PATCH /on-demand-payroll/{odp_id}/entries/attach instead. New adjustments cannot be created inline. Deel scope: on-demand-payroll:write.',
+			'Creates a new On-Demand Payroll for a contract from existing eligible entries and/or a salary advance. Use it when the contract has no active On-Demand Payroll yet, choosing entries from the eligible entries listed by `onDemandPayrolls.listEntries`; to add entries to a payroll that already exists, use `onDemandPayrolls.attachEntries` instead. New adjustments cannot be created inline. Deel scope: on-demand-payroll:write.',
 	},
 	'onDemandPayrolls.detachEntries': {
 		riskLevel: 'destructive',
@@ -2383,7 +2437,7 @@ export const deelEndpointMeta = {
 	'onboarding.getForProfile': {
 		riskLevel: 'read',
 		description:
-			"Use this endpoint to see where one worker is in onboarding and what is needed next, when you hold their HRIS profile ID, for example from `GET /people` or `hris_profile.oid` on the onboarding tracker list. It covers the worker's main contract and lists their other contracts. Deel scopes: contracts:read, people:read.",
+			"Use this endpoint to see where one worker is in onboarding and what is needed next, when you hold their HRIS profile ID, for example from `people.list` or `hris_profile.oid` on the onboarding tracker list. It covers the worker's main contract and lists their other contracts. Deel scopes: contracts:read, people:read.",
 	},
 	'onboarding.list': {
 		riskLevel: 'read',
@@ -2399,13 +2453,13 @@ export const deelEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes an organization structure identified by its Deel identifier. This action is irreversible. By default the deletion is checked against profiles still assigned to the structure, and that check can be overridden to remove the structure anyway; to delete by your own external identifier, use DELETE /hris/organization_structures/external/{external_id} instead. Deel scope: organizations:write.',
+			'Deletes an organization structure identified by its Deel identifier. This action is irreversible. By default the deletion is checked against profiles still assigned to the structure, and that check can be overridden to remove the structure anyway; to delete by your own external identifier, use `orgStructures.deleteByExternalId` instead. Deel scope: organizations:write.',
 	},
 	'orgStructures.deleteByExternalId': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes an organization structure identified by the external identifier your own system uses for it, so the Deel identifier is not needed. This action is irreversible. By default the deletion is checked against profiles still assigned to the structure, and that check can be overridden to remove it anyway; to delete by Deel identifier, use DELETE /hris/organization_structures/{hris_org_structure_id} instead. Deel scope: organizations:write.',
+			'Deletes an organization structure identified by the external identifier your own system uses for it, so the Deel identifier is not needed. This action is irreversible. By default the deletion is checked against profiles still assigned to the structure, and that check can be overridden to remove it anyway; to delete by Deel identifier, use `orgStructures.delete` instead. Deel scope: organizations:write.',
 	},
 	'orgStructures.get': {
 		riskLevel: 'read',
@@ -2423,14 +2477,14 @@ export const deelEndpointMeta = {
 			"Returns the organization's hierarchical structure, including departments and teams, with offset-based pagination. Deel scopes: organizations:read, worker:read.",
 	},
 	'orgStructures.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Avoid this endpoint for team changes. Use the single-team endpoints instead: POST /hris/organization-structures/{hris_org_structure_id}/teams, PATCH or DELETE /hris/organization-structures/teams/{team_id}. Here a team sent with only its id is deleted, and one call can rename, move or delete many teams. Use this only for the structure name or settings, or a deliberate bulk change to the whole hierarchy. Deel scope: organizations:write.',
+			'Avoid this endpoint for team changes. Here a team sent with only its id is deleted, and one call can rename, move or delete many teams. Use this only for the structure name or settings, or a deliberate bulk change to the whole hierarchy. A team sent with only its id is deleted, so the call is rated destructive: with a permission policy set, it waits for approval. Deel scope: organizations:write.',
 	},
 	'orgStructures.updateByExternalId': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Avoid this endpoint for team changes. Use the single-team endpoints instead: POST /hris/organization-structures/{hris_org_structure_id}/teams, PATCH or DELETE /hris/organization-structures/teams/{team_id}. Here a team sent with only its id is deleted, and one call can rename, move or delete many teams. Use this only for the structure name or settings, or a deliberate bulk change to the whole hierarchy. Fields left out of the body keep their current values. Deel scope: organizations:write.',
+			'Avoid this endpoint for team changes. Here a team sent with only its id is deleted, and one call can rename, move or delete many teams. Use this only for the structure name or settings, or a deliberate bulk change to the whole hierarchy. Fields left out of the body keep their current values. A team sent with only its id is deleted, so the call is rated destructive: with a permission policy set, it waits for approval. Deel scope: organizations:write.',
 	},
 	'organizations.get': {
 		riskLevel: 'read',
@@ -2460,7 +2514,7 @@ export const deelEndpointMeta = {
 	'payments.getBreakdown': {
 		riskLevel: 'read',
 		description:
-			'Returns the per-invoice breakdown of a single payment, including the worker each invoice relates to and the amounts. Use it after finding a payment with `GET /payments` when invoice or worker detail is needed, since that response does not always include them. Deel scope: accounting:read.',
+			'Returns the per-invoice breakdown of a single payment, including the worker each invoice relates to and the amounts. Use it after finding a payment with `payments.list` when invoice or worker detail is needed, since that response does not always include them. Deel scope: accounting:read.',
 	},
 	'payments.getStatement': {
 		riskLevel: 'read',
@@ -2470,7 +2524,7 @@ export const deelEndpointMeta = {
 	'payments.list': {
 		riskLevel: 'read',
 		description:
-			'Lists payment statements to Deel with status, totals, currency and payment method, so use it to find payments first. Use `GET /payments/{payment_id}/breakdown` to retrieve the child invoices and per-worker details breakdown of a payment. Deel scope: accounting:read.',
+			'Lists payment statements to Deel with status, totals, currency and payment method, so use it to find payments first. Use `payments.getBreakdown` to retrieve the child invoices and per-worker details breakdown of a payment. Deel scope: accounting:read.',
 	},
 	'payments.payStatement': {
 		riskLevel: 'destructive',
@@ -2481,12 +2535,12 @@ export const deelEndpointMeta = {
 	'payouts.getBankTransferRequirements': {
 		riskLevel: 'read',
 		description:
-			'Returns the static bank transfer requirements for a bank country and currency, as resolved for employee payouts: the preferred transfer type (BTS, then local bank account, IBAN or SWIFT) with its input fields and validation rules. Needs no employee or contract context, so organization tokens can call it. Returns no fees and does not re-evaluate requirements as values change; for that, use `POST /payouts/employees/methods/bank_transfers/requirements`. Deel scope: payments:read.',
+			'Returns the static bank transfer requirements for a bank country and currency, as resolved for employee payouts: the preferred transfer type (BTS, then local bank account, IBAN or SWIFT) with its input fields and validation rules. Needs no employee or contract context, so organization tokens can call it. Returns no fees and does not re-evaluate requirements as values change. Deel scope: payments:read.',
 	},
 	'payrollGroups.create': {
 		riskLevel: 'destructive',
 		description:
-			'Creates an active Global Payroll group for a legal entity, with its regular payroll calendars generated from the first pay period start date and the employee pay date. Take `team_id` from GET /teams; the first payroll group of a legal entity sets up Global Payroll on that team. Names are unique among the active groups of the legal entity. Send an `Idempotency-Key` header so a retried request does not create a second group. Deel scope: global-payroll:write.',
+			'Creates an active Global Payroll group for a legal entity, with its regular payroll calendars generated from the first pay period start date and the employee pay date. Take `team_id` from `organizations.listTeams`; the first payroll group of a legal entity sets up Global Payroll on that team. Names are unique among the active groups of the legal entity. Send an `Idempotency-Key` header so a retried request does not create a second group. Beta in Deel: the plugin sends `X-Beta: true`, and Deel may change the route before it becomes stable. Deel scope: global-payroll:write.',
 	},
 	'payrollGroups.list': {
 		riskLevel: 'read',
@@ -2494,9 +2548,9 @@ export const deelEndpointMeta = {
 			'Lists the active payroll groups of a legal entity, with the REGULAR payroll calendars of each group that start in the chosen year (the current year by default). Use it to find the payroll groups of a legal entity and their calendars for a given year; leave the calendars out when you only need the groups. Deel scope: global-payroll:read.',
 	},
 	'payrollMigrationImports.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			"Attach year-to-date payroll files to a legal entity's payroll migration import, created on the first call. Upload each file to the Deel file service first and pass the id and secret it returns. The import stays IN_PROGRESS until submitted; attaching files to a submitted one reopens it. Atomic: one rejected file stores nothing. Deel scope: global-payroll:write.",
+			"Attach year-to-date payroll files to a legal entity's payroll migration import, created on the first call. Upload each file to the Deel file service first and pass the id and secret it returns. The import stays IN_PROGRESS until submitted; attaching files to a submitted one reopens it. Atomic: one rejected file stores nothing. Attaching files to a submitted import reopens it, so the call is rated destructive: with a permission policy set, it waits for approval. Deel scope: global-payroll:write.",
 	},
 	'payrollMigrationImports.get': {
 		riskLevel: 'read',
@@ -2516,22 +2570,22 @@ export const deelEndpointMeta = {
 	'payrollReports.downloadGrossToNet': {
 		riskLevel: 'read',
 		description:
-			'Downloads the gross-to-net report for a payroll event as a CSV file, using an event id taken from the list returned by GET /gp/legal-entities/{legal_entity_id}/reports. Use it when you need a file export, use GET /gp/reports/{id}/gross_to_net for the rows as JSON, or use GET /reports/payroll/cycles/{cycle_id}/gross-to-net when you start from a payroll cycle. Deel scope: global-payroll:read.',
+			'Downloads the gross-to-net report for a payroll event as a CSV file, using an event id taken from the list returned by `payrollReports.list`. Use it when you need a file export, use `payrollReports.getGrossToNet` for the rows as JSON, or use `payrollReports.getCycleGrossToNet` when you start from a payroll cycle. Deel scope: global-payroll:read.',
 	},
 	'payrollReports.getCycleGrossToNet': {
 		riskLevel: 'read',
 		description:
-			'Returns the gross-to-net breakdown for a payroll cycle so you can reconcile payroll cost against your own accounting, finance, or reporting systems. Use it once the cycle is published and its gross-to-net report is available, taking the cycle identifier from `GET /legal-entities/{legal_entity_id}/payroll-events`. To work from a payroll report rather than a cycle, use `GET /gp/reports/{id}/gross_to_net`, or `GET /gp/reports/{id}/gross_to_net/csv` for a CSV download. Deel scope: payslips:read.',
+			'Returns the gross-to-net breakdown for a payroll cycle so you can reconcile payroll cost against your own accounting, finance, or reporting systems. Use it once the cycle is published and its gross-to-net report is available, taking the cycle identifier from `legalEntities.listPayrollCycles`. To work from a payroll report rather than a cycle, use `payrollReports.getGrossToNet`, or `payrollReports.downloadGrossToNet` for a CSV download. Deel scope: payslips:read.',
 	},
 	'payrollReports.getCycleTotals': {
 		riskLevel: 'read',
 		description:
-			"Returns the totals of a published payroll cycle, one entry per currency, to reconcile payroll cost against your accounting or finance systems. `net_salary_payments` sums each contract's `Totals / Net Pay` line and `total_employer_cost` sums each contract's `Totals / Employer Cost` line of the gross-to-net report. Contracts without a line are not counted as 0: they are reported in `contracts_missing_*`. Requires access to every contract of the cycle. Deel scope: payslips:read.",
+			"Returns the totals of a published payroll cycle, one entry per currency, to reconcile payroll cost against your accounting or finance systems. `net_salary_payments` sums each contract's `Totals / Net Pay` line and `total_employer_cost` sums each contract's `Totals / Employer Cost` line of the gross-to-net report. Contracts without a line are not counted as 0: they are reported in `contracts_missing_*`. Requires access to every contract of the cycle. Beta in Deel: the plugin sends `X-Beta: true`, and Deel may change the route before it becomes stable. Deel scope: payslips:read.",
 	},
 	'payrollReports.getGrossToNet': {
 		riskLevel: 'read',
 		description:
-			'Returns one page of gross-to-net calculation rows for a payroll event, using an event id taken from the list returned by GET /gp/legal-entities/{legal_entity_id}/reports. Use it when you start from a payroll event and want JSON, use GET /gp/reports/{id}/gross_to_net/csv for a file export, or use GET /reports/payroll/cycles/{cycle_id}/gross-to-net when you start from a payroll cycle. Deel scope: global-payroll:read.',
+			'Returns one page of gross-to-net calculation rows for a payroll event, using an event id taken from the list returned by `payrollReports.list`. Use it when you start from a payroll event and want JSON, use `payrollReports.downloadGrossToNet` for a file export, or use `payrollReports.getCycleGrossToNet` when you start from a payroll cycle. Deel scope: global-payroll:read.',
 	},
 	'payrollReports.list': {
 		riskLevel: 'read',
@@ -2544,14 +2598,14 @@ export const deelEndpointMeta = {
 			"Creates a direct employee record in Deel's HRIS, hired under the organization's own legal entity. Provisions both a person and an associated employment contract. Applicable when onboarding employees managed through your own payroll providers. It can support downstream integrations, such as IT equipment orders. Deel scope: people:write.",
 	},
 	'people.createWithoutContract': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			"Adds a person record in Deel's HRIS without an associated employment contract. It creates a people-only record, allowing you to track individuals in your organization's directory before or without formalizing an employment or agreement. Suitable for pre-boarding, contingent workers, or other scenarios where a contract is not yet applicable. Deel scope: people:write.",
+			"Adds a person record in Deel's HRIS without an associated employment contract. It creates a people-only record, allowing you to track individuals in your organization's directory before or without formalizing an employment or agreement. Suitable for pre-boarding, contingent workers, or other scenarios where a contract is not yet applicable. Deel emails the hire an invitation unless `invitation.action` says otherwise (it defaults to IMMEDIATE), so the call is rated destructive: with a permission policy set, it waits for approval. Deel scope: people:write.",
 	},
 	'people.get': {
 		riskLevel: 'read',
 		description:
-			"Retrieves the full profile of a single person by their unique ID — use this when you already hold a person's identifier and need their complete record, rather than the GET /rest/people list endpoint. Deel scopes: people:read, worker:read.",
+			"Retrieves the full profile of a single person by their unique ID — use this when you already hold a person's identifier and need their complete record, rather than the `people.list` list endpoint. Deel scopes: people:read, worker:read.",
 	},
 	'people.getMe': {
 		riskLevel: 'read',
@@ -2561,7 +2615,7 @@ export const deelEndpointMeta = {
 	'people.getPersonal': {
 		riskLevel: 'read',
 		description:
-			"Returns the personal information of a worker profile addressed by its Deel public worker ID, limited to profiles in the caller organization and legal entities the caller is allowed to access. Use it to read a worker's personal details, for example to sync them into your own system, when you hold the Deel public ID; GET /people/external/{worker_id}/personal, which returns the same information for a profile addressed by your own external worker ID, is the alternative when you only hold that external ID. Deel scope: people:read.",
+			"Returns the personal information of a worker profile addressed by its Deel public worker ID, limited to profiles in the caller organization and legal entities the caller is allowed to access. Use it to read a worker's personal details, for example to sync them into your own system, when you hold the Deel public ID; `people.getPersonalByExternalId`, which returns the same information for a profile addressed by your own external worker ID, is the alternative when you only hold that external ID. Deel scope: people:read.",
 	},
 	'people.getPersonalByExternalId': {
 		riskLevel: 'read',
@@ -2632,7 +2686,7 @@ export const deelEndpointMeta = {
 	'positions.listForProfile': {
 		riskLevel: 'read',
 		description:
-			'Returns the positions held by one HRIS profile, optionally within a single organization structure. Use it before editing or removing a profile position with POST /hris/positions/apply_changes, which applies a batch of add, edit and delete operations to positions by the identifiers this call returns. Deel scopes: profile:read, worker:read.',
+			'Returns the positions held by one HRIS profile, optionally within a single organization structure. Use it before editing or removing a profile position with `positions.applyChanges`, which applies a batch of add, edit and delete operations to positions by the identifiers this call returns. Deel scopes: profile:read, worker:read.',
 	},
 	'refundStatements.getBreakdown': {
 		riskLevel: 'read',
@@ -2699,7 +2753,7 @@ export const deelEndpointMeta = {
 	'scopesOfWork.list': {
 		riskLevel: 'read',
 		description:
-			'Lists the Scope of Work templates available to the authenticated organization, so you can pick an existing template to reuse when creating an independent contractor contract with POST /contracts. Deel scope: organizations:read.',
+			'Lists the Scope of Work templates available to the authenticated organization, so you can pick an existing template to reuse when creating an independent contractor contract with `contracts.create`. Beta in Deel: the plugin sends `X-Beta: true`, and Deel may change the route before it becomes stable. Deel scope: organizations:read.',
 	},
 	'screenings.getAml': {
 		riskLevel: 'read',
@@ -2714,7 +2768,7 @@ export const deelEndpointMeta = {
 	'screenings.getVerificationMethod': {
 		riskLevel: 'read',
 		description:
-			'Tells you whether an identity document can go through the automated Veriff flow or needs the manual verification flow. Call it before starting verification so you can choose between creating a Veriff session with POST /rest/veriff/session and submitting a manual verification with POST /rest/screenings/manual-verification. Deel scopes: screenings:read, worker:read.',
+			'Tells you whether an identity document can go through the automated Veriff flow or needs the manual verification flow. Deel scopes: screenings:read, worker:read.',
 	},
 	'secureVault.createFolder': {
 		riskLevel: 'write',
@@ -2746,7 +2800,7 @@ export const deelEndpointMeta = {
 	'secureVault.listItems': {
 		riskLevel: 'read',
 		description:
-			'Lists the folders and files at the root of the Organization Secure Vault. Pass `parent_folder_id` to list the contents of a specific folder instead. Deel scope: organizations:read.',
+			'Lists the folders and files at the root of the Organization Secure Vault. Pass `parent_folder_id` to list the contents of a specific folder instead. Beta in Deel: the plugin sends `X-Beta: true`, and Deel may change the route before it becomes stable. Deel scope: organizations:read.',
 	},
 	'secureVault.updateFolder': {
 		riskLevel: 'write',
@@ -2777,7 +2831,7 @@ export const deelEndpointMeta = {
 	'shiftRates.get': {
 		riskLevel: 'read',
 		description:
-			'Retrieves a shift rate by its external ID. Use it to review the details of a rate before creating shifts that use it; to find the ID, use `GET /rest/v2/time_tracking/shift_rates`. Deel scope: time-tracking:read.',
+			'Retrieves a shift rate by its external ID. Use it to review the details of a rate before creating shifts that use it; to find the ID, use `shiftRates.list`. Deel scope: time-tracking:read.',
 	},
 	'shiftRates.list': {
 		riskLevel: 'read',
@@ -2792,7 +2846,7 @@ export const deelEndpointMeta = {
 	'shifts.create': {
 		riskLevel: 'destructive',
 		description:
-			'Creates categorised shifts, each with a shift type and rate, for a Global Payroll contract, including corrections to shifts already exported to payroll. Shifts are saved first and exported to payroll in the background, so the call returns before the export finishes. To create shifts with only clock-in and clock-out times, use `POST /rest/v2/time_tracking/shifts/raw`. Deel scope: time-tracking:write.',
+			'Creates categorised shifts, each with a shift type and rate, for a Global Payroll contract, including corrections to shifts already exported to payroll. Shifts are saved first and exported to payroll in the background, so the call returns before the export finishes. To create shifts with only clock-in and clock-out times, use `shifts.createRaw`. Deel scope: time-tracking:write.',
 	},
 	'shifts.createRaw': {
 		riskLevel: 'destructive',
@@ -2807,18 +2861,19 @@ export const deelEndpointMeta = {
 	},
 	'shifts.deleteMany': {
 		riskLevel: 'destructive',
+		irreversible: true,
 		description:
 			'Permanently deletes multiple shifts in a single call using their external IDs; once deleted, the shifts cannot be retrieved or modified. Deletion is blocked once the payroll cycle a shift belongs to has closed. The call is all-or-nothing: if any referenced shift has a closed payroll cycle or cannot be found, no shifts are deleted and the request fails. Deel scope: time-tracking:write.',
 	},
 	'shifts.get': {
 		riskLevel: 'read',
 		description:
-			'Retrieves a shift by its external ID. Use it to review a single shift you created before correcting or removing it; to find the ID, use `GET /rest/v2/time_tracking/shifts`. Deel scope: time-tracking:read.',
+			'Retrieves a shift by its external ID. Use it to review a single shift you created before correcting or removing it; to find the ID, use `shifts.list`. Deel scope: time-tracking:read.',
 	},
 	'shifts.list': {
 		riskLevel: 'read',
 		description:
-			'Lists the shifts of your organization. Use it to review or reconcile the shifts of a contract; use `GET /rest/time_tracking/shifts/{external_id}` for a single shift. Only shifts created through this API are included; shifts from integrations or Deel time tracking are not. Deel scope: time-tracking:read.',
+			'Lists the shifts of your organization. Use it to review or reconcile the shifts of a contract; use `shifts.get` for a single shift. Only shifts created through this API are included; shifts from integrations or Deel time tracking are not. Deel scope: time-tracking:read.',
 	},
 	'shifts.update': {
 		riskLevel: 'destructive',
@@ -2828,7 +2883,7 @@ export const deelEndpointMeta = {
 	'tasks.create': {
 		riskLevel: 'destructive',
 		description:
-			'Adds a new task to a contract. Use it to record new work; to change a task that already exists, use PATCH /tasks/{task_id}, and for a one-off payment that is not a task, use POST /contracts/{contract_id}/off-cycle-payments instead. Deel scope: contracts:write.',
+			'Adds a new task to a contract. Use it to record new work; to change a task that already exists, use `tasks.update`, and for a one-off payment that is not a task, use `offCyclePayments.create` instead. Deel scope: contracts:write.',
 	},
 	'tasks.delete': {
 		riskLevel: 'destructive',
@@ -2854,7 +2909,7 @@ export const deelEndpointMeta = {
 	'tasks.update': {
 		riskLevel: 'destructive',
 		description:
-			'Updates an existing task identified by its id, changing only the fields you send. Use it to change a task that was already submitted; to submit new work, use POST /contracts/{contract_id}/tasks instead. Follow-up processing of the update runs asynchronously after the call returns. Deel scope: tasks:write.',
+			'Updates an existing task identified by its id, changing only the fields you send. Use it to change a task that was already submitted; to submit new work, use `tasks.create` instead. Follow-up processing of the update runs asynchronously after the call returns. Deel scope: tasks:write.',
 	},
 	'terminations.cancel': {
 		riskLevel: 'destructive',
@@ -2865,32 +2920,33 @@ export const deelEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Starts the termination of a contractor contract, either immediately or on a future date, in which case the termination stays pending until that date. A pending termination can be cancelled with DELETE /contracts/{contract_id}/terminations before it takes effect, but once it has taken effect this action is irreversible through the public API. Use GET /contracts/termination-reasons to get the reasons to present. Deel scope: contracts:write.',
+			'Starts the termination of a contractor contract, either immediately or on a future date, in which case the termination stays pending until that date. A pending termination can be cancelled with `terminations.cancel` before it takes effect, but once it has taken effect this action is irreversible through the public API. Use `contracts.listTerminationReasons` to get the reasons to present. Deel scope: contracts:write.',
 	},
 	'timeOffPolicies.list': {
 		riskLevel: 'read',
 		description:
-			'Lists the time-off policies of the organization, with the rules of each policy and how many workers are assigned to it. Use it to find the ID of a policy, which you need to see its workers with `GET /rest/time-offs/policy/{policy_id}/assignments`, or to review how policies are configured. Deel scope: time-off:read.',
+			'Lists the time-off policies of the organization, with the rules of each policy and how many workers are assigned to it. Use it to find the ID of a policy, which you need to see its workers with `timeOffPolicies.listAssignments`, or to review how policies are configured. Deel scope: time-off:read.',
 	},
 	'timeOffPolicies.listAssignments': {
 		riskLevel: 'read',
 		description:
-			'Lists the workers currently assigned to a time-off policy. Use it to check which workers a policy covers; to find the ID of a policy, use `GET /rest/time-offs/policy`. Deel scope: time-off:read.',
+			'Lists the workers currently assigned to a time-off policy. Use it to check which workers a policy covers; to find the ID of a policy, use `timeOffPolicies.list`. Deel scope: time-off:read.',
 	},
 	'timeOffPolicies.listForProfile': {
 		riskLevel: 'read',
 		description:
-			'Returns the time-off policies assigned to a worker, with the rules of each policy and whether a request under it needs an attachment, a description or custom field answers. Use it before creating a time-off request to know what the request must include; for the balances of the worker use `GET /rest/time_offs/profile/{hris_profile_id}/entitlements`. Deel scope: time-off:read.',
+			'Returns the time-off policies assigned to a worker, with the rules of each policy and whether a request under it needs an attachment, a description or custom field answers. Use it before creating a time-off request to know what the request must include; for the balances of the worker use `timeOffs.getEntitlements`. Deel scope: time-off:read.',
 	},
 	'timeOffs.cancel': {
 		riskLevel: 'destructive',
+		irreversible: true,
 		description:
 			'Cancels the time-off request identified by time_off_id. Use this when a previously submitted or approved time off needs to be withdrawn. This action immediately sets the request to CANCELED regardless of its current status and cannot be reversed. Deel scopes: time-off:write, worker:write.',
 	},
 	'timeOffs.create': {
 		riskLevel: 'destructive',
 		description:
-			'Creates a time-off request for a worker under a policy; without a status it is created as approved. Use `POST /rest/time_offs/validate` first to check the request without creating it. A request created as REQUESTED stays pending until it is reviewed with `POST /rest/time_offs/review`, or handled through the Deel approval flow when you opt into it. Deel scopes: time-off:write, worker:write.',
+			'Creates a time-off request for a worker under a policy; without a status it is created as approved. Use `timeOffs.validate` first to check the request without creating it. A request created as REQUESTED stays pending until it is reviewed with `timeOffs.review`, or handled through the Deel approval flow when you opt into it. Deel scopes: time-off:write, worker:write.',
 	},
 	'timeOffs.downloadAttachment': {
 		riskLevel: 'read',
@@ -2905,30 +2961,31 @@ export const deelEndpointMeta = {
 	'timeOffs.list': {
 		riskLevel: 'read',
 		description:
-			"Returns time-off requests across the entire authenticated organization; to list a single worker's requests, use GET /rest/time_offs/profile/{hris_profile_id} instead. Intended for bulk synchronization or auditing into an external HRIS, payroll, or reporting system. Only requests belonging to workers with an active primary employment are returned, and pending requests are included alongside approved and closed ones unless you filter by status. Deel scope: time-off:read.",
+			"Returns time-off requests across the entire authenticated organization; to list a single worker's requests, use `timeOffs.listForProfile` instead. Intended for bulk synchronization or auditing into an external HRIS, payroll, or reporting system. Only requests belonging to workers with an active primary employment are returned, and pending requests are included alongside approved and closed ones unless you filter by status. Deel scope: time-off:read.",
 	},
 	'timeOffs.listDailies': {
 		riskLevel: 'read',
 		description:
-			'Returns working, non-working and holiday days over a date range for many workers in one call, based on each worker schedule and holidays, or holidays only when queried by country. Use it when you need several workers or country-level holidays in one call rather than a single worker schedule. It does not return time-off requests, which GET /rest/time_offs returns. Deel scope: time-off:read.',
+			'Returns working, non-working and holiday days over a date range for many workers in one call, based on each worker schedule and holidays, or holidays only when queried by country. Use it when you need several workers or country-level holidays in one call rather than a single worker schedule. It does not return time-off requests, which `timeOffs.list` returns. Deel scope: time-off:read.',
 	},
 	'timeOffs.listEvents': {
 		riskLevel: 'read',
 		description:
-			'Returns the parental-leave events linked to the time-off requests of a worker, which carry the birth or adoption context behind that leave. Use it when you need the parental-leave event behind a worker request; the requests themselves come from GET /rest/time_offs/profile/{hris_profile_id}. Only parental-leave events are currently supported. Deel scope: time-off:read.',
+			'Returns the parental-leave events linked to the time-off requests of a worker, which carry the birth or adoption context behind that leave. Use it when you need the parental-leave event behind a worker request; the requests themselves come from `timeOffs.listForProfile`. Only parental-leave events are currently supported. Deel scope: time-off:read.',
 	},
 	'timeOffs.listForProfile': {
 		riskLevel: 'read',
 		description:
-			"Use this endpoint to retrieve a specific worker's time-off history or upcoming requests — e.g. to build a worker-facing view, check availability before scheduling, or reconcile attendance during payroll. Unlike GET /rest/time_offs, which lists requests org-wide, this scopes to a single hris_profile_id. Deel scope: time-off:read.",
+			"Use this endpoint to retrieve a specific worker's time-off history or upcoming requests — e.g. to build a worker-facing view, check availability before scheduling, or reconcile attendance during payroll. Unlike `timeOffs.list`, which lists requests org-wide, this scopes to a single hris_profile_id. Deel scope: time-off:read.",
 	},
 	'timeOffs.listValidationTemplates': {
 		riskLevel: 'read',
 		description:
-			'Use this endpoint to see the leave types that Deel supports in a country and the rules a policy of each type must follow. Call it before you set up time-off policies for workers in a new country, or to show the available leave types and their limits in an external HRIS. Only published templates are returned. The templates are country rules, not the policies of your organization: to get the policies of one worker, use GET /rest/time_offs/profile/{hris_profile_id}/policies. Deel scope: time-off:read.',
+			'Use this endpoint to see the leave types that Deel supports in a country and the rules a policy of each type must follow. Call it before you set up time-off policies for workers in a new country, or to show the available leave types and their limits in an external HRIS. Only published templates are returned. The templates are country rules, not the policies of your organization: to get the policies of one worker, use `timeOffPolicies.listForProfile`. Deel scope: time-off:read.',
 	},
 	'timeOffs.review': {
 		riskLevel: 'destructive',
+		irreversible: true,
 		description:
 			'Approves or rejects a batch of time-off requests in a single call. The desired status must be either APPROVED or REJECTED for each entry. Only time-offs currently in REQUESTED status can be reviewed; entries in any other status are returned as not reviewed. Rejecting a time-off request is irreversible: once rejected, its status cannot be changed through this API. The response distinguishes successfully processed requests from those that encountered errors. Deel scope: time-off:write.',
 	},
@@ -2950,54 +3007,59 @@ export const deelEndpointMeta = {
 	'timeTracking.listInterpretedHours': {
 		riskLevel: 'read',
 		description:
-			'Returns the interpreted approved hours in one of two forms. Cycle form (contract_ids and payroll_event_id): the shifts of a payroll cycle for the given contracts, one page of whole shifts at a time; pass next_cursor back as cursor to read the next page, which is null on the last page. Shift form (contract_id and shift_ids): the named shifts of one contract in one response. Each shift lists its pay lines (category, amount, unit, rate) and whether it was approved on time or late. Deel scope: time-tracking:read.',
+			'Returns the interpreted approved hours in one of two forms. Cycle form (contract_ids and payroll_event_id): the shifts of a payroll cycle for the given contracts, one page of whole shifts at a time; pass next_cursor back as cursor to read the next page, which is null on the last page. Shift form (contract_id and shift_ids): the named shifts of one contract in one response. Each shift lists its pay lines (category, amount, unit, rate) and whether it was approved on time or late. Beta in Deel: the plugin sends `X-Beta: true`, and Deel may change the route before it becomes stable. Deel scope: time-tracking:read.',
 	},
 	'timeTrackingProjects.assignContracts': {
 		riskLevel: 'write',
 		description:
-			'Assigns the project to up to 100 contracts, so their workers can record shifts against it. All or nothing: if any contract cannot take it, nothing is assigned. Contracts already assigned are kept, so a retry gets the same answer. Deel scope: time-tracking:write.',
+			'Assigns the project to up to 100 contracts, so their workers can record shifts against it. All or nothing: if any contract cannot take it, nothing is assigned. Contracts already assigned are kept, so a retry gets the same answer. Beta in Deel: the plugin sends `X-Beta: true`, and Deel may change the route before it becomes stable. Deel scope: time-tracking:write.',
 	},
 	'timeTrackingProjects.create': {
 		riskLevel: 'write',
 		description:
-			'Creates a project from an external system, with the same rules as a project created in Settings. It is assigned to no contract: assign it through the contracts sub-collection before shifts can use it. Deel scope: time-tracking:write.',
+			'Creates a project from an external system, with the same rules as a project created in Settings. It is assigned to no contract: assign it through the contracts sub-collection before shifts can use it. Beta in Deel: the plugin sends `X-Beta: true`, and Deel may change the route before it becomes stable. Deel scope: time-tracking:write.',
 	},
 	'timeTrackingProjects.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Archives the project and removes it from every contract, so no new shift can use it; existing shifts keep it. This action cannot be undone. Deleting a project already deleted succeeds again and changes nothing. Deel scope: time-tracking:write.',
+			'Archives the project and removes it from every contract, so no new shift can use it; existing shifts keep it. This action cannot be undone. Deleting a project already deleted succeeds again and changes nothing. Beta in Deel: the plugin sends `X-Beta: true`, and Deel may change the route before it becomes stable. Deel scope: time-tracking:write.',
 	},
 	'timeTrackingProjects.get': {
 		riskLevel: 'read',
 		description:
-			"Retrieves one project, archived ones included, such as the project a shift's project_id points to. Worker tokens get only the active projects assigned to their own contracts. Deel scopes: time-tracking:read, worker:read.",
+			"Retrieves one project, archived ones included, such as the project a shift's project_id points to. Beta in Deel: the plugin sends `X-Beta: true`, and Deel may change the route before it becomes stable. Deel scopes: time-tracking:read, worker:read.",
 	},
 	'timeTrackingProjects.list': {
 		riskLevel: 'read',
 		description:
-			"Lists the organization's projects, active ones by default, to keep a project catalogue in an ERP or PSA in sync with Deel. Worker tokens see only the active projects assigned to their own contracts, to pick a shift's project_id. Deel scopes: time-tracking:read, worker:read.",
+			"Lists the organization's projects, active ones by default, to keep a project catalogue in an ERP or PSA in sync with Deel. Beta in Deel: the plugin sends `X-Beta: true`, and Deel may change the route before it becomes stable. Deel scopes: time-tracking:read, worker:read.",
 	},
 	'timeTrackingProjects.listContracts': {
 		riskLevel: 'read',
 		description:
-			'Lists the contracts a project is assigned to, with the date each was assigned, to check which workers can record time against it. An archived project has none. Deel scope: time-tracking:read.',
+			'Lists the contracts a project is assigned to, with the date each was assigned, to check which workers can record time against it. An archived project has none. Beta in Deel: the plugin sends `X-Beta: true`, and Deel may change the route before it becomes stable. Deel scope: time-tracking:read.',
 	},
 	'timeTrackingProjects.removeContract': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Removes the project from one contract when its worker stops working on it, such as when they leave the project in your ERP or PSA, so new shifts on that contract can no longer use it; existing shifts keep it. Removing it from a contract it is not on succeeds and changes nothing. Deel scope: time-tracking:write.',
+			'Removes the project from one contract when its worker stops working on it, such as when they leave the project in your ERP or PSA, so new shifts on that contract can no longer use it; existing shifts keep it. Removing it from a contract it is not on succeeds and changes nothing. Beta in Deel: the plugin sends `X-Beta: true`, and Deel may change the route before it becomes stable. Deel scope: time-tracking:write.',
 	},
 	'timeTrackingProjects.update': {
 		riskLevel: 'write',
 		description:
-			"Changes a project's title, description or external_id; fields not sent keep their value and its contracts are not touched. An archived project cannot change. Deel scope: time-tracking:write.",
+			"Changes a project's title, description or external_id; fields not sent keep their value and its contracts are not touched. An archived project cannot change. Beta in Deel: the plugin sends `X-Beta: true`, and Deel may change the route before it becomes stable. Deel scope: time-tracking:write.",
+	},
+	'timeTrackingTimesheets.downloadFile': {
+		riskLevel: 'read',
+		description:
+			'Reads the timesheet with its file details and returns the uploaded file. Deel answers with a pre-signed S3 link; the plugin downloads the file and returns it, never the link. Deel scope: time-tracking:read.',
 	},
 	'timeTrackingTimesheets.get': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
-			'Retrieves a timesheet by `timesheet_id`, including its submission, review, and processing status. Pass `expand=file_data` to include file name and download URL in the response. The answer carries pre-signed links to the uploaded file (`file_data.download_url`), valid for minutes; anyone holding one can open the file, and Deel has no other route to it, so this read is rated destructive: with a permission policy set, it waits for approval. Deel scope: time-tracking:read.',
+			"Retrieves a timesheet by `timesheet_id`, including its submission, review, and processing status. Pass `expand=file_data` to include file name and download URL in the response. The file's `download_url` (a signed link that expires within minutes) is left out of the answer; timeTrackingTimesheets.downloadFile returns the file itself. Deel scope: time-tracking:read.",
 	},
 	'timeTrackingTimesheets.review': {
 		riskLevel: 'destructive',
@@ -3012,7 +3074,7 @@ export const deelEndpointMeta = {
 	'timesheetPresets.create': {
 		riskLevel: 'write',
 		description:
-			'Attaches one existing root preset to one work statement, creating a contract-level hourly report preset. Requires contracts.edit on the work statement, and each work statement and root preset pair can be attached only once. To create a root preset use POST /timesheets/root-presets, or to change an attached preset use PATCH /timesheets/presets/{preset_id}. Deel scope: timesheets:write.',
+			'Attaches one existing root preset to one work statement, creating a contract-level hourly report preset. Requires contracts.edit on the work statement, and each work statement and root preset pair can be attached only once. To create a root preset use `timesheetPresets.createRoot`, or to change an attached preset use `timesheetPresets.update`. Deel scope: timesheets:write.',
 	},
 	'timesheetPresets.createRoot': {
 		riskLevel: 'write',
@@ -3028,12 +3090,12 @@ export const deelEndpointMeta = {
 	'timesheetPresets.get': {
 		riskLevel: 'read',
 		description:
-			'Retrieves one contract-level hourly report preset, with its root preset details, when you already hold its id. Only active presets are found, and contracts.view_sensitive is needed on the work statement of the preset. To browse the presets of a contract use GET /contracts/{contract_id}/timesheets/presets, and for a root preset template use GET /timesheets/root-presets/{root_preset_id}. Deel scope: timesheets:read.',
+			'Retrieves one contract-level hourly report preset, with its root preset details, when you already hold its id. Only active presets are found, and contracts.view_sensitive is needed on the work statement of the preset. To browse the presets of a contract use `timesheetPresets.listForContract`, and for a root preset template use `timesheetPresets.getRoot`. Deel scope: timesheets:read.',
 	},
 	'timesheetPresets.getRoot': {
 		riskLevel: 'read',
 		description:
-			'Retrieves a single hourly report root preset from your organization when you already know which one you need. Use it to inspect that root preset after choosing it from GET /timesheets/root-presets; it does not return presets already attached to a contract. Deel scope: timesheets:read.',
+			'Retrieves a single hourly report root preset from your organization when you already know which one you need. Use it to inspect that root preset after choosing it from `timesheetPresets.listRoot`; it does not return presets already attached to a contract. Deel scope: timesheets:read.',
 	},
 	'timesheetPresets.listForContract': {
 		riskLevel: 'read',
@@ -3043,7 +3105,7 @@ export const deelEndpointMeta = {
 	'timesheetPresets.listRoot': {
 		riskLevel: 'read',
 		description:
-			'Lists the active hourly report root presets in your organization, which are the templates that can be attached to contract work statements. Use it to find the root preset to attach. Use GET /timesheets/root-presets/{root_preset_id} when you already know which one you need. Deel scope: timesheets:read.',
+			'Lists the active hourly report root presets in your organization, which are the templates that can be attached to contract work statements. Use it to find the root preset to attach. Use `timesheetPresets.getRoot` when you already know which one you need. Deel scope: timesheets:read.',
 	},
 	'timesheetPresets.update': {
 		riskLevel: 'write',
@@ -3061,6 +3123,11 @@ export const deelEndpointMeta = {
 		description:
 			'Permanently deletes a timesheet entry. An optional `reason` query parameter may be provided to record the rationale for deletion. Deel scope: timesheets:write.',
 	},
+	'timesheets.downloadAttachment': {
+		riskLevel: 'read',
+		description:
+			"Finds the timesheet entry in the contract's timesheets (Deel has no single-entry route that carries the attachment; the filters narrow the search) and returns its attached file. Deel answers with a time-limited link; the plugin downloads the file and returns it, never the link. Deel scope: timesheets:read.",
+	},
 	'timesheets.get': {
 		riskLevel: 'read',
 		description:
@@ -3069,12 +3136,12 @@ export const deelEndpointMeta = {
 	'timesheets.list': {
 		riskLevel: 'read',
 		description:
-			'Lists timesheet entries across all contracts you can access, for a cross-contract view. Organization admins get the organization-wide set, while other callers get only the entries they can access. To stay within one contract use GET /contracts/{contract_id}/timesheets, or use GET /timesheets/{timesheet_id} when you already have an id. Deel scope: timesheets:read.',
+			"Lists timesheet entries across all contracts you can access, for a cross-contract view. Organization admins get the organization-wide set, while other callers get only the entries they can access. To stay within one contract use `timesheets.listForContract`, or use `timesheets.get` when you already have an id. The attachments' `download_url` (a signed link that expires within minutes) is left out of the answer; timesheets.downloadAttachment returns the file itself. Deel scope: timesheets:read.",
 	},
 	'timesheets.listForContract': {
 		riskLevel: 'read',
 		description:
-			'Lists the timesheet entries of one contract, for when you already know the contract. It applies the same access rules as GET /timesheets, which is the cross-contract list. Use GET /timesheets/{timesheet_id} when you already have an id. Deel scope: timesheets:read.',
+			"Lists the timesheet entries of one contract, for when you already know the contract. It applies the same access rules as `timesheets.list`, which is the cross-contract list. Use `timesheets.get` when you already have an id. The attachments' `download_url` (a signed link that expires within minutes) is left out of the answer; timesheets.downloadAttachment returns the file itself. Deel scope: timesheets:read.",
 	},
 	'timesheets.review': {
 		riskLevel: 'destructive',
@@ -3094,7 +3161,7 @@ export const deelEndpointMeta = {
 	'users.get': {
 		riskLevel: 'read',
 		description:
-			"Fetch one worker's SCIM-formatted user profile by their HRIS profile ID. Reach for this when an identity provider or other SCIM client already holds the profile ID; to look users up by email, use the SCIM list endpoint `GET /scim/Users` instead.",
+			"Fetch one worker's SCIM-formatted user profile by their HRIS profile ID. Reach for this when an identity provider or other SCIM client already holds the profile ID.",
 	},
 	'users.list': {
 		riskLevel: 'read',
@@ -3125,7 +3192,7 @@ export const deelEndpointMeta = {
 	'webhooks.get': {
 		riskLevel: 'read',
 		description:
-			"Retrieves the full configuration of a single webhook subscription by its id, including its signing key for verifying incoming payload signatures. Use this to check the current status and events of a subscription before updating it via PATCH or deleting it via DELETE /rest/webhooks/{id}. The subscription's signing key is not returned: the plugin passes it to the `onSigningKey` option. Deel scope: webhooks:read.",
+			"Retrieves the full configuration of a single webhook subscription by its id, including its signing key for verifying incoming payload signatures. Use this to check the current status and events of a subscription before updating it via PATCH or deleting it via `webhooks.delete`. The subscription's signing key is not returned: the plugin passes it to the `onSigningKey` option. Deel scope: webhooks:read.",
 	},
 	'webhooks.list': {
 		riskLevel: 'read',
@@ -3135,12 +3202,12 @@ export const deelEndpointMeta = {
 	'webhooks.listEventTypes': {
 		riskLevel: 'read',
 		description:
-			'Lists the catalog of webhook event types available on the platform. Use this to discover valid event identifiers before populating the events array when creating a webhook via POST /rest/webhooks or updating one via PATCH /rest/webhooks/{id}. Deel scope: webhooks:read.',
+			'Lists the catalog of webhook event types available on the platform. Use this to discover valid event identifiers before populating the events array when creating a webhook via `webhooks.create` or updating one via `webhooks.update`. Deel scope: webhooks:read.',
 	},
 	'webhooks.update': {
 		riskLevel: 'destructive',
 		description:
-			"Updates one or more fields of an existing webhook subscription without recreating it — for example, enabling or disabling delivery, changing the events it is subscribed to, or opting it in to also receive events from child organizations. Use this after creating a webhook via POST /rest/webhooks whenever its configuration needs to change. Changing the URL or events changes where this organization's events go, so the call is rated destructive: with a permission policy set, it waits for approval. The signing key is not returned: the plugin passes it to the `onSigningKey` option. Deel scope: webhooks:write.",
+			"Updates one or more fields of an existing webhook subscription without recreating it — for example, enabling or disabling delivery, changing the events it is subscribed to, or opting it in to also receive events from child organizations. Use this after creating a webhook via `webhooks.create` whenever its configuration needs to change. Changing the URL or events changes where this organization's events go, so the call is rated destructive: with a permission policy set, it waits for approval. The signing key is not returned: the plugin passes it to the `onSigningKey` option. Deel scope: webhooks:write.",
 	},
 	'workStatementPaymentPolicies.create': {
 		riskLevel: 'destructive',
@@ -3161,7 +3228,7 @@ export const deelEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a worker relation type that is identified by its Deel type id. Use it when you hold the Deel type id; DELETE /hris/worker_relations/types/external/{external_id}, which deletes the type by its external id, is the alternative when the type is tracked by your own external id. This action is irreversible. Deel scope: organizations:write.',
+			'Deletes a worker relation type that is identified by its Deel type id. Use it when you hold the Deel type id; `workerRelationTypes.deleteByExternalId`, which deletes the type by its external id, is the alternative when the type is tracked by your own external id. This action is irreversible. Deel scope: organizations:write.',
 	},
 	'workerRelationTypes.deleteByExternalId': {
 		riskLevel: 'destructive',
@@ -3214,7 +3281,7 @@ export const deelEndpointMeta = {
 	'workerRelations.listByExternalId': {
 		riskLevel: 'read',
 		description:
-			'Lists the parent and child worker relations of a profile that is identified by its external id, with external ids included alongside the Deel ids. Use it when your system holds the external id rather than the Deel id; to look the profile up by its Deel id, use GET /hris/worker_relations/profile/{hris_profile_oid} instead, which lists the same relations for a profile addressed by its Deel id. Deel scope: profile:read.',
+			'Lists the parent and child worker relations of a profile that is identified by its external id, with external ids included alongside the Deel ids. Use it when your system holds the external id rather than the Deel id; to look the profile up by its Deel id, use `workerRelations.list` instead, which lists the same relations for a profile addressed by its Deel id. Deel scope: profile:read.',
 	},
 	'workerRelations.setChild': {
 		riskLevel: 'destructive',

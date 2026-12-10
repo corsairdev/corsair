@@ -12,7 +12,7 @@ Part of the [Deel API reference](/plugins/deel/api), which lists every operation
 
 `gpWorkers.addAdditionalInformation`
 
-Use this endpoint to provide the country-specific additional information a Global Payroll worker contract needs before payroll can run, typically right after the contract is created, for example tax identifiers, marital status or bank-related declarations. Send the values under `data`, keyed by the additional-information fields defined for the contract country (see `GET /rest/forms/gp/worker-additional-fields/{country_code}`). For fields the organization has configured as effective-dated, supply a date in `effective_dates` (`YYYY-MM-DD`) when setting a new value: today or a past date applies immediately, a future date schedules the change. Unchanged values and clears need no date. Deel scope: people:write.
+Use this endpoint to provide the country-specific additional information a Global Payroll worker contract needs before payroll can run, typically right after the contract is created, for example tax identifiers, marital status or bank-related declarations. Send the values under `data`, keyed by the additional-information fields defined for the contract country (see `forms.getGpWorkerFields`). For fields the organization has configured as effective-dated, supply a date in `effective_dates` (`YYYY-MM-DD`) when setting a new value: today or a past date applies immediately, a future date schedules the change. Unchanged values and clears need no date. Deel scope: people:write.
 
 **Risk:** `destructive`
 
@@ -148,7 +148,7 @@ await corsair.deel.api.gpWorkers.getBankGuide({ worker_id: '651c8605-5bb8-5f8e-b
 
 `gpWorkers.listBanks`
 
-Returns the bank accounts of a worker across all Global Payroll contracts of that worker that have not been terminated. Use it when you start from the worker rather than a specific contract; to see the accounts of one contract only, use GET /gp/contracts/&#123;contract_id&#125;/banks instead. Use the result to show the worker where their salary is paid, or to find the `bank_id` to update. Deel scope: people:read.
+Returns the bank accounts of a worker across all Global Payroll contracts of that worker that have not been terminated. Use it when you start from the worker rather than a specific contract; to see the accounts of one contract only, use `gpContracts.listBanks` instead. Use the result to show the worker where their salary is paid, or to find the `bank_id` to update. Deel scope: people:read.
 
 **Risk:** `read`
 
@@ -179,10 +179,8 @@ await corsair.deel.api.gpWorkers.listBanks({ worker_id: '651c8605-5bb8-5f8e-b951
   email?: string | null,
   phone?: string | null,
   postal?: string | null,
-  bank_code?: string | null,
   bank_name?: string | null,
   full_name?: string | null,
-  branch_code?: string | null,
   account_type?: string | null,
   country_code?: string | null,
   address_line1?: string | null,
@@ -334,7 +332,7 @@ await corsair.deel.api.gpWorkers.terminate({
 
 `gpWorkers.updateAdditionalInformation`
 
-Use this endpoint to correct or change country-specific additional information already held on a Global Payroll worker contract, for example after the worker reports a new marital status or a tax identifier changes. Only the fields sent under `data` are modified; everything else is left untouched. Field keys must belong to the additional-information fields defined for the contract country (see `GET /rest/forms/gp/worker-additional-fields/{country_code}`). Deel scope: people:write.
+Use this endpoint to correct or change country-specific additional information already held on a Global Payroll worker contract, for example after the worker reports a new marital status or a tax identifier changes. Only the fields sent under `data` are modified; everything else is left untouched. Field keys must belong to the additional-information fields defined for the contract country (see `forms.getGpWorkerFields`). Deel scope: people:write.
 
 **Risk:** `destructive`
 
@@ -509,7 +507,7 @@ await corsair.deel.api.gpWorkers.updateCompensation({
 
 `gpWorkers.updateEmployeeInformation`
 
-Updates the employee number recorded for a Global Payroll worker. Use it when only the employee number needs to change; to change the home address, use PATCH /gp/workers/&#123;worker_id&#125;/address, and to change the country-specific contract details of the worker, use PATCH /gp/workers/contracts/&#123;contract_id&#125;/additional-information. Deel scope: people:write.
+Updates the employee number recorded for a Global Payroll worker. Use it when only the employee number needs to change; to change the home address, use `gpWorkers.updateAddress`, and to change the country-specific contract details of the worker, use `gpWorkers.updateAdditionalInformation`. Deel scope: people:write.
 
 **Risk:** `destructive`
 

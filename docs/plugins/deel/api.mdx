@@ -8,7 +8,7 @@ description: "API reference for the Deel plugin in Corsair: every `deel.api.*` o
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
-Deel has 400 operations, too many for one page, so each resource has its own page. The tables below list every operation and link to its reference.
+Deel has 407 operations, too many for one page, so each resource has its own page. The tables below list every operation and link to its reference.
 
 ## Adjustments
 
@@ -41,7 +41,7 @@ Reference: [Ats Applications](/plugins/deel/api/ats-applications)
 | [`atsApplications.create`](/plugins/deel/api/ats-applications#create) | `write` | Creates an application that links an existing candidate to an existing job. |
 | [`atsApplications.get`](/plugins/deel/api/ats-applications#get) | `read` | Retrieves one ATS application by application_id, including its full interview-stage timeline — when it entered and left each stage and who… |
 | [`atsApplications.list`](/plugins/deel/api/ats-applications#list) | `read` | Use this endpoint to track where candidates sit in the hiring pipeline and to surface stalled applications that need follow-up — for… |
-| [`atsApplications.moveToStage`](/plugins/deel/api/ats-applications#movetostage) | `write` | Moves an application to a stage of its job's interview plan, or records a stage it already went through without changing its current stage. |
+| [`atsApplications.moveToStage`](/plugins/deel/api/ats-applications#movetostage) | `destructive` | Moves an application to a stage of its job's interview plan, or records a stage it already went through without changing its current stage. |
 | [`atsApplications.sendInterviewBookingLink`](/plugins/deel/api/ats-applications#sendinterviewbookinglink) | `destructive` | Emails the candidate the link to book an interview that is waiting to be scheduled, or sends it again, with a chosen email template or the… |
 | [`atsApplications.update`](/plugins/deel/api/ats-applications#update) | `write` | Updates an existing application. |
 
@@ -59,6 +59,7 @@ Reference: [Ats Attachments](/plugins/deel/api/ats-attachments)
 
 | Operation | Risk | Summary |
 |-----------|------|---------|
+| [`atsAttachments.download`](/plugins/deel/api/ats-attachments#download) | `read` | Finds the file among the attachments of the candidate, offer or job activity and returns it (a CV, an offer letter). |
 | [`atsAttachments.list`](/plugins/deel/api/ats-attachments#list) | `read` | Lists the files attached to an ATS candidate, offer or job activity. |
 
 ## Ats Candidates
@@ -147,7 +148,7 @@ Reference: [Ats Jobs](/plugins/deel/api/ats-jobs)
 
 | Operation | Risk | Summary |
 |-----------|------|---------|
-| [`atsJobs.create`](/plugins/deel/api/ats-jobs#create) | `write` | Creates a new job in the ATS. |
+| [`atsJobs.create`](/plugins/deel/api/ats-jobs#create) | `destructive` | Creates a new job in the ATS. |
 | [`atsJobs.list`](/plugins/deel/api/ats-jobs#list) | `read` | Lists the jobs of the organization together with every stage of their interview plans. |
 | [`atsJobs.listActivities`](/plugins/deel/api/ats-jobs#listactivities) | `read` | Returns the activities (interviews, emails, evaluations, exercises, questionnaires, documents) configured on the stages of the job… |
 | [`atsJobs.listInterviewPlanStages`](/plugins/deel/api/ats-jobs#listinterviewplanstages) | `read` | Returns the interview plan of a job in pipeline order, with how many applications are in each stage now and how many have ever reached it. |
@@ -230,9 +231,9 @@ Reference: [Contracts](/plugins/deel/api/contracts)
 | [`contracts.amend`](/plugins/deel/api/contracts#amend) | `destructive` | Submits an amendment to modify the details of an existing contract. |
 | [`contracts.cancelInvitation`](/plugins/deel/api/contracts#cancelinvitation) | `destructive` | Removes the active signing invitation from a contract to allow a new invitation to be issued to the worker. |
 | [`contracts.create`](/plugins/deel/api/contracts#create) | `destructive` | Creates a new contractor contract and returns it with its assigned `id`. |
-| [`contracts.get`](/plugins/deel/api/contracts#get) | `read` | Retrieves the full record of a single contract once you know its ID, typically after finding it with GET /contracts, which returns only… |
+| [`contracts.get`](/plugins/deel/api/contracts#get) | `read` | Retrieves the full record of a single contract once you know its ID, typically after finding it with `contracts.list`, which returns only… |
 | [`contracts.getAdditionalInfo`](/plugins/deel/api/contracts#getadditionalinfo) | `read` | Returns the values a worker submitted for the country-specific additional-information fields on a contract - details local law requires… |
-| [`contracts.getInviteLink`](/plugins/deel/api/contracts#getinvitelink) | `read` | Returns a link for the invited worker to open the contract, for a client caller on a contract that has an invited worker email and no… |
+| [`contracts.getInviteLink`](/plugins/deel/api/contracts#getinvitelink) | `destructive` | Returns a link for the invited worker to open the contract, for a client caller on a contract that has an invited worker email and no… |
 | [`contracts.list`](/plugins/deel/api/contracts#list) | `read` | Lists contract summaries for the organization, for finding contracts that match given criteria or browsing them in bulk. |
 | [`contracts.listAmendments`](/plugins/deel/api/contracts#listamendments) | `read` | Returns the amendments of a contract. |
 | [`contracts.listPaymentCycles`](/plugins/deel/api/contracts#listpaymentcycles) | `read` | Retrieves only the payment cycles of a contract, without the rest of the contract record. |
@@ -241,7 +242,7 @@ Reference: [Contracts](/plugins/deel/api/contracts)
 | [`contracts.sendInvitation`](/plugins/deel/api/contracts#sendinvitation) | `destructive` | Sends a signing invitation email to a worker for the specified contract, setting their email as the expected signer. |
 | [`contracts.setExternalId`](/plugins/deel/api/contracts#setexternalid) | `write` | Sets an external identifier. |
 | [`contracts.sign`](/plugins/deel/api/contracts#sign) | `destructive` · irreversible | Signs a contract on behalf of the client (employer), advancing the contract through the hiring workflow. |
-| [`contracts.uploadDocument`](/plugins/deel/api/contracts#uploaddocument) | `write` | Uploads a file and attaches it as a document to the specified contract by creating an amendment with the attachment. |
+| [`contracts.uploadDocument`](/plugins/deel/api/contracts#uploaddocument) | `destructive` | Uploads a file and attaches it as a document to the specified contract by creating an amendment with the attachment. |
 
 ## Contract Templates
 
@@ -293,7 +294,7 @@ Reference: [Eor Amendments](/plugins/deel/api/eor-amendments)
 | [`eorAmendments.getPdf`](/plugins/deel/api/eor-amendments#getpdf) | `read` | Generates a secure, time-limited download URL for the PDF of a specific EOR contract amendment. |
 | [`eorAmendments.getValidationSettings`](/plugins/deel/api/eor-amendments#getvalidationsettings) | `read` | Returns the validation settings for all available amendment data points on an EOR contract, optionally scoped to a specific employment… |
 | [`eorAmendments.list`](/plugins/deel/api/eor-amendments#list) | `read` | Use this to review the change history of an EOR contract, or to find an amendment and check its status before you retrieve, update, accept… |
-| [`eorAmendments.update`](/plugins/deel/api/eor-amendments#update) | `destructive` | Applies a partial update to a specific EOR contract amendment. |
+| [`eorAmendments.update`](/plugins/deel/api/eor-amendments#update) | `destructive` · irreversible | Applies a partial update to a specific EOR contract amendment. |
 | [`eorAmendments.validate`](/plugins/deel/api/eor-amendments#validate) | `read` | Validates amendment data points for a given contract against any external validation rules before an amendment is submitted. |
 
 ## Eor Contracts
@@ -322,10 +323,11 @@ Reference: [Eor Hiring](/plugins/deel/api/eor-hiring)
 | Operation | Risk | Summary |
 |-----------|------|---------|
 | [`eorHiring.calculateCost`](/plugins/deel/api/eor-hiring#calculatecost) | `read` | Calculates the total employment cost for an EOR arrangement in a specified country, returning a breakdown that includes employer costs… |
+| [`eorHiring.downloadBenefitAttachment`](/plugins/deel/api/eor-hiring#downloadbenefitattachment) | `read` | Reads the benefits Deel offers for the hire (same inputs as eorHiring.listBenefits) and returns the provider or plan attachment with this… |
 | [`eorHiring.getAdditionalCosts`](/plugins/deel/api/eor-hiring#getadditionalcosts) | `read` | Returns the allowances and non-statutory additional costs available for inclusion in an EOR contract quote for the specified country. |
 | [`eorHiring.getHiringGuide`](/plugins/deel/api/eor-hiring#gethiringguide) | `read` | Returns country-specific hiring guide data — including salary requirements, holidays, probation terms, health insurance, and currency — for… |
 | [`eorHiring.getStartDate`](/plugins/deel/api/eor-hiring#getstartdate) | `read` | Returns the earliest allowed start date for a new EOR contract quote based on the specified employment country, nationality, and visa… |
-| [`eorHiring.listBenefits`](/plugins/deel/api/eor-hiring#listbenefits) | `destructive` | Returns benefits available in a specific country, scoped by work visa requirement, weekly work hours, employment type, team, and legal… |
+| [`eorHiring.listBenefits`](/plugins/deel/api/eor-hiring#listbenefits) | `read` | Returns benefits available in a specific country, scoped by work visa requirement, weekly work hours, employment type, team, and legal… |
 
 ## Eor Job Scopes
 
@@ -348,7 +350,7 @@ Reference: [Eor Offboarding](/plugins/deel/api/eor-offboarding)
 | [`eorOffboarding.listRestrictedDates`](/plugins/deel/api/eor-offboarding#listrestricteddates) | `read` | Returns the country-specific dates, such as weekends and public holidays, on which the offboarding of an EOR contract cannot end. |
 | [`eorOffboarding.listTimeOffs`](/plugins/deel/api/eor-offboarding#listtimeoffs) | `read` | Returns the time off the employee on a contract has already taken and has scheduled, which is the time off information an offboarding… |
 | [`eorOffboarding.requestResignation`](/plugins/deel/api/eor-offboarding#requestresignation) | `destructive` · irreversible | Initiates a resignation request for an EOR contract. |
-| [`eorOffboarding.reviewResignationPto`](/plugins/deel/api/eor-offboarding#reviewresignationpto) | `destructive` | Submits PTO details for a resignation request, triggers related notifications, and finalizes the PTO review step. |
+| [`eorOffboarding.reviewResignationPto`](/plugins/deel/api/eor-offboarding#reviewresignationpto) | `destructive` · irreversible | Submits PTO details for a resignation request, triggers related notifications, and finalizes the PTO review step. |
 | [`eorOffboarding.signOff`](/plugins/deel/api/eor-offboarding#signoff) | `destructive` · irreversible | Submits a client sign-off decision—approval or change request—for the offboarding documents of a specific contract during the client… |
 | [`eorOffboarding.terminate`](/plugins/deel/api/eor-offboarding#terminate) | `destructive` · irreversible | Initiates a termination request for an EOR contract, beginning the offboarding process for the employee associated with the specified… |
 
@@ -358,7 +360,7 @@ Reference: [Eor Project Assignments](/plugins/deel/api/eor-project-assignments)
 
 | Operation | Risk | Summary |
 |-----------|------|---------|
-| [`eorProjectAssignments.approve`](/plugins/deel/api/eor-project-assignments#approve) | `destructive` | Records client approval of a project assignment for an EOR contract once the client has reviewed the document, which GET… |
+| [`eorProjectAssignments.approve`](/plugins/deel/api/eor-project-assignments#approve) | `destructive` | Records client approval of a project assignment for an EOR contract once the client has reviewed the document, which… |
 | [`eorProjectAssignments.get`](/plugins/deel/api/eor-project-assignments#get) | `read` | Returns the project assignment PDF for an EOR contract pending client approval. |
 | [`eorProjectAssignments.getCheckin`](/plugins/deel/api/eor-project-assignments#getcheckin) | `read` | Returns the checkin questionnaire for a project assignment, including all sections and questions required for completion. |
 | [`eorProjectAssignments.submitCheckin`](/plugins/deel/api/eor-project-assignments#submitcheckin) | `write` | Submits completed answers for a project assignment checkin questionnaire. |
@@ -371,7 +373,7 @@ Reference: [Eor Workers](/plugins/deel/api/eor-workers)
 |-----------|------|---------|
 | [`eorWorkers.create`](/plugins/deel/api/eor-workers#create) | `destructive` | Creates an EOR worker record and returns the associated `user_id`, `profile_id`, and `hris_profile_id`. |
 | [`eorWorkers.downloadPayslip`](/plugins/deel/api/eor-workers#downloadpayslip) | `read` | Returns a download link for a single payslip PDF of a worker on an EOR contract. |
-| [`eorWorkers.listPayslips`](/plugins/deel/api/eor-workers#listpayslips) | `read` | Lists the payslips of a worker on an EOR contract, which is how you get the payslip ID to pass to GET… |
+| [`eorWorkers.listPayslips`](/plugins/deel/api/eor-workers#listpayslips) | `read` | Lists the payslips of a worker on an EOR contract, which is how you get the payslip ID to pass to `eorWorkers.downloadPayslip`. |
 
 ## Equity
 
@@ -467,7 +469,7 @@ Reference: [Ic Invoicing Taxes](/plugins/deel/api/ic-invoicing-taxes)
 
 | Operation | Risk | Summary |
 |-----------|------|---------|
-| [`icInvoicingTaxes.create`](/plugins/deel/api/ic-invoicing-taxes#create) | `destructive` | Adds a tax not yet set on an in-progress independent contractor contract so its invoices include it; to change a tax already set, use PATCH… |
+| [`icInvoicingTaxes.create`](/plugins/deel/api/ic-invoicing-taxes#create) | `destructive` | Adds a tax not yet set on an in-progress independent contractor contract so its invoices include it; to change a tax already set, use… |
 | [`icInvoicingTaxes.delete`](/plugins/deel/api/ic-invoicing-taxes#delete) | `destructive` · irreversible | Permanently removes the specified `tax_type` from the contract's invoicing tax configuration; this action is irreversible and takes effect… |
 | [`icInvoicingTaxes.list`](/plugins/deel/api/ic-invoicing-taxes#list) | `read` | Retrieves the withholding tax and VAT currently applied to an in-progress independent contractor contract, so a caller can check what is in… |
 | [`icInvoicingTaxes.update`](/plugins/deel/api/ic-invoicing-taxes#update) | `destructive` | Changes a tax that is already set on an in-progress independent contractor contract, for example its percentage or, for VAT, whether it is… |
@@ -479,13 +481,15 @@ Reference: [Immigration](/plugins/deel/api/immigration)
 | Operation | Risk | Summary |
 |-----------|------|---------|
 | [`immigration.createCase`](/plugins/deel/api/immigration#createcase) | `destructive` | Creates a new immigration case for a worker. |
+| [`immigration.downloadRightToWorkDocument`](/plugins/deel/api/immigration#downloadrighttoworkdocument) | `read` | Reads the case's right to work document and returns one of its files. |
+| [`immigration.downloadWorkerDocument`](/plugins/deel/api/immigration#downloadworkerdocument) | `read` | Reads the worker's immigration documents and returns one file of the identity or right to work document. |
 | [`immigration.getBusinessVisaRequirements`](/plugins/deel/api/immigration#getbusinessvisarequirements) | `read` | Assesses whether a planned business trip needs a business visa and which visa type applies, so you can decide whether to create a business… |
-| [`immigration.getCase`](/plugins/deel/api/immigration#getcase) | `read` | Retrieves one immigration case of the calling organization to check its status and progress, using a case id returned by POST… |
-| [`immigration.getRightToWorkDocument`](/plugins/deel/api/immigration#getrighttoworkdocument) | `destructive` | Retrieves the right to work requirement of a case. |
+| [`immigration.getCase`](/plugins/deel/api/immigration#getcase) | `read` | Retrieves one immigration case of the calling organization to check its status and progress, using a case id returned by… |
+| [`immigration.getRightToWorkDocument`](/plugins/deel/api/immigration#getrighttoworkdocument) | `read` | Retrieves the right to work requirement of a case. |
 | [`immigration.listCases`](/plugins/deel/api/immigration#listcases) | `read` | Use this endpoint to track the progress of your organization's immigration cases and identify ones that need attention, such as those… |
 | [`immigration.listNotes`](/plugins/deel/api/immigration#listnotes) | `read` | Retrieves the notes Deel shared on a case, most recent first, including notes shared only with your organization. |
 | [`immigration.listVisaTypes`](/plugins/deel/api/immigration#listvisatypes) | `read` | Returns the visa types supported for immigration processing in a country, identified by its Alpha-2 country code. |
-| [`immigration.listWorkerDocuments`](/plugins/deel/api/immigration#listworkerdocuments) | `destructive` | Retrieves the current right to work document and the latest identity document of a worker. |
+| [`immigration.listWorkerDocuments`](/plugins/deel/api/immigration#listworkerdocuments) | `read` | Retrieves the current right to work document and the latest identity document of a worker. |
 | [`immigration.uploadRightToWorkDocument`](/plugins/deel/api/immigration#uploadrighttoworkdocument) | `write` | Uploads the files of the right to work document Deel asked for on a case, which then goes into review. |
 
 ## Industries
@@ -521,6 +525,7 @@ Reference: [Invoice Adjustments](/plugins/deel/api/invoice-adjustments)
 |-----------|------|---------|
 | [`invoiceAdjustments.create`](/plugins/deel/api/invoice-adjustments#create) | `destructive` | Creates an invoice adjustment — such as a bonus, commission, VAT percentage, or deduction — against a contract. |
 | [`invoiceAdjustments.delete`](/plugins/deel/api/invoice-adjustments#delete) | `destructive` · irreversible | Removes an invoice adjustment that is still new, pending, approved or declined, and it cannot be undone through the API. |
+| [`invoiceAdjustments.downloadAttachment`](/plugins/deel/api/invoice-adjustments#downloadattachment) | `read` | Reads the invoice adjustment and returns its attached file. |
 | [`invoiceAdjustments.get`](/plugins/deel/api/invoice-adjustments#get) | `read` | Returns the full details of one invoice adjustment when you already know its id. |
 | [`invoiceAdjustments.list`](/plugins/deel/api/invoice-adjustments#list) | `read` | Lists invoice adjustments across contracts, so you can find them without knowing the contract in advance. |
 | [`invoiceAdjustments.listForContract`](/plugins/deel/api/invoice-adjustments#listforcontract) | `read` | Retrieves invoice line items (adjustments) associated with a given contract_id, with support for filtering by contract type, adjustment… |
@@ -534,7 +539,7 @@ Reference: [Invoices](/plugins/deel/api/invoices)
 | Operation | Risk | Summary |
 |-----------|------|---------|
 | [`invoices.download`](/plugins/deel/api/invoices#download) | `read` | Returns a temporary download URL for an invoice PDF. |
-| [`invoices.get`](/plugins/deel/api/invoices#get) | `read` | Retrieves a single invoice when you already hold its identifier, which GET /invoices returns, instead of scanning that list. |
+| [`invoices.get`](/plugins/deel/api/invoices#get) | `read` | Retrieves a single invoice when you already hold its identifier, which `invoices.list` returns, instead of scanning that list. |
 | [`invoices.list`](/plugins/deel/api/invoices#list) | `read` | Lists the invoices the caller can access, returning only paid and refunded invoices by default. |
 | [`invoices.listDeel`](/plugins/deel/api/invoices#listdeel) | `read` | Returns the Deel platform fee invoices for your organization, meaning the fees Deel charges for its services rather than the regular… |
 
@@ -570,7 +575,7 @@ Reference: [It Service Requests](/plugins/deel/api/it-service-requests)
 
 | Operation | Risk | Summary |
 |-----------|------|---------|
-| [`itServiceRequests.cancelItem`](/plugins/deel/api/it-service-requests#cancelitem) | `destructive` | Cancels a service request for an item, such as a collection or a repair. |
+| [`itServiceRequests.cancelItem`](/plugins/deel/api/it-service-requests#cancelitem) | `destructive` · irreversible | Cancels a service request for an item, such as a collection or a repair. |
 
 ## Job Requests
 
@@ -641,7 +646,7 @@ Reference: [Offboarding](/plugins/deel/api/offboarding)
 
 | Operation | Risk | Summary |
 |-----------|------|---------|
-| [`offboarding.get`](/plugins/deel/api/offboarding#get) | `read` | Retrieves the termination overview of one offboarding when you already have its tracker token from GET /rest/offboarding/tracker. |
+| [`offboarding.get`](/plugins/deel/api/offboarding#get) | `read` | Retrieves the termination overview of one offboarding when you already have its tracker token from `offboarding.list`. |
 | [`offboarding.getForProfile`](/plugins/deel/api/offboarding#getforprofile) | `read` | Returns the termination details for a contract looked up by its HRIS profile identifier. |
 | [`offboarding.list`](/plugins/deel/api/offboarding#list) | `read` | Returns a list of contracts currently in the offboarding process. |
 
@@ -703,8 +708,8 @@ Reference: [Org Structures](/plugins/deel/api/org-structures)
 | [`orgStructures.get`](/plugins/deel/api/org-structures#get) | `read` | Retrieves detailed information about a specific organizational structure including its teams and roles. |
 | [`orgStructures.getByExternalId`](/plugins/deel/api/org-structures#getbyexternalid) | `read` | Fetches a single organization structure, returning associated roles and teams alongside structure metadata. |
 | [`orgStructures.list`](/plugins/deel/api/org-structures#list) | `read` | Returns the organization's hierarchical structure, including departments and teams, with offset-based pagination. |
-| [`orgStructures.update`](/plugins/deel/api/org-structures#update) | `write` | Avoid this endpoint for team changes. |
-| [`orgStructures.updateByExternalId`](/plugins/deel/api/org-structures#updatebyexternalid) | `write` | Avoid this endpoint for team changes. |
+| [`orgStructures.update`](/plugins/deel/api/org-structures#update) | `destructive` | Avoid this endpoint for team changes. |
+| [`orgStructures.updateByExternalId`](/plugins/deel/api/org-structures#updatebyexternalid) | `destructive` | Avoid this endpoint for team changes. |
 
 ## Payments
 
@@ -740,7 +745,7 @@ Reference: [Payroll Migration Imports](/plugins/deel/api/payroll-migration-impor
 
 | Operation | Risk | Summary |
 |-----------|------|---------|
-| [`payrollMigrationImports.create`](/plugins/deel/api/payroll-migration-imports#create) | `write` | Attach year-to-date payroll files to a legal entity's payroll migration import, created on the first call. |
+| [`payrollMigrationImports.create`](/plugins/deel/api/payroll-migration-imports#create) | `destructive` | Attach year-to-date payroll files to a legal entity's payroll migration import, created on the first call. |
 | [`payrollMigrationImports.get`](/plugins/deel/api/payroll-migration-imports#get) | `read` | Read back one payroll migration import: its state, when it was submitted, and the files attached to it. |
 | [`payrollMigrationImports.list`](/plugins/deel/api/payroll-migration-imports#list) | `read` | Use this to check on the status of payroll migration imports for a legal entity before starting a new one — for example, to confirm… |
 | [`payrollMigrationImports.submit`](/plugins/deel/api/payroll-migration-imports#submit) | `destructive` | Submit a payroll migration import for review, handing its files to the Deel Payroll Implementation Manager working on the legal entity. |
@@ -751,10 +756,10 @@ Reference: [Payroll Reports](/plugins/deel/api/payroll-reports)
 
 | Operation | Risk | Summary |
 |-----------|------|---------|
-| [`payrollReports.downloadGrossToNet`](/plugins/deel/api/payroll-reports#downloadgrosstonet) | `read` | Downloads the gross-to-net report for a payroll event as a CSV file, using an event id taken from the list returned by GET… |
+| [`payrollReports.downloadGrossToNet`](/plugins/deel/api/payroll-reports#downloadgrosstonet) | `read` | Downloads the gross-to-net report for a payroll event as a CSV file, using an event id taken from the list returned by… |
 | [`payrollReports.getCycleGrossToNet`](/plugins/deel/api/payroll-reports#getcyclegrosstonet) | `read` | Returns the gross-to-net breakdown for a payroll cycle so you can reconcile payroll cost against your own accounting, finance, or reporting… |
 | [`payrollReports.getCycleTotals`](/plugins/deel/api/payroll-reports#getcycletotals) | `read` | Returns the totals of a published payroll cycle, one entry per currency, to reconcile payroll cost against your accounting or finance… |
-| [`payrollReports.getGrossToNet`](/plugins/deel/api/payroll-reports#getgrosstonet) | `read` | Returns one page of gross-to-net calculation rows for a payroll event, using an event id taken from the list returned by GET… |
+| [`payrollReports.getGrossToNet`](/plugins/deel/api/payroll-reports#getgrosstonet) | `read` | Returns one page of gross-to-net calculation rows for a payroll event, using an event id taken from the list returned by… |
 | [`payrollReports.list`](/plugins/deel/api/payroll-reports#list) | `read` | Retrieves payroll events associated with the specified legal entity, suitable for preparing payroll reports or auditing pay cycles. |
 
 ## People
@@ -764,7 +769,7 @@ Reference: [People](/plugins/deel/api/people)
 | Operation | Risk | Summary |
 |-----------|------|---------|
 | [`people.createDirectEmployee`](/plugins/deel/api/people#createdirectemployee) | `destructive` | Creates a direct employee record in Deel's HRIS, hired under the organization's own legal entity. |
-| [`people.createWithoutContract`](/plugins/deel/api/people#createwithoutcontract) | `write` | Adds a person record in Deel's HRIS without an associated employment contract. |
+| [`people.createWithoutContract`](/plugins/deel/api/people#createwithoutcontract) | `destructive` | Adds a person record in Deel's HRIS without an associated employment contract. |
 | [`people.get`](/plugins/deel/api/people#get) | `read` | Retrieves the full profile of a single person by their unique ID — use this when you already hold a person's identifier and need their… |
 | [`people.getMe`](/plugins/deel/api/people#getme) | `read` | Returns the profile of the currently authenticated user, including identity, organizational membership, and integration identifiers for… |
 | [`people.getPersonal`](/plugins/deel/api/people#getpersonal) | `read` | Returns the personal information of a worker profile addressed by its Deel public worker ID, limited to profiles in the caller organization… |
@@ -878,7 +883,7 @@ Reference: [Shifts](/plugins/deel/api/shifts)
 | [`shifts.create`](/plugins/deel/api/shifts#create) | `destructive` | Creates categorised shifts, each with a shift type and rate, for a Global Payroll contract, including corrections to shifts already… |
 | [`shifts.createRaw`](/plugins/deel/api/shifts#createraw) | `destructive` | Create raw shifts for the specified contract ID. |
 | [`shifts.delete`](/plugins/deel/api/shifts#delete) | `destructive` · irreversible | Permanently deletes a shift identified by its external_id. |
-| [`shifts.deleteMany`](/plugins/deel/api/shifts#deletemany) | `destructive` | Permanently deletes multiple shifts in a single call using their external IDs; once deleted, the shifts cannot be retrieved or modified. |
+| [`shifts.deleteMany`](/plugins/deel/api/shifts#deletemany) | `destructive` · irreversible | Permanently deletes multiple shifts in a single call using their external IDs; once deleted, the shifts cannot be retrieved or modified. |
 | [`shifts.get`](/plugins/deel/api/shifts#get) | `read` | Retrieves a shift by its external ID. |
 | [`shifts.list`](/plugins/deel/api/shifts#list) | `read` | Lists the shifts of your organization. |
 | [`shifts.update`](/plugins/deel/api/shifts#update) | `destructive` | Applies a partial update to an existing shift, modifying only the fields supplied in the request body. |
@@ -921,16 +926,16 @@ Reference: [Time Offs](/plugins/deel/api/time-offs)
 
 | Operation | Risk | Summary |
 |-----------|------|---------|
-| [`timeOffs.cancel`](/plugins/deel/api/time-offs#cancel) | `destructive` | Cancels the time-off request identified by time_off_id. |
+| [`timeOffs.cancel`](/plugins/deel/api/time-offs#cancel) | `destructive` · irreversible | Cancels the time-off request identified by time_off_id. |
 | [`timeOffs.create`](/plugins/deel/api/time-offs#create) | `destructive` | Creates a time-off request for a worker under a policy; without a status it is created as approved. |
 | [`timeOffs.downloadAttachment`](/plugins/deel/api/time-offs#downloadattachment) | `read` | Returns a short-lived presigned URL to download a time-off attachment. |
 | [`timeOffs.getEntitlements`](/plugins/deel/api/time-offs#getentitlements) | `read` | Use this endpoint to check a worker's current leave balance — total entitlement granted, days used, and days remaining — across all active… |
-| [`timeOffs.list`](/plugins/deel/api/time-offs#list) | `read` | Returns time-off requests across the entire authenticated organization; to list a single worker's requests, use GET… |
+| [`timeOffs.list`](/plugins/deel/api/time-offs#list) | `read` | Returns time-off requests across the entire authenticated organization; to list a single worker's requests, use `timeOffs.listForProfile`… |
 | [`timeOffs.listDailies`](/plugins/deel/api/time-offs#listdailies) | `read` | Returns working, non-working and holiday days over a date range for many workers in one call, based on each worker schedule and holidays… |
 | [`timeOffs.listEvents`](/plugins/deel/api/time-offs#listevents) | `read` | Returns the parental-leave events linked to the time-off requests of a worker, which carry the birth or adoption context behind that leave. |
 | [`timeOffs.listForProfile`](/plugins/deel/api/time-offs#listforprofile) | `read` | Use this endpoint to retrieve a specific worker's time-off history or upcoming requests — e.g. |
 | [`timeOffs.listValidationTemplates`](/plugins/deel/api/time-offs#listvalidationtemplates) | `read` | Use this endpoint to see the leave types that Deel supports in a country and the rules a policy of each type must follow. |
-| [`timeOffs.review`](/plugins/deel/api/time-offs#review) | `destructive` | Approves or rejects a batch of time-off requests in a single call. |
+| [`timeOffs.review`](/plugins/deel/api/time-offs#review) | `destructive` · irreversible | Approves or rejects a batch of time-off requests in a single call. |
 | [`timeOffs.syncFromHris`](/plugins/deel/api/time-offs#syncfromhris) | `destructive` | Synchronizes time-off requests from an external HRIS into Deel for Global Payroll contracts only. |
 | [`timeOffs.update`](/plugins/deel/api/time-offs#update) | `destructive` | Corrects details of an existing time-off request, such as its dates, amount, reason, or time-off type, without requiring the worker to… |
 | [`timeOffs.validate`](/plugins/deel/api/time-offs#validate) | `read` | Validates a time-off request against policy compliance, available balance, blackout dates, and other rules before the request is created. |
@@ -958,6 +963,7 @@ Reference: [Timesheets](/plugins/deel/api/timesheets)
 |-----------|------|---------|
 | [`timesheets.create`](/plugins/deel/api/timesheets#create) | `destructive` | Creates a timesheet entry for an hourly contractor, recording the contract, date, hours worked, and an optional description. |
 | [`timesheets.delete`](/plugins/deel/api/timesheets#delete) | `destructive` · irreversible | Permanently deletes a timesheet entry. |
+| [`timesheets.downloadAttachment`](/plugins/deel/api/timesheets#downloadattachment) | `read` | Finds the timesheet entry in the contract's timesheets (Deel has no single-entry route that carries the attachment; the filters narrow the… |
 | [`timesheets.get`](/plugins/deel/api/timesheets#get) | `read` | Returns a single timesheet entry. |
 | [`timesheets.list`](/plugins/deel/api/timesheets#list) | `read` | Lists timesheet entries across all contracts you can access, for a cross-contract view. |
 | [`timesheets.listForContract`](/plugins/deel/api/timesheets#listforcontract) | `read` | Lists the timesheet entries of one contract, for when you already know the contract. |
@@ -994,7 +1000,8 @@ Reference: [Time Tracking Timesheets](/plugins/deel/api/time-tracking-timesheets
 
 | Operation | Risk | Summary |
 |-----------|------|---------|
-| [`timeTrackingTimesheets.get`](/plugins/deel/api/time-tracking-timesheets#get) | `destructive` | Retrieves a timesheet by `timesheet_id`, including its submission, review, and processing status. |
+| [`timeTrackingTimesheets.downloadFile`](/plugins/deel/api/time-tracking-timesheets#downloadfile) | `read` | Reads the timesheet with its file details and returns the uploaded file. |
+| [`timeTrackingTimesheets.get`](/plugins/deel/api/time-tracking-timesheets#get) | `read` | Retrieves a timesheet by `timesheet_id`, including its submission, review, and processing status. |
 | [`timeTrackingTimesheets.review`](/plugins/deel/api/time-tracking-timesheets#review) | `destructive` | Approves or rejects a submitted timesheet; only timesheets in `PENDING_REVIEW` status are eligible, and all associated hours are approved… |
 | [`timeTrackingTimesheets.upload`](/plugins/deel/api/time-tracking-timesheets#upload) | `destructive` | Accepts timesheet file metadata and returns a pre-signed `upload_url` together with a new timesheet record `id`. |
 
