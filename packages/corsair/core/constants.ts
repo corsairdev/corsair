@@ -801,6 +801,7 @@ export const BaseProviders = [
 	'recruitee',
 	'redcircle',
 	'reddit',
+	'redditads',
 	'reducto',
 	'referralrock',
 	'refiner',
@@ -1898,6 +1899,7 @@ export const ProviderDisplayNames = {
 	recruitee: 'Recruitee',
 	redcircle: 'RedCircle API',
 	reddit: 'Reddit',
+	redditads: 'Reddit Ads',
 	reducto: 'Reducto',
 	referralrock: 'Referral Rock',
 	refiner: 'Refiner',
@@ -3002,6 +3004,7 @@ export type AllProviders =
 	| 'recruitee'
 	| 'redcircle'
 	| 'reddit'
+	| 'redditads'
 	| 'reducto'
 	| 'referralrock'
 	| 'refiner'

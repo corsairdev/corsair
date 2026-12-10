@@ -1,0 +1,341 @@
+---
+title: "Reddit Ads API: Pixels"
+sidebarTitle: "Pixels"
+description: "Reddit Ads API reference for Pixels: 4 `redditads.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Reddit Ads API reference](/plugins/redditads/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getLastFiredAt
+
+`pixels.getLastFiredAt`
+
+Retrieve the last time a Pixel was fired for conversion events ([ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html)).
+
+**Risk:** `read`
+
+```ts
+await corsair.redditads.api.pixels.getLastFiredAt({ pixel_id: 't2_123456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pixel_id` | `string` | Yes | The Pixel ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  add_to_cart?: string | null | null,
+  add_to_wishlist?: string | null | null,
+  breakdown?: Record<string, string> | null | null,
+  custom?: string | null | null,
+  custom_events?: {
+    last_fired_at?: string | null | null,
+    name?: string | null | null
+  }[] | null | null,
+  lead?: string | null | null,
+  page_visit?: string | null | null,
+  purchase?: string | null | null,
+  search?: string | null | null,
+  sign_up?: string | null | null,
+  view_content?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByAdAccount
+
+`pixels.listByAdAccount`
+
+Retrieve Pixels associated with an ad account. Important: Starting July 13th, 2026, a Pixel is required for all ad groups and CBO campaigns. If no Pixels are currently associated with your ad account, set up your Pixel in the [Events Manager](https://ads.reddit.com/events-manager).
+
+**Risk:** `read`
+
+```ts
+await corsair.redditads.api.pixels.listByAdAccount({ ad_account_id: 't2_123456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | Yes | The ad account ID. |
+| `page_token` | `string` | No | The token for the page to retrieve. |
+| `page_size` | `number` | No | The number of items to be returned by page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `next_page_token` | `string \| null \| null` | No | The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  business_id?: string & any | null,
+  id?: string | null,
+  name?: string | null,
+  created_at?: string | null,
+  created_by?: string | null,
+  modified_at?: string | null,
+  modified_by?: string | null,
+  automatic_matching_config?: {
+    collect_email?: boolean | null | null,
+    collect_phone_number?: boolean | null | null
+  } | null,
+  enhanced_signal_collection_config?: {
+    collect_page_metadata?: boolean | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_url?: string | null | null,
+  previous_url?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByBusiness
+
+`pixels.listByBusiness`
+
+Retrieve Pixels associated with a business.
+
+**Risk:** `read`
+
+```ts
+await corsair.redditads.api.pixels.listByBusiness({ business_id: '1e200a0b-4e98-32cc-dd47-3006e4c85bb2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_id` | `string` | Yes | The business ID. |
+| `page_token` | `string` | No | The token for the page to retrieve. |
+| `page_size` | `number` | No | The number of items to be returned by page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `next_page_token` | `string \| null \| null` | No | The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  business_id?: string & any | null,
+  id?: string | null,
+  name?: string | null,
+  created_at?: string | null,
+  created_by?: string | null,
+  modified_at?: string | null,
+  modified_by?: string | null,
+  automatic_matching_config?: {
+    collect_email?: boolean | null | null,
+    collect_phone_number?: boolean | null | null
+  } | null,
+  enhanced_signal_collection_config?: {
+    collect_page_metadata?: boolean | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_url?: string | null | null,
+  previous_url?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendConversionEvents
+
+`pixels.sendConversionEvents`
+
+Post conversion events from a specific [action source](https://business.reddithelp.com/s/article/Conversions-API#measure-impact-across-channels). [Event deduplication](https://business.reddithelp.com/s/article/event-deduplication) applies only for events in the same channel. Learn more about [setting up CAPI events](https://ads-api.reddit.com/docs/v3/capi-direct-integration). Important: The values for several fields—such as `tracking_type`—are different in CAPI v3. Learn how to [migrate from v2](https://ads-api.reddit.com/docs/v3/capi-migration). Sends conversion events about people (hashed emails, IP addresses, click ids) to Reddit, so the call needs approval.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.redditads.api.pixels.sendConversionEvents({
+	pixel_id: 't2_123456',
+	data: {
+		events: [{
+			click_id: '3184742045291813272',
+			event_at: 1514764800000,
+			action_source: 'WEBSITE',
+			event_source_url: 'https://www.example.com/checkout?rdt_cid=3184742045291813272',
+			referrer_url: 'https://www.example.com/products',
+			type: { custom_event_name: 'PromotionEvent', tracking_type: 'CUSTOM' },
+			metadata: {
+				conversion_id: 'H72B9A4YXQ',
+				order_id: 'order-123',
+				currency: 'USD',
+				item_count: 5,
+				value: 10.99,
+				products: [{
+					category: 'Food Items',
+					id: 'item-213',
+					name: 'Carne Asada Burrito',
+					item_group_id: 'SHIRT-123',
+					quantity: 1,
+					item_price: 10.99,
+				}],
+			},
+			user: {
+				email: 'snoo@example.com',
+				external_id: '7c73f2ae-a433-4d7b-9838-f467da98f48e',
+				ip_address: '192.0.2.1',
+				phone_number: '+15554441234',
+				user_agent: 'Mozilla/5.0 (Windows NT 6.1; Win64; x64; rv:47.0) Gecko/20100101 Firefox/47.0',
+				aaid: 'cdda802e-fb9c-47ad-9866-0794d394c912',
+				idfa: 'EA7583CD-A667-48BC-B806-42ECB2B48606',
+				uuid: '1684189007728.7c73f2ae-a433-4d7b-9838-f467da98f48e',
+				data_processing_options: {
+					country: 'US',
+					region: 'US-CA',
+					modes: ['LDU'],
+				},
+				screen_dimensions: { height: 1440, width: 3440 },
+			},
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pixel_id` | `string` | Yes | The Pixel ID. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  test_id?: string,
+  events: {
+    click_id?: string,
+    event_at: number,
+    action_source: WEBSITE | APP | OTHER | PHYSICAL_STORE,
+    event_source_url?: string,
+    referrer_url?: string,
+    type: {
+      custom_event_name?: string,
+      tracking_type?: PAGE_VISIT | VIEW_CONTENT | SEARCH | ADD_TO_CART | ADD_TO_WISHLIST | PURCHASE | LEAD | SIGN_UP | CUSTOM
+    },
+    metadata?: {
+      conversion_id?: string,
+      order_id?: string,
+      currency?: string,
+      item_count?: number,
+      value?: number,
+      products?: {
+        category?: string,
+        id: string,
+        name?: string,
+        item_group_id?: string,
+        quantity?: number,
+        item_price?: number
+      }[]
+    },
+    user?: {
+      email?: string,
+      external_id?: string,
+      ip_address?: string,
+      phone_number?: string,
+      user_agent?: string,
+      aaid?: string,
+      idfa?: string,
+      uuid?: string,
+      data_processing_options?: {
+        country?: string,
+        region?: string,
+        modes?: LDU[]
+      },
+      screen_dimensions?: {
+        height?: number,
+        width?: number
+      }
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

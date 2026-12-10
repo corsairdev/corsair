@@ -1,0 +1,505 @@
+---
+title: "Reddit Ads API: Products"
+sidebarTitle: "Products"
+description: "Reddit Ads API reference for Products: 4 `redditads.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Reddit Ads API reference](/plugins/redditads/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteMany
+
+`products.deleteMany`
+
+Delete multiple products in a catalog. Important: This action can't be undone. Note: If using a schedule feed, update your feed to ensure your catalog is up to date. Deleted products can't be restored; upload them again with products.upsertMany.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.redditads.api.products.deleteMany({
+	catalog_id: '00000000-0000-0000-0000-000000000000',
+	data: ['1234'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_id` | `string` | Yes | The product catalog ID. |
+| `data` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `Record<string, string> \| null` | No | — |
+
+
+
+---
+
+## list
+
+`products.list`
+
+Retrieve all products in a catalog.
+
+**Risk:** `read`
+
+```ts
+await corsair.redditads.api.products.list({ catalog_id: '00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_id` | `string` | Yes | The product catalog ID. |
+| `ids` | `string[]` | No | Filter by product IDs. |
+| `approval_decision` | `PENDING \| APPROVED \| REJECTED` | No | The product's approval status. |
+| `search` | `string` | No | Filter by a term. |
+| `page_token` | `string` | No | The token for the page to retrieve. |
+| `page_size` | `number` | No | The number of items to be returned by page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `next_page_token` | `string \| null \| null` | No | The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  description?: string | null,
+  price?: string | null,
+  link?: string | null,
+  image_link?: string | null,
+  item_group_id?: string | null | null,
+  sale_price?: string | null | null,
+  sale_price_effective_date?: string | null | null,
+  cost_of_goods_sold?: string | null | null,
+  mobile_link?: string | null | null,
+  platform_specific_link?: {
+    android?: string | null | null,
+    ios?: string | null | null
+  } | null | null,
+  lifestyle_image_link?: string | null | null,
+  additional_image_links?: string[] | null | null,
+  product_type?: string | null | null,
+  product_detail?: string | null | null,
+  product_highlight?: string | null | null,
+  google_product_category?: string | null | null,
+  brand?: string | null | null,
+  gtin?: string | null | null,
+  mpn?: string | null | null,
+  size?: string | null | null,
+  size_type?: string | null | null,
+  condition?: string | null | null,
+  color?: string | null | null,
+  gender?: string | null | null,
+  material?: string | null | null,
+  pattern?: string | null | null,
+  age_group?: string | null | null,
+  adult?: boolean | null | null,
+  is_bundle?: boolean | null | null,
+  custom_label_0?: string | null | null,
+  custom_label_1?: string | null | null,
+  custom_label_2?: string | null | null,
+  custom_label_3?: string | null | null,
+  custom_label_4?: string | null | null,
+  custom_number_0?: number | null | null,
+  custom_number_1?: number | null | null,
+  custom_number_2?: number | null | null,
+  custom_number_3?: number | null | null,
+  custom_number_4?: number | null | null,
+  expiration_date?: string | null | null,
+  average_review_rating?: string | null | null,
+  number_of_ratings?: number | null | null,
+  availability?: string | null | null,
+  reddit?: {
+    id?: string | null,
+    catalog_id?: string | null,
+    image_link?: string | null | null,
+    approval_decision?: string | null,
+    issues?: {
+      field?: string | null,
+      severity?: string | null,
+      code?: string | null,
+      message?: string | null
+    }[] | null | null
+  } | null,
+  created_at?: string | null,
+  modified_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_url?: string | null | null,
+  previous_url?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBySet
+
+`products.listBySet`
+
+Retrieve all products in a product set.
+
+**Risk:** `read`
+
+```ts
+await corsair.redditads.api.products.listBySet({ product_set_id: '00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_set_id` | `string` | Yes | The product set ID. |
+| `ids` | `string[]` | No | Filter by product IDs. |
+| `approval_decision` | `PENDING \| APPROVED \| REJECTED` | No | The product's approval status. |
+| `search` | `string` | No | Filter by a term. |
+| `issue_code` | `INVALID_ADDITIONAL_IMAGE_LINKS \| INVALID_SALE_PRICE \| INVALID_SALE_PRICE_EFFECTIVE_DATE \| INVALID_EXPIRATION_DATE \| IMAGE_PROCESSING_ERROR \| IMAGE_REJECTED \| LOW_IMAGE_QUALITY \| INVALID_CUSTOM_LABEL_0 \| INVALID_CUSTOM_LABEL_1 \| INVALID_CUSTOM_LABEL_2 \| INVALID_CUSTOM_LABEL_3 \| INVALID_CUSTOM_LABEL_4 \| INVALID_GOOGLE_PRODUCT_CATEGORY \| INVALID_PRODUCT_TYPE \| INVALID_BRAND \| INVALID_GTIN \| INVALID_MPN \| INVALID_ITEM_GROUP_ID \| INVALID_COST_OF_GOODS_SOLD \| INVALID_AVAILABILITY \| INVALID_MOBILE_LINK \| INVALID_PLATFORM_SPECIFIC_LINK \| INVALID_AVERAGE_REVIEW_RATING \| INVALID_NUMBER_OF_RATINGS \| INVALID_CONDITION \| INVALID_AGE_GROUP \| INVALID_GENDER \| INVALID_COLOR \| INVALID_SIZE \| INVALID_SIZE_TYPE \| INVALID_MATERIAL \| INVALID_PATTERN \| INVALID_CUSTOM_NUMBER_0 \| INVALID_CUSTOM_NUMBER_1 \| INVALID_CUSTOM_NUMBER_2 \| INVALID_CUSTOM_NUMBER_3 \| INVALID_CUSTOM_NUMBER_4 \| INVALID_PRODUCT_DETAIL \| INVALID_PRODUCT_HIGHLIGHT \| INVALID_LIFESTYLE_IMAGE_LINK \| INVALID_IS_BUNDLE \| INCOMPATIBLE_WITH_FUTURE_RELEASE` | No | The issue code encountered in the catalog product. |
+| `page_token` | `string` | No | The token for the page to retrieve. |
+| `page_size` | `number` | No | The number of items to be returned by page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `next_page_token` | `string \| null \| null` | No | The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  description?: string | null,
+  price?: string | null,
+  link?: string | null,
+  image_link?: string | null,
+  item_group_id?: string | null | null,
+  sale_price?: string | null | null,
+  sale_price_effective_date?: string | null | null,
+  cost_of_goods_sold?: string | null | null,
+  mobile_link?: string | null | null,
+  platform_specific_link?: {
+    android?: string | null | null,
+    ios?: string | null | null
+  } | null | null,
+  lifestyle_image_link?: string | null | null,
+  additional_image_links?: string[] | null | null,
+  product_type?: string | null | null,
+  product_detail?: string | null | null,
+  product_highlight?: string | null | null,
+  google_product_category?: string | null | null,
+  brand?: string | null | null,
+  gtin?: string | null | null,
+  mpn?: string | null | null,
+  size?: string | null | null,
+  size_type?: string | null | null,
+  condition?: string | null | null,
+  color?: string | null | null,
+  gender?: string | null | null,
+  material?: string | null | null,
+  pattern?: string | null | null,
+  age_group?: string | null | null,
+  adult?: boolean | null | null,
+  is_bundle?: boolean | null | null,
+  custom_label_0?: string | null | null,
+  custom_label_1?: string | null | null,
+  custom_label_2?: string | null | null,
+  custom_label_3?: string | null | null,
+  custom_label_4?: string | null | null,
+  custom_number_0?: number | null | null,
+  custom_number_1?: number | null | null,
+  custom_number_2?: number | null | null,
+  custom_number_3?: number | null | null,
+  custom_number_4?: number | null | null,
+  expiration_date?: string | null | null,
+  average_review_rating?: string | null | null,
+  number_of_ratings?: number | null | null,
+  availability?: string | null | null,
+  reddit?: {
+    id?: string | null,
+    catalog_id?: string | null,
+    image_link?: string | null | null,
+    approval_decision?: string | null,
+    issues?: {
+      field?: string | null,
+      severity?: string | null,
+      code?: string | null,
+      message?: string | null
+    }[] | null | null
+  } | null,
+  created_at?: string | null,
+  modified_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_url?: string | null | null,
+  previous_url?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upsertMany
+
+`products.upsertMany`
+
+Create multiple products in a catalog. View our [catalog requirements](https://business.reddithelp.com/s/article/catalog-requirements). Note: If using a schedule feed, update your feed to ensure your catalog is up to date.
+
+**Risk:** `write`
+
+```ts
+await corsair.redditads.api.products.upsertMany({
+	catalog_id: '00000000-0000-0000-0000-000000000000',
+	data: [{
+		id: 'reddit-best-product-42',
+		title: 'Awesome title',
+		description: 'Awesome description',
+		price: '100.00 USD',
+		link: 'https://example.com/product',
+		image_link: 'https://example.com/product_image.png',
+		item_group_id: '012345',
+		sale_price: '99.99 USD',
+		sale_price_effective_date: '2016-02-24T13:00-0800/2016-02-29T15:30-0800',
+		cost_of_goods_sold: '50.00 USD',
+		mobile_link: 'https://example.com/product',
+		platform_specific_link: { android: 'https://example.com/product_for_android', ios: 'https://example.com/product_for_ios' },
+		lifestyle_image_link: 'https://example.com/product_image.png',
+		product_type: 'apparel',
+		product_detail: 'buttons',
+		product_highlight: 'shiny',
+		google_product_category: 'Apparel & Accessories > Clothing > Dresses',
+		brand: 'Acme',
+		gtin: '1234567890123',
+		mpn: '1234567890123',
+		size: 'L',
+		size_type: 'Regular T-Shirt sizing',
+		condition: 'new',
+		color: 'red',
+		gender: 'unisex',
+		material: 'gold',
+		pattern: 'solid',
+		age_group: 'kids',
+		adult: false,
+		is_bundle: false,
+		custom_label_0: 'label',
+		custom_label_1: 'label',
+		custom_label_2: 'label',
+		custom_label_3: 'label',
+		custom_label_4: 'label',
+		custom_number_0: 37,
+		custom_number_1: 37,
+		custom_number_2: 37,
+		custom_number_3: 37,
+		custom_number_4: 37,
+		expiration_date: '2024-04-27T21:37:01Z',
+		average_review_rating: '4.5',
+		number_of_ratings: 100,
+		availability: 'IN_STOCK',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_id` | `string` | Yes | The product catalog ID. |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  title?: string | null,
+  description?: string | null,
+  price?: string | null,
+  link?: string | null,
+  image_link?: string | null,
+  item_group_id?: string | null,
+  sale_price?: string | null,
+  sale_price_effective_date?: string | null,
+  cost_of_goods_sold?: string | null,
+  mobile_link?: string | null,
+  platform_specific_link?: {
+    android?: string | null,
+    ios?: string | null
+  } | null,
+  lifestyle_image_link?: string | null,
+  additional_image_links?: string[] | null,
+  product_type?: string | null,
+  product_detail?: string | null,
+  product_highlight?: string | null,
+  google_product_category?: string | null,
+  brand?: string | null,
+  gtin?: string | null,
+  mpn?: string | null,
+  size?: string | null,
+  size_type?: string | null,
+  condition?: string | null,
+  color?: string | null,
+  gender?: string | null,
+  material?: string | null,
+  pattern?: string | null,
+  age_group?: string | null,
+  adult?: boolean | null,
+  is_bundle?: boolean | null,
+  custom_label_0?: string | null,
+  custom_label_1?: string | null,
+  custom_label_2?: string | null,
+  custom_label_3?: string | null,
+  custom_label_4?: string | null,
+  custom_number_0?: number | null,
+  custom_number_1?: number | null,
+  custom_number_2?: number | null,
+  custom_number_3?: number | null,
+  custom_number_4?: number | null,
+  expiration_date?: string | null,
+  average_review_rating?: string | null,
+  number_of_ratings?: number | null,
+  availability?: BACKORDER | IN_STOCK | OUT_OF_STOCK | PREORDER | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    status?: string | null,
+    product?: {
+      id?: string | null,
+      title?: string | null,
+      description?: string | null,
+      price?: string | null,
+      link?: string | null,
+      image_link?: string | null,
+      item_group_id?: string | null | null,
+      sale_price?: string | null | null,
+      sale_price_effective_date?: string | null | null,
+      cost_of_goods_sold?: string | null | null,
+      mobile_link?: string | null | null,
+      platform_specific_link?: {
+        android?: string | null | null,
+        ios?: string | null | null
+      } | null | null,
+      lifestyle_image_link?: string | null | null,
+      additional_image_links?: string[] | null | null,
+      product_type?: string | null | null,
+      product_detail?: string | null | null,
+      product_highlight?: string | null | null,
+      google_product_category?: string | null | null,
+      brand?: string | null | null,
+      gtin?: string | null | null,
+      mpn?: string | null | null,
+      size?: string | null | null,
+      size_type?: string | null | null,
+      condition?: string | null | null,
+      color?: string | null | null,
+      gender?: string | null | null,
+      material?: string | null | null,
+      pattern?: string | null | null,
+      age_group?: string | null | null,
+      adult?: boolean | null | null,
+      is_bundle?: boolean | null | null,
+      custom_label_0?: string | null | null,
+      custom_label_1?: string | null | null,
+      custom_label_2?: string | null | null,
+      custom_label_3?: string | null | null,
+      custom_label_4?: string | null | null,
+      custom_number_0?: number | null | null,
+      custom_number_1?: number | null | null,
+      custom_number_2?: number | null | null,
+      custom_number_3?: number | null | null,
+      custom_number_4?: number | null | null,
+      expiration_date?: string | null | null,
+      average_review_rating?: string | null | null,
+      number_of_ratings?: number | null | null,
+      availability?: string | null | null,
+      reddit?: {
+        id?: string | null,
+        catalog_id?: string | null,
+        image_link?: string | null | null,
+        approval_decision?: string | null,
+        issues?: {
+          field?: string | null,
+          severity?: string | null,
+          code?: string | null,
+          message?: string | null
+        }[] | null | null
+      } | null,
+      created_at?: string | null,
+      modified_at?: string | null
+    } | null | null
+  } | {
+    status?: string | null,
+    issues?: {
+      field?: string | null | null,
+      code?: string | null,
+      message?: string | null,
+      severity?: string | null
+    }[] | null | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

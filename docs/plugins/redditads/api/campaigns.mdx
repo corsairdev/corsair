@@ -1,0 +1,457 @@
+---
+title: "Reddit Ads API: Campaigns"
+sidebarTitle: "Campaigns"
+description: "Reddit Ads API reference for Campaigns: 4 `redditads.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Reddit Ads API reference](/plugins/redditads/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`campaigns.create`
+
+Create a campaign. To create an `AUTOMATED` Reddit Max campaign, follow the [Max campaign setup guide](https://ads-api.reddit.com/docs/v3/guides/programs/campaign/max-campaign-setup). Important: Starting July 13th, 2026, `conversion_pixel_id` is required for all campaign budget optimization campaigns. Retrieve your Pixel with `pixels.listByAdAccount`. A campaign created with `configured_status: ACTIVE` starts delivering and spending once its ad groups and ads are active, so the call needs approval.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.redditads.api.campaigns.create({
+	ad_account_id: 'a2_abcdefg',
+	data: {
+		name: 'Spring sale awareness',
+		configured_status: 'PAUSED',
+		objective: 'IMPRESSIONS',
+		funding_instrument_id: '123',
+		special_ad_categories: ['NONE'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | Yes | The ad account ID. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name: string,
+  configured_status: ACTIVE | ARCHIVED | DELETED | PAUSED,
+  objective: APP_INSTALLS | BRAND_AWARENESS | CATALOG_SALES | CLICKS | CONVERSIONS | IMPRESSIONS | LEAD_GENERATION | SALES | VIDEO_VIEWABLE_IMPRESSIONS,
+  use_catalog?: boolean,
+  funding_instrument_id?: string | null,
+  goal_value?: number | null,
+  special_ad_categories?: (HOUSING_EMPLOYMENT_CREDIT | NONE)[] | null,
+  is_campaign_budget_optimization?: boolean | null,
+  goal_type?: LIFETIME_SPEND | DAILY_SPEND | null,
+  start_time?: string | null,
+  end_time?: string | null,
+  schedule?: {
+    end_day?: number,
+    end_hour?: number,
+    start_day?: number,
+    start_hour?: number
+  }[] | null,
+  bid_value?: number | null,
+  bid_strategy?: BIDLESS | MAXIMIZE_VOLUME | TARGET_CPX | null,
+  bid_type?: CPC | CPM | CPV6 | CPV15 | null,
+  optimization_goal?: ADD_TO_CART | ADD_TO_WISHLIST | CLICKS | LEAD | PAGE_VISIT | PURCHASE | SEARCH | SIGN_UP | UNKNOWN | VIEW_CONTENT | MOBILE_CONVERSION_INSTALL | MOBILE_CONVERSION_SIGN_UP | MOBILE_CONVERSION_ADD_PAYMENT_INFO | MOBILE_CONVERSION_ADD_TO_CART | MOBILE_CONVERSION_PURCHASE | MOBILE_CONVERSION_LEVEL_ACHIEVED | MOBILE_CONVERSION_START_TRIAL | MOBILE_CONVERSION_SUBSCRIBE | MOBILE_CONVERSION_FIRST_TIME_PURCHASE | LANDING_PAGE_VISIT | VIDEO_VIEW_6S | VIDEO_VIEW_15S | null | null,
+  spend_cap?: number | null,
+  app_id?: string | null,
+  view_through_conversion_type?: SEVEN_DAY_CLICKS | SEVEN_DAY_CLICKS_ONE_DAY_VIEW | null,
+  invoice_label?: string | null,
+  conversion_pixel_id?: string
+} | {
+  type: AUTOMATED,
+  name: string,
+  configured_status: ACTIVE | ARCHIVED | DELETED | PAUSED,
+  objective: APP_INSTALLS | CLICKS | CONVERSIONS | LEAD_GENERATION | SALES,
+  special_ad_categories?: (HOUSING_EMPLOYMENT_CREDIT | NONE)[] | null,
+  funding_instrument_id?: string | null,
+  goal_value?: number | null,
+  goal_type?: LIFETIME_SPEND | DAILY_SPEND | null,
+  start_time?: string | null,
+  end_time?: string | null,
+  schedule?: {
+    end_day?: number,
+    end_hour?: number,
+    start_day?: number,
+    start_hour?: number
+  }[] | null,
+  bid_value?: number | null,
+  bid_strategy?: BIDLESS | MAXIMIZE_VOLUME | TARGET_CPX | null,
+  bid_type?: CPC | CPM | CPV6 | CPV15 | null,
+  optimization_goal?: ADD_TO_CART | ADD_TO_WISHLIST | CLICKS | LEAD | PAGE_VISIT | PURCHASE | SEARCH | SIGN_UP | UNKNOWN | VIEW_CONTENT | MOBILE_CONVERSION_INSTALL | MOBILE_CONVERSION_SIGN_UP | MOBILE_CONVERSION_ADD_PAYMENT_INFO | MOBILE_CONVERSION_ADD_TO_CART | MOBILE_CONVERSION_PURCHASE | MOBILE_CONVERSION_LEVEL_ACHIEVED | MOBILE_CONVERSION_START_TRIAL | MOBILE_CONVERSION_SUBSCRIBE | MOBILE_CONVERSION_FIRST_TIME_PURCHASE | LANDING_PAGE_VISIT | VIDEO_VIEW_6S | VIDEO_VIEW_15S | null | null,
+  spend_cap?: number | null,
+  app_id?: string | null,
+  view_through_conversion_type?: SEVEN_DAY_CLICKS | SEVEN_DAY_CLICKS_ONE_DAY_VIEW | null,
+  invoice_label?: string | null,
+  conversion_pixel_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ad_account_id?: string | null,
+  configured_status?: string | null,
+  created_at?: string | null,
+  delivery_status?: string[] | null | null,
+  effective_status?: string | null,
+  funding_instrument_id?: string | null | null,
+  goal_type?: string | null | null,
+  goal_value?: number | null | null,
+  id?: string | null,
+  modified_at?: string | null,
+  name?: string | null | null,
+  objective?: string | null,
+  use_catalog?: boolean | null,
+  special_ad_categories?: string[] | null | null,
+  is_campaign_budget_optimization?: boolean | null | null,
+  spend_cap?: number | null | null,
+  start_time?: string | null | null,
+  end_time?: string | null | null,
+  schedule?: {
+    end_day?: number | null,
+    end_hour?: number | null,
+    start_day?: number | null,
+    start_hour?: number | null
+  }[] | null | null,
+  optimization_goal?: string | null | null | null,
+  bid_strategy?: string | null | null,
+  bid_value?: number | null | null,
+  bid_type?: string | null | null,
+  app_id?: string | null | null,
+  view_through_conversion_type?: string | null | null,
+  type?: string | null,
+  is_max?: boolean | null,
+  skadnetwork_metadata?: {
+    status?: string | null
+  } | null | null,
+  invoice_label?: string | null | null,
+  conversion_pixel_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`campaigns.get`
+
+Retrieve a campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.redditads.api.campaigns.get({ campaign_id: '1684291704682361243' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | The campaign ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ad_account_id?: string | null,
+  configured_status?: string | null,
+  created_at?: string | null,
+  delivery_status?: string[] | null | null,
+  effective_status?: string | null,
+  funding_instrument_id?: string | null | null,
+  goal_type?: string | null | null,
+  goal_value?: number | null | null,
+  id?: string | null,
+  modified_at?: string | null,
+  name?: string | null | null,
+  objective?: string | null,
+  use_catalog?: boolean | null,
+  special_ad_categories?: string[] | null | null,
+  is_campaign_budget_optimization?: boolean | null | null,
+  spend_cap?: number | null | null,
+  start_time?: string | null | null,
+  end_time?: string | null | null,
+  schedule?: {
+    end_day?: number | null,
+    end_hour?: number | null,
+    start_day?: number | null,
+    start_hour?: number | null
+  }[] | null | null,
+  optimization_goal?: string | null | null | null,
+  bid_strategy?: string | null | null,
+  bid_value?: number | null | null,
+  bid_type?: string | null | null,
+  app_id?: string | null | null,
+  view_through_conversion_type?: string | null | null,
+  type?: string | null,
+  is_max?: boolean | null,
+  skadnetwork_metadata?: {
+    status?: string | null
+  } | null | null,
+  invoice_label?: string | null | null,
+  conversion_pixel_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`campaigns.list`
+
+Retrieve campaigns by ad account.
+
+**Risk:** `read`
+
+```ts
+await corsair.redditads.api.campaigns.list({ ad_account_id: 'a2_abcdefg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | Yes | The ad account ID. |
+| `id` | `string[]` | No | Filter by campaign IDs. |
+| `page_token` | `string` | No | The token for the page to retrieve. |
+| `page_size` | `number` | No | The number of items to be returned by page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `next_page_token` | `string \| null \| null` | No | The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ad_account_id?: string | null,
+  configured_status?: string | null,
+  created_at?: string | null,
+  delivery_status?: string[] | null | null,
+  effective_status?: string | null,
+  funding_instrument_id?: string | null | null,
+  goal_type?: string | null | null,
+  goal_value?: number | null | null,
+  id?: string | null,
+  modified_at?: string | null,
+  name?: string | null | null,
+  objective?: string | null,
+  use_catalog?: boolean | null,
+  special_ad_categories?: string[] | null | null,
+  is_campaign_budget_optimization?: boolean | null | null,
+  spend_cap?: number | null | null,
+  start_time?: string | null | null,
+  end_time?: string | null | null,
+  schedule?: {
+    end_day?: number | null,
+    end_hour?: number | null,
+    start_day?: number | null,
+    start_hour?: number | null
+  }[] | null | null,
+  optimization_goal?: string | null | null | null,
+  bid_strategy?: string | null | null,
+  bid_value?: number | null | null,
+  bid_type?: string | null | null,
+  app_id?: string | null | null,
+  view_through_conversion_type?: string | null | null,
+  type?: string | null,
+  is_max?: boolean | null,
+  skadnetwork_metadata?: {
+    status?: string | null
+  } | null | null,
+  invoice_label?: string | null | null,
+  conversion_pixel_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_url?: string | null | null,
+  previous_url?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`campaigns.update`
+
+Update a campaign. Changing `configured_status`, the budget, bids or the spend cap changes what the account spends, so the call needs approval.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.redditads.api.campaigns.update({
+	campaign_id: '1684291704682361243',
+	data: {
+		configured_status: 'ACTIVE',
+		goal_value: 100000000,
+		funding_instrument_id: '123',
+		spend_cap: 100000000,
+		bid_strategy: 'BIDLESS',
+		bid_type: 'CPC',
+		bid_value: 100000000,
+		end_time: '2020-01-01T00:00:00Z',
+		start_time: '2020-01-01T00:00:00Z',
+		schedule: [{
+			end_day: 5,
+			end_hour: 7,
+			start_day: 1,
+			start_hour: 10,
+		}],
+		invoice_label: 'Q-1KO32',
+		objective: 'IMPRESSIONS',
+		use_catalog: false,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | The campaign ID. |
+| `data` | `object` | Yes | Partial campaign update. The campaign type is immutable. Existing clients may continue sending a matching `type`, but new integrations should omit it. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  configured_status?: ACTIVE | ARCHIVED | DELETED | PAUSED,
+  goal_value?: number | null,
+  funding_instrument_id?: string | null,
+  spend_cap?: number | null,
+  bid_strategy?: BIDLESS | MAXIMIZE_VOLUME | TARGET_CPX | null,
+  bid_type?: CPC | CPM | CPV6 | CPV15 | null,
+  bid_value?: number | null,
+  end_time?: string | null,
+  start_time?: string | null,
+  schedule?: {
+    end_day?: number,
+    end_hour?: number,
+    start_day?: number,
+    start_hour?: number
+  }[] | null,
+  invoice_label?: string | null,
+  objective?: APP_INSTALLS | BRAND_AWARENESS | CATALOG_SALES | CLICKS | CONVERSIONS | IMPRESSIONS | LEAD_GENERATION | SALES | VIDEO_VIEWABLE_IMPRESSIONS,
+  use_catalog?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ad_account_id?: string | null,
+  configured_status?: string | null,
+  created_at?: string | null,
+  delivery_status?: string[] | null | null,
+  effective_status?: string | null,
+  funding_instrument_id?: string | null | null,
+  goal_type?: string | null | null,
+  goal_value?: number | null | null,
+  id?: string | null,
+  modified_at?: string | null,
+  name?: string | null | null,
+  objective?: string | null,
+  use_catalog?: boolean | null,
+  special_ad_categories?: string[] | null | null,
+  is_campaign_budget_optimization?: boolean | null | null,
+  spend_cap?: number | null | null,
+  start_time?: string | null | null,
+  end_time?: string | null | null,
+  schedule?: {
+    end_day?: number | null,
+    end_hour?: number | null,
+    start_day?: number | null,
+    start_hour?: number | null
+  }[] | null | null,
+  optimization_goal?: string | null | null | null,
+  bid_strategy?: string | null | null,
+  bid_value?: number | null | null,
+  bid_type?: string | null | null,
+  app_id?: string | null | null,
+  view_through_conversion_type?: string | null | null,
+  type?: string | null,
+  is_max?: boolean | null,
+  skadnetwork_metadata?: {
+    status?: string | null
+  } | null | null,
+  invoice_label?: string | null | null,
+  conversion_pixel_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
