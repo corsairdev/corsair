@@ -29,7 +29,7 @@ export const SITE_METADATA: Metadata = {
 	icons: {
 		icon: '/corsair-logo.ico',
 		shortcut: '/corsair-logo.ico',
-		apple: '/corsair-logo.ico',
+		apple: '/apple-icon.png',
 	},
 	openGraph: {
 		title: 'Corsair: MCP gateway, one URL for every app and agent',
@@ -42,7 +42,7 @@ export const SITE_METADATA: Metadata = {
 				url: '/og-image.png',
 				width: 1200,
 				height: 630,
-				alt: 'Corsair — Open Source Integration Layer for AI Agents',
+				alt: 'corsair.dev: one MCP URL for every app and agent',
 			},
 		],
 		locale: 'en_US',
