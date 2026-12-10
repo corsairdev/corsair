@@ -275,12 +275,16 @@ describe('events through processWebhook', () => {
 	});
 
 	it('answers 500 before a secret is stored, so Tipalti retries (Y96)', async () => {
+		// Nothing stored: core logs the refusal; keep the test output clean.
+		const logged = jest.spyOn(console, 'error').mockImplementation(() => {});
 		const result = await processWebhook(
 			corsair(''),
 			signed(PAYMENT_COMPLETED),
 			PAYMENT_COMPLETED,
 		);
 		expect(result.response).toMatchObject({ success: false, statusCode: 500 });
+		expect(logged).toHaveBeenCalled();
+		logged.mockRestore();
 	});
 
 	it('routes a Hub retry that carries no signature header, with the plugin named', async () => {
