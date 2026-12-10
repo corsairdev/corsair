@@ -325,6 +325,37 @@ describe('subscribers.events', () => {
 		});
 	});
 
+	it('takes `metro_code` as the tables type it (a number) and as the examples send it ("504")', async () => {
+		const added = JSON.parse(
+			(examples['subscriber.added'] as { body: string }).body,
+		);
+		const numeric = structuredClone(added);
+		numeric.data[0].payload.signup_location.metro_code = 504;
+		for (const body of [added, numeric]) {
+			await expect(
+				deliver({}, JSON.stringify(body), '', { hubVerified: true }),
+			).resolves.toMatchObject({
+				success: true,
+				data: { events: [{ event: 'subscriber.added' }], unhandled: [] },
+			});
+		}
+	});
+
+	it('refuses a delivery for another account than the tenant stored', async () => {
+		const added = examples['subscriber.added'] as { body: string };
+		const key = bindAWeberWebhookKey({
+			secret: '',
+			accountUuid: '0b7f2c4e-5a1d-4e8b-9c3f-2d6a8e1f4b70',
+		});
+		await expect(
+			deliver({}, added.body, key, { hubVerified: true }),
+		).resolves.toMatchObject({
+			success: false,
+			statusCode: 401,
+			error: 'AWeber delivery for another account',
+		});
+	});
+
 	it('claims only bodies shaped like an AWeber delivery', () => {
 		const added = JSON.parse(
 			(examples['subscriber.added'] as { body: string }).body,

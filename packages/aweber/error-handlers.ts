@@ -1,7 +1,5 @@
 import type { CorsairErrorHandler } from 'corsair/core';
 import { ApiError } from 'corsair/http';
-import { aweberEndpointMeta } from './endpoints/catalog';
-import { aweberOperations } from './endpoints/manifest';
 
 // AWeber errors keep its type and message and drop the request data.
 // The status is the signal; the message text is a fallback for an error that
@@ -24,24 +22,6 @@ const TRY_LATER = /at this time/;
  */
 const ACCOUNT_STATE =
 	/account temporarily suspended|not available while the account is on hold|subscriber complaints error|subscriber limit reached|resource temporarily unavailable/;
-
-/** Routes that only read, whatever their method (a search sent as POST). */
-const READ_ROUTES = new Set(
-	aweberOperations
-		.filter(
-			(operation) =>
-				aweberEndpointMeta[operation.id as keyof typeof aweberEndpointMeta]
-					?.riskLevel === 'read',
-		)
-		.map((operation) => `${operation.method} ${operation.path}`),
-);
-
-function isRead(error: Error): boolean {
-	if (!(error instanceof ApiError)) return false;
-	const method = error.request?.method;
-	if (method === 'GET') return true;
-	return READ_ROUTES.has(`${method} ${error.request?.url}`);
-}
 
 export const errorHandlers = {
 	RATE_LIMIT_ERROR: {
@@ -114,12 +94,10 @@ export const errorHandlers = {
 			const code = status(error);
 			return code !== undefined && code >= 500;
 		},
-		// Only reads are retried: a write may already have happened, and
-		// AWeber documents no idempotency keys.
-		handler: async (error: Error) =>
-			isRead(error)
-				? { maxRetries: 2, retryStrategy: 'exponential_backoff' as const }
-				: { maxRetries: 0 },
+		// The client has already retried a read twice, with the same token and
+		// the same one-minute wait budget; a write may already have happened,
+		// and AWeber documents no idempotency keys.
+		handler: async () => ({ maxRetries: 0 }),
 	},
 	DEFAULT: {
 		match: () => true,

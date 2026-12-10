@@ -676,7 +676,16 @@ describe('errors', () => {
 			email: 'user@example.com',
 			name: 'John Doe',
 		}).catch((caught: unknown) => caught);
-		const text = JSON.stringify(error, Object.getOwnPropertyNames(error));
+		// The parts by name: a replacer list would apply to nested objects too and
+		// render `request` as `{}` whatever it held.
+		const api = error as ApiError;
+		const text = JSON.stringify({
+			message: api.message,
+			body: api.body,
+			request: api.request,
+			url: api.url,
+		});
+		expect(api.request.headers).toBeUndefined();
 		expect(text).not.toContain(KEY);
 		expect(text).not.toContain('user@example.com');
 		expect(text).not.toContain('John Doe');
@@ -1060,6 +1069,358 @@ describe('review 5', () => {
 			}),
 		).rejects.toThrow(
 			'AWeber 400: Purchase of 19.99 for [REDACTED] refused: contact help@aweber.com or see https://help.aweber.com (BadRequestError)',
+		);
+	});
+});
+
+describe('CodeRabbit round 1 (#3300)', () => {
+	afterEach(() => {
+		jest.useRealTimers();
+		jest.restoreAllMocks();
+	});
+
+	it('reads an activity whose id is its type (no reasonable identifier)', async () => {
+		respond([
+			200,
+			{
+				entries: [
+					{
+						event_time: '2015-07-31T11:36:34-04:00',
+						id: 'subscribed',
+						resource_type_link: `${BASE}/#subscriber_activity`,
+						self_link: null,
+						subscriber_link: `${BASE}/accounts/123/lists/456/subscribers/789`,
+						type: 'subscribed',
+					},
+				],
+				start: 0,
+			},
+		]);
+		await expect(
+			op('subscribers.listActivity')(context(), {
+				accountId: 123,
+				listId: 456,
+				subscriberId: 789,
+			}),
+		).resolves.toMatchObject({ entries: [{ id: 'subscribed' }] });
+	});
+
+	it('reads a list_stat (hourly_opens) as a list of objects', async () => {
+		respond([
+			200,
+			{
+				description: 'opens per hour',
+				id: 'hourly_opens',
+				resource_type_link: `${BASE}/#list_stat`,
+				self_link: `${BASE}/accounts/123/lists/456/campaigns/b789/stats/hourly_opens`,
+				value: [{ timestamp: '2017-07-18T16:00:00-04:00', opens: 3 }],
+			},
+		]);
+		await expect(
+			op('broadcasts.getStat')(context(), {
+				accountId: 123,
+				listId: 456,
+				campaignId: 789,
+				statsId: 'hourly_opens',
+			}),
+		).resolves.toMatchObject({ value: [{ opens: 3 }] });
+	});
+
+	it('creates a broadcast with one body, and refuses one with none', async () => {
+		respond([201, BROADCAST]);
+		await op('broadcasts.create')(context(), {
+			accountId: 123,
+			listId: 456,
+			subject: 'Weekly Recipes',
+			body_text: 'This is the content of my message',
+		});
+		expect(new URLSearchParams(String(sent[0]?.body)).has('body_html')).toBe(
+			false,
+		);
+		sent = [];
+		await expect(
+			op('broadcasts.create')(context(), {
+				accountId: 123,
+				listId: 456,
+				subject: 'Weekly Recipes',
+			}),
+		).rejects.toThrow('send `body_html`, `body_text` or both');
+		expect(sent).toHaveLength(0);
+	});
+
+	it('refuses `before` with `after` ("Cannot be combined") before sending', async () => {
+		respond([200, { entries: [] }]);
+		for (const id of [
+			'broadcasts.listOpens',
+			'broadcasts.listClicks',
+		] as const) {
+			await expect(
+				op(id)(context(), {
+					accountId: 123,
+					listId: 456,
+					broadcastId: 789,
+					before: 'a1',
+					after: 'b2',
+				}),
+			).rejects.toThrow('send `before` or `after`, not both');
+		}
+		expect(sent).toHaveLength(0);
+	});
+
+	it('scrubs each value of a JSON-encoded find filter from the reason', async () => {
+		respond([
+			400,
+			errorBody(
+				'Custom field value Fuji Apple is not allowed',
+				'BadRequestError',
+			),
+		]);
+		await expect(
+			op('subscribers.find')(context(), {
+				accountId: 123,
+				listId: 456,
+				custom_fields: { apple: 'Fuji Apple' },
+			}),
+		).rejects.toThrow(
+			'AWeber 400: Custom field value [REDACTED] is not allowed (BadRequestError)',
+		);
+	});
+
+	it("scrubs a subscriber's short name (Y100)", async () => {
+		respond([
+			400,
+			errorBody('Subscriber Jo is a duplicate', 'BadRequestError'),
+		]);
+		await expect(
+			op('subscribers.create')(context(), {
+				accountId: 123,
+				listId: 456,
+				email: 'user@example.com',
+				name: 'Jo',
+			}),
+		).rejects.toThrow(
+			'AWeber 400: Subscriber [REDACTED] is a duplicate (BadRequestError)',
+		);
+	});
+
+	it('keeps a vendor address only when a sent value lies inside it, never a secret around it', () => {
+		const error = withoutRequestData(
+			new ApiError(
+				{
+					method: 'POST',
+					url: '/accounts/1/lists/2/subscribers',
+					body: { misc_notes: 'help', ad_tracking: 'ref help@aweber.com 42' },
+				},
+				{
+					url: `${BASE}/accounts/1/lists/2/subscribers`,
+					ok: false,
+					status: 400,
+					statusText: 'Bad Request',
+					body: errorBody(
+						'Write to help@aweber.com; tracking ref help@aweber.com 42 is too long',
+						'BadRequestError',
+					),
+				},
+				'Bad Request',
+			),
+			KEY,
+		);
+		expect(error.message).toBe(
+			'AWeber 400: Write to help@aweber.com; tracking [REDACTED] is too long (BadRequestError)',
+		);
+	});
+
+	it('scans a long reason for vendor addresses in linear time', () => {
+		const long = 'x_'.repeat(40_000);
+		const started = Date.now();
+		withoutRequestData(
+			new ApiError(
+				{ method: 'GET', url: '/accounts', body: undefined },
+				{
+					url: `${BASE}/accounts`,
+					ok: false,
+					status: 400,
+					statusText: 'Bad Request',
+					body: errorBody(long, 'BadRequestError'),
+				},
+				'Bad Request',
+			),
+			KEY,
+		);
+		expect(Date.now() - started).toBeLessThan(1_000);
+	});
+
+	it('still classifies a rate-limit 403 when a sent value is one of its words', async () => {
+		jest.useFakeTimers();
+		const { errorHandlers } = await import('./error-handlers');
+		respond([403, RATE_LIMIT]);
+		const call = op('subscribers.create')(context(), {
+			accountId: 123,
+			listId: 456,
+			email: 'user@example.com',
+			name: 'Rate Limit Error',
+		}).catch((caught: unknown) => caught);
+		await jest.advanceTimersByTimeAsync(35_000);
+		const error = (await call) as ApiError;
+		expect(error.message).toContain('Rate Limit Error');
+		expect(errorHandlers.RATE_LIMIT_ERROR.match(error)).toBe(true);
+	});
+
+	it('gives a 401 replay no backoff slot: three 429s after it still get three retries', async () => {
+		jest.useFakeTimers();
+		const refresh = jest.fn(async () => 'aweber-fresh-token-9a1b');
+		const limited = errorBody('Too many requests', 'TooManyRequestsError');
+		respond(
+			[
+				401,
+				{
+					error: 'invalid_token',
+					error_description: 'The access token is invalid',
+				},
+			],
+			[429, limited, { 'retry-after': '1' }],
+			[429, limited, { 'retry-after': '1' }],
+			[429, limited, { 'retry-after': '1' }],
+			[200, 7],
+		);
+		const count = op('lists.count')(
+			{ ...context(), _refreshAuth: refresh } as never,
+			{ accountId: 123 },
+		);
+		await jest.advanceTimersByTimeAsync(3_000);
+		await expect(count).resolves.toBe(7);
+		expect(sent).toHaveLength(5);
+	});
+
+	it('waits for Retry-After even when a reset header is also sent', async () => {
+		jest.useFakeTimers();
+		const limited = errorBody('Too many requests', 'TooManyRequestsError');
+		const reset = String(Math.floor(Date.now() / 1000) + 10);
+		respond(
+			[429, limited, { 'retry-after': '120', 'x-ratelimit-reset': reset }],
+			[200, 7],
+		);
+		// 120 seconds is past the one-minute cap: reported at once, not retried
+		// after the reset's 10.
+		await expect(
+			op('lists.count')(context(), { accountId: 123 }),
+		).rejects.toMatchObject({
+			status: 429,
+		});
+		expect(sent).toHaveLength(1);
+	});
+
+	it('retries a read 5xx in the client with the refreshed token, and never a write', async () => {
+		jest.useFakeTimers();
+		const refresh = jest.fn(async () => 'aweber-fresh-token-9a1b');
+		respond(
+			[
+				401,
+				{
+					error: 'invalid_token',
+					error_description: 'The access token is invalid',
+				},
+			],
+			[503, errorBody('Service Unavailable', 'ServiceUnavailableError')],
+			[200, 7],
+		);
+		const count = op('lists.count')(
+			{ ...context(), _refreshAuth: refresh } as never,
+			{ accountId: 123 },
+		);
+		await jest.advanceTimersByTimeAsync(1_000);
+		await expect(count).resolves.toBe(7);
+		expect(refresh).toHaveBeenCalledTimes(1);
+		expect(sent.map((call) => call.headers.get('authorization'))).toEqual([
+			`Bearer ${KEY}`,
+			'Bearer aweber-fresh-token-9a1b',
+			'Bearer aweber-fresh-token-9a1b',
+		]);
+		jest.restoreAllMocks();
+		sent = [];
+		respond([503, errorBody('Service Unavailable', 'ServiceUnavailableError')]);
+		await expect(
+			op('subscribers.create')(context(), {
+				accountId: 123,
+				listId: 456,
+				email: 'user@example.com',
+			}),
+		).rejects.toMatchObject({ status: 503 });
+		expect(sent).toHaveLength(1);
+	});
+
+	it('never takes a body for the Location header', async () => {
+		respond([201, `${BASE}/accounts/123/lists/456/subscribers/999`]);
+		await expect(
+			op('subscribers.create')(context(), {
+				accountId: 123,
+				listId: 456,
+				email: 'user@example.com',
+			}),
+		).resolves.toMatchObject({
+			done: true,
+			note: expect.stringContaining(
+				'it sent no `Location` header naming the record',
+			),
+		});
+	});
+
+	it('keeps `success: true` on a bodiless write that answered with a body', async () => {
+		respond([200, { unexpected: true }]);
+		await expect(
+			op('subscribers.deleteByEmail')(context(), {
+				accountId: 123,
+				listId: 456,
+				subscriber_email: 'user@example.com',
+			}),
+		).resolves.toMatchObject({ success: true, done: true });
+	});
+});
+
+describe('review 6 rules (Y106, Y117)', () => {
+	afterEach(() => jest.restoreAllMocks());
+
+	it("keeps the whole reason when a value with no letter or digit was sent under an identifier and a person's name (Y106)", async () => {
+		const reason =
+			"Subscriber ' ' not found - check name ' ' and ad_tracking '-'";
+		respond([400, errorBody(reason, 'BadRequestError')]);
+		await expect(
+			op('subscribers.updateByEmail')(context(), {
+				accountId: 123,
+				listId: 456,
+				subscriber_email: ' ',
+				name: ' ',
+				ad_tracking: '-',
+			}),
+		).rejects.toThrow(`AWeber 400: ${reason} (BadRequestError)`);
+	});
+
+	it("never exempts a caller's value that holds an AWeber address or host, nor a lookalike (Y117)", () => {
+		const sent = {
+			misc_notes: 'Private Client support@aweber.com',
+			ad_tracking: 'Northwind.aweber.com.evil.net',
+		};
+		const error = withoutRequestData(
+			new ApiError(
+				{ method: 'POST', url: '/accounts/1/lists/2/subscribers', body: sent },
+				{
+					url: `${BASE}/accounts/1/lists/2/subscribers`,
+					ok: false,
+					status: 400,
+					statusText: 'Bad Request',
+					body: errorBody(
+						'Notes Private Client support@aweber.com and tracking Northwind.aweber.com.evil.net refused for bob@notaweber.com; see help.aweber.com',
+						'BadRequestError',
+					),
+				},
+				'Bad Request',
+			),
+			KEY,
+		);
+		// A value that reaches past an AWeber address goes whole, the address
+		// with it: a secret that holds one never shows in part.
+		expect(error.message).toBe(
+			'AWeber 400: Notes [REDACTED] and tracking [REDACTED] refused for [email]; see help.aweber.com (BadRequestError)',
 		);
 	});
 });

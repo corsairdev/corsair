@@ -271,14 +271,17 @@ export function createAWeberOperation<Id extends AWeberOperationId>(
 		let landed: string | undefined;
 		if (AWEBER_LOCATION_OPERATIONS.has(id)) {
 			// The 201/202 body is empty; the record's URL is in `Location`.
+			// Read as bytes: core puts the header in the body's place, so only the
+			// header comes back as text, never a body that looks like a URL.
 			const location = await makeAWeberRequest(ctx, {
 				...request,
+				responseType: 'binary',
 				responseHeader: 'Location',
 			});
 			if (typeof location === 'string' && /^https:\/\//.test(location)) {
 				response = { location };
 			} else {
-				response = location;
+				response = bodyText(location);
 				landed = 'it sent no `Location` header naming the record';
 			}
 		} else if (operation.response === 'empty') {
@@ -342,8 +345,12 @@ export function createAWeberOperation<Id extends AWeberOperationId>(
 			{ operationId: id },
 			'completed',
 		);
-		return (
-			landed === undefined ? response : landedWrite(id, landed, response)
-		) as AWeberOperationOutputs[Id];
+		if (landed === undefined) return response as AWeberOperationOutputs[Id];
+		// A route documented without a body still says `success: true`. The
+		// note is not the documented shape (Y90), so the cast goes through unknown.
+		const note = landedWrite(id, landed, response);
+		return (operation.response === 'empty'
+			? { success: true, ...note }
+			: note) as unknown as AWeberOperationOutputs[Id];
 	};
 }

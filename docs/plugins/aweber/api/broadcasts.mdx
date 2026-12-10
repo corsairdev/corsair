@@ -97,8 +97,8 @@ await corsair.aweber.api.broadcasts.create({
 |------|------|----------|-------------|
 | `accountId` | `number` | Yes | The account ID |
 | `listId` | `number` | Yes | The list ID |
-| `body_html` | `string` | Yes | The content of the message in html format. If body_text is not provided, it will be auto-generated. If body_text is not provided, body_html must be provided. |
-| `body_text` | `string` | Yes | The content of the message in plain text, used when HTML is not supported. If body_html is not provided, the broadcast will be sent using only the body_text. If body_text is not provided, body_html must be provided. |
+| `body_html` | `string` | No | The content of the message in html format. If body_text is not provided, it will be auto-generated. If body_text is not provided, body_html must be provided. |
+| `body_text` | `string` | No | The content of the message in plain text, used when HTML is not supported. If body_html is not provided, the broadcast will be sent using only the body_text. If body_text is not provided, body_html must be provided. |
 | `body_amp` | `string` | No | [Please read our KB article before using this field.] The content of the message in AMP format. |
 | `click_tracking_enabled` | `boolean` | No | Enables links in the email message to be tracked |
 | `exclude_lists` | `string[]` | No | The Lists URLs to exclude in the delivery of this broadcast. Use the `self_link` of the list here - e.g. `https://api.aweber.com/1.0/accounts/<account_id>/lists/<list_id>`. If updated, this value will replace the existing excluded_lists. |
@@ -312,7 +312,17 @@ await corsair.aweber.api.broadcasts.getStat({
 | `id` | `string \| null` | No | Statistic's ID |
 | `resource_type_link` | `string \| null` | No | A link that identifies the type of resource that this represents |
 | `self_link` | `string \| null` | No | The link to this resource |
-| `value` | `number \| number \| string \| null` | No | The statistic's value The datatype of the value attribute may be different for each Stat. Stats can be integer_stat, decimal_stat, or list_stat. Evaluate the resource_type_link attribute if you must programmatically handle different datatypes in a special way. Below is a list of the statistics ID and return type __Aggregate Statistics__ * total_clicks - integer_stat * unique_clicks - integer_stat * total_opens - integer_stat * unique_opens - integer_stat * total_sales - integer_stat * total_sales_dollars - decimal_stat * total_unsubscribed - integer_stat __Time Related Statistics__ * hourly_opens - list_stat * hourly_clicks - list_stat * hourly_webhits - list_stat * hourly_sales - list_stat * hourly_unsubscribes - list_stat * daily_opens - list_stat * daily_clicks - list_stat * daily_webhits - list_stat * daily_sales - list_stat * daily_unsubscribes - list_stat __Top 10 URL Statistics__ * clicks_by_link - list_stat * webhits_by_link - list_stat __Top 10 Subscriber Statistics__ (Requires access to subscriber data) * opens_by_subscriber - list_stat * sales_by_subscriber - list_stat |
+| `value` | `number \| string \| object[] \| null` | No | The statistic's value The datatype of the value attribute may be different for each Stat. Stats can be integer_stat, decimal_stat, or list_stat. Evaluate the resource_type_link attribute if you must programmatically handle different datatypes in a special way. Below is a list of the statistics ID and return type __Aggregate Statistics__ * total_clicks - integer_stat * unique_clicks - integer_stat * total_opens - integer_stat * unique_opens - integer_stat * total_sales - integer_stat * total_sales_dollars - decimal_stat * total_unsubscribed - integer_stat __Time Related Statistics__ * hourly_opens - list_stat * hourly_clicks - list_stat * hourly_webhits - list_stat * hourly_sales - list_stat * hourly_unsubscribes - list_stat * daily_opens - list_stat * daily_clicks - list_stat * daily_webhits - list_stat * daily_sales - list_stat * daily_unsubscribes - list_stat __Top 10 URL Statistics__ * clicks_by_link - list_stat * webhits_by_link - list_stat __Top 10 Subscriber Statistics__ (Requires access to subscriber data) * opens_by_subscriber - list_stat * sales_by_subscriber - list_stat |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+number | number | string | {
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -542,7 +552,8 @@ await corsair.aweber.api.broadcasts.listStats({ accountId: 123, listId: 456, cam
   id?: string | null,
   resource_type_link?: string | null,
   self_link?: string | null,
-  value?: number | number | string | null
+  value?: number | number | string | {
+  }[] | null
 }[] | null
 ```
 </Accordion>

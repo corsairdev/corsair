@@ -1,4 +1,3 @@
-import assert from 'node:assert/strict';
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { withoutRequestData } from './client';
@@ -340,21 +339,10 @@ describe('error handlers', () => {
 		expect(errorHandlers.SERVER_ERROR.match(apiError(503))).toBe(true);
 	});
 
-	it('retries a 5xx only for reads', async () => {
-		await expect(
-			errorHandlers.SERVER_ERROR.handler(apiError(503, {}, 'GET')),
-		).resolves.toEqual({ maxRetries: 2, retryStrategy: 'exponential_backoff' });
-		const write = aweberOperations.find(
-			(o) =>
-				aweberEndpointMeta[o.id as keyof typeof aweberEndpointMeta]
-					.riskLevel === 'destructive',
-		);
-		assert.ok(write);
-		await expect(
-			errorHandlers.SERVER_ERROR.handler(
-				apiError(503, {}, write.method, write.path),
-			),
-		).resolves.toEqual({ maxRetries: 0 });
+	it('never re-enters the endpoint on a 5xx: the client retried a read already', async () => {
+		await expect(errorHandlers.SERVER_ERROR.handler()).resolves.toEqual({
+			maxRetries: 0,
+		});
 	});
 });
 
@@ -427,7 +415,8 @@ describe('error scrub (Y49, review 4)', () => {
 					method: 'GET',
 					url: '/x',
 					path: { subscriberId: '7' },
-					query: { 'ws.op': 'find', name: 'in' },
+					// `ad_tracking` is free text; a subscriber's `name` is personal (Y100).
+					query: { 'ws.op': 'find', ad_tracking: 'in' },
 				},
 				'operation in is not supported for subscriber 7',
 			),

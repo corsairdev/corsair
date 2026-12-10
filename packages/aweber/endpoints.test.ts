@@ -179,6 +179,21 @@ describe('every operation', () => {
 				expect(calls[0]?.headers['content-type']).toBe(
 					'application/x-www-form-urlencoded',
 				);
+				// Every body field of the example goes out in the form, lists and
+				// objects as JSON.
+				const form = new URLSearchParams(String(calls[0]?.body ?? ''));
+				for (const [name, value] of Object.entries(args)) {
+					if ((properties[name]?.['x-corsair-in'] ?? 'body') !== 'body') {
+						continue;
+					}
+					const wire =
+						(properties[name]?.['x-corsair-name'] as string | undefined) ??
+						name;
+					expect([wire, form.get(wire)]).toEqual([
+						wire,
+						typeof value === 'object' ? JSON.stringify(value) : String(value),
+					]);
+				}
 			}
 			// Every query field of the example reaches the URL.
 			for (const [name, value] of Object.entries(args)) {

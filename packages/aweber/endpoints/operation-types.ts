@@ -113,7 +113,7 @@ export type AWeberActivity = {
 	/** The timestamp of when the event occurred */
 	event_time?: string | null;
 	/** Identifier for this subscriber activity. This is set to the type if no reasonable identifier exists. */
-	id?: number | null;
+	id?: (number | string) | null;
 	/** The link to the event type */
 	resource_type_link?: string | null;
 	/** The link to the event resource (may be null) */
@@ -615,7 +615,7 @@ export type AWeberStat = {
 	/** The link to this resource */
 	self_link?: string | null;
 	/** The statistic's value The datatype of the value attribute may be different for each Stat. Stats can be integer_stat, decimal_stat, or list_stat. Evaluate the resource_type_link attribute if you must programmatically handle different datatypes in a special way. Below is a list of the statistics… */
-	value?: (number | string) | null;
+	value?: (number | string | Array<Record<string, AWeberJsonValue>>) | null;
 };
 
 export type AWeberStats = {
@@ -954,9 +954,9 @@ export type AWeberOperationInputs = {
 		/** The list ID */
 		listId: number;
 		/** The content of the message in html format. If body_text is not provided, it will be auto-generated. If body_text is not provided, body_html must be provided. */
-		body_html: string;
+		body_html?: string;
 		/** The content of the message in plain text, used when HTML is not supported. If body_html is not provided, the broadcast will be sent using only the body_text. If body_text is not provided, body_html must be provided. */
-		body_text: string;
+		body_text?: string;
 		/** [Please read our KB article before using this field.] The content of the message in AMP format. */
 		body_amp?: string;
 		/** Enables links in the email message to be tracked */

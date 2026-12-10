@@ -119,11 +119,10 @@ export const AWEBER_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	maxRetries: 0,
 	initialRetryDelay: 1000,
 	backoffMultiplier: 2,
+	// AWeber documents no X-RateLimit-* headers, and core would let a reset
+	// header replace Retry-After: only Retry-After is read.
 	headerNames: {
 		retryAfter: 'retry-after',
-		remaining: 'x-ratelimit-remaining',
-		limit: 'x-ratelimit-limit',
-		resetTime: 'x-ratelimit-reset',
 	},
 };
 
@@ -197,6 +196,13 @@ export function aWeberRetryWaitMs(
 	) {
 		return AWEBER_RATE_LIMIT_WAITS_MS[attempt - 1];
 	}
+	// A 5xx on a read: 1 and 2 seconds, twice at most. A write may already
+	// have happened, and AWeber documents no idempotency keys.
+	if (error.status >= 500) {
+		return error.request?.method === 'GET' && attempt <= 2
+			? 1000 * 2 ** (attempt - 1)
+			: undefined;
+	}
 	if (error.status !== 429) return undefined;
 	const wait = error.retryAfter ?? 1000 * 2 ** (attempt - 1);
 	return wait > AWEBER_MAX_RETRY_WAIT_MS ? undefined : wait;
@@ -240,7 +246,9 @@ export async function makeAWeberRequest(
 	};
 	// Y64: every wait of one call, added up, stays within AWEBER_MAX_RETRY_WAIT_MS.
 	let waited = 0;
-	for (let attempt = 1; ; attempt++) {
+	// Backoff retries only: a 401 replay doesn't use one up.
+	let retries = 0;
+	for (;;) {
 		try {
 			return await request<unknown>(config, requestOptions, {
 				rateLimitConfig: AWEBER_RATE_LIMIT_CONFIG,
@@ -262,9 +270,10 @@ export async function makeAWeberRequest(
 			}
 			const wait =
 				error instanceof ApiError
-					? aWeberRetryWaitMs(error, attempt)
+					? aWeberRetryWaitMs(error, retries + 1)
 					: undefined;
 			if (wait !== undefined && waited + wait <= AWEBER_MAX_RETRY_WAIT_MS) {
+				retries += 1;
 				waited += wait;
 				await new Promise((done) => setTimeout(done, wait));
 				continue;
@@ -614,8 +623,12 @@ const PERSON_NAME_AFTER = new Set([
 	'family',
 ]);
 
-/** Whole names of the fields that hold a message's recipients or sender. */
+/**
+ * Whole names of the fields that hold a person: a message's recipients or
+ * sender, and a subscriber's `name` ("The subscriber's name", Y100).
+ */
 const PERSONAL_NAMES = new Set([
+	'name',
 	'to',
 	'from',
 	'cc',
@@ -675,7 +688,8 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		if (typeof value === 'string') {
 			// Under 3 characters, only an id or a secret is scrubbed: a short free
 			// value ('in', 'US') would erase the same word from the reason (Y49).
-			if (value.length >= 3 || (secret && value.length > 0)) {
+			// No letter or digit (empty, a space, a dash): never a value to scrub (Y106).
+			if (/[\p{L}\p{N}]/u.test(value) && (value.length >= 3 || secret)) {
 				// The same text sent twice (a link and a token) is matched anywhere
 				// when any of its occurrences needs that (a long secret).
 				const wholeWord = !secret || value.length < WHOLE_WORD_BELOW;
@@ -706,7 +720,8 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		}
 	};
 	visit(formFields(request) ?? request.body, 0, false, true);
-	visit(request.query, 0, false);
+	// Find filters AWeber reads as one JSON string: each value on its own.
+	visit(jsonParsed(request.query), 0, false);
 	// Each path value and caller header by its own name (Y81): ids and secrets at
 	// any length, other values from 3 characters, enum members kept.
 	visit(request.path, 0, false);
@@ -722,6 +737,24 @@ function sentStrings(request: ApiError['request']): SentString[] {
 	return [...found]
 		.map(([text, wholeWord]) => ({ text, wholeWord }))
 		.sort((a, b) => b.text.length - a.text.length);
+}
+
+/** Query values, the JSON-encoded ones (find filters) parsed. */
+// `unknown` because a value is text or the JSON value it encodes.
+function jsonParsed(query: unknown): unknown {
+	if (typeof query !== 'object' || query === null) return query;
+	return Object.fromEntries(
+		Object.entries(query).map(([name, value]) => {
+			if (typeof value === 'string' && /^[[{]/.test(value)) {
+				try {
+					return [name, JSON.parse(value)];
+				} catch {
+					// Plain text that starts with a bracket.
+				}
+			}
+			return [name, value];
+		}),
+	);
 }
 
 /**
@@ -787,20 +820,39 @@ const UNSENT: readonly (readonly [RegExp, string])[] = [
 ];
 
 /**
+ * The vendor's own addresses (aweber.com hosts and emails, a support address)
+ * in a reason are never the caller's data: a sent value inside one doesn't
+ * turn it into `support@[REDACTED].com` (Y97). Only the host is kept: a
+ * path or query after it is scrubbed as usual, and a sent value that
+ * reaches past the address is scrubbed whole. Bounded parts (a 64-character
+ * local part, ten 63-character labels) keep the scan linear on long text.
+ */
+const VENDOR_ADDRESS =
+	/(?<![A-Za-z0-9.-])(?:[A-Za-z0-9._%+-]{1,64}@)?(?:[A-Za-z0-9-]{1,63}\.){0,10}aweber\.com(?![A-Za-z0-9-]|\.[A-Za-z0-9])/gi;
+
+/**
+ * AWeber's documented refusal reasons (API Errors, Troubleshooting): the error
+ * handlers classify a 403 by them, so a sent value never takes a word out.
+ */
+const AWEBER_REASONS = new RegExp(
+	[
+		'rate limit error',
+		AWEBER_TRY_LATER.source,
+		'account temporarily suspended',
+		'not available while the account is on hold',
+		'subscriber complaints error',
+		'subscriber limit reached',
+		'resource temporarily unavailable',
+	].join('|'),
+	'gi',
+);
+
+/**
  * Marks every sent string and every UNSENT match on the text as it came
  * back, then replaces each run of overlapping marks once, with the label of
  * its outermost mark. A sent value that holds an email still matches in
  * full, and an email that holds a sent value still goes whole.
  */
-/**
- * The vendor's own addresses (aweber.com hosts and emails, a support address)
- * in a reason are never the caller's data: a sent value inside one doesn't
- * turn it into `support@[REDACTED].com` (Y97). Only the host is kept: a
- * path or query after it is scrubbed as usual.
- */
-const VENDOR_ADDRESS =
-	/(?<![A-Za-z0-9.-])(?:[A-Za-z0-9._%+-]+@)?(?:[A-Za-z0-9-]+\.)*aweber\.com(?![A-Za-z0-9-]|\.[A-Za-z0-9])/gi;
-
 function scrubText(text: string, sent: SentString[]): string {
 	const marks: { start: number; end: number; label: string }[] = [];
 	for (const [pattern, label] of UNSENT) {
@@ -815,8 +867,9 @@ function scrubText(text: string, sent: SentString[]): string {
 	}
 	for (const item of sent) {
 		// An empty string matches at every index: the loops below would never end
-		// or would mark every word boundary (Y91).
-		if (!item.text) continue;
+		// or would mark every word boundary (Y91). A value with no letter or digit
+		// (a space, '-', '""') matches all over the reason too (Y106).
+		if (!/[\p{L}\p{N}]/u.test(item.text)) continue;
 		if (item.wholeWord) {
 			const pattern = new RegExp(
 				`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,
@@ -836,8 +889,12 @@ function scrubText(text: string, sent: SentString[]): string {
 			marks.push({ start: at, end: at + item.text.length, label: REDACTED });
 		}
 	}
-	// The vendor's own addresses stay whole (Y97).
-	const vendorSpans = [...text.matchAll(VENDOR_ADDRESS)].map((match) => ({
+	// The vendor's own addresses stay whole (Y97): a mark inside one goes, a
+	// mark that reaches past it (a secret or a value holding it) stays.
+	const vendorSpans = [
+		...text.matchAll(VENDOR_ADDRESS),
+		...text.matchAll(AWEBER_REASONS),
+	].map((match) => ({
 		start: match.index ?? 0,
 		end: (match.index ?? 0) + match[0].length,
 	}));
@@ -846,7 +903,7 @@ function scrubText(text: string, sent: SentString[]): string {
 		.filter(
 			(mark) =>
 				!vendorSpans.some(
-					(span) => mark.start < span.end && mark.end > span.start,
+					(span) => mark.start >= span.start && mark.end <= span.end,
 				),
 		)
 		.sort((a, b) => a.start - b.start || b.end - a.end);

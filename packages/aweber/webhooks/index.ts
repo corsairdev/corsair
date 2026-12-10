@@ -70,10 +70,15 @@ function fieldOf(body: unknown, name: string): unknown {
 }
 
 /**
- * The key builder's webhook value: the Verification Key(s) and the app's
- * client id, as JSON. A bare string (tests, a direct call) is the key alone.
+ * The key builder's webhook value: the Verification Key(s), the app's client
+ * id and the tenant's stored account UUID, as JSON. A bare string (tests, a
+ * direct call) is the key alone.
  */
-export type AWeberWebhookKey = { secret: string; clientId?: string };
+export type AWeberWebhookKey = {
+	secret: string;
+	clientId?: string;
+	accountUuid?: string;
+};
 
 export function bindAWeberWebhookKey(key: AWeberWebhookKey): string {
 	return JSON.stringify(key);
@@ -88,6 +93,9 @@ export function aweberWebhookKeyOf(value: string): AWeberWebhookKey {
 			secret: typeof parsed.secret === 'string' ? parsed.secret : '',
 			...(typeof parsed.clientId === 'string' && parsed.clientId
 				? { clientId: parsed.clientId }
+				: {}),
+			...(typeof parsed.accountUuid === 'string' && parsed.accountUuid
+				? { accountUuid: parsed.accountUuid }
 				: {}),
 		};
 	} catch {
@@ -179,7 +187,8 @@ export const AWeberWebhookSubscriberSchema = z.looseObject({
 			country_name: z.string().nullable().optional(),
 			latitude: z.number().nullable().optional(),
 			longitude: z.number().nullable().optional(),
-			metro_code: z.string().nullable().optional(),
+			// The event tables type it as a number; AWeber's examples send "504".
+			metro_code: z.union([z.string(), z.number()]).nullable().optional(),
 			postal_code: z.string().nullable().optional(),
 			region_code: z.string().nullable().optional(),
 			region_name: z.string().nullable().optional(),
@@ -289,7 +298,7 @@ const subscriberEvents: CorsairWebhook<
 	// `AWeber-Signature` and `Date`.
 	match: (request) => isDelivery(request),
 	handler: async (ctx, request) => {
-		const { secret, clientId } = aweberWebhookKeyOf(ctx.key ?? '');
+		const { secret, clientId, accountUuid } = aweberWebhookKeyOf(ctx.key ?? '');
 		if (
 			request.hubVerified !== true &&
 			!verifyAWeberSignature(request, secret)
@@ -314,6 +323,15 @@ const subscriberEvents: CorsairWebhook<
 				success: false,
 				statusCode: 401,
 				error: 'AWeber delivery for another app',
+			};
+		}
+		// The signature names the app, not the account: a delivery sent to this
+		// tenant (`?tenantId=`) must be for the account it stored (account_uuid).
+		if (accountUuid && deliveryAccountOf(parsed.data) !== accountUuid) {
+			return {
+				success: false,
+				statusCode: 401,
+				error: 'AWeber delivery for another account',
 			};
 		}
 		const deliveryId = header(request.headers, DELIVERY_HEADER)?.trim();
@@ -358,11 +376,17 @@ export function matchAWeberWebhook(request: RawWebhookRequest): boolean {
 export function matchAWeberTenantWebhook(
 	request: RawWebhookRequest,
 ): WebhookTenantMatch | null {
-	const body = bodyOf(request);
+	const uuid = deliveryAccountOf(bodyOf(request));
+	return uuid ? { linkType: AWEBER_TENANT_LINK, externalId: uuid } : null;
+}
+
+/** The account UUID a delivery body names, read as the tenant matcher reads it. */
+// `unknown` because the body is untrusted until parsed.
+function deliveryAccountOf(body: unknown): string | undefined {
 	const data = fieldOf(body, 'data');
 	const first = Array.isArray(data) ? data[0] : undefined;
-	const uuid =
+	return (
 		accountUuidOf(fieldOf(body, 'account')) ??
-		accountUuidOf(fieldOf(fieldOf(first, 'payload'), 'account'));
-	return uuid ? { linkType: AWEBER_TENANT_LINK, externalId: uuid } : null;
+		accountUuidOf(fieldOf(fieldOf(first, 'payload'), 'account'))
+	);
 }

@@ -190,9 +190,17 @@ export function aweber<const T extends AWeberPluginOptions>(
 						? options.webhookSecret
 						: ((await stored('webhook_secret')) ?? '');
 				const clientId = await stored('client_id');
+				// The account this tenant connected: a delivery for another account
+				// is refused even when it reaches this tenant by `?tenantId=`.
+				const accountKeys =
+					ctx.keys && 'get_account_uuid' in ctx.keys ? ctx.keys : undefined;
+				const accountUuid = accountKeys
+					? await tryGetStoredKey(async () => accountKeys.get_account_uuid())
+					: undefined;
 				return bindAWeberWebhookKey({
 					secret,
 					...(clientId ? { clientId } : {}),
+					...(accountUuid ? { accountUuid } : {}),
 				});
 			}
 			if (source !== 'endpoint') return '';

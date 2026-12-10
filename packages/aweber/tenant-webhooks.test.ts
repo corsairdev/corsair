@@ -186,4 +186,30 @@ describe('two AWeber accounts on one webhook URL (Y53)', () => {
 			testDb.cleanup();
 		}
 	});
+
+	it("refuses a delivery sent to a tenant (`?tenantId=`) for another tenant's account", async () => {
+		const seen: string[] = [];
+		const { corsair, testDb } = await twoTenants(seen);
+		try {
+			const globex = deliveryFor('globex');
+			await expect(
+				processWebhook(corsair, globex.headers, globex.body, {
+					tenantId: 'acme',
+				}),
+			).resolves.toMatchObject({
+				response: {
+					success: false,
+					statusCode: 401,
+					error: 'AWeber delivery for another account',
+				},
+			});
+			const acme = deliveryFor('acme');
+			await expect(
+				processWebhook(corsair, acme.headers, acme.body, { tenantId: 'acme' }),
+			).resolves.toMatchObject({ response: { success: true } });
+			expect(seen).toEqual(['acme']);
+		} finally {
+			testDb.cleanup();
+		}
+	});
 });
