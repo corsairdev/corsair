@@ -758,8 +758,11 @@ export function bindEndpointsRecursively({
 				return res;
 			};
 			// One call, one account: its key and its stored data resolve together.
+			// Only a call that changes something may go to a default account.
+			const useDefault =
+				(endpointMeta?.[operationPath]?.riskLevel ?? 'write') !== 'read';
 			const boundFn = (args: unknown = {}) =>
-				withCallAccounts(() => runCall(args));
+				withCallAccounts(() => runCall(args), { useDefault });
 
 			tree[key] = boundFn;
 		} else if (value && typeof value === 'object') {

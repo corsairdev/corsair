@@ -26,7 +26,11 @@ import type {
 	IntegrationKeyManagerFor,
 	PluginAuthConfig,
 } from '../auth/types';
-import { callAccount, rememberCallAccount } from '../call-accounts';
+import {
+	callAccount,
+	callUsesDefault,
+	rememberCallAccount,
+} from '../call-accounts';
 import type { CorsairChatsNamespace } from '../chats';
 import { buildChatsNamespace } from '../chats';
 import type { AuthTypes } from '../constants';
@@ -357,7 +361,9 @@ function createAccountIdResolver(
 				integrationName,
 				tenantId,
 				ensureProvisioned,
-				account: account?.ref ? { ...account, ref } : account,
+				account: account?.ref
+					? { ...account, ref }
+					: account && { ...account, useDefault: callUsesDefault() },
 			});
 		let { accountId, accountRef } = await resolve(asked);
 

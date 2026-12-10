@@ -2,7 +2,11 @@ import { reencryptSealedAccountData } from '../../db/data-at-rest';
 import type { CorsairDatabase } from '../../db/kysely/database';
 import type { AccountConfig } from '../account-lookup';
 import { answersTo, findAccountRow, resolveAccount } from '../account-lookup';
-import { callAccount, rememberCallAccount } from '../call-accounts';
+import {
+	callAccount,
+	callUsesDefault,
+	rememberCallAccount,
+} from '../call-accounts';
 import type { AuthTypes } from '../constants';
 import {
 	decryptConfig,
@@ -423,6 +427,7 @@ export function createAccountKeyManager<T extends AuthTypes>(
 						kek,
 						...where,
 						ref: asked,
+						useDefault: callUsesDefault(),
 					});
 					// The entity resolver may have bound first while this lookup was in
 					// flight: follow its binding rather than keep a different account.

@@ -22,7 +22,7 @@ export type AccountLookupInput = {
 	tenantId: string;
 	ensureProvisioned?: () => Promise<void>;
 	/** Strict selection by ref (2+ accounts and no ref throws). Absent = oldest. */
-	account?: { ref?: string; kek: string };
+	account?: { ref?: string; kek: string; useDefault?: boolean };
 };
 
 export type IntegrationAccountRow = {
@@ -94,6 +94,7 @@ export async function resolveIntegrationAndAccount(
 					kek: input.account.kek,
 					...where,
 					ref: input.account.ref,
+					useDefault: input.account.useDefault,
 				})
 			: await findAccountRow(input.database.db, where);
 
@@ -427,7 +428,11 @@ async function integrationName(
 }
 
 export async function resolveAccount(
-	i: AccountIdentityScope & { ref?: string },
+	i: AccountIdentityScope & {
+		ref?: string;
+		/** false: no account named among several is refused even with a default (a read). */
+		useDefault?: boolean;
+	},
 ): Promise<Account | undefined> {
 	const rows = await orderedAccountsQuery(i.db, i).execute();
 	if (rows.length === 0) return undefined;
@@ -437,8 +442,8 @@ export async function resolveAccount(
 	if (byId) return toAccount(byId);
 
 	const accounts = await withIdentity(rows, i.kek);
-	// Nothing named: the person's default, when they set one.
-	if (!i.ref) {
+	// Nothing named: the person's default, when they set one and the call may use it.
+	if (!i.ref && i.useDefault !== false) {
 		const chosen = accounts.filter((a) => a.isDefault);
 		if (chosen.length === 1) return chosen[0];
 	}
