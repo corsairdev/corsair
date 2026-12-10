@@ -9,12 +9,19 @@ import { docupilotSchemaEntry } from './openapi-schema';
 import { createDocupilotOperation as op } from './operations';
 
 export const docupilotEndpointsNested = {
+	wordAddIn: {
+		editTemplate: op('wordAddIn.editTemplate'),
+		listPromptSuggestions: op('wordAddIn.listPromptSuggestions'),
+	},
 	batches: {
 		cancel: op('batches.cancel'),
 		get: op('batches.get'),
 		getDraft: op('batches.getDraft'),
 		getMapping: op('batches.getMapping'),
 		list: op('batches.list'),
+		trigger: op('batches.trigger'),
+		updateDraft: op('batches.updateDraft'),
+		upload: op('batches.upload'),
 	},
 	contentBlocks: {
 		copy: op('contentBlocks.copy'),
@@ -164,6 +171,13 @@ export const docupilotEndpointsNested = {
 } as const;
 
 export const docupilotEndpointSchemas = {
+	'batches.updateDraft': docupilotSchemaEntry('batches.updateDraft'),
+	'batches.trigger': docupilotSchemaEntry('batches.trigger'),
+	'batches.upload': docupilotSchemaEntry('batches.upload'),
+	'wordAddIn.editTemplate': docupilotSchemaEntry('wordAddIn.editTemplate'),
+	'wordAddIn.listPromptSuggestions': docupilotSchemaEntry(
+		'wordAddIn.listPromptSuggestions',
+	),
 	'batches.cancel': docupilotSchemaEntry('batches.cancel'),
 	'batches.get': docupilotSchemaEntry('batches.get'),
 	'batches.getDraft': docupilotSchemaEntry('batches.getDraft'),
@@ -321,326 +335,318 @@ export const docupilotEndpointSchemas = {
 } satisfies RequiredPluginEndpointSchemas<typeof docupilotEndpointsNested>;
 
 export const docupilotEndpointMeta = {
-	'batches.cancel': {
+	'batches.updateDraft': {
+		riskLevel: 'write',
+		description:
+			'Update the delimiter and field mapping for an existing draft batch.',
+	},
+	'batches.trigger': {
 		riskLevel: 'destructive',
 		description:
-			'Cancel a bulk generation task in the connected Docupilot workspace.',
+			'Queue a prepared batch. Docupilot charges one document per row. Corsair checks the draft before submission and limits this operation to 100 rows.',
+	},
+	'batches.upload': {
+		riskLevel: 'write',
+		description:
+			'Upload a CSV as a draft batch. The response returns row_count and the suggested field mapping for reviewing the batch before generation.',
+	},
+	'wordAddIn.editTemplate': {
+		riskLevel: 'destructive',
+		description:
+			'Send selected Word content and editing instructions to Docupilot AI and return the proposed edit. The provider does not publish a per-request AI cost for this route.',
+	},
+	'wordAddIn.listPromptSuggestions': {
+		riskLevel: 'destructive',
+		description:
+			'Generate prompt suggestions from a Word document title, headings and optional first page. The provider does not publish a per-request AI cost for this route.',
+	},
+	'batches.cancel': {
+		riskLevel: 'destructive',
+		description: 'Cancel a bulk generation task.',
 	},
 	'batches.get': {
 		riskLevel: 'read',
-		description:
-			'Get bulk generation task in the connected Docupilot workspace.',
+		description: 'Get bulk generation task.',
 	},
 	'batches.getDraft': {
 		riskLevel: 'read',
-		description:
-			'Get a task saved as draft in the connected Docupilot workspace.',
+		description: 'Get a task saved as draft.',
 	},
 	'batches.getMapping': {
 		riskLevel: 'read',
-		description:
-			'Get Mapping Data based on Delimiter in the connected Docupilot workspace.',
+		description: 'Get the column mapping for a delimited bulk upload.',
 	},
 	'batches.list': {
 		riskLevel: 'read',
-		description:
-			'List bulk generation tasks in the connected Docupilot workspace.',
+		description: 'List bulk generation tasks.',
 	},
 	'contentBlocks.copy': {
-		riskLevel: 'destructive',
-		description: 'Copy content block in the connected Docupilot workspace.',
+		riskLevel: 'write',
+		description: 'Create a copy of an existing reusable content block.',
 	},
 	'contentBlocks.create': {
-		riskLevel: 'destructive',
-		description: 'Create content_block in the connected Docupilot workspace.',
+		riskLevel: 'write',
+		description: 'Create a reusable content block in a template library.',
 	},
 	'contentBlocks.delete': {
 		riskLevel: 'destructive',
-		description: 'Delete a content block in the connected Docupilot workspace.',
+		description: 'Delete a content block.',
 	},
 	'contentBlocks.download': {
-		riskLevel: 'destructive',
-		description:
-			'Download content block file in the connected Docupilot workspace.',
+		riskLevel: 'read',
+		description: 'Download content block file.',
 	},
 	'contentBlocks.get': {
 		riskLevel: 'read',
-		description: 'Get one content_block in the connected Docupilot workspace.',
+		description: 'Retrieve a reusable content block.',
 	},
 	'contentBlocks.getByKey': {
 		riskLevel: 'read',
-		description:
-			'Get content block detail by API name (key) in the connected Docupilot workspace.',
+		description: 'Get content block detail by API name (key).',
 	},
 	'contentBlocks.getSchema': {
 		riskLevel: 'read',
-		description:
-			'Get content block schema in the connected Docupilot workspace.',
+		description: 'Get content block schema.',
 	},
 	'contentBlocks.getTestData': {
 		riskLevel: 'read',
-		description:
-			'Get test data used for testing content block in the connected Docupilot workspace.',
+		description: 'Get test data used for testing content block.',
 	},
 	'contentBlocks.list': {
 		riskLevel: 'read',
-		description:
-			'Get list of content blocks in the connected Docupilot workspace.',
+		description: 'Get list of content blocks.',
 	},
 	'contentBlocks.listTemplates': {
 		riskLevel: 'read',
-		description:
-			'List content block templates in the connected Docupilot workspace.',
+		description: 'List content block templates.',
 	},
 	'contentBlocks.preview': {
-		riskLevel: 'destructive',
-		description:
-			'Preview content block file in the connected Docupilot workspace.',
+		riskLevel: 'read',
+		description: 'Preview content block file.',
 	},
 	'contentBlocks.setEditorVersion': {
 		riskLevel: 'write',
-		description:
-			'Update the content block editor version between v1 and v2 in the connected Docupilot workspace.',
+		description: 'Update the content block editor version between v1 and v2.',
 	},
 	'contentBlocks.test': {
 		riskLevel: 'destructive',
-		description: 'Test a content block in the connected Docupilot workspace.',
+		description: 'Test a content block.',
 	},
 	'contentBlocks.update': {
-		riskLevel: 'destructive',
-		description: 'Update content_block in the connected Docupilot workspace.',
+		riskLevel: 'write',
+		description: 'Update content_block.',
 	},
 	'contentBlocks.updateContent': {
 		riskLevel: 'destructive',
-		description:
-			'Update content block data in the connected Docupilot workspace.',
+		description: 'Update content block data.',
 	},
 	'deliveries.addAttachments': {
 		riskLevel: 'destructive',
-		description:
-			'upload email delivery attachments in the connected Docupilot workspace.',
+		description: 'upload email delivery attachments.',
 	},
 	'deliveries.create': {
 		riskLevel: 'destructive',
-		description: 'Create delivery in the connected Docupilot workspace.',
+		description:
+			'Add a configured delivery to a document template. Email deliveries require an account ID and an array of recipient addresses.',
 	},
 	'deliveries.delete': {
 		riskLevel: 'destructive',
-		description: 'Delete delivery in the connected Docupilot workspace.',
+		description: 'Remove a delivery from its document template.',
 	},
 	'deliveries.deleteAttachment': {
 		riskLevel: 'destructive',
-		description:
-			'delete email delivery attachment in the connected Docupilot workspace.',
+		description: 'delete email delivery attachment.',
 	},
 	'deliveries.downloadAttachment': {
-		riskLevel: 'destructive',
-		description:
-			'download delivery attachment in the connected Docupilot workspace.',
+		riskLevel: 'read',
+		description: 'download delivery attachment.',
 	},
 	'deliveries.get': {
 		riskLevel: 'read',
-		description: 'Get delivery in the connected Docupilot workspace.',
+		description:
+			'Retrieve delivery metadata for a document template. Callback credentials and webhook destinations are omitted.',
 	},
 	'deliveries.list': {
 		riskLevel: 'read',
-		description:
-			'Get deliveries configured under this template in the connected Docupilot workspace.',
+		description: 'Get deliveries configured under this template.',
 	},
 	'deliveries.update': {
 		riskLevel: 'destructive',
-		description: 'Update delivery in the connected Docupilot workspace.',
+		description:
+			'Replace settings for a template delivery. Email deliveries require an account ID and an array of recipient addresses.',
 	},
 	'deliveries.upgradeDocusign': {
 		riskLevel: 'destructive',
-		description:
-			'Upgrade docusign delivery api version in the connected Docupilot workspace.',
+		description: 'Upgrade docusign delivery api version.',
 	},
 	'documents.generate': {
 		riskLevel: 'destructive',
 		description:
-			'Generate document from template in the connected Docupilot workspace.',
+			'Generate document from template. Each generated or delivered document uses one document from the monthly quota.',
 	},
 	'documents.getTestData': {
 		riskLevel: 'read',
-		description:
-			'Get test data used for testing template in the connected Docupilot workspace.',
+		description: 'Get test data used for testing template.',
 	},
 	'documents.suggestTestData': {
 		riskLevel: 'read',
-		description:
-			'Generates a test data used for testing template in the connected Docupilot workspace.',
+		description: 'Generates a test data used for testing template.',
 	},
 	'documents.test': {
 		riskLevel: 'destructive',
-		description:
-			'Test document generation in the connected Docupilot workspace.',
+		description: 'Test document generation.',
 	},
 	'domains.get': {
 		riskLevel: 'read',
-		description: 'Get one domain in the connected Docupilot workspace.',
+		description: 'Get a configured domain and its current verification status.',
 	},
 	'domains.verify': {
-		riskLevel: 'destructive',
-		description: 'verify domain in the connected Docupilot workspace.',
+		riskLevel: 'write',
+		description: 'Verify a workspace domain using its configured DNS record.',
 	},
 	'envelopeDocuments.add': {
 		riskLevel: 'destructive',
-		description:
-			'Add documents to an envelope in the connected Docupilot workspace.',
+		description: 'Add documents to an envelope.',
 	},
 	'envelopeDocuments.delete': {
 		riskLevel: 'destructive',
-		description:
-			'Delete an envelope document in the connected Docupilot workspace.',
+		description: 'Delete an envelope document.',
 	},
 	'envelopeDocuments.download': {
 		riskLevel: 'destructive',
-		description: 'Download envelope file in the connected Docupilot workspace.',
+		description: 'Download envelope file.',
 	},
 	'envelopeDocuments.downloadAttachment': {
-		riskLevel: 'destructive',
-		description:
-			'Download an individual attachment in the connected Docupilot workspace.',
+		riskLevel: 'read',
+		description: 'Download an individual attachment.',
 	},
 	'envelopeDocuments.preview': {
-		riskLevel: 'destructive',
-		description: 'Preview Envelope in the connected Docupilot workspace.',
+		riskLevel: 'read',
+		description:
+			'Download the preview bytes for a document in an eSignature envelope.',
 	},
 	'envelopeDocuments.update': {
 		riskLevel: 'destructive',
-		description:
-			'Update envelope document in the connected Docupilot workspace.',
+		description: 'Update envelope document.',
 	},
 	'envelopeRecipients.create': {
 		riskLevel: 'destructive',
-		description:
-			'Create a new envelope recipient in the connected Docupilot workspace.',
+		description: 'Create a new envelope recipient.',
 	},
 	'envelopeRecipients.delete': {
 		riskLevel: 'destructive',
-		description:
-			'Delete an envelope recipient in the connected Docupilot workspace.',
+		description: 'Delete an envelope recipient.',
 	},
 	'envelopeRecipients.downloadAttachments': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
-			'Download all attachments of an envelope recipient as a zip file in the connected Docupilot workspace.',
+			'Download all attachments of an envelope recipient as a zip file.',
 	},
 	'envelopeRecipients.list': {
 		riskLevel: 'read',
-		description:
-			'Get list of envelope recipients in the connected Docupilot workspace.',
+		description: 'Get list of envelope recipients.',
 	},
 	'envelopeRecipients.update': {
 		riskLevel: 'destructive',
-		description:
-			'Partial update of envelope recipient in the connected Docupilot workspace.',
+		description: 'Partial update of envelope recipient.',
 	},
 	'envelopes.cancel': {
 		riskLevel: 'destructive',
-		description: 'Cancel an Envelope in the connected Docupilot workspace.',
+		description: 'Cancel an eSignature envelope and stop the signing workflow.',
 	},
 	'envelopes.countByStatus': {
 		riskLevel: 'read',
-		description:
-			'Get envelope count grouped by status in the connected Docupilot workspace.',
+		description: 'Get envelope count grouped by status.',
 	},
 	'envelopes.create': {
 		riskLevel: 'destructive',
-		description: 'Create a new envelope in the connected Docupilot workspace.',
+		description: 'Create a new envelope.',
 	},
 	'envelopes.delete': {
 		riskLevel: 'destructive',
-		description:
-			'Delete a envelope permanently from trash in the connected Docupilot workspace.',
+		description: 'Delete a envelope permanently from trash.',
 	},
 	'envelopes.export': {
-		riskLevel: 'destructive',
-		description:
-			'Export envelope documents in the connected Docupilot workspace.',
+		riskLevel: 'read',
+		description: 'Export envelope documents.',
 	},
 	'envelopes.get': {
 		riskLevel: 'read',
-		description: 'details of an envelope in the connected Docupilot workspace.',
+		description: 'details of an envelope.',
 	},
 	'envelopes.getHistory': {
 		riskLevel: 'read',
-		description: 'envelope history in the connected Docupilot workspace.',
+		description:
+			'List the recorded events and actions for an eSignature envelope.',
 	},
 	'envelopes.getResponses': {
-		riskLevel: 'destructive',
-		description:
-			'Get consolidated field responses for an envelope in the connected Docupilot workspace.',
+		riskLevel: 'read',
+		description: 'Get consolidated field responses for an envelope.',
 	},
 	'envelopes.getSigningLink': {
 		riskLevel: 'destructive',
-		description:
-			'Get signing link for the envelope (sender self-sign) in the connected Docupilot workspace.',
+		description: 'Get signing link for the envelope (sender self-sign).',
 	},
 	'envelopes.list': {
 		riskLevel: 'read',
-		description: 'Get list of envelopes in the connected Docupilot workspace.',
+		description: 'Get list of envelopes.',
 	},
 	'envelopes.listTrash': {
 		riskLevel: 'read',
-		description:
-			'List all envelopes in trash in the connected Docupilot workspace.',
+		description: 'List all envelopes in trash.',
 	},
 	'envelopes.restore': {
 		riskLevel: 'destructive',
-		description:
-			'Restore a envelope from trash in the connected Docupilot workspace.',
+		description: 'Restore a envelope from trash.',
 	},
 	'envelopes.send': {
 		riskLevel: 'destructive',
-		description: 'Send an Envelope in the connected Docupilot workspace.',
+		description:
+			'Send an Envelope. Sending an envelope uses one eSignature credit.',
 	},
 	'envelopes.sendCopy': {
 		riskLevel: 'destructive',
-		description: 'send copy via email in the connected Docupilot workspace.',
+		description: 'send copy via email.',
 	},
 	'envelopes.sendReminder': {
 		riskLevel: 'destructive',
-		description:
-			'Send a reminder for Envelope Signers in the connected Docupilot workspace.',
+		description: 'Send a reminder for Envelope Signers.',
 	},
 	'envelopes.trash': {
 		riskLevel: 'destructive',
-		description: 'Move envelope to trash in the connected Docupilot workspace.',
+		description: 'Move envelope to trash.',
 	},
 	'envelopes.update': {
 		riskLevel: 'destructive',
-		description: 'Update envelope config in the connected Docupilot workspace.',
+		description: 'Update envelope config.',
 	},
 	'extensions.get': {
 		riskLevel: 'read',
-		description:
-			'Get extension config by unique id in the connected Docupilot workspace.',
+		description: 'Get extension config by unique id.',
 	},
 	'extensions.run': {
 		riskLevel: 'destructive',
 		description:
-			'Execute extension by unique id in the connected Docupilot workspace.',
+			'Execute extension by unique id. Each generated or delivered document uses one document from the monthly quota.',
 	},
 	'files.append': {
 		riskLevel: 'destructive',
 		description:
-			'Append supported files into a single PDF and return the configured output. Processing may consume workspace document credits.',
+			'Append supported files into a single PDF and return the configured output. Processing may consume workspace document credits. Processing costs one merge credit. Use test=true for a watermarked result without deducting merge credits.',
 	},
 	'files.convert': {
 		riskLevel: 'destructive',
 		description:
-			'Convert source files to the selected format using the workspace document service. Processing may consume workspace document credits.',
+			'Convert source files to the selected format using the workspace document service. Processing may consume workspace document credits. Processing costs one merge credit. Use test=true for a watermarked result without deducting merge credits.',
 	},
 	'files.transformPdf': {
 		riskLevel: 'destructive',
 		description:
-			'Create an output PDF using the supplied page transformations. Processing may consume workspace document credits.',
+			'Create an output PDF using the supplied page transformations. Processing may consume workspace document credits. Processing costs one merge credit. Use test=true for a watermarked result without deducting merge credits.',
 	},
 	'folders.create': {
 		riskLevel: 'write',
-		description: 'Create a folder in the connected Docupilot workspace.',
+		description: 'Create a folder to organize templates and documents.',
 	},
 	'folders.delete': {
 		riskLevel: 'destructive',
@@ -649,46 +655,41 @@ export const docupilotEndpointMeta = {
 	},
 	'folders.list': {
 		riskLevel: 'read',
-		description: 'Get list of folders in the connected Docupilot workspace.',
+		description: 'Get list of folders.',
 	},
 	'folders.update': {
 		riskLevel: 'write',
-		description: 'Updates a folder in the connected Docupilot workspace.',
+		description: 'Update the settings of an existing workspace folder.',
 	},
 	'history.export': {
-		riskLevel: 'destructive',
-		description:
-			'Create export history task in the connected Docupilot workspace.',
+		riskLevel: 'write',
+		description: 'Create export history task.',
 	},
 	'history.list': {
 		riskLevel: 'read',
-		description:
-			'Get created documents history in the connected Docupilot workspace.',
+		description: 'Get created documents history.',
 	},
 	'history.listExports': {
 		riskLevel: 'read',
-		description:
-			'Get created export history in the connected Docupilot workspace.',
+		description: 'Get created export history.',
 	},
 	'history.listMerges': {
 		riskLevel: 'read',
-		description:
-			'Get created documents merge history in the connected Docupilot workspace.',
+		description: 'Get created documents merge history.',
 	},
 	'history.retryDelivery': {
 		riskLevel: 'destructive',
 		description:
-			'retry failed documents delivery in the connected Docupilot workspace.',
+			'Retry delivery of a previously generated document. Each generated or delivered document uses one document from the monthly quota.',
 	},
 	'mergeLinks.create': {
 		riskLevel: 'destructive',
 		description:
-			'Create a link that anyone who knows the path can use to generate documents.',
+			'Create a link that anyone who knows the path can use to generate documents. A request to the public merge link uses one document from the monthly quota per generated file.',
 	},
 	'mergeLinks.delete': {
 		riskLevel: 'destructive',
-		description:
-			'delete a Docupilot mergeLinks resource in the connected Docupilot workspace.',
+		description: 'delete a Docupilot mergeLinks resource.',
 	},
 	'mergeLinks.list': {
 		riskLevel: 'destructive',
@@ -696,87 +697,76 @@ export const docupilotEndpointMeta = {
 	},
 	'organization.get': {
 		riskLevel: 'read',
-		description:
-			'get current organization details in the connected Docupilot workspace.',
+		description: 'get current organization details.',
 	},
 	'team.list': {
 		riskLevel: 'read',
-		description: 'List all team members in the connected Docupilot workspace.',
+		description: 'List all team members.',
 	},
 	'templateVersions.copy': {
 		riskLevel: 'destructive',
 		description:
-			'Copy template from version including preferences, deliveries in the connected Docupilot workspace.',
+			'Copy template from version including preferences, deliveries.',
 	},
 	'templateVersions.download': {
-		riskLevel: 'destructive',
-		description:
-			'Download template version file in the connected Docupilot workspace.',
+		riskLevel: 'read',
+		description: 'Download template version file.',
 	},
 	'templateVersions.get': {
 		riskLevel: 'read',
-		description:
-			'Get one template version in the connected Docupilot workspace.',
+		description: 'Get one template version.',
 	},
 	'templateVersions.list': {
 		riskLevel: 'read',
-		description:
-			'Get list of template versions in the connected Docupilot workspace.',
+		description: 'Get list of template versions.',
 	},
 	'templateVersions.listMinor': {
 		riskLevel: 'read',
-		description:
-			'Get template minor versions in the connected Docupilot workspace.',
+		description: 'Get template minor versions.',
 	},
 	'templateVersions.publish': {
 		riskLevel: 'destructive',
-		description:
-			'Set a template version to live version in the connected Docupilot workspace.',
+		description: 'Set a template version to live version.',
 	},
 	'templateVersions.rename': {
 		riskLevel: 'write',
-		description:
-			'Update template version name in the connected Docupilot workspace.',
+		description: 'Update template version name.',
 	},
 	'templateVersions.restore': {
 		riskLevel: 'destructive',
-		description:
-			'Restore template version in the connected Docupilot workspace.',
+		description: 'Restore template version.',
 	},
 	'templateVersions.toggleStarred': {
 		riskLevel: 'write',
-		description:
-			'Toggle template version starred in the connected Docupilot workspace.',
+		description: 'Toggle template version starred.',
 	},
 	'templates.copy': {
-		riskLevel: 'destructive',
-		description:
-			'Copy template including preferences, deliveries in the connected Docupilot workspace.',
+		riskLevel: 'write',
+		description: 'Copy template including preferences, deliveries.',
 	},
 	'templates.create': {
-		riskLevel: 'destructive',
-		description: 'Create template in the connected Docupilot workspace.',
+		riskLevel: 'write',
+		description: 'Create a template to use for subsequent document generation.',
 	},
 	'templates.delete': {
 		riskLevel: 'destructive',
-		description:
-			'Delete a template permanently from trash in the connected Docupilot workspace.',
+		description: 'Delete a template permanently from trash.',
 	},
 	'templates.download': {
-		riskLevel: 'destructive',
-		description: 'Download template file in the connected Docupilot workspace.',
+		riskLevel: 'read',
+		description: 'Download template file.',
 	},
 	'templates.get': {
 		riskLevel: 'read',
-		description: 'Get one template in the connected Docupilot workspace.',
+		description: 'Get the details of an existing document template.',
 	},
 	'templates.getSchema': {
 		riskLevel: 'read',
-		description: 'Get template schema in the connected Docupilot workspace.',
+		description: 'Get template schema.',
 	},
 	'templates.list': {
 		riskLevel: 'read',
-		description: 'Get list of templates in the connected Docupilot workspace.',
+		description: 'Get list of templates.',
 	},
 	'templates.listAll': {
 		riskLevel: 'read',
@@ -785,49 +775,43 @@ export const docupilotEndpointMeta = {
 	},
 	'templates.listTrash': {
 		riskLevel: 'read',
-		description:
-			'List all templates in trash in the connected Docupilot workspace.',
+		description: 'List all templates in trash.',
 	},
 	'templates.migrateNativeSyntax': {
 		riskLevel: 'destructive',
-		description:
-			'Migrate DocuSign template to native signature delivery in the connected Docupilot workspace.',
+		description: 'Migrate DocuSign template to native signature delivery.',
 	},
 	'templates.moveMany': {
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Move templates to another folder.',
 	},
 	'templates.preview': {
-		riskLevel: 'destructive',
-		description: 'Preview template in the connected Docupilot workspace.',
+		riskLevel: 'read',
+		description: 'Download the rendered preview bytes for a document template.',
 	},
 	'templates.publish': {
 		riskLevel: 'destructive',
-		description:
-			'Publish latest template version in the connected Docupilot workspace.',
+		description: 'Publish latest template version.',
 	},
 	'templates.restore': {
 		riskLevel: 'destructive',
-		description:
-			'Restore a template from trash in the connected Docupilot workspace.',
+		description: 'Restore a template from trash.',
 	},
 	'templates.setEditorVersion': {
 		riskLevel: 'write',
-		description:
-			'Update the template editor version between v1 and v2 in the connected Docupilot workspace.',
+		description: 'Update the template editor version between v1 and v2.',
 	},
 	'templates.trash': {
 		riskLevel: 'destructive',
-		description: 'Move template to trash in the connected Docupilot workspace.',
+		description: 'Move template to trash.',
 	},
 	'templates.update': {
-		riskLevel: 'destructive',
-		description: 'Update template in the connected Docupilot workspace.',
+		riskLevel: 'write',
+		description: 'Update the metadata and settings for an existing template.',
 	},
 	'templates.updateContent': {
 		riskLevel: 'destructive',
-		description:
-			'Update template content in the connected Docupilot workspace.',
+		description: 'Update template content.',
 	},
 	'users.getMe': {
 		riskLevel: 'read',
@@ -836,7 +820,7 @@ export const docupilotEndpointMeta = {
 	'workflows.run': {
 		riskLevel: 'destructive',
 		description:
-			'Queue a published workflow with its JSON input fields and return its run ID.',
+			'Queue a published workflow with its JSON input fields and return its run ID. Each generated or delivered document uses one document from the monthly quota.',
 	},
 	'workspaces.list': {
 		riskLevel: 'read',

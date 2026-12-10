@@ -452,7 +452,6 @@ export function docupilotErrorMessage(
 		textOf(fields.message) ??
 		textOf(fields.error) ??
 		textOf(fields.detail) ??
-		textOf(fields.errors) ??
 		textOf(fields.details) ??
 		textOf(fields.error_description) ??
 		textOf(fields.description);
@@ -460,6 +459,17 @@ export function docupilotErrorMessage(
 		const text = body.trim();
 		if (text.length > 0 && !text.startsWith('<')) reason = text;
 	}
+	const validation = Object.entries(recordOf(fields.errors) ?? {})
+		.flatMap(([field, value]) => {
+			const message = textOf(value);
+			return message ? [`${field}: ${message}`] : [];
+		})
+		.slice(0, 5);
+	const nonField = textOf(fields.non_field_errors);
+	if (nonField) validation.push(nonField);
+	if (validation.length)
+		reason = [reason, ...validation].filter(Boolean).join('; ');
+
 	const code = textOf(fields.code ?? fields.error_code);
 	const diagnostics = [code && code !== reason && `(${code})`]
 		.filter(Boolean)
@@ -519,7 +529,9 @@ function sentStrings(request: ApiError['request']): SentString[] {
 	const inputFields = recordOf(operation?.input.properties) ?? {};
 	const wireFields = Object.fromEntries(
 		Object.entries(inputFields).map(([key, value]) => [
-			recordOf(value)?.['x-corsair-name'] ?? key,
+			recordOf(value)?.['x-corsair-header'] ??
+				recordOf(value)?.['x-corsair-name'] ??
+				key,
 			value,
 		]),
 	);
@@ -599,6 +611,21 @@ function sentStrings(request: ApiError['request']): SentString[] {
 				visit(item, items, depth + 1, secret, callerMap);
 			return;
 		}
+		if (typeof FormData !== 'undefined' && value instanceof FormData) {
+			// Multipart text and uploaded filenames can be echoed. Do not read file bytes.
+			value.forEach((entry, key) => {
+				const child = nodes.flatMap((node) =>
+					schemaVariants(recordOf(node.properties)?.[key]),
+				);
+				visit(
+					typeof entry === 'string' ? entry : entry.name,
+					child,
+					depth + 1,
+					secret || SECRET_KEY.test(key),
+				);
+			});
+			return;
+		}
 		if (value instanceof Uint8Array || value instanceof ArrayBuffer) return;
 		const fields = recordOf(value);
 		if (!fields) return;
@@ -611,22 +638,22 @@ function sentStrings(request: ApiError['request']): SentString[] {
 					'input_schema',
 					'data_extraction_schema',
 					'output_schema',
-					'parameters',
 				].includes(key) &&
 				recordOf(inner) &&
-				Object.keys(inner as WireSchema).some((name) =>
-					[
-						'type',
-						'properties',
-						'required',
-						'$schema',
-						'$ref',
-						'allOf',
-						'anyOf',
-						'oneOf',
-						'items',
-					].includes(name),
-				)
+				(recordOf(recordOf(inner)?.schema) ||
+					Object.keys(inner as WireSchema).some((name) =>
+						[
+							'type',
+							'properties',
+							'required',
+							'$schema',
+							'$ref',
+							'allOf',
+							'anyOf',
+							'oneOf',
+							'items',
+						].includes(name),
+					))
 			) {
 				visitSchema(inner, depth + 1);
 				continue;
@@ -637,13 +664,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 					recordOf(node.properties)?.[key] ?? node.additionalProperties,
 				),
 			);
-			visit(
-				inner,
-				child,
-				depth + 1,
-				secret || SECRET_KEY.test(key),
-				callerMap || ['data', 'metadata', 'payload', 'variables'].includes(key),
-			);
+			visit(inner, child, depth + 1, secret || SECRET_KEY.test(key), false);
 		}
 	};
 
@@ -659,6 +680,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		visit(request.body, root, 0, false);
 	}
 	visit(request.formData, root, 0, false);
+	visit(request.headers, root, 0, true);
 	visit(request.query, root, 0, false);
 	visit(request.path, root, 0, true);
 	return [...found].map(([text, wholeWord]) => ({ text, wholeWord }));

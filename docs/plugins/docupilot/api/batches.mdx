@@ -1,7 +1,7 @@
 ---
 title: "Docupilot API: Batches"
 sidebarTitle: "Batches"
-description: "Docupilot API reference for Batches: 5 `docupilot.api.*` operations with input and output types."
+description: "Docupilot API reference for Batches: 8 `docupilot.api.*` operations with input and output types."
 ---
 
 <Info>
@@ -12,7 +12,7 @@ Part of the [Docupilot API reference](/plugins/docupilot/api), which lists every
 
 `batches.cancel`
 
-Cancel a bulk generation task in the connected Docupilot workspace.
+Cancel a bulk generation task.
 
 **Risk:** `destructive`
 
@@ -72,7 +72,7 @@ await corsair.docupilot.api.batches.cancel({ id: 1, template_id: 1 });
 
 `batches.get`
 
-Get bulk generation task in the connected Docupilot workspace.
+Get bulk generation task.
 
 **Risk:** `read`
 
@@ -126,7 +126,7 @@ await corsair.docupilot.api.batches.get({ id: 1, template_id: 1 });
 
 `batches.getDraft`
 
-Get a task saved as draft in the connected Docupilot workspace.
+Get a task saved as draft.
 
 **Risk:** `read`
 
@@ -180,7 +180,7 @@ await corsair.docupilot.api.batches.getDraft({ id: 1, template_id: 1 });
 
 `batches.getMapping`
 
-Get Mapping Data based on Delimiter in the connected Docupilot workspace.
+Get the column mapping for a delimited bulk upload.
 
 **Risk:** `read`
 
@@ -235,7 +235,7 @@ await corsair.docupilot.api.batches.getMapping({ id: 1, template_id: 1 });
 
 `batches.list`
 
-List bulk generation tasks in the connected Docupilot workspace.
+List bulk generation tasks.
 
 **Risk:** `read`
 
@@ -283,6 +283,184 @@ await corsair.docupilot.api.batches.list({ template_id: 1 });
   created_by?: number | null,
   updated_by?: number | null | null
 }[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## trigger
+
+`batches.trigger`
+
+Queue a prepared batch. Docupilot charges one document per row. Corsair checks the draft before submission and limits this operation to 100 rows.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.docupilot.api.batches.trigger({
+	template_id: 1,
+	id: 7,
+	delimiter: ',',
+	mapping: { order_number: 'order_id' },
+	maxRows: 25,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mapping` | `Record<string, any>` | Yes | — |
+| `delimiter` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace unique key. Uses the connected account when omitted. |
+| `id` | `number` | Yes | — |
+| `template_id` | `number` | Yes | — |
+| `maxRows` | `number` | No | Maximum approved rows for this call. Corsair defaults to 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `file_name` | `string \| null` | No | — |
+| `status` | `number \| null` | No | — |
+| `start_time` | `string \| null \| null` | No | — |
+| `end_time` | `string \| null \| null` | No | — |
+| `total` | `number \| null \| null` | No | — |
+| `success` | `number \| null \| null` | No | — |
+| `updated_time` | `string \| null \| null` | No | — |
+| `delimiter` | `string \| null \| null` | No | — |
+| `created_by` | `number \| null` | No | — |
+| `updated_by` | `number \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  status_message?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateDraft
+
+`batches.updateDraft`
+
+Update the delimiter and field mapping for an existing draft batch.
+
+**Risk:** `write`
+
+```ts
+await corsair.docupilot.api.batches.updateDraft({
+	template_id: 1,
+	id: 7,
+	delimiter: ',',
+	mapping: { order_number: 'order_id' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mapping` | `Record<string, any>` | Yes | — |
+| `delimiter` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace unique key. Uses the connected account when omitted. |
+| `id` | `number` | Yes | — |
+| `template_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Docupilot accepted the call; it answered with no body. |
+
+
+
+---
+
+## upload
+
+`batches.upload`
+
+Upload a CSV as a draft batch. The response returns row_count and the suggested field mapping for reviewing the batch before generation.
+
+**Risk:** `write`
+
+```ts
+await corsair.docupilot.api.batches.upload({
+	template_id: 1,
+	delimiter: ',',
+	file: { filename: 'orders.csv', contentType: 'text/csv', base64: 'b3JkZXJfaWQsdG90YWwKT1JELTEwMDEsMzUwCg==' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object \| custom` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `delimiter` | `string` | No | — |
+| `workspaceId` | `string` | No | Workspace unique key. Uses the connected account when omitted. |
+| `template_id` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_by` | `number \| null` | No | — |
+| `updated_by` | `number \| null` | No | — |
+| `data` | `Record<string, (string \| null)[]> \| null` | No | — |
+| `row_count` | `number \| null` | No | — |
+| `suggested_mapping` | `object \| null` | No | — |
+| `delimiter` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="suggested_mapping full type">
+
+```text
+{
+  header_mapping?: Record<string, string | {
+    mapping?: Record<string, string | {
+      mapping?: Record<string, (recursive)> | null
+    } | null> | null
+  } | null> | null,
+  group_by?: string | null | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>

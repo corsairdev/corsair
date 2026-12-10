@@ -196,6 +196,30 @@ const deliveryReferences: Record<string, string> = {
 	box_drive: 'BoxDriveDelivery',
 };
 
+const privateDeliveryProperties = new Set([
+	'success_callback_url',
+	'success_callback_headers',
+	'success_callback_payload',
+	'headers',
+	'password',
+	'webhook_secret',
+	'url',
+	'payload',
+]);
+
+function deliveryOutputShape(name: string) {
+	const definition = docupilotDefinitions[name];
+	const fields = isRecord(definition?.properties) ? definition.properties : {};
+	return {
+		...definition,
+		properties: Object.fromEntries(
+			Object.entries(fields).filter(
+				([key]) => !privateDeliveryProperties.has(key),
+			),
+		),
+	};
+}
+
 /** References being built right now (conversion is synchronous). */
 const building = new Set<string>();
 
@@ -238,7 +262,9 @@ function schemaFromOpenApi(
 					([type, component]) =>
 						z
 							.looseObject({ type: z.literal(type) })
-							.and(schemaFromOpenApi({ $ref: component }, mode, cache)),
+							.and(
+								schemaFromOpenApi(deliveryOutputShape(component), mode, cache),
+							),
 				);
 				const fallback = z
 					.looseObject({ type: z.string().nullish() })
@@ -246,7 +272,12 @@ function schemaFromOpenApi(
 						(input) =>
 							!input.type || !Object.hasOwn(deliveryReferences, input.type),
 					)
-					.and(schema);
+					.and(
+						z.looseObject({
+							id: z.number().nullish(),
+							name: z.string().nullish(),
+						}),
+					);
 				schema = unionOf([...variants, fallback]);
 			}
 			cache.set(cacheKey, schema);
@@ -522,6 +553,13 @@ function buildInputSchema(operation: DocupilotOperationDefinition): z.ZodType {
 	) {
 		schema = schema.superRefine((input, context) => {
 			if (!isRecord(input) || typeof input.type !== 'string') return;
+			if (input.type === 'email' && !Array.isArray(input.to_email)) {
+				context.addIssue({
+					code: 'custom',
+					path: ['to_email'],
+					message: 'Supply an array of email recipient addresses',
+				});
+			}
 			const component = Object.hasOwn(deliveryReferences, input.type)
 				? deliveryReferences[input.type]
 				: undefined;

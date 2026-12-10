@@ -15,6 +15,11 @@ export type DocupilotJsonValue =
 	| { [key: string]: DocupilotJsonValue | undefined };
 
 export const DOCUPILOT_OPERATION_IDS = [
+	'batches.updateDraft',
+	'batches.trigger',
+	'batches.upload',
+	'wordAddIn.editTemplate',
+	'wordAddIn.listPromptSuggestions',
 	'batches.cancel',
 	'batches.get',
 	'batches.getDraft',
@@ -808,6 +813,20 @@ export type DocupilotPolymorphicDelivery =
 	| DocupilotAzureBlobStorageDelivery
 	| DocupilotBoxDriveDelivery;
 
+type PrivateDeliveryField =
+	| 'headers'
+	| 'url'
+	| 'payload'
+	| 'success_callback_url'
+	| 'success_callback_headers'
+	| 'success_callback_payload';
+
+type PublicDelivery<T> = T extends DocupilotPolymorphicDelivery
+	? Omit<T, PrivateDeliveryField>
+	: never;
+
+type DocupilotPublicDelivery = PublicDelivery<DocupilotPolymorphicDelivery>;
+
 export type DocupilotRestoreTemplateResponse = {
 	status?: string | null;
 };
@@ -1139,6 +1158,39 @@ export type DocupilotYouSignDelivery = {
 };
 
 export type DocupilotOperationInputs = {
+	'batches.updateDraft': {
+		workspaceId?: string;
+		template_id: number;
+		id: number;
+		delimiter: string;
+		mapping: Record<string, DocupilotJsonValue>;
+	};
+	'batches.trigger': {
+		workspaceId?: string;
+		template_id: number;
+		id: number;
+		delimiter: string;
+		mapping: Record<string, DocupilotJsonValue>;
+		maxRows?: number;
+	};
+	'batches.upload': {
+		workspaceId?: string;
+		template_id: number;
+		file: FileInput;
+		delimiter?: string;
+	};
+	'wordAddIn.editTemplate': {
+		workspaceId?: string;
+		content_type: 'text' | 'group' | 'table';
+		selected_content: string;
+		user_input: string;
+	};
+	'wordAddIn.listPromptSuggestions': {
+		workspaceId?: string;
+		title: string;
+		first_page_content?: string | null;
+		main_headings?: string | null;
+	};
 	'batches.cancel': {
 		/** Workspace unique_key */
 		workspaceId?: string;
@@ -2345,6 +2397,11 @@ export type DocupilotOperationInputs = {
 };
 
 export type DocupilotOperationOutputs = {
+	'batches.updateDraft': { success: true };
+	'batches.trigger': DocupilotBulkGen;
+	'batches.upload': DocupilotBulkGenData;
+	'wordAddIn.editTemplate': { ai_response?: string | null };
+	'wordAddIn.listPromptSuggestions': { prompts?: string[] | null };
 	'batches.cancel': DocupilotBulkGen;
 	'batches.get': DocupilotBulkGen;
 	'batches.getDraft': DocupilotBulkGenData;
@@ -2373,8 +2430,8 @@ export type DocupilotOperationOutputs = {
 	'contentBlocks.test': DocupilotTestContentBlock;
 	'contentBlocks.update': DocupilotContentBlock;
 	'contentBlocks.updateContent': DocupilotContentBlock;
-	'deliveries.addAttachments': DocupilotPolymorphicDelivery;
-	'deliveries.create': DocupilotPolymorphicDelivery;
+	'deliveries.addAttachments': DocupilotPublicDelivery;
+	'deliveries.create': DocupilotPublicDelivery;
 	'deliveries.delete': {
 		/** Docupilot accepted the call; it answered with no body. */
 		success: true;
@@ -2384,10 +2441,10 @@ export type DocupilotOperationOutputs = {
 		success: true;
 	};
 	'deliveries.downloadAttachment': FileOutput;
-	'deliveries.get': DocupilotPolymorphicDelivery;
+	'deliveries.get': DocupilotPublicDelivery;
 	'deliveries.list': Array<DocupilotTemplateDelivery>;
-	'deliveries.update': DocupilotPolymorphicDelivery;
-	'deliveries.upgradeDocusign': DocupilotPolymorphicDelivery;
+	'deliveries.update': DocupilotPublicDelivery;
+	'deliveries.upgradeDocusign': DocupilotPublicDelivery;
 	'documents.generate': DocupilotTemplateGenerateResponse | FileOutput;
 	'documents.getTestData': Record<string, DocupilotJsonValue>;
 	'documents.suggestTestData': Record<string, string>;

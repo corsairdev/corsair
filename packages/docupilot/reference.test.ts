@@ -277,7 +277,7 @@ it('rejects a non-JSON proxy response and masks malformed JSON conversion conten
 		'did not return the requested conversion format',
 	);
 	await expect(api().files.convert(input)).rejects.toThrow(
-		'answered without valid JSON',
+		/^Docupilot files[.]convert answered without valid JSON$/,
 	);
 	await expect(api().files.convert(input)).rejects.toThrow('did not match');
 });
@@ -296,5 +296,100 @@ it('keeps the folder path ID and excludes copied server-owned properties', async
 	expect(String(fetch.mock.calls[0]?.[0])).toContain('/folders/7/');
 	expect(JSON.parse(String(fetch.mock.calls[0]?.[1]?.body))).toEqual({
 		name: 'Customer orders',
+	});
+});
+
+it('masks a webhook delivery URL and payload templates on reads and write echoes', async () => {
+	const delivery = {
+		type: 'webhook' as const,
+		id: 7,
+		name: 'Transfer to automation',
+		url: 'https://hooks.zapier.com/hooks/catch/1/mock-token/',
+		headers: { Authorization: 'Bearer mock-delivery-token' },
+		payload: { api_token: 'mock-payload-token' },
+		success_callback_url: 'https://example.test/mock-callback-token',
+		success_callback_headers: { Authorization: 'Bearer mock-callback-header' },
+		success_callback_payload: { token: 'mock-callback-payload' },
+	};
+	const fetch = mockFetch()
+		.mockResolvedValueOnce(Response.json(delivery))
+		.mockResolvedValueOnce(Response.json([delivery]))
+		.mockResolvedValueOnce(Response.json(delivery));
+	const client = api().deliveries;
+	const get = await client.get({ template_id: 1, id: '7' });
+	const list = await client.list({ template_id: 1 });
+	const { id, ...input } = delivery;
+	const created = await client.create({ template_id: 1, ...input });
+	for (const item of [get, list[0], created]) {
+		expect(item).toMatchObject({ id, name: delivery.name, type: 'webhook' });
+		expect(JSON.stringify(item)).not.toMatch(
+			/mock-token|mock-delivery-token|mock-payload-token|mock-callback/,
+		);
+	}
+	expect(fetch).toHaveBeenCalledTimes(3);
+});
+
+it('preserves DRF error fields and the email enum when the API rejects delivery input', async () => {
+	mockFetch().mockResolvedValueOnce(
+		Response.json(
+			{
+				errors: { to_email: ['This field is required for email deliveries.'] },
+				non_field_errors: [
+					'Merge field items.sku is not valid for this delivery.',
+				],
+			},
+			{ status: 400 },
+		),
+	);
+	await expect(
+		api().deliveries.create({
+			template_id: 1,
+			name: 'Send statement',
+			type: 'email',
+			account: 1,
+			to_email: ['billing@example.test'],
+		}),
+	).rejects.toThrow(
+		'to_email: This field is required for email deliveries.; Merge field items.sku is not valid for this delivery.',
+	);
+});
+
+it('checks batch row spend before sending the literal trigger call', async () => {
+	const fetch = mockFetch()
+		.mockResolvedValueOnce(
+			Response.json({ id: 7, delimiter: ',', row_count: 31 }),
+		)
+		.mockResolvedValueOnce(
+			Response.json({ id: 7, delimiter: ',', row_count: 22 }),
+		)
+		.mockResolvedValueOnce(Response.json({ id: 7 }));
+	const args = {
+		id: 7,
+		template_id: 1,
+		maxRows: 25,
+		delimiter: ',',
+		mapping: { order_number: 'order_id' },
+	};
+	await expect(api().batches.trigger(args)).rejects.toThrow(
+		'row count between 1 and 25',
+	);
+	await expect(api().batches.trigger(args)).resolves.toHaveProperty('id', 7);
+	expect(fetch.mock.calls.map(([url, init]) => [url, init?.method])).toEqual([
+		[
+			'https://api-us1.docupilot.app/dashboard/api/v2/templates/1/generate/bulk/7/draft/',
+			'GET',
+		],
+		[
+			'https://api-us1.docupilot.app/dashboard/api/v2/templates/1/generate/bulk/7/draft/',
+			'GET',
+		],
+		[
+			'https://api-us1.docupilot.app/dashboard/api/v2/templates/1/generate/bulk/7/trigger/',
+			'PUT',
+		],
+	]);
+	expect(JSON.parse(String(fetch.mock.calls[2]?.[1]?.body))).toEqual({
+		delimiter: ',',
+		mapping: { order_number: 'order_id' },
 	});
 });

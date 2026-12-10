@@ -6,7 +6,7 @@ domain: docupilot.com
 category: files
 description: "Generate documents and manage Docupilot templates, deliveries, workflows, files and eSignature envelopes."
 recommendedAuth: api_key
-readmeAuthLine: Configure a Docupilot API key and secret before calling the API. Set the key option to base64(apiKey:apiSecret) and configure the workspace ID for workspace-scoped operations.
+readmeAuthLine: Configure a Docupilot API key and secret before calling the API. Store base64(apiKey:apiSecret) and the workspace ID on the connected account. The key option is available for the default tenant.
 overviewNote: |
   Docupilot uses a bearer token made by base64-encoding the API key and secret pair. Store the workspace ID with the connected account for workspace operations, or pass workspaceId for an explicitly selected workspace. Generation, workflow runs, delivery changes and eSign actions may spend credits or send documents.
 examples:
@@ -19,6 +19,16 @@ examples:
     title: Run a published workflow with an order
     args: {"workspace_unique": "workspace_123", "workflow_unique": "workflow_456", "data": {"order_number": "ORD-1001", "order_total": 350}}
 apiExamples:
+  batches.upload:
+    args: {"template_id": 1, "delimiter": ",", "file": {"filename": "orders.csv", "contentType": "text/csv", "base64": "b3JkZXJfaWQsdG90YWwKT1JELTEwMDEsMzUwCg=="}}
+  batches.updateDraft:
+    args: {"template_id": 1, "id": 7, "delimiter": ",", "mapping": {"order_number": "order_id"}}
+  batches.trigger:
+    args: {"template_id": 1, "id": 7, "delimiter": ",", "mapping": {"order_number": "order_id"}, "maxRows": 25}
+  wordAddIn.editTemplate:
+    args: {"content_type": "text", "selected_content": "Thanks for your order.", "user_input": "Use a more formal tone."}
+  wordAddIn.listPromptSuggestions:
+    args: {"title": "Order confirmation", "main_headings": "Order details\nPayment summary"}
   batches.cancel:
     args: {"id": 1, "template_id": 1}
   batches.get:

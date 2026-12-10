@@ -12,7 +12,7 @@ import {
 import { DOCUPILOT_OPERATION_IDS } from './endpoints/operation-types';
 
 const ids = docupilotOperations.map((operation) => operation.id);
-const OPERATION_COUNT = 112;
+const OPERATION_COUNT = 117;
 
 describe('docupilot-manifest.json', () => {
 	it('matches the manifest schema', () => {

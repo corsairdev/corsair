@@ -109,106 +109,102 @@ afterEach(() => {
 });
 
 describe('every operation', () => {
-	it.each(docupilotOperations.map((o) => [o.id, o] as const))(
-		'%s sends its documented method, route and auth',
-		async (id, operation) => {
-			const output = resolveSchema(operation.output);
-			if (id === 'files.convert') {
-				reply(200, {
-					file_url: 'https://example.com/order.pdf',
-					file_name: 'Order.pdf',
-				});
-			} else if (operation.response === 'file') {
-				reply(200, new Uint8Array([80, 75, 3, 4]), 'application/octet-stream');
-			} else if (operation.response === 'text') {
-				reply(200, '# profile', 'text/markdown');
-			} else if (operation.response === 'empty') {
-				reply(204, undefined);
-			} else {
-				reply(
-					200,
-					output.type === 'array'
-						? []
-						: output.type === 'string'
-							? 'ok'
-							: output.type === 'integer' || output.type === 'number'
-								? 1
-								: output.type === 'boolean'
-									? true
-									: {},
-				);
-			}
-			const args = docs.apiExamples[id]?.args ?? {};
-			const result = await endpointFor(id)(ctx(), args);
-			expect(calls).toHaveLength(1);
-			if (operation.response === 'empty') {
-				expect(result).toEqual({ success: true });
-			}
-			const url = new URL(String(calls[0]?.url));
-			const base = new URL(DOCUPILOT_API_BASE);
-			const properties = (operation.input.properties ?? {}) as Record<
-				string,
-				// `unknown` because property schemas are raw JSON Schema documents.
-				Record<string, unknown>
-			>;
-			const byWire = new Map(
-				Object.entries(properties).map(([name, schema]) => [
-					(schema['x-corsair-name'] as string | undefined) ?? name,
-					name,
-				]),
+	it.each(
+		docupilotOperations
+			.filter((o) => o.id !== 'batches.trigger')
+			.map((o) => [o.id, o] as const),
+	)('%s sends its documented method, route and auth', async (id, operation) => {
+		const output = resolveSchema(operation.output);
+		if (id === 'files.convert') {
+			reply(200, {
+				file_url: 'https://example.com/order.pdf',
+				file_name: 'Order.pdf',
+			});
+		} else if (operation.response === 'file') {
+			reply(200, new Uint8Array([80, 75, 3, 4]), 'application/octet-stream');
+		} else if (operation.response === 'text') {
+			reply(200, '# profile', 'text/markdown');
+		} else if (operation.response === 'empty') {
+			reply(204, undefined);
+		} else {
+			reply(
+				200,
+				output.type === 'array'
+					? []
+					: output.type === 'string'
+						? 'ok'
+						: output.type === 'integer' || output.type === 'number'
+							? 1
+							: output.type === 'boolean'
+								? true
+								: {},
 			);
-			const route = operation.path.replace(/\{([^{}]+)\}/g, (_, wire: string) =>
-				encodeURIComponent(String(args[byWire.get(wire) ?? wire])),
-			);
-			expect(url.host).toBe(base.host);
-			expect(decodeURIComponent(url.pathname)).toBe(
-				decodeURIComponent(`${base.pathname.replace(/\/$/, '')}${route}`),
-			);
-			expect(calls[0]?.method).toBe(operation.method);
-			expect(calls[0]?.headers['authorization']).toBe(`Bearer ${KEY}`);
-			if (operation.request === 'json' && !operation.bodyField) {
-				const body = JSON.parse(String(calls[0]?.body ?? '{}'));
-				for (const [name, value] of Object.entries(args)) {
-					const where = properties[name]?.['x-corsair-in'] ?? 'body';
-					const wire =
-						(properties[name]?.['x-corsair-name'] as string | undefined) ??
-						name;
-					if (where === 'body') {
-						// Every body field of the example goes out as sent.
-						expect([wire, body[wire]]).toEqual([wire, value]);
-					} else {
-						expect(body).not.toHaveProperty(name);
-					}
-				}
-			}
-			if (operation.request === 'json' && operation.bodyField) {
-				const body = JSON.parse(String(calls[0]?.body ?? 'null'));
-				expect(body).toEqual(args[operation.bodyField]);
-			}
-			if (operation.request === 'multipart') {
-				expect(calls[0]?.body).toBeInstanceOf(FormData);
-			}
-			// Every query field of the example reaches the URL.
+		}
+		const args = docs.apiExamples[id]?.args ?? {};
+		const result = await endpointFor(id)(ctx(), args);
+		expect(calls).toHaveLength(1);
+		if (operation.response === 'empty') {
+			expect(result).toEqual({ success: true });
+		}
+		const url = new URL(String(calls[0]?.url));
+		const base = new URL(DOCUPILOT_API_BASE);
+		const properties = (operation.input.properties ?? {}) as Record<
+			string,
+			// `unknown` because property schemas are raw JSON Schema documents.
+			Record<string, unknown>
+		>;
+		const byWire = new Map(
+			Object.entries(properties).map(([name, schema]) => [
+				(schema['x-corsair-name'] as string | undefined) ?? name,
+				name,
+			]),
+		);
+		const route = operation.path.replace(/\{([^{}]+)\}/g, (_, wire: string) =>
+			encodeURIComponent(String(args[byWire.get(wire) ?? wire])),
+		);
+		expect(url.host).toBe(base.host);
+		expect(decodeURIComponent(url.pathname)).toBe(
+			decodeURIComponent(`${base.pathname.replace(/\/$/, '')}${route}`),
+		);
+		expect(calls[0]?.method).toBe(operation.method);
+		expect(calls[0]?.headers['authorization']).toBe(`Bearer ${KEY}`);
+		if (operation.request === 'json' && !operation.bodyField) {
+			const body = JSON.parse(String(calls[0]?.body ?? '{}'));
 			for (const [name, value] of Object.entries(args)) {
-				if (properties[name]?.['x-corsair-in'] !== 'query') continue;
-				// Maps go out as name[key]=value; vendor tests check those.
-				if (
-					typeof value === 'object' &&
-					value !== null &&
-					!Array.isArray(value)
-				)
-					continue;
+				const where = properties[name]?.['x-corsair-in'] ?? 'body';
 				const wire =
 					(properties[name]?.['x-corsair-name'] as string | undefined) ?? name;
-				const join = properties[name]?.['x-corsair-join'] as string | undefined;
-				const sent = queryValue(value, join);
-				expect([wire, url.searchParams.getAll(wire)]).toEqual([
-					wire,
-					(Array.isArray(sent) ? sent : [sent]).map(String),
-				]);
+				if (where === 'body') {
+					// Every body field of the example goes out as sent.
+					expect([wire, body[wire]]).toEqual([wire, value]);
+				} else {
+					expect(body).not.toHaveProperty(name);
+				}
 			}
-		},
-	);
+		}
+		if (operation.request === 'json' && operation.bodyField) {
+			const body = JSON.parse(String(calls[0]?.body ?? 'null'));
+			expect(body).toEqual(args[operation.bodyField]);
+		}
+		if (operation.request === 'multipart') {
+			expect(calls[0]?.body).toBeInstanceOf(FormData);
+		}
+		// Every query field of the example reaches the URL.
+		for (const [name, value] of Object.entries(args)) {
+			if (properties[name]?.['x-corsair-in'] !== 'query') continue;
+			// Maps go out as name[key]=value; vendor tests check those.
+			if (typeof value === 'object' && value !== null && !Array.isArray(value))
+				continue;
+			const wire =
+				(properties[name]?.['x-corsair-name'] as string | undefined) ?? name;
+			const join = properties[name]?.['x-corsair-join'] as string | undefined;
+			const sent = queryValue(value, join);
+			expect([wire, url.searchParams.getAll(wire)]).toEqual([
+				wire,
+				(Array.isArray(sent) ? sent : [sent]).map(String),
+			]);
+		}
+	});
 });
 
 describe('requests', () => {

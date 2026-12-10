@@ -227,6 +227,210 @@
       }
     },
     {
+      "id": "batches.updateDraft",
+      "method": "PUT",
+      "path": "/dashboard/api/v2/templates/{template_id}/generate/bulk/{id}/draft/",
+      "tag": "Bulk generation",
+      "summary": "update a template mapping",
+      "request": "json",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "mapping": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "delimiter": {
+            "type": "string",
+            "maxLength": 1
+          },
+          "workspaceId": {
+            "type": "string",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-Workspace",
+            "x-corsair-name": "X-Workspace",
+            "description": "Workspace unique key. Uses the connected account when omitted."
+          },
+          "id": {
+            "type": "integer",
+            "x-corsair-in": "path"
+          },
+          "template_id": {
+            "type": "integer",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["delimiter", "mapping", "id", "template_id"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "batches.trigger",
+      "method": "PUT",
+      "path": "/dashboard/api/v2/templates/{template_id}/generate/bulk/{id}/trigger/",
+      "tag": "Bulk generation",
+      "summary": "Trigger a bulk generation task",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "mapping": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "delimiter": {
+            "type": "string",
+            "maxLength": 1
+          },
+          "workspaceId": {
+            "type": "string",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-Workspace",
+            "x-corsair-name": "X-Workspace",
+            "description": "Workspace unique key. Uses the connected account when omitted."
+          },
+          "id": {
+            "type": "integer",
+            "x-corsair-in": "path"
+          },
+          "template_id": {
+            "type": "integer",
+            "x-corsair-in": "path"
+          },
+          "maxRows": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "description": "Maximum approved rows for this call. Corsair defaults to 100."
+          }
+        },
+        "required": ["delimiter", "mapping", "id", "template_id"],
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "BulkGen"
+      }
+    },
+    {
+      "id": "batches.upload",
+      "method": "POST",
+      "path": "/dashboard/api/v2/templates/{template_id}/generate/bulk/upload/",
+      "tag": "Bulk generation",
+      "summary": "Upload a new csv for bulk generate.",
+      "request": "multipart",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary"
+          },
+          "delimiter": {
+            "type": "string",
+            "maxLength": 1
+          },
+          "workspaceId": {
+            "type": "string",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-Workspace",
+            "x-corsair-name": "X-Workspace",
+            "description": "Workspace unique key. Uses the connected account when omitted."
+          },
+          "template_id": {
+            "type": "integer",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["file", "template_id"],
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "BulkGenData"
+      }
+    },
+    {
+      "id": "wordAddIn.editTemplate",
+      "method": "POST",
+      "path": "/dashboard/ai/word-add-in/edit_template/",
+      "tag": "Word add-in",
+      "summary": "Edit word template using ai",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "user_input": {
+            "type": "string",
+            "writeOnly": true
+          },
+          "content_type": {
+            "enum": ["text", "group", "table"],
+            "type": "string",
+            "writeOnly": true
+          },
+          "selected_content": {
+            "type": "string",
+            "writeOnly": true
+          },
+          "workspaceId": {
+            "type": "string",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-Workspace",
+            "x-corsair-name": "X-Workspace",
+            "description": "Workspace unique key. Uses the connected account when omitted."
+          }
+        },
+        "required": ["content_type", "selected_content", "user_input"],
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "WordAddInTemplateEdit"
+      }
+    },
+    {
+      "id": "wordAddIn.listPromptSuggestions",
+      "method": "POST",
+      "path": "/dashboard/ai/word-add-in/list_prompt_suggestions/",
+      "tag": "Word add-in",
+      "summary": "list prompt suggestions based on File Name and Content",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "writeOnly": true
+          },
+          "first_page_content": {
+            "type": "string",
+            "writeOnly": true,
+            "nullable": true
+          },
+          "main_headings": {
+            "type": "string",
+            "writeOnly": true,
+            "nullable": true
+          },
+          "workspaceId": {
+            "type": "string",
+            "x-corsair-in": "header",
+            "x-corsair-header": "X-Workspace",
+            "x-corsair-name": "X-Workspace",
+            "description": "Workspace unique key. Uses the connected account when omitted."
+          }
+        },
+        "required": ["title"],
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "WordAddInPromptSuggestions"
+      }
+    },
+    {
       "id": "contentBlocks.copy",
       "method": "POST",
       "path": "/dashboard/api/v2/content_blocks/{id}/copy/",
@@ -837,6 +1041,7 @@
             "maxLength": 255
           },
           "account": {
+            "description": "Required when type is email. Use the connected delivery account ID.",
             "anyOf": [
               {
                 "type": "integer",
@@ -898,6 +1103,7 @@
             "maxLength": 255
           },
           "to_email": {
+            "description": "Required when type is email. Supply a list of recipient email addresses.",
             "type": "array",
             "items": {
               "type": "string",
@@ -1765,6 +1971,7 @@
             "maxLength": 255
           },
           "account": {
+            "description": "Required when type is email. Use the connected delivery account ID.",
             "anyOf": [
               {
                 "type": "integer",
@@ -1826,6 +2033,7 @@
             "maxLength": 255
           },
           "to_email": {
+            "description": "Required when type is email. Supply a list of recipient email addresses.",
             "type": "array",
             "items": {
               "type": "string",
@@ -5673,6 +5881,63 @@
     }
   ],
   "definitions": {
+    "WordAddInPromptSuggestions": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "writeOnly": true
+        },
+        "first_page_content": {
+          "type": "string",
+          "writeOnly": true,
+          "nullable": true
+        },
+        "main_headings": {
+          "type": "string",
+          "writeOnly": true,
+          "nullable": true
+        },
+        "prompts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "readOnly": true
+        }
+      },
+      "required": ["prompts", "title"],
+      "description": ""
+    },
+    "WordAddInTemplateEdit": {
+      "type": "object",
+      "properties": {
+        "user_input": {
+          "type": "string",
+          "writeOnly": true
+        },
+        "content_type": {
+          "enum": ["text", "group", "table"],
+          "type": "string",
+          "writeOnly": true
+        },
+        "selected_content": {
+          "type": "string",
+          "writeOnly": true
+        },
+        "ai_response": {
+          "type": "string",
+          "readOnly": true
+        }
+      },
+      "required": [
+        "ai_response",
+        "content_type",
+        "selected_content",
+        "user_input"
+      ],
+      "description": ""
+    },
     "AzureBlobStorageDelivery": {
       "type": "object",
       "description": "",

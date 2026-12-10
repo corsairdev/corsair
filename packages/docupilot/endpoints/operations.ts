@@ -259,6 +259,7 @@ const privateOutputFields = new Set([
 	'password',
 	'success_callback_headers',
 	'success_callback_url',
+	'success_callback_payload',
 	'headers',
 	'webhook_secret',
 ]);
@@ -266,14 +267,20 @@ const privateOutputFields = new Set([
 function withoutCredentials(
 	value: unknown,
 	preserveMergeData = false,
+	deliveryRoute = false,
 ): unknown {
 	if (preserveMergeData) return value;
 	if (Array.isArray(value))
-		return value.map((item) => withoutCredentials(item));
+		return value.map((item) => withoutCredentials(item, false, deliveryRoute));
 	if (!value || typeof value !== 'object') return value;
+	const delivery = 'type' in value ? value.type === 'webhook' : deliveryRoute;
 	return Object.fromEntries(
 		Object.entries(value)
-			.filter(([key]) => !privateOutputFields.has(key))
+			.filter(
+				([key]) =>
+					!privateOutputFields.has(key) &&
+					!(delivery && (key === 'url' || key === 'payload')),
+			)
 			.map(([key, child]) => [
 				key,
 				withoutCredentials(
@@ -329,6 +336,31 @@ export function createDocupilotOperation<Id extends DocupilotOperationId>(
 			if (typeof valid.workspaceId !== 'string' || !valid.workspaceId.trim()) {
 				throw new Error(
 					'Supply workspaceId or store it on the Docupilot account',
+				);
+			}
+		}
+
+		if (id === 'batches.trigger') {
+			const limit = typeof valid.maxRows === 'number' ? valid.maxRows : 100;
+			valid.maxRows = undefined;
+			const draft = await createDocupilotOperation('batches.getDraft')(ctx, {
+				template_id: Number(valid.template_id),
+				id: Number(valid.id),
+				workspaceId: String(valid.workspaceId),
+			});
+			if (draft.delimiter !== valid.delimiter) {
+				throw new Error(
+					'Save the delimiter with batches.updateDraft before triggering this batch',
+				);
+			}
+			if (
+				typeof draft.row_count !== 'number' ||
+				!Number.isSafeInteger(draft.row_count) ||
+				draft.row_count < 1 ||
+				draft.row_count > limit
+			) {
+				throw new Error(
+					`Docupilot batch requires a confirmed row count between 1 and ${limit} before generation`,
 				);
 			}
 		}
@@ -488,7 +520,11 @@ export function createDocupilotOperation<Id extends DocupilotOperationId>(
 
 		return (
 			operation.response === 'json'
-				? withoutCredentials(parsedOutput.data, id === 'documents.getTestData')
+				? withoutCredentials(
+						parsedOutput.data,
+						id === 'documents.getTestData',
+						id.startsWith('deliveries.'),
+					)
 				: parsedOutput.data
 		) as DocupilotOperationOutputs[Id];
 	};
