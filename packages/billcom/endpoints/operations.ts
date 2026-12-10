@@ -280,6 +280,27 @@ export function queryValue(value: unknown): unknown {
 }
 
 /**
+ * Y90: a write BILL answered with a 2xx has landed. When its answer is not
+ * the documented shape (no body, a body where none is documented, an HTML
+ * page, other fields), it comes back as it came, masked, with a note: never as
+ * an error, which would invite the agent to send the write again. Core hands
+ * back a success without its exact code, so the status is `2xx`.
+ */
+function landedWrite(
+	id: string,
+	why: string,
+	// `unknown` because the answer is whatever BILL sent.
+	answer: unknown,
+): unknown {
+	return {
+		landed: true,
+		status: '2xx',
+		note: `BILL answered ${id} with a 2xx, so the write is done, but the answer was ${why}. Don't send it again: read the record to check it.`,
+		answer: typeof answer === 'string' ? answer.slice(0, 2000) : answer,
+	};
+}
+
+/**
  * Y70: BILL requires a UUID4 `X-Idempotent-Key` on subscription and security key creation. One
  * is made when the caller sends none; it comes back in the answer and in every error, so a retry
  * after a timeout or an unreadable answer reuses it instead of creating a second subscription or
@@ -311,27 +332,6 @@ function withIdempotencyKey<Id extends BillcomOperationId>(
 			}
 			throw error;
 		}
-	};
-}
-
-/**
- * Y90: a write BILL answered with a 2xx has landed. When its answer is not
- * the documented shape (no body, a body where none is documented, an HTML
- * page, other fields), it comes back as it came, masked, with a note: never as
- * an error, which would invite the agent to send the write again. Core hands
- * back a success without its exact code, so the status is `2xx`.
- */
-function landedWrite(
-	id: string,
-	why: string,
-	// `unknown` because the answer is whatever BILL sent.
-	answer: unknown,
-): unknown {
-	return {
-		landed: true,
-		status: '2xx',
-		note: `BILL answered ${id} with a 2xx, so the write is done, but the answer was ${why}. Don't send it again: read the record to check it.`,
-		answer: typeof answer === 'string' ? answer.slice(0, 2000) : answer,
 	};
 }
 

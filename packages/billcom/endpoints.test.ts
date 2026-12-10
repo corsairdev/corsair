@@ -514,15 +514,8 @@ describe('errors', () => {
 	});
 });
 
-async function callLanded(id: string, args: Record<string, unknown>) {
-	// The real key builder, with every credential kind stored (Y65).
-	const keys = storedKeys();
-	const key = await keyBuilder({ keys, meteredOperationId: id }, 'endpoint');
-	return endpointFor(id)(
-		// `unknown` because a test context fills only the fields the endpoints read.
-		{ ...ctx(), key, keys } as unknown as BillcomContext,
-		args,
-	);
+function callLanded(id: string, args: Record<string, unknown>) {
+	return endpointFor(id)(ctx(), args);
 }
 
 // `unknown` because the landed answer is checked field by field.
