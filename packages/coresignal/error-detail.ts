@@ -13,7 +13,8 @@ const identifier =
 	/(?:^ids?$|_ids?$|Ids?$|IDs?$|^uuid$|^(?:phone|contact)(?:_?number)?$|^number$|(?:^|_)(?:secret|password|api_?key|(?:access_|refresh_)?token)$|(?:Secret|Password|ApiKey|Token)$)/;
 const controls =
 	/^(?:page|page_?size|per_?page|limit|maxAgeSeconds|max_?credits|timeout|offset|sort(?:By|Order)?|fields?|attributes?|direction|orderBy|operator|column|key_columns|default_field|path|field|_source|countries|(?:\w+_)?country(?:_iso2|_code)?|\w*CountryCode|(?:\w+_)?industry|\w*CurrencyCode|\w*LanguageCode|\w*Airports?|\w*AirportCode|model)$/i;
-const emailAddress = /[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/gi;
+// Internationalized addresses too (`δοκιμή@παράδειγμα.ελ`).
+const emailAddress = /[\p{L}\p{N}_.+-]+@[\p{L}\p{N}_.-]+\.\p{L}{2,}/gu;
 
 const phoneNumber =
 	/(?:\+\d{7,15}|(?:\+\d{1,3}[-. ]?)?(?:\(\d{3}\)[-. ]?|\d{3}[-. ])\d{3}[-. ]\d{4})\b/g;
@@ -22,13 +23,17 @@ const letterOrDigit = /[\p{L}\p{N}]/u;
 /** The vendor's role mailboxes; other addresses at its domain are people's data. */
 const vendorMailbox =
 	/^(?:support|help|hello|hey|contact|team|info|sales|billing|privacy|security|api)$/i;
+/** The vendor's own service hosts; any other subdomain may be a caller's. */
+const vendorHost =
+	/^(?:www|docs|api|app|help|support|status|dashboard|developers?)$/i;
 
 type Span = [number, number];
 
 /**
  * The vendor's own mailboxes and hosts in a message (`support@vendor.com`,
  * `vendor.com`, `docs.vendor.com`), each with both edges anchored, so
- * `bob@notvendor.com` and `vendor.com.evil.net` are not the vendor's.
+ * `bob@notvendor.com`, `vendor.com.evil.net` and `customer.vendor.com` are
+ * not the vendor's.
  * Scanned without a regex over the host so a long message stays linear.
  */
 function vendorSpans(text: string, domain: string): Span[] {
@@ -46,11 +51,13 @@ function vendorSpans(text: string, domain: string): Span[] {
 			(after === '.' && /[A-Za-z0-9]/.test(text.charAt(end + 1)))
 		)
 			continue;
+		// The bare domain or one of the vendor's service hosts only: a caller's
+		// subdomain (`customer.vendor.com`) stays caller data.
 		let start = at;
-		while (text.charAt(start - 1) === '.') {
-			let label = start - 1;
+		if (text.charAt(at - 1) === '.') {
+			let label = at - 1;
 			while (label > 0 && /[A-Za-z0-9-]/.test(text.charAt(label - 1))) label--;
-			if (label === start - 1) break;
+			if (!vendorHost.test(text.slice(label, at - 1))) continue;
 			start = label;
 		}
 		const before = text.charAt(start - 1);
@@ -146,8 +153,12 @@ export function redactProviderText(
 	for (const value of small) {
 		const literal = value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 		const numeric = /^-?\d+$/.test(value);
-		const prefix = numeric ? '(?<!\\d[,.])' : '';
-		const suffix = numeric ? '(?![,.]\\d)' : '';
+		// A decimal part or a thousands group (`40,000`) keeps its digits; a list
+		// (`Invalid IDs: 1441,1442`) does not.
+		const prefix = numeric
+			? `(?<!\\d\\.)${/^-?\d{3}$/.test(value) ? '(?<!\\d,)' : ''}`
+			: '';
+		const suffix = numeric ? '(?!\\.\\d)(?!,\\d{3}(?!\\d))' : '';
 		const alternative = `${prefix}(?<![\\p{L}\\p{N}])${literal}(?![\\p{L}\\p{N}])${suffix}`;
 		if (patternLength + alternative.length > 8192) {
 			patterns.push(new RegExp(alternatives.join('|'), 'gu'));

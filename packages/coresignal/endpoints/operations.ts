@@ -3,6 +3,7 @@ import { logEventFromContext } from 'corsair/core';
 import { toFileOutput } from 'corsair/http';
 import { downloadFile, MAX_DOWNLOAD_BYTES, sendCoresignal } from '../client';
 import type { CoresignalContext } from '../index';
+import { coresignalEndpointMeta } from './catalog';
 import { errorEchoInput, inputFieldsAt } from './error-echo-input';
 import {
 	coresignalInputFields,
@@ -163,14 +164,18 @@ export function createCoresignalOperation<Id extends CoresignalOperationId>(
 		// another shape comes back as `{ status, raw }`, after the same masks a
 		// normal answer gets, instead of an error that invites a second, billed
 		// send (Y90/Y110). Reads still refuse it.
-		const landed = operation.method !== 'GET';
+		// Searches and previews are reads: their malformed answer still throws.
+		// Read at call time: catalog.ts imports this module.
+		const landed = coresignalEndpointMeta[id].riskLevel !== 'read';
 		// Cast through `unknown`: the landed shape is outside the documented outputs.
 		const asLanded = (raw: unknown) =>
 			({
 				status: response.status,
+				// Subscription text that isn't JSON can hide the destination behind
+				// escaped slashes (`https:\/\/…`), so none of it comes back.
 				raw: id.startsWith('subscriptions.')
 					? typeof raw === 'string'
-						? raw.replace(/\bhttps?:\/\/\S+/gi, '[REDACTED]')
+						? '[REDACTED]'
 						: stripSubscriptionDestination(raw)
 					: raw,
 			}) as unknown as CoresignalOperationOutputs[Id];

@@ -492,6 +492,20 @@ it('masks the destination in a landed subscription answer of another shape', asy
 	expect(result).toMatchObject({ status: 201 });
 });
 
+it('returns no text of a landed subscription answer that is not JSON', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		new Response(
+			'{"webhook_url":"https:\\/\\/hooks.example\\/private?token=abc"',
+			{ status: 201 },
+		),
+	);
+	await expect(
+		api.subscriptions.renew({
+			subscription_id: 'c8e295c0-2f85-473d-8bef-350526e6b30a',
+		} as never),
+	).resolves.toEqual({ status: 201, raw: '[REDACTED]' });
+});
+
 it('does not send an empty second company selector', async () => {
 	const mock = jest
 		.spyOn(globalThis, 'fetch')
@@ -525,7 +539,7 @@ it('returns a larger gzip inline to a standalone client', async () => {
 });
 
 it.each([{}, { results: null }])(
-	'returns a malformed semantic answer raw instead of inviting a billed retry (%j)',
+	'refuses a malformed semantic search answer: a search is a read (%j)',
 	async (body) => {
 		const query = {
 			match_phrase: { active_experience_title: 'Software Engineer' },
@@ -536,7 +550,9 @@ it.each([{}, { results: null }])(
 			.mockResolvedValueOnce(Response.json(body));
 		await expect(
 			api.employees.searchSemantically({ query, threshold: 0.9 }),
-		).resolves.toEqual({ status: 200, raw: body });
+		).rejects.toThrow(
+			'Invalid Coresignal semantic search response: expected results array',
+		);
 		expect(mock).toHaveBeenCalledTimes(1);
 	},
 );
