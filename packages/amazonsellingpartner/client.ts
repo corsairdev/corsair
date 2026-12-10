@@ -1499,8 +1499,21 @@ const ADDRESS_NAMES: ReadonlySet<string> = new Set([
 	'reply to',
 ]);
 
+/**
+ * Fields the spec describes as personal identifiers (tax and VAT ids, passport
+ * and national id numbers, bank accounts, fiscal codes), whatever their name (Y100).
+ */
+const PERSONAL_FIELDS: ReadonlySet<string> = new Set([
+	'companyTaxIdentificationNumber',
+	'federalTaxId',
+	'number',
+	'regionTaxId',
+	'taxRegistrationNumber',
+]);
+
 /** Numbers and short values under a field named like this are scrubbed at any size. */
 function isSecretKey(key: string): boolean {
+	if (PERSONAL_FIELDS.has(key)) return true;
 	const words = nameWords(key);
 	if (words.some((word) => SECRET_WORDS.has(word))) return true;
 	if (ADDRESS_NAMES.has(words.join(' '))) return true;
@@ -1582,17 +1595,14 @@ function vocabulary(): ReadonlySet<string> {
 function sentStrings(request: ApiError['request']): SentString[] {
 	const found = new Map<string, boolean>();
 	// `unknown` because the sent values are any validated JSON.
-	const visit = (
-		value: unknown,
-		depth: number,
-		secret: boolean,
-		sentBody = false,
-	) => {
+	const visit = (value: unknown, depth: number, secret: boolean) => {
 		// Deep enough for any request body a route takes; still bounded.
 		if (depth > 64 || value === undefined || value === null) return;
 		if (typeof value === 'string') {
 			if (
 				value.length > 0 &&
+				// A number written as text counts like a number (Y98).
+				(secret || !/^[-+]?\d+(?:[.,]\d+)?$/.test(value)) &&
 				(value.length >= SHORT_BELOW || secret) &&
 				!found.has(value) &&
 				!vocabulary().has(value)
@@ -1601,20 +1611,16 @@ function sentStrings(request: ApiError['request']): SentString[] {
 			}
 			return;
 		}
-		// Any number in the body is customer data (a field value of 7500); in the query
-		// (page sizes, limits) only five digits or more, or under a secret-looking key.
-		if (
-			typeof value === 'number' &&
-			(secret ||
-				(sentBody && String(value).length >= SHORT_BELOW) ||
-				Math.abs(value) >= 10_000)
-		) {
+		// A number is scrubbed only when it was sent as an identifier or secret (an
+		// id, a code, a phone or card number), never an amount, a quantity or a
+		// lat/lng, which the vendor's reason needs (Y98).
+		if (typeof value === 'number' && secret) {
 			const text = String(value);
 			if (!found.has(text)) found.set(text, true);
 			return;
 		}
 		if (Array.isArray(value)) {
-			for (const item of value) visit(item, depth + 1, secret, sentBody);
+			for (const item of value) visit(item, depth + 1, secret);
 			return;
 		}
 		if (typeof value === 'object') {
@@ -1623,12 +1629,11 @@ function sentStrings(request: ApiError['request']): SentString[] {
 					inner,
 					depth + 1,
 					secret || isSecretKey(key) || isIdentifierKey(key),
-					sentBody,
 				);
 			}
 		}
 	};
-	visit(request.body, 0, false, true);
+	visit(request.body, 0, false);
 	visit(request.query, 0, false);
 	visit(request.path, 0, true);
 	return [...found]
@@ -1666,6 +1671,14 @@ const UNSENT: readonly (readonly [RegExp, string])[] = [
 	[EMAIL, '[email]'],
 	[PHONE, '[phone]'],
 ];
+
+/**
+ * The vendor's own addresses: its support email and any address or host at its
+ * domains. They stay in every message, even when the email pattern or a sent
+ * value matches inside one (Y97).
+ */
+const VENDOR_ADDRESS: RegExp | undefined =
+	/(?<![A-Za-z0-9._%+-])(?:[A-Za-z0-9._%+-]+@)?(?:[A-Za-z0-9-]+\.)*(?:developer\-docs\.amazon\.com|sellercentral\.amazon\.com)(?![A-Za-z0-9-])/gi;
 
 /**
  * Marks every sent string and every UNSENT match on the text as it came
@@ -1707,10 +1720,20 @@ function scrubText(text: string, sent: SentString[]): string {
 			marks.push({ start: at, end: at + item.text.length, label: REDACTED });
 		}
 	}
+	// The vendor's own addresses are protected first: no mark may touch one (Y97).
+	const vendorAddresses = VENDOR_ADDRESS
+		? [...text.matchAll(VENDOR_ADDRESS)].map((match) => ({
+				start: match.index ?? 0,
+				end: (match.index ?? 0) + match[0].length,
+			}))
+		: [];
 	// Earliest first, and the longest of those, so a run starts on its outermost mark.
-	const [first, ...rest] = marks.sort(
-		(a, b) => a.start - b.start || b.end - a.end,
-	);
+	const [first, ...rest] = marks
+		.filter(
+			(mark) =>
+				!vendorAddresses.some((p) => mark.start < p.end && p.start < mark.end),
+		)
+		.sort((a, b) => a.start - b.start || b.end - a.end);
 	if (!first) return text;
 	let result = '';
 	let kept = 0;

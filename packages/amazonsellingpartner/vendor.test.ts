@@ -476,6 +476,122 @@ describe('Amazon SP-API calls', () => {
 		);
 	});
 
+	it('keeps an amount the call sent; numbers are scrubbed only as ids (Y98)', async () => {
+		// 10.2 was sent as a net cost: Amazon's reason needs it, and an amount is
+		// never an identifier.
+		respond([
+			400,
+			{
+				errors: [
+					{
+						code: 'InvalidInput',
+						message: 'netCost 10.2 does not match the order cost 9.8',
+					},
+				],
+			},
+		]);
+		const error = await call('vendorOrders.submitAcknowledgement', {
+			acknowledgements: [
+				{
+					purchaseOrderNumber: 'TestOrder202',
+					sellingParty: { partyId: 'API01' },
+					acknowledgementDate: '2021-03-12T17:35:26.308Z',
+					items: [
+						{
+							vendorProductIdentifier: '028877454078',
+							orderedQuantity: { amount: 10 },
+							netCost: { amount: '10.2' },
+							itemAcknowledgements: [
+								{
+									acknowledgementCode: 'Accepted',
+									acknowledgedQuantity: { amount: 10 },
+								},
+							],
+						},
+					],
+				},
+			],
+		}).catch((caught: unknown) => caught);
+		expect(error).toBeInstanceOf(ApiError);
+		expect((error as ApiError).message).toBe(
+			'Amazon SP-API 400: netCost 10.2 does not match the order cost 9.8 (InvalidInput)',
+		);
+	});
+
+	it('scrubs a tax registration number by what the spec says it is (Y100)', async () => {
+		// taxRegistrationNumber isn't named like a secret, but the spec describes it
+		// as the party's tax registration number (a VAT id): all digits, it still goes.
+		respond([
+			400,
+			{
+				errors: [
+					{
+						code: 'InvalidInput',
+						message:
+							'Tax registration number 12345678901 is not valid for party NWVEN',
+					},
+				],
+			},
+		]);
+		const error = await call('vendorDfShipping.createContainerLabel', {
+			sellingParty: {
+				partyId: 'NWVEN',
+				taxRegistrationDetails: [
+					{ taxRegistrationType: 'VAT', taxRegistrationNumber: '12345678901' },
+				],
+			},
+			shipFromParty: { partyId: 'NWVEN' },
+			carrierId: 'SWA',
+			vendorContainerId: 'NW-PALLET-0042',
+			packages: [{ packageTrackingNumber: '1Z999AA10123456784' }],
+		}).catch((caught: unknown) => caught);
+		expect(error).toBeInstanceOf(ApiError);
+		expect((error as ApiError).message).toBe(
+			'Amazon SP-API 400: Tax registration number [REDACTED] is not valid for party [REDACTED] (InvalidInput)',
+		);
+	});
+
+	it("keeps Amazon's documentation host when the call sent a word inside it (Y97)", async () => {
+		// `amazon` was sent as a package reference: it goes where it stands alone,
+		// never out of developer-docs.amazon.com.
+		respond([
+			400,
+			{
+				errors: [
+					{
+						code: 'InvalidInput',
+						message:
+							'Package amazon has no rates; see https://developer-docs.amazon.com/sp-api/docs/rates',
+					},
+				],
+			},
+		]);
+		const error = await call('shipping.getRates', {
+			channelDetails: { channelType: 'AMAZON' },
+			packages: [
+				{
+					dimensions: { height: 1, length: 1, unit: 'INCH', width: 1 },
+					insuredValue: { unit: 'USD', value: 2.5 },
+					items: [{ quantity: 1 }],
+					packageClientReferenceId: 'amazon',
+					weight: { unit: 'GRAM', value: 2.5 },
+				},
+			],
+			shipFrom: {
+				addressLine1: '2201 Westlake Ave',
+				city: 'Seattle',
+				countryCode: 'US',
+				name: 'Northwind Outdoor',
+				postalCode: '98109',
+				stateOrRegion: 'WA',
+			},
+		}).catch((caught: unknown) => caught);
+		expect(error).toBeInstanceOf(ApiError);
+		expect((error as ApiError).message).toBe(
+			'Amazon SP-API 400: Package [REDACTED] has no rates; see https://developer-docs.amazon.com/sp-api/docs/rates (InvalidInput)',
+		);
+	});
+
 	it('refuses a 2xx that is not JSON on a JSON route', async () => {
 		jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
 			new Response('Service unavailable', {

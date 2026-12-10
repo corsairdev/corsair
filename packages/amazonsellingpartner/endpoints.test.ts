@@ -10,6 +10,7 @@ import {
 	amazonsellingpartnerDefinitions,
 	amazonsellingpartnerOperations,
 } from './endpoints/manifest';
+import { schemaFromOpenApi } from './endpoints/openapi-schema';
 import { queryValue } from './endpoints/operations';
 import type { AmazonSellingPartnerContext } from './index';
 
@@ -390,5 +391,23 @@ describe('responses', () => {
 				docs.apiExamples[operation.id]?.args ?? {},
 			),
 		).rejects.toThrow(/did not match its documented schema/);
+	});
+});
+
+describe('allOf', () => {
+	it('folds a member that only lists required fields into the object (Y95)', () => {
+		const schema = schemaFromOpenApi(
+			{
+				allOf: [
+					{ type: 'object', properties: { label: { type: 'string' } } },
+					{ required: ['label'], description: 'The label is required.' },
+				],
+			},
+			'request',
+			new Map(),
+		);
+		expect(schema.safeParse({}).success).toBe(false);
+		expect(schema.safeParse({ label: 'a', lable: 'b' }).success).toBe(false);
+		expect(schema.safeParse({ label: 'a' }).success).toBe(true);
 	});
 });

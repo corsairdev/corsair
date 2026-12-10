@@ -138,6 +138,24 @@ function resolve(value: unknown): unknown {
 	return current;
 }
 
+/** Keys an allOf member may carry without being a schema of its own (Y95). */
+const ANNOTATION_KEYS: ReadonlySet<string> = new Set([
+	'required',
+	'readOnly',
+	'writeOnly',
+	'description',
+	'title',
+	'example',
+	'examples',
+	'deprecated',
+	'nullable',
+]);
+
+function isAnnotationOnly(member: OpenApiDocument): boolean {
+	const keys = Object.keys(member);
+	return keys.length > 0 && keys.every((key) => ANNOTATION_KEYS.has(key));
+}
+
 /**
  * allOf members that are all objects merge into one object (a spec uses allOf
  * to attach a description to a $ref, or to build one object from its parts). Returns undefined
@@ -154,6 +172,16 @@ function mergeAllOf(members: unknown[]): OpenApiDocument | undefined {
 			part = mergeAllOf(part.allOf);
 		}
 		if (!isRecord(part)) return undefined;
+		// A member with only annotations (`required`, `readOnly`, a description) adds
+		// its required names to the object; it is not a schema of its own (Y95).
+		if (isAnnotationOnly(part)) {
+			if (Array.isArray(part.required)) {
+				for (const name of part.required) {
+					if (typeof name === 'string') required.push(name);
+				}
+			}
+			continue;
+		}
 		if (Array.isArray(part.oneOf) || Array.isArray(part.anyOf)) {
 			return undefined;
 		}
@@ -284,7 +312,7 @@ function variantsOf(
 const building = new Set<string>();
 
 // `unknown` is necessary because schema conversion starts with untrusted provider JSON.
-function schemaFromOpenApi(
+export function schemaFromOpenApi(
 	value: unknown,
 	mode: SchemaMode,
 	cache: Map<string, z.ZodType>,
@@ -387,6 +415,7 @@ function schemaFromOpenApi(
 					cache,
 				)
 			: value.allOf
+					.filter((member) => !(isRecord(member) && isAnnotationOnly(member)))
 					.map((member) => schemaFromOpenApi(member, mode, cache))
 					.reduce((left, right) => z.intersection(left, right));
 		return withDescription(nullable ? schema.nullable() : schema, value);
