@@ -15,6 +15,8 @@ import {
 	getPluginAuthStatusForTenant,
 	mapPluginAuthStatusToConnectionState,
 } from '../auth/plugin-auth-status';
+import type { RevokableAccount } from '../auth/revoke';
+import { revokeDeleted, revokeUrlOf } from '../auth/revoke';
 import {
 	DEFAULT_CONNECT_LINK_TTL_MS,
 	encodeOAuthState,
@@ -522,6 +524,11 @@ export async function disconnectConnection(
 	// connect and a disconnect cannot interleave and leave live credentials behind.
 	// On SQLite the single-writer model provides the same guarantee without a lock.
 	let disconnected = false;
+	const revokeUrl =
+		input.revoke === true
+			? revokeUrlOf(findPlugin(internal, plugin))
+			: undefined;
+	let deleted: RevokableAccount[] = [];
 	await db.transaction().execute(async (trx) => {
 		if (internal.database?.isPg === true) {
 			await trx
@@ -558,6 +565,16 @@ export async function disconnectConnection(
 			.where('tenant_id', '=', tenantId)
 			.where('integration_id', '=', integration.id)
 			.$if(!!accountId, (q) => q.where('id', '=', accountId as string));
+		// Read before the delete: the tokens to revoke go with the rows.
+		if (revokeUrl) {
+			deleted = await trx
+				.selectFrom('corsair_accounts')
+				.select(['id', 'tenant_id as tenantId', 'config', 'dek'])
+				.where('tenant_id', '=', tenantId)
+				.where('integration_id', '=', integration.id)
+				.$if(!!accountId, (q) => q.where('id', '=', accountId as string))
+				.execute();
+		}
 		await trx
 			.deleteFrom('corsair_events')
 			.where('account_id', 'in', accountsForPair)
@@ -566,15 +583,27 @@ export async function disconnectConnection(
 			.deleteFrom('corsair_entities')
 			.where('account_id', 'in', accountsForPair)
 			.execute();
-		const deleted = await trx
+		const removed = await trx
 			.deleteFrom('corsair_accounts')
 			.where('tenant_id', '=', tenantId)
 			.where('integration_id', '=', integration.id)
 			.$if(!!accountId, (q) => q.where('id', '=', accountId as string))
 			.executeTakeFirst();
-		disconnected = (deleted.numDeletedRows ?? 0n) > 0n;
+		disconnected = (removed.numDeletedRows ?? 0n) > 0n;
 	});
 
+	// After the commit, so "still signed in" sees only the accounts that remain.
+	if (revokeUrl && disconnected && internal.kek) {
+		const revoke = await revokeDeleted({
+			db,
+			kek: internal.kek,
+			plugins: internal.plugins,
+			revokeUrl,
+			deleted,
+			lockConnects: internal.database.isPg === true,
+		});
+		return { ok: true, disconnected, revoke };
+	}
 	return { ok: true, disconnected };
 }
 

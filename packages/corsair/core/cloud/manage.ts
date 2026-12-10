@@ -81,7 +81,12 @@ export function buildCloudManagement(source: TransportSource) {
 					cloudRequest(t, 'POST', CLOUD_ROUTES.accountUpdate, input),
 				),
 		},
-		disconnect: (input: { tenantId: string; plugin: string }) =>
+		disconnect: (input: {
+			tenantId: string;
+			plugin: string;
+			account?: string;
+			revoke?: boolean;
+		}) =>
 			resolveTransport(source).then((t) =>
 				cloudRequest(t, 'POST', CLOUD_ROUTES.disconnect, input),
 			),
