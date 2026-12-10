@@ -12,9 +12,9 @@ Part of the [Keap API reference](/plugins/keap/api), which lists every operation
 
 `affiliates.assignProductCommissionProgram`
 
-Assigns a Product Commission Program to a Product.
+Assigns a Product Commission Program to a Product. Sets what affiliates earn on every later sale of the product.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.keap.api.affiliates.assignProductCommissionProgram({
@@ -201,9 +201,9 @@ await corsair.keap.api.affiliates.assignProductCommissionProgram({
 
 `affiliates.assignSubscriptionCommissionProgram`
 
-Assigns a Subscription Commission Program to a Subscription.
+Assigns a Subscription Commission Program to a Subscription. Sets what affiliates earn on every later payment of the subscription.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.keap.api.affiliates.assignSubscriptionCommissionProgram({
@@ -500,7 +500,7 @@ Creates an Affiliate Commission Program.
 **Risk:** `write`
 
 ```ts
-await corsair.keap.api.affiliates.createCommissionProgram({ name: 'Webinar attendees', priority: 1 });
+await corsair.keap.api.affiliates.createCommissionProgram({ name: 'Partner program', priority: 1 });
 ```
 
 **Input**
@@ -917,7 +917,7 @@ Creates a single Affiliate Link.
 **Risk:** `write`
 
 ```ts
-await corsair.keap.api.affiliates.createRedirectLink({ code: 'fP100', name: 'Webinar attendees', website_address: 'https://thryv.com/promo' });
+await corsair.keap.api.affiliates.createRedirectLink({ code: 'fP100', name: 'Spring promo link', website_address: 'https://thryv.com/promo' });
 ```
 
 **Input**
@@ -1547,7 +1547,7 @@ await corsair.keap.api.affiliates.list({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `filter` | `string` | No | Filter to apply, allowed fields are: - (String) `id` - Allowable operators: "==","&lt;=", "&lt;", "&gt;=", "&gt;", "!=" - (String) `name` - Wildcard matching allowed - (String) `contact_id` - (String) `referral_contact_id` - (String) `status` - (String) `code` - Wildcard matching allowed - (Custom) Custom field names - Reference by field name (e.g., `tier`, `region`) You will need to apply the `==` operator to check the equality of one of the filters with the value you want to match, in the encoded form `%3D%3D`. For the filters listed above, here are some examples: - `filter=id%3C123` - `filter=id%3D%3D123` - `filter=name%3D%3DBob` - `filter=contact_id%3D%3D567` - `filter=contact_id%3D%3D123%3Bcode%3D%3D567` For fields which allow wildcard matching, you may use the * wildcard character (or its encoded form %2A) for case-insensitive partial matching on text fields. Example of a valid pattern of wildcard usage: - `field==foo*` finds anything in `field` that begins with `foo` Custom Field Filtering: Custom fields are referenced by their field name as configured in the system. Standard field names take precedence over custom field names. Supported operators by field type: - Text fields and single-value choice fields with text options (dropdown, radio, state): ==, and wildcard support (e.g., `value*`) - Numeric fields (including user, month, day of week): ==, &lt;, &lt;=, &gt;, &gt;= - Date fields: ==, &lt;, &lt;=, &gt;, &gt;= (ISO 8601 format) - Yes/No and drilldown fields: == - Multi-select fields: == (matches if value is present) Examples of custom field filtering: - `filter=tier%3D%3DPlatinum` - Text field exact match - `filter=region%3D%3DWest%2A` - Text field with wildcard (starts with "West") - `filter=revenue%3E100000` - Numeric field greater than 100000 - `filter=join_date%3E%3D2024-01-01` - Date field on or after Jan 1, 2024 - `filter=name%3D%3DBob%3Btier%3D%3DGold` - Combine standard and custom fields Note: Leading wildcards (e.g., `*value`) are not supported for performance reasons. Only prefix wildcards (e.g., `value*`) are allowed. Any other characters in the value, including `%`, `_`, and `\\`, are matched literally and are not treated as wildcards. |
-| `order_by` | `string` | No | Attribute and direction to order items. One of the following fields: - `id` - `date_created` - `name` - `status` - `code` One of the following directions: - `asc` - `desc` |
+| `order_by` | `id \| id asc \| id desc \| date_created \| date_created asc \| date_created desc \| name \| name asc \| name desc \| status \| status asc \| status desc \| code \| code asc \| code desc` | No | Attribute and direction to order items. One of the following fields: - `id` - `date_created` - `name` - `status` - `code` One of the following directions: - `asc` - `desc` |
 | `page_size` | `number` | No | Total number of items to return per page |
 | `page_token` | `string` | No | Page token |
 
@@ -1719,8 +1719,8 @@ await corsair.keap.api.affiliates.listCommissionPrograms({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `filter` | `string` | No | Filter to apply, allowed fields are: - (String) `name` - (String) `affiliate_id` |
-| `order_by` | `string` | No | Attribute and direction to order items. One of the following fields: - `name` - `date_created` One of the following directions: - `asc` - `desc` |
+| `filter` | `string` | No | Filter to apply, allowed fields are: - (String) `name` - (String) `affiliate_id` The plugin refuses a term on any other field. |
+| `order_by` | `name \| name asc \| name desc \| date_created \| date_created asc \| date_created desc` | No | Attribute and direction to order items. One of the following fields: - `name` - `date_created` One of the following directions: - `asc` - `desc` |
 | `page_size` | `number` | No | Total number of items to return per page |
 | `page_token` | `string` | No | Page token |
 
@@ -1770,8 +1770,8 @@ await corsair.keap.api.affiliates.listCommissions({ affiliate_id: '5' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `affiliate_id` | `string` | Yes | — |
-| `filter` | `string` | No | Filter to apply, allowed fields are: - (String) `since_time` - (String) `until_time` You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. For the filters listed above, here are some examples: - `filter=since_time%3D%3D2024-05-21T23:00:00Z%3Buntil_time%3D%3D2025-05-21T23:00:00Z` - `filter=until_time%3D%3D2025-05-21T23:00:00Z` |
-| `order_by` | `string` | No | Attribute and direction to order items. One of the following fields: - `invoice_id` - `time_earned` One of the following directions: - `asc` - `desc` |
+| `filter` | `string` | No | Filter to apply, allowed fields are: - (String) `since_time` - (String) `until_time` You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. For the filters listed above, here are some examples: - `filter=since_time%3D%3D2024-05-21T23:00:00Z%3Buntil_time%3D%3D2025-05-21T23:00:00Z` - `filter=until_time%3D%3D2025-05-21T23:00:00Z` The plugin refuses a term on any other field. |
+| `order_by` | `invoice_id \| invoice_id asc \| invoice_id desc \| time_earned \| time_earned asc \| time_earned desc` | No | Attribute and direction to order items. One of the following fields: - `invoice_id` - `time_earned` One of the following directions: - `asc` - `desc` |
 | `page_size` | `number` | No | Total number of items to return per page |
 | `page_token` | `string` | No | Page token |
 
@@ -1912,8 +1912,8 @@ await corsair.keap.api.affiliates.listPayments({ affiliate_id: '5' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `affiliate_id` | `string` | Yes | — |
-| `filter` | `string` | No | Filter to apply, allowed fields are: - (String) `since_time` - (String) `until_time` You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. For the filters listed above, here are some examples: - `filter=since_time%3D%3D2024-09-17T-15:50+00` - `filter=until_time%3D%3D2024-09-17T-15:50+00` |
-| `order_by` | `string` | No | Attribute and direction to order items. One of the following fields: - `create_time` - `pay_date` - `pay_amount` One of the following directions: - `asc` - `desc` |
+| `filter` | `string` | No | Filter to apply, allowed fields are: - (String) `since_time` - (String) `until_time` You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. For the filters listed above, here are some examples: - `filter=since_time%3D%3D2024-09-17T-15:50+00` - `filter=until_time%3D%3D2024-09-17T-15:50+00` The plugin refuses a term on any other field. |
+| `order_by` | `create_time \| create_time asc \| create_time desc \| pay_date \| pay_date asc \| pay_date desc \| pay_amount \| pay_amount asc \| pay_amount desc` | No | Attribute and direction to order items. One of the following fields: - `create_time` - `pay_date` - `pay_amount` One of the following directions: - `asc` - `desc` |
 | `page_size` | `number` | No | Total number of items to return per page |
 | `page_token` | `string` | No | Page token |
 
@@ -1962,8 +1962,8 @@ await corsair.keap.api.affiliates.listRedirectLinks({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `filter` | `string` | No | Filter to apply, allowed fields are: - (String) `name` - (String) `affiliate_id` |
-| `order_by` | `string` | No | Attribute and direction to order items. One of the following fields: - `name` - `date_created` One of the following directions: - `asc` - `desc` |
+| `filter` | `string` | No | Filter to apply, allowed fields are: - (String) `name` - (String) `affiliate_id` The plugin refuses a term on any other field. |
+| `order_by` | `name \| name asc \| name desc \| date_created \| date_created asc \| date_created desc` | No | Attribute and direction to order items. One of the following fields: - `name` - `date_created` One of the following directions: - `asc` - `desc` |
 | `page_size` | `number` | No | Total number of items to return per page |
 | `page_token` | `string` | No | Page token |
 
@@ -2016,9 +2016,9 @@ await corsair.keap.api.affiliates.listReferrals({ affiliate_id: '5' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `affiliate_id` | `string` | Yes | — |
-| `filter` | `string` | No | Filter to apply, allowed fields are: - (String) `source` - Wildcard matching allowed You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. For fields which allow wildcard matching, you may use the * wildcard character (or its encoded form %2A) for case-insensitive partial matching on text fields. Example of a valid pattern of wildcard usage: - `field==foo*` finds anything in `field` that begins with `foo` For the filters listed above, here are some examples: - `filter=source%3D%3DEmail Marketing` - `filter=source%3D%3DEmail*` (starts with "Email") |
+| `filter` | `string` | No | Filter to apply, allowed fields are: - (String) `source` - Wildcard matching allowed You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. For fields which allow wildcard matching, you may use the * wildcard character (or its encoded form %2A) for case-insensitive partial matching on text fields. Example of a valid pattern of wildcard usage: - `field==foo*` finds anything in `field` that begins with `foo` For the filters listed above, here are some examples: - `filter=source%3D%3DEmail Marketing` - `filter=source%3D%3DEmail*` (starts with "Email") The plugin refuses a term on any other field. |
 | `page_token` | `string` | No | Page token |
-| `order_by` | `string` | No | Attribute and direction to order items. One of the following fields: - `id` - `referral_time` One of the following directions: - `asc` - `desc` |
+| `order_by` | `id \| id asc \| id desc \| referral_time \| referral_time asc \| referral_time desc` | No | Attribute and direction to order items. One of the following fields: - `id` - `referral_time` One of the following directions: - `asc` - `desc` |
 | `page_size` | `number` | No | Total number of items to return per page |
 
 
@@ -2069,8 +2069,8 @@ await corsair.keap.api.affiliates.listSummaries({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `filter` | `string` | No | Filter to apply, allowed fields are: - (List[String]) `affiliate_ids` - (String) `since_time` - (String) `until_time` You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. For the filters listed above, here are some examples: - `filter=since_time%3D%3D2024-09-17T-15:50+00` - `filter=until_time%3D%3D2024-09-17T-15:50+00` - `filter=affiliate_ids%3D%3D123,456,789` |
-| `order_by` | `string` | No | Attribute and direction to order items. One of the following fields: - `affiliate_id` - `amount_earned` - `balance` - `clawbacks` One of the following directions: - `asc` - `desc` |
+| `filter` | `string` | No | Filter to apply, allowed fields are: - (List[String]) `affiliate_ids` - (String) `since_time` - (String) `until_time` You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. For the filters listed above, here are some examples: - `filter=since_time%3D%3D2024-09-17T-15:50+00` - `filter=until_time%3D%3D2024-09-17T-15:50+00` - `filter=affiliate_ids%3D%3D123,456,789` The plugin refuses a term on any other field. |
+| `order_by` | `affiliate_id \| affiliate_id asc \| affiliate_id desc \| amount_earned \| amount_earned asc \| amount_earned desc \| balance \| balance asc \| balance desc \| clawbacks \| clawbacks asc \| clawbacks desc` | No | Attribute and direction to order items. One of the following fields: - `affiliate_id` - `amount_earned` - `balance` - `clawbacks` One of the following directions: - `asc` - `desc` |
 | `page_size` | `number` | No | Total number of items to return per page |
 | `page_token` | `string` | No | Page token |
 
@@ -2199,7 +2199,7 @@ await corsair.keap.api.affiliates.removeSubscriptionCommission({ commission_id: 
 
 `affiliates.update`
 
-Updates a single Affiliate. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped"). Can change the affiliate's portal password and status.
+Updates a single Affiliate. Can change the affiliate's portal password and status.
 
 **Risk:** `destructive`
 
@@ -2216,7 +2216,7 @@ await corsair.keap.api.affiliates.update({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string` | Yes | — |
-| `update_mask` | `(contact_id \| code \| name \| status \| parent_affiliate_id \| notify_on_sale \| notify_on_lead \| track_leads_days \| password \| custom_fields)[]` | No | An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. |
+| `update_mask` | `(contact_id \| code \| name \| status \| parent_affiliate_id \| notify_on_sale \| notify_on_lead \| track_leads_days \| password \| custom_fields)[]` | No | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
 | `code` | `string` | No | The Affiliate code which have some validations. 1. The code should not have white spaces 2. The code should starts with letters 3. The code minimum 2 characters length |
 | `name` | `string` | No | The Affiliate name. |
 | `status` | `ACTIVE \| INACTIVE` | No | The Affiliate Status |
@@ -2279,7 +2279,7 @@ await corsair.keap.api.affiliates.update({
 
 `affiliates.updateCommissionProgram`
 
-Updates the properties of an Affiliate Commission Program. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").
+Updates the properties of an Affiliate Commission Program.
 
 **Risk:** `write`
 
@@ -2297,7 +2297,7 @@ await corsair.keap.api.affiliates.updateCommissionProgram({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `commission_program_id` | `string` | Yes | — |
-| `update_mask` | `(name \| notes \| priority)[]` | No | An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. |
+| `update_mask` | `(name \| notes \| priority)[]` | No | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
 | `name` | `string` | No | The name of the Commission Program |
 | `notes` | `string` | No | The notes of the Commission Program |
 | `priority` | `number` | No | The priority of the Commission Program |
@@ -2321,7 +2321,7 @@ await corsair.keap.api.affiliates.updateCommissionProgram({
 
 `affiliates.updateCommissionProgramResource`
 
-Updates a resource for a commission program. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped"). It replaces the resource's program list: programs left out of `commission_program_ids` are taken off it when that field is in `update_mask`.
+Updates a resource for a commission program. It replaces the resource's program list: programs left out of `commission_program_ids` are taken off it when that field is in `update_mask`.
 
 **Risk:** `destructive`
 
@@ -2339,7 +2339,7 @@ await corsair.keap.api.affiliates.updateCommissionProgramResource({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `resource_id` | `string` | Yes | — |
-| `update_mask` | `(title \| notes \| url \| order \| content_html \| page_width \| page_height \| commission_program_ids)[]` | No | An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. |
+| `update_mask` | `(title \| notes \| url \| order \| content_html \| page_width \| page_height \| commission_program_ids)[]` | No | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
 | `title` | `string` | No | The program resource title |
 | `notes` | `string` | No | The resource notes. |
 | `url` | `string` | No | The URL to the resource. |
@@ -2385,7 +2385,7 @@ await corsair.keap.api.affiliates.updateCommissionProgramResource({
 
 `affiliates.updateCustomField`
 
-Updates a custom field of the specified type and options to the Affiliate object. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").
+Updates a custom field of the specified type and options to the Affiliate object.
 
 **Risk:** `write`
 
@@ -2402,7 +2402,7 @@ await corsair.keap.api.affiliates.updateCustomField({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `custom_field_id` | `string` | Yes | — |
-| `update_mask` | `(group_id \| label \| options)[]` | No | An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. |
+| `update_mask` | `(group_id \| label \| options)[]` | No | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
 | `label` | `string` | No | — |
 | `options` | `object[]` | No | — |
 | `group_id` | `string` | Yes | — |
@@ -2455,7 +2455,7 @@ await corsair.keap.api.affiliates.updateCustomField({
 
 `affiliates.updateCustomFieldGroup`
 
-Updates an existing custom field group. Only fields listed in `update_mask` are applied. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").
+Updates an existing custom field group. Only fields listed in `update_mask` are applied.
 
 **Risk:** `write`
 
@@ -2471,7 +2471,7 @@ await corsair.keap.api.affiliates.updateCustomFieldGroup({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `group_id` | `string` | Yes | — |
-| `update_mask` | `(name \| tab_id \| order)[]` | Yes | Comma-separated list of fields to update |
+| `update_mask` | `(name \| tab_id \| order)[]` | Yes | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
 | `name` | `string` | No | — |
 | `order` | `number` | No | — |
 | `tab_id` | `string` | No | — |
@@ -2496,7 +2496,7 @@ await corsair.keap.api.affiliates.updateCustomFieldGroup({
 
 `affiliates.updateCustomFieldTab`
 
-Updates an existing custom field tab. Only fields listed in `update_mask` are applied. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").
+Updates an existing custom field tab. Only fields listed in `update_mask` are applied.
 
 **Risk:** `write`
 
@@ -2512,7 +2512,7 @@ await corsair.keap.api.affiliates.updateCustomFieldTab({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `tab_id` | `string` | Yes | — |
-| `update_mask` | `(name \| order)[]` | Yes | Comma-separated list of fields to update |
+| `update_mask` | `(name \| order)[]` | Yes | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
 | `name` | `string` | No | — |
 | `order` | `number` | No | — |
 
@@ -2535,7 +2535,7 @@ await corsair.keap.api.affiliates.updateCustomFieldTab({
 
 `affiliates.updateDefaultCommissionProgram`
 
-Updates a Default Commission Program. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped"). Changes what affiliates earn on every later sale under the program.
+Updates a Default Commission Program. Changes what affiliates earn on every later sale under the program.
 
 **Risk:** `destructive`
 
@@ -2552,7 +2552,7 @@ await corsair.keap.api.affiliates.updateDefaultCommissionProgram({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `commission_program_id` | `string` | Yes | — |
-| `update_mask` | `(percentage \| dollar_amount \| payout_type \| level_1 \| level_2 \| unused)[]` | No | An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. |
+| `update_mask` | `(percentage \| dollar_amount \| payout_type \| level_1 \| level_2 \| unused)[]` | No | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
 | `percentage` | `string` | No | Level 1 percentage to be paid for commission (0-100). This will be set for the Sale. This is deprecated for `level_1` |
 | `unused` | `object` | No | — |
 | `dollar_amount` | `string` | No | Level 1 fixed dollar amount to be paid for commission. This will be set for the Sale. This is deprecated for `level_1` |
@@ -2717,9 +2717,9 @@ await corsair.keap.api.affiliates.updateDefaultCommissionProgram({
 
 `affiliates.updateProductCommissionProgram`
 
-Updates a Product Commission Program. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").
+Updates a Product Commission Program. Changes what affiliates earn on every later sale of the product.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.keap.api.affiliates.updateProductCommissionProgram({ commission_program_id: '3', product_id: '12' });
@@ -2730,7 +2730,7 @@ await corsair.keap.api.affiliates.updateProductCommissionProgram({ commission_pr
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `commission_program_id` | `string` | Yes | — |
-| `update_mask` | `(percentage \| dollar_amount \| payout_type \| level_1 \| level_2 \| unused)[]` | No | An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. |
+| `update_mask` | `(percentage \| dollar_amount \| payout_type \| level_1 \| level_2 \| unused)[]` | No | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
 | `percentage` | `string` | No | Level 1 percentage to be paid for commission (0-100). This will be set for the Sale. This is deprecated for `level_1` |
 | `unused` | `object` | No | — |
 | `dollar_amount` | `string` | No | Level 1 fixed dollar amount to be paid for commission. This will be set for the Sale. This is deprecated for `level_1` |
@@ -2904,7 +2904,7 @@ Updates an Affiliate Link.
 await corsair.keap.api.affiliates.updateRedirectLink({
 	redirect_id: '2',
 	code: 'fP100',
-	name: 'Webinar attendees',
+	name: 'Spring promo link',
 	website_address: 'https://thryv.com/promo',
 });
 ```
@@ -2944,9 +2944,9 @@ await corsair.keap.api.affiliates.updateRedirectLink({
 
 `affiliates.updateSubscriptionCommissionProgram`
 
-Updates a Subscription Commission Program. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").
+Updates a Subscription Commission Program. Changes what affiliates earn on every later payment of the subscription.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.keap.api.affiliates.updateSubscriptionCommissionProgram({
@@ -2961,7 +2961,7 @@ await corsair.keap.api.affiliates.updateSubscriptionCommissionProgram({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `commission_program_id` | `string` | Yes | — |
-| `update_mask` | `(percentage \| dollar_amount \| payout_type \| level_1 \| level_2 \| unused)[]` | No | An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. |
+| `update_mask` | `(percentage \| dollar_amount \| payout_type \| level_1 \| level_2 \| unused)[]` | No | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
 | `percentage` | `string` | No | Level 1 percentage to be paid for commission (0-100). This will be set for the Sale. This is deprecated for `level_1` |
 | `unused` | `object` | No | — |
 | `dollar_amount` | `string` | No | Level 1 fixed dollar amount to be paid for commission. This will be set for the Sale. This is deprecated for `level_1` |

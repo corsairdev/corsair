@@ -51,7 +51,7 @@ Creates a new Product Category.
 **Risk:** `write`
 
 ```ts
-await corsair.keap.api.productCategories.create({ name: 'Webinar attendees' });
+await corsair.keap.api.productCategories.create({ name: 'Plans' });
 ```
 
 **Input**
@@ -237,8 +237,8 @@ await corsair.keap.api.productCategories.list({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `filter` | `string` | No | Filter to apply, allowed fields are: - (String) `product_id` - (String) `name` - Wildcard matching allowed - (Number) `product_category_id` - supports comparison operators: `==`,`!=`, `>`, `<`, `>=`, `<=` You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. For fields which allow wildcard matching, you may use the * wildcard character (or its encoded form %2A) for case-insensitive partial matching on text fields. Example of a valid pattern of wildcard usage: - `field==foo*` finds anything in `field` that begins with `foo` For the filters listed above, here are some examples: - `filter=product_id%3D%3D29` - `filter=name%3D%3DTestSearch` - `filter=name%3D%3DElec*` (starts with "Elec") - `filter=product_category_id>5` (category ID greater than 5) - `filter=product_category_id>=10` (category ID greater than or equal to 10) - `filter=product_category_id%3D%3D42` (category ID equals 42) - `filter=name%3D%3DElec*%3Bproduct_category_id>5` (multiple filters combined) |
-| `order_by` | `string` | No | Attribute and direction to order items. One of the following fields: - `id` One of the following directions: - `asc` - `desc` |
+| `filter` | `string` | No | Filter to apply, allowed fields are: - (String) `product_id` - (String) `name` - Wildcard matching allowed - (Number) `product_category_id` - supports comparison operators: `==`,`!=`, `>`, `<`, `>=`, `<=` You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. For fields which allow wildcard matching, you may use the * wildcard character (or its encoded form %2A) for case-insensitive partial matching on text fields. Example of a valid pattern of wildcard usage: - `field==foo*` finds anything in `field` that begins with `foo` For the filters listed above, here are some examples: - `filter=product_id%3D%3D29` - `filter=name%3D%3DTestSearch` - `filter=name%3D%3DElec*` (starts with "Elec") - `filter=product_category_id>5` (category ID greater than 5) - `filter=product_category_id>=10` (category ID greater than or equal to 10) - `filter=product_category_id%3D%3D42` (category ID equals 42) - `filter=name%3D%3DElec*%3Bproduct_category_id>5` (multiple filters combined) The plugin refuses a term on any other field. |
+| `order_by` | `id \| id asc \| id desc` | No | Attribute and direction to order items. One of the following fields: - `id` One of the following directions: - `asc` - `desc` |
 | `page_size` | `number` | No | Total number of items to return per page |
 | `page_token` | `string` | No | Page token |
 
@@ -285,9 +285,9 @@ await corsair.keap.api.productCategories.listAssignedProducts({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `filter` | `string` | No | Filter to apply, allowed fields are: - (List[String]) `product_ids` - (List[String]) `product_category_ids` |
+| `filter` | `string` | No | Filter to apply, allowed fields are: - (List[String]) `product_ids` - (List[String]) `product_category_ids` The plugin refuses a term on any other field. |
 | `page_token` | `string` | No | Page token |
-| `order_by` | `string` | No | Attribute and direction to order items. One of the following fields: - `product_category_id` One of the following directions: - `asc` - `desc` |
+| `order_by` | `product_category_id \| product_category_id asc \| product_category_id desc` | No | Attribute and direction to order items. One of the following fields: - `product_category_id` One of the following directions: - `asc` - `desc` |
 | `page_size` | `number` | No | Total number of items to return per page |
 
 
@@ -319,7 +319,7 @@ await corsair.keap.api.productCategories.listAssignedProducts({});
 
 `productCategories.update`
 
-Updates a single Product Category. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").
+Updates a single Product Category.
 
 **Risk:** `write`
 
@@ -336,7 +336,7 @@ await corsair.keap.api.productCategories.update({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `category_id` | `string` | Yes | — |
-| `update_mask` | `(name \| display_order_index \| parent_category_id)[]` | No | An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. |
+| `update_mask` | `(name \| display_order_index \| parent_category_id)[]` | No | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
 | `name` | `string` | No | The category name |
 | `display_order_index` | `number` | No | Display order of the category |
 | `parent_category_id` | `string` | No | Parent category ID for subcategories |

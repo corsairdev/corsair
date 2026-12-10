@@ -878,7 +878,7 @@ await corsair.keap.api.subscriptions.list({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `filter` | `string` | No | Filter to apply, allowed fields are: - (String) `contact_id` - (String) `subscription_plan_id` - (String) `status` - (String) `id` - Allowable operators: "==", "&lt;=", "&lt;", "&gt;=", "&gt;", "!=" - (String) `billing_amount` - Allowable operators: "==", "&lt;=", "&lt;", "&gt;=", "&gt;", "!=" - (List[String]) `ids` - (List[String]) `subscription_plan_ids` Custom fields can be filtered by their field_name (case-insensitive, as returned by GET /v2/subscriptions/model). A standard field above takes precedence over a custom field with the same name. The supported operators depend on the custom field's type: - Text-like fields (text, text area, name, email, phone, website, social security number) and single-value choice fields with text options (dropdown, radio, state): `==` only, with optional trailing wildcard (e.g. `_SubscriptionNote0%3D%3DValue%2A`) - Yes/No and drilldown fields: `==` only - Numeric fields (whole number, decimal, currency, percent, year, month, day of week, user): `==`, `>`, `<`, `>=`, `<=` - Date fields: `==`, `>`, `<`, `>=`, `<=` using full ISO 8601 - Multi-select fields: `==` matches records that contain the given option Custom field filtering on non-indexed fields is supported but may be slower. You will need to apply the `==` operator (or other supported operators), to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. For the filters listed above, here are some examples: - `filter=contact_id%3D%3D123` - `filter=subscription_plan_id%3D%3D456` - `filter=status%3D%3DActive` - `filter=id%3E5` - `filter=billing_amount%3E%3D100` - `filter=ids%3D%3D1,10,4,24` - `filter=subscription_plan_ids%3D%3D10,20,30` - `filter=contact_id%3D%3D123%3Bstatus%3D%3DActive` Custom field examples (for custom fields with field_name `_SubscriptionNote0` and `_SubscriptionCount1`): - `filter=_SubscriptionNote0%3D%3DTest` (custom field exact match) - `filter=_SubscriptionNote0%3D%3DTest%2A` (custom field prefix wildcard) - `filter=_SubscriptionCount1%3E100` (custom field numeric comparison) - `filter=contact_id%3D%3D123%3B_SubscriptionNote0%3D%3DActive` (combined standard + custom field filter) For fields which allow wildcard matching, you may use the * wildcard character (or its encoded form %2A) for case-insensitive partial matching on text fields. Example of a valid pattern of wildcard usage: - `field==foo*` finds anything in `field` that begins with `foo` |
-| `order_by` | `string` | No | Attribute and direction to order items. One of the following fields: - `id` - `contact_id` - `subscription_plan_id` - `modification_time` One of the following directions: - `asc` - `desc` |
+| `order_by` | `id \| id asc \| id desc \| contact_id \| contact_id asc \| contact_id desc \| subscription_plan_id \| subscription_plan_id asc \| subscription_plan_id desc \| modification_time \| modification_time asc \| modification_time desc` | No | Attribute and direction to order items. One of the following fields: - `id` - `contact_id` - `subscription_plan_id` - `modification_time` One of the following directions: - `asc` - `desc` |
 | `page_size` | `number` | No | Total number of items to return per page |
 | `page_token` | `string` | No | Page token |
 
@@ -1035,9 +1035,9 @@ await corsair.keap.api.subscriptions.listCustomFieldTabs({});
 
 `subscriptions.update`
 
-Updates a Subscription. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").
+Updates a Subscription. Changes what and when the subscription charges: `billing_amount`, `payment_method_id`, `auto_charge`, `next_bill_date`, `billing_cycle` and `max_charge_attempts` set the amount, the card and the dates.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.keap.api.subscriptions.update({
@@ -1052,7 +1052,7 @@ await corsair.keap.api.subscriptions.update({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `subscription_id` | `string` | Yes | — |
-| `update_mask` | `(contact_id \| subscription_plan_id \| quantity \| billing_amount \| auto_charge \| max_charge_attempts \| days_between_retries \| active \| billing_frequency \| billing_cycle \| next_bill_date \| end_date \| payment_method_id \| allow_tax \| lead_affiliate_id \| sale_affiliate_id \| promo_code \| shipping_option_id \| reason_stopped \| shipping_address \| custom_fields)[]` | No | An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. |
+| `update_mask` | `(contact_id \| subscription_plan_id \| quantity \| billing_amount \| auto_charge \| max_charge_attempts \| days_between_retries \| active \| billing_frequency \| billing_cycle \| next_bill_date \| end_date \| payment_method_id \| allow_tax \| lead_affiliate_id \| sale_affiliate_id \| promo_code \| shipping_option_id \| reason_stopped \| shipping_address \| custom_fields)[]` | No | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
 | `quantity` | `number` | No | The subscription quantity. Must be 1 or greater. |
 | `active` | `boolean` | No | If the subscription is active or not. |
 | `contact_id` | `string` | No | Id of the contact associated with the subscription. |
@@ -1175,7 +1175,7 @@ await corsair.keap.api.subscriptions.update({
 
 `subscriptions.updateCustomField`
 
-Updates a custom field of the specified type and options to the Subscription object. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").
+Updates a custom field of the specified type and options to the Subscription object.
 
 **Risk:** `write`
 
@@ -1192,7 +1192,7 @@ await corsair.keap.api.subscriptions.updateCustomField({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `custom_field_id` | `string` | Yes | — |
-| `update_mask` | `(group_id \| label \| options)[]` | No | An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. |
+| `update_mask` | `(group_id \| label \| options)[]` | No | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
 | `label` | `string` | No | — |
 | `options` | `object[]` | No | — |
 | `group_id` | `string` | Yes | — |
@@ -1245,7 +1245,7 @@ await corsair.keap.api.subscriptions.updateCustomField({
 
 `subscriptions.updateCustomFieldGroup`
 
-Updates an existing custom field group. Only fields listed in `update_mask` are applied. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").
+Updates an existing custom field group. Only fields listed in `update_mask` are applied.
 
 **Risk:** `write`
 
@@ -1261,7 +1261,7 @@ await corsair.keap.api.subscriptions.updateCustomFieldGroup({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `group_id` | `string` | Yes | — |
-| `update_mask` | `(name \| tab_id \| order)[]` | Yes | Comma-separated list of fields to update |
+| `update_mask` | `(name \| tab_id \| order)[]` | Yes | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
 | `name` | `string` | No | — |
 | `order` | `number` | No | — |
 | `tab_id` | `string` | No | — |
@@ -1286,7 +1286,7 @@ await corsair.keap.api.subscriptions.updateCustomFieldGroup({
 
 `subscriptions.updateCustomFieldTab`
 
-Updates an existing custom field tab. Only fields listed in `update_mask` are applied. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").
+Updates an existing custom field tab. Only fields listed in `update_mask` are applied.
 
 **Risk:** `write`
 
@@ -1302,7 +1302,7 @@ await corsair.keap.api.subscriptions.updateCustomFieldTab({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `tab_id` | `string` | Yes | — |
-| `update_mask` | `(name \| order)[]` | Yes | Comma-separated list of fields to update |
+| `update_mask` | `(name \| order)[]` | Yes | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
 | `name` | `string` | No | — |
 | `order` | `number` | No | — |
 

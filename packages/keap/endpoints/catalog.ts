@@ -496,6 +496,7 @@ export const keapEndpointsNested = {
 		list: op('products.list'),
 		listOptions: op('products.listOptions'),
 		listSubscriptionPlans: op('products.listSubscriptionPlans'),
+		listSync: op('products.listSync'),
 		update: op('products.update'),
 		updateOption: op('products.updateOption'),
 		updateOptionListItem: op('products.updateOptionListItem'),
@@ -512,6 +513,7 @@ export const keapEndpointsNested = {
 		run: op('reports.run'),
 	},
 	sales: {
+		getTransaction: op('sales.getTransaction'),
 		listPayments: op('sales.listPayments'),
 		listTransactions: op('sales.listTransactions'),
 		setDefaultMerchant: op('sales.setDefaultMerchant'),
@@ -1242,6 +1244,7 @@ export const keapEndpointSchemas = {
 	'products.listSubscriptionPlans': keapSchemaEntry(
 		'products.listSubscriptionPlans',
 	),
+	'products.listSync': keapSchemaEntry('products.listSync'),
 	'products.update': keapSchemaEntry('products.update'),
 	'products.updateOption': keapSchemaEntry('products.updateOption'),
 	'products.updateOptionListItem': keapSchemaEntry(
@@ -1256,6 +1259,7 @@ export const keapEndpointSchemas = {
 	'reports.getModel': keapSchemaEntry('reports.getModel'),
 	'reports.list': keapSchemaEntry('reports.list'),
 	'reports.run': keapSchemaEntry('reports.run'),
+	'sales.getTransaction': keapSchemaEntry('sales.getTransaction'),
 	'sales.listPayments': keapSchemaEntry('sales.listPayments'),
 	'sales.listTransactions': keapSchemaEntry('sales.listTransactions'),
 	'sales.setDefaultMerchant': keapSchemaEntry('sales.setDefaultMerchant'),
@@ -1372,12 +1376,14 @@ export const keapEndpointSchemas = {
 
 export const keapEndpointMeta = {
 	'affiliates.assignProductCommissionProgram': {
-		riskLevel: 'write',
-		description: 'Assigns a Product Commission Program to a Product.',
+		riskLevel: 'destructive',
+		description:
+			'Assigns a Product Commission Program to a Product. Sets what affiliates earn on every later sale of the product.',
 	},
 	'affiliates.assignSubscriptionCommissionProgram': {
-		riskLevel: 'write',
-		description: 'Assigns a Subscription Commission Program to a Subscription.',
+		riskLevel: 'destructive',
+		description:
+			'Assigns a Subscription Commission Program to a Subscription. Sets what affiliates earn on every later payment of the subscription.',
 	},
 	'affiliates.assignToProgram': {
 		riskLevel: 'write',
@@ -1549,51 +1555,50 @@ export const keapEndpointMeta = {
 	'affiliates.update': {
 		riskLevel: 'destructive',
 		description:
-			'Updates a single Affiliate. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped"). Can change the affiliate\'s portal password and status.',
+			"Updates a single Affiliate. Can change the affiliate's portal password and status.",
 	},
 	'affiliates.updateCommissionProgram': {
 		riskLevel: 'write',
-		description:
-			'Updates the properties of an Affiliate Commission Program. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").',
+		description: 'Updates the properties of an Affiliate Commission Program.',
 	},
 	'affiliates.updateCommissionProgramResource': {
 		riskLevel: 'destructive',
 		description:
-			'Updates a resource for a commission program. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped"). It replaces the resource\'s program list: programs left out of `commission_program_ids` are taken off it when that field is in `update_mask`.',
+			"Updates a resource for a commission program. It replaces the resource's program list: programs left out of `commission_program_ids` are taken off it when that field is in `update_mask`.",
 	},
 	'affiliates.updateCustomField': {
 		riskLevel: 'write',
 		description:
-			'Updates a custom field of the specified type and options to the Affiliate object. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").',
+			'Updates a custom field of the specified type and options to the Affiliate object.',
 	},
 	'affiliates.updateCustomFieldGroup': {
 		riskLevel: 'write',
 		description:
-			'Updates an existing custom field group. Only fields listed in `update_mask` are applied. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").',
+			'Updates an existing custom field group. Only fields listed in `update_mask` are applied.',
 	},
 	'affiliates.updateCustomFieldTab': {
 		riskLevel: 'write',
 		description:
-			'Updates an existing custom field tab. Only fields listed in `update_mask` are applied. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").',
+			'Updates an existing custom field tab. Only fields listed in `update_mask` are applied.',
 	},
 	'affiliates.updateDefaultCommissionProgram': {
 		riskLevel: 'destructive',
 		description:
-			'Updates a Default Commission Program. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped"). Changes what affiliates earn on every later sale under the program.',
+			'Updates a Default Commission Program. Changes what affiliates earn on every later sale under the program.',
 	},
 	'affiliates.updateProductCommissionProgram': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Updates a Product Commission Program. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").',
+			'Updates a Product Commission Program. Changes what affiliates earn on every later sale of the product.',
 	},
 	'affiliates.updateRedirectLink': {
 		riskLevel: 'write',
 		description: 'Updates an Affiliate Link.',
 	},
 	'affiliates.updateSubscriptionCommissionProgram': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Updates a Subscription Commission Program. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").',
+			'Updates a Subscription Commission Program. Changes what affiliates earn on every later payment of the subscription.',
 	},
 	'appointments.create': {
 		riskLevel: 'write',
@@ -1623,7 +1628,7 @@ export const keapEndpointMeta = {
 		description: 'Retrieves all appointments for the authenticated user.',
 	},
 	'appointments.replace': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Replaces all values of a given appointment. Fields left out are cleared.',
 	},
@@ -1697,7 +1702,7 @@ export const keapEndpointMeta = {
 	'businessProfile.update': {
 		riskLevel: 'destructive',
 		description:
-			'Updates Business Profile information. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped"). The business name, address and logo appear on every email, invoice and form sent after the change.',
+			'Updates Business Profile information. The business name, address and logo appear on every email, invoice and form sent after the change.',
 	},
 	'campaigns.addContactsToSequence': {
 		riskLevel: 'destructive',
@@ -1814,22 +1819,22 @@ export const keapEndpointMeta = {
 	'companies.update': {
 		riskLevel: 'destructive',
 		description:
-			'Updates a Company with the values provided in the request. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped"). Can opt an email address in: an `opt_in_reason` marks the address marketable, even one that had opted out, so Keap may send it marketing email. `is_opt_in` and `email_opt_status` set the same.',
+			'Updates a Company with the values provided in the request. Can opt an email address in: an `opt_in_reason` marks the address marketable, even one that had opted out, so Keap may send it marketing email. `is_opt_in` and `email_opt_status` set the same.',
 	},
 	'companies.updateCustomField': {
 		riskLevel: 'write',
 		description:
-			'Updates a custom field of the specified type and options to the Company object. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").',
+			'Updates a custom field of the specified type and options to the Company object.',
 	},
 	'companies.updateCustomFieldGroup': {
 		riskLevel: 'write',
 		description:
-			'Updates an existing custom field group. Only fields listed in `update_mask` are applied. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").',
+			'Updates an existing custom field group. Only fields listed in `update_mask` are applied.',
 	},
 	'companies.updateCustomFieldTab': {
 		riskLevel: 'write',
 		description:
-			'Updates an existing custom field tab. Only fields listed in `update_mask` are applied. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").',
+			'Updates an existing custom field tab. Only fields listed in `update_mask` are applied.',
 	},
 	'contacts.addUtm': {
 		riskLevel: 'write',
@@ -1990,32 +1995,31 @@ export const keapEndpointMeta = {
 	'contacts.update': {
 		riskLevel: 'destructive',
 		description:
-			'Updates a Contact. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped"). Can opt an email address in: an `opt_in_reason` marks the address marketable, even one that had opted out, so Keap may send it marketing email.',
+			'Updates a Contact. Can opt an email address in: an `opt_in_reason` marks the address marketable, even one that had opted out, so Keap may send it marketing email.',
 	},
 	'contacts.updateCustomFieldGroup': {
 		riskLevel: 'write',
 		description:
-			'Updates an existing custom field group. Only fields listed in `update_mask` are applied. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").',
+			'Updates an existing custom field group. Only fields listed in `update_mask` are applied.',
 	},
 	'contacts.updateCustomFieldTab': {
 		riskLevel: 'write',
 		description:
-			'Updates an existing custom field tab. Only fields listed in `update_mask` are applied. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").',
+			'Updates an existing custom field tab. Only fields listed in `update_mask` are applied.',
 	},
 	'contacts.updateLinkType': {
 		riskLevel: 'write',
 		description:
-			'Updates the specified Contact Link type. Only fields listed in `update_mask` are applied. Reducing `max_links` below the current number of Linked Contacts of this type returns 409 Conflict. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").',
+			'Updates the specified Contact Link type. Only fields listed in `update_mask` are applied. Reducing `max_links` below the current number of Linked Contacts of this type returns 409 Conflict.',
 	},
 	'contacts.updateNote': {
 		riskLevel: 'write',
-		description:
-			'Updates a Note for a Contact. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").',
+		description: 'Updates a Note for a Contact.',
 	},
 	'contacts.upsert': {
 		riskLevel: 'destructive',
 		description:
-			'Creates a new contact or updates a contact as the authenticated user. NB: New Contacts must contain at least one item in `email_addresses` or `phone_numbers` and `country_code` is required if `region` is specified. Existing Contacts are updated with only the values provided in the request. Accepts a `duplicate_option` which performs duplicate checking by one of the following options: `Email`, `EmailAndName`, if a match is found using the option provided, the existing contact will be updated. If an existing contact was not found using the `duplicate_option` provided, a new contact record will be created. You may opt-in or mark a Contact as _Marketable_ by including the following field in the request JSON with an opt-in reason. (This field is also shown in the complete request body sample.) The reason you provide here will help with compliance. Example reasons: "Customer opted-in through webform", "Contact gave explicit permission." ```json "opt_in_reason": "your reason for opt-in" ``` Note that the email address status will only be updated to unconfirmed (marketable) for email addresses that are currently in the following states: Unengaged Marketable Unengaged Non-Marketable Non-Marketable Opt-Out: Manual All other existing statuses e.g. List Unsubscribe, Opt-Out System etc will remain non-marketable and in their existing state. This API only supports a subset of valid timezones. A list of the supported timezones can be found [here](https://developer.infusionsoft.com/faqs/what-timezones-do-contact-calls-accept/). Matches an existing contact by `duplicate_option` (email, or email and name). Can opt an email address in: an `opt_in_reason` marks the address marketable, even one that had opted out, so Keap may send it marketing email.',
+			'Creates a contact, or updates the one `duplicate_option` matches (`Email`, or `EmailAndName`). A new contact needs at least one email address or phone number, and `country_code` when `region` is set; an existing contact changes only in the fields sent. `opt_in_reason` (for example "Customer opted in through webform") marks its email addresses marketable, but only those that are Unengaged Marketable, Unengaged Non-Marketable, Non-Marketable or Opt-Out: Manual; other statuses (List Unsubscribe, Opt-Out System) stay as they are. Time zones are limited to the set Keap lists at developer.infusionsoft.com/faqs/what-timezones-do-contact-calls-accept. Can opt an email address in: an `opt_in_reason` marks the address marketable, even one that had opted out, so Keap may send it marketing email.',
 	},
 	'dateExpressions.query': {
 		riskLevel: 'read',
@@ -2041,8 +2045,9 @@ export const keapEndpointMeta = {
 		description: 'Updates a custom field for deals.',
 	},
 	'deals.bulkCreate': {
-		riskLevel: 'write',
-		description: 'Creates multiple deals in bulk.',
+		riskLevel: 'destructive',
+		description:
+			'Creates multiple deals in bulk. Each deal created in a stage can start the automations set on that stage, which can send automated emails.',
 	},
 	'deals.bulkCreateNotes': {
 		riskLevel: 'write',
@@ -2059,9 +2064,9 @@ export const keapEndpointMeta = {
 			'Retrieves the count of deals based on the specified filter criteria.',
 	},
 	'deals.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Creates a deal in a pipeline stage (`stage_id`) with its name, value, contacts, owners, status and custom fields.',
+			'Creates a deal in a pipeline stage (`stage_id`) with its name, value, contacts, owners, status and custom fields. A deal created in a stage can start the automations set on that stage, which can send automated emails.',
 	},
 	'deals.createNote': {
 		riskLevel: 'write',
@@ -2103,8 +2108,9 @@ export const keapEndpointMeta = {
 		description: 'Lists all notes associated with a specific deal.',
 	},
 	'deals.move': {
-		riskLevel: 'write',
-		description: 'Moves the specified deal to a specified stage.',
+		riskLevel: 'destructive',
+		description:
+			'Moves the specified deal to a specified stage. Moving the deal into a stage can start the automations set on that stage, which can send automated emails.',
 	},
 	'deals.moveForContacts': {
 		riskLevel: 'destructive',
@@ -2112,9 +2118,9 @@ export const keapEndpointMeta = {
 			'Moves the active deals of specified contacts from one stage to another, in bulk. Moves every active deal of the listed contacts.',
 	},
 	'deals.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Updates a deal: name, amount, stage, contacts, owners, status, close dates and custom fields (`update_mask` names the fields to change). Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").',
+			'Updates a deal: name, amount, stage, contacts, owners, status, close dates and custom fields (`update_mask` names the fields to change). With `stage_id` it moves the deal; entering a stage can start the automations set on that stage, which can send automated emails.',
 	},
 	'deals.updateNote': {
 		riskLevel: 'write',
@@ -2257,28 +2263,23 @@ export const keapEndpointMeta = {
 	},
 	'discounts.updateCategory': {
 		riskLevel: 'write',
-		description:
-			'Updates a Category Discount. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").',
+		description: 'Updates a Category Discount.',
 	},
 	'discounts.updateFreeTrial': {
 		riskLevel: 'write',
-		description:
-			'Updates a Subscription Free Trial Discount. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").',
+		description: 'Updates a Subscription Free Trial Discount.',
 	},
 	'discounts.updateOrderTotal': {
 		riskLevel: 'write',
-		description:
-			'Updates an Order Total Discount. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").',
+		description: 'Updates an Order Total Discount.',
 	},
 	'discounts.updateProduct': {
 		riskLevel: 'write',
-		description:
-			'Updates a Product Discount. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").',
+		description: 'Updates a Product Discount.',
 	},
 	'discounts.updateShipping': {
 		riskLevel: 'write',
-		description:
-			'Updates a Shipping Discount. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").',
+		description: 'Updates a Shipping Discount.',
 	},
 	'emailAddresses.getStatus': {
 		riskLevel: 'read',
@@ -2365,7 +2366,7 @@ export const keapEndpointMeta = {
 	'files.update': {
 		riskLevel: 'write',
 		description:
-			'Updates a file using multipart/form-data. Note that this endpoint uses POST instead of PATCH. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").',
+			'Updates a file using multipart/form-data. Note that this endpoint uses POST instead of PATCH.',
 	},
 	'formFieldTemplates.get': {
 		riskLevel: 'read',
@@ -2405,13 +2406,11 @@ export const keapEndpointMeta = {
 	},
 	'forms.update': {
 		riskLevel: 'write',
-		description:
-			'Updates an existing form by ID. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").',
+		description: 'Updates an existing form by ID.',
 	},
 	'forms.updateStyle': {
 		riskLevel: 'write',
-		description:
-			'Updates a form\'s style. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").',
+		description: "Updates a form's style.",
 	},
 	'hooks.create': {
 		riskLevel: 'destructive',
@@ -2492,8 +2491,7 @@ export const keapEndpointMeta = {
 	},
 	'leadSourceCategories.update': {
 		riskLevel: 'write',
-		description:
-			'Updates a Lead Source Category. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").',
+		description: 'Updates a Lead Source Category.',
 	},
 	'leadSources.create': {
 		riskLevel: 'write',
@@ -2557,17 +2555,15 @@ export const keapEndpointMeta = {
 	'leadSources.update': {
 		riskLevel: 'write',
 		description:
-			'Updates a Lead Source with only the values provided in the request. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").',
+			'Updates a Lead Source with only the values provided in the request.',
 	},
 	'leadSources.updateExpense': {
 		riskLevel: 'write',
-		description:
-			'Updates a new Lead Source Expense. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").',
+		description: 'Updates a new Lead Source Expense.',
 	},
 	'leadSources.updateRecurringExpense': {
 		riskLevel: 'write',
-		description:
-			'Updates a Lead Source Recurring Expense. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").',
+		description: 'Updates a Lead Source Recurring Expense.',
 	},
 	'locales.getCountry': {
 		riskLevel: 'read',
@@ -2662,17 +2658,17 @@ export const keapEndpointMeta = {
 	'notes.updateCustomField': {
 		riskLevel: 'write',
 		description:
-			'Updates a custom field of the specified type and options to the Note object Note: Custom Fields for Tasks, Classic Appointments and Notes are combined. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").',
+			'Updates a custom field of the specified type and options to the Note object Note: Custom Fields for Tasks, Classic Appointments and Notes are combined.',
 	},
 	'notes.updateCustomFieldGroup': {
 		riskLevel: 'write',
 		description:
-			'Updates an existing custom field group. Only fields listed in `update_mask` are applied. Note: Custom Field Groups for Tasks, Classic Appointments and Notes are combined. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").',
+			'Updates an existing custom field group. Only fields listed in `update_mask` are applied. Note: Custom Field Groups for Tasks, Classic Appointments and Notes are combined.',
 	},
 	'notes.updateCustomFieldTab': {
 		riskLevel: 'write',
 		description:
-			'Updates an existing custom field tab. Only fields listed in `update_mask` are applied. Note: Custom Field Tabs for Tasks, Classic Appointments and Notes are combined. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").',
+			'Updates an existing custom field tab. Only fields listed in `update_mask` are applied. Note: Custom Field Tabs for Tasks, Classic Appointments and Notes are combined.',
 	},
 	'oauth.getUserInfo': {
 		riskLevel: 'read',
@@ -2779,29 +2775,28 @@ export const keapEndpointMeta = {
 		description: 'Retrieves a list of Opportunity Stages.',
 	},
 	'opportunities.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Updates specified values of a given opportunity. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").',
+			'Updates specified values of a given opportunity. With `stage_id` it moves the opportunity; entering a stage can start the automations set on that stage, which can send automated emails.',
 	},
 	'opportunities.updateCustomField': {
 		riskLevel: 'write',
 		description:
-			'Updates a custom field of the specified type and options to the Opportunity object. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").',
+			'Updates a custom field of the specified type and options to the Opportunity object.',
 	},
 	'opportunities.updateCustomFieldGroup': {
 		riskLevel: 'write',
 		description:
-			'Updates an existing custom field group. Only fields listed in `update_mask` are applied. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").',
+			'Updates an existing custom field group. Only fields listed in `update_mask` are applied.',
 	},
 	'opportunities.updateCustomFieldTab': {
 		riskLevel: 'write',
 		description:
-			'Updates an existing custom field tab. Only fields listed in `update_mask` are applied. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").',
+			'Updates an existing custom field tab. Only fields listed in `update_mask` are applied.',
 	},
 	'opportunities.updateStage': {
 		riskLevel: 'write',
-		description:
-			'Updates specified values of a given Opportunity Stage. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").',
+		description: 'Updates specified values of a given Opportunity Stage.',
 	},
 	'orders.applyItemCommission': {
 		riskLevel: 'write',
@@ -2921,34 +2916,33 @@ export const keapEndpointMeta = {
 			"Replaces the order's payment plan with the given values. Replaces when and how the order's balance is charged.",
 	},
 	'orders.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Updates an Order. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").',
+			"Updates an Order. With `payment_plan` it replaces when and how the order's balance is charged, as `orders.replacePaymentPlan` does, and `promo_codes` change what the order costs.",
 	},
 	'orders.updateCustomField': {
 		riskLevel: 'write',
 		description:
-			'Updates a custom field of the specified type and options to the Order object. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").',
+			'Updates a custom field of the specified type and options to the Order object.',
 	},
 	'orders.updateCustomFieldGroup': {
 		riskLevel: 'write',
 		description:
-			'Updates an existing custom field group. Only fields listed in `update_mask` are applied. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").',
+			'Updates an existing custom field group. Only fields listed in `update_mask` are applied.',
 	},
 	'orders.updateCustomFieldTab': {
 		riskLevel: 'write',
 		description:
-			'Updates an existing custom field tab. Only fields listed in `update_mask` are applied. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").',
+			'Updates an existing custom field tab. Only fields listed in `update_mask` are applied.',
 	},
 	'orders.updateItem': {
 		riskLevel: 'write',
-		description:
-			'Updates an Order Item. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").',
+		description: 'Updates an Order Item.',
 	},
 	'orders.updatePayment': {
 		riskLevel: 'write',
 		description:
-			'Updates a payment record with external source information and status. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").',
+			'Updates a payment record with external source information and status.',
 	},
 	'paymentMethodConfigs.create': {
 		riskLevel: 'destructive',
@@ -2987,7 +2981,7 @@ export const keapEndpointMeta = {
 	'pipelineStages.update': {
 		riskLevel: 'write',
 		description:
-			'Renames a pipeline stage or moves it between two other stages. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").',
+			'Renames a pipeline stage or moves it between two other stages.',
 	},
 	'pipelines.bulkUpdateDeals': {
 		riskLevel: 'destructive',
@@ -3042,8 +3036,7 @@ export const keapEndpointMeta = {
 	},
 	'pipelines.update': {
 		riskLevel: 'write',
-		description:
-			'Renames a deal pipeline. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").',
+		description: 'Renames a deal pipeline.',
 	},
 	'pipelines.updateDisplayForm': {
 		riskLevel: 'write',
@@ -3088,8 +3081,7 @@ export const keapEndpointMeta = {
 	},
 	'productCategories.update': {
 		riskLevel: 'write',
-		description:
-			'Updates a single Product Category. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").',
+		description: 'Updates a single Product Category.',
 	},
 	'productInterestBundles.create': {
 		riskLevel: 'write',
@@ -3120,13 +3112,11 @@ export const keapEndpointMeta = {
 	},
 	'productInterestBundles.update': {
 		riskLevel: 'write',
-		description:
-			'Updates an existing Product Interest Bundle. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").',
+		description: 'Updates an existing Product Interest Bundle.',
 	},
 	'productInterestBundles.updateInterest': {
 		riskLevel: 'write',
-		description:
-			'Updates an existing Product Interest in an existing Bundle. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").',
+		description: 'Updates an existing Product Interest in an existing Bundle.',
 	},
 	'products.adjustInventory': {
 		riskLevel: 'write',
@@ -3207,25 +3197,27 @@ export const keapEndpointMeta = {
 		riskLevel: 'read',
 		description: 'Retrieves a list of Subscription Plans.',
 	},
+	'products.listSync': {
+		riskLevel: 'read',
+		description:
+			'Lists the products created, updated or deleted since an earlier call, with a `sync_token` to pass next time. Keap marks this v1 route deprecated, but v2 has no change feed for products.',
+	},
 	'products.update': {
 		riskLevel: 'write',
 		description:
-			'Updates a product. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").',
+			'Updates the product fields named in `update_mask`: name, SKU, price, description, shipping and tax settings.',
 	},
 	'products.updateOption': {
 		riskLevel: 'write',
-		description:
-			'Updates a product option. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").',
+		description: 'Updates a product option.',
 	},
 	'products.updateOptionListItem': {
 		riskLevel: 'write',
-		description:
-			'Updates a single product option value. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").',
+		description: 'Updates a single product option value.',
 	},
 	'products.updateSubscriptionPlan': {
 		riskLevel: 'write',
-		description:
-			'Updates a Subscription Plan. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").',
+		description: 'Updates a Subscription Plan.',
 	},
 	'referrals.create': {
 		riskLevel: 'write',
@@ -3256,6 +3248,11 @@ export const keapEndpointMeta = {
 		riskLevel: 'read',
 		description:
 			'Runs a report as defined in the application (identified as Saved Search) Keap marks this route deprecated.',
+	},
+	'sales.getTransaction': {
+		riskLevel: 'read',
+		description:
+			"Fetches one payment transaction by its id: amount, currency, gateway, type and status. Keap marks this v1 route deprecated, but v2's transaction list can't filter by id.",
 	},
 	'sales.listPayments': {
 		riskLevel: 'read',
@@ -3367,24 +3364,24 @@ export const keapEndpointMeta = {
 			'Retrieves a list of custom field tabs for the Subscription record type.',
 	},
 	'subscriptions.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Updates a Subscription. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").',
+			'Updates a Subscription. Changes what and when the subscription charges: `billing_amount`, `payment_method_id`, `auto_charge`, `next_bill_date`, `billing_cycle` and `max_charge_attempts` set the amount, the card and the dates.',
 	},
 	'subscriptions.updateCustomField': {
 		riskLevel: 'write',
 		description:
-			'Updates a custom field of the specified type and options to the Subscription object. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").',
+			'Updates a custom field of the specified type and options to the Subscription object.',
 	},
 	'subscriptions.updateCustomFieldGroup': {
 		riskLevel: 'write',
 		description:
-			'Updates an existing custom field group. Only fields listed in `update_mask` are applied. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").',
+			'Updates an existing custom field group. Only fields listed in `update_mask` are applied.',
 	},
 	'subscriptions.updateCustomFieldTab': {
 		riskLevel: 'write',
 		description:
-			'Updates an existing custom field tab. Only fields listed in `update_mask` are applied. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").',
+			'Updates an existing custom field tab. Only fields listed in `update_mask` are applied.',
 	},
 	'tags.applyToContacts': {
 		riskLevel: 'destructive',
@@ -3453,13 +3450,12 @@ export const keapEndpointMeta = {
 	},
 	'tags.update': {
 		riskLevel: 'write',
-		description:
-			'Updates a Tag with only the values provided in the request. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").',
+		description: 'Updates a Tag with only the values provided in the request.',
 	},
 	'tags.updateCategory': {
 		riskLevel: 'write',
 		description:
-			'Updates a Tag Category with only the values provided in the request. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").',
+			'Updates a Tag Category with only the values provided in the request.',
 	},
 	'taskAppointments.list': {
 		riskLevel: 'read',
@@ -3543,23 +3539,22 @@ export const keapEndpointMeta = {
 	},
 	'tasks.update': {
 		riskLevel: 'write',
-		description:
-			'Updates a task with only the values provided in the request. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").',
+		description: 'Updates a task with only the values provided in the request.',
 	},
 	'tasks.updateCustomField': {
 		riskLevel: 'write',
 		description:
-			'Updates a custom field of the specified type and options to the Task object. Note: Custom Fields for Tasks, Classic Appointments and Notes are combined. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").',
+			'Updates a custom field of the specified type and options to the Task object. Note: Custom Fields for Tasks, Classic Appointments and Notes are combined.',
 	},
 	'tasks.updateCustomFieldGroup': {
 		riskLevel: 'write',
 		description:
-			'Updates an existing custom field group. Only fields listed in `update_mask` are applied. Note: Custom Field Groups for Tasks, Classic Appointments and Notes are combined. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").',
+			'Updates an existing custom field group. Only fields listed in `update_mask` are applied. Note: Custom Field Groups for Tasks, Classic Appointments and Notes are combined.',
 	},
 	'tasks.updateCustomFieldTab': {
 		riskLevel: 'write',
 		description:
-			'Updates an existing custom field tab. Only fields listed in `update_mask` are applied. Note: Custom Field Tabs for Tasks, Classic Appointments and Notes are combined. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").',
+			'Updates an existing custom field tab. Only fields listed in `update_mask` are applied. Note: Custom Field Tabs for Tasks, Classic Appointments and Notes are combined.',
 	},
 	'userGroups.get': {
 		riskLevel: 'read',
@@ -3590,7 +3585,7 @@ export const keapEndpointMeta = {
 	'users.update': {
 		riskLevel: 'destructive',
 		description:
-			'Updates information on a specific User. The job title is the `title` field, and `job_title` in `update_mask`. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped"). Changes a user\'s name, email, address and phone details.',
+			"Updates information on a specific User. The job title is the `title` field, and `job_title` in `update_mask`. Changes a user's name, email, address and phone details.",
 	},
 	'webforms.getHtml': {
 		riskLevel: 'read',

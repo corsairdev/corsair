@@ -264,8 +264,8 @@ await corsair.keap.api.users.list({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `filter` | `string` | No | Filter to apply, allowed fields are: - (String) `email` - (String) `given_name` - (Boolean) `include_inactive` - (Boolean) `include_partners` - (Set[String]) `user_ids` You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. For the filters listed above, here are some examples: - `filter=given_name%3D%3DMary` - `filter=user_ids%3D%3D123%3Bgiven_name%3D%3DSmith` |
-| `order_by` | `string` | No | Attribute and direction to order items. One of the following fields: - `create_time` - `email` - `name` (sorts by family name / last name; uses User ID as tiebreaker for stable pagination) One of the following directions: - `asc` - `desc` |
+| `filter` | `string` | No | Filter to apply, allowed fields are: - (String) `email` - (String) `given_name` - (Boolean) `include_inactive` - (Boolean) `include_partners` - (Set[String]) `user_ids` You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. For the filters listed above, here are some examples: - `filter=given_name%3D%3DMary` - `filter=user_ids%3D%3D123%3Bgiven_name%3D%3DSmith` The plugin refuses a term on any other field. |
+| `order_by` | `create_time \| create_time asc \| create_time desc \| email \| email asc \| email desc` | No | Attribute and direction to order items. One of the following fields: - `create_time` - `email` - `name` (sorts by family name / last name; uses User ID as tiebreaker for stable pagination) One of the following directions: - `asc` - `desc` |
 | `page_size` | `number` | No | Total number of items to return per page |
 | `page_token` | `string` | No | Page token |
 
@@ -351,7 +351,7 @@ await corsair.keap.api.users.list({});
 
 `users.update`
 
-Updates information on a specific User. The job title is the `title` field, and `job_title` in `update_mask`. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped"). Changes a user's name, email, address and phone details.
+Updates information on a specific User. The job title is the `title` field, and `job_title` in `update_mask`. Changes a user's name, email, address and phone details.
 
 **Risk:** `destructive`
 
@@ -367,7 +367,7 @@ await corsair.keap.api.users.update({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `update_mask` | `(address \| company_name \| email_address \| family_name \| fax_numbers \| given_name \| job_title \| phone_numbers \| time_zone \| website)[]` | No | An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. |
+| `update_mask` | `(address \| company_name \| email_address \| family_name \| fax_numbers \| given_name \| job_title \| phone_numbers \| time_zone \| website)[]` | No | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
 | `user_id` | `string` | Yes | — |
 | `address` | `object` | No | — |
 | `title` | `string` | No | The user's job title |

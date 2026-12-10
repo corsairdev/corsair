@@ -4,14 +4,14 @@
 displayName: Keap
 domain: keap.com
 category: crm
-description: "Work with Keap contacts, companies, tags, notes, emails, automations, campaigns, orders, subscriptions, products, affiliates, deal pipelines and REST hooks (480 operations)."
+description: "Work with Keap contacts, companies, tags, notes, emails, automations, campaigns, orders, subscriptions, products, affiliates, deal pipelines and REST hooks (482 operations)."
 recommendedAuth: api_key
 overviewNote: |
   Keap takes a Personal Access Token, a Service Account Key or an OAuth 2.0 access token, each sent as a Bearer token to `https://api.infusionsoft.com`. A Personal Access Token belongs to one user (Settings, API in the Keap app, or the developer portal); a Service Account Key is the app's own key, made by an admin. An app that connects other people's Keap accounts uses OAuth: register it on Keap's developer portal; the only scope is `full`. Access tokens last 24 hours; each refresh returns a new refresh token and invalidates the old one, and a refresh token stops working 45 days after it was issued, so core stores the newest pair after every refresh.
 
   The operations cover the REST API v2 (`/crm/rest/v2`), the v1 routes v2 has no match for (REST hooks, appointments, inviting users, UTMs, contact upsert, order payment plans) and the Services API for deal pipelines, deals and forms (`/services/v2`). v2 lists page with `page_size` and `page_token` (the answer's `next_page_token`), filter with `filter` (`field==value` terms joined by `;`) and sort with `order_by`. Fields Keap sends only on request are named in `fields`; updates name the fields they change in `update_mask`.
 
-  Limits: an OAuth app gets 1,500 calls a minute and 150,000 a day for each client id; a Personal Access Token or Service Account Key gets 10 a second, 240 a minute and 30,000 a day. Each app also has a limit across all callers, and bursts above 25 a second are refused. A 429 is retried after its `Retry-After` when that is at most a minute away. Deletes cannot be undone. Sending email, adding contacts to a sequence, applying a tag (it starts automations), submitting a form, billing a subscription and charging an order each need approval.
+  Limits: an OAuth app gets 1,500 calls a minute and 150,000 a day for each client id; a Personal Access Token or Service Account Key gets 10 a second, 240 a minute and 30,000 a day. Each app also has a limit across all callers, and bursts above 25 a second are refused. When the day's quota is spent a call fails at once, and its error's `retryAfter` says when the quota resets. When only a throttle is spent the call is retried after a second and again at the next whole minute. Deletes cannot be undone. Sending email, adding contacts to a sequence, applying a tag or moving a deal to another stage (both can start automations), submitting a form, billing or changing a subscription's billing, charging an order and changing affiliate commissions each need approval.
 
   Webhooks: Keap REST hooks carry no signature. Store a webhook secret for the tenant (`webhook_signature`); `hooks.create` and `hooks.update` add it to the hook URL as `?secret=`, and Corsair checks it on every delivery, so the secret never passes through the agent and answers never hand it back. When a subscription is created or verified, Keap posts an empty body with an `X-Hook-Secret` header; the plugin answers with the same header, which verifies the subscription. A delivery names its event in `event_key` and lists the changed records' ids in `object_keys` (up to 1,000), so read the records with the matching `get` operation. Give each tenant's hook URL its own `?tenantId=<tenant>`.
 examples:
@@ -33,7 +33,7 @@ apiExamples:
   affiliates.create:
     args: {"code": "M123", "contact_id": "1"}
   affiliates.createCommissionProgram:
-    args: {"name": "Webinar attendees", "priority": 1}
+    args: {"name": "Partner program", "priority": 1}
   affiliates.createCommissionProgramResource:
     args: {"commission_program_ids": ["123", "456"], "title": "Spring webinar", "type": "BANNER"}
   affiliates.createCustomField:
@@ -45,7 +45,7 @@ apiExamples:
   affiliates.createDefaultCommissionProgram:
     args: {"commission_program_id": "3", "percentage": "10", "payout_type": "PAYMENT_RECEIVED", "level_1": {"sale_percent": "10", "sale_amount": "0", "lead_percent": "0", "lead_amount": "0"}}
   affiliates.createRedirectLink:
-    args: {"code": "fP100", "name": "Webinar attendees", "website_address": "https://thryv.com/promo"}
+    args: {"code": "fP100", "name": "Spring promo link", "website_address": "https://thryv.com/promo"}
   affiliates.delete:
     args: {"id": "1"}
   affiliates.deleteCommissionProgram:
@@ -119,7 +119,7 @@ apiExamples:
   affiliates.updateProductCommissionProgram:
     args: {"commission_program_id": "3", "product_id": "12"}
   affiliates.updateRedirectLink:
-    args: {"redirect_id": "2", "code": "fP100", "name": "Webinar attendees", "website_address": "https://thryv.com/promo"}
+    args: {"redirect_id": "2", "code": "fP100", "name": "Spring promo link", "website_address": "https://thryv.com/promo"}
   affiliates.updateSubscriptionCommissionProgram:
     args: {"commission_program_id": "3", "update_mask": ["percentage"], "percentage": "15"}
   appointments.create:
@@ -139,7 +139,7 @@ apiExamples:
   appointments.update:
     args: {"appointmentId": 1, "end_date": "2024-01-15T10:00:00.000Z", "start_date": "2024-01-15T09:00:00.000Z", "title": "Spring webinar"}
   automationCategories.create:
-    args: {"name": "Webinar attendees"}
+    args: {"name": "Onboarding"}
   automationCategories.delete:
     args: {"ids": [1]}
   automationCategories.list:
@@ -301,7 +301,7 @@ apiExamples:
   contacts.updateNote:
     args: {"contact_id": "1", "note_id": "15", "user_id": "7", "update_mask": ["user_id"]}
   contacts.upsert:
-    args: {"given_name": "Pat", "family_name": "Johnson", "email_addresses": [{"email": "pat.johnson@acme.example", "field": "EMAIL1"}]}
+    args: {"given_name": "Pat", "family_name": "Johnson", "email_addresses": [{"email": "pat.johnson@acme.example", "field": "EMAIL1"}], "duplicate_option": "Email"}
   dateExpressions.query:
     args: {}
   dealCustomFields.create:
@@ -351,23 +351,23 @@ apiExamples:
   deals.validateCustomFields:
     args: {"id": "d-1042", "custom_fields": {"f1c7a2": "12"}}
   discounts.createCategory:
-    args: {"apply_to_commissions": false, "discount_percent": 15, "name": "Webinar attendees", "product_category_ids": ["10", "11", "12"]}
+    args: {"apply_to_commissions": false, "discount_percent": 15, "name": "Plans 15% off", "product_category_ids": ["10", "11", "12"]}
   discounts.createCategoryCriteria:
     args: {"discount_id": "6", "type": "PROMO_CODE", "code": "SPRING25"}
   discounts.createFreeTrial:
-    args: {"name": "Webinar attendees", "subscription_plan_id": "7"}
+    args: {"name": "30-day free trial", "subscription_plan_id": "7"}
   discounts.createFreeTrialCriteria:
     args: {"discount_id": "6", "type": "PROMO_CODE", "code": "SPRING25"}
   discounts.createOrderTotal:
-    args: {"discount_type": "AMOUNT", "discount_value": 50, "name": "Webinar attendees"}
+    args: {"discount_type": "AMOUNT", "discount_value": 50, "name": "$50 off large orders"}
   discounts.createOrderTotalCriteria:
     args: {"discount_id": "6", "type": "ORDER_TOTAL", "total_amount": 100, "operator": "GREATER_THAN"}
   discounts.createProduct:
-    args: {"discount_type": "PERCENT", "discount_value": 20, "name": "Webinar attendees", "product_id": "12"}
+    args: {"discount_type": "PERCENT", "discount_value": 20, "name": "Starter plan 20% off", "product_id": "12"}
   discounts.createProductCriteria:
     args: {"discount_id": "6", "type": "PRODUCT", "product_id": "12", "product_quantity_min": 2}
   discounts.createShipping:
-    args: {"discount_type": "PERCENT", "discount_value": 100, "name": "Webinar attendees"}
+    args: {"discount_type": "PERCENT", "discount_value": 100, "name": "Free shipping"}
   discounts.createShippingCriteria:
     args: {"discount_id": "6", "type": "PROMO_CODE", "code": "SPRING25"}
   discounts.deleteCategory:
@@ -479,7 +479,7 @@ apiExamples:
   forms.updateStyle:
     args: {"form_id": "f-301", "update_mask": "name"}
   hooks.create:
-    args: {"eventKey": "contact.add", "hookUrl": "https://hooks.acme.example/corsair/webhooks?tenantId=acme"}
+    args: {"eventKey": "contact.add", "hookUrl": "https://hooks.acme.example/corsair/webhooks"}
   hooks.delete:
     args: {"key": "4"}
   hooks.get:
@@ -489,7 +489,7 @@ apiExamples:
   hooks.listEventKeys:
     args: {}
   hooks.update:
-    args: {"key": "4", "eventKey": "contact.edit", "hookUrl": "https://hooks.acme.example/corsair/webhooks?tenantId=acme"}
+    args: {"key": "4", "eventKey": "contact.edit", "hookUrl": "https://hooks.acme.example/corsair/webhooks"}
   hooks.verify:
     args: {"key": "4"}
   hooks.verifyDelayed:
@@ -599,7 +599,7 @@ apiExamples:
   opportunities.createCustomFieldTab:
     args: {"name": "Billing"}
   opportunities.createStage:
-    args: {"name": "Webinar attendees", "order": 5, "probability": 42, "target_number_days": 10}
+    args: {"name": "Proposal sent", "order": 5, "probability": 42, "target_number_days": 10}
   opportunities.delete:
     args: {"opportunity_id": "11"}
   opportunities.deleteCustomField:
@@ -711,7 +711,7 @@ apiExamples:
   pipelineStages.countDeals:
     args: {"id": "1"}
   pipelineStages.create:
-    args: {"name": "Webinar attendees", "pipeline_id": "p-1"}
+    args: {"name": "Qualified", "pipeline_id": "p-1"}
   pipelineStages.delete:
     args: {"id": "s-lost", "new_stage_id": "s-closed"}
   pipelineStages.get:
@@ -721,13 +721,13 @@ apiExamples:
   pipelineStages.listDeals:
     args: {"id": "1"}
   pipelineStages.update:
-    args: {"id": "1", "update_mask": ["name", "next_stage_id", "pipeline_id", "previous_stage_id"], "name": "Webinar attendees", "next_stage_id": "s-proposal", "pipeline_id": "p-1", "previous_stage_id": "s-new"}
+    args: {"id": "1", "update_mask": ["name", "next_stage_id", "pipeline_id", "previous_stage_id"], "name": "Proposal", "next_stage_id": "s-proposal", "pipeline_id": "p-1", "previous_stage_id": "s-new"}
   pipelines.bulkUpdateDeals:
     args: {"id": "p-3", "bulk_deal_update_type": "STAGE", "exclude_deal_ids_specified": false, "filters": [{"key": "status", "operator": "EQUALS", "value": "OPEN"}], "new_value": "s-proposal", "deal_ids": ["d-1042", "d-1043"]}
   pipelines.countDeals:
     args: {"id": "1"}
   pipelines.create:
-    args: {"name": "Webinar attendees", "stages": ["New", "Qualified", "Proposal", "Won"]}
+    args: {"name": "New business", "stages": ["New", "Qualified", "Proposal", "Won"]}
   pipelines.delete:
     args: {"id": "p-2", "new_stage_id": "s-closed"}
   pipelines.get:
@@ -747,13 +747,13 @@ apiExamples:
   pipelines.setOutcomeLabels:
     args: {"id": "p-3", "outcome_labels": [{"value": "WON", "label": "Closed won"}]}
   pipelines.update:
-    args: {"id": "1", "update_mask": ["name"], "name": "Webinar attendees"}
+    args: {"id": "1", "update_mask": ["name"], "name": "Renewals"}
   pipelines.updateDisplayForm:
     args: {"id": "1", "groups": [{"properties": [{"source": "SYSTEM"}], "title": "Spring webinar"}]}
   productCategories.assignProducts:
     args: {"category_id": "3", "product_ids": ["12", "13"]}
   productCategories.create:
-    args: {"name": "Webinar attendees"}
+    args: {"name": "Plans"}
   productCategories.createImage:
     args: {"category_id": "3", "file": {"base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=", "filename": "banner.png", "contentType": "image/png"}}
   productCategories.delete:
@@ -769,7 +769,7 @@ apiExamples:
   productCategories.update:
     args: {"category_id": "3", "update_mask": ["name"], "name": "Plans"}
   productInterestBundles.create:
-    args: {"description": "Bundle of premium products", "name": "Webinar attendees"}
+    args: {"description": "Bundle of premium products", "name": "Premium bundle"}
   productInterestBundles.createInterest:
     args: {"id": "1", "entity_id": "123", "price": 10000, "type": "PRODUCT"}
   productInterestBundles.delete:
@@ -787,7 +787,7 @@ apiExamples:
   products.adjustInventory:
     args: {"product_id": "12", "type": "INCREASE", "quantity": 25}
   products.create:
-    args: {"name": "Webinar attendees", "price": 1250, "short_description": "Premium widget"}
+    args: {"name": "Premium widget", "price": 1250, "short_description": "Premium widget"}
   products.createImage:
     args: {"product_id": "9", "file": {"base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=", "filename": "banner.png", "contentType": "image/png"}}
   products.createOption:
@@ -820,6 +820,8 @@ apiExamples:
     args: {"product_id": "12"}
   products.listSubscriptionPlans:
     args: {"product_id": "12"}
+  products.listSync:
+    args: {}
   products.update:
     args: {"product_id": "12", "update_mask": ["price"], "price": 49}
   products.updateOption:
@@ -840,6 +842,8 @@ apiExamples:
     args: {}
   reports.run:
     args: {"report_id": "5", "page_size": 50}
+  sales.getTransaction:
+    args: {"transactionId": 1}
   sales.listPayments:
     args: {}
   sales.listTransactions:

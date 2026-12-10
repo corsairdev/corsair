@@ -364,9 +364,9 @@ await corsair.keap.api.notes.list({});
 |------|------|----------|-------------|
 | `filter` | `string` | No | Filter to apply. Allowed fields and operators: - (String) `id` — supports `==`, `!=`, `>`, `<`, `>=`, `<=` - (String list) `ids` — comma-separated note ids, supports `==` only (e.g. `ids==1,2,3`) - (String) `title` — supports `==`. Bare value matches anywhere in the title (contains). Wildcard prefix match also supported (e.g. `title==Follow*`) - (String) `contact_id` - (String) `assigned_to_user_id` - (String) `since_time` — ISO-8601 date/time - (String) `until_time` — ISO-8601 date/time Operators must be URL-encoded. Common encodings: `==` → `%3D%3D`, `!=` → `!%3D`, `>` → `%3E`, `<` → `%3C`, `>=` → `%3E%3D`, `<=` → `%3C%3D`, `*` → `%2A`. Multiple filters are combined with AND using `;`. Examples: - `filter=contact_id%3D%3D1001` - `filter=id%3E5` - `filter=ids%3D%3D1,2,3` - `filter=title%3D%3DFollow%2A` - `filter=since_time%3D%3D2025-04-16T20:33:02.321Z` - `filter=until_time%3D%3D2025-08-16T20:33:02.321Z` Custom fields (when enabled) can be filtered by their field name (case-insensitive). A standard field above takes precedence over a custom field with the same name. Supported operators depend on the custom field's type: - Text-like fields and single-value choice fields with text options (dropdown, radio, state): `==` only, with optional trailing wildcard (e.g. `Priority%3D%3DHigh%2A`) - Yes/No and drilldown fields: `==` only - Numeric fields (including user, month, day of week): `==`, `>`, `<`, `>=`, `<=` - Date fields: `==`, `>`, `<`, `>=`, `<=` using full ISO 8601 - Multi-select fields: `==` matches records that contain the given option Example (for a custom field named `Priority`): `filter=Priority%3D%3DHigh` Notes: - `id` and `ids` cannot be combined in the same request. - Wildcard `*` may only appear at the end of the value (prefix match). Leading wildcards (`*foo`, `*foo*`) are rejected for performance reasons. |
 | `page_token` | `string` | No | Page token |
-| `order_by` | `string` | No | Attribute and direction to order items. One of the following fields: - `id` - `create_time` - `update_time` One of the following directions: - `asc` - `desc` |
+| `order_by` | `id \| id asc \| id desc \| create_time \| create_time asc \| create_time desc \| update_time \| update_time asc \| update_time desc` | No | Attribute and direction to order items. One of the following fields: - `id` - `create_time` - `update_time` One of the following directions: - `asc` - `desc` |
 | `page_size` | `number` | No | Total number of items to return per page |
-| `fields` | `string[]` | No | Comma-delimited list of optional Note properties to include in the response. Allowed values: custom_fields |
+| `fields` | `custom_fields[]` | No | Comma-delimited list of optional Note properties to include in the response. Allowed values: custom_fields |
 
 
 
@@ -549,7 +549,7 @@ await corsair.keap.api.notes.listTemplates({});
 
 `notes.updateCustomField`
 
-Updates a custom field of the specified type and options to the Note object Note: Custom Fields for Tasks, Classic Appointments and Notes are combined. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").
+Updates a custom field of the specified type and options to the Note object Note: Custom Fields for Tasks, Classic Appointments and Notes are combined.
 
 **Risk:** `write`
 
@@ -566,7 +566,7 @@ await corsair.keap.api.notes.updateCustomField({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `custom_field_id` | `string` | Yes | — |
-| `update_mask` | `(group_id \| label \| options)[]` | No | An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. |
+| `update_mask` | `(group_id \| label \| options)[]` | No | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
 | `label` | `string` | No | — |
 | `options` | `object[]` | No | — |
 | `group_id` | `string` | Yes | — |
@@ -619,7 +619,7 @@ await corsair.keap.api.notes.updateCustomField({
 
 `notes.updateCustomFieldGroup`
 
-Updates an existing custom field group. Only fields listed in `update_mask` are applied. Note: Custom Field Groups for Tasks, Classic Appointments and Notes are combined. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").
+Updates an existing custom field group. Only fields listed in `update_mask` are applied. Note: Custom Field Groups for Tasks, Classic Appointments and Notes are combined.
 
 **Risk:** `write`
 
@@ -635,7 +635,7 @@ await corsair.keap.api.notes.updateCustomFieldGroup({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `group_id` | `string` | Yes | — |
-| `update_mask` | `(name \| tab_id \| order)[]` | Yes | Comma-separated list of fields to update |
+| `update_mask` | `(name \| tab_id \| order)[]` | Yes | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
 | `name` | `string` | No | — |
 | `order` | `number` | No | — |
 | `tab_id` | `string` | No | — |
@@ -660,7 +660,7 @@ await corsair.keap.api.notes.updateCustomFieldGroup({
 
 `notes.updateCustomFieldTab`
 
-Updates an existing custom field tab. Only fields listed in `update_mask` are applied. Note: Custom Field Tabs for Tasks, Classic Appointments and Notes are combined. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").
+Updates an existing custom field tab. Only fields listed in `update_mask` are applied. Note: Custom Field Tabs for Tasks, Classic Appointments and Notes are combined.
 
 **Risk:** `write`
 
@@ -676,7 +676,7 @@ await corsair.keap.api.notes.updateCustomFieldTab({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `tab_id` | `string` | Yes | — |
-| `update_mask` | `(name \| order)[]` | Yes | Comma-separated list of fields to update |
+| `update_mask` | `(name \| order)[]` | Yes | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
 | `name` | `string` | No | — |
 | `order` | `number` | No | — |
 

@@ -117,7 +117,7 @@ describe('REST hook URLs carry the tenant secret (X60, X65)', () => {
 
 	it('replaces a secret the caller put in the URL', async () => {
 		respondAll([200, { key: '4', status: 'Verified' }]);
-		await createKeapOperation('hooks.update')(context(), {
+		await createKeapOperation('hooks.update')(context({ tenantId: 'acme' }), {
 			key: '4',
 			eventKey: 'contact.edit',
 			hookUrl: `${HOOK_URL}&secret=chosen-by-agent`,
@@ -132,7 +132,10 @@ describe('REST hook URLs carry the tenant secret (X60, X65)', () => {
 			context({ stored: null, option: 'option-secret' }),
 			{ eventKey: 'contact.add', hookUrl: HOOK_URL },
 		);
-		expect(sentBody().hookUrl).toBe(`${HOOK_URL}&secret=option-secret`);
+		// The default tenant's URL names no tenant.
+		expect(sentBody().hookUrl).toBe(
+			'https://hooks.acme.example/corsair/webhooks?secret=option-secret',
+		);
 		await expect(
 			createKeapOperation('hooks.create')(
 				context({ tenantId: 'globex', stored: null, option: 'option-secret' }),
@@ -205,14 +208,16 @@ describe('REST hook URLs carry the tenant secret (X60, X65)', () => {
 	});
 });
 
-describe('429s with the headers Keap sends (docs/resources/rate-limits, Y64, Y72)', () => {
-	// The throttle is spent; the daily quota is not.
-	const spent = {
+describe('429s with the headers Keap sends (docs/resources/rate-limits, Y64, Y72, review 6 #9)', () => {
+	const expiry = Date.parse('2026-12-11T00:00:00Z');
+	// A throttle is spent; the day's quota is not.
+	const throttled = {
 		'x-keap-product-throttle-limit': '1500',
 		'x-keap-product-throttle-available': '0',
 		'x-keap-product-throttle-time-unit': 'minute',
 		'x-keap-product-quota-limit': '150000',
 		'x-keap-product-quota-available': '149000',
+		'x-keap-product-quota-expiry-time': String(expiry),
 		'x-keap-tenant-id': 'ab103.infusionsoft.com',
 	};
 	const fault = {
@@ -223,19 +228,60 @@ describe('429s with the headers Keap sends (docs/resources/rate-limits, Y64, Y72
 	};
 	const page = { tags: [], next_page_token: '' };
 
-	it('retries after 1 and then 2 seconds, and answers', async () => {
-		jest.useFakeTimers({ now: Date.parse('2026-12-10T10:00:00Z') });
-		respondAll([429, fault, spent], [429, fault, spent], [200, page]);
+	it('retries a spent throttle after a second, then at the next whole minute', async () => {
+		jest.useFakeTimers({ now: Date.parse('2026-12-10T10:00:30Z') });
+		respondAll([429, fault, throttled], [429, fault, throttled], [200, page]);
 		const pending = createKeapOperation('tags.list')(context(), {});
-		await jest.advanceTimersByTimeAsync(3_000);
+		await jest.advanceTimersByTimeAsync(1_000);
+		expect(sent).toHaveLength(2);
+		// 10:00:31 + 29.25 s: the minute is over.
+		await jest.advanceTimersByTimeAsync(29_000);
+		expect(sent).toHaveLength(2);
+		await jest.advanceTimersByTimeAsync(250);
 		await expect(pending).resolves.toMatchObject({ tags: [] });
 		expect(sent).toHaveLength(3);
+	});
+
+	it("fails at once when the day's quota is spent, with the wait until it expires", async () => {
+		jest.useFakeTimers({ now: Date.parse('2026-12-10T21:00:00Z') });
+		respondAll([
+			429,
+			fault,
+			{ ...throttled, 'x-keap-product-quota-available': '0' },
+		]);
+		const error = (await createKeapOperation('tags.list')(context(), {}).catch(
+			(caught: unknown) => caught,
+		)) as ApiError;
+		expect(sent).toHaveLength(1);
+		expect(error.status).toBe(429);
+		expect(error.retryAfter).toBe(3 * 3_600_000);
+		expect(error.rateLimitReset).toBe(expiry);
+		expect(error.rateLimitRemaining).toBe(0);
+		expect(error.rateLimitLimit).toBe(150000);
+		expect(error.message).toBe(
+			'Keap 429: Rate limit quota violation. Quota limit exceeded. (policies.ratelimit.QuotaViolation)',
+		);
+	});
+
+	it("hands back a spent throttle with the wait to the next minute once that wait would pass the call's minute", async () => {
+		jest.useFakeTimers({ now: Date.parse('2026-12-10T10:00:00.100Z') });
+		respondAll([429, fault, throttled]);
+		const pending = createKeapOperation('tags.list')(context(), {}).catch(
+			(caught: unknown) => caught,
+		);
+		await jest.advanceTimersByTimeAsync(1_000);
+		const error = (await pending) as ApiError;
+		// After 1 s the next minute is 59.15 s away: 60.15 s in all.
+		expect(sent).toHaveLength(2);
+		expect(error.status).toBe(429);
+		expect(error.retryAfter).toBe(59_150);
 	});
 
 	it('reads an epoch Retry-After as a time, never as a wait of decades', async () => {
 		jest.useFakeTimers({ now: Date.parse('2026-12-10T10:00:00Z') });
 		const at = String(Date.parse('2026-12-10T10:00:20Z') / 1000);
-		respondAll([429, fault, { ...spent, 'retry-after': at }], [200, page]);
+		// A gateway's 429 without Keap's quota headers.
+		respondAll([429, fault, { 'retry-after': at }], [200, page]);
 		const pending = createKeapOperation('tags.list')(context(), {});
 		await jest.advanceTimersByTimeAsync(19_000);
 		expect(sent).toHaveLength(1);
@@ -246,7 +292,7 @@ describe('429s with the headers Keap sends (docs/resources/rate-limits, Y64, Y72
 
 	it('hands back the 429 with its reason once the waits of one call would pass a minute in all', async () => {
 		jest.useFakeTimers({ now: Date.parse('2026-12-10T10:00:00Z') });
-		const wait = { ...spent, 'retry-after': '25' };
+		const wait = { 'retry-after': '25' };
 		respondAll([429, fault, wait], [429, fault, wait], [429, fault, wait]);
 		const pending = createKeapOperation('tags.list')(context(), {}).catch(
 			(caught: unknown) => caught,
@@ -257,8 +303,6 @@ describe('429s with the headers Keap sends (docs/resources/rate-limits, Y64, Y72
 		expect(sent).toHaveLength(3);
 		expect(error.status).toBe(429);
 		expect(error.retryAfter).toBe(25_000);
-		expect(error.rateLimitRemaining).toBe(0);
-		expect(error.rateLimitLimit).toBe(1500);
 		expect(error.message).toBe(
 			'Keap 429: Rate limit quota violation. Quota limit exceeded. (policies.ratelimit.QuotaViolation)',
 		);
@@ -275,6 +319,22 @@ describe('429s with the headers Keap sends (docs/resources/rate-limits, Y64, Y72
 		expect(keapRetryAfter(now + 30_000, now)).toBe(30_000);
 		expect(keapRetryAfter(now - 1_000, now)).toBe(0);
 		expect(keapRetryAfter(undefined, now)).toBeUndefined();
+	});
+
+	it('waits a second, then for the next minute, while quota is left; never once it is spent', () => {
+		const at = Date.parse('2026-12-10T10:00:31Z');
+		// Core's `retryAfter` is the quota's expiry here, hours away: it is not the throttle's wait.
+		const throttle = {
+			status: 429,
+			rateLimitRemaining: 149000,
+			retryAfter: 14 * 3_600_000,
+		} as ApiError;
+		expect(keapRetryWaitMs(throttle, 1, 0, at)).toBe(1000);
+		expect(keapRetryWaitMs(throttle, 2, 1000, at)).toBe(29_250);
+		expect(keapRetryWaitMs(throttle, 2, 31_000, at)).toBeUndefined();
+		// A spent quota is never retried, even when no expiry header says how long it lasts.
+		const spent = { status: 429, rateLimitRemaining: 0 } as ApiError;
+		expect(keapRetryWaitMs(spent, 1, 0, at)).toBeUndefined();
 	});
 });
 
@@ -460,7 +520,7 @@ describe('error bodies', () => {
 					province_code: 'CA',
 				}),
 			),
-		).toBe('Keap 404: Province CA not found in country US');
+		).toBe('Keap 404: Province CA not found in country US (NOT_FOUND)');
 		respond(404, {
 			code: 404,
 			message: 'Contact 42 not found',
@@ -470,7 +530,7 @@ describe('error bodies', () => {
 			await message(
 				createKeapOperation('contacts.get')(context(), { contact_id: '42' }),
 			),
-		).toBe('Keap 404: Contact [REDACTED] not found');
+		).toBe('Keap 404: Contact [REDACTED] not found (NOT_FOUND)');
 	});
 
 	it('scrubs a short id sent as a multipart field (Y81)', async () => {
@@ -492,7 +552,9 @@ describe('error bodies', () => {
 					contact_id: '42',
 				}),
 			),
-		).toBe('Keap 400: Contact [REDACTED] cannot take file [REDACTED]');
+		).toBe(
+			'Keap 400: Contact [REDACTED] cannot take file [REDACTED] (INVALID_ARGUMENT)',
+		);
 	});
 
 	it('scrubs the X-Hook-Secret header value when Keap quotes it (Y81)', async () => {
@@ -519,7 +581,11 @@ describe('error bodies', () => {
 			createKeapOperation('tags.create')(context(), {
 				name: 'Webinar attendee',
 			}),
-		).resolves.toEqual({ id: '7', name: ['Webinar attendee'] });
+		).resolves.toEqual({
+			landed: true,
+			note: 'Keap accepted tags.create with a 2xx, but its answer is not in the documented shape. It is returned as it came under `answer`; do not send the write again.',
+			answer: { id: '7', name: ['Webinar attendee'] },
+		});
 		respond(200, null);
 		await expect(
 			createKeapOperation('tags.create')(context(), {

@@ -125,6 +125,20 @@ function parseBody(value: unknown): unknown {
 	}
 }
 
+/** No body at all (nothing, blank text or an empty JSON object): what Keap's check posts. */
+// `unknown` because the body is whatever the receiver handed over.
+function isEmptyBody(value: unknown): boolean {
+	const parsed = parseBody(value);
+	if (parsed === undefined || parsed === null) {
+		return typeof value !== 'string' || value.trim().length === 0;
+	}
+	return (
+		typeof parsed === 'object' &&
+		!Array.isArray(parsed) &&
+		Object.keys(parsed as Record<string, unknown>).length === 0
+	);
+}
+
 function header(
 	headers: RawWebhookRequest['headers'],
 	name: string,
@@ -210,7 +224,11 @@ function event(resource: Resource, action: string): KeapWebhook {
  * response header, but only for a request that came through a URL carrying the tenant's secret.
  */
 export const hookCheck: CorsairWebhook<KeapContext, unknown, KeapHookCheck> = {
-	match: (request) => header(request.headers, HOOK_SECRET_HEADER) !== undefined,
+	// Keap's check posts an empty body; a delivery (`event_key`, `object_keys`) is never taken
+	// for one, even if a proxy kept an `X-Hook-Secret` header on it (review 6 #4).
+	match: (request) =>
+		header(request.headers, HOOK_SECRET_HEADER) !== undefined &&
+		isEmptyBody(request.body),
 	handler: async (ctx, request) => {
 		const hookSecret = header(request.headers, HOOK_SECRET_HEADER);
 		if (!hookSecret) {

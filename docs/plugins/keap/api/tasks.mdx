@@ -24,7 +24,7 @@ await corsair.keap.api.tasks.create({ assigned_to_user_id: '456' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `fields` | `string[]` | No | Comma-delimited list of optional Task properties to include in the response. Allowed values: custom_fields |
+| `fields` | `custom_fields[]` | No | Comma-delimited list of optional Task properties to include in the response. Allowed values: custom_fields |
 | `title` | `string` | No | Task title |
 | `description` | `string` | No | Task description |
 | `type` | `string` | No | Task type |
@@ -364,7 +364,7 @@ await corsair.keap.api.tasks.get({ task_id: '17' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `task_id` | `string` | Yes | — |
-| `fields` | `string[]` | No | Comma-delimited list of optional Task properties to include in the response. Allowed values: custom_fields |
+| `fields` | `custom_fields[]` | No | Comma-delimited list of optional Task properties to include in the response. Allowed values: custom_fields |
 
 
 
@@ -539,10 +539,10 @@ await corsair.keap.api.tasks.list({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `filter` | `string` | No | Filter to apply, allowed fields are: - (String) `contact_id` - (String) `has_due_date` - (String) `is_completed` - (String) `user_id` - (String) `opportunity_id` - (String) `task_ids` - (String) `priority` — one of `CRITICAL`, `ESSENTIAL`, `NONESSENTIAL` - (String) `since_time` - (String) `until_time` - (String) `id` — supports `==`, `>`, `<`, `>=`, `<=` - (String) `title` — supports prefix wildcard (`title==Foo*`) Operators must be URL-encoded (`==` → `%3D%3D`, `>` → `%3E`, `<` → `%3C`). For the filters listed above, here are some examples: - `filter=contact_id%3D%3D123` - `filter=has_due_date%3D%3Dtrue` - `filter=is_completed%3D%3Dtrue` - `filter=user_id%3D%3D321` - `filter=opportunity_id%3D%3D321` - `filter=task_ids%3D%3D1,2,3` - `filter=priority%3D%3DCRITICAL` - `filter=since_time%3D%3D2025-04-16T20:33:02.321Z;` - `filter=until_time%3D%3D2025-08-16T20:33:02.321Z;` - `filter=id%3E5` (id &gt; 5) - `filter=id%3C%3D100` (id &lt;= 100) - `filter=title%3D%3DFollow%2A` (title starts with "Follow") **Custom fields:** tasks may also be filtered by any custom field defined on the Task record, referenced by its field name (e.g. `filter=cf_priority%3D%3D10`). Both indexed and non-indexed custom fields are filterable. Operators must be URL-encoded, same as the standard fields above. The supported operator and value depend on the field's data type: - Text-like fields (Text, Text Area, Name, Email, Website, Phone, Social Security Number) and choice fields with text options (Dropdown, Radio, State) — equals (`==`) and prefix wildcard (e.g. `cf_company%3D%3DAcme%2A`) - Numeric fields (Whole Number, Decimal, Currency, Percent, Year, Month, Day of Week, User) — equals and comparison (`==`, `>`, `<`, `>=`, `<=`) - Date and Date/Time fields — equals and comparison; the value must be a full ISO-8601 date-time with milliseconds and a timezone offset (e.g. `cf_renewDate%3C%3D2026-01-01T00:00:00.000Z`). Date-only values such as `2026-01-01` are rejected - Yes/No fields — equals only, value `0` (No) or `1` (Yes) - Drilldown fields — equals only, integer value - Multi-select fields (List Box, User List Box) — equals only, matched as a contains search over the stored selections (e.g. `cf_tags%3D%3Dred`) A custom field that does not exist, an operator unsupported for the field's type, or a value that does not match the field's type returns `400 Bad Request`. |
-| `order_by` | `string` | No | Attribute and direction to order items. One of the following fields: - `id` - `create_time` - `due_time` - `update_time` One of the following directions: - `asc` - `desc` |
+| `order_by` | `id \| id asc \| id desc \| create_time \| create_time asc \| create_time desc \| due_time \| due_time asc \| due_time desc \| update_time \| update_time asc \| update_time desc` | No | Attribute and direction to order items. One of the following fields: - `id` - `create_time` - `due_time` - `update_time` One of the following directions: - `asc` - `desc` |
 | `page_size` | `number` | No | Total number of items to return per page |
 | `page_token` | `string` | No | Page token |
-| `fields` | `string[]` | No | Comma-delimited list of optional Task properties to include in the response. Allowed values: custom_fields |
+| `fields` | `custom_fields[]` | No | Comma-delimited list of optional Task properties to include in the response. Allowed values: custom_fields |
 
 
 
@@ -676,7 +676,7 @@ await corsair.keap.api.tasks.listCustomFieldTabs({});
 
 `tasks.update`
 
-Updates a task with only the values provided in the request. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").
+Updates a task with only the values provided in the request.
 
 **Risk:** `write`
 
@@ -693,8 +693,8 @@ await corsair.keap.api.tasks.update({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `task_id` | `string` | Yes | — |
-| `update_mask` | `(id \| title \| description \| type \| priority \| completion_time \| due_time \| remind_time_mins \| assigned_to_user_id \| last_updated_by_user_id \| contact_id \| opportunity_id \| accepted \| completed \| custom_fields)[]` | No | An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. |
-| `fields` | `string[]` | No | Comma-delimited list of optional Task properties to include in the response. Allowed values: custom_fields |
+| `update_mask` | `(id \| title \| description \| type \| priority \| completion_time \| due_time \| remind_time_mins \| assigned_to_user_id \| last_updated_by_user_id \| contact_id \| opportunity_id \| accepted \| completed \| custom_fields)[]` | No | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
+| `fields` | `custom_fields[]` | No | Comma-delimited list of optional Task properties to include in the response. Allowed values: custom_fields |
 | `title` | `string` | No | Task title |
 | `description` | `string` | No | Task description |
 | `type` | `string` | No | Task type |
@@ -766,7 +766,7 @@ await corsair.keap.api.tasks.update({
 
 `tasks.updateCustomField`
 
-Updates a custom field of the specified type and options to the Task object. Note: Custom Fields for Tasks, Classic Appointments and Notes are combined. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").
+Updates a custom field of the specified type and options to the Task object. Note: Custom Fields for Tasks, Classic Appointments and Notes are combined.
 
 **Risk:** `write`
 
@@ -783,7 +783,7 @@ await corsair.keap.api.tasks.updateCustomField({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `custom_field_id` | `string` | Yes | — |
-| `update_mask` | `(group_id \| label \| options)[]` | No | An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. |
+| `update_mask` | `(group_id \| label \| options)[]` | No | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
 | `label` | `string` | No | — |
 | `options` | `object[]` | No | — |
 | `group_id` | `string` | Yes | — |
@@ -836,7 +836,7 @@ await corsair.keap.api.tasks.updateCustomField({
 
 `tasks.updateCustomFieldGroup`
 
-Updates an existing custom field group. Only fields listed in `update_mask` are applied. Note: Custom Field Groups for Tasks, Classic Appointments and Notes are combined. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").
+Updates an existing custom field group. Only fields listed in `update_mask` are applied. Note: Custom Field Groups for Tasks, Classic Appointments and Notes are combined.
 
 **Risk:** `write`
 
@@ -852,7 +852,7 @@ await corsair.keap.api.tasks.updateCustomFieldGroup({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `group_id` | `string` | Yes | — |
-| `update_mask` | `(name \| tab_id \| order)[]` | Yes | Comma-separated list of fields to update |
+| `update_mask` | `(name \| tab_id \| order)[]` | Yes | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
 | `name` | `string` | No | — |
 | `order` | `number` | No | — |
 | `tab_id` | `string` | No | — |
@@ -877,7 +877,7 @@ await corsair.keap.api.tasks.updateCustomFieldGroup({
 
 `tasks.updateCustomFieldTab`
 
-Updates an existing custom field tab. Only fields listed in `update_mask` are applied. Note: Custom Field Tabs for Tasks, Classic Appointments and Notes are combined. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").
+Updates an existing custom field tab. Only fields listed in `update_mask` are applied. Note: Custom Field Tabs for Tasks, Classic Appointments and Notes are combined.
 
 **Risk:** `write`
 
@@ -893,7 +893,7 @@ await corsair.keap.api.tasks.updateCustomFieldTab({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `tab_id` | `string` | Yes | — |
-| `update_mask` | `(name \| order)[]` | Yes | Comma-separated list of fields to update |
+| `update_mask` | `(name \| order)[]` | Yes | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
 | `name` | `string` | No | — |
 | `order` | `number` | No | — |
 

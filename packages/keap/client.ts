@@ -94,6 +94,11 @@ export type KeapRequest = {
 	mediaType?: string;
 	/** `binary`: the success comes back as `{ bytes, contentType }`. */
 	responseType?: 'binary';
+	/**
+	 * Secrets this call put on the wire itself (the tenant's webhook secret in a hook URL): an
+	 * error scrubs each one wherever it appears, raw or URL-encoded (Y115).
+	 */
+	secrets?: readonly string[];
 };
 
 function configFor(base: string, key: string) {
@@ -118,10 +123,13 @@ function configFor(base: string, key: string) {
  * (docs/resources/rate-limits). Every answer carries what is left (`x-keap-product-throttle-*`
  * for the minute, `x-keap-product-quota-*` for the day); the page documents no `Retry-After`.
  * Core sleeps any `Retry-After` in full, however long, so it sends each request once
- * (`maxRetries: 0`) and `makeKeapRequest` retries a 429 itself: up to three times, after 1, 2 and
- * 4 seconds (or a `Retry-After`, see `keapRetryAfter`), and never once the waits of one call would
- * pass a minute in total (BATCH-Y Y64). A daily quota that ran out fails after those three tries
- * with its `retryAfter`.
+ * (`maxRetries: 0`) and `makeKeapRequest` retries a 429 itself (`keapRetryWaitMs`), never once
+ * the waits of one call would pass a minute in total (BATCH-Y Y64):
+ * - the day's quota is spent (`x-keap-product-quota-available: 0`): no retry; the error's
+ *   `retryAfter` is the wait until the quota's expiry time;
+ * - quota is left, so a throttle is spent: one retry after a second (the per-second limits),
+ *   then one at the next whole minute (the minute's, which Keap gives no reset time for);
+ * - no quota header (a gateway's 429): its `Retry-After`, or 1, 2 and 4 seconds.
  */
 export const KEAP_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	enabled: true,
@@ -130,8 +138,11 @@ export const KEAP_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	backoffMultiplier: 2,
 	headerNames: {
 		retryAfter: 'retry-after',
-		remaining: 'x-keap-product-throttle-available',
-		limit: 'x-keap-product-throttle-limit',
+		// The day's quota: when it is spent nothing frees up before its expiry, an epoch time
+		// in milliseconds (`x-keap-product-quota-expiry-time: 1771459200000`).
+		remaining: 'x-keap-product-quota-available',
+		resetTime: 'x-keap-product-quota-expiry-time',
+		limit: 'x-keap-product-quota-limit',
 	},
 };
 
@@ -149,11 +160,35 @@ export function keapRetryWaitMs(
 	error: ApiError,
 	attempt: number,
 	waited = 0,
+	now: number = Date.now(),
 ): number | undefined {
 	if (error.status !== 429 || attempt > KEAP_MAX_RETRIES) return undefined;
-	const wait = keapRetryAfter(error.retryAfter) ?? 1000 * 2 ** (attempt - 1);
+	// The day's quota is spent: nothing frees up before its expiry, so the call fails at once.
+	if (error.rateLimitRemaining === 0) return undefined;
+	const wait = keapThrottleWait(error, attempt, now);
 	// The minute bounds every wait of the call together, not each one (BATCH-Y Y64).
 	return waited + wait > KEAP_MAX_RETRY_WAIT_MS ? undefined : wait;
+}
+
+/** The wait until the next whole minute, with a quarter second to spare. */
+function untilNextMinute(now: number): number {
+	return 60_000 - (now % 60_000) + 250;
+}
+
+/**
+ * The wait before retry `attempt` of a 429 (see KEAP_RATE_LIMIT_CONFIG). With quota left a
+ * throttle is spent, and core's `retryAfter` is the quota's expiry, hours away, so it is not used.
+ */
+function keapThrottleWait(
+	error: ApiError,
+	attempt: number,
+	now: number,
+): number {
+	const quota = error.rateLimitRemaining;
+	if (quota !== undefined && quota > 0) {
+		return attempt === 1 ? 1000 : untilNextMinute(now);
+	}
+	return keapRetryAfter(error.retryAfter, now) ?? 1000 * 2 ** (attempt - 1);
 }
 
 /** Seconds since 1970 for 2001-09-09: a larger "seconds" value is a time, not a wait. */
@@ -241,7 +276,13 @@ export async function makeKeapRequest(
 				continue;
 			}
 			if (error instanceof ApiError) {
-				throw withoutRequestData(error, key, base, options.plain);
+				throw withoutRequestData(
+					error,
+					key,
+					base,
+					options.plain,
+					options.secrets,
+				);
 			}
 			throw error;
 		}
@@ -268,8 +309,14 @@ export function withoutRequestData(
 	key?: string,
 	base: string = KEAP_API_BASE,
 	plain: ReadonlySet<string> = new Set(),
+	secrets: readonly string[] = [],
 ): ApiError {
 	const credentials = credentialStrings(error.request);
+	for (const secret of secrets) {
+		if (!HAS_WORD.test(secret)) continue;
+		credentials.add(secret);
+		credentials.add(encodeURIComponent(secret));
+	}
 	const sent = [
 		...(key ? [{ text: key, wholeWord: false }] : []),
 		// A credential (a webhook secret the plugin sent) is matched anywhere, like the key,
@@ -279,7 +326,10 @@ export function withoutRequestData(
 			({ text }) => !credentials.has(text) && !isPlainValue(text, plain),
 		),
 	].sort((a, b) => b.text.length - a.text.length);
-	const body = scrubSent(withoutEchoedValues(error.body), sent);
+	// A `secret=` value is masked whatever its order or encoding in the URL Keap quotes.
+	const body = withoutHookSecrets(
+		scrubSent(withoutEchoedValues(error.body), sent),
+	);
 	const message = keapErrorMessage(
 		error.status,
 		statusDescription(error.status),
@@ -303,7 +353,10 @@ export function withoutRequestData(
 		},
 		message,
 		{
-			retryAfter: keapRetryAfter(error.retryAfter),
+			retryAfter:
+				error.status === 429 && (error.rateLimitRemaining ?? 0) > 0
+					? untilNextMinute(Date.now())
+					: keapRetryAfter(error.retryAfter),
 			rateLimitReset: error.rateLimitReset,
 			rateLimitRemaining: error.rateLimitRemaining,
 			rateLimitLimit: error.rateLimitLimit,
@@ -415,6 +468,14 @@ export function keapErrorMessage(
 	if (!reason && typeof body === 'string') {
 		const text = body.trim();
 		if (text.length > 0 && !text.startsWith('<')) reason = text;
+	}
+	// v2's machine code (`{"code": 400, "message": "…", "status": "INVALID_ARGUMENT"}`).
+	if (
+		reason &&
+		typeof fields.status === 'string' &&
+		/^[A-Z][A-Z_]+$/.test(fields.status)
+	) {
+		reason = `${reason} (${fields.status})`;
 	}
 	const text = `Keap ${status}: ${reason || statusText || 'request failed'}`;
 	return text.length > 500 ? `${text.slice(0, 497)}...` : text;
@@ -552,6 +613,12 @@ function isIdentifierKey(key: string): boolean {
 const SCRUB_FROM_LENGTH = 3;
 
 /**
+ * A sent value worth looking for in a reason: one with a letter or digit. A space, `-`, `,` or
+ * `""` occurs all over any message, so scrubbing it would garble the reason (BATCH-Y Y106).
+ */
+const HAS_WORD = /[\p{L}\p{N}]/u;
+
+/**
  * Maps whose keys are a team's own labels (`custom_fields: {"Footprint": ""}`): a label is never
  * read as a field name, so "Password hint" or "Footprint" doesn't make its value a credential.
  */
@@ -569,7 +636,7 @@ const VENDOR_DOMAINS: readonly string[] = ['infusionsoft.com', 'keap.com'];
  * at those domains is still an email and goes.
  */
 const VENDOR_ADDRESS = new RegExp(
-	`(?<![@A-Za-z0-9._%+-])(?:(?:support|help|api|developers?|dev|noreply|no-reply|privacy|security|billing|team|hello|info|success|contact)@)?(?:[A-Za-z0-9-]+\\.)*(?:${VENDOR_DOMAINS.map(escapeRegExp).join('|')})(?![A-Za-z0-9-])`,
+	`(?<![@A-Za-z0-9._%+-])(?:(?:support|help|api|developers?|dev|noreply|no-reply|privacy|security|billing|team|hello|info|success|contact)@)?(?:[A-Za-z0-9-]+\\.)*(?:${VENDOR_DOMAINS.map(escapeRegExp).join('|')})(?![A-Za-z0-9-]|\\.[A-Za-z0-9-])`,
 	'gi',
 );
 
@@ -597,7 +664,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		if (depth > 64 || value === undefined || value === null) return;
 		if (typeof value === 'string') {
 			const kept = value.length < SCRUB_FROM_LENGTH && !secret && !identifier;
-			if (value.length >= 1 && !kept && !found.has(value)) {
+			if (HAS_WORD.test(value) && !kept && !found.has(value)) {
 				found.set(value, value.length < WHOLE_WORD_BELOW);
 			}
 			return;
@@ -696,8 +763,30 @@ function scrubText(text: string, sent: SentString[]): string {
 		start: match.index ?? 0,
 		end: (match.index ?? 0) + match[0].length,
 	}));
-	const touchesVendor = (start: number, end: number) =>
-		vendor.some((span) => start < span.end && end > span.start);
+	// Y117: a mark keeps its parts outside those spans, so a sent value that holds the
+	// vendor's address still loses the rest ("Private Client support@…").
+	const outsideVendor = (mark: {
+		start: number;
+		end: number;
+		label: string;
+	}) => {
+		const parts: (typeof mark)[] = [];
+		let from = mark.start;
+		for (const span of vendor) {
+			if (span.end <= from || span.start >= mark.end) continue;
+			parts.push({ ...mark, start: from, end: span.start });
+			from = span.end;
+		}
+		parts.push({ ...mark, start: from, end: mark.end });
+		return parts
+			.map((part) => {
+				const piece = text.slice(part.start, part.end);
+				const lead = piece.length - piece.trimStart().length;
+				const tail = piece.length - piece.trimEnd().length;
+				return { ...part, start: part.start + lead, end: part.end - tail };
+			})
+			.filter((part) => HAS_WORD.test(text.slice(part.start, part.end)));
+	};
 	const marks: { start: number; end: number; label: string }[] = [];
 	for (const [pattern, label] of UNSENT) {
 		for (const match of text.matchAll(pattern)) {
@@ -710,8 +799,9 @@ function scrubText(text: string, sent: SentString[]): string {
 		}
 	}
 	for (const item of sent) {
-		// An empty needle matches at every index and never moves on (BATCH-Y Y91).
-		if (!item.text) continue;
+		// An empty needle matches at every index and never moves on (BATCH-Y Y91); one with no
+		// letter or digit (" ", "-", ",") matches all over the reason and garbles it (Y106).
+		if (!HAS_WORD.test(item.text)) continue;
 		if (item.wholeWord) {
 			const pattern = new RegExp(
 				`(?<![A-Za-z0-9]|[0-9][.,])${escapeRegExp(item.text)}(?![A-Za-z0-9]|[.,][0-9])`,
@@ -733,7 +823,7 @@ function scrubText(text: string, sent: SentString[]): string {
 	}
 	// Earliest first, and the longest of those, so a run starts on its outermost mark.
 	const [first, ...rest] = marks
-		.filter((mark) => !touchesVendor(mark.start, mark.end))
+		.flatMap(outsideVendor)
 		.sort((a, b) => a.start - b.start || b.end - a.end);
 	if (!first) return text;
 	let result = '';
@@ -859,8 +949,11 @@ function faultReason(fault: unknown): string | undefined {
 	return code ? `${text} (${code})` : text;
 }
 
-/** The `secret` query value of a REST hook URL (the tenant's webhook secret, X60). */
-const HOOK_URL_SECRET = /([?&]secret=)[^&#]*/g;
+/**
+ * The `secret` query value of a REST hook URL (the tenant's webhook secret, X60), raw or
+ * URL-encoded (`%3Fsecret%3D…`), wherever the URL sits in a text (Y115).
+ */
+const HOOK_URL_SECRET = /((?:[?&]|%3F|%26)secret(?:=|%3D))[^&#\s"'<>]*/gi;
 
 /**
  * A REST hook subscription with the `secret` of its URL hidden:
@@ -892,8 +985,15 @@ export function withoutHookSecrets(answer: unknown, depth = 0): unknown {
  * The URL a REST hook subscription registers: the caller's URL with the tenant's webhook secret
  * as its `secret` query value (any `secret` the caller put there is replaced). Keap signs no
  * delivery, so this value is how Corsair's webhook route tells Keap's posts from anyone else's.
+ * The URL also names the call's tenant (`tenantId`, set for any tenant but the default one and
+ * replacing a caller's value): a hook of another tenant would otherwise run as the default
+ * tenant and fail Keap's check with its secret (review 6 #4).
  */
-export function keapHookUrl(url: string, secret: string): string {
+export function keapHookUrl(
+	url: string,
+	secret: string,
+	tenantId = 'default',
+): string {
 	let parsed: URL;
 	try {
 		parsed = new URL(url);
@@ -903,6 +1003,8 @@ export function keapHookUrl(url: string, secret: string): string {
 	if (parsed.protocol !== 'https:') {
 		throw new Error('Keap hookUrl must be an absolute https URL');
 	}
+	if (tenantId === 'default') parsed.searchParams.delete('tenantId');
+	else parsed.searchParams.set('tenantId', tenantId);
 	parsed.searchParams.set('secret', secret);
 	return parsed.toString();
 }
@@ -933,7 +1035,7 @@ function credentialStrings(request: ApiError['request']): Set<string> {
 	) => {
 		if (depth > 64 || value === undefined || value === null) return;
 		if (typeof value === 'string') {
-			if (credential && value.length > 0) found.add(value);
+			if (credential && HAS_WORD.test(value)) found.add(value);
 			return;
 		}
 		if (Array.isArray(value)) {
@@ -955,4 +1057,40 @@ function credentialStrings(request: ApiError['request']): Set<string> {
 	visit(request.query, 0, false);
 	visit(request.headers, 0, false);
 	return found;
+}
+
+/** Nine digits written as a US Social Security number (`123-45-6789`, `123456789`). */
+const SSN = /(?<![0-9])[0-9]{3}-?[0-9]{2}-?[0-9]{4}(?![0-9])/g;
+
+/**
+ * An answer with every SSN-shaped value inside a `custom_fields` list or map masked (Y100,
+ * review 6 #5). Keap has a "Social Security Number" custom field type, and its content comes back
+ * whole on contact reads and writes; the plugin doesn't look up which fields have that type, so it
+ * masks the shape in every custom field value.
+ */
+// `unknown` because the answer is untrusted provider JSON until its schema parses it.
+export function withoutSsns(
+	answer: unknown,
+	inCustomFields = false,
+	depth = 0,
+): unknown {
+	if (typeof answer === 'string') {
+		return inCustomFields ? answer.replace(SSN, REDACTED) : answer;
+	}
+	if (depth > 32 || typeof answer !== 'object' || answer === null)
+		return answer;
+	if (Array.isArray(answer)) {
+		return answer.map((item) => withoutSsns(item, inCustomFields, depth + 1));
+	}
+	// `unknown` because the record's other fields keep their provider types.
+	return Object.fromEntries(
+		Object.entries(answer as Record<string, unknown>).map(([name, value]) => [
+			name,
+			withoutSsns(
+				value,
+				inCustomFields || name === 'custom_fields' || name === 'customFields',
+				depth + 1,
+			),
+		]),
+	);
 }

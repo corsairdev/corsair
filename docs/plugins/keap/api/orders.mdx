@@ -2327,7 +2327,7 @@ await corsair.keap.api.orders.list({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `filter` | `string` | No | Filter to apply, allowed fields are: - (String) `id` - Allowable operators: "==","&lt;=", "&lt;", "&gt;=", "&gt;", "!=" - (List[String]) `ids` - (String) `product_id` - (String) `contact_id` - (String) `invoice_id` - (String) `invoice_xid` - (Boolean) `paid` - (String) `created_since_time` - (String) `created_until_time` - (String) `modified_since_time` - (String) `modified_until_time` - (String) `title` - Wildcard matching allowed - (String) `order_type` (Allowed values: `ONLINE`, `OFFLINE`) - (String) `shipping_locality` - (String) `shipping_region_code` - (String) `shipping_postal_code` - (String) `shipping_country_code` Custom fields can be filtered by their field_name (case-insensitive, as returned by GET /v2/orders/model). A standard field above takes precedence over a custom field with the same name. The supported operators depend on the custom field's type: - Text-like fields (text, text area, name, email, phone, website, social security number) and single-value choice fields with text options (dropdown, radio, state): `==` only, with optional trailing wildcard (e.g. `_OrderTitle0%3D%3DValue%2A`) - Yes/No and drilldown fields: `==` only - Numeric fields (whole number, decimal, currency, percent, year, month, day of week, user): `==`, `>`, `<`, `>=`, `<=` - Date fields: `==`, `>`, `<`, `>=`, `<=` using full ISO 8601 (same as `created_since_time`/`created_until_time`) - Multi-select fields: `==` matches records that contain the given option Custom field filtering on non-indexed fields is supported but may be slower. You will need to apply the `==` operator (or other supported operators), to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. For the filters listed above, here are some examples: - `filter=product_id%3D%3D123` - `filter=id%3C123` - `filter=ids%3D%3D1,10,4,24` - `filter=invoice_xid%3D%3Df411a79c-9a92-4960-91d9-656f910a25e8` - `filter=product_id%3D%3D123%3Bcontact_id%3D%3D567` - `filter=shipping_locality%3D%3DPhoenix` - `filter=shipping_region_code%3D%3DIN-MH` - `filter=shipping_postal_code%3D%3D85001` - `filter=shipping_country_code%3D%3DIND` Custom field examples (for custom fields with field_name `_OrderTitle0` and `_OrderValue1`): - `filter=_OrderTitle0%3D%3DTest` (custom field exact match) - `filter=_OrderTitle0%3D%3DTest%2A` (custom field prefix wildcard) - `filter=_OrderValue1%3E100` (custom field numeric comparison) - `filter=product_id%3D%3D123%3B_OrderStatus0%3D%3DActive` (combined standard + custom field filter) For fields which allow wildcard matching, you may use the * wildcard character (or its encoded form %2A) for case-insensitive partial matching on text fields. Example of a valid pattern of wildcard usage: - `field==foo*` finds anything in `field` that begins with `foo` |
-| `order_by` | `string` | No | Attribute and direction to order items. One of the following fields: - `id` - `order_time` - `modification_time` One of the following directions: - `asc` - `desc` |
+| `order_by` | `id \| id asc \| id desc \| order_time \| order_time asc \| order_time desc \| modification_time \| modification_time asc \| modification_time desc` | No | Attribute and direction to order items. One of the following fields: - `id` - `order_time` - `modification_time` One of the following directions: - `asc` - `desc` |
 | `page_size` | `number` | No | Total number of items to return per page |
 | `page_token` | `string` | No | Page token |
 
@@ -2618,8 +2618,8 @@ await corsair.keap.api.orders.listPayments({ order_id: '31' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `filter` | `string` | No | Filter to apply, allowed fields are: - (String) `invoice_id` - (String) `payment_id` - (String) `amount` - (String) `pay_status` - (Boolean) `skip_commission` You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. For the filters listed above, here are some examples: - `filter=payment_id%3D%3D123` - `filter=pay_status%3D%3DAPPROVED` - `filter=invoice_id%3D%3D456%3Bskip_commission=true` |
-| `order_by` | `string` | No | Attribute and direction to order items. One of the following fields: - `invoice_id` - `payment_id` - `amount` - `pay_time` - `pay_status` - `skip_commission` - `last_updated_time` One of the following directions: - `asc` - `desc` |
+| `filter` | `string` | No | Filter to apply, allowed fields are: - (String) `invoice_id` - (String) `payment_id` - (String) `amount` - (String) `pay_status` - (Boolean) `skip_commission` You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. For the filters listed above, here are some examples: - `filter=payment_id%3D%3D123` - `filter=pay_status%3D%3DAPPROVED` - `filter=invoice_id%3D%3D456%3Bskip_commission=true` The plugin refuses a term on any other field. |
+| `order_by` | `invoice_id \| invoice_id asc \| invoice_id desc \| payment_id \| payment_id asc \| payment_id desc \| amount \| amount asc \| amount desc \| pay_time \| pay_time asc \| pay_time desc \| pay_status \| pay_status asc \| pay_status desc \| skip_commission \| skip_commission asc \| skip_commission desc \| last_updated_time \| last_updated_time asc \| last_updated_time desc` | No | Attribute and direction to order items. One of the following fields: - `invoice_id` - `payment_id` - `amount` - `pay_time` - `pay_status` - `skip_commission` - `last_updated_time` One of the following directions: - `asc` - `desc` |
 | `order_id` | `string` | Yes | — |
 | `page_size` | `number` | No | Total number of items to return per page |
 | `page_token` | `string` | No | Page token |
@@ -2735,9 +2735,9 @@ await corsair.keap.api.orders.replacePaymentPlan({
 
 `orders.update`
 
-Updates an Order. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").
+Updates an Order. With `payment_plan` it replaces when and how the order's balance is charged, as `orders.replacePaymentPlan` does, and `promo_codes` change what the order costs.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.keap.api.orders.update({
@@ -2752,7 +2752,7 @@ await corsair.keap.api.orders.update({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `order_id` | `string` | Yes | — |
-| `update_mask` | `(contact_id \| order_items \| order_title \| order_time \| order_type \| promo_codes \| lead_affiliate_id \| sales_affiliate_id \| shipping_address \| notes \| terms \| payment_plan \| custom_fields \| sent_time \| title \| due_time \| invoice_number \| external_create_user \| external_create_time \| external_update_time)[]` | No | An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. |
+| `update_mask` | `(contact_id \| order_items \| order_title \| order_time \| order_type \| promo_codes \| lead_affiliate_id \| sales_affiliate_id \| shipping_address \| notes \| terms \| payment_plan \| custom_fields \| sent_time \| title \| due_time \| invoice_number \| external_create_user \| external_create_time \| external_update_time)[]` | No | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
 | `notes` | `string` | No | Internal notes |
 | `terms` | `string` | No | Order terms |
 | `title` | `string` | No | A title for the invoice |
@@ -3074,7 +3074,7 @@ await corsair.keap.api.orders.update({
 
 `orders.updateCustomField`
 
-Updates a custom field of the specified type and options to the Order object. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").
+Updates a custom field of the specified type and options to the Order object.
 
 **Risk:** `write`
 
@@ -3091,7 +3091,7 @@ await corsair.keap.api.orders.updateCustomField({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `custom_field_id` | `string` | Yes | — |
-| `update_mask` | `(group_id \| label \| options)[]` | No | An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. |
+| `update_mask` | `(group_id \| label \| options)[]` | No | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
 | `label` | `string` | No | — |
 | `options` | `object[]` | No | — |
 | `group_id` | `string` | Yes | — |
@@ -3144,7 +3144,7 @@ await corsair.keap.api.orders.updateCustomField({
 
 `orders.updateCustomFieldGroup`
 
-Updates an existing custom field group. Only fields listed in `update_mask` are applied. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").
+Updates an existing custom field group. Only fields listed in `update_mask` are applied.
 
 **Risk:** `write`
 
@@ -3160,7 +3160,7 @@ await corsair.keap.api.orders.updateCustomFieldGroup({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `group_id` | `string` | Yes | — |
-| `update_mask` | `(name \| tab_id \| order)[]` | Yes | Comma-separated list of fields to update |
+| `update_mask` | `(name \| tab_id \| order)[]` | Yes | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
 | `name` | `string` | No | — |
 | `order` | `number` | No | — |
 | `tab_id` | `string` | No | — |
@@ -3185,7 +3185,7 @@ await corsair.keap.api.orders.updateCustomFieldGroup({
 
 `orders.updateCustomFieldTab`
 
-Updates an existing custom field tab. Only fields listed in `update_mask` are applied. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").
+Updates an existing custom field tab. Only fields listed in `update_mask` are applied.
 
 **Risk:** `write`
 
@@ -3201,7 +3201,7 @@ await corsair.keap.api.orders.updateCustomFieldTab({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `tab_id` | `string` | Yes | — |
-| `update_mask` | `(name \| order)[]` | Yes | Comma-separated list of fields to update |
+| `update_mask` | `(name \| order)[]` | Yes | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
 | `name` | `string` | No | — |
 | `order` | `number` | No | — |
 
@@ -3224,7 +3224,7 @@ await corsair.keap.api.orders.updateCustomFieldTab({
 
 `orders.updateItem`
 
-Updates an Order Item. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").
+Updates an Order Item.
 
 **Risk:** `write`
 
@@ -3243,7 +3243,7 @@ await corsair.keap.api.orders.updateItem({
 |------|------|----------|-------------|
 | `order_id` | `string` | Yes | — |
 | `order_item_id` | `string` | Yes | — |
-| `update_mask` | `(name \| description \| notes \| quantity \| price_per_unit \| cost_per_unit \| product_id \| subscription_plan_id \| subscription_plan_description \| discount \| tax_name \| tax_rate)[]` | No | An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. |
+| `update_mask` | `(name \| description \| notes \| quantity \| price_per_unit \| cost_per_unit \| product_id \| subscription_plan_id \| subscription_plan_description \| discount \| tax_name \| tax_rate)[]` | No | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
 | `name` | `string` | No | The name of the order item. Must not be whitespace. |
 | `description` | `string` | No | The description of the order item. Must not be whitespace. |
 | `quantity` | `number` | No | The quantity. Must be greater than or equal to 1. |
@@ -3389,7 +3389,7 @@ await corsair.keap.api.orders.updateItem({
 
 `orders.updatePayment`
 
-Updates a payment record with external source information and status. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").
+Updates a payment record with external source information and status.
 
 **Risk:** `write`
 
@@ -3408,7 +3408,7 @@ await corsair.keap.api.orders.updatePayment({
 |------|------|----------|-------------|
 | `order_id` | `string` | Yes | — |
 | `payment_id` | `string` | Yes | — |
-| `update_mask` | `(external_source \| external_source_value \| external_status_value \| external_create_time \| external_update_time \| external_create_user \| notes \| payment_time \| payment_amount)[]` | No | An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. |
+| `update_mask` | `(external_source \| external_source_value \| external_status_value \| external_create_time \| external_update_time \| external_create_user \| notes \| payment_time \| payment_amount)[]` | No | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
 | `external_source` | `string` | No | The external source type of this payment. |
 | `external_source_value` | `string` | No | The external source value of this payment. |
 | `external_status_value` | `string` | No | The external status value of this payment. |

@@ -413,6 +413,7 @@ export const KEAP_OPERATION_IDS = [
 	'products.list',
 	'products.listOptions',
 	'products.listSubscriptionPlans',
+	'products.listSync',
 	'products.update',
 	'products.updateOption',
 	'products.updateOptionListItem',
@@ -423,6 +424,7 @@ export const KEAP_OPERATION_IDS = [
 	'reports.getModel',
 	'reports.list',
 	'reports.run',
+	'sales.getTransaction',
 	'sales.listPayments',
 	'sales.listTransactions',
 	'sales.setDefaultMerchant',
@@ -4613,7 +4615,22 @@ export type KeapOperationInputs = {
 		/** Filter to apply, allowed fields are: - (String) `id` - Allowable operators: "==","<=", "<", ">=", ">", "!=" - (String) `name` - Wildcard matching allowed - (String) `contact_id` - (String) `referral_contact_id` - (String) `status` - (String) `code` - Wildcard matching allowed - (Custom) Custom… */
 		filter?: string;
 		/** Attribute and direction to order items. One of the following fields: - `id` - `date_created` - `name` - `status` - `code` One of the following directions: - `asc` - `desc` */
-		order_by?: string;
+		order_by?:
+			| 'id'
+			| 'id asc'
+			| 'id desc'
+			| 'date_created'
+			| 'date_created asc'
+			| 'date_created desc'
+			| 'name'
+			| 'name asc'
+			| 'name desc'
+			| 'status'
+			| 'status asc'
+			| 'status desc'
+			| 'code'
+			| 'code asc'
+			| 'code desc';
 		/** Total number of items to return per page */
 		page_size?: number;
 		/** Page token */
@@ -4638,10 +4655,16 @@ export type KeapOperationInputs = {
 		commission_program_id: string;
 	};
 	'affiliates.listCommissionPrograms': {
-		/** Filter to apply, allowed fields are: - (String) `name` - (String) `affiliate_id` */
+		/** Filter to apply, allowed fields are: - (String) `name` - (String) `affiliate_id` The plugin refuses a term on any other field. */
 		filter?: string;
 		/** Attribute and direction to order items. One of the following fields: - `name` - `date_created` One of the following directions: - `asc` - `desc` */
-		order_by?: string;
+		order_by?:
+			| 'name'
+			| 'name asc'
+			| 'name desc'
+			| 'date_created'
+			| 'date_created asc'
+			| 'date_created desc';
 		/** Total number of items to return per page */
 		page_size?: number;
 		/** Page token */
@@ -4652,7 +4675,13 @@ export type KeapOperationInputs = {
 		/** Filter to apply, allowed fields are: - (String) `since_time` - (String) `until_time` You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. For the filters listed above, here are some examples: -… */
 		filter?: string;
 		/** Attribute and direction to order items. One of the following fields: - `invoice_id` - `time_earned` One of the following directions: - `asc` - `desc` */
-		order_by?: string;
+		order_by?:
+			| 'invoice_id'
+			| 'invoice_id asc'
+			| 'invoice_id desc'
+			| 'time_earned'
+			| 'time_earned asc'
+			| 'time_earned desc';
 		/** Total number of items to return per page */
 		page_size?: number;
 		/** Page token */
@@ -4668,17 +4697,32 @@ export type KeapOperationInputs = {
 		/** Filter to apply, allowed fields are: - (String) `since_time` - (String) `until_time` You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. For the filters listed above, here are some examples: -… */
 		filter?: string;
 		/** Attribute and direction to order items. One of the following fields: - `create_time` - `pay_date` - `pay_amount` One of the following directions: - `asc` - `desc` */
-		order_by?: string;
+		order_by?:
+			| 'create_time'
+			| 'create_time asc'
+			| 'create_time desc'
+			| 'pay_date'
+			| 'pay_date asc'
+			| 'pay_date desc'
+			| 'pay_amount'
+			| 'pay_amount asc'
+			| 'pay_amount desc';
 		/** Total number of items to return per page */
 		page_size?: number;
 		/** Page token */
 		page_token?: string;
 	};
 	'affiliates.listRedirectLinks': {
-		/** Filter to apply, allowed fields are: - (String) `name` - (String) `affiliate_id` */
+		/** Filter to apply, allowed fields are: - (String) `name` - (String) `affiliate_id` The plugin refuses a term on any other field. */
 		filter?: string;
 		/** Attribute and direction to order items. One of the following fields: - `name` - `date_created` One of the following directions: - `asc` - `desc` */
-		order_by?: string;
+		order_by?:
+			| 'name'
+			| 'name asc'
+			| 'name desc'
+			| 'date_created'
+			| 'date_created asc'
+			| 'date_created desc';
 		/** Total number of items to return per page */
 		page_size?: number;
 		/** Page token */
@@ -4691,7 +4735,13 @@ export type KeapOperationInputs = {
 		/** Page token */
 		page_token?: string;
 		/** Attribute and direction to order items. One of the following fields: - `id` - `referral_time` One of the following directions: - `asc` - `desc` */
-		order_by?: string;
+		order_by?:
+			| 'id'
+			| 'id asc'
+			| 'id desc'
+			| 'referral_time'
+			| 'referral_time asc'
+			| 'referral_time desc';
 		/** Total number of items to return per page */
 		page_size?: number;
 	};
@@ -4699,7 +4749,19 @@ export type KeapOperationInputs = {
 		/** Filter to apply, allowed fields are: - (List[String]) `affiliate_ids` - (String) `since_time` - (String) `until_time` You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. For the filters listed above, here are… */
 		filter?: string;
 		/** Attribute and direction to order items. One of the following fields: - `affiliate_id` - `amount_earned` - `balance` - `clawbacks` One of the following directions: - `asc` - `desc` */
-		order_by?: string;
+		order_by?:
+			| 'affiliate_id'
+			| 'affiliate_id asc'
+			| 'affiliate_id desc'
+			| 'amount_earned'
+			| 'amount_earned asc'
+			| 'amount_earned desc'
+			| 'balance'
+			| 'balance asc'
+			| 'balance desc'
+			| 'clawbacks'
+			| 'clawbacks asc'
+			| 'clawbacks desc';
 		/** Total number of items to return per page */
 		page_size?: number;
 		/** Page token */
@@ -4720,7 +4782,7 @@ export type KeapOperationInputs = {
 	};
 	'affiliates.update': {
 		id: string;
-		/** An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask?: Array<
 			| 'contact_id'
 			| 'code'
@@ -4756,7 +4818,7 @@ export type KeapOperationInputs = {
 	};
 	'affiliates.updateCommissionProgram': {
 		commission_program_id: string;
-		/** An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask?: Array<'name' | 'notes' | 'priority'>;
 		/** The name of the Commission Program */
 		name?: string;
@@ -4767,7 +4829,7 @@ export type KeapOperationInputs = {
 	};
 	'affiliates.updateCommissionProgramResource': {
 		resource_id: string;
-		/** An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask?: Array<
 			| 'title'
 			| 'notes'
@@ -4797,7 +4859,7 @@ export type KeapOperationInputs = {
 	};
 	'affiliates.updateCustomField': {
 		custom_field_id: string;
-		/** An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask?: Array<'group_id' | 'label' | 'options'>;
 		label?: string;
 		options?: Array<KeapCustomFieldOptionInput>;
@@ -4805,7 +4867,7 @@ export type KeapOperationInputs = {
 	};
 	'affiliates.updateCustomFieldGroup': {
 		group_id: string;
-		/** Comma-separated list of fields to update */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask: Array<'name' | 'tab_id' | 'order'>;
 		name?: string;
 		order?: number;
@@ -4813,14 +4875,14 @@ export type KeapOperationInputs = {
 	};
 	'affiliates.updateCustomFieldTab': {
 		tab_id: string;
-		/** Comma-separated list of fields to update */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask: Array<'name' | 'order'>;
 		name?: string;
 		order?: number;
 	};
 	'affiliates.updateDefaultCommissionProgram': {
 		commission_program_id: string;
-		/** An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask?: Array<
 			| 'percentage'
 			| 'dollar_amount'
@@ -4844,7 +4906,7 @@ export type KeapOperationInputs = {
 	};
 	'affiliates.updateProductCommissionProgram': {
 		commission_program_id: string;
-		/** An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask?: Array<
 			| 'percentage'
 			| 'dollar_amount'
@@ -4883,7 +4945,7 @@ export type KeapOperationInputs = {
 	};
 	'affiliates.updateSubscriptionCommissionProgram': {
 		commission_program_id: string;
-		/** An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask?: Array<
 			| 'percentage'
 			| 'dollar_amount'
@@ -4918,17 +4980,7 @@ export type KeapOperationInputs = {
 		start_date: string;
 		end_date: string;
 		/** Value in minutes before start_date to show pop-up reminder. */
-		remind_time?:
-			| '5'
-			| '10'
-			| '15'
-			| '30'
-			| '60'
-			| '120'
-			| '240'
-			| '480'
-			| '1440'
-			| '2880';
+		remind_time?: 5 | 10 | 15 | 30 | 60 | 120 | 240 | 480 | 1440 | 2880;
 	};
 	'appointments.createCustomField': {
 		label: string;
@@ -4991,17 +5043,7 @@ export type KeapOperationInputs = {
 		start_date: string;
 		end_date: string;
 		/** Value in minutes before start_date to show pop-up reminder. */
-		remind_time?:
-			| '5'
-			| '10'
-			| '15'
-			| '30'
-			| '60'
-			| '120'
-			| '240'
-			| '480'
-			| '1440'
-			| '2880';
+		remind_time?: 5 | 10 | 15 | 30 | 60 | 120 | 240 | 480 | 1440 | 2880;
 	};
 	'appointments.update': {
 		appointmentId: number;
@@ -5015,17 +5057,7 @@ export type KeapOperationInputs = {
 		start_date: string;
 		end_date: string;
 		/** Value in minutes before start_date to show pop-up reminder. */
-		remind_time?:
-			| '5'
-			| '10'
-			| '15'
-			| '30'
-			| '60'
-			| '120'
-			| '240'
-			| '480'
-			| '1440'
-			| '2880';
+		remind_time?: 5 | 10 | 15 | 30 | 60 | 120 | 240 | 480 | 1440 | 2880;
 	};
 	'automationCategories.create': {
 		/** The name of the category to create */
@@ -5061,7 +5093,7 @@ export type KeapOperationInputs = {
 	'automations.assignCategories': {
 		/** List of category IDs to assign to the automations */
 		category_ids?: Array<string>;
-		/** List of automation IDs to update. Use '0' as a wildcard to select all automations. */
+		/** The automations to change, by id. Keap reads `0` as every automation; the plugin refuses it, so name each one. */
 		automation_ids?: Array<string>;
 		/** If true, the categories will be applied to the automations. If false, the categories will be removed from the automations. */
 		apply_category?: boolean;
@@ -5082,7 +5114,19 @@ export type KeapOperationInputs = {
 		/** Filter to apply, allowed fields are: - `name` (String): Filter by automation name. Supports the `==` operator with optional prefix wildcard (`foo*`). Without a wildcard, the search matches automations whose name contains the given text. With a prefix wildcard, it matches automations whose name… */
 		filter?: string;
 		/** Attribute and direction to order items. One of the following fields: - `name` - `category` - `activeContacts` - `publishedDate` One of the following directions: - `asc` - `desc` */
-		order_by?: string;
+		order_by?:
+			| 'name'
+			| 'name asc'
+			| 'name desc'
+			| 'category'
+			| 'category asc'
+			| 'category desc'
+			| 'activeContacts'
+			| 'activeContacts asc'
+			| 'activeContacts desc'
+			| 'publishedDate'
+			| 'publishedDate asc'
+			| 'publishedDate desc';
 		/** Total number of items to return per page */
 		page_size?: number;
 		/** Page token */
@@ -5092,7 +5136,19 @@ export type KeapOperationInputs = {
 		/** Filter to apply, allowed fields are: - `name` (String): Filter by automation name. Supports the `==` operator with optional prefix wildcard (`foo*`). Without a wildcard, the search matches automations whose name contains the given text. With a prefix wildcard, it matches automations whose name… */
 		filter?: string;
 		/** Attribute and direction to order items. One of the following fields: - `name` - `category` - `activeContacts` - `publishedDate` One of the following directions: - `asc` - `desc` */
-		order_by?: string;
+		order_by?:
+			| 'name'
+			| 'name asc'
+			| 'name desc'
+			| 'category'
+			| 'category asc'
+			| 'category desc'
+			| 'activeContacts'
+			| 'activeContacts asc'
+			| 'activeContacts desc'
+			| 'publishedDate'
+			| 'publishedDate asc'
+			| 'publishedDate desc';
 		/** Total number of items to return per page */
 		page_size?: number;
 		/** Page token */
@@ -5105,7 +5161,7 @@ export type KeapOperationInputs = {
 	};
 	'businessProfile.get': Record<string, never>;
 	'businessProfile.update': {
-		/** An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask?: Array<
 			| 'name'
 			| 'email'
@@ -5142,7 +5198,28 @@ export type KeapOperationInputs = {
 		/** Filter to apply, allowed fields are: - (String) `name` You will need to apply the `==` operator to check the equality of the filter with your searched text, in the encoded form `%3D%3D`. The search will look for the text anywhere in the campaign name. - `filter=name%3D%3DSpring Campaign` -… */
 		filter?: string;
 		/** Attribute and direction to order items. One of the following fields: - `name` - `publisheddate` - `id` - `completedContactCount` - `activeContacts` - `datecreated` - `lastupdated` One of the following directions: - `asc` - `desc` */
-		order_by?: string;
+		order_by?:
+			| 'name'
+			| 'name asc'
+			| 'name desc'
+			| 'publisheddate'
+			| 'publisheddate asc'
+			| 'publisheddate desc'
+			| 'id'
+			| 'id asc'
+			| 'id desc'
+			| 'completedContactCount'
+			| 'completedContactCount asc'
+			| 'completedContactCount desc'
+			| 'activeContacts'
+			| 'activeContacts asc'
+			| 'activeContacts desc'
+			| 'datecreated'
+			| 'datecreated asc'
+			| 'datecreated desc'
+			| 'lastupdated'
+			| 'lastupdated asc'
+			| 'lastupdated desc';
 		/** Total number of items to return per page */
 		page_size?: number;
 		/** Page token */
@@ -5265,7 +5342,15 @@ export type KeapOperationInputs = {
 	'companies.get': {
 		company_id: string;
 		/** Comma-delimited list of Company properties to include in the response. (Available fields are: `address`, `custom_fields`, `email_address`, `fax_number`, `phone_number`, `website`, `notes`) */
-		fields?: Array<string>;
+		fields?: Array<
+			| 'address'
+			| 'custom_fields'
+			| 'email_address'
+			| 'fax_number'
+			| 'phone_number'
+			| 'website'
+			| 'notes'
+		>;
 	};
 	'companies.getCustomFieldGroup': {
 		group_id: string;
@@ -5280,7 +5365,19 @@ export type KeapOperationInputs = {
 		/** Filter to apply, allowed fields are: - (String) `company_name` - exact match on company name (equality only) - (String) `name` - company name with support for a wildcard at the end (e.g. `smith*`) - (String) `email` - exact match on email - (String) `city` - company city (Contact.City) with… */
 		filter?: string;
 		/** Attribute and direction to order items. One of the following fields: - `id` - `create_time` - `name` - `email` One of the following directions: - `asc` - `desc` */
-		order_by?: string;
+		order_by?:
+			| 'id'
+			| 'id asc'
+			| 'id desc'
+			| 'create_time'
+			| 'create_time asc'
+			| 'create_time desc'
+			| 'name'
+			| 'name asc'
+			| 'name desc'
+			| 'email'
+			| 'email asc'
+			| 'email desc';
 		/** Total number of items to return per page */
 		page_size?: number;
 		/** Page token */
@@ -5299,7 +5396,22 @@ export type KeapOperationInputs = {
 		/** Page token */
 		page_token?: string;
 		/** Attribute and direction to order items. One of the following fields: - `name` - `create_time` - `update_time` - `applied_time` - `category_id` One of the following directions: - `asc` - `desc` */
-		order_by?: string;
+		order_by?:
+			| 'name'
+			| 'name asc'
+			| 'name desc'
+			| 'create_time'
+			| 'create_time asc'
+			| 'create_time desc'
+			| 'update_time'
+			| 'update_time asc'
+			| 'update_time desc'
+			| 'applied_time'
+			| 'applied_time asc'
+			| 'applied_time desc'
+			| 'category_id'
+			| 'category_id asc'
+			| 'category_id desc';
 		/** Total number of items to return per page */
 		page_size?: number;
 	};
@@ -5309,7 +5421,7 @@ export type KeapOperationInputs = {
 	};
 	'companies.update': {
 		company_id: string;
-		/** An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask?: Array<
 			| 'id'
 			| 'company_name'
@@ -5390,7 +5502,7 @@ export type KeapOperationInputs = {
 	};
 	'companies.updateCustomField': {
 		custom_field_id: string;
-		/** An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask?: Array<'group_id' | 'label' | 'options'>;
 		label?: string;
 		options?: Array<KeapCustomFieldOptionInput>;
@@ -5398,7 +5510,7 @@ export type KeapOperationInputs = {
 	};
 	'companies.updateCustomFieldGroup': {
 		group_id: string;
-		/** Comma-separated list of fields to update */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask: Array<'name' | 'tab_id' | 'order'>;
 		name?: string;
 		order?: number;
@@ -5406,7 +5518,7 @@ export type KeapOperationInputs = {
 	};
 	'companies.updateCustomFieldTab': {
 		tab_id: string;
-		/** Comma-separated list of fields to update */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask: Array<'name' | 'order'>;
 		name?: string;
 		order?: number;
@@ -5429,7 +5541,49 @@ export type KeapOperationInputs = {
 	};
 	'contacts.create': {
 		/** Comma-delimited list of Contact properties to include in the response. (Available fields are: addresses,anniversary_date,birth_date,company,contact_type,create_time, custom_fields,email_addresses,family_name,fax_numbers,given_name,id,job_title,leadsource_id,… */
-		fields?: Array<string>;
+		fields?: Array<
+			| 'addresses'
+			| 'anniversary_date'
+			| 'birth_date'
+			| 'company'
+			| 'contact_type'
+			| 'create_time'
+			| 'custom_fields'
+			| 'email_addresses'
+			| 'family_name'
+			| 'fax_numbers'
+			| 'given_name'
+			| 'id'
+			| 'job_title'
+			| 'leadsource_id'
+			| 'links'
+			| 'middle_name'
+			| 'notes'
+			| 'origin'
+			| 'owner_id'
+			| 'phone_numbers'
+			| 'preferred_locale'
+			| 'preferred_name'
+			| 'prefix'
+			| 'referral_code'
+			| 'score_value'
+			| 'social_accounts'
+			| 'source_type'
+			| 'spouse_name'
+			| 'suffix'
+			| 'tag_ids'
+			| 'time_zone'
+			| 'update_time'
+			| 'utm_parameters'
+			| 'website'
+			| 'account_id'
+			| 'assistant_name'
+			| 'assistant_phone'
+			| 'billing_information'
+			| 'created_by'
+			| 'groups'
+			| 'last_updated_by'
+		>;
 		/** Duplicate check strategy. If provided, performs duplicate checking and updates the existing contact if a match is found. */
 		duplicate_option?: 'Email' | 'EmailAndName' | 'EmailAndNameAndCompany';
 		/** Any item not listed here will be removed if it already exists. If an empty array is specified, all existing values will be removed. */
@@ -5550,7 +5704,7 @@ export type KeapOperationInputs = {
 	'contacts.createNote': {
 		contact_id: string;
 		/** Comma-delimited list of optional Note properties to include in the response. Allowed values: custom_fields */
-		fields?: Array<string>;
+		fields?: Array<'custom_fields'>;
 		/** A value for either `title` or `type` is required. */
 		title?: string;
 		/** Note content */
@@ -5599,7 +5753,49 @@ export type KeapOperationInputs = {
 	'contacts.get': {
 		contact_id: string;
 		/** Comma-delimited list of Contact properties to include in the response. (Available fields are: addresses,anniversary_date,birth_date,company,contact_type,create_time, custom_fields,email_addresses,family_name,fax_numbers,given_name,id,job_title,leadsource_id,… */
-		fields?: Array<string>;
+		fields?: Array<
+			| 'addresses'
+			| 'anniversary_date'
+			| 'birth_date'
+			| 'company'
+			| 'contact_type'
+			| 'create_time'
+			| 'custom_fields'
+			| 'email_addresses'
+			| 'family_name'
+			| 'fax_numbers'
+			| 'given_name'
+			| 'id'
+			| 'job_title'
+			| 'leadsource_id'
+			| 'links'
+			| 'middle_name'
+			| 'notes'
+			| 'origin'
+			| 'owner_id'
+			| 'phone_numbers'
+			| 'preferred_locale'
+			| 'preferred_name'
+			| 'prefix'
+			| 'referral_code'
+			| 'score_value'
+			| 'social_accounts'
+			| 'source_type'
+			| 'spouse_name'
+			| 'suffix'
+			| 'tag_ids'
+			| 'time_zone'
+			| 'update_time'
+			| 'utm_parameters'
+			| 'website'
+			| 'account_id'
+			| 'assistant_name'
+			| 'assistant_phone'
+			| 'billing_information'
+			| 'created_by'
+			| 'groups'
+			| 'last_updated_by'
+		>;
 	};
 	'contacts.getCustomFieldGroup': {
 		group_id: string;
@@ -5615,7 +5811,7 @@ export type KeapOperationInputs = {
 		contact_id: string;
 		note_id: string;
 		/** Comma-delimited list of optional Note properties to include in the response. Allowed values: custom_fields */
-		fields?: Array<string>;
+		fields?: Array<'custom_fields'>;
 	};
 	'contacts.link': {
 		/** First contact ID to link */
@@ -5627,11 +5823,65 @@ export type KeapOperationInputs = {
 	};
 	'contacts.list': {
 		/** Comma-delimited list of Contact properties to include in the response. (Available fields are: addresses,anniversary_date,birth_date,company,contact_type,create_time, custom_fields,email_addresses,family_name,fax_numbers,given_name,id,job_title,leadsource_id,… */
-		fields?: Array<string>;
+		fields?: Array<
+			| 'addresses'
+			| 'anniversary_date'
+			| 'birth_date'
+			| 'company'
+			| 'contact_type'
+			| 'create_time'
+			| 'custom_fields'
+			| 'email_addresses'
+			| 'family_name'
+			| 'fax_numbers'
+			| 'given_name'
+			| 'id'
+			| 'job_title'
+			| 'leadsource_id'
+			| 'links'
+			| 'middle_name'
+			| 'notes'
+			| 'origin'
+			| 'owner_id'
+			| 'phone_numbers'
+			| 'preferred_locale'
+			| 'preferred_name'
+			| 'prefix'
+			| 'referral_code'
+			| 'score_value'
+			| 'social_accounts'
+			| 'source_type'
+			| 'spouse_name'
+			| 'suffix'
+			| 'tag_ids'
+			| 'time_zone'
+			| 'update_time'
+			| 'utm_parameters'
+			| 'website'
+			| 'account_id'
+			| 'assistant_name'
+			| 'assistant_phone'
+			| 'billing_information'
+			| 'created_by'
+			| 'groups'
+			| 'last_updated_by'
+		>;
 		/** Filter to apply, allowed fields are: - (String) `email` — supports wildcard (e.g. `email==john*`) - (String) `given_name` — supports wildcard (e.g. `given_name==Mar*`) - (String) `family_name` — supports wildcard (e.g. `family_name==Smi*`) - (String) `middle_name` — supports wildcard (e.g.… */
 		filter?: string;
 		/** Attribute and direction to order items. One of the following fields: - `id` - `create_time` - `email` - `update_time` One of the following directions: - `asc` - `desc` */
-		order_by?: string;
+		order_by?:
+			| 'id'
+			| 'id asc'
+			| 'id desc'
+			| 'create_time'
+			| 'create_time asc'
+			| 'create_time desc'
+			| 'email'
+			| 'email asc'
+			| 'email desc'
+			| 'update_time'
+			| 'update_time asc'
+			| 'update_time desc';
 		/** Total number of items to return per page */
 		page_size?: number;
 		/** Page token */
@@ -5643,10 +5893,19 @@ export type KeapOperationInputs = {
 	};
 	'contacts.listCustomFieldTabs': Record<string, never>;
 	'contacts.listLinkTypes': {
-		/** Filter to apply, allowed fields are: - (String) `name` You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. For the filters listed above, here are some examples: - `filter=name%3D%3DexpectedValue` */
+		/** Filter to apply, allowed fields are: - (String) `name` You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. For the filters listed above, here are some examples: - `filter=name%3D%3DexpectedValue` The plugin… */
 		filter?: string;
 		/** Attribute and direction to order items. One of the following fields: - `name` - `max_links` - `create_time` One of the following directions: - `asc` - `desc` */
-		order_by?: string;
+		order_by?:
+			| 'name'
+			| 'name asc'
+			| 'name desc'
+			| 'max_links'
+			| 'max_links asc'
+			| 'max_links desc'
+			| 'create_time'
+			| 'create_time asc'
+			| 'create_time desc';
 		/** Total number of items to return per page */
 		page_size?: number;
 		/** Page token */
@@ -5660,33 +5919,42 @@ export type KeapOperationInputs = {
 		/** Filter to apply. Allowed fields and operators: - (String) `id` — supports `==`, `!=`, `>`, `<`, `>=`, `<=` - (String list) `ids` — comma-separated note ids, supports `==` only (e.g. `ids==1,2,3`) - (String) `title` — supports `==`. Bare value matches anywhere in the title (contains). Wildcard… */
 		filter?: string;
 		/** Attribute and direction to order items. One of the following fields: - `id` - `create_time` - `update_time` One of the following directions: - `asc` - `desc` */
-		order_by?: string;
+		order_by?:
+			| 'id'
+			| 'id asc'
+			| 'id desc'
+			| 'create_time'
+			| 'create_time asc'
+			| 'create_time desc'
+			| 'update_time'
+			| 'update_time asc'
+			| 'update_time desc';
 		/** Total number of items to return per page */
 		page_size?: number;
 		/** Page token */
 		page_token?: string;
 		/** Comma-delimited list of optional Note properties to include in the response. Allowed values: custom_fields */
-		fields?: Array<string>;
+		fields?: Array<'custom_fields'>;
 	};
 	'contacts.listPaymentMethods': {
 		/** ID of the contact to which the payment method belongs. */
 		contact_id: string;
-		/** Filter to apply, allowed fields are: - (String) `merchant_account_id` You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. - `filter=merchant_account_id%3D%3D123` */
+		/** Filter to apply, allowed fields are: - (String) `merchant_account_id` You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. - `filter=merchant_account_id%3D%3D123` The plugin refuses a term on any other field. */
 		filter?: string;
 		/** Page token */
 		page_token?: string;
 		/** Attribute and direction to order items. One of the following fields: - `created_time` One of the following directions: - `desc` - `asc` */
-		order_by?: string;
+		order_by?: 'created_time' | 'created_time desc' | 'created_time asc';
 		/** Total number of items to return per page */
 		page_size?: number;
 	};
 	'contacts.listTagAssociations': {
-		/** Filter to apply (at least one is required). Allowed fields: - (List[String]) `contact_ids` (max 100) - (ISO-8601) `since_applied_time` - (ISO-8601) `until_applied_time` */
+		/** Filter to apply (at least one is required). Allowed fields: - (List[String]) `contact_ids` (max 100) - (ISO-8601) `since_applied_time` - (ISO-8601) `until_applied_time` The plugin refuses a term on any other field. */
 		filter?: string;
 		/** Page token */
 		page_token?: string;
 		/** Attribute and direction to order items. One of the following fields: - `applied_time` One of the following directions: - `asc` - `desc` Field and direction are space-separated, e.g. `applied_time desc`. */
-		order_by?: string;
+		order_by?: 'applied_time' | 'applied_time asc' | 'applied_time desc';
 		/** Total number of items to return per page */
 		page_size?: number;
 	};
@@ -5698,13 +5966,70 @@ export type KeapOperationInputs = {
 		/** Page token */
 		page_token?: string;
 		/** Attribute and direction to order items. One of the following fields: - `name` - `create_time` - `update_time` - `applied_time` - `category_id` One of the following directions: - `asc` - `desc` */
-		order_by?: string;
+		order_by?:
+			| 'name'
+			| 'name asc'
+			| 'name desc'
+			| 'create_time'
+			| 'create_time asc'
+			| 'create_time desc'
+			| 'update_time'
+			| 'update_time asc'
+			| 'update_time desc'
+			| 'applied_time'
+			| 'applied_time asc'
+			| 'applied_time desc'
+			| 'category_id'
+			| 'category_id asc'
+			| 'category_id desc';
 		/** Total number of items to return per page */
 		page_size?: number;
 	};
 	'contacts.merge': {
 		/** Comma-delimited list of Contact properties to include in the response. (Available fields are: addresses,anniversary_date,birth_date,company,contact_type,create_time, custom_fields,email_addresses,family_name,fax_numbers,given_name,id,job_title,leadsource_id,… */
-		fields?: Array<string>;
+		fields?: Array<
+			| 'addresses'
+			| 'anniversary_date'
+			| 'birth_date'
+			| 'company'
+			| 'contact_type'
+			| 'create_time'
+			| 'custom_fields'
+			| 'email_addresses'
+			| 'family_name'
+			| 'fax_numbers'
+			| 'given_name'
+			| 'id'
+			| 'job_title'
+			| 'leadsource_id'
+			| 'links'
+			| 'middle_name'
+			| 'notes'
+			| 'origin'
+			| 'owner_id'
+			| 'phone_numbers'
+			| 'preferred_locale'
+			| 'preferred_name'
+			| 'prefix'
+			| 'referral_code'
+			| 'score_value'
+			| 'social_accounts'
+			| 'source_type'
+			| 'spouse_name'
+			| 'suffix'
+			| 'tag_ids'
+			| 'time_zone'
+			| 'update_time'
+			| 'utm_parameters'
+			| 'website'
+			| 'account_id'
+			| 'assistant_name'
+			| 'assistant_phone'
+			| 'billing_information'
+			| 'created_by'
+			| 'groups'
+			| 'last_updated_by'
+		>;
 		/** Primary contact ID to merge into */
 		contact_id: string;
 		/** Duplicate contact ID to merge from */
@@ -5720,7 +6045,7 @@ export type KeapOperationInputs = {
 	};
 	'contacts.update': {
 		contact_id: string;
-		/** An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask?: Array<
 			| 'addresses'
 			| 'anniversary_date'
@@ -5764,7 +6089,49 @@ export type KeapOperationInputs = {
 			| 'last_updated_by'
 		>;
 		/** Comma-delimited list of Contact properties to include in the response. (Available fields are: addresses,anniversary_date,birth_date,company,contact_type,create_time, custom_fields,email_addresses,family_name,fax_numbers,given_name,id,job_title,leadsource_id,… */
-		fields?: Array<string>;
+		fields?: Array<
+			| 'addresses'
+			| 'anniversary_date'
+			| 'birth_date'
+			| 'company'
+			| 'contact_type'
+			| 'create_time'
+			| 'custom_fields'
+			| 'email_addresses'
+			| 'family_name'
+			| 'fax_numbers'
+			| 'given_name'
+			| 'id'
+			| 'job_title'
+			| 'leadsource_id'
+			| 'links'
+			| 'middle_name'
+			| 'notes'
+			| 'origin'
+			| 'owner_id'
+			| 'phone_numbers'
+			| 'preferred_locale'
+			| 'preferred_name'
+			| 'prefix'
+			| 'referral_code'
+			| 'score_value'
+			| 'social_accounts'
+			| 'source_type'
+			| 'spouse_name'
+			| 'suffix'
+			| 'tag_ids'
+			| 'time_zone'
+			| 'update_time'
+			| 'utm_parameters'
+			| 'website'
+			| 'account_id'
+			| 'assistant_name'
+			| 'assistant_phone'
+			| 'billing_information'
+			| 'created_by'
+			| 'groups'
+			| 'last_updated_by'
+		>;
 		/** Any item not listed here will be removed if it already exists. If an empty array is specified, all existing values will be removed. */
 		addresses?: Array<KeapAddressInput>;
 		company?: KeapBasicCompanyInput;
@@ -5836,7 +6203,7 @@ export type KeapOperationInputs = {
 	};
 	'contacts.updateCustomFieldGroup': {
 		group_id: string;
-		/** Comma-separated list of fields to update */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask: Array<'name' | 'tab_id' | 'order'>;
 		name?: string;
 		order?: number;
@@ -5844,7 +6211,7 @@ export type KeapOperationInputs = {
 	};
 	'contacts.updateCustomFieldTab': {
 		tab_id: string;
-		/** Comma-separated list of fields to update */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask: Array<'name' | 'order'>;
 		name?: string;
 		order?: number;
@@ -5852,7 +6219,7 @@ export type KeapOperationInputs = {
 	'contacts.updateLinkType': {
 		/** Contact Link type identifier */
 		link_type_id: string;
-		/** Comma-separated list of fields to update */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask: Array<'name' | 'max_links'>;
 		/** Link type name */
 		name?: string;
@@ -5862,7 +6229,7 @@ export type KeapOperationInputs = {
 	'contacts.updateNote': {
 		contact_id: string;
 		note_id: string;
-		/** An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask?: Array<
 			| 'contact_id'
 			| 'title'
@@ -5873,7 +6240,7 @@ export type KeapOperationInputs = {
 			| 'custom_fields'
 		>;
 		/** Comma-delimited list of optional Note properties to include in the response. Allowed values: custom_fields */
-		fields?: Array<string>;
+		fields?: Array<'custom_fields'>;
 		/** A value for either `title` or `type` is required. */
 		title?: string;
 		/** Note content */
@@ -5969,6 +6336,8 @@ export type KeapOperationInputs = {
 			ip_address: string;
 		};
 		opt_in_reason?: string;
+		/** How Keap finds an existing contact to update: `Email` matches the email address, `EmailAndName` the email address and name. Without a match a new contact is created. */
+		duplicate_option?: 'Email' | 'EmailAndName';
 	};
 	'dateExpressions.query': {
 		time_zone?: string | null;
@@ -6484,7 +6853,7 @@ export type KeapOperationInputs = {
 	'deals.update': {
 		/** the entity identifier */
 		id: string;
-		/** the fields to update */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask: Array<string>;
 		name?: string;
 		amount?: number;
@@ -6777,7 +7146,7 @@ export type KeapOperationInputs = {
 		/** Filter to apply, the allowed field is: - (String) `id` - Allowable operators: "==","<=", "<", ">=", ">", "!=" - (List[String]) `ids` - (String) `name` - Wildcard matching allowed - (String) `description` - Wildcard matching allowed - (String) `product_category_id` You will need to apply the `==`… */
 		filter?: string;
 		/** Attribute and direction to order items. One of the following fields: - `id` - `name` One of the following directions: - `asc` - `desc` */
-		order_by?: string;
+		order_by?: 'id' | 'id asc' | 'id desc' | 'name' | 'name asc' | 'name desc';
 		/** Total number of items to return per page */
 		page_size?: number;
 		/** Page token */
@@ -6787,7 +7156,22 @@ export type KeapOperationInputs = {
 		/** Filter to apply, allowed fields are: - (Integer) `free_trial_days` - (Boolean) `hide_price` - (String) `subscription_plan_id` You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. For the filters listed above,… */
 		filter?: string;
 		/** Attribute and direction to order items. One of the following fields: - `free_trial_days` - `hide_price` - `id` - `name` - `subscription_plan_id` One of the following directions: - `asc` - `desc` */
-		order_by?: string;
+		order_by?:
+			| 'free_trial_days'
+			| 'free_trial_days asc'
+			| 'free_trial_days desc'
+			| 'hide_price'
+			| 'hide_price asc'
+			| 'hide_price desc'
+			| 'id'
+			| 'id asc'
+			| 'id desc'
+			| 'name'
+			| 'name asc'
+			| 'name desc'
+			| 'subscription_plan_id'
+			| 'subscription_plan_id asc'
+			| 'subscription_plan_id desc';
 		/** Total number of items to return per page */
 		page_size?: number;
 		/** Page token */
@@ -6797,7 +7181,25 @@ export type KeapOperationInputs = {
 		/** Filter to apply, allowed fields are: - (Boolean) `apply_to_commissions` - (DiscountStrategy) `discount_strategy`: GROSS or NET - (DiscountType) `discount_type`: AMOUNT or PERCENT - (Double) `discount_value` You will need to apply the `==` operator to check the equality of one of the filters with… */
 		filter?: string;
 		/** Attribute and direction to order items. One of the following fields: - `apply_to_commissions` - `discount_strategy` - `discount_type` - `discount_value` - `id` - `name` One of the following directions: - `asc` - `desc` */
-		order_by?: string;
+		order_by?:
+			| 'apply_to_commissions'
+			| 'apply_to_commissions asc'
+			| 'apply_to_commissions desc'
+			| 'discount_strategy'
+			| 'discount_strategy asc'
+			| 'discount_strategy desc'
+			| 'discount_type'
+			| 'discount_type asc'
+			| 'discount_type desc'
+			| 'discount_value'
+			| 'discount_value asc'
+			| 'discount_value desc'
+			| 'id'
+			| 'id asc'
+			| 'id desc'
+			| 'name'
+			| 'name asc'
+			| 'name desc';
 		/** Total number of items to return per page */
 		page_size?: number;
 		/** Page token */
@@ -6807,7 +7209,25 @@ export type KeapOperationInputs = {
 		/** Filter to apply, allowed fields are: - (Boolean) `apply_to_commissions` - (DiscountType) `discount_type`: AMOUNT or PERCENT - (Double) `discount_value` - (String) `product_id` You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the… */
 		filter?: string;
 		/** Attribute and direction to order items. One of the following fields: - `apply_to_commissions` - `discount_type` - `discount_value` - `id` - `name` - `product_id` One of the following directions: - `asc` - `desc` */
-		order_by?: string;
+		order_by?:
+			| 'apply_to_commissions'
+			| 'apply_to_commissions asc'
+			| 'apply_to_commissions desc'
+			| 'discount_type'
+			| 'discount_type asc'
+			| 'discount_type desc'
+			| 'discount_value'
+			| 'discount_value asc'
+			| 'discount_value desc'
+			| 'id'
+			| 'id asc'
+			| 'id desc'
+			| 'name'
+			| 'name asc'
+			| 'name desc'
+			| 'product_id'
+			| 'product_id asc'
+			| 'product_id desc';
 		/** Total number of items to return per page */
 		page_size?: number;
 		/** Page token */
@@ -6817,7 +7237,19 @@ export type KeapOperationInputs = {
 		/** Filter to apply, allowed fields are: - (DiscountType) `discount_type`: AMOUNT or PERCENT - (Double) `discount_value` You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. For the filters listed above, here are… */
 		filter?: string;
 		/** Attribute and direction to order items. One of the following fields: - `discount_type` - `discount_value` - `id` - `name` One of the following directions: - `asc` - `desc` */
-		order_by?: string;
+		order_by?:
+			| 'discount_type'
+			| 'discount_type asc'
+			| 'discount_type desc'
+			| 'discount_value'
+			| 'discount_value asc'
+			| 'discount_value desc'
+			| 'id'
+			| 'id asc'
+			| 'id desc'
+			| 'name'
+			| 'name asc'
+			| 'name desc';
 		/** Total number of items to return per page */
 		page_size?: number;
 		/** Page token */
@@ -6825,7 +7257,7 @@ export type KeapOperationInputs = {
 	};
 	'discounts.updateCategory': {
 		discount_id: string;
-		/** An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask?: Array<
 			| 'name'
 			| 'description'
@@ -6849,7 +7281,7 @@ export type KeapOperationInputs = {
 	};
 	'discounts.updateFreeTrial': {
 		discount_id: string;
-		/** An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask?: Array<
 			| 'name'
 			| 'description'
@@ -6873,7 +7305,7 @@ export type KeapOperationInputs = {
 	};
 	'discounts.updateOrderTotal': {
 		discount_id: string;
-		/** An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask?: Array<
 			| 'name'
 			| 'description'
@@ -6900,7 +7332,7 @@ export type KeapOperationInputs = {
 	};
 	'discounts.updateProduct': {
 		discount_id: string;
-		/** An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask?: Array<
 			| 'name'
 			| 'description'
@@ -6927,7 +7359,7 @@ export type KeapOperationInputs = {
 	};
 	'discounts.updateShipping': {
 		discount_id: string;
-		/** An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask?: Array<
 			'name' | 'description' | 'discount_type' | 'discount_value' | 'criteria'
 		>;
@@ -6951,7 +7383,25 @@ export type KeapOperationInputs = {
 		/** Page token */
 		page_token?: string;
 		/** Attribute and direction to order items. One of the following fields: - `email` - `status` - `create_time` - `last_click_time` - `last_open_time` - `last_sent_time` One of the following directions: - `asc` - `desc` */
-		order_by?: string;
+		order_by?:
+			| 'email'
+			| 'email asc'
+			| 'email desc'
+			| 'status'
+			| 'status asc'
+			| 'status desc'
+			| 'create_time'
+			| 'create_time asc'
+			| 'create_time desc'
+			| 'last_click_time'
+			| 'last_click_time asc'
+			| 'last_click_time desc'
+			| 'last_open_time'
+			| 'last_open_time asc'
+			| 'last_open_time desc'
+			| 'last_sent_time'
+			| 'last_sent_time asc'
+			| 'last_sent_time desc';
 		/** Total number of items to return per page */
 		page_size?: number;
 	};
@@ -7016,10 +7466,10 @@ export type KeapOperationInputs = {
 		email_template_id: string;
 	};
 	'emails.list': {
-		/** Filter to apply, allowed fields are: - (String) contact_id - (String) email - (String) start_created_time - (String) end_created_time */
+		/** Filter to apply, allowed fields are: - (String) contact_id - (String) email - (String) start_created_time - (String) end_created_time The plugin refuses a term on any other field. */
 		filter?: string;
 		/** Attribute and direction to order items. One of the following fields: - `created_time` One of the following directions: - `asc` - `desc` */
-		order_by?: string;
+		order_by?: 'created_time' | 'created_time asc' | 'created_time desc';
 		/** Total number of items to return per page */
 		page_size?: number;
 		/** Page token */
@@ -7031,7 +7481,7 @@ export type KeapOperationInputs = {
 		/** Page token */
 		page_token?: string;
 		/** Attribute and direction to order items. One of the following fields: - `id` One of the following directions: - `asc` - `desc` */
-		order_by?: string;
+		order_by?: 'id' | 'id asc' | 'id desc';
 		/** Total number of items to return per page */
 		page_size?: number;
 	};
@@ -7088,7 +7538,13 @@ export type KeapOperationInputs = {
 		/** Filter to apply, allowed fields are: - (Boolean) `is_public` — `true` (public) or `false` (private) - (String) `contact_id` - (String) `user_id` - (FileBoxCategory) `category` — one of: `ATTACHMENTS`, `CART`, `DOCUMENTS`, `HIDDEN`, `INVOICE`, `LOGO`, `TICKETS`, `WEB_FORM`, `FUNNEL` -… */
 		filter?: string;
 		/** Attribute and direction to order items. One of the following fields: - `file_name` - `updated_time` - ... One of the following directions: - `asc` - `desc` */
-		order_by?: string;
+		order_by?:
+			| 'file_name'
+			| 'file_name asc'
+			| 'file_name desc'
+			| 'updated_time'
+			| 'updated_time asc'
+			| 'updated_time desc';
 		/** Total number of items to return per page */
 		page_size?: number;
 		/** Page token */
@@ -7096,7 +7552,7 @@ export type KeapOperationInputs = {
 	};
 	'files.update': {
 		file_id: string;
-		/** An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask?: Array<'file' | 'file_name' | 'is_public'>;
 		/** File to upload */
 		file?: FileInput;
@@ -7219,7 +7675,7 @@ export type KeapOperationInputs = {
 	'forms.update': {
 		/** the ID of the form to update */
 		form_id: string;
-		/** comma-separated list of field paths to update (optional) */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask: string;
 		/** Whether to include the form field input details in the response */
 		include_field_input_details?: boolean | null;
@@ -7273,7 +7729,7 @@ export type KeapOperationInputs = {
 	'forms.updateStyle': {
 		/** The ID of the form whose style is updated */
 		form_id: string;
-		/** comma-separated list of field paths to update */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask: string;
 		/** Form style properties to update */
 		properties?: {
@@ -7301,7 +7757,7 @@ export type KeapOperationInputs = {
 	'hooks.create': {
 		/** The event to subscribe to, such as `contact.add`, `contact.edit`, `order.add` or `invoice.payment.add` (hooks.listEventKeys lists every key the app offers). */
 		eventKey: string;
-		/** The HTTPS URL Keap posts this event to: Corsair's webhook route, ending in `?tenantId=<tenant>` when tenants share it. The plugin adds the tenant's webhook secret as a `secret` query value, and answers show it as `[REDACTED]`. */
+		/** The HTTPS URL Keap posts this event to: Corsair's webhook route. The plugin sets its `tenantId` query value to the calling tenant (none for the default tenant) and adds the tenant's webhook secret as a `secret` query value; answers show the secret as `[REDACTED]`. */
 		hookUrl: string;
 	};
 	'hooks.delete': {
@@ -7316,7 +7772,7 @@ export type KeapOperationInputs = {
 		key: string;
 		/** The event to subscribe to, such as `contact.add`, `contact.edit`, `order.add` or `invoice.payment.add` (hooks.listEventKeys lists every key the app offers). */
 		eventKey: string;
-		/** The HTTPS URL Keap posts this event to: Corsair's webhook route, ending in `?tenantId=<tenant>` when tenants share it. The plugin adds the tenant's webhook secret as a `secret` query value, and answers show it as `[REDACTED]`. */
+		/** The HTTPS URL Keap posts this event to: Corsair's webhook route. The plugin sets its `tenantId` query value to the calling tenant (none for the default tenant) and adds the tenant's webhook secret as a `secret` query value; answers show the secret as `[REDACTED]`. */
 		hookUrl: string;
 	};
 	'hooks.verify': {
@@ -7360,7 +7816,7 @@ export type KeapOperationInputs = {
 		/** Filter to apply, allowed fields are: - (String) `name` - Wildcard matching allowed - (String) `description` - Wildcard matching allowed You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. For fields which… */
 		filter?: string;
 		/** Attribute and direction to order items. One of the following fields: - `name` One of the following directions: - `asc` - `desc` */
-		order_by?: string;
+		order_by?: 'name' | 'name asc' | 'name desc';
 		/** Total number of items to return per page */
 		page_size?: number;
 		/** Page token */
@@ -7369,7 +7825,7 @@ export type KeapOperationInputs = {
 	'leadSourceCategories.update': {
 		/** The ID of a lead source category */
 		lead_source_category_id: string;
-		/** An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask?: Array<'name' | 'description'>;
 		/** The name of the category, must be unique */
 		name?: string;
@@ -7458,7 +7914,31 @@ export type KeapOperationInputs = {
 		/** Filter to apply, allowed fields are: - (String) `id` - Must be a positive integer. Allowable operators: "==", "<=", "<", ">=", ">", "!=". Values that are zero, negative, or non-integer return a 400. - (String) `name` - Wildcard matching allowed - (String) `status` - (String)… */
 		filter?: string;
 		/** Attribute and direction to order items. One of the following fields: - `name` - `status` - `vendor` - `medium` - `start_time` - `end_time` - `create_time` - `update_time` One of the following directions: - `asc` - `desc` */
-		order_by?: string;
+		order_by?:
+			| 'name'
+			| 'name asc'
+			| 'name desc'
+			| 'status'
+			| 'status asc'
+			| 'status desc'
+			| 'vendor'
+			| 'vendor asc'
+			| 'vendor desc'
+			| 'medium'
+			| 'medium asc'
+			| 'medium desc'
+			| 'start_time'
+			| 'start_time asc'
+			| 'start_time desc'
+			| 'end_time'
+			| 'end_time asc'
+			| 'end_time desc'
+			| 'create_time'
+			| 'create_time asc'
+			| 'create_time desc'
+			| 'update_time'
+			| 'update_time asc'
+			| 'update_time desc';
 		/** Total number of items to return per page */
 		page_size?: number;
 		/** Page token */
@@ -7470,7 +7950,22 @@ export type KeapOperationInputs = {
 		/** The ID of the lead source this expense belongs to. Use '-' as a wildcard (e.g. /v2/leadSources/-/expenses). */
 		lead_source_id: string;
 		/** Attribute and direction to order items. One of the following fields: - `title` - `amount` - `incurred_time` - `create_time` - `update_time` One of the following directions: - `asc` - `desc` */
-		order_by?: string;
+		order_by?:
+			| 'title'
+			| 'title asc'
+			| 'title desc'
+			| 'amount'
+			| 'amount asc'
+			| 'amount desc'
+			| 'incurred_time'
+			| 'incurred_time asc'
+			| 'incurred_time desc'
+			| 'create_time'
+			| 'create_time asc'
+			| 'create_time desc'
+			| 'update_time'
+			| 'update_time asc'
+			| 'update_time desc';
 		/** Total number of items to return per page */
 		page_size?: number;
 		/** Page token */
@@ -7484,7 +7979,22 @@ export type KeapOperationInputs = {
 		/** The ID of a lead source recurring expense */
 		lead_source_recurring_expense_id: string;
 		/** Attribute and direction to order items. One of the following fields: - `title` - `amount` - `incurred_time` - `create_time` - `update_time` One of the following directions: - `asc` - `desc` */
-		order_by?: string;
+		order_by?:
+			| 'title'
+			| 'title asc'
+			| 'title desc'
+			| 'amount'
+			| 'amount asc'
+			| 'amount desc'
+			| 'incurred_time'
+			| 'incurred_time asc'
+			| 'incurred_time desc'
+			| 'create_time'
+			| 'create_time asc'
+			| 'create_time desc'
+			| 'update_time'
+			| 'update_time asc'
+			| 'update_time desc';
 		/** Total number of items to return per page */
 		page_size?: number;
 		/** Page token */
@@ -7496,7 +8006,28 @@ export type KeapOperationInputs = {
 		/** The ID of the lead source this recurring expense belongs to. Use '-' as a wildcard to list recurring expenses across all lead sources. */
 		lead_source_id: string;
 		/** Attribute and direction to order items. One of the following fields: - `title` - `amount` - `start_time` - `end_time` - `next_expense_time` - `create_time` - `update_time` One of the following directions: - `asc` - `desc` */
-		order_by?: string;
+		order_by?:
+			| 'title'
+			| 'title asc'
+			| 'title desc'
+			| 'amount'
+			| 'amount asc'
+			| 'amount desc'
+			| 'start_time'
+			| 'start_time asc'
+			| 'start_time desc'
+			| 'end_time'
+			| 'end_time asc'
+			| 'end_time desc'
+			| 'next_expense_time'
+			| 'next_expense_time asc'
+			| 'next_expense_time desc'
+			| 'create_time'
+			| 'create_time asc'
+			| 'create_time desc'
+			| 'update_time'
+			| 'update_time asc'
+			| 'update_time desc';
 		/** Total number of items to return per page */
 		page_size?: number;
 		/** Page token */
@@ -7505,7 +8036,7 @@ export type KeapOperationInputs = {
 	'leadSources.update': {
 		/** The ID of a lead source */
 		lead_source_id: string;
-		/** An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask?: Array<
 			| 'name'
 			| 'description'
@@ -7541,7 +8072,7 @@ export type KeapOperationInputs = {
 		lead_source_expense_id: string;
 		/** The ID of the lead source this expense belongs to */
 		lead_source_id: string;
-		/** An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask?: Array<'title' | 'notes' | 'amount' | 'incurred_time'>;
 		/** The title of the lead source expense */
 		title?: string;
@@ -7557,7 +8088,7 @@ export type KeapOperationInputs = {
 		lead_source_id: string;
 		/** The ID of a lead source recurring expense */
 		lead_source_recurring_expense_id: string;
-		/** An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask?: Array<
 			'title' | 'notes' | 'amount' | 'start_time' | 'end_time'
 		>;
@@ -7591,7 +8122,7 @@ export type KeapOperationInputs = {
 		/** Filter to apply, allowed fields are: - (String) `id` - (String) `name` - (String) `type` You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. For the filters listed above, here are some examples: -… */
 		filter?: string;
 		/** Attribute and direction to order items. One of the following fields: - `id` - `name` One of the following directions: - `asc` - `desc` */
-		order_by?: string;
+		order_by?: 'id' | 'id asc' | 'id desc' | 'name' | 'name asc' | 'name desc';
 		/** Total number of items to return per page */
 		page_size?: number;
 		/** Page token */
@@ -7659,11 +8190,20 @@ export type KeapOperationInputs = {
 		/** Page token */
 		page_token?: string;
 		/** Attribute and direction to order items. One of the following fields: - `id` - `create_time` - `update_time` One of the following directions: - `asc` - `desc` */
-		order_by?: string;
+		order_by?:
+			| 'id'
+			| 'id asc'
+			| 'id desc'
+			| 'create_time'
+			| 'create_time asc'
+			| 'create_time desc'
+			| 'update_time'
+			| 'update_time asc'
+			| 'update_time desc';
 		/** Total number of items to return per page */
 		page_size?: number;
 		/** Comma-delimited list of optional Note properties to include in the response. Allowed values: custom_fields */
-		fields?: Array<string>;
+		fields?: Array<'custom_fields'>;
 	};
 	'notes.listCustomFieldGroups': {
 		/** Optional tab id to scope groups to a single tab */
@@ -7682,7 +8222,7 @@ export type KeapOperationInputs = {
 	};
 	'notes.updateCustomField': {
 		custom_field_id: string;
-		/** An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask?: Array<'group_id' | 'label' | 'options'>;
 		label?: string;
 		options?: Array<KeapCustomFieldOptionInput>;
@@ -7690,7 +8230,7 @@ export type KeapOperationInputs = {
 	};
 	'notes.updateCustomFieldGroup': {
 		group_id: string;
-		/** Comma-separated list of fields to update */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask: Array<'name' | 'tab_id' | 'order'>;
 		name?: string;
 		order?: number;
@@ -7698,7 +8238,7 @@ export type KeapOperationInputs = {
 	};
 	'notes.updateCustomFieldTab': {
 		tab_id: string;
-		/** Comma-separated list of fields to update */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask: Array<'name' | 'order'>;
 		name?: string;
 		order?: number;
@@ -7849,7 +8389,22 @@ export type KeapOperationInputs = {
 		/** Filter to apply, allowed fields are: - (String) `stage_id` - (String) `user_id` - (String) `contact_id` - (String) `opportunity_title` — supports wildcard prefix search (e.g. `opportunity_title==Deal*`) - (String) `lead_source_name` — supports wildcard prefix search (e.g.… */
 		filter?: string;
 		/** Attribute and direction to opportunities items. One of the following fields: - `next_action_time` - `contact_name` - `opportunity_title` - `created_time` - `update_time` One of the following directions: - `asc` - `desc` */
-		order_by?: string;
+		order_by?:
+			| 'next_action_time'
+			| 'next_action_time asc'
+			| 'next_action_time desc'
+			| 'contact_name'
+			| 'contact_name asc'
+			| 'contact_name desc'
+			| 'opportunity_title'
+			| 'opportunity_title asc'
+			| 'opportunity_title desc'
+			| 'created_time'
+			| 'created_time asc'
+			| 'created_time desc'
+			| 'update_time'
+			| 'update_time asc'
+			| 'update_time desc';
 		/** Total number of items to return per page */
 		page_size?: number;
 		/** Page token */
@@ -7861,7 +8416,7 @@ export type KeapOperationInputs = {
 	};
 	'opportunities.listCustomFieldTabs': Record<string, never>;
 	'opportunities.listStageMoves': {
-		/** Filter to apply. Allowed fields: - (Id) `opportunity_id` — supports `==` - (Id) `user_id` — supports `==` Separate multiple filters with semicolons: `opportunity_id==7;user_id==1` */
+		/** Filter to apply. Allowed fields: - (Id) `opportunity_id` — supports `==` - (Id) `user_id` — supports `==` Separate multiple filters with semicolons: `opportunity_id==7;user_id==1` The plugin refuses a term on any other field. */
 		filter?: string;
 		/** Page token */
 		page_token?: string;
@@ -7871,10 +8426,10 @@ export type KeapOperationInputs = {
 		page_size?: number;
 	};
 	'opportunities.listStages': {
-		/** Filter to apply, allowed fields are: - (String) `opportunity_stage_name` — supports wildcard prefix search (e.g. `opportunity_stage_name==Qualified*`) - (String) `opportunity_stage_id` — supports comparison operators: `==`, `>`, `<`, `>=`, `<=` (e.g. `opportunity_stage_id>5`) */
+		/** Filter to apply, allowed fields are: - (String) `opportunity_stage_name` — supports wildcard prefix search (e.g. `opportunity_stage_name==Qualified*`) - (String) `opportunity_stage_id` — supports comparison operators: `==`, `>`, `<`, `>=`, `<=` (e.g. `opportunity_stage_id>5`) The plugin refuses… */
 		filter?: string;
 		/** Attribute and direction to order stage items. One of the following fields: - `stage_order` One of the following directions: - `asc` - `desc` */
-		order_by?: string;
+		order_by?: 'stage_order' | 'stage_order asc' | 'stage_order desc';
 		/** Total number of items to return per page */
 		page_size?: number;
 		/** Page token */
@@ -7882,7 +8437,7 @@ export type KeapOperationInputs = {
 	};
 	'opportunities.update': {
 		opportunity_id: string;
-		/** An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask?: Array<
 			| 'opportunity_title'
 			| 'next_action_time'
@@ -7938,7 +8493,7 @@ export type KeapOperationInputs = {
 	};
 	'opportunities.updateCustomField': {
 		custom_field_id: string;
-		/** An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask?: Array<'group_id' | 'label' | 'options'>;
 		label?: string;
 		options?: Array<KeapCustomFieldOptionInput>;
@@ -7946,7 +8501,7 @@ export type KeapOperationInputs = {
 	};
 	'opportunities.updateCustomFieldGroup': {
 		group_id: string;
-		/** Comma-separated list of fields to update */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask: Array<'name' | 'tab_id' | 'order'>;
 		name?: string;
 		order?: number;
@@ -7954,14 +8509,14 @@ export type KeapOperationInputs = {
 	};
 	'opportunities.updateCustomFieldTab': {
 		tab_id: string;
-		/** Comma-separated list of fields to update */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask: Array<'name' | 'order'>;
 		name?: string;
 		order?: number;
 	};
 	'opportunities.updateStage': {
 		stage_id: string;
-		/** An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask?: Array<
 			| 'name'
 			| 'order'
@@ -8185,7 +8740,16 @@ export type KeapOperationInputs = {
 		/** Filter to apply, allowed fields are: - (String) `id` - Allowable operators: "==","<=", "<", ">=", ">", "!=" - (List[String]) `ids` - (String) `product_id` - (String) `contact_id` - (String) `invoice_id` - (String) `invoice_xid` - (Boolean) `paid` - (String) `created_since_time` - (String)… */
 		filter?: string;
 		/** Attribute and direction to order items. One of the following fields: - `id` - `order_time` - `modification_time` One of the following directions: - `asc` - `desc` */
-		order_by?: string;
+		order_by?:
+			| 'id'
+			| 'id asc'
+			| 'id desc'
+			| 'order_time'
+			| 'order_time asc'
+			| 'order_time desc'
+			| 'modification_time'
+			| 'modification_time asc'
+			| 'modification_time desc';
 		/** Total number of items to return per page */
 		page_size?: number;
 		/** Page token */
@@ -8200,7 +8764,28 @@ export type KeapOperationInputs = {
 		/** Filter to apply, allowed fields are: - (String) `invoice_id` - (String) `payment_id` - (String) `amount` - (String) `pay_status` - (Boolean) `skip_commission` You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form… */
 		filter?: string;
 		/** Attribute and direction to order items. One of the following fields: - `invoice_id` - `payment_id` - `amount` - `pay_time` - `pay_status` - `skip_commission` - `last_updated_time` One of the following directions: - `asc` - `desc` */
-		order_by?: string;
+		order_by?:
+			| 'invoice_id'
+			| 'invoice_id asc'
+			| 'invoice_id desc'
+			| 'payment_id'
+			| 'payment_id asc'
+			| 'payment_id desc'
+			| 'amount'
+			| 'amount asc'
+			| 'amount desc'
+			| 'pay_time'
+			| 'pay_time asc'
+			| 'pay_time desc'
+			| 'pay_status'
+			| 'pay_status asc'
+			| 'pay_status desc'
+			| 'skip_commission'
+			| 'skip_commission asc'
+			| 'skip_commission desc'
+			| 'last_updated_time'
+			| 'last_updated_time asc'
+			| 'last_updated_time desc';
 		order_id: string;
 		/** Total number of items to return per page */
 		page_size?: number;
@@ -8223,7 +8808,7 @@ export type KeapOperationInputs = {
 	};
 	'orders.update': {
 		order_id: string;
-		/** An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask?: Array<
 			| 'contact_id'
 			| 'order_items'
@@ -8287,7 +8872,7 @@ export type KeapOperationInputs = {
 	};
 	'orders.updateCustomField': {
 		custom_field_id: string;
-		/** An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask?: Array<'group_id' | 'label' | 'options'>;
 		label?: string;
 		options?: Array<KeapCustomFieldOptionInput>;
@@ -8295,7 +8880,7 @@ export type KeapOperationInputs = {
 	};
 	'orders.updateCustomFieldGroup': {
 		group_id: string;
-		/** Comma-separated list of fields to update */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask: Array<'name' | 'tab_id' | 'order'>;
 		name?: string;
 		order?: number;
@@ -8303,7 +8888,7 @@ export type KeapOperationInputs = {
 	};
 	'orders.updateCustomFieldTab': {
 		tab_id: string;
-		/** Comma-separated list of fields to update */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask: Array<'name' | 'order'>;
 		name?: string;
 		order?: number;
@@ -8311,7 +8896,7 @@ export type KeapOperationInputs = {
 	'orders.updateItem': {
 		order_id: string;
 		order_item_id: string;
-		/** An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask?: Array<
 			| 'name'
 			| 'description'
@@ -8354,7 +8939,7 @@ export type KeapOperationInputs = {
 	'orders.updatePayment': {
 		order_id: string;
 		payment_id: string;
-		/** An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask?: Array<
 			| 'external_source'
 			| 'external_source_value'
@@ -8392,7 +8977,19 @@ export type KeapOperationInputs = {
 		/** Filter to apply, allowed fields are: - (String) `payment_method_id` - (String) `credit_card_id` - (String) `contact_id` - (String) `merchant_account_id` - (String) `since_time` - (String) `until_time` You will need to apply the `==` operator to check the equality of one of the filters with your… */
 		filter?: string;
 		/** Attribute and direction to order items. One of the following fields: - `payment_method_id` - `created_time` - `contact_id` - `merchant_account_id` One of the following directions: - `desc` - `asc` */
-		order_by?: string;
+		order_by?:
+			| 'payment_method_id'
+			| 'payment_method_id desc'
+			| 'payment_method_id asc'
+			| 'created_time'
+			| 'created_time desc'
+			| 'created_time asc'
+			| 'contact_id'
+			| 'contact_id desc'
+			| 'contact_id asc'
+			| 'merchant_account_id'
+			| 'merchant_account_id desc'
+			| 'merchant_account_id asc';
 		/** Total number of items to return per page */
 		page_size?: number;
 		/** Page token */
@@ -8443,7 +9040,7 @@ export type KeapOperationInputs = {
 	'pipelineStages.update': {
 		/** the entity identifier */
 		id: string;
-		/** the fields to update */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask: Array<string>;
 		/** The name of the stage. */
 		name: string | null;
@@ -8580,7 +9177,7 @@ export type KeapOperationInputs = {
 	'pipelines.update': {
 		/** the entity identifier */
 		id: string;
-		/** the fields to update */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask: Array<string>;
 		/** The name of the pipeline. */
 		name: string;
@@ -8730,25 +9327,28 @@ export type KeapOperationInputs = {
 		/** Filter to apply, allowed fields are: - (String) `product_id` - (String) `name` - Wildcard matching allowed - (Number) `product_category_id` - supports comparison operators: `==`,`!=`, `>`, `<`, `>=`, `<=` You will need to apply the `==` operator to check the equality of one of the filters with… */
 		filter?: string;
 		/** Attribute and direction to order items. One of the following fields: - `id` One of the following directions: - `asc` - `desc` */
-		order_by?: string;
+		order_by?: 'id' | 'id asc' | 'id desc';
 		/** Total number of items to return per page */
 		page_size?: number;
 		/** Page token */
 		page_token?: string;
 	};
 	'productCategories.listAssignedProducts': {
-		/** Filter to apply, allowed fields are: - (List[String]) `product_ids` - (List[String]) `product_category_ids` */
+		/** Filter to apply, allowed fields are: - (List[String]) `product_ids` - (List[String]) `product_category_ids` The plugin refuses a term on any other field. */
 		filter?: string;
 		/** Page token */
 		page_token?: string;
 		/** Attribute and direction to order items. One of the following fields: - `product_category_id` One of the following directions: - `asc` - `desc` */
-		order_by?: string;
+		order_by?:
+			| 'product_category_id'
+			| 'product_category_id asc'
+			| 'product_category_id desc';
 		/** Total number of items to return per page */
 		page_size?: number;
 	};
 	'productCategories.update': {
 		category_id: string;
-		/** An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask?: Array<'name' | 'display_order_index' | 'parent_category_id'>;
 		/** The category name */
 		name?: string;
@@ -8787,10 +9387,10 @@ export type KeapOperationInputs = {
 		id: string;
 	};
 	'productInterestBundles.list': {
-		/** Filter to apply, allowed fields are: - (String) `name` */
+		/** Filter to apply, allowed fields are: - (String) `name` The plugin refuses a term on any other field. */
 		filter?: string;
 		/** Attribute and direction to order items. One of the following fields: - `name` One of the following directions: - `asc` - `desc` */
-		order_by?: string;
+		order_by?: 'name' | 'name asc' | 'name desc';
 		/** Total number of items to return per page */
 		page_size?: number;
 		/** Page token */
@@ -8798,7 +9398,7 @@ export type KeapOperationInputs = {
 	};
 	'productInterestBundles.update': {
 		id: string;
-		/** An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask?: Array<'name' | 'description'>;
 		/** Product interest bundle name */
 		name?: string;
@@ -8808,7 +9408,7 @@ export type KeapOperationInputs = {
 	'productInterestBundles.updateInterest': {
 		id: string;
 		interest_id: string;
-		/** An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask?: Array<'quantity' | 'price' | 'discount_percent'>;
 		/** The price per unit of the product. */
 		price?: number;
@@ -8960,7 +9560,16 @@ export type KeapOperationInputs = {
 		/** Filter to apply, allowed fields are: - (String) `name` - Wildcard matching allowed - (String) `sku` - Wildcard matching allowed - (String) `description` - Wildcard matching allowed - (String) `short_description` - Wildcard matching allowed - (String) `product_id` - supports comparison operators:… */
 		filter?: string;
 		/** Attribute and direction to order items. One of the following fields: - `name` - `sku` - `last_updated_time` One of the following directions: - `asc` - `desc` */
-		order_by?: string;
+		order_by?:
+			| 'name'
+			| 'name asc'
+			| 'name desc'
+			| 'sku'
+			| 'sku asc'
+			| 'sku desc'
+			| 'last_updated_time'
+			| 'last_updated_time asc'
+			| 'last_updated_time desc';
 		/** Total number of items to return per page */
 		page_size?: number;
 		/** Page token */
@@ -8974,7 +9583,13 @@ export type KeapOperationInputs = {
 		/** Filter to apply, allowed fields are: - (Boolean) `active`: true or false - (BillingCycle) `cycle_type`: DAILY, WEEKLY, MONTHLY, YEARLY You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. For the filters… */
 		filter?: string;
 		/** Attribute and direction to order items. One of the following fields: - `id` - `product_id` One of the following directions: - `asc` - `desc` */
-		order_by?: string;
+		order_by?:
+			| 'id'
+			| 'id asc'
+			| 'id desc'
+			| 'product_id'
+			| 'product_id asc'
+			| 'product_id desc';
 		/** Total number of items to return per page */
 		page_size?: number;
 		/** Page token */
@@ -8982,10 +9597,18 @@ export type KeapOperationInputs = {
 		/** product_id */
 		product_id: string;
 	};
+	'products.listSync': {
+		/** The `sync_token` of the last answer. Leave it out on the first call. */
+		sync_token?: string;
+		/** How many products to return. */
+		limit?: number;
+		/** How many products to skip. */
+		offset?: number;
+	};
 	'products.update': {
 		/** product_id */
 		product_id: string;
-		/** An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask?: Array<
 			| 'active'
 			| 'name'
@@ -9055,7 +9678,7 @@ export type KeapOperationInputs = {
 		product_id: string;
 		/** product_option_id */
 		product_option_id: string;
-		/** An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask?: Array<
 			| 'option_label'
 			| 'display_order'
@@ -9096,7 +9719,7 @@ export type KeapOperationInputs = {
 		product_option_id: string;
 		/** item_id */
 		item_id: string;
-		/** An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask?: Array<
 			'item_label' | 'item_code' | 'item_display_order' | 'price_adjustment'
 		>;
@@ -9114,7 +9737,7 @@ export type KeapOperationInputs = {
 		product_id: string;
 		/** subscription_plan_id */
 		subscription_plan_id: string;
-		/** An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask?: Array<
 			| 'active'
 			| 'allow_prorating'
@@ -9163,7 +9786,13 @@ export type KeapOperationInputs = {
 		/** Page token */
 		page_token?: string;
 		/** Attribute and direction to order items. One of the following fields: - `id` - `referral_time` One of the following directions: - `asc` - `desc` */
-		order_by?: string;
+		order_by?:
+			| 'id'
+			| 'id asc'
+			| 'id desc'
+			| 'referral_time'
+			| 'referral_time asc'
+			| 'referral_time desc';
 		/** Total number of items to return per page */
 		page_size?: number;
 	};
@@ -9179,7 +9808,13 @@ export type KeapOperationInputs = {
 		/** Filter to apply, allowed fields are: - (String) `name` - (DateTime) `since_created_time` - (DateTime) `until_created_time` You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. For the filters listed above,… */
 		filter?: string;
 		/** Attribute and direction to order items. One of the following fields: - `name` - `created_time` One of the following directions: - `asc` - `desc` */
-		order_by?: string;
+		order_by?:
+			| 'name'
+			| 'name asc'
+			| 'name desc'
+			| 'created_time'
+			| 'created_time asc'
+			| 'created_time desc';
 		/** Total number of items to return per page */
 		page_size?: number;
 		/** Page token */
@@ -9197,13 +9832,29 @@ export type KeapOperationInputs = {
 		/** `fields` of the runReportRequest. */
 		fields?: string;
 	};
+	'sales.getTransaction': {
+		/** The transaction id. */
+		transactionId: number;
+	};
 	'sales.listPayments': {
 		/** Filter to apply, allowed fields are: - (String) `id` - Allowable operators: "==",">",">=","<","<=" - (List[String]) `ids` - (String) `amount` - Allowable operators: "==","<=", "<", ">=", ">", "!=" - (String) `order_id` - (List[String]) `order_ids` - (String) `contact_id` - (String) `since_time`… */
 		filter?: string;
 		/** Page token */
 		page_token?: string;
 		/** Attribute and direction to order items. One of the following fields: - `id` - `amount` - `payment_time` - `contact_id` One of the following directions: - `asc` - `desc` */
-		order_by?: string;
+		order_by?:
+			| 'id'
+			| 'id asc'
+			| 'id desc'
+			| 'amount'
+			| 'amount asc'
+			| 'amount desc'
+			| 'payment_time'
+			| 'payment_time asc'
+			| 'payment_time desc'
+			| 'contact_id'
+			| 'contact_id asc'
+			| 'contact_id desc';
 		/** Total number of items to return per page */
 		page_size?: number;
 	};
@@ -9213,7 +9864,16 @@ export type KeapOperationInputs = {
 		/** Page token */
 		page_token?: string;
 		/** Attribute and direction to order items. One of the following fields: - `amount` - `transaction_time` - `contact_id` One of the following directions: - `asc` - `desc` */
-		order_by?: string;
+		order_by?:
+			| 'amount'
+			| 'amount asc'
+			| 'amount desc'
+			| 'transaction_time'
+			| 'transaction_time asc'
+			| 'transaction_time desc'
+			| 'contact_id'
+			| 'contact_id asc'
+			| 'contact_id desc';
 		/** Total number of items to return per page */
 		page_size?: number;
 	};
@@ -9351,7 +10011,19 @@ export type KeapOperationInputs = {
 		/** Filter to apply, allowed fields are: - (String) `contact_id` - (String) `subscription_plan_id` - (String) `status` - (String) `id` - Allowable operators: "==", "<=", "<", ">=", ">", "!=" - (String) `billing_amount` - Allowable operators: "==", "<=", "<", ">=", ">", "!=" - (List[String]) `ids` -… */
 		filter?: string;
 		/** Attribute and direction to order items. One of the following fields: - `id` - `contact_id` - `subscription_plan_id` - `modification_time` One of the following directions: - `asc` - `desc` */
-		order_by?: string;
+		order_by?:
+			| 'id'
+			| 'id asc'
+			| 'id desc'
+			| 'contact_id'
+			| 'contact_id asc'
+			| 'contact_id desc'
+			| 'subscription_plan_id'
+			| 'subscription_plan_id asc'
+			| 'subscription_plan_id desc'
+			| 'modification_time'
+			| 'modification_time asc'
+			| 'modification_time desc';
 		/** Total number of items to return per page */
 		page_size?: number;
 		/** Page token */
@@ -9364,7 +10036,7 @@ export type KeapOperationInputs = {
 	'subscriptions.listCustomFieldTabs': Record<string, never>;
 	'subscriptions.update': {
 		subscription_id: string;
-		/** An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask?: Array<
 			| 'contact_id'
 			| 'subscription_plan_id'
@@ -9433,7 +10105,7 @@ export type KeapOperationInputs = {
 	};
 	'subscriptions.updateCustomField': {
 		custom_field_id: string;
-		/** An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask?: Array<'group_id' | 'label' | 'options'>;
 		label?: string;
 		options?: Array<KeapCustomFieldOptionInput>;
@@ -9441,7 +10113,7 @@ export type KeapOperationInputs = {
 	};
 	'subscriptions.updateCustomFieldGroup': {
 		group_id: string;
-		/** Comma-separated list of fields to update */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask: Array<'name' | 'tab_id' | 'order'>;
 		name?: string;
 		order?: number;
@@ -9449,7 +10121,7 @@ export type KeapOperationInputs = {
 	};
 	'subscriptions.updateCustomFieldTab': {
 		tab_id: string;
-		/** Comma-separated list of fields to update */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask: Array<'name' | 'order'>;
 		name?: string;
 		order?: number;
@@ -9495,7 +10167,16 @@ export type KeapOperationInputs = {
 		/** Filter to apply, allowed fields are: - (String) `name` - (String) `description` - (String) `category_id` - (String) `tag_ids` - (String) `since_create_time` - (String) `until_create_time` - (String) `since_update_time` - (String) `until_update_time` You will need to apply the `==` operator to… */
 		filter?: string;
 		/** Attribute and direction to order items. One of the following fields: - `name` - `create_time` - `update_time` One of the following directions: - `asc` - `desc` */
-		order_by?: string;
+		order_by?:
+			| 'name'
+			| 'name asc'
+			| 'name desc'
+			| 'create_time'
+			| 'create_time asc'
+			| 'create_time desc'
+			| 'update_time'
+			| 'update_time asc'
+			| 'update_time desc';
 		/** Total number of items to return per page */
 		page_size?: number;
 		/** Page token */
@@ -9505,7 +10186,16 @@ export type KeapOperationInputs = {
 		/** Filter to apply, allowed fields are: - (String) `name` - (String) `description` - (String) `since_create_time` - (String) `until_create_time` - (String) `since_update_time` - (String) `until_update_time` You will need to apply the `==` operator to check the equality of one of the filters with… */
 		filter?: string;
 		/** Attribute and direction to order items. One of the following fields: - `name` - `create_time` - `update_time` One of the following directions: - `asc` - `desc` */
-		order_by?: string;
+		order_by?:
+			| 'name'
+			| 'name asc'
+			| 'name desc'
+			| 'create_time'
+			| 'create_time asc'
+			| 'create_time desc'
+			| 'update_time'
+			| 'update_time asc'
+			| 'update_time desc';
 		/** Total number of items to return per page */
 		page_size?: number;
 		/** Page token */
@@ -9515,7 +10205,16 @@ export type KeapOperationInputs = {
 		/** Filter to apply, allowed fields are: - (String) `company_name` - (String) `email` - (String) `since_applied_time` - (String) `until_applied_time` You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. If NONE is… */
 		filter?: string;
 		/** Attribute and direction to order items. One of the following fields: - `company_name` - `email` - `applied_time` One of the following directions: - `asc` - `desc` */
-		order_by?: string;
+		order_by?:
+			| 'company_name'
+			| 'company_name asc'
+			| 'company_name desc'
+			| 'email'
+			| 'email asc'
+			| 'email desc'
+			| 'applied_time'
+			| 'applied_time asc'
+			| 'applied_time desc';
 		/** Total number of items to return per page */
 		page_size?: number;
 		/** Page token */
@@ -9523,7 +10222,7 @@ export type KeapOperationInputs = {
 		tag_id: string;
 	};
 	'tags.listContactAssociations': {
-		/** Filter to apply (at least one is required). Allowed fields: - (List[String]) `tag_ids` (max 100) - (ISO-8601) `since_applied_time` - (ISO-8601) `until_applied_time` */
+		/** Filter to apply (at least one is required). Allowed fields: - (List[String]) `tag_ids` (max 100) - (ISO-8601) `since_applied_time` - (ISO-8601) `until_applied_time` The plugin refuses a term on any other field. */
 		filter?: string;
 		/** Page token */
 		page_token?: string;
@@ -9536,7 +10235,19 @@ export type KeapOperationInputs = {
 		/** Filter to apply, allowed fields are: - (String) `given_name` - (String) `family_name` - (String) `email` - (String) `since_applied_time` - (String) `until_applied_time` You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded… */
 		filter?: string;
 		/** Attribute and direction to order items. One of the following fields: - `given_name` - `family_name` - `email` - `applied_time` One of the following directions: - `asc` - `desc` */
-		order_by?: string;
+		order_by?:
+			| 'given_name'
+			| 'given_name asc'
+			| 'given_name desc'
+			| 'family_name'
+			| 'family_name asc'
+			| 'family_name desc'
+			| 'email'
+			| 'email asc'
+			| 'email desc'
+			| 'applied_time'
+			| 'applied_time asc'
+			| 'applied_time desc';
 		/** Total number of items to return per page */
 		page_size?: number;
 		/** Page token */
@@ -9550,7 +10261,7 @@ export type KeapOperationInputs = {
 	};
 	'tags.update': {
 		tag_id: string;
-		/** An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask?: Array<'name' | 'description' | 'category'>;
 		/** Name of the tag, up to 255 characters will be saved */
 		name?: string;
@@ -9561,7 +10272,7 @@ export type KeapOperationInputs = {
 	};
 	'tags.updateCategory': {
 		tag_category_id: string;
-		/** An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask?: Array<'name' | 'description'>;
 		/** The name of the tag category, must be unique */
 		name?: string;
@@ -9574,13 +10285,25 @@ export type KeapOperationInputs = {
 		/** Page token */
 		page_token?: string;
 		/** Attribute and direction to order items. One of the following fields: - `start_time` - `end_time` - `create_time` - `update_time` One of the following directions: - `asc` - `desc` Example: `order_by=start_time asc` If omitted, appointments are returned in a stable default order (ascending by… */
-		order_by?: string;
+		order_by?:
+			| 'start_time'
+			| 'start_time asc'
+			| 'start_time desc'
+			| 'end_time'
+			| 'end_time asc'
+			| 'end_time desc'
+			| 'create_time'
+			| 'create_time asc'
+			| 'create_time desc'
+			| 'update_time'
+			| 'update_time asc'
+			| 'update_time desc';
 		/** Total number of items to return per page */
 		page_size?: number;
 	};
 	'tasks.create': {
 		/** Comma-delimited list of optional Task properties to include in the response. Allowed values: custom_fields */
-		fields?: Array<string>;
+		fields?: Array<'custom_fields'>;
 		/** Task title */
 		title?: string;
 		/** Task description */
@@ -9596,17 +10319,7 @@ export type KeapOperationInputs = {
 		/** Due date/time (ISO-8601) */
 		due_time?: string;
 		/** Value in minutes before start_date to show pop-up reminder. */
-		remind_time_mins?:
-			| '5'
-			| '10'
-			| '15'
-			| '30'
-			| '60'
-			| '120'
-			| '240'
-			| '480'
-			| '1440'
-			| '2880';
+		remind_time_mins?: 5 | 10 | 15 | 30 | 60 | 120 | 240 | 480 | 1440 | 2880;
 		/** Assigned user ID */
 		assigned_to_user_id: string;
 		/** Associated contact ID */
@@ -9673,7 +10386,7 @@ export type KeapOperationInputs = {
 	'tasks.get': {
 		task_id: string;
 		/** Comma-delimited list of optional Task properties to include in the response. Allowed values: custom_fields */
-		fields?: Array<string>;
+		fields?: Array<'custom_fields'>;
 	};
 	'tasks.getCustomFieldGroup': {
 		group_id: string;
@@ -9686,13 +10399,25 @@ export type KeapOperationInputs = {
 		/** Filter to apply, allowed fields are: - (String) `contact_id` - (String) `has_due_date` - (String) `is_completed` - (String) `user_id` - (String) `opportunity_id` - (String) `task_ids` - (String) `priority` — one of `CRITICAL`, `ESSENTIAL`, `NONESSENTIAL` - (String) `since_time` - (String)… */
 		filter?: string;
 		/** Attribute and direction to order items. One of the following fields: - `id` - `create_time` - `due_time` - `update_time` One of the following directions: - `asc` - `desc` */
-		order_by?: string;
+		order_by?:
+			| 'id'
+			| 'id asc'
+			| 'id desc'
+			| 'create_time'
+			| 'create_time asc'
+			| 'create_time desc'
+			| 'due_time'
+			| 'due_time asc'
+			| 'due_time desc'
+			| 'update_time'
+			| 'update_time asc'
+			| 'update_time desc';
 		/** Total number of items to return per page */
 		page_size?: number;
 		/** Page token */
 		page_token?: string;
 		/** Comma-delimited list of optional Task properties to include in the response. Allowed values: custom_fields */
-		fields?: Array<string>;
+		fields?: Array<'custom_fields'>;
 	};
 	'tasks.listCustomFieldGroups': {
 		/** Optional tab id to scope groups to a single tab */
@@ -9701,7 +10426,7 @@ export type KeapOperationInputs = {
 	'tasks.listCustomFieldTabs': Record<string, never>;
 	'tasks.update': {
 		task_id: string;
-		/** An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask?: Array<
 			| 'id'
 			| 'title'
@@ -9720,7 +10445,7 @@ export type KeapOperationInputs = {
 			| 'custom_fields'
 		>;
 		/** Comma-delimited list of optional Task properties to include in the response. Allowed values: custom_fields */
-		fields?: Array<string>;
+		fields?: Array<'custom_fields'>;
 		/** Task title */
 		title?: string;
 		/** Task description */
@@ -9736,17 +10461,7 @@ export type KeapOperationInputs = {
 		/** Due date/time (ISO-8601) */
 		due_time?: string;
 		/** Value in minutes before start_date to show pop-up reminder. */
-		remind_time_mins?:
-			| '5'
-			| '10'
-			| '15'
-			| '30'
-			| '60'
-			| '120'
-			| '240'
-			| '480'
-			| '1440'
-			| '2880';
+		remind_time_mins?: 5 | 10 | 15 | 30 | 60 | 120 | 240 | 480 | 1440 | 2880;
 		/** Assigned user ID */
 		assigned_to_user_id?: string;
 		/** Associated contact ID */
@@ -9760,7 +10475,7 @@ export type KeapOperationInputs = {
 	};
 	'tasks.updateCustomField': {
 		custom_field_id: string;
-		/** An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask?: Array<'group_id' | 'label' | 'options'>;
 		label?: string;
 		options?: Array<KeapCustomFieldOptionInput>;
@@ -9768,7 +10483,7 @@ export type KeapOperationInputs = {
 	};
 	'tasks.updateCustomFieldGroup': {
 		group_id: string;
-		/** Comma-separated list of fields to update */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask: Array<'name' | 'tab_id' | 'order'>;
 		name?: string;
 		order?: number;
@@ -9776,7 +10491,7 @@ export type KeapOperationInputs = {
 	};
 	'tasks.updateCustomFieldTab': {
 		tab_id: string;
-		/** Comma-separated list of fields to update */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask: Array<'name' | 'order'>;
 		name?: string;
 		order?: number;
@@ -9801,14 +10516,20 @@ export type KeapOperationInputs = {
 		/** Filter to apply, allowed fields are: - (String) `email` - (String) `given_name` - (Boolean) `include_inactive` - (Boolean) `include_partners` - (Set[String]) `user_ids` You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded… */
 		filter?: string;
 		/** Attribute and direction to order items. One of the following fields: - `create_time` - `email` - `name` (sorts by family name / last name; uses User ID as tiebreaker for stable pagination) One of the following directions: - `asc` - `desc` */
-		order_by?: string;
+		order_by?:
+			| 'create_time'
+			| 'create_time asc'
+			| 'create_time desc'
+			| 'email'
+			| 'email asc'
+			| 'email desc';
 		/** Total number of items to return per page */
 		page_size?: number;
 		/** Page token */
 		page_token?: string;
 	};
 	'users.update': {
-		/** An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. */
+		/** The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. */
 		update_mask?: Array<
 			| 'address'
 			| 'company_name'
@@ -9850,7 +10571,19 @@ export type KeapOperationInputs = {
 		/** Filter to apply, allowed fields are: - (String) `name` - (String) `webform_type` - (String) `since_create_time` - (String) `until_create_time` - (String) `since_update_time` - (String) `until_update_time` You will need to apply the `==` operator to check the equality of one of the filters with… */
 		filter?: string;
 		/** Attribute and direction to order items. One of the following fields: - `name` - `webform_type` - `create_time` - `update_time` One of the following directions: - `asc` - `desc` */
-		order_by?: string;
+		order_by?:
+			| 'name'
+			| 'name asc'
+			| 'name desc'
+			| 'webform_type'
+			| 'webform_type asc'
+			| 'webform_type desc'
+			| 'create_time'
+			| 'create_time asc'
+			| 'create_time desc'
+			| 'update_time'
+			| 'update_time asc'
+			| 'update_time desc';
 		/** Total number of items to return per page */
 		page_size?: number;
 		/** Page token */
@@ -12574,6 +13307,63 @@ export type KeapOperationOutputs = {
 	'products.list': KeapListProductsResponseList;
 	'products.listOptions': KeapListProductOptionsResponse;
 	'products.listSubscriptionPlans': KeapListSubscriptionPlansResponse;
+	'products.listSync': {
+		product_statuses?: Array<{
+			status?: string | null;
+			product?: {
+				id?: number | null;
+				sku?: string | null;
+				url?: string | null;
+				status?: number | null;
+				product_name?: string | null;
+				product_desc?: string | null;
+				product_price?: number | null;
+				product_short_desc?: string | null;
+				subscription_only?: boolean | null;
+				product_options?: Array<{
+					id?: number | null;
+					name?: string | null;
+					label?: string | null;
+					required?: boolean | null;
+					type?: string | null;
+					values?: Array<{
+						id?: number | null;
+						label?: string | null;
+						sku?: string | null;
+						index?: number | null;
+						is_default?: boolean | null;
+						price_adjustment?: number | null;
+					}> | null;
+					min_chars?: number | null;
+					max_chars?: number | null;
+					allow_spaces?: boolean | null;
+					can_end_with_character?: boolean | null;
+					can_end_with_number?: boolean | null;
+					can_contain_character?: boolean | null;
+					can_contain_number?: boolean | null;
+					can_start_with_character?: boolean | null;
+					can_start_with_number?: boolean | null;
+					text_message?: string | null;
+					display_index?: number | null;
+				}> | null;
+				subscription_plans?: Array<{
+					id?: number | null;
+					cycle?: number | null;
+					frequency?: number | null;
+					url?: string | null;
+					active?: boolean | null;
+					subscription_plan_name?: string | null;
+					number_of_cycles?: number | null;
+					plan_price?: number | null;
+					subscription_plan_index?: number | null;
+				}> | null;
+			} | null;
+		}> | null;
+		count?: number | null;
+		next?: string | null;
+		previous?: string | null;
+		sync_token?: string | null;
+	};
 	'products.update': KeapRestV2ProductDetail;
 	'products.updateOption': KeapProductOption;
 	'products.updateOptionListItem': KeapProductOption;
@@ -12584,6 +13374,121 @@ export type KeapOperationOutputs = {
 	'reports.getModel': KeapReportModel;
 	'reports.list': KeapListReportsResponse;
 	'reports.run': KeapReportExecutionResult;
+	'sales.getTransaction': {
+		id?: number | null;
+		test?: boolean | null;
+		amount?: number | null;
+		currency?: string | null;
+		gateway?: string | null;
+		paymentDate?: string | null;
+		type?: string | null;
+		status?: string | null;
+		errors?: string | null;
+		orders?: Array<{
+			id?: number | null;
+			title?: string | null;
+			status?: string | null;
+			recurring?: boolean | null;
+			total?: number | null;
+			contact?: {
+				id?: number | null;
+				email?: string | null;
+				first_name?: string | null;
+				last_name?: string | null;
+				company_name?: string | null;
+				job_title?: string | null;
+			} | null;
+			notes?: string | null;
+			terms?: string | null;
+			order_type?: string | null;
+			source_type?: string | null;
+			creation_date?: string | null;
+			modification_date?: string | null;
+			order_date?: string | null;
+			lead_affiliate_id?: number | null;
+			sales_affiliate_id?: number | null;
+			total_paid?: number | null;
+			total_due?: number | null;
+			shipping_information?: {
+				id?: number | null;
+				first_name?: string | null;
+				middle_name?: string | null;
+				last_name?: string | null;
+				company?: string | null;
+				phone?: string | null;
+				street1?: string | null;
+				street2?: string | null;
+				city?: string | null;
+				state?: string | null;
+				zip?: string | null;
+				country?: string | null;
+				invoiceToCompany?: boolean | null;
+			} | null;
+			refund_total?: number | null;
+			allow_payment?: boolean | null;
+			allow_paypal?: boolean | null;
+			order_items?: Array<{
+				id?: number | null;
+				jobRecurringId?: number | null;
+				name?: string | null;
+				description?: string | null;
+				type?: string | null;
+				notes?: string | null;
+				quantity?: number | null;
+				cost?: number | null;
+				price?: number | null;
+				discount?: number | null;
+				specialId?: number | null;
+				specialAmount?: number | null;
+				specialPctOrAmt?: number | null;
+				product?: {
+					id?: number | null;
+					name?: string | null;
+					sku?: string | null;
+					description?: string | null;
+					shippable?: boolean | null;
+					taxable?: boolean | null;
+				} | null;
+				subscriptionPlan?: {
+					id?: number | null;
+					cycle?: number | null;
+					frequency?: number | null;
+					active?: boolean | null;
+					prorate?: boolean | null;
+					subscription_plan_name?: string | null;
+					number_of_cycles?: number | null;
+					plan_price?: number | null;
+					subscription_plan_index?: number | null;
+				} | null;
+			}> | null;
+			payment_plan?: {
+				auto_charge?: boolean | null;
+				credit_card_id?: number | null;
+				days_between_payments?: number | null;
+				initial_payment_amount?: number | null;
+				initial_payment_percent?: number | null;
+				initial_payment_date?: string | null;
+				number_of_payments?: number | null;
+				payment_gateway?: {
+					merchant_account_id?: number | null;
+					use_default?: boolean | null;
+					merchant_account_name?: string | null;
+				} | null;
+				plan_start_date?: string | null;
+				payment_method_id?: string | null;
+				max_charge_attempts?: number | null;
+				days_between_retries?: number | null;
+			} | null;
+			invoice_number?: number | null;
+			contact_id?: string | null;
+			product_id?: string | null;
+		}> | null;
+		contact_id?: number | null;
+		transaction_date?: string | null;
+		gateway_account_name?: string | null;
+		order_ids?: string | null;
+		collection_method?: string | null;
+	};
 	'sales.listPayments': KeapListPayments;
 	'sales.listTransactions': KeapListTransactions;
 	'sales.setDefaultMerchant': {

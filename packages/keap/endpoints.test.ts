@@ -166,7 +166,7 @@ describe('every operation', () => {
 						// also carries the tenant's webhook secret (vendor.test.ts).
 						const sentValue =
 							wire === 'hookUrl'
-								? `${String(value)}&secret=whsec-keap-test-81f2`
+								? `${String(value)}?secret=whsec-keap-test-81f2`
 								: value;
 						expect([wire, body[wire]]).toEqual([wire, sentValue]);
 					} else {

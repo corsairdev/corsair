@@ -1,7 +1,7 @@
 ---
 title: "Keap API: Products"
 sidebarTitle: "Products"
-description: "Keap API reference for Products: 22 `keap.api.*` operations with input and output types."
+description: "Keap API reference for Products: 23 `keap.api.*` operations with input and output types."
 ---
 
 <Info>
@@ -145,7 +145,7 @@ Creates a new product.
 **Risk:** `write`
 
 ```ts
-await corsair.keap.api.products.create({ name: 'Webinar attendees', price: 1250, short_description: 'Premium widget' });
+await corsair.keap.api.products.create({ name: 'Premium widget', price: 1250, short_description: 'Premium widget' });
 ```
 
 **Input**
@@ -1038,8 +1038,8 @@ await corsair.keap.api.products.list({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `filter` | `string` | No | Filter to apply, allowed fields are: - (String) `name` - Wildcard matching allowed - (String) `sku` - Wildcard matching allowed - (String) `description` - Wildcard matching allowed - (String) `short_description` - Wildcard matching allowed - (String) `product_id` - supports comparison operators: `==`, `>`, `<`, `>=`, `<=` - (List[String]) `product_ids` - accepts a comma-separated list of product IDs You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. For fields which allow wildcard matching, you may use the * wildcard character (or its encoded form %2A) for case-insensitive partial matching on text fields. Example of a valid pattern of wildcard usage: - `field==foo*` finds anything in `field` that begins with `foo` For the filters listed above, here are some examples: - `filter=name%3D%3Dtestsearch` - `filter=name%3D%3Dtest*` (starts with "test") - `filter=sku%3D%3Dtestsearch` - `filter=sku%3D%3DSKU*` (starts with "SKU") - `filter=product_id>5` (product ID greater than 5) - `filter=product_id>=10` (product ID greater than or equal to 10) - `filter=product_id%3D%3D42` (product ID equals 42) - `filter=product_ids%3D%3D1,2,3,4,5` (products with IDs 1, 2, 3, 4, or 5) - `filter=name%3D%3Dtestsearch%3Bsku%3D%3Dtestsearch` |
-| `order_by` | `string` | No | Attribute and direction to order items. One of the following fields: - `name` - `sku` - `last_updated_time` One of the following directions: - `asc` - `desc` |
+| `filter` | `string` | No | Filter to apply, allowed fields are: - (String) `name` - Wildcard matching allowed - (String) `sku` - Wildcard matching allowed - (String) `description` - Wildcard matching allowed - (String) `short_description` - Wildcard matching allowed - (String) `product_id` - supports comparison operators: `==`, `>`, `<`, `>=`, `<=` - (List[String]) `product_ids` - accepts a comma-separated list of product IDs You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. For fields which allow wildcard matching, you may use the * wildcard character (or its encoded form %2A) for case-insensitive partial matching on text fields. Example of a valid pattern of wildcard usage: - `field==foo*` finds anything in `field` that begins with `foo` For the filters listed above, here are some examples: - `filter=name%3D%3Dtestsearch` - `filter=name%3D%3Dtest*` (starts with "test") - `filter=sku%3D%3Dtestsearch` - `filter=sku%3D%3DSKU*` (starts with "SKU") - `filter=product_id>5` (product ID greater than 5) - `filter=product_id>=10` (product ID greater than or equal to 10) - `filter=product_id%3D%3D42` (product ID equals 42) - `filter=product_ids%3D%3D1,2,3,4,5` (products with IDs 1, 2, 3, 4, or 5) - `filter=name%3D%3Dtestsearch%3Bsku%3D%3Dtestsearch` The plugin refuses a term on any other field. |
+| `order_by` | `name \| name asc \| name desc \| sku \| sku asc \| sku desc \| last_updated_time \| last_updated_time asc \| last_updated_time desc` | No | Attribute and direction to order items. One of the following fields: - `name` - `sku` - `last_updated_time` One of the following directions: - `asc` - `desc` |
 | `page_size` | `number` | No | Total number of items to return per page |
 | `page_token` | `string` | No | Page token |
 
@@ -1210,8 +1210,8 @@ await corsair.keap.api.products.listSubscriptionPlans({ product_id: '12' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `filter` | `string` | No | Filter to apply, allowed fields are: - (Boolean) `active`: true or false - (BillingCycle) `cycle_type`: DAILY, WEEKLY, MONTHLY, YEARLY You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. For the filters listed above, here are some examples: - `filter=active%3D%3Dtrue` - `filter=cycle_type%3D%3DDAILY` - `filter=active%3D%3Dfalse%3Bcycle_type%3D%3DWEEKLY` |
-| `order_by` | `string` | No | Attribute and direction to order items. One of the following fields: - `id` - `product_id` One of the following directions: - `asc` - `desc` |
+| `filter` | `string` | No | Filter to apply, allowed fields are: - (Boolean) `active`: true or false - (BillingCycle) `cycle_type`: DAILY, WEEKLY, MONTHLY, YEARLY You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. For the filters listed above, here are some examples: - `filter=active%3D%3Dtrue` - `filter=cycle_type%3D%3DDAILY` - `filter=active%3D%3Dfalse%3Bcycle_type%3D%3DWEEKLY` The plugin refuses a term on any other field. |
+| `order_by` | `id \| id asc \| id desc \| product_id \| product_id asc \| product_id desc` | No | Attribute and direction to order items. One of the following fields: - `id` - `product_id` One of the following directions: - `asc` - `desc` |
 | `page_size` | `number` | No | Total number of items to return per page |
 | `page_token` | `string` | No | Page token |
 | `product_id` | `string` | Yes | product_id |
@@ -1251,11 +1251,106 @@ await corsair.keap.api.products.listSubscriptionPlans({ product_id: '12' });
 
 ---
 
+## listSync
+
+`products.listSync`
+
+Lists the products created, updated or deleted since an earlier call, with a `sync_token` to pass next time. Keap marks this v1 route deprecated, but v2 has no change feed for products.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.products.listSync({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sync_token` | `string` | No | The `sync_token` of the last answer. Leave it out on the first call. |
+| `limit` | `number` | No | How many products to return. |
+| `offset` | `number` | No | How many products to skip. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_statuses` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `sync_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="product_statuses full type">
+
+```text
+{
+  status?: string | null,
+  product?: {
+    id?: number | null,
+    sku?: string | null,
+    url?: string | null,
+    status?: number | null,
+    product_name?: string | null,
+    product_desc?: string | null,
+    product_price?: number | null,
+    product_short_desc?: string | null,
+    subscription_only?: boolean | null,
+    product_options?: {
+      id?: number | null,
+      name?: string | null,
+      label?: string | null,
+      required?: boolean | null,
+      type?: string | null,
+      values?: {
+        id?: number | null,
+        label?: string | null,
+        sku?: string | null,
+        index?: number | null,
+        is_default?: boolean | null,
+        price_adjustment?: number | null
+      }[] | null,
+      min_chars?: number | null,
+      max_chars?: number | null,
+      allow_spaces?: boolean | null,
+      can_end_with_character?: boolean | null,
+      can_end_with_number?: boolean | null,
+      can_contain_character?: boolean | null,
+      can_contain_number?: boolean | null,
+      can_start_with_character?: boolean | null,
+      can_start_with_number?: boolean | null,
+      text_message?: string | null,
+      display_index?: number | null
+    }[] | null,
+    subscription_plans?: {
+      id?: number | null,
+      cycle?: number | null,
+      frequency?: number | null,
+      url?: string | null,
+      active?: boolean | null,
+      subscription_plan_name?: string | null,
+      number_of_cycles?: number | null,
+      plan_price?: number | null,
+      subscription_plan_index?: number | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## update
 
 `products.update`
 
-Updates a product. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").
+Updates the product fields named in `update_mask`: name, SKU, price, description, shipping and tax settings.
 
 **Risk:** `write`
 
@@ -1272,7 +1367,7 @@ await corsair.keap.api.products.update({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `product_id` | `string` | Yes | product_id |
-| `update_mask` | `(active \| name \| description \| price \| sku \| shippable \| short_description \| subscription_only \| storefront_hidden \| weight \| taxable \| country_taxable \| city_taxable \| state_taxable \| inventory_limit \| out_of_stock_enabled \| email_for_inventory_notifications \| top_html \| bottom_html \| is_package \| needs_digital_delivery \| delivery_description)[]` | No | An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. |
+| `update_mask` | `(active \| name \| description \| price \| sku \| shippable \| short_description \| subscription_only \| storefront_hidden \| weight \| taxable \| country_taxable \| city_taxable \| state_taxable \| inventory_limit \| out_of_stock_enabled \| email_for_inventory_notifications \| top_html \| bottom_html \| is_package \| needs_digital_delivery \| delivery_description)[]` | No | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
 | `name` | `string` | No | Product name |
 | `sku` | `string` | No | Product SKU |
 | `price` | `number` | No | The product price. The value is in the currency's smallest unit. e.g. $12.50 is 1250. Must be greater than or equal to 0. |
@@ -1408,7 +1503,7 @@ await corsair.keap.api.products.update({
 
 `products.updateOption`
 
-Updates a product option. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").
+Updates a product option.
 
 **Risk:** `write`
 
@@ -1427,7 +1522,7 @@ await corsair.keap.api.products.updateOption({
 |------|------|----------|-------------|
 | `product_id` | `string` | Yes | product_id |
 | `product_option_id` | `string` | Yes | product_option_id |
-| `update_mask` | `(option_label \| display_order \| required \| minimum_characters \| maximum_characters \| allow_spaces \| only_starts_with \| only_ends_with \| only_contains \| error_message)[]` | No | An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. |
+| `update_mask` | `(option_label \| display_order \| required \| minimum_characters \| maximum_characters \| allow_spaces \| only_starts_with \| only_ends_with \| only_contains \| error_message)[]` | No | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
 | `required` | `boolean` | No | Whether this option is required for product purchase. |
 | `option_label` | `string` | No | The displayable name of the option (e.g. Size). Cannot be whitespace only. |
 | `display_order` | `number` | No | The order in which this option will be displayed among other options. Minimum is 0. Lower values indicate higher priority in order. |
@@ -1492,7 +1587,7 @@ await corsair.keap.api.products.updateOption({
 
 `products.updateOptionListItem`
 
-Updates a single product option value. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").
+Updates a single product option value.
 
 **Risk:** `write`
 
@@ -1513,7 +1608,7 @@ await corsair.keap.api.products.updateOptionListItem({
 | `product_id` | `string` | Yes | product_id |
 | `product_option_id` | `string` | Yes | product_option_id |
 | `item_id` | `string` | Yes | item_id |
-| `update_mask` | `(item_label \| item_code \| item_display_order \| price_adjustment)[]` | No | An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. |
+| `update_mask` | `(item_label \| item_code \| item_display_order \| price_adjustment)[]` | No | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
 | `item_label` | `string` | No | The displayable name of the option item. Cannot be whitespace only. |
 | `item_code` | `string` | No | An internal code (e.g. sku) to associate the item option. |
 | `item_display_order` | `number` | No | The order in which this item will be displayed among other items. Minimum is 0. Lower values indicate higher priority in order. |
@@ -1572,7 +1667,7 @@ await corsair.keap.api.products.updateOptionListItem({
 
 `products.updateSubscriptionPlan`
 
-Updates a Subscription Plan. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").
+Updates a Subscription Plan.
 
 **Risk:** `write`
 
@@ -1592,7 +1687,7 @@ await corsair.keap.api.products.updateSubscriptionPlan({
 |------|------|----------|-------------|
 | `product_id` | `string` | Yes | product_id |
 | `subscription_plan_id` | `string` | Yes | subscription_plan_id |
-| `update_mask` | `(active \| allow_prorating \| cycle_type \| display_order_index \| frequency \| plan_price \| total_cycles)[]` | No | An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. |
+| `update_mask` | `(active \| allow_prorating \| cycle_type \| display_order_index \| frequency \| plan_price \| total_cycles)[]` | No | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
 | `active` | `boolean` | No | Whether the subscription plan is active. |
 | `frequency` | `number` | No | The frequency of the subscription plan. Must be greater than 0. |
 | `allow_prorating` | `boolean` | No | Allow prorating of the subscription plan. |

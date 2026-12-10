@@ -9,6 +9,7 @@ import {
 	makeKeapRequest,
 	tryGetStoredKey,
 	withoutHookSecrets,
+	withoutSsns,
 } from '../client';
 import type { KeapContext } from '../index';
 import type { KeapOperationDefinition } from './manifest';
@@ -186,6 +187,9 @@ export function decodeMaybeEmpty(id: string, value: unknown): unknown {
 	if (!isBinaryResponse(value)) return value;
 	const text = new TextDecoder().decode(value.bytes);
 	if (text.trim().length === 0) return EMPTY;
+	if (/^\s*<(!doctype|html)/i.test(text)) {
+		throw new Error(`Keap ${id} answered with an HTML page, not JSON`);
+	}
 	try {
 		return JSON.parse(text);
 	} catch {
@@ -314,10 +318,13 @@ export function createKeapOperation<Id extends KeapOperationId>(
 		// A REST hook's URL carries the tenant's webhook secret (X60, X65): the agent never sees
 		// or chooses it, and Corsair's webhook route checks every delivery against it.
 		if (id === 'hooks.create' || id === 'hooks.update') {
+			const secret = await webhookSecretFor(ctx);
 			body.hookUrl = keapHookUrl(
 				String(body.hookUrl),
-				await webhookSecretFor(ctx),
+				secret,
+				ctx.tenantId ?? 'default',
 			);
+			request.secrets = [secret];
 		}
 		if (operation.request === 'json') {
 			request.body = operation.bodyField ? rawBody : body;
@@ -328,6 +335,22 @@ export function createKeapOperation<Id extends KeapOperationId>(
 		// A write Keap answered with a 2xx has landed: an answer of an unexpected shape is
 		// returned as it came instead of thrown, so the agent doesn't send it again (Y90).
 		const landed = operation.method !== 'GET';
+		/** A write that landed, handed back as it came with a note that says so (Y90). */
+		// `unknown` because the answer is Keap's, unparsed.
+		const asLanded = async (answer: unknown) => {
+			await logEventFromContext(
+				ctx,
+				'keap.operation',
+				{ operationId: id, unexpectedAnswer: true },
+				'completed',
+			);
+			// Safe: a landed write's answer is documented on the op as this wrapper.
+			return {
+				landed: true,
+				note: `Keap accepted ${id} with a 2xx, but its answer is not in the documented shape. It is returned as it came under \`answer\`; do not send the write again.`,
+				answer,
+			} as unknown as KeapOperationOutputs[Id];
+		};
 		// `unknown` because the response is untrusted until the output schema parses it.
 		let response: unknown;
 		if (operation.response === 'text') {
@@ -373,41 +396,48 @@ export function createKeapOperation<Id extends KeapOperationId>(
 			response =
 				answer === EMPTY ? { success: true } : { success: true, body: answer };
 		} else {
-			const result = await makeKeapRequest(ctx, request);
-			// Core hands back a non-JSON body as a string; an HTML page there is a
-			// proxy or login page, never a Keap answer.
-			if (
-				typeof result === 'string' &&
-				/^\s*<(!doctype|html)/i.test(result) &&
-				!landed
-			) {
-				throw new Error(`Keap ${id} answered with an HTML page, not JSON`);
+			// Every JSON route is read as bytes, so an empty 2xx (a 204, or a 200 with no body) is
+			// told apart from a body that isn't JSON: it is a success on every route (Y105).
+			request.responseType = 'binary';
+			const raw = await makeKeapRequest(ctx, request);
+			// `unknown` because the body is untrusted until it is decoded and parsed.
+			let result: unknown;
+			try {
+				result = decodeMaybeEmpty(id, raw);
+			} catch (error) {
+				if (!landed) throw error;
+				// The write landed; its answer isn't JSON (an HTML page, text). Keep a bounded copy.
+				return asLanded({
+					body: isBinaryResponse(raw)
+						? new TextDecoder().decode(raw.bytes).slice(0, 2000)
+						: raw,
+				});
 			}
-			if ((result === undefined || result === null) && !landed) {
+			// A bare JSON `null` holds no record: a read failed, a write landed all the same.
+			if (result === null && !landed) {
 				throw new Error(`Keap ${id} answered without a valid JSON body`);
 			}
-			response =
-				result === undefined || result === null
-					? { success: true }
-					: id.startsWith('hooks.')
-						? withoutHookSecrets(result)
-						: result;
+			if (result === EMPTY || result === null) {
+				await logEventFromContext(
+					ctx,
+					'keap.operation',
+					{ operationId: id },
+					'completed',
+				);
+				return { success: true } as unknown as KeapOperationOutputs[Id];
+			}
+			// Masks run first, so an answer handed back as it came (below) carries them too (Y110).
+			response = withoutSsns(
+				id.startsWith('hooks.') ? withoutHookSecrets(result) : result,
+			);
 		}
 
 		// The output schema is built from the documented response; a body that
 		// doesn't match it is an error, never replaced with a default.
 		const parsedOutput = getKeapOutputSchema(id).safeParse(response);
 		if (!parsedOutput.success) {
-			if (landed) {
-				await logEventFromContext(
-					ctx,
-					'keap.operation',
-					{ operationId: id, unexpectedAnswer: true },
-					'completed',
-				);
-				// The write landed: hand back Keap's answer as it came (Y90).
-				return response as KeapOperationOutputs[Id];
-			}
+			// The write landed: hand back Keap's (masked) answer as it came (Y90).
+			if (landed) return asLanded(response);
 			throw new Error(
 				`Keap ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,
 			);

@@ -532,7 +532,7 @@ await corsair.keap.api.companies.get({ company_id: '1' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `company_id` | `string` | Yes | — |
-| `fields` | `string[]` | No | Comma-delimited list of Company properties to include in the response. (Available fields are: `address`, `custom_fields`, `email_address`, `fax_number`, `phone_number`, `website`, `notes`) |
+| `fields` | `(address \| custom_fields \| email_address \| fax_number \| phone_number \| website \| notes)[]` | No | Comma-delimited list of Company properties to include in the response. (Available fields are: `address`, `custom_fields`, `email_address`, `fax_number`, `phone_number`, `website`, `notes`) |
 
 
 
@@ -777,7 +777,7 @@ await corsair.keap.api.companies.list({});
 |------|------|----------|-------------|
 | `fields` | `string[]` | No | Comma-delimited list of Company properties to include in the response. (Fields such as `notes`, `fax_number`, `address`, `email_address`, `phone_number`, `update_time`, `create_time` and `custom_fields` aren't included, by default.) |
 | `filter` | `string` | No | Filter to apply, allowed fields are: - (String) `company_name` - exact match on company name (equality only) - (String) `name` - company name with support for a wildcard at the end (e.g. `smith*`) - (String) `email` - exact match on email - (String) `city` - company city (Contact.City) with support for a prefix wildcard at the end (e.g. `Chan*`) - (String) `state` - company state/region (Contact.State) with support for a prefix wildcard at the end (e.g. `Ar*`) - (String) `since_time` - companies updated on or after this time - (String) `until_time` - companies updated on or before this time - (Number) `company_id` - supports comparison operators: `==`, `>`, `<`, `>=`, `<=` For equality filters, use the `==` operator in encoded form `%3D%3D`: - `filter=company_name%3D%3DCompany` - `filter=email%3D%3Dtest@gmail.com` - `filter=city%3D%3DChandler` - `filter=since_time%3D%3D2025-04-16T20:33:02.321Z` - `filter=until_time%3D%3D2025-08-16T20:33:02.321Z` For wildcard name/city/state search (prefix only, case-insensitive): - `filter=name%3D%3DAcme%2A` (starts with "Acme") - `filter=city%3D%3DChan%2A` (city starts with "Chan") - `filter=city%3D%3DChandler%3Bstate%3D%3DArizona` (combined city + state filter) For company_id comparison: - `filter=company_id%3E5` (company_id &gt; 5) - `filter=company_id%3E%3D10` (company_id &gt;= 10) Custom fields can be filtered by their field name (case-insensitive). A standard field above takes precedence over a custom field with the same name. The supported operators depend on the custom field's type: - Text-like fields (text, text area, name, email, phone, website, social security number) and single-value choice fields with text options (dropdown, radio, state): `==` only, with optional trailing wildcard (e.g. `Industry%3D%3DTech%2A`) - Yes/No and drilldown fields: `==` only - Numeric fields (whole number, decimal, currency, percent, year, month, day of week, user): `==`, `>`, `<`, `>=`, `<=` - Date fields: `==`, `>`, `<`, `>=`, `<=` using full ISO 8601 (same as `since_time`/`until_time`) - Multi-select fields: `==` matches records that contain the given option Examples (for a custom field named `Height`): - `filter=Height%3D%3DTall` - `filter=Height%3E100` Custom field filtering on non-indexed fields is supported but may be slower. |
-| `order_by` | `string` | No | Attribute and direction to order items. One of the following fields: - `id` - `create_time` - `name` - `email` One of the following directions: - `asc` - `desc` |
+| `order_by` | `id \| id asc \| id desc \| create_time \| create_time asc \| create_time desc \| name \| name asc \| name desc \| email \| email asc \| email desc` | No | Attribute and direction to order items. One of the following fields: - `id` - `create_time` - `name` - `email` One of the following directions: - `asc` - `desc` |
 | `page_size` | `number` | No | Total number of items to return per page |
 | `page_token` | `string` | No | Page token |
 
@@ -967,9 +967,9 @@ await corsair.keap.api.companies.listTags({ company_id: '1' });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `company_id` | `string` | Yes | Company identifier |
-| `filter` | `string` | No | Filter to apply, allowed fields are: - (String) `name` - (String) `description` - (String) `category_id` (use `category_id==NONE` to filter tags not assigned to any category) - (String) `since_applied_time` - (String) `until_applied_time` - (String) `since_create_time` - (String) `until_create_time` - (String) `since_update_time` - (String) `until_update_time` You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. For the filters listed above, here are some examples: - `filter=name%3D%3DCustomer` - `filter=category_id%3D%3D123` - `filter=category_id%3D%3DNONE` - `filter=since_applied_time%3D%3D2025-04-16T20:33:02.321Z;until_applied_time%3D%3D2025-08-16T20:33:02.321Z;` |
+| `filter` | `string` | No | Filter to apply, allowed fields are: - (String) `name` - (String) `description` - (String) `category_id` (use `category_id==NONE` to filter tags not assigned to any category) - (String) `since_applied_time` - (String) `until_applied_time` - (String) `since_create_time` - (String) `until_create_time` - (String) `since_update_time` - (String) `until_update_time` You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. For the filters listed above, here are some examples: - `filter=name%3D%3DCustomer` - `filter=category_id%3D%3D123` - `filter=category_id%3D%3DNONE` - `filter=since_applied_time%3D%3D2025-04-16T20:33:02.321Z;until_applied_time%3D%3D2025-08-16T20:33:02.321Z;` The plugin refuses a term on any other field. |
 | `page_token` | `string` | No | Page token |
-| `order_by` | `string` | No | Attribute and direction to order items. One of the following fields: - `name` - `create_time` - `update_time` - `applied_time` - `category_id` One of the following directions: - `asc` - `desc` |
+| `order_by` | `name \| name asc \| name desc \| create_time \| create_time asc \| create_time desc \| update_time \| update_time asc \| update_time desc \| applied_time \| applied_time asc \| applied_time desc \| category_id \| category_id asc \| category_id desc` | No | Attribute and direction to order items. One of the following fields: - `name` - `create_time` - `update_time` - `applied_time` - `category_id` One of the following directions: - `asc` - `desc` |
 | `page_size` | `number` | No | Total number of items to return per page |
 
 
@@ -1041,7 +1041,7 @@ await corsair.keap.api.companies.removeTag({ company_id: '1', tag_id: '91' });
 
 `companies.update`
 
-Updates a Company with the values provided in the request. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped"). Can opt an email address in: an `opt_in_reason` marks the address marketable, even one that had opted out, so Keap may send it marketing email. `is_opt_in` and `email_opt_status` set the same.
+Updates a Company with the values provided in the request. Can opt an email address in: an `opt_in_reason` marks the address marketable, even one that had opted out, so Keap may send it marketing email. `is_opt_in` and `email_opt_status` set the same.
 
 **Risk:** `destructive`
 
@@ -1058,7 +1058,7 @@ await corsair.keap.api.companies.update({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `company_id` | `string` | Yes | — |
-| `update_mask` | `(id \| company_name \| address \| phone_number \| fax_number \| email_address \| notes \| website \| custom_fields \| create_time \| update_time \| anniversary_date \| assistant_name \| assistant_phone \| billing_information \| birth_date \| contact_type \| first_name \| job_title \| last_name \| middle_name \| preferred_name \| owner_id \| referral_code \| spouse_name \| suffix \| title \| account_id \| created_by \| groups \| last_updated_by)[]` | No | An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. |
+| `update_mask` | `(id \| company_name \| address \| phone_number \| fax_number \| email_address \| notes \| website \| custom_fields \| create_time \| update_time \| anniversary_date \| assistant_name \| assistant_phone \| billing_information \| birth_date \| contact_type \| first_name \| job_title \| last_name \| middle_name \| preferred_name \| owner_id \| referral_code \| spouse_name \| suffix \| title \| account_id \| created_by \| groups \| last_updated_by)[]` | No | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
 | `address` | `object` | No | — |
 | `notes` | `string` | No | Notes about the company |
 | `website` | `string` | No | The company's website URL |
@@ -1266,7 +1266,7 @@ await corsair.keap.api.companies.update({
 
 `companies.updateCustomField`
 
-Updates a custom field of the specified type and options to the Company object. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").
+Updates a custom field of the specified type and options to the Company object.
 
 **Risk:** `write`
 
@@ -1283,7 +1283,7 @@ await corsair.keap.api.companies.updateCustomField({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `custom_field_id` | `string` | Yes | — |
-| `update_mask` | `(group_id \| label \| options)[]` | No | An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. |
+| `update_mask` | `(group_id \| label \| options)[]` | No | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
 | `label` | `string` | No | — |
 | `options` | `object[]` | No | — |
 | `group_id` | `string` | Yes | — |
@@ -1336,7 +1336,7 @@ await corsair.keap.api.companies.updateCustomField({
 
 `companies.updateCustomFieldGroup`
 
-Updates an existing custom field group. Only fields listed in `update_mask` are applied. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").
+Updates an existing custom field group. Only fields listed in `update_mask` are applied.
 
 **Risk:** `write`
 
@@ -1352,7 +1352,7 @@ await corsair.keap.api.companies.updateCustomFieldGroup({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `group_id` | `string` | Yes | — |
-| `update_mask` | `(name \| tab_id \| order)[]` | Yes | Comma-separated list of fields to update |
+| `update_mask` | `(name \| tab_id \| order)[]` | Yes | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
 | `name` | `string` | No | — |
 | `order` | `number` | No | — |
 | `tab_id` | `string` | No | — |
@@ -1377,7 +1377,7 @@ await corsair.keap.api.companies.updateCustomFieldGroup({
 
 `companies.updateCustomFieldTab`
 
-Updates an existing custom field tab. Only fields listed in `update_mask` are applied. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").
+Updates an existing custom field tab. Only fields listed in `update_mask` are applied.
 
 **Risk:** `write`
 
@@ -1393,7 +1393,7 @@ await corsair.keap.api.companies.updateCustomFieldTab({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `tab_id` | `string` | Yes | — |
-| `update_mask` | `(name \| order)[]` | Yes | Comma-separated list of fields to update |
+| `update_mask` | `(name \| order)[]` | Yes | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
 | `name` | `string` | No | — |
 | `order` | `number` | No | — |
 

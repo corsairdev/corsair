@@ -1,7 +1,7 @@
 ---
 title: "Keap plugin"
 sidebarTitle: "Overview"
-description: "Work with Keap contacts, companies, tags, notes, emails, automations, campaigns, orders, subscriptions, products, affiliates, deal pipelines and REST hooks (480 operations)."
+description: "Work with Keap contacts, companies, tags, notes, emails, automations, campaigns, orders, subscriptions, products, affiliates, deal pipelines and REST hooks (482 operations)."
 ---
 
 Use **Keap** through Corsair: one client, typed API calls, and incoming webhooks.
@@ -10,13 +10,13 @@ Keap takes a Personal Access Token, a Service Account Key or an OAuth 2.0 access
 
 The operations cover the REST API v2 (`/crm/rest/v2`), the v1 routes v2 has no match for (REST hooks, appointments, inviting users, UTMs, contact upsert, order payment plans) and the Services API for deal pipelines, deals and forms (`/services/v2`). v2 lists page with `page_size` and `page_token` (the answer's `next_page_token`), filter with `filter` (`field==value` terms joined by `;`) and sort with `order_by`. Fields Keap sends only on request are named in `fields`; updates name the fields they change in `update_mask`.
 
-Limits: an OAuth app gets 1,500 calls a minute and 150,000 a day for each client id; a Personal Access Token or Service Account Key gets 10 a second, 240 a minute and 30,000 a day. Each app also has a limit across all callers, and bursts above 25 a second are refused. A 429 is retried after its `Retry-After` when that is at most a minute away. Deletes cannot be undone. Sending email, adding contacts to a sequence, applying a tag (it starts automations), submitting a form, billing a subscription and charging an order each need approval.
+Limits: an OAuth app gets 1,500 calls a minute and 150,000 a day for each client id; a Personal Access Token or Service Account Key gets 10 a second, 240 a minute and 30,000 a day. Each app also has a limit across all callers, and bursts above 25 a second are refused. When the day's quota is spent a call fails at once, and its error's `retryAfter` says when the quota resets. When only a throttle is spent the call is retried after a second and again at the next whole minute. Deletes cannot be undone. Sending email, adding contacts to a sequence, applying a tag or moving a deal to another stage (both can start automations), submitting a form, billing or changing a subscription's billing, charging an order and changing affiliate commissions each need approval.
 
 Webhooks: Keap REST hooks carry no signature. Store a webhook secret for the tenant (`webhook_signature`); `hooks.create` and `hooks.update` add it to the hook URL as `?secret=`, and Corsair checks it on every delivery, so the secret never passes through the agent and answers never hand it back. When a subscription is created or verified, Keap posts an empty body with an `X-Hook-Secret` header; the plugin answers with the same header, which verifies the subscription. A delivery names its event in `event_key` and lists the changed records' ids in `object_keys` (up to 1,000), so read the records with the matching `get` operation. Give each tenant's hook URL its own `?tenantId=<tenant>`.
 
 **What you get:**
 
-- 480 typed API operations
+- 482 typed API operations
 - 47 incoming webhook event types
 
 ## Setup

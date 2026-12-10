@@ -12,9 +12,9 @@ Part of the [Keap API reference](/plugins/keap/api), which lists every operation
 
 `deals.bulkCreate`
 
-Creates multiple deals in bulk.
+Creates multiple deals in bulk. Each deal created in a stage can start the automations set on that stage, which can send automated emails.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.keap.api.deals.bulkCreate({
@@ -220,9 +220,9 @@ await corsair.keap.api.deals.count({ id: '1' });
 
 `deals.create`
 
-Creates a deal in a pipeline stage (`stage_id`) with its name, value, contacts, owners, status and custom fields.
+Creates a deal in a pipeline stage (`stage_id`) with its name, value, contacts, owners, status and custom fields. A deal created in a stage can start the automations set on that stage, which can send automated emails.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.keap.api.deals.create({
@@ -760,9 +760,9 @@ await corsair.keap.api.deals.listNotes({ id: '1' });
 
 `deals.move`
 
-Moves the specified deal to a specified stage.
+Moves the specified deal to a specified stage. Moving the deal into a stage can start the automations set on that stage, which can send automated emails.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.keap.api.deals.move({ id: 'd-1042', stage_id: 's-proposal' });
@@ -827,9 +827,9 @@ await corsair.keap.api.deals.moveForContacts({
 
 `deals.update`
 
-Updates a deal: name, amount, stage, contacts, owners, status, close dates and custom fields (`update_mask` names the fields to change). Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").
+Updates a deal: name, amount, stage, contacts, owners, status, close dates and custom fields (`update_mask` names the fields to change). With `stage_id` it moves the deal; entering a stage can start the automations set on that stage, which can send automated emails.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.keap.api.deals.update({
@@ -845,7 +845,7 @@ await corsair.keap.api.deals.update({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string` | Yes | the entity identifier |
-| `update_mask` | `string[]` | Yes | the fields to update |
+| `update_mask` | `string[]` | Yes | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
 | `name` | `string` | No | — |
 | `amount` | `number` | No | — |
 | `currency_code` | `string` | No | — |

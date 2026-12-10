@@ -294,7 +294,7 @@ Creates a new Opportunity Stage.
 
 ```ts
 await corsair.keap.api.opportunities.createStage({
-	name: 'Webinar attendees',
+	name: 'Proposal sent',
 	order: 5,
 	probability: 42,
 	target_number_days: 10,
@@ -848,7 +848,7 @@ await corsair.keap.api.opportunities.list({});
 |------|------|----------|-------------|
 | `fields` | `(custom_fields \| created_by \| last_updated_by \| status_id \| monthly_revenue \| order_revenue \| objection \| status \| stage_entrance_time)[]` | No | Comma-delimited list of optional Opportunities properties to include in the response. Legacy field names are supported for optional fields only if legacy opportunities feature is enabled. Allowed optional values: custom_fields,created_by,last_updated_by,status_id. Allowed legacy optional values: monthly_revenue,order_revenue,objection,status,stage_entrance_time |
 | `filter` | `string` | No | Filter to apply, allowed fields are: - (String) `stage_id` - (String) `user_id` - (String) `contact_id` - (String) `opportunity_title` — supports wildcard prefix search (e.g. `opportunity_title==Deal*`) - (String) `lead_source_name` — supports wildcard prefix search (e.g. `lead_source_name==Web*`) - (String) `affiliate_id` — exact match only (e.g. `affiliate_id==123`) - (String) `opportunity_id` — supports comparison operators: `==`, `>`, `<`, `>=`, `<=` - (String) `ids` — comma-separated list of opportunity IDs (e.g. `ids==1,2,3`), maximum 100 IDs - (String) `contact_phone` — matches the contact's phone. By default it is an exact match against the stored value, including any formatting characters (e.g. `contact_phone==(480) 123-4567`); it does not normalize or search across an unformatted number. Supports wildcard prefix search for partial matches (e.g. `contact_phone==480*`) - (String) `contact_city` — matches the contact's city; supports wildcard prefix search (e.g. `contact_city==Chand*`) - (String) `contact_state` — matches the contact's state; supports wildcard prefix search (e.g. `contact_state==AZ*`) - (String) `projected_revenue_high` — projected revenue high; supports comparison operators: `==`, `>`, `<`, `>=`, `<=` (e.g. `projected_revenue_high>=1000`) - (String) `projected_revenue_low` — projected revenue low; supports comparison operators: `==`, `>`, `<`, `>=`, `<=` (e.g. `projected_revenue_low<=500`) Note: `opportunity_id` and `ids` cannot be used together in the same request. **Custom fields:** opportunities may also be filtered by any custom field defined on the Opportunity record, referenced by its field name (e.g. `cf_priority==10`). Both indexed and non-indexed custom fields are filterable. The supported operator and value depend on the field's data type: - Text-like fields (Text, Text Area, Name, Email, Website, Phone, Social Security Number) and choice fields with text options (Dropdown, Radio, State) — equals (`==`) and prefix wildcard (e.g. `cf_company==Acme*`) - Numeric fields (Whole Number, Decimal, Currency, Percent, Year, Month, Day of Week, User) — equals and comparison (`==`, `>`, `<`, `>=`, `<=`) - Date and Date/Time fields — equals and comparison; the value must be a full ISO-8601 date-time with milliseconds and a timezone offset (e.g. `cf_renewDate<=2026-01-01T00:00:00.000Z`). Date-only values such as `2026-01-01` are rejected - Yes/No fields — equals only, value `0` (No) or `1` (Yes) - Drilldown fields — equals only, integer value - Multi-select fields (List Box, User List Box) — equals only, matched as a contains search over the stored selections (e.g. `cf_tags==red`) A custom field that does not exist, an operator unsupported for the field's type, or a value that does not match the field's type returns `400 Bad Request`. |
-| `order_by` | `string` | No | Attribute and direction to opportunities items. One of the following fields: - `next_action_time` - `contact_name` - `opportunity_title` - `created_time` - `update_time` One of the following directions: - `asc` - `desc` |
+| `order_by` | `next_action_time \| next_action_time asc \| next_action_time desc \| contact_name \| contact_name asc \| contact_name desc \| opportunity_title \| opportunity_title asc \| opportunity_title desc \| created_time \| created_time asc \| created_time desc \| update_time \| update_time asc \| update_time desc` | No | Attribute and direction to opportunities items. One of the following fields: - `next_action_time` - `contact_name` - `opportunity_title` - `created_time` - `update_time` One of the following directions: - `asc` - `desc` |
 | `page_size` | `number` | No | Total number of items to return per page |
 | `page_token` | `string` | No | Page token |
 
@@ -1034,7 +1034,7 @@ await corsair.keap.api.opportunities.listStageMoves({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `filter` | `string` | No | Filter to apply. Allowed fields: - (Id) `opportunity_id` — supports `==` - (Id) `user_id` — supports `==` Separate multiple filters with semicolons: `opportunity_id==7;user_id==1` |
+| `filter` | `string` | No | Filter to apply. Allowed fields: - (Id) `opportunity_id` — supports `==` - (Id) `user_id` — supports `==` Separate multiple filters with semicolons: `opportunity_id==7;user_id==1` The plugin refuses a term on any other field. |
 | `page_token` | `string` | No | Page token |
 | `order_by` | `string` | No | Field and direction to order results. Supported fields: `move_date`, `id` Directions: `asc` \| `desc` Example: `move_date desc` |
 | `page_size` | `number` | No | Total number of items to return per page |
@@ -1087,8 +1087,8 @@ await corsair.keap.api.opportunities.listStages({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `filter` | `string` | No | Filter to apply, allowed fields are: - (String) `opportunity_stage_name` — supports wildcard prefix search (e.g. `opportunity_stage_name==Qualified*`) - (String) `opportunity_stage_id` — supports comparison operators: `==`, `>`, `<`, `>=`, `<=` (e.g. `opportunity_stage_id>5`) |
-| `order_by` | `string` | No | Attribute and direction to order stage items. One of the following fields: - `stage_order` One of the following directions: - `asc` - `desc` |
+| `filter` | `string` | No | Filter to apply, allowed fields are: - (String) `opportunity_stage_name` — supports wildcard prefix search (e.g. `opportunity_stage_name==Qualified*`) - (String) `opportunity_stage_id` — supports comparison operators: `==`, `>`, `<`, `>=`, `<=` (e.g. `opportunity_stage_id>5`) The plugin refuses a term on any other field. |
+| `order_by` | `stage_order \| stage_order asc \| stage_order desc` | No | Attribute and direction to order stage items. One of the following fields: - `stage_order` One of the following directions: - `asc` - `desc` |
 | `page_size` | `number` | No | Total number of items to return per page |
 | `page_token` | `string` | No | Page token |
 
@@ -1132,9 +1132,9 @@ await corsair.keap.api.opportunities.listStages({});
 
 `opportunities.update`
 
-Updates specified values of a given opportunity. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").
+Updates specified values of a given opportunity. With `stage_id` it moves the opportunity; entering a stage can start the automations set on that stage, which can send automated emails.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.keap.api.opportunities.update({
@@ -1149,7 +1149,7 @@ await corsair.keap.api.opportunities.update({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `opportunity_id` | `string` | Yes | — |
-| `update_mask` | `(opportunity_title \| next_action_time \| next_action_notes \| opportunity_notes \| estimated_close_time \| include_in_forecast \| projected_revenue_low \| projected_revenue_high \| contact_id \| stage_id \| user_id \| custom_fields \| affiliate_id)[]` | No | An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. |
+| `update_mask` | `(opportunity_title \| next_action_time \| next_action_notes \| opportunity_notes \| estimated_close_time \| include_in_forecast \| projected_revenue_low \| projected_revenue_high \| contact_id \| stage_id \| user_id \| custom_fields \| affiliate_id)[]` | No | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
 | `fields` | `(custom_fields \| created_by \| last_updated_by \| status_id \| monthly_revenue \| order_revenue \| objection \| status \| stage_entrance_time)[]` | No | Comma-delimited list of optional Opportunities properties to include in the response. Legacy field names are supported for optional fields only if legacy opportunities feature is enabled. Allowed optional values: custom_fields,created_by,last_updated_by,status_id. Allowed legacy optional values: monthly_revenue,order_revenue,objection,status,stage_entrance_time |
 | `opportunity_title` | `string` | No | Opportunity title |
 | `next_action_time` | `string` | No | Next action timestamp (ISO-8601) |
@@ -1281,7 +1281,7 @@ await corsair.keap.api.opportunities.update({
 
 `opportunities.updateCustomField`
 
-Updates a custom field of the specified type and options to the Opportunity object. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").
+Updates a custom field of the specified type and options to the Opportunity object.
 
 **Risk:** `write`
 
@@ -1298,7 +1298,7 @@ await corsair.keap.api.opportunities.updateCustomField({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `custom_field_id` | `string` | Yes | — |
-| `update_mask` | `(group_id \| label \| options)[]` | No | An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. |
+| `update_mask` | `(group_id \| label \| options)[]` | No | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
 | `label` | `string` | No | — |
 | `options` | `object[]` | No | — |
 | `group_id` | `string` | Yes | — |
@@ -1351,7 +1351,7 @@ await corsair.keap.api.opportunities.updateCustomField({
 
 `opportunities.updateCustomFieldGroup`
 
-Updates an existing custom field group. Only fields listed in `update_mask` are applied. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").
+Updates an existing custom field group. Only fields listed in `update_mask` are applied.
 
 **Risk:** `write`
 
@@ -1367,7 +1367,7 @@ await corsair.keap.api.opportunities.updateCustomFieldGroup({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `group_id` | `string` | Yes | — |
-| `update_mask` | `(name \| tab_id \| order)[]` | Yes | Comma-separated list of fields to update |
+| `update_mask` | `(name \| tab_id \| order)[]` | Yes | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
 | `name` | `string` | No | — |
 | `order` | `number` | No | — |
 | `tab_id` | `string` | No | — |
@@ -1392,7 +1392,7 @@ await corsair.keap.api.opportunities.updateCustomFieldGroup({
 
 `opportunities.updateCustomFieldTab`
 
-Updates an existing custom field tab. Only fields listed in `update_mask` are applied. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").
+Updates an existing custom field tab. Only fields listed in `update_mask` are applied.
 
 **Risk:** `write`
 
@@ -1408,7 +1408,7 @@ await corsair.keap.api.opportunities.updateCustomFieldTab({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `tab_id` | `string` | Yes | — |
-| `update_mask` | `(name \| order)[]` | Yes | Comma-separated list of fields to update |
+| `update_mask` | `(name \| order)[]` | Yes | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
 | `name` | `string` | No | — |
 | `order` | `number` | No | — |
 
@@ -1431,7 +1431,7 @@ await corsair.keap.api.opportunities.updateCustomFieldTab({
 
 `opportunities.updateStage`
 
-Updates specified values of a given Opportunity Stage. Name the fields you change in `update_mask`; a list field named there is replaced as a whole (Keap: "If set, only the provided properties will be updated and others will be skipped").
+Updates specified values of a given Opportunity Stage.
 
 **Risk:** `write`
 
@@ -1448,7 +1448,7 @@ await corsair.keap.api.opportunities.updateStage({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `stage_id` | `string` | Yes | — |
-| `update_mask` | `(name \| order \| target_number_days \| probability \| checklist_items)[]` | No | An optional list of properties to be updated. If set, only the provided properties will be updated and others will be skipped. |
+| `update_mask` | `(name \| order \| target_number_days \| probability \| checklist_items)[]` | No | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
 | `name` | `string` | No | — |
 | `order` | `number` | No | — |
 | `probability` | `number` | No | must be an integer between 0 and 100. |

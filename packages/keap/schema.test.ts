@@ -12,7 +12,7 @@ import {
 import { KEAP_OPERATION_IDS } from './endpoints/operation-types';
 
 const ids = keapOperations.map((operation) => operation.id);
-const OPERATION_COUNT = 480;
+const OPERATION_COUNT = 482;
 
 describe('keap-manifest.json', () => {
 	it('matches the manifest schema', () => {

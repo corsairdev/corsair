@@ -13,10 +13,11 @@ function isRecord(value: unknown): value is OpenApiDocument {
 
 /**
  * `request` keeps the published contract for what a caller sends: required
- * fields, closed enums, patterns, and length and number limits. Objects keep
- * keys the spec doesn't list, so a field Keap adds before this plugin is
- * regenerated still reaches it; Keap ignores or refuses a key it doesn't know.
- * Objects the spec closes (`additionalProperties: false`) refuse extra keys.
+ * fields, closed enums, patterns, and length and number limits. An object at
+ * any depth refuses a key the spec doesn't list: Keap's v2 is a Spring service
+ * that drops unknown JSON keys without a word, so a typo (`auto_chrage`) would
+ * report success while the field is lost. Maps the spec types (`custom_fields`
+ * by id) keep any key, and an object the spec gives no properties stays open.
  *
  * `response` parses what Keap sends: every field is optional and nullable,
  * enums are open and unknown fields pass through, so a field the provider adds
@@ -38,7 +39,7 @@ function unionOf(options: z.ZodType[]): z.ZodType {
 }
 
 /**
- * The spec's `pattern` as a RegExp (an E.164 number, a hex hash, a handle).
+ * The spec's `pattern` as a RegExp (a filter's field names, an automation id).
  * A pattern JavaScript can't compile is skipped rather than failing the whole
  * schema: Keap still checks it.
  */
@@ -456,12 +457,21 @@ function schemaFromOpenApi(
 							? propertySchema.optional()
 							: propertySchema.nullish();
 			}
-			// Unknown keys are kept (see SchemaMode), except in a request object the
-			// spec closes with `additionalProperties: false`.
-			let objectSchema =
-				strict && value.additionalProperties === false
-					? z.object(shape).strict()
-					: z.object(shape).passthrough();
+			// A response keeps unknown keys (see SchemaMode). A request object at any depth
+			// takes only its declared fields, unless the spec gives it a map of extra values or
+			// no properties at all (`forms.submit`'s `data`).
+			let objectSchema: z.ZodType = z.object(shape).passthrough();
+			if (strict && isRecord(value.additionalProperties)) {
+				objectSchema = z
+					.object(shape)
+					.catchall(schemaFromOpenApi(value.additionalProperties, mode, cache));
+			} else if (
+				strict &&
+				value.additionalProperties !== true &&
+				Object.keys(properties).length > 0
+			) {
+				objectSchema = z.object(shape).strict();
+			}
 			// `anyOf: [{required: [a]}, {required: [b]}]` on a request: at least one
 			// of those fields must be set.
 			const alternatives = strict ? requiredAlternatives(value.anyOf) : [];
@@ -530,11 +540,9 @@ export function keapOperationFor(id: string): KeapOperationDefinition {
 
 function buildInputSchema(operation: KeapOperationDefinition): z.ZodType {
 	const schema = schemaFromOpenApi(operation.input, 'request', new Map());
-	// With no body every field is a path, query or header parameter, so an
-	// unknown key can only be a mistake (it would be dropped silently).
-	return operation.request === 'none' && schema instanceof z.ZodObject
-		? schema.strict()
-		: schema;
+	// Every top-level field goes to the path, the query string, a header or the body, so an
+	// unknown top-level key can only be a mistake: it is refused, never dropped (Y18).
+	return schema instanceof z.ZodObject ? schema.strict() : schema;
 }
 
 // `unknown` is necessary because each operation's input has its own fields.
@@ -624,10 +632,8 @@ export type KeapInputField = {
 	wire: string;
 	/** The HTTP header a header field is sent as. */
 	header?: string;
-	/** A query list sent as one joined value (`include=chunks,memories`). */
+	/** A query list sent as one joined value (`fields=email_addresses,phone_numbers`). */
 	join?: string;
-	/** A path value that may hold slashes (a file path): each segment is encoded on its own. */
-	slashes?: boolean;
 };
 
 const fieldCache = new Map<string, readonly KeapInputField[]>();
@@ -659,7 +665,6 @@ export function keapInputFields(id: string): readonly KeapInputField[] {
 			...(typeof record['x-corsair-join'] === 'string'
 				? { join: record['x-corsair-join'] }
 				: {}),
-			...(record['x-corsair-slashes'] === true ? { slashes: true } : {}),
 		};
 	});
 	fieldCache.set(id, fields);
