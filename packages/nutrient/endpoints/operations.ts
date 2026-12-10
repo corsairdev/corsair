@@ -2,7 +2,11 @@ import type { CorsairEndpoint } from 'corsair/core';
 import type { BinaryResponse, FileInput } from 'corsair/http';
 import { resolveFileInput, toFileOutput } from 'corsair/http';
 import type { NutrientRequest } from '../client';
-import { makeNutrientRequest, NUTRIENT_UPLOAD_MAX_BYTES } from '../client';
+import {
+	appendNutrientJsonPart,
+	makeNutrientRequest,
+	NUTRIENT_UPLOAD_MAX_BYTES,
+} from '../client';
 import type { NutrientContext } from '../index';
 import type { NutrientOperationDefinition } from './manifest';
 import {
@@ -398,13 +402,60 @@ export function createNutrientOperation<Id extends NutrientOperationId>(
 			}
 
 			if (Object.keys(data).length > 0) {
-				form.append(
-					'data',
-					new Blob([JSON.stringify(data)], { type: 'application/json' }),
-					'data.json',
-				);
+				appendNutrientJsonPart(form, data);
 			}
 			request.body = form;
+		} else if (id === 'processor.markdownToPdf') {
+			const { markdown, html, assetFiles, ...data } = body;
+			if (typeof markdown !== 'string')
+				throw new Error('Nutrient requires Markdown content');
+			const markdownFile = new Blob([markdown], { type: 'text/markdown' });
+			if (markdownFile.size > 5_000_000)
+				throw new Error('Nutrient Markdown exceeds the 5 MB limit');
+			if (
+				typeof html === 'string' ||
+				(assetFiles && typeof assetFiles === 'object')
+			) {
+				const assets = Object.entries(assetFiles ?? {});
+				if (
+					assets.some(
+						([name]) =>
+							!name ||
+							['markdown', 'html', 'data'].includes(name) ||
+							/[\r\n]/.test(name),
+					)
+				) {
+					throw new Error(
+						'Nutrient Markdown assets need valid part names other than markdown, html or data',
+					);
+				}
+				const htmlFile =
+					typeof html === 'string'
+						? new Blob([html], { type: 'text/html' })
+						: undefined;
+				let remaining =
+					NUTRIENT_UPLOAD_MAX_BYTES - markdownFile.size - (htmlFile?.size ?? 0);
+				if (remaining < 0)
+					throw new Error(
+						'Nutrient Markdown, HTML and assets exceed the 50 MiB upload limit',
+					);
+				const form = new FormData();
+				form.append('markdown', markdownFile, 'document.md');
+				if (htmlFile) form.append('html', htmlFile, 'template.html');
+				if (Object.keys(data).length > 0) appendNutrientJsonPart(form, data);
+				for (const [name, value] of assets) {
+					if (remaining <= 0)
+						throw new Error(
+							'Nutrient Markdown, HTML and assets exceed the 50 MiB upload limit',
+						);
+					const asset = await bytesOf(value, remaining);
+					remaining -= asset.file.size;
+					form.append(name, asset.file, name);
+				}
+				request.body = form;
+			} else {
+				request.body = body;
+			}
 		} else if (operation.request === 'json') {
 			request.body = body;
 		} else if (operation.request === 'multipart') {

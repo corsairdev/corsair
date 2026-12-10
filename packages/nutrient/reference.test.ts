@@ -530,3 +530,62 @@ it('rejects an unknown keyword in a nested extraction schema property', () => {
 		}).success,
 	).toBe(false);
 });
+
+it('redacts an echoed PDF password from the JSON part of a multipart error', async () => {
+	const password = 'mock-pdf-password';
+	const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json(
+			{
+				errorMessage: `Could not open this PDF with password ${password}. Check the PDF password and try again.`,
+				errorCode: 'invalid_password',
+			},
+			{ status: 400 },
+		),
+	);
+	const error: unknown = await api()
+		.processor.convertToPdf({ file, password })
+		.catch((failure: unknown) => failure);
+	expect(error).toHaveProperty(
+		'message',
+		'Nutrient 400: Could not open this PDF with password [REDACTED]. Check the PDF password and try again. (invalid_password)',
+	);
+	expect(JSON.stringify(error)).not.toContain(password);
+	const form = fetch.mock.calls[0]?.[1]?.body as FormData;
+	expect(await (form.get('data') as Blob).text()).toBe(
+		JSON.stringify({ password }),
+	);
+});
+
+it('uploads Markdown with its inline HTML, JSON options and named image assets', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		new Response('%PDF-1.7', {
+			headers: { 'content-type': 'application/pdf' },
+		}),
+	);
+	const markdown = '# Report\n![Logo](logo.png)';
+	const html = '<main>{{content}}</main>';
+	await expect(
+		api().processor.markdownToPdf({
+			markdown,
+			html,
+			css: 'h1 { color: black }',
+			assetFiles: {
+				'logo.png': { base64: 'iVBORw0KGgo=', contentType: 'image/png' },
+			},
+		}),
+	).resolves.toMatchObject({ contentType: 'application/pdf' });
+	expect(fetch.mock.calls[0]?.[0]).toBe(
+		'https://api.nutrient.io/processor/md_to_pdf',
+	);
+	const parts = fetch.mock.calls[0]?.[1]?.body as FormData;
+	expect([...parts.keys()]).toEqual(['markdown', 'html', 'data', 'logo.png']);
+	expect(parts.get('markdown')).toMatchObject({ type: 'text/markdown' });
+	expect(await (parts.get('markdown') as Blob).text()).toBe(markdown);
+	expect(parts.get('html')).toMatchObject({ type: 'text/html' });
+	expect(await (parts.get('html') as Blob).text()).toBe(html);
+	expect(parts.get('data')).toMatchObject({ type: 'application/json' });
+	expect(parts.get('logo.png')).toMatchObject({
+		name: 'logo.png',
+		type: 'image/png',
+	});
+});

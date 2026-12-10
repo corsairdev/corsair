@@ -223,7 +223,7 @@ string | {
 
 `processor.markdownToPdf`
 
-Convert markdown content to a styled PDF document. Processing uses billed account credits.
+Convert up to 5 MB of Markdown to a styled PDF. Provide html for an inline template and assetFiles for referenced images. Processing is billed per conversion.
 
 **Risk:** `destructive`
 
@@ -236,12 +236,29 @@ await corsair.nutrient.api.processor.markdownToPdf({ markdown: '# Order confirma
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `markdown` | `string` | Yes | The Markdown content to convert. Maximum size: 5 MB. |
+| `html` | `string` | No | Inline HTML template with a &#123;&#123;content&#125;&#125; placeholder. Submitting HTML uses multipart and overrides custom CSS. |
+| `assetFiles` | `object` | No | Multipart image assets keyed by the relative filenames referenced in the Markdown. |
 | `template` | `built-in:default \| built-in:minimal \| built-in:corporate \| built-in:elegant \| built-in:executive \| built-in:nordic \| built-in:nordic-report \| built-in:technical \| built-in:elegant-presentation \| built-in:nordic-executive \| built-in:nordic-presentation` | No | A built-in template identifier. When specified, the template's CSS and layout are used as the base styling. Use the `css` parameter to override specific styles on top of the template and `layout` to override default page layout. When omitted, `built-in:default` is used. **Report templates** — optimized for multi-page documents, articles, and documentation: \| Template \| Page \| Description \| \|----------\|------\|-------------\| \| `built-in:default` \| A4 \| GitHub-flavored Markdown style. Arimo font, 14px body, heading underlines, light gray table headers. Used when no template is specified. \| \| `built-in:minimal` \| A4, narrow margins \| Clean and lightweight. Carlito 10pt, no heading borders, minimal decoration. Maximizes content area. \| \| `built-in:corporate` \| US Letter, 1in margins \| Professional business style. Carlito 11pt, navy headings and table headers. Suitable for formal business documents. \| \| `built-in:elegant` \| A4 \| Dense report style with blue accent on H5/H6 headings. Carlito 10pt body, dark table headers. Optimized for data-heavy reports. \| \| `built-in:executive` \| A4, 1in margins \| Premium and polished. Carlito 10pt with generous whitespace, large 32pt title. Designed for presentation-quality reports. \| \| `built-in:nordic` \| A4 \| Scandinavian design with serif headings (Caladea) and sans-serif body (Carlito 11pt). Blue accent on H3–H6. \| \| `built-in:nordic-report` \| A4 \| Dense Nordic style for data-heavy reports. Carlito 10pt, dark navy table headers, alternating row colors. \| \| `built-in:technical` \| A4, tight margins \| Information-dense technical documentation. Carlito 10pt with tight line-height, prominent code blocks. Maximizes content per page. \| **Presentation templates** — larger text and more whitespace for executive briefings: \| Template \| Page \| Description \| \|----------\|------\|-------------\| \| `built-in:elegant-presentation` \| A4 \| Elegant scaled up for presentations. Carlito 12pt body, 36pt title, 28pt H1. Blue accent on H5/H6. \| \| `built-in:nordic-executive` \| A4 \| Premium with massive 48pt title, 36pt H1 with blue border-bottom. Inverted code blocks (dark background). \| \| `built-in:nordic-presentation` \| A4 \| Nordic style scaled 1.3× for projection. 36pt title, 28pt H1, dark navy table headers. \| |
 | `css` | `string` | No | Custom CSS appended after the template stylesheet. Use this to override or extend the template styling. When no template is specified, the CSS is appended after the default stylesheet. |
 | `layout` | `object` | No | Defines the layout of the generated pages. |
 | `markdown_options` | `object` | No | Options controlling Markdown parsing, rendering, and syntax highlighting. All sub-objects are optional — when omitted, defaults are applied. See individual sections for defaults. |
 
 <AccordionGroup>
+<Accordion title="assetFiles full type">
+
+```text
+Record<string, string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom>
+```
+</Accordion>
+
 <Accordion title="layout full type">
 
 ```text

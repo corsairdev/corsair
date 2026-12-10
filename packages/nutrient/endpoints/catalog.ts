@@ -251,7 +251,7 @@ export const nutrientEndpointMeta = {
 	'processor.markdownToPdf': {
 		riskLevel: 'destructive',
 		description:
-			'Convert markdown content to a styled PDF document. Processing uses billed account credits.',
+			'Convert up to 5 MB of Markdown to a styled PDF. Provide html for an inline template and assetFiles for referenced images. Processing is billed per conversion.',
 	},
 	'processor.ocr': {
 		riskLevel: 'destructive',

@@ -2634,6 +2634,8 @@ export type NutrientOperationInputs = {
 	'processor.markdownToPdf': {
 		/** The Markdown content to convert. Maximum size: 5 MB. */
 		markdown: string;
+		html?: string;
+		assetFiles?: Record<string, FileInput>;
 		template?: NutrientBuiltInTemplateInput;
 		/** Custom CSS appended after the template stylesheet. Use this to override or extend the template styling. When no template is specified, the CSS is appended after the default stylesheet. */
 		css?: string;
