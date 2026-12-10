@@ -29,7 +29,8 @@ async function wireOf(body: unknown): Promise<string> {
 	const type = request.headers.get('content-type') ?? '';
 	const boundary = /boundary=(.+)$/.exec(type)?.[1] ?? '';
 	expect(boundary).not.toBe('');
-	return (await request.text()).split(boundary).join('B');
+	// A CRLF after the closing boundary is optional (RFC 2046); Node versions differ.
+	return (await request.text()).split(boundary).join('B').replace(/\r\n$/, '');
 }
 
 const PACKAGE_JSON =
