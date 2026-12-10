@@ -779,12 +779,6 @@ const UNSENT: readonly (readonly [RegExp, string])[] = [
 ];
 
 /**
- * Marks every sent string and every UNSENT match on the text as it came
- * back, then replaces each run of overlapping marks once, with the label of
- * its outermost mark. A sent value that holds an email still matches in
- * full, and an email that holds a sent value still goes whole.
- */
-/**
  * The vendor's own addresses (rebrandly.com hosts and emails, a support address)
  * in a reason are never the caller's data: a sent value inside one doesn't
  * turn it into `support@[REDACTED].com` (Y97). Only the host is kept: a
@@ -793,6 +787,12 @@ const UNSENT: readonly (readonly [RegExp, string])[] = [
 const VENDOR_ADDRESS =
 	/(?<![A-Za-z0-9.-])(?:[A-Za-z0-9._%+-]+@)?(?:[A-Za-z0-9-]+\.)*rebrandly\.com(?![A-Za-z0-9-]|\.[A-Za-z0-9])/gi;
 
+/**
+ * Marks every sent string and every UNSENT match on the text as it came
+ * back, then replaces each run of overlapping marks once, with the label of
+ * its outermost mark. A sent value that holds an email still matches in
+ * full, and an email that holds a sent value still goes whole.
+ */
 function scrubText(text: string, sent: SentString[]): string {
 	const marks: { start: number; end: number; label: string }[] = [];
 	for (const [pattern, label] of UNSENT) {
