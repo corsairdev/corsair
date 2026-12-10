@@ -173,3 +173,9 @@ describe('risk levels (R8)', () => {
 		expect(missing).toEqual([]);
 	});
 });
+
+it('requires destructive approval for PDF generation', () => {
+	expect(documintEndpointMeta['documents.create'].riskLevel).toBe(
+		'destructive',
+	);
+});

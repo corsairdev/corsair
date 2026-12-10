@@ -112,3 +112,42 @@ it('keeps the provider’s unauthenticated error reason', async () => {
 		'Please sign in or provide valid API credentials to access this resource',
 	);
 });
+
+it.each([Infinity, -Infinity, NaN])(
+	'rejects a non-finite number in nested merge data',
+	async (total) => {
+		const fetch = jest
+			.spyOn(globalThis, 'fetch')
+			.mockRejectedValue(new Error('Unexpected Documint request'));
+		await expect(
+			accountApi().documents.create({
+				id: templateId,
+				data: { line_items: [{ summary: { total } }] },
+			}),
+		).rejects.toThrow('Invalid input');
+		expect(fetch).not.toHaveBeenCalled();
+	},
+);
+
+it('preserves the HTTP status when a validation path contains a malformed segment', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json(
+			{
+				detail: [
+					{
+						loc: ['body', { toString: null }, 'data', 1],
+						msg: 'Invalid field',
+						type: 'value_error',
+					},
+				],
+			},
+			{ status: 422 },
+		),
+	);
+	await expect(
+		accountApi().templates.update({ id: templateId, name: 'Updated Template' }),
+	).rejects.toMatchObject({
+		status: 422,
+		message: expect.stringContaining('data.1: Invalid field'),
+	});
+});
