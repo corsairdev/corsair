@@ -445,3 +445,49 @@ it('redacts a gateway JSON Schema label and preserves its field path', async () 
 		"VlmRun 422: Invalid schema [REDACTED]: missing 'customerLedger_total' in required",
 	);
 });
+
+it('preserves the language and model in a multipart transcription error', async () => {
+	const message =
+		'Language en is not supported by whisper-tiny. Contact support@vlm.run.';
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ error: { message } }, { status: 400 }),
+		);
+	const client = createCorsair({
+		plugins: [vlmrun({ key: 'mock-vlmrun-key' })],
+	}).vlmrun.api;
+	await expect(
+		client.transcriptions.create({
+			file: {
+				base64: 'SUQz',
+				filename: 'sample.mp3',
+				contentType: 'audio/mpeg',
+			},
+			model: 'whisper-tiny',
+			language: 'en',
+		}),
+	).rejects.toHaveProperty('message', `VlmRun 400: ${message}`);
+});
+
+it('preserves caller JSON Schema enum and const values in the complete error', async () => {
+	const message = 'Status must be paid or due with account state active.';
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ detail: message }, { status: 422 }));
+	const client = createCorsair({
+		plugins: [vlmrun({ key: 'mock-vlmrun-key' })],
+	}).vlmrun.api;
+	await expect(
+		client.skills.create({
+			prompt: 'Extract account state',
+			json_schema: {
+				type: 'object',
+				properties: {
+					status: { enum: ['paid', 'due'] },
+					account: { const: 'active' },
+				},
+			},
+		}),
+	).rejects.toHaveProperty('message', `VlmRun 422: ${message}`);
+});

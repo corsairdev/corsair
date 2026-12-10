@@ -72,8 +72,7 @@ describe('vlmrun-manifest.json', () => {
 				const wire = match[1];
 				const declared = Object.entries(properties).some(
 					([name, schema]) =>
-						schema['x-corsair-in'] === 'path' &&
-						(schema['x-corsair-name'] ?? name) === wire,
+						schema['x-corsair-in'] === 'path' && name === wire,
 				);
 				if (!declared) loose.push(`${operation.id}: {${wire}} undeclared`);
 			}
@@ -113,6 +112,7 @@ describe('schemas', () => {
 
 	it('parses JSON responses leniently: unknown fields pass', () => {
 		const failed: string[] = [];
+		let checked = 0;
 		for (const operation of vlmrunOperations.filter(
 			(item) => item.response === 'json',
 		)) {
@@ -122,6 +122,7 @@ describe('schemas', () => {
 					? (vlmrunDefinitions[output.$ref] ?? {})
 					: output;
 			if (resolved.type !== 'object' || !resolved.properties) continue;
+			checked++;
 			const parsed = getVlmRunOutputSchema(operation.id).safeParse({
 				__added_later__: { nested: true },
 			});
@@ -131,6 +132,7 @@ describe('schemas', () => {
 					__added_later__: { nested: true },
 				});
 		}
+		expect(checked).toBeGreaterThan(0);
 		expect(failed).toEqual([]);
 	});
 });
