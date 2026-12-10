@@ -26,6 +26,8 @@ export const DATAGMA_OPERATION_IDS = [
 	'phones.resolve',
 	'profiles.enrich',
 	'social.resolveByEmail',
+	'social.resolveByUsername',
+	'phones.findByName',
 ] as const;
 
 export type DatagmaOperationId = (typeof DATAGMA_OPERATION_IDS)[number];
@@ -900,17 +902,15 @@ export type DatagmaOperationInputs = {
 		number: string;
 	};
 	'profiles.enrich': {
-		/** You can submit a professional email address or a LinkedIn profile URL to get info about a person and his company. A successful person response costs two credits. You can also submit a company name, a website, or a Siren if you only want information about the company with this parameter. Note: If… */
-		data?: string;
-		/** Company name or domain for a person lookup by name. */
-		company?: string;
+		/** Required identifier. For name-based lookups, provide the company here. */
+		data: string;
 		/** When you are looking for company informations using the data parameter. If you think several companies with the same name exist, you can submit us a keyword (like a part of the address, the name of the founder, or the industry), and our AI will pick the most probable company. */
 		companyKeyword?: string;
 		/** Allow you to have accurate results. Indicate to Datagma crawler exactly where to search to reduce the risk of giving a namesake. */
 		countryCode?: string;
-		/** Replace the data parameter if you don't use it. (Must be used with lastName and company). */
+		/** Name hint. Send lastName too and put the company in data. */
 		firstName?: string;
-		/** Replace the data parameter if you don't use it. (Must be used with firstName and company). */
+		/** Name hint. Send firstName too and put the company in data. */
 		lastName?: string;
 		/** Instead of input firstname, lastname. You can input full name here */
 		fullName?: string;
@@ -930,6 +930,13 @@ export type DatagmaOperationInputs = {
 	'social.resolveByEmail': {
 		/** Email */
 		email: string;
+	};
+	'social.resolveByUsername': {
+		username: string;
+	};
+	'phones.findByName': {
+		fullName: string;
+		companyName: string;
 	};
 };
 
@@ -959,4 +966,6 @@ export type DatagmaOperationOutputs = {
 	'phones.resolve': DatagmaIngressReversePhoneLookupResponse;
 	'profiles.enrich': DatagmaIngressFullApiResponse;
 	'social.resolveByEmail': DatagmaIngressGetTwitterResponse;
+	'social.resolveByUsername': DatagmaIngressGetTwitterResponse;
+	'phones.findByName': Record<string, DatagmaJsonValue>;
 };

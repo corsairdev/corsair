@@ -371,7 +371,7 @@ await corsair.datagma.api.emails.resolve({ email: 'jane.doe@outlook.com' });
 
 `people.checkJobChange`
 
-Check whether one person still works at the last known company. Job title can disambiguate people with the same name. Datagma returns the credits charged in creditBurn.
+Check whether one person still works at the last known company. This beta works mainly in France, Spain, Italy, and Germany. Job title can disambiguate people with the same name. Datagma returns the credits charged in creditBurn.
 
 **Risk:** `read`
 
@@ -509,7 +509,7 @@ await corsair.datagma.api.people.search({ currentJobTitle: 'chief OR CEO', domai
 
 `phones.find`
 
-Find a verified mobile phone by profile URL or email. A verified phone costs 30 credits at the currently advertised rate. Datagma can also check whether the number is on WhatsApp.
+Find a verified mobile phone by profile URL or email. Each verified phone found costs 30 credits. No match is free. Datagma can also check whether the number is on WhatsApp.
 
 **Risk:** `read`
 
@@ -764,6 +764,32 @@ await corsair.datagma.api.phones.find({ email: 'raphael@datagma.com', username: 
 
 ---
 
+### findByName
+
+`phones.findByName`
+
+Find a verified mobile by full name and company name. A verified match costs 30 credits at the advertised rate. No match is free. The vendor does not provide mobile numbers for people based in France.
+
+**Risk:** `read`
+
+```ts
+await corsair.datagma.api.phones.findByName({ fullName: 'John Smith', companyName: 'Acme' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fullName` | `string` | Yes | — |
+| `companyName` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
 ### resolve
 
 `phones.resolve`
@@ -803,7 +829,7 @@ await corsair.datagma.api.phones.resolve({ code: '+33', number: '612345678' });
 
 `profiles.enrich`
 
-Enrich one person or company from a profile URL, work email, company website, company name, or SIREN. For a person lookup without data, send company with fullName or both firstName and lastName. A successful person match costs 2 credits. Optional verified phones use the mobile credit rate.
+Enrich one person or company from a profile URL, work email, company website, company name, or SIREN. For a name-based person lookup, put the company name or domain in data and send fullName or both firstName and lastName. A successful person match costs 2 credits, or 32 with one verified phone via phoneFull. Datagma does not publish charges for personFull, companyFull, companyPremium, or deepTraffic.
 
 **Risk:** `read`
 
@@ -815,12 +841,11 @@ await corsair.datagma.api.profiles.enrich({ data: 'salesforce.com', companyPremi
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `company` | `string` | No | Company name or domain when looking up a person by fullName or firstName and lastName. |
-| `data` | `string` | No | You can submit a professional email address or a LinkedIn profile URL to get info about a person and his company. A successful person response costs two credits. You can also submit a company name, a website, or a Siren if you only want information about the company with this parameter. Note: If you don't have an email address or Linkedin Profile, and if you still want information about the person, you can use the couple Full Name + Company Name, see below) |
+| `data` | `string` | Yes | Required lookup identifier. For a name-based person lookup, put the company name or domain here and send fullName or both firstName and lastName. |
 | `companyKeyword` | `string` | No | When you are looking for company informations using the data parameter. If you think several companies with the same name exist, you can submit us a keyword (like a part of the address, the name of the founder, or the industry), and our AI will pick the most probable company. |
 | `countryCode` | `string` | No | Allow you to have accurate results. Indicate to Datagma crawler exactly where to search to reduce the risk of giving a namesake. |
-| `firstName` | `string` | No | Replace the data parameter if you don't use it. (Must be used with lastName and company). |
-| `lastName` | `string` | No | Replace the data parameter if you don't use it. (Must be used with firstName and company). |
+| `firstName` | `string` | No | Name hint. Send lastName too and put the company in data. |
+| `lastName` | `string` | No | Name hint. Send firstName too and put the company in data. |
 | `fullName` | `string` | No | Instead of input firstname, lastname. You can input full name here |
 | `companyPremium` | `boolean` | No | To get the LinkedIn information about the enriched person's company. |
 | `companyFull` | `boolean` | No | To get financial information about the company of the enriched person. |
@@ -1244,6 +1269,71 @@ await corsair.datagma.api.social.resolveByEmail({ email: 'raphael@datagma.com' }
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `email` | `string` | Yes | Email |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `twitter` | `object \| null` | No | — |
+| `other` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="twitter full type">
+
+```text
+{
+  email?: string | null,
+  username?: string | null,
+  user?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="other full type">
+
+```text
+{
+  fullName?: string | null,
+  linkedinUrl?: string | null,
+  linkedinId?: string | null,
+  facebookUrl?: string | null,
+  facebookUsername?: string | null,
+  facebookId?: string | null,
+  githubUrl?: string | null,
+  githubUsername?: string | null,
+  industry?: string | null,
+  skills?: string[] | null,
+  interests?: string[] | null,
+  locationName?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### resolveByUsername
+
+`social.resolveByUsername`
+
+Look up one X or Twitter profile by its case-sensitive user name. Datagma does not publish a fixed price for this lookup.
+
+**Risk:** `read`
+
+```ts
+await corsair.datagma.api.social.resolveByUsername({ username: 'raphaelazot' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | — |
 
 
 

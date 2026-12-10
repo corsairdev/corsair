@@ -12,7 +12,7 @@ import {
 import { DATAGMA_OPERATION_IDS } from './endpoints/operation-types';
 
 const ids = datagmaOperations.map((operation) => operation.id);
-const OPERATION_COUNT = 13;
+const OPERATION_COUNT = 15;
 
 describe('datagma-manifest.json', () => {
 	it('matches the manifest schema', () => {
@@ -109,7 +109,7 @@ it('applies company and person identifiers in the exported input schema', () => 
 	const enrich = getDatagmaInputSchema('profiles.enrich');
 	expect(enrich.safeParse({ fullName: 'Jane Doe' }).success).toBe(false);
 	expect(
-		enrich.safeParse({ firstName: 'Jane', lastName: 'Doe', company: 'Acme' })
+		enrich.safeParse({ firstName: 'Jane', lastName: 'Doe', data: 'Acme' })
 			.success,
 	).toBe(true);
 });

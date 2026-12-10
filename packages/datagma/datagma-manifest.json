@@ -418,6 +418,36 @@
       }
     },
     {
+      "id": "phones.findByName",
+      "method": "GET",
+      "path": "/api/ingestion/v2/phoneFinder",
+      "tag": "phones",
+      "summary": "Find a verified mobile by full name and company name. A verified match costs 30 credits at the advertised rate. No match is free. The vendor does not provide mobile numbers for people based in France.",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "fullName": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "companyName": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["fullName", "companyName"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    },
+    {
       "id": "phones.resolve",
       "method": "GET",
       "path": "/api/ingress/v1/reverse_phone_lookup",
@@ -457,16 +487,11 @@
       "input": {
         "type": "object",
         "properties": {
-          "company": {
-            "type": "string",
-            "minLength": 1,
-            "description": "Company name or domain when looking up a person by fullName or firstName and lastName.",
-            "x-corsair-in": "query"
-          },
           "data": {
             "type": "string",
-            "description": "You can submit a professional email address or a LinkedIn profile URL to get info about a person and his company. A successful person response costs two credits. You can also submit a company name, a website, or a Siren if you only want information about the company with this parameter. Note: If you don't have an email address or Linkedin Profile, and if you still want information about the person, you can use the couple Full Name + Company Name, see below)",
-            "x-corsair-in": "query"
+            "description": "Required lookup identifier. For a name-based person lookup, put the company name or domain here and send fullName or both firstName and lastName.",
+            "x-corsair-in": "query",
+            "minLength": 1
           },
           "companyKeyword": {
             "type": "string",
@@ -480,12 +505,12 @@
           },
           "firstName": {
             "type": "string",
-            "description": "Replace the data parameter if you don't use it. (Must be used with lastName and company).",
+            "description": "Name hint. Send lastName too and put the company in data.",
             "x-corsair-in": "query"
           },
           "lastName": {
             "type": "string",
-            "description": "Replace the data parameter if you don't use it. (Must be used with firstName and company).",
+            "description": "Name hint. Send firstName too and put the company in data.",
             "x-corsair-in": "query"
           },
           "fullName": {
@@ -527,7 +552,8 @@
             "x-corsair-in": "query"
           }
         },
-        "additionalProperties": false
+        "additionalProperties": false,
+        "required": ["data"]
       },
       "output": {
         "$ref": "ingressFullApiResponse"
@@ -552,6 +578,30 @@
         },
         "additionalProperties": false,
         "required": ["email"]
+      },
+      "output": {
+        "$ref": "ingressGetTwitterResponse"
+      }
+    },
+    {
+      "id": "social.resolveByUsername",
+      "method": "GET",
+      "path": "/api/ingress/v1/twitter/by_username",
+      "tag": "social",
+      "summary": "Look up one X or Twitter profile by its case-sensitive user name. Datagma does not publish a fixed price for this lookup.",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["username"],
+        "additionalProperties": false
       },
       "output": {
         "$ref": "ingressGetTwitterResponse"

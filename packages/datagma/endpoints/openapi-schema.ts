@@ -480,11 +480,6 @@ function refineIdentifiers(
 			require(present('email') ||
 				present('username'), 'email', 'Provide email or username');
 			break;
-		case 'profiles.enrich':
-			require(present('data') ||
-				(hasName &&
-					present('company')), 'data', 'Provide data or a name and company');
-			break;
 	}
 }
 

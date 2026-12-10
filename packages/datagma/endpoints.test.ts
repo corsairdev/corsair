@@ -38,26 +38,27 @@ it.each(fixtures)(
 	},
 );
 
-it('sends a person name and company without the data parameter', async () => {
+it('sends the company as data with the person name hint', async () => {
 	const fetchMock = jest
 		.spyOn(globalThis, 'fetch')
 		.mockImplementation(async (input) => {
 			const url = new URL(String(input));
 			expect(url.pathname).toBe('/api/ingress/v2/full');
 			expect(url.searchParams.get('fullName')).toBe('Jane Doe');
-			expect(url.searchParams.get('company')).toBe('example.test');
-			expect(url.searchParams.has('data')).toBe(false);
+			expect(url.searchParams.has('company')).toBe(false);
+			expect(url.searchParams.get('data')).toBe('example.test');
 			return Response.json({ credits: 2 });
 		});
 	await expect(
 		createDatagmaOperation('profiles.enrich')(ctx, {
 			fullName: 'Jane Doe',
-			company: 'example.test',
+			data: 'example.test',
 		}),
 	).resolves.toMatchObject({ credits: 2 });
 	expect(fetchMock).toHaveBeenCalledTimes(1);
 });
 
+// Datagma does not publish a quota-exhaustion example. This fixture exercises the quota-message heuristic.
 it('does not retry an exhausted monthly quota reported as 429', async () => {
 	const fetchMock = jest
 		.spyOn(globalThis, 'fetch')

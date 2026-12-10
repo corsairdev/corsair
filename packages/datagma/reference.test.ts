@@ -153,3 +153,26 @@ it('resolves a named tenant’s stored API key', async () => {
 		'mock-sales-key',
 	);
 });
+
+it('preserves the documented gateway authentication error', async () => {
+	const body = { code: 16, message: 'apiId is not valid', details: [] };
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(body, { status: 401 }));
+	await expect(api.credits.get({})).rejects.toMatchObject({
+		status: 401,
+		body: { code: 16, message: 'apiId is not valid' },
+		message: 'Datagma HTTP 401: apiId is not valid',
+	});
+});
+
+it('rejects an extra fetch after the queued response', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json({}));
+	await expect(fetch('https://example.test')).resolves.toHaveProperty(
+		'status',
+		200,
+	);
+	await expect(fetch('https://example.test')).rejects.toThrow(
+		'Unmocked vendor fetch',
+	);
+});

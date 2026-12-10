@@ -1,4 +1,4 @@
-// Generated with endpoints/operation-types.ts from Datagma's OpenAPI spec:
+// Datagma's OpenAPI, Postman collection, and Phone Finder documentation:
 // one entry per operation in datagma-manifest.json. Risk levels follow
 // .github/PLUGIN_PR_RULES.md (R8).
 import type {
@@ -27,6 +27,7 @@ export const datagmaEndpointsNested = {
 		search: op('people.search'),
 	},
 	phones: {
+		findByName: op('phones.findByName'),
 		find: op('phones.find'),
 		resolve: op('phones.resolve'),
 	},
@@ -34,6 +35,7 @@ export const datagmaEndpointsNested = {
 		enrich: op('profiles.enrich'),
 	},
 	social: {
+		resolveByUsername: op('social.resolveByUsername'),
 		resolveByEmail: op('social.resolveByEmail'),
 	},
 } as const;
@@ -52,6 +54,8 @@ export const datagmaEndpointSchemas = {
 	'phones.resolve': datagmaSchemaEntry('phones.resolve'),
 	'profiles.enrich': datagmaSchemaEntry('profiles.enrich'),
 	'social.resolveByEmail': datagmaSchemaEntry('social.resolveByEmail'),
+	'social.resolveByUsername': datagmaSchemaEntry('social.resolveByUsername'),
+	'phones.findByName': datagmaSchemaEntry('phones.findByName'),
 } satisfies RequiredPluginEndpointSchemas<typeof datagmaEndpointsNested>;
 
 export const datagmaEndpointMeta = {
@@ -93,7 +97,7 @@ export const datagmaEndpointMeta = {
 	'people.checkJobChange': {
 		riskLevel: 'read',
 		description:
-			'Check whether one person still works at the last known company. Job title can disambiguate people with the same name. Datagma returns the credits charged in creditBurn.',
+			'Check whether one person still works at the last known company. This beta works mainly in France, Spain, Italy, and Germany. Job title can disambiguate people with the same name. Datagma returns the credits charged in creditBurn.',
 	},
 	'people.search': {
 		riskLevel: 'read',
@@ -103,7 +107,7 @@ export const datagmaEndpointMeta = {
 	'phones.find': {
 		riskLevel: 'read',
 		description:
-			'Find a verified mobile phone by profile URL or email. A verified phone costs 30 credits at the currently advertised rate. Datagma can also check whether the number is on WhatsApp.',
+			'Find a verified mobile phone by profile URL or email. Each verified phone found costs 30 credits. No match is free. Datagma can also check whether the number is on WhatsApp.',
 	},
 	'phones.resolve': {
 		riskLevel: 'read',
@@ -113,11 +117,21 @@ export const datagmaEndpointMeta = {
 	'profiles.enrich': {
 		riskLevel: 'read',
 		description:
-			'Enrich one person or company from a profile URL, work email, company website, company name, or SIREN. For a person lookup without data, send company with fullName or both firstName and lastName. A successful person match costs 2 credits. Optional verified phones use the mobile credit rate.',
+			'Enrich one person or company from a profile URL, work email, company website, company name, or SIREN. For a name-based person lookup, put the company name or domain in data and send fullName or both firstName and lastName. A successful person match costs 2 credits, or 32 with one verified phone via phoneFull. Datagma does not publish charges for personFull, companyFull, companyPremium, or deepTraffic.',
 	},
 	'social.resolveByEmail': {
 		riskLevel: 'read',
 		description:
 			'Find a social profile on X or Twitter from an email address. Datagma does not document a fixed price for this lookup.',
+	},
+	'social.resolveByUsername': {
+		riskLevel: 'read',
+		description:
+			'Look up one X or Twitter profile by its case-sensitive user name. Datagma does not publish a fixed price for this lookup.',
+	},
+	'phones.findByName': {
+		riskLevel: 'read',
+		description:
+			'Find a verified mobile by full name and company name. A verified match costs 30 credits at the advertised rate. No match is free. The vendor does not provide mobile numbers for people based in France.',
 	},
 } as const satisfies RequiredPluginEndpointMeta<typeof datagmaEndpointsNested>;

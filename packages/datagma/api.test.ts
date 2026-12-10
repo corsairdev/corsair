@@ -1,7 +1,10 @@
 import { createCorsair } from 'corsair/core';
 import { datagma } from './index';
 
-const key = process.env.DATAGMA_API_KEY;
+const key =
+	process.env.CORSAIR_PLUGIN_LIVE === '1'
+		? process.env.DATAGMA_API_KEY
+		: undefined;
 if (!key)
 	process.stderr.write(
 		'Skipping Datagma live tests: DATAGMA_API_KEY is not set\n',
