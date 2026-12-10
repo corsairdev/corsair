@@ -14,13 +14,13 @@ description: "API reference for the Sumble plugin in Corsair: every `sumble.api.
 
 `contactLists.addPeople`
 
-Add up to 100 people per call. Existing contacts are skipped. Free and Pro lists return 403 contact_list_full when the addition would exceed 10,000 contacts.
+Corsair sends up to 100 people per call. Sumble accepts up to 10,000. Existing contacts are skipped. Free and Pro lists return 403 contact_list_full when the addition would exceed 10,000 contacts.
 
 **Risk:** `write`
 
 ```ts
 await corsair.sumble.api.contactLists.addPeople({
-	list_id: 1,
+	list_id: 3839,
 	people_ids: [177409621, 254399875],
 });
 ```
@@ -87,7 +87,7 @@ Get the entire contact list at 1 credit per contact. Free and Pro lists hold up 
 **Risk:** `read`
 
 ```ts
-await corsair.sumble.api.contactLists.get({ list_id: 1 });
+await corsair.sumble.api.contactLists.get({ list_id: 3839 });
 ```
 
 **Input**
@@ -982,7 +982,7 @@ Add up to 100 organization IDs and slugs combined per call. Added accounts can s
 
 ```ts
 await corsair.sumble.api.organizationLists.addOrganizations({
-	list_id: 14,
+	list_id: 42,
 	organization_ids: [1, 99999999],
 	organization_slugs: ['sumble', 'non-existing-org'],
 });
@@ -1051,7 +1051,7 @@ Get the full organization list at 1 credit per organization. Check organizations
 **Risk:** `read`
 
 ```ts
-await corsair.sumble.api.organizationLists.get({ list_id: 14 });
+await corsair.sumble.api.organizationLists.get({ list_id: 42 });
 ```
 
 **Input**
@@ -1173,7 +1173,7 @@ Rename one of your organization lists. Only the list's name changes: its id, url
 **Risk:** `write`
 
 ```ts
-await corsair.sumble.api.organizationLists.rename({ list_id: 14, name: 'Enterprise Targets' });
+await corsair.sumble.api.organizationLists.rename({ list_id: 42, name: 'Enterprise Targets' });
 ```
 
 **Input**
@@ -1206,7 +1206,7 @@ Soft-delete or restore an organization list. Soft-deletion is reversible: pass `
 **Risk:** `destructive`
 
 ```ts
-await corsair.sumble.api.organizationLists.setDeleted({ list_id: 14, deleted: true });
+await corsair.sumble.api.organizationLists.setDeleted({ list_id: 42, deleted: true });
 ```
 
 **Input**
@@ -1233,12 +1233,12 @@ await corsair.sumble.api.organizationLists.setDeleted({ list_id: 14, deleted: tr
 
 `organizationLists.setSignals`
 
-Include or exclude an organization list's accounts from your signals feed. Pass ``include_in_signals=false`` to exclude this list's accounts from your signals, or ``true`` to include them again. Lists are included by default. This mirrors the per-list signals toggle in the dashboard. Enabling inclusion can result in recurring charged webhook deliveries.
+Include or exclude an organization list's accounts from your signals feed. Pass `include_in_signals=false` to exclude this list's accounts from your signals, or ``true`` to include them again. Lists are included by default. This mirrors the per-list signals toggle in the dashboard. Enabling inclusion can result in recurring charged webhook deliveries.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.sumble.api.organizationLists.setSignals({ list_id: 14, include_in_signals: false });
+await corsair.sumble.api.organizationLists.setSignals({ list_id: 42, include_in_signals: false });
 ```
 
 **Input**
@@ -2282,7 +2282,12 @@ Signals are sales-relevant events such as champion job changes, recent hires and
 **Risk:** `read`
 
 ```ts
-await corsair.sumble.api.signals.search({});
+await corsair.sumble.api.signals.search({
+	filter: {
+		organization_ids: [1726684],
+	},
+	limit: 50,
+});
 ```
 
 **Input**
@@ -2449,12 +2454,12 @@ await corsair.sumble.api.signals.searchPriority({});
 
 `signals.setFeedback`
 
-Record why a priority signal (identified by its `id` from Search Priority Signals) was or wasn't relevant, in your own words. Replaces any earlier feedback; pass `feedback: null` to clear it. Sumble uses this feedback when it writes your future priority signals. Free -- does not consume credits.
+Record why a priority signal (identified by its `id` from signals.searchPriority) was or wasn't relevant, in your own words. Replaces any earlier feedback; pass `feedback: null` to clear it. Sumble uses this feedback when it writes your future priority signals. Free -- does not consume credits.
 
 **Risk:** `write`
 
 ```ts
-await corsair.sumble.api.signals.setFeedback({ item_id: 1, feedback: 'Already a customer, so expansion signals matter more than new hiring.' });
+await corsair.sumble.api.signals.setFeedback({ item_id: 88, feedback: 'Already a customer, so expansion signals matter more than new hiring.' });
 ```
 
 **Input**
@@ -2481,12 +2486,12 @@ await corsair.sumble.api.signals.setFeedback({ item_id: 1, feedback: 'Already a 
 
 `signals.setRelevance`
 
-Mark a priority signal (identified by its `id` from Search Priority Signals) as relevant or not relevant, or clear previously-set feedback by passing `is_relevant: null`. Mirrors the relevant / not relevant feedback available in the web app. Free -- does not consume credits.
+Mark a priority signal (identified by its `id` from signals.searchPriority) as relevant or not relevant, or clear previously-set feedback by passing `is_relevant: null`. Mirrors the relevant / not relevant feedback available in the web app. Free -- does not consume credits.
 
 **Risk:** `write`
 
 ```ts
-await corsair.sumble.api.signals.setRelevance({ item_id: 1, is_relevant: true });
+await corsair.sumble.api.signals.setRelevance({ item_id: 88, is_relevant: true });
 ```
 
 **Input**

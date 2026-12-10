@@ -770,3 +770,44 @@ it('redacts a short match name from a person enrichment error', async () => {
 		api.people.enrich({ people: [{ name: 'Li', company_name: 'Example' }] }),
 	).rejects.toThrow('Could not resolve [REDACTED].');
 });
+
+it('sends the documented nested signal filter with the default offset', async () => {
+	const filter = { organization_ids: [1726684] };
+	const response = example('signals.search');
+	fetchMock.mockImplementationOnce(
+		wire('POST', '/v9/signals', response, { filter, limit: 50, offset: 0 }),
+	);
+	await expect(api.signals.search({ filter, limit: 50 })).resolves.toEqual(
+		response,
+	);
+});
+
+it('keeps the Sumble support address and masks a person surname on error', async () => {
+	fetchMock.mockResolvedValueOnce(
+		Response.json(
+			{ detail: 'Write to support@sumble.com about sumble.' },
+			{ status: 400 },
+		),
+	);
+	await expect(
+		api.organizationLists.addOrganizations({
+			list_id: 42,
+			organization_slugs: ['sumble'],
+		}),
+	).rejects.toThrow(
+		'Sumble HTTP 400: Write to support@sumble.com about [REDACTED].',
+	);
+	fetchMock.mockResolvedValueOnce(
+		Response.json(
+			{ detail: 'Could not resolve Doe at Acme Corp.' },
+			{ status: 400 },
+		),
+	);
+	await expect(
+		api.people.enrich({
+			people: [{ name: 'Jane Doe', company_name: 'Acme Corp' }],
+		}),
+	).rejects.toThrow(
+		'Sumble HTTP 400: Could not resolve [REDACTED] at [REDACTED].',
+	);
+});

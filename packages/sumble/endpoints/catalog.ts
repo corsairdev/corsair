@@ -130,7 +130,7 @@ export const sumbleEndpointMeta = {
 	'contactLists.addPeople': {
 		riskLevel: 'write',
 		description:
-			'Add up to 100 people per call. Existing contacts are skipped. Free and Pro lists return 403 contact_list_full when the addition would exceed 10,000 contacts.',
+			'Corsair sends up to 100 people per call. Sumble accepts up to 10,000. Existing contacts are skipped. Free and Pro lists return 403 contact_list_full when the addition would exceed 10,000 contacts.',
 	},
 	'contactLists.create': {
 		riskLevel: 'write',
@@ -219,7 +219,7 @@ export const sumbleEndpointMeta = {
 	'organizationLists.setSignals': {
 		riskLevel: 'destructive',
 		description:
-			"Include or exclude an organization list's accounts from your signals feed. Pass ``include_in_signals=false`` to exclude this list's accounts from your signals, or ``true`` to include them again. Lists are included by default. This mirrors the per-list signals toggle in the dashboard. Enabling inclusion can result in recurring charged webhook deliveries.",
+			"Include or exclude an organization list's accounts from your signals feed. Pass `include_in_signals=false` to exclude this list's accounts from your signals, or ``true`` to include them again. Lists are included by default. This mirrors the per-list signals toggle in the dashboard. Enabling inclusion can result in recurring charged webhook deliveries.",
 	},
 	'organizations.getIntelligenceBrief': {
 		riskLevel: 'destructive',
@@ -274,12 +274,12 @@ export const sumbleEndpointMeta = {
 	'signals.setFeedback': {
 		riskLevel: 'write',
 		description:
-			"Record why a priority signal (identified by its `id` from Search Priority Signals) was or wasn't relevant, in your own words. Replaces any earlier feedback; pass `feedback: null` to clear it. Sumble uses this feedback when it writes your future priority signals. Free -- does not consume credits.",
+			"Record why a priority signal (identified by its `id` from signals.searchPriority) was or wasn't relevant, in your own words. Replaces any earlier feedback; pass `feedback: null` to clear it. Sumble uses this feedback when it writes your future priority signals. Free -- does not consume credits.",
 	},
 	'signals.setRelevance': {
 		riskLevel: 'write',
 		description:
-			'Mark a priority signal (identified by its `id` from Search Priority Signals) as relevant or not relevant, or clear previously-set feedback by passing `is_relevant: null`. Mirrors the relevant / not relevant feedback available in the web app. Free -- does not consume credits.',
+			'Mark a priority signal (identified by its `id` from signals.searchPriority) as relevant or not relevant, or clear previously-set feedback by passing `is_relevant: null`. Mirrors the relevant / not relevant feedback available in the web app. Free -- does not consume credits.',
 	},
 	'support.reportDataQuality': {
 		riskLevel: 'destructive',
