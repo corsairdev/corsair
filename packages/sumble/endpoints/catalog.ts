@@ -16,6 +16,7 @@ export const sumbleEndpointsNested = {
 		list: op('contactLists.list'),
 	},
 	conversations: {
+		downloadFile: op('conversations.downloadFile'),
 		get: op('conversations.get'),
 		list: op('conversations.list'),
 	},
@@ -81,6 +82,7 @@ export const sumbleEndpointSchemas = {
 	'contactLists.create': sumbleSchemaEntry('contactLists.create'),
 	'contactLists.get': sumbleSchemaEntry('contactLists.get'),
 	'contactLists.list': sumbleSchemaEntry('contactLists.list'),
+	'conversations.downloadFile': sumbleSchemaEntry('conversations.downloadFile'),
 	'conversations.get': sumbleSchemaEntry('conversations.get'),
 	'conversations.list': sumbleSchemaEntry('conversations.list'),
 	'documentation.search': sumbleSchemaEntry('documentation.search'),
@@ -146,10 +148,15 @@ export const sumbleEndpointMeta = {
 		description:
 			'List contact lists. Costs 1 credit for each contact list returned.',
 	},
+	'conversations.downloadFile': {
+		riskLevel: 'destructive',
+		description:
+			'Download a generated file up to 16 MiB from a conversation you own. Use the file ID and message offset from conversations.get. When Sumble requires a signed-in browser, open the conversation’s sumble_url and use its file controls.',
+	},
 	'conversations.get': {
 		riskLevel: 'read',
 		description:
-			"Read the durable transcript and its credit usage. Free. Returns messages from `message_offset` on, up to about 60,000 characters of message text. Pass `next_message_offset` back to read the rest. Only the owner can read a conversation here, including when it is shared in the web app. Missing conversations and other users' conversations return the same 404. Historical messages may have no credit accounting.",
+			"Read the durable transcript, file IDs, and its credit usage. Files can be retrieved with conversations.downloadFile or from the Sumble web app. Free. Returns messages from `message_offset` on, up to about 60,000 characters of message text. Pass `next_message_offset` back to read the rest. Only the owner can read a conversation here, including when it is shared in the web app. Missing conversations and other users' conversations return the same 404. Historical messages may have no credit accounting.",
 	},
 	'conversations.list': {
 		riskLevel: 'read',

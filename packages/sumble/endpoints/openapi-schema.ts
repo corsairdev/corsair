@@ -1,3 +1,4 @@
+import { FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 import type {
 	SumbleOpenApiSchema,
@@ -467,6 +468,7 @@ export function getSumbleInputSchema(
 }
 
 function buildOutputSchema(operation: SumbleOperationDefinition): z.ZodType {
+	if (operation.response === 'file') return FileOutputSchema;
 	return schemaFromOpenApi(operation.output, 'response', definitionCache);
 }
 

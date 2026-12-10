@@ -123,7 +123,9 @@ export function createSumbleOperation<Id extends SumbleOperationId>(
 			query,
 			operation.request === 'json' ? body : undefined,
 			errorEchoInput(values, operation.input),
-			sumbleEndpointMeta[id].riskLevel === 'read',
+			sumbleEndpointMeta[id].riskLevel === 'read' ||
+				id === 'conversations.downloadFile',
+			id === 'conversations.downloadFile' ? String(values.file_id) : undefined,
 		);
 		const result = getSumbleOutputSchema(id, status).safeParse(data);
 		if (!result.success) {

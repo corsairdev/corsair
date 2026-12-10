@@ -1,4 +1,5 @@
 import { createCorsair } from 'corsair/core';
+import { downloadPublicFile } from 'corsair/http';
 import { getSumbleOutputSchema } from './endpoints';
 import { sumble } from './index';
 import samples from './response-examples.json';
@@ -205,7 +206,7 @@ it('rejects nested unknown fields and file export options before fetch', async (
 	expect(fetchMock).not.toHaveBeenCalled();
 });
 
-it('strips existing file artifacts and signed links from conversation reads', async () => {
+it('keeps conversation file IDs and names without exposing signed links', async () => {
 	const conversationId = '019980d2-bc85-7571-9d60-7bc1d3084249';
 	fetchMock.mockImplementationOnce(
 		wire('GET', `/v9/conversations/${conversationId}`, {
@@ -214,7 +215,13 @@ it('strips existing file artifacts and signed links from conversation reads', as
 				{
 					role: 'assistant',
 					text: 'Your report is ready.',
-					files: [{ download_url: 'https://files.example.com/signed' }],
+					files: [
+						{
+							file_id: 'file_1',
+							filename: 'results.csv',
+							download_url: 'https://files.example.com/signed',
+						},
+					],
 				},
 			],
 		}),
@@ -223,8 +230,73 @@ it('strips existing file artifacts and signed links from conversation reads', as
 		conversation_id: conversationId,
 	});
 	expect(result.messages).toEqual([
-		{ role: 'assistant', text: 'Your report is ready.' },
+		{
+			role: 'assistant',
+			text: 'Your report is ready.',
+			files: [{ file_id: 'file_1', filename: 'results.csv' }],
+		},
 	]);
+});
+
+it('downloads a conversation file through the link on its transcript page', async () => {
+	const conversation_id = '019980d2-bc85-7571-9d60-7bc1d3084249';
+	const url = 'https://files.example.com/report.csv?signature=synthetic';
+	fetchMock.mockImplementationOnce(
+		wire('GET', `/v9/conversations/${conversation_id}?message_offset=30`, {
+			messages: [
+				{
+					files: [
+						{ file_id: 'file_1', filename: 'report.csv', download_url: url },
+					],
+				},
+			],
+		}),
+	);
+	jest.mocked(downloadPublicFile).mockResolvedValueOnce({
+		url,
+		bytes: Buffer.from('a,b'),
+		contentType: 'text/csv',
+	});
+	await expect(
+		api.conversations.downloadFile({
+			conversation_id,
+			file_id: 'file_1',
+			message_offset: 30,
+		}),
+	).resolves.toEqual({
+		filename: 'report.csv',
+		contentType: 'text/csv',
+		byteLength: 3,
+		text: 'a,b',
+	});
+	expect(downloadPublicFile).toHaveBeenCalledWith(url, {
+		maxBytes: 16777216,
+		timeoutMs: 60000,
+	});
+});
+
+it('points to Sumble when the file URL serves a sign-in page', async () => {
+	const conversation_id = '019980d2-bc85-7571-9d60-7bc1d3084249';
+	const url = 'https://sumble.com/files/report.csv';
+	fetchMock.mockImplementationOnce(
+		wire('GET', `/v9/conversations/${conversation_id}`, {
+			messages: [
+				{
+					files: [
+						{ file_id: 'file_1', filename: 'report.csv', download_url: url },
+					],
+				},
+			],
+		}),
+	);
+	jest.mocked(downloadPublicFile).mockResolvedValueOnce({
+		url,
+		bytes: Buffer.from('<html>Sign in</html>'),
+		contentType: 'text/html',
+	});
+	await expect(
+		api.conversations.downloadFile({ conversation_id, file_id: 'file_1' }),
+	).rejects.toThrow('Open the conversation in Sumble to download this file');
 });
 
 it(

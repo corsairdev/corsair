@@ -196,11 +196,49 @@ await corsair.sumble.api.contactLists.list({});
 
 ## Conversations
 
+### downloadFile
+
+`conversations.downloadFile`
+
+Download a generated file up to 16 MiB from a conversation you own. Use the file ID and message offset from conversations.get. When Sumble requires a signed-in browser, open the conversation’s sumble_url and use its file controls.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sumble.api.conversations.downloadFile({ conversation_id: '019980d2-bc85-7571-9d60-7bc1d3084249', file_id: 'file_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string` | Yes | — |
+| `message_offset` | `number` | No | Offset used when reading the conversation page that lists the file. |
+| `file_id` | `string` | Yes | File ID returned by conversations.get. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
 ### get
 
 `conversations.get`
 
-Read the durable transcript and its credit usage. Free. Returns messages from `message_offset` on, up to about 60,000 characters of message text. Pass `next_message_offset` back to read the rest. Only the owner can read a conversation here, including when it is shared in the web app. Missing conversations and other users' conversations return the same 404. Historical messages may have no credit accounting.
+Read the durable transcript, file IDs, and its credit usage. Files can be retrieved with conversations.downloadFile or from the Sumble web app. Free. Returns messages from `message_offset` on, up to about 60,000 characters of message text. Pass `next_message_offset` back to read the rest. Only the owner can read a conversation here, including when it is shared in the web app. Missing conversations and other users' conversations return the same 404. Historical messages may have no credit accounting.
 
 **Risk:** `read`
 
@@ -240,6 +278,10 @@ await corsair.sumble.api.conversations.get({ conversation_id: '019980d2-bc85-757
   role?: string | null,
   text?: string | null,
   created_at?: string | null,
+  files?: {
+    file_id?: string | null,
+    filename?: string | null
+  }[] | null,
   attachments?: string[] | null,
   credits_charged?: number | null | null,
   credits_refunded?: number | null | null,

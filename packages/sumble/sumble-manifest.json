@@ -96,6 +96,39 @@
       }
     },
     {
+      "id": "conversations.downloadFile",
+      "method": "GET",
+      "path": "/v9/conversations/{conversation_id}",
+      "tag": "conversations",
+      "summary": "Download a file from a conversation you own",
+      "request": "none",
+      "response": "file",
+      "input": {
+        "type": "object",
+        "properties": {
+          "conversation_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          },
+          "message_offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "Offset used when reading the conversation page that lists the file.",
+            "x-corsair-in": "query"
+          },
+          "file_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "File ID returned by conversations.get."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["conversation_id", "file_id"]
+      }
+    },
+    {
       "id": "conversations.get",
       "method": "GET",
       "path": "/v9/conversations/{conversation_id}",
@@ -2802,6 +2835,17 @@
         },
         "created_at": {
           "type": "string"
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "file_id": { "type": "string" },
+              "filename": { "type": "string" }
+            },
+            "required": ["file_id", "filename"]
+          }
         },
         "attachments": {
           "items": {

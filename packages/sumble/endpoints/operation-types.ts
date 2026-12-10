@@ -4,6 +4,8 @@
 // make every declared field optional and nullable. Zod preserves additional
 // response fields at runtime. Regenerate rather than edit.
 
+import type { FileOutput } from 'corsair/http';
+
 export type SumbleJsonValue =
 	| null
 	| boolean
@@ -17,6 +19,7 @@ export const SUMBLE_OPERATION_IDS = [
 	'contactLists.create',
 	'contactLists.get',
 	'contactLists.list',
+	'conversations.downloadFile',
 	'conversations.get',
 	'conversations.list',
 	'documentation.search',
@@ -743,6 +746,7 @@ export type SumbleConversationMessage = {
 	role?: string | null;
 	text?: string | null;
 	created_at?: string | null;
+	files?: Array<{ file_id?: string | null; filename?: string | null }> | null;
 	/** Names of uploaded attachments. Their contents are not retained. */
 	attachments?: Array<string> | null;
 	/** Net credits charged after refunds; null if accounting is unavailable. */
@@ -1899,6 +1903,11 @@ export type SumbleOperationInputs = {
 		list_id: number;
 	};
 	'contactLists.list': Record<string, never>;
+	'conversations.downloadFile': {
+		conversation_id: string;
+		file_id: string;
+		message_offset?: number;
+	};
 	'conversations.get': {
 		conversation_id: string;
 		message_offset?: number;
@@ -2138,6 +2147,7 @@ export type SumbleOperationOutputs = {
 	'contactLists.create': SumbleCreateContactListResponse;
 	'contactLists.get': SumbleContactListResponse;
 	'contactLists.list': SumbleContactListsResponse;
+	'conversations.downloadFile': FileOutput;
 	'conversations.get': SumbleConversationDetailResponse;
 	'conversations.list': SumbleConversationListResponse;
 	'documentation.search': SumbleSearchDocumentationResponse;
