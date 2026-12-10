@@ -193,12 +193,13 @@ describe('matching', () => {
 				}),
 			}),
 		).toBe(false);
+		// A type added after this plugin was built still matches (other.event answers it).
 		expect(
 			matchTipaltiWebhook({
 				headers: {},
 				body: PAYMENT_COMPLETED.replace('paymentCompleted', 'paymentRefunded'),
 			}),
-		).toBe(false);
+		).toBe(true);
 	});
 });
 
@@ -311,5 +312,151 @@ describe('events through processWebhook', () => {
 			{ plugin: 'tipalti' },
 		);
 		expect(result.response).toMatchObject({ success: false, statusCode: 401 });
+	});
+});
+
+// The documented payloads' identifier fields (evt_payeedetailschanged, evt_paymentcompleted),
+// with a tax ID shaped as Tipalti sends it to a user who holds View Secure Details.
+function event(type: string, eventData: Record<string, unknown>): string {
+	return JSON.stringify({
+		id: 'WH-9826213830902278428590002-0f1e2d3c4b5a69788796a5b4c3d2e1f0',
+		type,
+		createdDate: '2024-01-28T08:20:58.546Z',
+		isTest: false,
+		version: '2.0',
+		traceId: 'bf2bd97c958ad8e4012ef40617accc2c',
+		eventData,
+	});
+}
+
+// processWebhook answers Tipalti with the status only; the handler's result carries the event.
+async function handled(
+	path: 'payee.detailsChanged' | 'payment.completed',
+	body: string,
+) {
+	const result = await processWebhook(corsair(), signed(body), body);
+	expect(result).toMatchObject({ action: path, response: { success: true } });
+	const { webhooks } = corsair().tipalti;
+	const webhook =
+		path === 'payee.detailsChanged'
+			? webhooks.payee.detailsChanged
+			: webhooks.payment.completed;
+	const answer = await webhook.handler({
+		headers: signed(body),
+		rawBody: body,
+		payload: {},
+	});
+	expect(answer).toMatchObject({ success: true });
+	return JSON.stringify(answer);
+}
+
+describe('tax and beneficiary IDs in events (Y100)', () => {
+	it('masks taxId in payeeDetailsChanged to the last 4', async () => {
+		const text = await handled(
+			'payee.detailsChanged',
+			event('payeeDetailsChanged', { taxId: '123-45-6789', taxIdType: 'Ssn' }),
+		);
+		expect(text).toContain('"taxId":"****6789"');
+		expect(text).toContain('"taxIdType":"Ssn"');
+		expect(text).not.toContain('123-45');
+	});
+
+	it('masks payeeTaxID in paymentCompleted to the last 4', async () => {
+		const text = await handled(
+			'payment.completed',
+			event('paymentCompleted', { payeeTaxID: '98-7654321' }),
+		);
+		expect(text).toContain('"payeeTaxID":"****4321"');
+		expect(text).not.toContain('98-765');
+	});
+
+	it('masks beneficiaryId in payeeDetailsChanged to the last 4', async () => {
+		const text = await handled(
+			'payee.detailsChanged',
+			event('payeeDetailsChanged', { beneficiaryId: 'BeneficiaryId' }),
+		);
+		expect(text).toContain('"beneficiaryId":"****ryId"');
+		expect(text).not.toContain('BeneficiaryId');
+	});
+
+	it('masks payeeBeneficiaryID in paymentCompleted to the last 4', async () => {
+		const text = await handled(
+			'payment.completed',
+			event('paymentCompleted', { payeeBeneficiaryID: 'PayeeBeneficiaryID' }),
+		);
+		expect(text).toContain('"payeeBeneficiaryID":"****ryID"');
+		expect(text).not.toContain('PayeeBeneficiaryID');
+	});
+
+	it("masks Brazil's registration numbers and the eWallet account, keeping 'Exempted'", async () => {
+		const text = await handled(
+			'payee.detailsChanged',
+			event('payeeDetailsChanged', {
+				taxFormStateRegistrationNumber: 'StateRegistrationNumber',
+				taxFormMunicipalRegistrationNumber: 'Exempted',
+				eWalletAccount: 'EWalletAccount',
+			}),
+		);
+		expect(text).toContain('"taxFormStateRegistrationNumber":"****mber"');
+		expect(text).toContain('"taxFormMunicipalRegistrationNumber":"Exempted"');
+		expect(text).toContain('"eWalletAccount":"****ount"');
+	});
+});
+
+describe('event types this plugin has no schema for (Y93)', () => {
+	const INVOICE_APPROVED = event('invoiceApproved', {
+		refCode: 'RefCode1234',
+		taxId: '123-45-6789',
+	});
+
+	it('answers a signed one 200, handing over the type, id and date only', async () => {
+		expect(matchTipaltiWebhook({ headers: {}, body: INVOICE_APPROVED })).toBe(
+			true,
+		);
+		const result = await processWebhook(
+			corsair(),
+			signed(INVOICE_APPROVED),
+			INVOICE_APPROVED,
+		);
+		expect(result).toMatchObject({
+			plugin: 'tipalti',
+			action: 'other.event',
+			response: { success: true },
+		});
+		const answer = await corsair().tipalti.webhooks.other.event.handler({
+			headers: signed(INVOICE_APPROVED),
+			rawBody: INVOICE_APPROVED,
+			payload: {},
+		});
+		expect(answer).toEqual({
+			success: true,
+			data: {
+				unhandled: 'invoiceApproved',
+				id: 'WH-9826213830902278428590002-0f1e2d3c4b5a69788796a5b4c3d2e1f0',
+				createdDate: '2024-01-28T08:20:58.546Z',
+				isTest: false,
+			},
+		});
+		expect(JSON.stringify(answer)).not.toContain('123-45');
+		expect(JSON.stringify(answer)).not.toContain('RefCode1234');
+	});
+
+	it('still refuses one with a wrong signature', async () => {
+		const result = await processWebhook(
+			corsair(),
+			signed(INVOICE_APPROVED, ['whsec-someone-else']),
+			INVOICE_APPROVED,
+		);
+		expect(result).toMatchObject({ action: 'other.event' });
+		expect(result.response).toMatchObject({ success: false, statusCode: 401 });
+	});
+
+	it('leaves the known types to their own webhooks', async () => {
+		const result = await processWebhook(
+			corsair(),
+			signed(PAYMENT_COMPLETED),
+			PAYMENT_COMPLETED,
+		);
+		expect(result).toMatchObject({ action: 'payment.completed' });
 	});
 });

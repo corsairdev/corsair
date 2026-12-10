@@ -178,7 +178,7 @@ describe('masking (rule 15, Y44)', () => {
 	};
 	const payee = {
 		id: PAYEE_ID,
-		refCode: 'PAYEE-1042',
+		refCode: 'RefCode1234',
 		status: 'ACTIVE',
 		paymentMethod: {
 			paymentMethodType: 'E_CHECK',
@@ -190,7 +190,7 @@ describe('masking (rule 15, Y44)', () => {
 	it.each([
 		['payees.get', { id: PAYEE_ID }, payee],
 		['payees.update', { id: PAYEE_ID, status: 'ACTIVE' }, payee],
-		['payees.create', { refCode: 'PAYEE-1042' }, payee],
+		['payees.create', { refCode: 'RefCode1234' }, payee],
 		[
 			'payees.list',
 			{},
@@ -233,12 +233,12 @@ describe('personal ids (Y100)', () => {
 				200,
 				{
 					id: PAYEE_ID,
-					refCode: 'PAYEE-1042',
+					refCode: 'RefCode1234',
 					contactInformation: {
-						firstName: 'Dana',
-						lastName: 'Rivera',
+						firstName: 'James',
+						lastName: 'Smith',
 						countryOfBirthCode: 'US',
-						dateOfBirth: '1984-07-19',
+						dateOfBirth: '1970-01-01T00:00:00.000Z',
 					},
 				},
 			],
@@ -248,8 +248,8 @@ describe('personal ids (Y100)', () => {
 		});
 		const text = JSON.stringify(result);
 		expect(text).toContain('"dateOfBirth":"****"');
-		expect(text).not.toContain('1984');
-		expect(text).toContain('Dana');
+		expect(text).not.toContain('1970');
+		expect(text).toContain('James');
 	});
 
 	it("masks the payee's VAT number on an invoice to the last 4", () => {
@@ -292,7 +292,11 @@ describe('risk levels (rule 3, Y29, Y33, Y38)', () => {
 		}
 		expect(levels['taxCodes.create']).toBe('write');
 		expect(levels['customFields.updateValueOption']).toBe('write');
-		expect(tipaltiEndpointMeta['payees.update'].irreversible).toBe(true);
+		// X76: closing the account is permanent, a name or address change isn't; the description says so.
+		expect('irreversible' in tipaltiEndpointMeta['payees.update']).toBe(false);
+		expect(tipaltiEndpointMeta['payees.update'].description).toContain(
+			"can't be undone",
+		);
 	});
 });
 
@@ -332,9 +336,9 @@ describe('review 3 rules (Y43, Y47, Y49)', () => {
 						amountSubmitted: {
 							amount: 11,
 							currency: 'USD',
-							memo: 'Dana Okafor',
+							memo: 'James William Smith',
 						},
-						refCode: 'PAY-20871',
+						refCode: 'RefCode1234',
 					},
 				],
 			} as never),
@@ -342,7 +346,7 @@ describe('review 3 rules (Y43, Y47, Y49)', () => {
 		expect(error.message).toContain(
 			'paymentInstructions.0.amountSubmitted: 1 unknown field; this object takes amount, currency',
 		);
-		expect(error.message).not.toContain('Dana Okafor');
+		expect(error.message).not.toContain('James William Smith');
 		expect(error.message).not.toContain('memo');
 	});
 
@@ -355,7 +359,7 @@ describe('review 3 rules (Y43, Y47, Y49)', () => {
 						{
 							code: 'PYEE-100021',
 							message:
-								'Status BLOCKED requires a status reason for payee Harbor Coffee Roasters',
+								'Status BLOCKED requires a status reason for payee James William Smith',
 							parameter: 'statusReason',
 						},
 					],
@@ -367,12 +371,17 @@ describe('review 3 rules (Y43, Y47, Y49)', () => {
 			createTipaltiOperation('payees.update')(context(), {
 				id: PAYEE_ID,
 				status: 'BLOCKED',
-				contactInformation: { companyName: 'Harbor Coffee Roasters' },
+				contactInformation: {
+					firstName: 'James',
+					middleName: 'William',
+					lastName: 'Smith',
+				},
 			}),
 		);
 		expect(error.message).toContain('Status BLOCKED requires a status reason');
 		expect(error.message).toContain('(parameter statusReason)');
-		expect(error.message).not.toContain('Harbor Coffee Roasters');
+		expect(error.message).not.toContain('James');
+		expect(error.message).not.toContain('Smith');
 	});
 });
 
@@ -413,7 +422,7 @@ describe('review 4 rules (Y64, Y79)', () => {
 						{
 							code: 'PYEE-100021',
 							message:
-								'Status BLOCKED requires a status reason for US payee Harbor Coffee Roasters',
+								'Status BLOCKED requires a status reason for US payee Tipalti',
 							parameter: 'statusReason',
 						},
 					],
@@ -426,7 +435,7 @@ describe('review 4 rules (Y64, Y79)', () => {
 				id: PAYEE_ID,
 				status: 'BLOCKED',
 				contactInformation: {
-					companyName: 'Harbor Coffee Roasters',
+					companyName: 'Tipalti',
 					beneficiaryCountryCode: 'US',
 				},
 			}),
@@ -434,5 +443,90 @@ describe('review 4 rules (Y64, Y79)', () => {
 		expect(error.message).toBe(
 			'Tipalti 400: PYEE-100021: Status BLOCKED requires a status reason for US payee [REDACTED] (parameter statusReason) (trace ab12c3456d7890123efg4h56ijk789lm)',
 		);
+	});
+});
+
+describe('payment method details follow the type (Y102)', () => {
+	it('refuses ACH with no details, naming the ACH fields, before sending', async () => {
+		respond([]);
+		const error = await failure(
+			createTipaltiOperation('payees.updatePaymentMethod')(context(), {
+				id: PAYEE_ID,
+				paymentMethodType: 'ACH',
+				paymentMethodInformation: {},
+			}),
+		);
+		for (const field of [
+			'nameOnAccount',
+			'accountNumber',
+			'routingCode',
+			'bankName',
+			'accountType',
+		]) {
+			expect(error.message).toContain(`paymentMethodInformation.${field}`);
+		}
+		expect(error.message).toContain('paymentMethodType ACH needs');
+		expect(sent).toHaveLength(0);
+	});
+
+	it("refuses ACH carrying PayPal's email", async () => {
+		respond([]);
+		const error = await failure(
+			createTipaltiOperation('payees.updatePaymentMethod')(context(), {
+				id: PAYEE_ID,
+				paymentMethodType: 'ACH',
+				paymentMethodInformation: { email: 'james.smith@example.com' },
+			}),
+		);
+		expect(error.message).toContain('paymentMethodType ACH needs');
+		expect(error.message).not.toContain('james.smith@example.com');
+		expect(sent).toHaveLength(0);
+	});
+
+	it('sends PayPal with its email', async () => {
+		respond([[200, { id: PAYEE_ID }]]);
+		await createTipaltiOperation('payees.updatePaymentMethod')(context(), {
+			id: PAYEE_ID,
+			paymentMethodType: 'PAYPAL',
+			paymentMethodInformation: { email: 'james.smith@example.com' },
+		});
+		expect(sent).toHaveLength(1);
+	});
+});
+
+describe('values masked on read never go back (review 6)', () => {
+	it('refuses a masked account number in a payment method change', async () => {
+		respond([]);
+		const error = await failure(
+			createTipaltiOperation('payees.updatePaymentMethod')(context(), {
+				id: PAYEE_ID,
+				paymentMethodType: 'ACH',
+				paymentMethodInformation: {
+					nameOnAccount: 'James William Smith',
+					accountNumber: '****6789',
+					routingCode: '123456789',
+					bankName: 'Bank of America',
+					accountType: 'SAVINGS',
+				},
+			}),
+		);
+		expect(error.message).toContain(
+			'paymentMethodInformation.accountNumber holds a value Corsair masked on read',
+		);
+		expect(sent).toHaveLength(0);
+	});
+
+	it('refuses a masked date of birth in a payee update', async () => {
+		respond([]);
+		const error = await failure(
+			createTipaltiOperation('payees.update')(context(), {
+				id: PAYEE_ID,
+				contactInformation: { dateOfBirth: '****' },
+			}),
+		);
+		expect(error.message).toContain(
+			'contactInformation.dateOfBirth holds a value Corsair masked on read',
+		);
+		expect(sent).toHaveLength(0);
 	});
 });

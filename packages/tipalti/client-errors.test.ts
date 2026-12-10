@@ -32,7 +32,7 @@ describe('rebuilt errors', () => {
 				{ method: 'GET', url: '/api/v1/payees' },
 				{
 					message:
-						'Duplicate of Harbor Coffee Roasters (+1 415-555-0142, (415) 555-0199, 415.555.0123, 415 555 0177); retry in 30 seconds on 2026-12-08',
+						'Duplicate of James William Smith (+1 415-555-0142, (415) 555-0199, 415.555.0123, 415 555 0177); retry in 30 seconds on 2026-12-08',
 				},
 			),
 			'key-7d1e9c',
@@ -44,7 +44,7 @@ describe('rebuilt errors', () => {
 	});
 
 	it('drops a sent value whole when it holds an email', () => {
-		const note = 'Call ap@harborcoffee.co about invoice INV-20871';
+		const note = 'Call james.smith@example.com about invoice INV_11223344';
 		const error = withoutRequestData(
 			failed(
 				{ method: 'POST', url: '/api/v1/payees', body: { note } },
@@ -53,8 +53,8 @@ describe('rebuilt errors', () => {
 			'key-7d1e9c',
 			'https://api-p.tipalti.com',
 		);
-		expect(error.message).not.toContain('INV-20871');
-		expect(error.message).not.toContain('ap@harborcoffee.co');
+		expect(error.message).not.toContain('INV_11223344');
+		expect(error.message).not.toContain('james.smith@example.com');
 		expect(error.message).toContain('is too long');
 	});
 
@@ -292,5 +292,55 @@ describe('selector values and deep links (Y101)', () => {
 		const checked = JSON.stringify(withoutAnyLinkCredentials(nested));
 		expect(checked).not.toContain('X-Amz-Signature');
 		expect(checked).toContain(LINKS_TOO_DEEP);
+	});
+});
+
+describe("only the vendor's exact span survives (Y117)", () => {
+	const scrubbed = (note: string, message: string, key = 'key-7d1e9c') =>
+		withoutRequestData(
+			failed(
+				{ method: 'POST', url: '/api/v1/payees', body: { note } },
+				{ message },
+			),
+			key,
+			'https://api-p.tipalti.com',
+		).message;
+
+	it("redacts the rest of a sent value that holds the vendor's address", () => {
+		const note = 'Private Client support@tipalti.com';
+		const message = scrubbed(note, `Payee ${note} was refused.`);
+		expect(message).not.toContain('Private Client');
+		expect(message).toContain('[REDACTED]support@tipalti.com was refused.');
+	});
+
+	it("redacts a host that only starts with the vendor's domain", () => {
+		const note = 'Northwind.tipalti.com.evil.net';
+		const message = scrubbed(note, `Host ${note} is not allowed.`);
+		expect(message).not.toContain('Northwind');
+		expect(message).not.toContain('evil.net');
+		expect(message).toContain('Host [REDACTED] is not allowed.');
+	});
+
+	it("redacts a customer label before the vendor's domain", () => {
+		const message = scrubbed('Northwind', 'Use Northwind.tipalti.com instead.');
+		expect(message).toContain('Use [REDACTED].tipalti.com instead.');
+	});
+
+	it("redacts the key even inside the vendor's own host", () => {
+		const message = scrubbed(
+			'unrelated',
+			'Proxy refused https://developer.tipalti.com/ for this call.',
+			'developer',
+		);
+		expect(message).toContain('https://[REDACTED].tipalti.com/');
+	});
+
+	it("keeps role addresses only, and masks a person at the vendor's domain", () => {
+		const message = scrubbed(
+			'unrelated',
+			'Write to help@developer.tipalti.com, not jane.doe@tipalti.com.',
+		);
+		expect(message).toContain('help@developer.tipalti.com');
+		expect(message).not.toContain('jane.doe');
 	});
 });

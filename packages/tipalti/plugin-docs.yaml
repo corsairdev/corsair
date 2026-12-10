@@ -9,9 +9,9 @@ recommendedAuth: api_key
 overviewNote: |
   Create an app in the Tipalti Developer Hub (developer.tipalti.com, or developer.sandbox.tipalti.com) with the **Client credentials** flow and the scopes the routes need. Store its client ID as `client_id` and its client secret as the API key, with `environment` set to `sandbox` or `production` (production when left out). The plugin exchanges them at Tipalti's OAuth server for an access token (one hour) that carries only the scope of the route being called (`tipalti.api.payee.read` for `payees.list`), keeps it per tenant and scope, and mints a new one before it expires. A scope the app doesn't hold is refused at the token request, with the scope named.
 
-  Lists take `page-size` (up to 200, Tipalti's default 100), `page-cursor` and a `filter` query (documentation.tipalti.com/reference/filtering-1), and return `totalCount` and `pageInfo.nextPageCursor` (pass it back as `page-cursor`). Bank account, routing, IBAN and payee VAT numbers come back masked to their last 4 characters, and a payee's date of birth is masked whole. Payment batches, invoice batches, payee creation, payee status and payment method changes, payee invitations, payment term changes and tax code updates need approval.
+  Lists take `page-size` (up to 200, Tipalti's default 100), `page-cursor` and a `filter` query (documentation.tipalti.com/reference/filtering-1), and return `totalCount` and `pageInfo.nextPageCursor` (pass it back as `page-cursor`). Bank account, routing, IBAN and VAT numbers, tax IDs (an SSN, EIN, foreign TIN or VAT ID, which Tipalti sends whole to a user with the View Secure Details role) and beneficiary IDs come back masked to their last 4 characters, in answers and events, and a payee's date of birth is masked whole; a masked value sent back in a write is refused, so it can't replace the real one. Payment batches, invoice batches, payee creation, payee status and payment method changes, payee invitations, payment term changes and tax code updates need approval.
 
-  Webhook events are signed with the account's webhook secret (Tipalti Hub > **Administration** > **API integration** > **Webhook setup**): `Tipalti-Signature: t=<unix time>,v1=<hex HMAC-SHA256 of "t-body">`. Store the secret as `webhook_signature`, one secret used whole (Tipalti signs with both the new and the previous secret during the 24-hour rotation, so storing the new one is enough). Events signed more than 5 minutes away from now are refused. Tipalti's events don't name the payer, so each account gets its own webhook URL (`?tenantId=`). Tipalti retries any answer but a 200 twice, 10 minutes apart, then emails the payer: an event that arrives before a secret is stored gets a 500 and comes back, and one whose signature doesn't match gets a 401.
+  Webhook events are signed with the account's webhook secret (Tipalti Hub > **Administration** > **API integration** > **Webhook setup**): `Tipalti-Signature: t=<unix time>,v1=<hex HMAC-SHA256 of "t-body">`. Store the secret as `webhook_signature`, one secret used whole (Tipalti signs with both the new and the previous secret during the 24-hour rotation, so storing the new one is enough). Events signed more than 5 minutes away from now are refused. Tipalti's events don't name the payer, so each account gets its own webhook URL (`?tenantId=`). An event type this plugin has no schema for (one Tipalti adds later) is checked the same way and answered 200 through `other.event`, which hands over its type, id and date only. Tipalti retries any answer but a 200 twice, 10 minutes apart, then emails the payer: an event that arrives before a secret is stored gets a 500 and comes back, and one whose signature doesn't match gets a 401.
 examples:
   read:
     path: payees.list
@@ -20,10 +20,10 @@ examples:
   write:
     path: customFields.createValueOption
     title: Add a value option to a custom field
-    args: {"id": "1234555550001234567890000", "externalId": "ERP-CC-2031", "value": "Marketing"}
+    args: {"id": "1234555550001234567890000", "externalId": "ExternalId1234", "value": "Value1234"}
 apiExamples:
   customFields.createValueOption:
-    args: {"id": "1111489550001234567890000", "externalId": "ERP-CC-2031", "value": "Marketing"}
+    args: {"id": "1111489550001234567890000", "externalId": "ExternalId1234", "value": "Value1234"}
   customFields.get:
     args: {"id": "1111489550001234567890000"}
   customFields.getValueOption:
@@ -33,7 +33,7 @@ apiExamples:
   customFields.listValueOptions:
     args: {"id": "1111489550001234567890000", "page-size": 50}
   customFields.updateValueOption:
-    args: {"id": "1111489550001234567890000", "option-id": "2222333344441234567890000", "value": "Marketing EMEA", "isActive": true}
+    args: {"id": "1111489550001234567890000", "option-id": "2222333344441234567890000", "value": "Value1234", "isActive": true}
   glAccounts.get:
     args: {"id": "5512489550001234567890000"}
   glAccounts.list:
@@ -51,7 +51,7 @@ apiExamples:
   invoices.listLines:
     args: {"id": "4463092781618608436150000"}
   payees.create:
-    args: {"refCode": "PAYEE-1042", "entityType": "COMPANY", "contactInformation": {"companyName": "Harbor Coffee Roasters", "email": "ap@harborcoffee.co", "beneficiaryCountryCode": "US", "paymentCountryCode": "US"}}
+    args: {"refCode": "RefCode1234", "entityType": "INDIVIDUAL", "contactInformation": {"email": "james.smith@example.com", "firstName": "James", "middleName": "William", "lastName": "Smith", "companyName": "Tipalti", "address": "1051 E. Hillsdale Boulevard", "address2": "Suite 600", "city": "Foster City", "zip": "94404", "stateProvinceCode": "CA", "beneficiaryCountryCode": "US", "paymentCountryCode": "US", "languageCode": "en"}}
   payees.createInvitation:
     args: {"id": "3468489550001234567890000"}
   payees.get:
@@ -61,7 +61,7 @@ apiExamples:
   payees.list:
     args: {"filter": "status==\"ACTIVE\"", "page-size": 100}
   payees.update:
-    args: {"id": "3468489550001234567890000", "status": "BLOCKED", "statusReason": "Duplicate of PAYEE-1042"}
+    args: {"id": "3468489550001234567890000", "status": "BLOCKED", "statusReason": "Duplicate of RefCode1234"}
   payees.updatePaymentMethod:
     args: {"id": "3468489550001234567890000", "paymentMethodType": "ACH", "paymentMethodInformation": {"nameOnAccount": "John Doe", "accountNumber": "123456789", "routingCode": "123456789", "bankName": "Bank of America", "accountType": "SAVINGS"}}
   payerEntities.get:
@@ -69,13 +69,13 @@ apiExamples:
   payerEntities.list:
     args: {"page-size": 20}
   paymentBatches.create:
-    args: {"name": "December contractor payouts", "paymentInstructions": [{"payeeId": "3468489550001234567890000", "amountSubmitted": {"amount": 250, "currency": "USD"}, "refCode": "PAY-20871"}]}
+    args: {"paymentInstructions": [{"payeeId": "3468489550001234567890000", "amountSubmitted": {"amount": 11, "currency": "USD"}, "refCode": "RefCode1234"}]}
   paymentBatches.get:
     args: {"id": "7781489550001234567890000"}
   paymentBatches.listInstructions:
     args: {"id": "7781489550001234567890000", "page-size": 100}
   paymentTerms.create:
-    args: {"externalId": "ERP-PT-NET30", "name": "Net 30", "days": 30, "isDefault": false}
+    args: {"externalId": "ExternalId1234", "name": "Net 30", "days": 30, "isDefault": false}
   paymentTerms.get:
     args: {"id": "6631489550001234567890000"}
   paymentTerms.list:
@@ -87,7 +87,7 @@ apiExamples:
   payments.list:
     args: {"filter": "status==\"SUBMITTED\"", "page-size": 100}
   taxCodes.create:
-    args: {"externalId": "4456", "name": "Standard rate", "rate": 17.005, "isActive": true}
+    args: {"externalId": "ExternalId1234", "name": "Standard rate", "rate": 0.6, "isActive": true}
   taxCodes.get:
     args: {"id": "4463092781618608436152222"}
   taxCodes.list:

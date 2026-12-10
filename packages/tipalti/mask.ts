@@ -10,6 +10,13 @@
  * are masked wherever they appear (Y44), so a payee looks the same from every
  * op and event.
  *
+ * Tax IDs come in payee and payment events: `taxId` (payeeDetailsChanged)
+ * and `payeeTaxID` (paymentCompleted) are an SSN, EIN, foreign TIN or VAT ID,
+ * masked by Tipalti unless the API user holds the View Secure Details role,
+ * so they are masked here either way, as are the beneficiary ID a wire
+ * carries (`beneficiaryId`, `payeeBeneficiaryID`), Brazil's state and
+ * municipal tax registration numbers and the eWallet account (Y100).
+ *
  * Kept as returned: bank names, SWIFT/BIC, IFSC, branch and bank codes (they
  * name the bank, not the account) and `apAccountNumber`/`lineAccountNumber`
  * (GL account numbers in the payer's ERP).
@@ -26,7 +33,17 @@ const MASKED = new Set([
 	'accountIdentifier',
 	// Y100: a VAT number identifies the payee like a tax ID.
 	'payeeVatNumber',
+	'taxId',
+	'payeeTaxID',
+	'beneficiaryId',
+	'payeeBeneficiaryID',
+	'taxFormStateRegistrationNumber',
+	'taxFormMunicipalRegistrationNumber',
+	'eWalletAccount',
 ]);
+
+/** Tipalti's documented word for a payee exempt from a Brazilian registration number. */
+const NOT_A_NUMBER = new Set(['Exempted']);
 
 /** Personal values masked whole wherever they appear (Y100). */
 const PERSONAL = new Set(['dateOfBirth']);
@@ -62,10 +79,51 @@ export function maskTipaltiBankDetails(value: unknown, depth = 0): unknown {
 			continue;
 		}
 		if (MASKED.has(key) && typeof inner === 'string') {
-			result[key] = maskValue(inner);
+			result[key] = NOT_A_NUMBER.has(inner) ? inner : maskValue(inner);
 			continue;
 		}
 		result[key] = maskTipaltiBankDetails(inner, depth + 1);
 	}
 	return result;
+}
+
+/** The start of every value mask.ts masks. */
+const MASK_PREFIX = '****';
+
+/**
+ * Refuses a write that sends back a value a read masked (`****6789` as an
+ * account number, `****` as a date of birth): Tipalti would store it, or
+ * delete the real one ("If a parameter is null or empty, the value will be
+ * deleted"), when an agent edits a payee it read. Returns the first such
+ * field's path, or undefined.
+ */
+// `unknown` because the input is any validated request JSON.
+export function maskedInputPath(
+	value: unknown,
+	path = '',
+	depth = 0,
+): string | undefined {
+	if (value === null || typeof value !== 'object' || depth > MAX_DEPTH) {
+		return undefined;
+	}
+	if (Array.isArray(value)) {
+		for (const [index, item] of value.entries()) {
+			const found = maskedInputPath(item, `${path}[${index}]`, depth + 1);
+			if (found) return found;
+		}
+		return undefined;
+	}
+	for (const [key, inner] of Object.entries(value)) {
+		const at = path ? `${path}.${key}` : key;
+		if (
+			(MASKED.has(key) || PERSONAL.has(key)) &&
+			typeof inner === 'string' &&
+			inner.trim().startsWith(MASK_PREFIX)
+		) {
+			return at;
+		}
+		const found = maskedInputPath(inner, at, depth + 1);
+		if (found) return found;
+	}
+	return undefined;
 }

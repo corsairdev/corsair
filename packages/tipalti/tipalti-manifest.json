@@ -692,39 +692,9 @@
             "x-corsair-in": "path"
           },
           "paymentMethodType": {
-            "anyOf": [
-              {
-                "allOf": [
-                  {
-                    "$ref": "CheckType"
-                  }
-                ]
-              },
-              {
-                "allOf": [
-                  {
-                    "$ref": "ECheckType"
-                  }
-                ],
-                "description": "The payee's selected payment method. See <a href=\"/docs/payment-methods \" target=\"_blank\">Payment methods</a> for more information."
-              },
-              {
-                "allOf": [
-                  {
-                    "$ref": "PayPalType"
-                  }
-                ],
-                "description": "The payee's selected payment method. See <a href=\"/docs/payment-methods \" target=\"_blank\">Payment methods</a> for more information."
-              },
-              {
-                "allOf": [
-                  {
-                    "$ref": "ACHType"
-                  }
-                ],
-                "description": "The payee's selected payment method. See <a href=\"/docs/payment-methods \" target=\"_blank\">Payment methods</a> for more information."
-              }
-            ]
+            "type": "string",
+            "enum": ["CHECK", "E_CHECK", "PAYPAL", "ACH"],
+            "description": "The payee's new payment method. It picks the fields paymentMethodInformation takes."
           },
           "paymentMethodInformation": {
             "anyOf": [
@@ -760,7 +730,25 @@
                 ],
                 "description": "The bank information required to make an ACH transfer."
               }
-            ]
+            ],
+            "description": "The details for paymentMethodType: CHECK takes the check mailing fields, E_CHECK the bank fields of an eCheck, PAYPAL `email`, and ACH `nameOnAccount`, `accountNumber`, `routingCode`, `bankName` and `accountType` (all required).",
+            "x-corsair-variant": {
+              "field": "paymentMethodType",
+              "members": {
+                "CHECK": {
+                  "$ref": "CheckPaymentMethodInfo"
+                },
+                "E_CHECK": {
+                  "$ref": "ECheckPaymentMethodInfo"
+                },
+                "PAYPAL": {
+                  "$ref": "PayPalPaymentMethodInfo"
+                },
+                "ACH": {
+                  "$ref": "ACHPaymentMethodInfo"
+                }
+              }
+            }
           }
         },
         "additionalProperties": false,

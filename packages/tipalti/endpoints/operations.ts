@@ -4,7 +4,7 @@ import type { TipaltiRequest } from '../client';
 import { makeTipaltiRequest } from '../client';
 import type { TipaltiContext } from '../index';
 import { TIPALTI_KEEP_LINKS, withoutAnyLinkCredentials } from '../links';
-import { maskTipaltiBankDetails } from '../mask';
+import { maskedInputPath, maskTipaltiBankDetails } from '../mask';
 import {
 	getTipaltiInputSchema,
 	getTipaltiOutputSchema,
@@ -118,6 +118,14 @@ export function createTipaltiOperation<Id extends TipaltiOperationId>(
 			// Paths and messages only: zod's messages name what was expected, not the value sent.
 			throw new Error(
 				`Invalid input for tipalti ${id}: ${describeIssues(id, parsedInput.error.issues, 'input', 5)}`,
+			);
+		}
+		// A value a read masked (\`****6789\`) never goes back to Tipalti, which
+		// would store it over the real one.
+		const masked = maskedInputPath(parsedInput.data);
+		if (masked) {
+			throw new Error(
+				`Invalid input for tipalti ${id}: ${masked} holds a value Corsair masked on read: send the full value, or leave an optional field out to keep the one Tipalti has`,
 			);
 		}
 		// Send what was validated, not the caller's object.

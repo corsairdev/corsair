@@ -138,6 +138,31 @@ function isConstraintOnly(value: unknown): boolean {
 	);
 }
 
+/**
+ * Fields whose shape follows another field's value (`x-corsair-variant`):
+ * `paymentMethodType: 'ACH'` picks the ACH member of paymentMethodInformation.
+ */
+// `unknown` because the properties are raw provider JSON Schema.
+function variantFields(properties: Record<string, unknown>): {
+	name: string;
+	field: string;
+	members: Record<string, unknown>;
+}[] {
+	return Object.entries(properties).flatMap(([name, property]) => {
+		const variant = isRecord(property)
+			? property['x-corsair-variant']
+			: undefined;
+		if (
+			!isRecord(variant) ||
+			typeof variant.field !== 'string' ||
+			!isRecord(variant.members)
+		) {
+			return [];
+		}
+		return [{ name, field: variant.field, members: variant.members }];
+	});
+}
+
 /** The field sets of an `anyOf` made only of `{ required: [...] }` members. */
 // `unknown` because the anyOf list is raw provider JSON Schema.
 function requiredAlternatives(list: unknown): string[][] {
@@ -512,6 +537,33 @@ function schemaFromOpenApi(
 								.map((names) => names.join(' + '))
 								.join(', ')}`,
 						});
+					}
+				});
+			}
+			// Y102: the member the picking field names is checked on its own, so
+			// ACH with no account number names the ACH fields, and PAYPAL's
+			// `email` is not taken for an ACH account.
+			const variants = strict ? variantFields(properties) : [];
+			if (variants.length > 0) {
+				objectSchema = objectSchema.superRefine((input, ctx) => {
+					const given = input as Record<string, unknown>;
+					for (const { name, field, members } of variants) {
+						const picked = given[field];
+						const member =
+							typeof picked === 'string' ? members[picked] : undefined;
+						if (member === undefined || given[name] === undefined) continue;
+						const checked = schemaFromOpenApi(member, mode, cache).safeParse(
+							given[name],
+						);
+						if (checked.success) continue;
+						for (const issue of checked.error.issues) {
+							const where = [name, ...issue.path].join('.');
+							ctx.addIssue({
+								code: 'custom',
+								path: [name, ...issue.path],
+								message: `${field} ${picked} needs ${where} as documented (${issue.message})`,
+							});
+						}
 					}
 				});
 			}

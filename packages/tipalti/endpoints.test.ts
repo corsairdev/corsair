@@ -17,7 +17,7 @@ type Captured = {
 	url: string;
 	method: string;
 	headers: Record<string, string>;
-	// `unknown` because the sent body is a JSON string, a FormData or a Blob.
+	// `unknown` because the sent body is a JSON string (no Tipalti route sends a file).
 	body: unknown;
 };
 
@@ -211,9 +211,9 @@ describe('requests', () => {
 		expect(
 			baseUrlOf({
 				key: KEY,
-				options: { baseUrl: 'https://tipalti-proxy.harborcoffee.co/' },
+				options: { baseUrl: 'https://tipalti-proxy.example.com/' },
 			}),
-		).toBe('https://tipalti-proxy.harborcoffee.co');
+		).toBe('https://tipalti-proxy.example.com');
 		expect(() =>
 			baseUrlOf({ key: KEY, options: { baseUrl: 'file:///etc/passwd' } }),
 		).toThrow('https URL');
@@ -221,7 +221,7 @@ describe('requests', () => {
 		expect(() =>
 			baseUrlOf({
 				key: KEY,
-				options: { baseUrl: 'http://tipalti-proxy.harborcoffee.co' },
+				options: { baseUrl: 'http://tipalti-proxy.example.com' },
 			}),
 		).toThrow('https URL');
 		expect(
@@ -285,42 +285,60 @@ describe('errors', () => {
 			{
 				method: 'POST',
 				url: '/api/v1/custom-fields/{id}/value-options',
-				path: { id: 'rec-4821' },
-				body: { note: 'renewal call with Dana Whitfield' },
+				path: { id: '1111489550001234567890000' },
+				body: { externalId: 'ExternalId1234', value: 'MyCustomFieldValue' },
 			},
 			{
-				url: `${TIPALTI_API_BASE}/api/v1/custom-fields/rec-4821/value-options`,
+				url: `${TIPALTI_API_BASE}/api/v1/custom-fields/1111489550001234567890000/value-options`,
 				ok: false,
-				status: 422,
-				statusText: 'Unprocessable',
+				status: 409,
+				statusText: 'Conflict',
 				body: {
-					detail: `bad note renewal call with Dana Whitfield for rec-4821 with ${KEY}`,
+					errors: [
+						{
+							code: 'GNRL-123456',
+							message: `MyCustomFieldValue already exists on 1111489550001234567890000 (token ${KEY})`,
+							docUrl: 'https://documentation.tipalti.com',
+							parameter: 'value',
+						},
+					],
+					traceId: 'ab12c3456d7890123efg4h56ijk789lm',
 				},
 			},
 			'x',
 		);
 		const clean = withoutRequestData(error, KEY);
 		const text = JSON.stringify(clean.body);
-		expect(text).not.toContain('Dana Whitfield');
-		expect(text).not.toContain('rec-4821');
+		expect(text).not.toContain('MyCustomFieldValue');
+		expect(text).not.toContain('1111489550001234567890000');
 		expect(text).not.toContain(KEY);
 		expect(clean.url).toBe(
 			`${TIPALTI_API_BASE}/api/v1/custom-fields/{id}/value-options`,
 		);
-		expect(clean.status).toBe(422);
+		expect(clean.status).toBe(409);
 	});
 
 	it('redacts an email that holds a sent value, and scans long text quickly', () => {
 		const error = new ApiError(
-			{ method: 'POST', url: '/v1/records', body: { company: 'Northwind' } },
 			{
-				url: `${TIPALTI_API_BASE}/v1/records`,
+				method: 'POST',
+				url: '/api/v1/payees',
+				body: { contactInformation: { lastName: 'Smith' } },
+			},
+			{
+				url: `${TIPALTI_API_BASE}/api/v1/payees`,
 				ok: false,
 				status: 400,
 				statusText: 'Bad Request',
 				body: {
-					detail: 'jane.doe@Northwind.example is already a member',
-					trace: 'a'.repeat(40_000),
+					errors: [
+						{
+							code: 'GNRL-123456',
+							message: 'James.Smith@example.com is already a payee',
+							parameter: 'email',
+						},
+					],
+					traceId: 'a'.repeat(40_000),
 				},
 			},
 			'x',
@@ -329,8 +347,8 @@ describe('errors', () => {
 		const clean = withoutRequestData(error, KEY);
 		expect(Date.now() - started).toBeLessThan(process.env.CI ? 10_000 : 500);
 		const text = JSON.stringify(clean.body);
-		expect(text).not.toContain('jane.doe');
-		expect(text).toContain('[email] is already a member');
+		expect(text).not.toContain('James.Smith');
+		expect(text).toContain('[email] is already a payee');
 	});
 
 	it('scrubs a sent string and an email from an error body', () => {
@@ -338,19 +356,31 @@ describe('errors', () => {
 			{
 				method: 'POST',
 				url: '/api/v1/invoice-batches',
-				body: { note: 'quarterly plan' },
+				body: { invoices: [{ subject: 'Beverages for company meeting' }] },
 			},
 			{
 				url: `${TIPALTI_API_BASE}/api/v1/invoice-batches`,
 				ok: false,
 				status: 400,
 				statusText: 'Bad',
-				body: { message: 'key bob@northwindlabs.co unknown; quarterly plan' },
+				body: {
+					errors: [
+						{
+							code: 'GNRL-123456',
+							message:
+								'Approver james.smith@example.com unknown for Beverages for company meeting',
+							parameter: 'approvers',
+						},
+					],
+					traceId: 'ab12c3456d7890123efg4h56ijk789lm',
+				},
 			},
 			'x',
 		);
 		const clean = withoutRequestData(error, KEY);
-		expect(clean.message).toBe('Tipalti 400: key [email] unknown; [REDACTED]');
+		expect(clean.message).toBe(
+			'Tipalti 400: GNRL-123456: Approver [email] unknown for [REDACTED] (parameter approvers) (trace ab12c3456d7890123efg4h56ijk789lm)',
+		);
 	});
 
 	it('reads the common error body shapes', () => {
@@ -364,10 +394,20 @@ describe('errors', () => {
 			tipaltiErrorMessage(400, 'Bad', { error: { message: 'nested' } }),
 		).toBe('Tipalti 400: nested');
 		expect(
-			tipaltiErrorMessage(422, 'Bad', {
-				detail: [{ loc: ['body', 'name'], msg: 'field required' }],
+			tipaltiErrorMessage(400, 'Bad', {
+				errors: [
+					{
+						code: 'GNRL-123456',
+						message: 'Error message',
+						docUrl: 'https://documentation.tipalti.com',
+						parameter: 'invalidParameterName',
+					},
+				],
+				traceId: 'ab12c3456d7890123efg4h56ijk789lm',
 			}),
-		).toBe('Tipalti 422: name: field required');
+		).toBe(
+			'Tipalti 400: GNRL-123456: Error message (parameter invalidParameterName); see https://documentation.tipalti.com (trace ab12c3456d7890123efg4h56ijk789lm)',
+		);
 		expect(tipaltiErrorMessage(502, 'Bad Gateway', '<html></html>')).toBe(
 			'Tipalti 502: Bad Gateway',
 		);

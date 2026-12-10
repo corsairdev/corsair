@@ -15,6 +15,8 @@ The Tipalti plugin handles incoming webhooks. Point your provider’s subscripti
 - `bill`
   - `syncRequested` (`bill.syncRequested`)
   - `updated` (`bill.updated`)
+- `other`
+  - `event` (`other.event`)
 - `payee`
   - `complianceDocumentRequestClosed` (`payee.complianceDocumentRequestClosed`)
   - `detailsChanged` (`payee.detailsChanged`)
@@ -145,6 +147,45 @@ tipalti({
 
 ---
 
+## Other
+
+### Event
+
+`other.event`
+
+Any other Tipalti event type (one added after this plugin was built): checked like the others and answered 200, handing over the type, id and date only, since its event data could hold fields this plugin does not mask.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unhandled` | `string` | Yes | The event's type, which this plugin has no schema for. |
+| `id` | `string` | Yes | — |
+| `createdDate` | `string` | Yes | — |
+| `isTest` | `boolean` | No | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+tipalti({
+    webhookHooks: {
+        other: {
+            event: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
 ## Payee
 
 ### Compliance Document Request Closed
@@ -191,7 +232,7 @@ tipalti({
 
 `payee.detailsChanged`
 
-Tipalti `payeeDetailsChanged` event: A payee changed their details or payment method (bank and routing numbers masked, payment method token dropped).
+Tipalti `payeeDetailsChanged` event: A payee changed their details or payment method (bank, routing and tax ID numbers masked to the last 4, payment method token dropped).
 
 **Payload**
 
@@ -395,7 +436,7 @@ tipalti({
 
 `payment.completed`
 
-Tipalti `paymentCompleted` event: A payment was completed (bank and routing numbers masked, payment method token dropped).
+Tipalti `paymentCompleted` event: A payment was completed (bank, routing, tax ID and beneficiary ID numbers masked to the last 4, payment method token dropped).
 
 **Payload**
 

@@ -140,25 +140,49 @@ const KNOWN = new Set<string>(
 	Object.values(TIPALTI_EVENTS).flatMap((group) => Object.values(group)),
 );
 
-/** True for a Tipalti event body (read from the body only: Hub retries drop signature headers). */
+/**
+ * True for any Tipalti event body (read from the body only: Hub retries drop
+ * signature headers), a type this plugin knows or not: Tipalti retries any
+ * answer but a 200 twice and then emails the payer, so a type added later is
+ * still checked and answered (other.event).
+ */
 export function matchTipaltiWebhook(request: RawWebhookRequest): boolean {
 	const event = eventOf(request.body);
-	return (
-		event !== undefined && event.id.startsWith('WH-') && KNOWN.has(event.type)
-	);
+	return event !== undefined && event.id.startsWith('WH-');
 }
 
-function tipaltiWebhook(
-	type: string,
-): CorsairWebhook<TipaltiContext, unknown, TipaltiEvent> {
+/**
+ * What other.event hands over for a type this plugin has no schema for: the
+ * envelope only, since its event data could hold fields mask.ts doesn't know.
+ */
+export const tipaltiOtherEventSchema = z
+	.object({
+		unhandled: z
+			.string()
+			.describe("The event's type, which this plugin has no schema for."),
+		id: z.string(),
+		createdDate: z.string(),
+		isTest: z.boolean().optional(),
+	})
+	.strict();
+
+export type TipaltiOtherEvent = z.infer<typeof tipaltiOtherEventSchema>;
+
+function tipaltiWebhook<T>(
+	accepts: (type: string) => boolean,
+	result: (event: TipaltiEvent) => T,
+): CorsairWebhook<TipaltiContext, unknown, T> {
 	return {
-		match: (request) => eventOf(request.body)?.type === type,
+		match: (request) => {
+			const type = eventOf(request.body)?.type;
+			return type !== undefined && accepts(type);
+		},
 		handler: async (ctx, request) => {
 			const raw =
 				request.rawBody ??
 				(typeof request.payload === 'string' ? request.payload : undefined);
 			const event = eventOf(raw ?? request.payload);
-			if (!event || event.type !== type) {
+			if (!event || !accepts(event.type)) {
 				return {
 					success: false,
 					statusCode: 400,
@@ -181,13 +205,13 @@ function tipaltiWebhook(
 					};
 				}
 			}
-			return {
-				success: true,
-				data: maskTipaltiBankDetails(event) as TipaltiEvent,
-			};
+			return { success: true, data: result(event) };
 		},
 	};
 }
+
+const masked = (event: TipaltiEvent) =>
+	maskTipaltiBankDetails(event) as TipaltiEvent;
 
 type Group = keyof typeof TIPALTI_EVENTS;
 type Tree = {
@@ -198,19 +222,36 @@ type Tree = {
 			TipaltiEvent
 		>;
 	};
+} & {
+	other: {
+		event: CorsairWebhook<TipaltiContext, unknown, TipaltiOtherEvent>;
+	};
 };
 
-export const tipaltiWebhooks = Object.fromEntries(
-	Object.entries(TIPALTI_EVENTS).map(([group, events]) => [
-		group,
-		Object.fromEntries(
-			Object.entries(events).map(([name, type]) => [
-				name,
-				tipaltiWebhook(type),
-			]),
+export const tipaltiWebhooks = {
+	...Object.fromEntries(
+		Object.entries(TIPALTI_EVENTS).map(([group, events]) => [
+			group,
+			Object.fromEntries(
+				Object.entries(events).map(([name, type]) => [
+					name,
+					tipaltiWebhook((given) => given === type, masked),
+				]),
+			),
+		]),
+	),
+	other: {
+		event: tipaltiWebhook(
+			(given) => !KNOWN.has(given),
+			(event): TipaltiOtherEvent => ({
+				unhandled: event.type,
+				id: event.id,
+				createdDate: event.createdDate,
+				...(typeof event.isTest === 'boolean' ? { isTest: event.isTest } : {}),
+			}),
 		),
-	]),
-) as Tree;
+	},
+} as Tree;
 
 const DESCRIPTIONS: Record<string, string> = {
 	billUpdated:
@@ -220,7 +261,7 @@ const DESCRIPTIONS: Record<string, string> = {
 	payeeComplianceDocumentRequestClosed:
 		'A compliance document request to a payee was closed.',
 	payeeDetailsChanged:
-		'A payee changed their details or payment method (bank and routing numbers masked, payment method token dropped).',
+		'A payee changed their details or payment method (bank, routing and tax ID numbers masked to the last 4, payment method token dropped).',
 	payeeRegistrationScreeningStatus:
 		"A payee's registration screening status changed.",
 	payeeRequestedComplianceDocument:
@@ -228,7 +269,7 @@ const DESCRIPTIONS: Record<string, string> = {
 	payerDepositCompleted: "A deposit to the payer's Tipalti account completed.",
 	paymentCanceled: 'A payment was canceled.',
 	paymentCompleted:
-		'A payment was completed (bank and routing numbers masked, payment method token dropped).',
+		'A payment was completed (bank, routing, tax ID and beneficiary ID numbers masked to the last 4, payment method token dropped).',
 	paymentDeferred: 'A payment was deferred, with the reason.',
 	paymentError: 'A payment failed, with the error.',
 	paymentFeesCollected: 'Fees for a payment were collected.',
@@ -238,18 +279,28 @@ const DESCRIPTIONS: Record<string, string> = {
 	paymentGroupDeclined: 'A group of payments was declined.',
 };
 
-export const tipaltiWebhookSchemas = Object.fromEntries(
-	Object.entries(TIPALTI_EVENTS).flatMap(([group, events]) =>
-		Object.entries(events).map(([name, type]) => [
-			`${group}.${name}`,
-			{
-				description:
-					`Tipalti \`${type}\` event: ${DESCRIPTIONS[type] ?? ''}`.trim(),
-				payload: tipaltiEventSchema,
-			},
-		]),
+export const tipaltiWebhookSchemas = {
+	...Object.fromEntries(
+		Object.entries(TIPALTI_EVENTS).flatMap(([group, events]) =>
+			Object.entries(events).map(([name, type]) => [
+				`${group}.${name}`,
+				{
+					description:
+						`Tipalti \`${type}\` event: ${DESCRIPTIONS[type] ?? ''}`.trim(),
+					payload: tipaltiEventSchema,
+				},
+			]),
+		),
 	),
-) as Record<
+	'other.event': {
+		description:
+			'Any other Tipalti event type (one added after this plugin was built): checked like the others and answered 200, handing over the type, id and date only, since its event data could hold fields this plugin does not mask.',
+		payload: tipaltiOtherEventSchema,
+	},
+} as Record<
 	string,
-	{ description: string; payload: typeof tipaltiEventSchema }
+	{
+		description: string;
+		payload: typeof tipaltiEventSchema | typeof tipaltiOtherEventSchema;
+	}
 >;

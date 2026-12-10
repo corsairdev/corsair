@@ -56,23 +56,23 @@ function json(body: unknown): unknown {
 // Shaped like the reference page "Create payment batch" request and 201 examples.
 const PAYMENT_LINE = {
 	payeeId: '1234555550001234567890000',
-	amountSubmitted: { amount: 250, currency: 'USD' },
-	refCode: 'PAY-20871',
+	amountSubmitted: { amount: 11, currency: 'USD' },
+	refCode: 'RefCode1234',
 	scheduledDate: '2026-12-15T00:00:00.000Z',
 	scheduleType: 'ARRIVAL' as const,
 	isVisibleToPayeeWhenScheduled: false,
 	isThresholdIgnored: false,
 	isMaxWithholdingApplied: false,
 	isTaxValidationIgnored: false,
-	eWalletMessage: 'December payout from Harbor Coffee',
-	bankingMessage: 'HARBOR DEC PAYOUT',
-	emailMessage: 'Your December payout is on its way.',
-	incomeType: 'Patents',
-	additionalWithholding: 0,
-	usSource: 250,
+	eWalletMessage: 'String value',
+	bankingMessage: 'String value',
+	emailMessage: 'String value',
+	incomeType: 'String value',
+	additionalWithholding: 1.1,
+	usSource: 1.1,
 	payingEntityId: '1234489550001234567891111',
 	customFieldValues: [
-		{ customFieldId: '1111489550001234567890000', value: 'Marketing' },
+		{ customFieldId: '1111489550001234567890000', value: 'MyCustomFieldValue' },
 	],
 };
 
@@ -83,7 +83,7 @@ describe('nested and batch bodies', () => {
 			context(),
 			{
 				paymentInstructions: [PAYMENT_LINE],
-				name: 'December contractor payouts',
+				name: 'String value',
 			},
 		);
 		expect(sent).toHaveLength(1);
@@ -95,7 +95,7 @@ describe('nested and batch bodies', () => {
 		expect(sent[0]?.headers.get('content-type')).toContain('application/json');
 		expect(json(sent[0]?.body)).toEqual({
 			paymentInstructions: [PAYMENT_LINE],
-			name: 'December contractor payouts',
+			name: 'String value',
 		});
 		expect(result).toEqual({ id: '3468489550001234567890000' });
 	});
@@ -261,7 +261,7 @@ describe('application/json-patch+json routes', () => {
 		await createTipaltiOperation('payees.update')(context(), {
 			id: '3468489550001234567890000',
 			status: 'BLOCKED',
-			statusReason: 'Duplicate of PAYEE-1042',
+			statusReason: 'Duplicate of RefCode1234',
 		});
 		expect(sent[0]?.method).toBe('PATCH');
 		expect(sent[0]?.url).toBe(`${API}/payees/3468489550001234567890000`);
@@ -270,7 +270,7 @@ describe('application/json-patch+json routes', () => {
 		);
 		expect(json(sent[0]?.body)).toEqual({
 			status: 'BLOCKED',
-			statusReason: 'Duplicate of PAYEE-1042',
+			statusReason: 'Duplicate of RefCode1234',
 		});
 	});
 });

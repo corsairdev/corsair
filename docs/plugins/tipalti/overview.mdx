@@ -8,14 +8,14 @@ Use **Tipalti** through Corsair: one client, typed API calls, and incoming webho
 
 Create an app in the Tipalti Developer Hub (developer.tipalti.com, or developer.sandbox.tipalti.com) with the **Client credentials** flow and the scopes the routes need. Store its client ID as `client_id` and its client secret as the API key, with `environment` set to `sandbox` or `production` (production when left out). The plugin exchanges them at Tipalti's OAuth server for an access token (one hour) that carries only the scope of the route being called (`tipalti.api.payee.read` for `payees.list`), keeps it per tenant and scope, and mints a new one before it expires. A scope the app doesn't hold is refused at the token request, with the scope named.
 
-Lists take `page-size` (up to 200, Tipalti's default 100), `page-cursor` and a `filter` query (documentation.tipalti.com/reference/filtering-1), and return `totalCount` and `pageInfo.nextPageCursor` (pass it back as `page-cursor`). Bank account, routing, IBAN and payee VAT numbers come back masked to their last 4 characters, and a payee's date of birth is masked whole. Payment batches, invoice batches, payee creation, payee status and payment method changes, payee invitations, payment term changes and tax code updates need approval.
+Lists take `page-size` (up to 200, Tipalti's default 100), `page-cursor` and a `filter` query (documentation.tipalti.com/reference/filtering-1), and return `totalCount` and `pageInfo.nextPageCursor` (pass it back as `page-cursor`). Bank account, routing, IBAN and VAT numbers, tax IDs (an SSN, EIN, foreign TIN or VAT ID, which Tipalti sends whole to a user with the View Secure Details role) and beneficiary IDs come back masked to their last 4 characters, in answers and events, and a payee's date of birth is masked whole; a masked value sent back in a write is refused, so it can't replace the real one. Payment batches, invoice batches, payee creation, payee status and payment method changes, payee invitations, payment term changes and tax code updates need approval.
 
-Webhook events are signed with the account's webhook secret (Tipalti Hub &gt; **Administration** &gt; **API integration** &gt; **Webhook setup**): `Tipalti-Signature: t=<unix time>,v1=<hex HMAC-SHA256 of "t-body">`. Store the secret as `webhook_signature`, one secret used whole (Tipalti signs with both the new and the previous secret during the 24-hour rotation, so storing the new one is enough). Events signed more than 5 minutes away from now are refused. Tipalti's events don't name the payer, so each account gets its own webhook URL (`?tenantId=`). Tipalti retries any answer but a 200 twice, 10 minutes apart, then emails the payer: an event that arrives before a secret is stored gets a 500 and comes back, and one whose signature doesn't match gets a 401.
+Webhook events are signed with the account's webhook secret (Tipalti Hub &gt; **Administration** &gt; **API integration** &gt; **Webhook setup**): `Tipalti-Signature: t=<unix time>,v1=<hex HMAC-SHA256 of "t-body">`. Store the secret as `webhook_signature`, one secret used whole (Tipalti signs with both the new and the previous secret during the 24-hour rotation, so storing the new one is enough). Events signed more than 5 minutes away from now are refused. Tipalti's events don't name the payer, so each account gets its own webhook URL (`?tenantId=`). An event type this plugin has no schema for (one Tipalti adds later) is checked the same way and answered 200 through `other.event`, which hands over its type, id and date only. Tipalti retries any answer but a 200 twice, 10 minutes apart, then emails the payer: an event that arrives before a secret is stored gets a 500 and comes back, and one whose signature doesn't match gets a 401.
 
 **What you get:**
 
 - 36 typed API operations
-- 15 incoming webhook event types
+- 16 incoming webhook event types
 
 ## Setup
 
@@ -113,7 +113,7 @@ await tenant.tipalti.api.payees.list({ 'page-size': 100 });
 
 ```ts
 const tenant = corsair.withTenant('acme');
-await tenant.tipalti.api.customFields.createValueOption({ id: '1234555550001234567890000', externalId: 'ERP-CC-2031', value: 'Marketing' });
+await tenant.tipalti.api.customFields.createValueOption({ id: '1234555550001234567890000', externalId: 'ExternalId1234', value: 'Value1234' });
 ```
 
 
@@ -121,7 +121,7 @@ See the full list on the [API](/plugins/tipalti/api) page.
 
 ## Webhooks
 
-This plugin registers **15** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+This plugin registers **16** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
 
 See [Webhooks](/plugins/tipalti/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
 
