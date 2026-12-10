@@ -42,6 +42,11 @@ export const BLITZAPI_OPERATION_IDS = [
 
 export type BlitzApiOperationId = (typeof BLITZAPI_OPERATION_IDS)[number];
 
+type CompanyMatchIdentifier =
+	| { company_name: string }
+	| { company_domain: string }
+	| { company_linkedin_url: string };
+
 export type BlitzApiOperationInputs = {
 	'account.getKeyInfo': Record<string, never>;
 	'account.listChangelog': {
@@ -77,7 +82,7 @@ export type BlitzApiOperationInputs = {
 		keywords?: Array<string>;
 		/** City, region or country of the headquarters, such as `Lyon, France`. */
 		location?: string;
-	};
+	} & CompanyMatchIdentifier;
 	'companies.resolveDomain': {
 		/** Web domain of the company. A full URL is accepted and reduced to its main domain, so `https://www.blitz-api.ai/about` becomes `blitz-api.ai`. */
 		domain: string;
@@ -8131,7 +8136,7 @@ export type BlitzApiOperationOutputs = {
 		} | null;
 	};
 	'feedback.send': {
-		success?: boolean | null;
+		success: true;
 		message?: string | null;
 	};
 	'jobs.listCompanyJobs': {

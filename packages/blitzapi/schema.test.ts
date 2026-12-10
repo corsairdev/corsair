@@ -9,6 +9,7 @@ import {
 	getBlitzApiInputSchema,
 	getBlitzApiOutputSchema,
 } from './endpoints/openapi-schema';
+import type { BlitzApiOperationInputs } from './endpoints/operation-types';
 import { BLITZAPI_OPERATION_IDS } from './endpoints/operation-types';
 
 const ids = blitzapiOperations.map((operation) => operation.id);
@@ -98,7 +99,11 @@ describe('schemas', () => {
 
 	it('requires at least one documented identifier for company match', () => {
 		const schema = getBlitzApiInputSchema('companies.match');
-		expect(schema.safeParse({ location: 'Lyon' }).success).toBe(false);
+		// @ts-expect-error A location alone is not a company identifier.
+		const invalid: BlitzApiOperationInputs['companies.match'] = {
+			location: 'Lyon',
+		};
+		expect(schema.safeParse(invalid).success).toBe(false);
 		for (const args of [
 			{ company_name: 'Acme' },
 			{ company_domain: 'acme.com' },
@@ -130,4 +135,17 @@ describe('schemas', () => {
 			schema.safeParse({ company: { hq: { continent: ['unknown'] } } }).success,
 		).toBe(false);
 	});
+});
+
+it('requires a positive acknowledgement in the exported feedback output schema', () => {
+	const schema = getBlitzApiOutputSchema('feedback.send');
+	expect(schema.safeParse({ success: true, message: 'Recorded' }).success).toBe(
+		true,
+	);
+	expect(
+		schema.safeParse({ success: false, message: 'Not recorded' }).success,
+	).toBe(false);
+	expect(schema.safeParse({ message: 'Missing acknowledgement' }).success).toBe(
+		false,
+	);
 });

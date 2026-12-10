@@ -458,7 +458,14 @@ export function getBlitzApiInputSchema(
 }
 
 function buildOutputSchema(operation: BlitzApiOperationDefinition): z.ZodType {
-	return schemaFromOpenApi(operation.output, 'response', definitionCache);
+	const schema = schemaFromOpenApi(
+		operation.output,
+		'response',
+		definitionCache,
+	);
+	if (operation.id === 'feedback.send' && schema instanceof z.ZodObject)
+		return schema.extend({ success: z.literal(true) });
+	return schema;
 }
 
 export function getBlitzApiOutputSchema(id: string): z.ZodType {
