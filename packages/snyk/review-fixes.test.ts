@@ -191,6 +191,59 @@ describe('which sent values are scrubbed (Y49, Y78, Y79)', () => {
 		);
 	});
 
+	// Y91: indexOf('') never moves on; an empty value must not reach the scrub.
+	it('returns with an empty value under a secret-named field', () => {
+		const error = withoutRequestData(
+			rejected('api_key may not be blank'),
+			KEY,
+			'https://api.snyk.io',
+			[],
+			[],
+			{ sent: { body: { api_key: '', token: '' } } },
+		);
+		expect(error.message).toBe('Snyk 422: api_key may not be blank');
+	});
+
+	it('returns with an empty value under a normal field', () => {
+		const error = withoutRequestData(
+			rejected('name may not be blank'),
+			KEY,
+			'https://api.snyk.io',
+			[],
+			[],
+			{ sent: { body: { name: '', description: '' }, query: { names: '' } } },
+		);
+		expect(error.message).toBe('Snyk 422: name may not be blank');
+	});
+
+	it("keeps Snyk's support address when the call sent its name (Y97)", () => {
+		const error = withoutRequestData(
+			rejected('Group support is locked; contact support@snyk.io'),
+			KEY,
+			'https://api.snyk.io',
+			[],
+			[],
+			{ sent: { body: { name: 'support' } } },
+		);
+		expect(error.message).toBe(
+			'Snyk 422: Group [REDACTED] is locked; contact support@snyk.io',
+		);
+	});
+
+	it('keeps a sent severity setting and a count in the reason (Y81, Y98)', () => {
+		const error = withoutRequestData(
+			rejected('severity_threshold high allows at most 25 ignores'),
+			KEY,
+			'https://api.snyk.io',
+			[],
+			[],
+			{ sent: { body: { severity_threshold: 'high', ignore_count: 25 } } },
+		);
+		expect(error.message).toBe(
+			'Snyk 422: severity_threshold high allows at most 25 ignores',
+		);
+	});
+
 	it('scrubs a sent name where it stands alone and keeps the words it is part of', async () => {
 		jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
 			answer(400, {

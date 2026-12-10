@@ -585,6 +585,35 @@ function isSecretKey(key: string): boolean {
 	return parts.length === 1 && (parts[0] === 'to' || parts[0] === 'from');
 }
 
+/**
+ * Fields whose sent value is a setting from Snyk's own vocabulary (a
+ * severity, a package manager, a version): the error scrub keeps them, so
+ * Snyk's reason can still name the value it refused (Y49, Y81).
+ */
+const KEPT_FIELDS: ReadonlySet<string> = new Set([
+	'business_criticality',
+	'ecosystem',
+	'environment',
+	'format',
+	'language',
+	'lifecycle',
+	'origin',
+	'package_manager',
+	'region',
+	'severity',
+	'severity_threshold',
+	'type',
+	'version',
+]);
+
+/**
+ * Field names that hold an identifier (`account_id`, `accountId`, `phone`):
+ * a number sent under one is scrubbed at five digits or more; any other
+ * number (a count, an amount, a coordinate) stays in the message (Y98).
+ */
+const IDENTIFIER_KEY =
+	/(?:^|_)(?:id|ids|no|num|number|account|phone|zip|ssn|ein|tin)$|[a-z](?:Id|Ids|No|Num|Number)$/;
+
 type SentString = { text: string; wholeWord: boolean };
 
 /**
@@ -602,17 +631,25 @@ function sentStrings(request: SnykSentRequest): SentString[] {
 		if (depth > 64 || value === undefined || value === null) return;
 		if (typeof value === 'string') {
 			// A value under 3 characters (`US`, `is`) is a common word: it is
-			// scrubbed only as a path id or under a secret field (Y49).
-			if ((value.length >= 3 || secret) && !found.has(value)) {
-				found.set(value, value.length < WHOLE_WORD_BELOW);
+			// scrubbed only under a secret field (Y49, Y81).
+			if (
+				value.length > 0 &&
+				(value.length >= 3 || secret) &&
+				!found.has(value)
+			) {
+				// Whole words at every length, so `high` never takes letters out of
+				// other words; a secret goes wherever it appears.
+				found.set(value, !secret);
 			}
 			return;
 		}
-		// A number is a limit, a page size or a score unless it sits under a
-		// secret-looking key or in the path (an id); only those are scrubbed.
+		// A number is scrubbed under a secret field, or at five digits or more
+		// under an identifier field (Y98); limits, counts and scores stay.
 		if (typeof value === 'number') {
 			const text = String(value);
-			if (secret && !found.has(text)) found.set(text, true);
+			if ((secret || Math.abs(value) >= 10_000) && !found.has(text)) {
+				found.set(text, true);
+			}
 			return;
 		}
 		if (Array.isArray(value)) {
@@ -633,13 +670,32 @@ function sentStrings(request: SnykSentRequest): SentString[] {
 		if (value instanceof Uint8Array || value instanceof ArrayBuffer) return;
 		if (typeof value === 'object') {
 			for (const [key, inner] of Object.entries(value)) {
+				// A setting from the vendor's own vocabulary is not personal text.
+				if (
+					!secret &&
+					KEPT_FIELDS.has(key) &&
+					(typeof inner === 'string' || typeof inner === 'number')
+				)
+					continue;
+				// A count, size, amount or coordinate is not an identifier (Y98); a
+				// number under a secret name (`pin`, `otp_code`) still is scrubbed.
+				if (
+					!secret &&
+					!isSecretKey(key) &&
+					!IDENTIFIER_KEY.test(key) &&
+					(typeof inner === 'number' ||
+						(Array.isArray(inner) &&
+							inner.every((item) => typeof item === 'number')))
+				)
+					continue;
 				visit(inner, depth + 1, secret || isSecretKey(key));
 			}
 		}
 	};
 	visit(request.body, 0, false);
 	visit(request.query, 0, false);
-	visit(request.path, 0, true);
+	// Path values follow the same rules (Y81): an enum or a short id stays.
+	visit(request.path, 0, false);
 	return [...found]
 		.map(([text, wholeWord]) => ({ text, wholeWord }))
 		.sort((a, b) => b.text.length - a.text.length);
@@ -671,6 +727,10 @@ const PHONE =
  * Patterns replaced whether the call sent them or not. When a pattern has a
  * capture group, the text it captured stays (a URL's host and path).
  */
+/** Snyk's own addresses (snyk.io): an email or host there is never scrubbed. */
+const VENDOR_HOST = /(?:snyk\.io)(?![A-Za-z0-9-])/gi;
+const ADDRESS_CHAR = /[A-Za-z0-9._%+@-]/;
+
 const UNSENT: readonly (readonly [RegExp, string])[] = [
 	[EMAIL, '[email]'],
 	[PHONE, '[phone]'],
@@ -684,9 +744,19 @@ const UNSENT: readonly (readonly [RegExp, string])[] = [
  */
 function scrubText(text: string, sent: SentString[]): string {
 	const marks: { start: number; end: number; label: string }[] = [];
+	// The vendor's own addresses stay readable (Y97); a secret still goes.
+	const vendor = [...text.matchAll(VENDOR_HOST)].map((match) => {
+		// Back over the rest of the address (`support@`, `help.`), one pass.
+		let start = match.index ?? 0;
+		while (start > 0 && ADDRESS_CHAR.test(text[start - 1] ?? '')) start -= 1;
+		return { start, end: (match.index ?? 0) + match[0].length };
+	});
+	const isVendor = (start: number, end: number) =>
+		vendor.some((range) => start < range.end && end > range.start);
 	for (const [pattern, label] of UNSENT) {
 		for (const match of text.matchAll(pattern)) {
 			const at = match.index ?? 0;
+			if (isVendor(at, at + match[0].length)) continue;
 			marks.push({
 				start: at + (match[1]?.length ?? 0),
 				end: at + match[0].length,
@@ -695,6 +765,8 @@ function scrubText(text: string, sent: SentString[]): string {
 		}
 	}
 	for (const item of sent) {
+		// An empty value matches everywhere: indexOf('') never moves on (Y91).
+		if (!item.text) continue;
 		if (item.wholeWord) {
 			const pattern = new RegExp(
 				`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,
@@ -702,6 +774,7 @@ function scrubText(text: string, sent: SentString[]): string {
 			);
 			for (const match of text.matchAll(pattern)) {
 				const at = match.index ?? 0;
+				if (isVendor(at, at + match[0].length)) continue;
 				marks.push({ start: at, end: at + match[0].length, label: REDACTED });
 			}
 			continue;
@@ -739,6 +812,32 @@ function scrubText(text: string, sent: SentString[]): string {
  * email address and phone number with [email] / [phone], sent or not.
  */
 // `unknown` because the error body is untrusted provider JSON.
+/**
+ * The error body's own field names, which the message is read from. They are
+ * never caller data, so a sent value that matches one (a free-form key `user`
+ * inside `user_message`) leaves them in place; their values are still scrubbed.
+ */
+const ENVELOPE_KEYS: ReadonlySet<string> = new Set([
+	'status',
+	'user_message',
+	'developer_message',
+	'data',
+	'code',
+	'reason',
+	'error_code',
+	'type',
+	'error',
+	'error_description',
+	'message',
+	'detail',
+	'errors',
+	'nested_errors',
+	'details',
+	'field',
+	'title',
+	'is_success',
+]);
+
 function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	if (depth > MAX_ERROR_DEPTH) return REDACTED;
 	if (typeof value === 'string') return scrubText(value, sent);
@@ -754,7 +853,9 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 			// changed key becomes `[REDACTED]#n`, counted per object; a key that
 			// already looks like one is renamed too, so none overwrites another.
 			const name = scrubSent(key, sent, depth + 1) as string;
-			const kept = name === key && !key.startsWith(`${REDACTED}#`);
+			const kept =
+				ENVELOPE_KEYS.has(key) ||
+				(name === key && !key.startsWith(`${REDACTED}#`));
 			result[kept ? key : `${REDACTED}#${renamed++}`] = scrubSent(
 				inner,
 				sent,
