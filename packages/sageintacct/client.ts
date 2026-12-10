@@ -1,7 +1,17 @@
 import { AuthMissingError } from 'corsair/core';
 import type { ApiRequestOptions, BinaryResponse } from 'corsair/http';
 import { ApiError } from 'corsair/http';
+import { forgetSageIntacctToken } from './auth';
+import {
+	isLabelKey,
+	isScrubbable,
+	isSecretKey,
+	REDACTED,
+	redactCredentials,
+} from './credentials';
 import { sageintacctDefinitions } from './endpoints/manifest';
+
+export { isSecretKey } from './credentials';
 
 /**
  * The Sage Intacct REST API (developer.sage.com/intacct): every route lives
@@ -224,6 +234,9 @@ export async function makeSageIntacctRequest(
 				...(retry !== undefined ? { retryAfterSeconds: retry } : {}),
 			};
 		}
+		// A token Intacct refuses (revoked, a rotated secret) is dropped, so the
+		// next call signs in again (Y63).
+		if (response.status === 401) forgetSageIntacctToken(ctx.key);
 		const text = await response.text().catch(() => '');
 		// `unknown` because the error body is untrusted provider JSON or text.
 		let errorBody: unknown = text;
@@ -255,8 +268,6 @@ export async function makeSageIntacctRequest(
 	}
 }
 
-const REDACTED = '[REDACTED]';
-
 /**
  * Personal and bank identifiers that leave no answer, whatever the object
  * (batch decision on personal data, Y100): social security numbers, tax ids
@@ -284,77 +295,26 @@ function bareName(key: string): string {
 	return (key.split('.').pop() ?? key).toLowerCase();
 }
 
-/** The schema node a `$ref` names, or the node itself. */
-// `unknown` because the manifest's JSON Schema nodes are free-form.
-function resolvedNode(node: unknown): Record<string, unknown> | undefined {
-	const record = recordOf(node);
-	if (!record) return undefined;
-	if (typeof record.$ref === 'string') {
-		return resolvedNode(sageintacctDefinitions[record.$ref]);
-	}
-	return record;
-}
-
-/** Every property a node declares, across its allOf members and variants. */
-// `unknown` because the manifest's JSON Schema nodes are free-form.
-function propertiesOf(node: unknown, depth = 0): Record<string, unknown> {
-	const schema = resolvedNode(node);
-	if (!schema || depth > 16) return {};
-	// `unknown` because each property is its own schema node.
-	const found: Record<string, unknown> = {
-		...(recordOf(schema.properties) ?? {}),
-	};
-	for (const key of ['allOf', 'anyOf', 'oneOf']) {
-		const members = schema[key];
-		if (!Array.isArray(members)) continue;
-		for (const member of members) {
-			for (const [name, property] of Object.entries(
-				propertiesOf(member, depth + 1),
-			)) {
-				if (!(name in found)) found[name] = property;
-			}
-		}
-	}
-	return found;
-}
-
 /**
  * What an Intacct answer never hands the caller: the identifiers above are
- * left out at any depth, and stored credentials (a cloud storage delivery's
- * password, an HTTP storage address with a signed key, `x-corsair-secret`)
- * come back as `[REDACTED]` (Y84). The schema is the operation's output.
+ * left out at any depth (by name, or where the spec describes one,
+ * `x-corsair-identifier`), and credentials come back as `[REDACTED]` (Y84,
+ * Y101): stored ones the spec marks (`x-corsair-secret`: a cloud storage
+ * delivery's password, an HTTP storage address with a signed key), secret key
+ * names, the credential entries of any headers map, and signed URL
+ * parameters (`credentials.ts`). The schema is the operation's output.
  */
 // `unknown` because the answer is untrusted JSON until its schema parses it.
 export function redactSageIntacctOutput(
 	value: unknown,
 	schema?: unknown,
-	depth = 0,
 ): unknown {
-	if (depth > 64) return value;
-	if (Array.isArray(value)) {
-		const items = resolvedNode(schema)?.items;
-		return value.map((item) => redactSageIntacctOutput(item, items, depth + 1));
-	}
-	const record = recordOf(value);
-	if (!record) return value;
-	const properties = propertiesOf(schema);
-	// `unknown` because each field keeps its own type.
-	const result: Record<string, unknown> = {};
-	for (const [key, inner] of Object.entries(record)) {
-		const declared = recordOf(properties[key]);
-		const property = resolvedNode(properties[key]);
-		const marked = (mark: string) =>
-			declared?.[mark] === true || property?.[mark] === true;
-		if (IDENTIFIER_NAMES.has(bareName(key)) || marked('x-corsair-identifier')) {
-			continue;
-		}
-		if (marked('x-corsair-secret') && typeof inner === 'string') {
-			result[key] = REDACTED;
-			continue;
-		}
-		result[key] = redactSageIntacctOutput(inner, properties[key], depth + 1);
-	}
-	return result;
+	return redactCredentials(value, schema, {
+		definitions: (name) => sageintacctDefinitions[name],
+		drop: (key, _parent, property) =>
+			IDENTIFIER_NAMES.has(bareName(key)) ||
+			property?.['x-corsair-identifier'] === true,
+	});
 }
 
 /** How deep into an error body values are checked; anything deeper is replaced. */
@@ -511,105 +471,6 @@ export function sageIntacctErrorMessage(
 const WHOLE_WORD_BELOW = 6;
 /** Values this short are never scrubbed (Y49 addendum: not secrets, and the reason needs them). */
 const MIN_SCRUB_LENGTH = 3;
-/** Key words that name a secret on their own (`password`, `clientSecret`, `accessToken`). */
-const SECRET_WORDS = new Set([
-	'password',
-	'passwd',
-	'passphrase',
-	'passcode',
-	'secret',
-	'secrets',
-	'token',
-	'credential',
-	'credentials',
-	'signature',
-	'sas',
-	'otp',
-	'pin',
-]);
-/** Words before `key` that make it a secret (`apiKey`, `accountKey`), unlike `partitionKey`. */
-const SECRET_KEY_OWNERS = new Set([
-	'api',
-	'access',
-	'account',
-	'shared',
-	'private',
-	'storage',
-	'subscription',
-	'master',
-	'primary',
-	'secondary',
-]);
-/**
- * A last word that names a label of a secret, not the secret
- * (`credentialType`, `tokenExpiry`, `webhookSecretUpdateTime`, `tokenEndpoint`).
- */
-const LABEL_WORDS = new Set([
-	'type',
-	'kind',
-	'name',
-	'id',
-	'enabled',
-	'expiry',
-	'expires',
-	'expiration',
-	'count',
-	'length',
-	'format',
-	'version',
-	'time',
-	'date',
-	'endpoint',
-	'prepend',
-	'types',
-	'encryption',
-	'reference',
-]);
-/** Words before `code` that make it a secret (`authorizationCode`), unlike `countryCode`. */
-const CODE_OWNERS = new Set([
-	'authorization',
-	'auth',
-	'oauth',
-	'verification',
-	'access',
-]);
-/** Words that make a `token` a pagination cursor, not a credential (`continuationToken`). */
-const CURSOR_WORDS = new Set(['continuation', 'next', 'page', 'skip', 'max']);
-
-function keyWords(key: string): string[] {
-	return key
-		.replace(/([a-z0-9])([A-Z])/g, '$1 $2')
-		.replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
-		.toLowerCase()
-		.split(/[^a-z0-9]+/)
-		.filter(Boolean);
-}
-
-/** A key that labels a secret (type, name, expiry): its value is never scrubbed as a secret. */
-function isLabelKey(key: string): boolean {
-	const words = keyWords(key);
-	return words.length > 1 && LABEL_WORDS.has(words[words.length - 1] ?? '');
-}
-
-/**
- * Whether a key's value is a secret, matched on whole key words (Y78):
- * `clientSecret`, `access_token`, `apiKey`, `connectionString` are; `max_tokens`,
- * `continuationToken`, `partitionKey`, `keyword`, `credentialType` are not.
- */
-export function isSecretKey(key: string): boolean {
-	const words = keyWords(key);
-	if (words.length === 0 || isLabelKey(key)) return false;
-	if (words.some((word) => CURSOR_WORDS.has(word))) return false;
-	if (words.some((word) => SECRET_WORDS.has(word))) return true;
-	const last = words.length - 1;
-	if (words[last] === 'key' && SECRET_KEY_OWNERS.has(words[last - 1] ?? ''))
-		return true;
-	if (words[last] === 'apikey' || words[last] === 'accesskey') return true;
-	if (words[last] === 'code' && CODE_OWNERS.has(words[last - 1] ?? ''))
-		return true;
-	return words.includes('connection') && words[last] === 'string';
-}
-
 type SentString = { text: string; wholeWord: boolean };
 
 /**
@@ -626,9 +487,10 @@ function sentStrings(request: ApiError['request']): SentString[] {
 	const visit = (value: unknown, depth: number, secret: boolean) => {
 		if (depth > 64 || value === undefined || value === null) return;
 		if (typeof value === 'string') {
-			// Never an empty string: it would match everywhere (Y91).
+			// Never a value without a letter or digit, which would match all over
+			// the reason (Y91, Y106), nor a duration.
 			if (
-				value.length > 0 &&
+				isScrubbable(value) &&
 				(secret || value.length >= MIN_SCRUB_LENGTH) &&
 				!found.has(value)
 			) {
@@ -696,7 +558,7 @@ function scrubText(text: string, sent: readonly SentString[]): string {
 	}
 	for (const item of sent) {
 		// An empty string matches everywhere and never advances the search (Y91).
-		if (!item.text) continue;
+		if (!isScrubbable(item.text)) continue;
 		if (item.wholeWord) {
 			const pattern = new RegExp(
 				`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,

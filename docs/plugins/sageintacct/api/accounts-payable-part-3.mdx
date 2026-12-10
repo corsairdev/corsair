@@ -1,987 +1,12 @@
 ---
 title: "Sage Intacct API: Accounts Payable, part 3 of 3"
 sidebarTitle: "Accounts Payable (3/3)"
-description: "Sage Intacct API reference for Accounts Payable, part 3 of 3: 31 `sageintacct.api.*` operations with input and output types."
+description: "Sage Intacct API reference for Accounts Payable, part 3 of 3: 20 `sageintacct.api.*` operations with input and output types."
 ---
 
 <Info>
-This part has `accountsPayable.releaseBillLine` to `accountsPayable.updateVendorType`. Part of the [Sage Intacct API reference](/plugins/sageintacct/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+This part has `accountsPayable.updateAdjustmentLine` to `accountsPayable.updateVendorType`. Part of the [Sage Intacct API reference](/plugins/sageintacct/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
-
-## releaseBillLine
-
-`accountsPayable.releaseBillLine`
-
-Release a bill line. Release a bill line for payment. If your company has enabled Release to pay, bill line items are unavailable for payment until you release them. After you release a line item, it is available for payment as part of the bill pay workflow.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.sageintacct.api.accountsPayable.releaseBillLine({ key: '132' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `key` | `string \| number` | Yes | System-assigned key for the bill line. |
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  ia::result?: {
-    key?: string | number | boolean | null,
-    id?: string | number | boolean | null,
-    releaseToPay?: boolean | string | null | null,
-    href?: string | number | boolean | null
-  } | null,
-  ia::meta?: {
-    totalCount?: number | string | null,
-    totalSuccess?: number | string | null,
-    totalError?: number | string | null
-  } | null
-} | {
-  success: true,
-  status: number,
-  note: string,
-  body?: any
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## reverseAdjustment
-
-`accountsPayable.reverseAdjustment`
-
-Reverse an adjustment. To cancel a posted adjustment, reverse it. To cancel a paid adjustment, void the payment and then reverse the adjustment. When you reverse an adjustment, the state changes from `posted` or `paid` to `reversed`.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.sageintacct.api.accountsPayable.reverseAdjustment({ key: '22', reverseDate: '2026-03-15', memo: 'Reversed the adjustment for duplicate entry' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `key` | `string \| number` | Yes | System-assigned key for AP adjustment. |
-| `reverseDate` | `string \| number` | Yes | Date the AP adjustment transaction is reversed. |
-| `memo` | `string \| number` | No | Notes or comments about the reason for the adjustment reversal. |
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  ia::result?: {
-    key?: string | number | boolean | null,
-    id?: string | number | boolean | null,
-    href?: string | number | boolean | null,
-    state?: string | number | boolean | null
-  } | null,
-  ia::meta?: {
-    totalCount?: number | string | null,
-    totalSuccess?: number | string | null,
-    totalError?: number | string | null
-  } | null
-} | {
-  success: true,
-  status: number,
-  note: string,
-  body?: any
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## reverseAdvance
-
-`accountsPayable.reverseAdvance`
-
-Reverse an AP advance. To cancel a posted advance, reverse it. To cancel a paid advance, void the payment and then reverse the advance. When you reverse an advance, the state changes from `posted` or `paid` to `reversed`.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.sageintacct.api.accountsPayable.reverseAdvance({ key: '22', reversedDate: '2026-03-15', memo: 'Reversed the advance due to duplicate entry' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `key` | `string \| number` | Yes | Unique key for the AP advance. |
-| `reversedDate` | `string \| number` | Yes | Date the AP advance transaction is reversed. |
-| `memo` | `string \| number` | No | Notes or comments about the reason for the AP advance reversal. |
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  ia::result?: {
-    key?: string | number | boolean | null,
-    id?: string | number | boolean | null,
-    href?: string | number | boolean | null,
-    state?: string | number | boolean | null
-  } | null,
-  ia::meta?: {
-    totalCount?: number | string | null,
-    totalSuccess?: number | string | null,
-    totalError?: number | string | null
-  } | null
-} | {
-  success: true,
-  status: number,
-  note: string,
-  body?: any
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## reverseBill
-
-`accountsPayable.reverseBill`
-
-Reverse a bill. Reverses a bill. Reversing a bill creates a record in the system for audit trail purposes. Bills with a state of `posted` or `paid` can be reversed, and the state of the bill will be updated to `reversed` after the reversal.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.sageintacct.api.accountsPayable.reverseBill({ key: '132', reverseDate: '2026-03-03', notes: 'Reversed for re-posting.' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `key` | `string \| number` | Yes | System-assigned key for the bill. |
-| `reverseDate` | `string \| number` | Yes | Specifies the reversal date for the bill. This date must be later than the `postingDate` for the bill. |
-| `notes` | `string \| number` | No | Notes or comments about the AP bill reversal. |
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  ia::result?: {
-    key?: string | number | boolean | null,
-    id?: string | number | boolean | null,
-    href?: string | number | boolean | null,
-    state?: string | number | boolean | null
-  } | null,
-  ia::meta?: {
-    totalCount?: number | string | null,
-    totalSuccess?: number | string | null,
-    totalError?: number | string | null
-  } | null
-} | {
-  success: true,
-  status: number,
-  note: string,
-  body?: any
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## reversePayment
-
-`accountsPayable.reversePayment`
-
-Reverse a payment or void a check. Reverse a payment when a completed or in-progress payment is invalid or canceled. For example, a physical check may be lost or destroyed. In this example, if the payment had not yet been confirmed, reversing it would change the status from `delivered` back to `approved`.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.sageintacct.api.accountsPayable.reversePayment({ key: '132', paymentDate: '2026-01-23', description: 'From billing through August 31' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `key` | `string \| number` | Yes | System-assigned key for the payment. |
-| `paymentDate` | `string \| number` | No | Specifies the payment date. |
-| `description` | `string \| number \| null` | No | Description of the payment (memo). |
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  ia::result?: {
-    key?: string | number | boolean | null,
-    id?: string | number | boolean | null,
-    href?: string | number | boolean | null,
-    state?: string | number | boolean | null
-  } | null,
-  ia::meta?: {
-    totalCount?: number | string | null,
-    totalSuccess?: number | string | null,
-    totalError?: number | string | null
-  } | null
-} | {
-  success: true,
-  status: number,
-  note: string,
-  body?: any
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## submitAdjustment
-
-`accountsPayable.submitAdjustment`
-
-Submit an adjustment. You can submit a draft adjustment to post it. Draft adjustments are adjustments that have been created, but were not yet ready to post. When you submit a draft adjustment, the state of the adjustment changes from `draft` to `posted`.
-
-**Risk:** `write`
-
-```ts
-await corsair.sageintacct.api.accountsPayable.submitAdjustment({ key: '11' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `key` | `string \| number` | Yes | Unique key for the AP adjustment. |
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  ia::result?: {
-    key?: string | number | boolean | null,
-    id?: string | number | boolean | null,
-    href?: string | number | boolean | null,
-    state?: string | number | boolean | null
-  } | null,
-  ia::meta?: {
-    totalCount?: number | string | null,
-    totalSuccess?: number | string | null,
-    totalError?: number | string | null
-  } | null
-} | {
-  success: true,
-  status: number,
-  note: string,
-  body?: any
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## submitAdvance
-
-`accountsPayable.submitAdvance`
-
-Submit an advance. You can submit a draft advance to post it. Draft advances are advances that have been created, but were not yet ready to post. When you submit a draft advance, the state of the advance changes from `draft` to `posted`.
-
-**Risk:** `write`
-
-```ts
-await corsair.sageintacct.api.accountsPayable.submitAdvance({ key: '11' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `key` | `string \| number` | Yes | System-assigned unique key for the AP advance. |
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  ia::result?: {
-    key?: string | number | boolean | null,
-    id?: string | number | boolean | null,
-    href?: string | number | boolean | null,
-    state?: string | number | boolean | null
-  } | null,
-  ia::meta?: {
-    totalCount?: number | string | null,
-    totalSuccess?: number | string | null,
-    totalError?: number | string | null
-  } | null
-} | {
-  success: true,
-  status: number,
-  note: string,
-  body?: any
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## submitBill
-
-`accountsPayable.submitBill`
-
-Submit a bill. Submit a bill to move it to the next stage in the approval process. For example, submit a bill to move it from the `draft` state to the `submitted` state. When in the `submitted` state, the bill can then be approved or declined.
-
-**Risk:** `write`
-
-```ts
-await corsair.sageintacct.api.accountsPayable.submitBill({ key: '132' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `key` | `string \| number` | Yes | System-assigned key for the bill. |
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  ia::result?: {
-    key?: string | number | boolean | null,
-    id?: string | number | boolean | null,
-    href?: string | number | boolean | null,
-    state?: string | number | boolean | null
-  } | null,
-  ia::meta?: {
-    totalCount?: number | string | null,
-    totalSuccess?: number | string | null,
-    totalError?: number | string | null
-  } | null
-} | {
-  success: true,
-  status: number,
-  note: string,
-  body?: any
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## submitPayment
-
-`accountsPayable.submitPayment`
-
-Submit a payment. Submit a payment to move it to the next phase of the payment workflow. For example, submit a payment to move it from the `draft` state to the `submitted` state. When in the `submitted` state, the payment can then be approved or declined.
-
-**Risk:** `write`
-
-```ts
-await corsair.sageintacct.api.accountsPayable.submitPayment({ key: '132' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `key` | `string \| number` | Yes | System-assigned key for the payment. |
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  ia::result?: {
-    key?: string | number | boolean | null,
-    id?: string | number | boolean | null,
-    href?: string | number | boolean | null,
-    state?: string | number | boolean | null
-  } | null,
-  ia::meta?: {
-    totalCount?: number | string | null,
-    totalSuccess?: number | string | null,
-    totalError?: number | string | null
-  } | null
-} | {
-  success: true,
-  status: number,
-  note: string,
-  body?: any
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## updateAccountLabel
-
-`accountsPayable.updateAccountLabel`
-
-Update an account label. Updates an existing account label by setting field values.
-
-**Risk:** `write`
-
-```ts
-await corsair.sageintacct.api.accountsPayable.updateAccountLabel({
-	key: '8',
-	description: 'This is Sales Account label',
-	status: 'active',
-	offsetGLAccount: { id: '4000.03--Sales-Others' },
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `key` | `string \| number` | Yes | System-assigned key for the account label. |
-| `id` | `any` | No | Set by Intacct; left out when sent. |
-| `description` | `string \| number` | No | A note about the purpose and use of the account label. |
-| `href` | `any` | No | Set by Intacct; left out when sent. |
-| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
-| `glAccount` | `object` | No | GL account associated with the account label.<br />This account is typically a revenue account. |
-| `offsetGLAccount` | `object` | No | Offset GL account associated with the account label.<br />This account is typically a receivables account. |
-| `form1099` | `object` | No | Form 1099 information. |
-| `audit` | `object` | No | — |
-| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
-
-<AccordionGroup>
-<Accordion title="glAccount full type">
-
-```text
-{
-  key?: string | number,
-  id?: string | number,
-  href?: any
-}
-```
-</Accordion>
-
-<Accordion title="offsetGLAccount full type">
-
-```text
-{
-  key?: string | number,
-  id?: string | number,
-  href?: any
-}
-```
-</Accordion>
-
-<Accordion title="form1099 full type">
-
-```text
-{
-  type?: string | number | null,
-  box?: string | number | null
-}
-```
-</Accordion>
-
-<Accordion title="audit full type">
-
-```text
-{
-  createdDateTime?: any,
-  modifiedDateTime?: any,
-  createdBy?: any,
-  modifiedBy?: any,
-  createdByUser?: any,
-  modifiedByUser?: any
-}
-```
-</Accordion>
-
-<Accordion title="entity full type">
-
-```text
-{
-  key?: any,
-  id?: any,
-  name?: any,
-  href?: any
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  ia::result?: {
-    key?: string | number | boolean | null,
-    id?: string | number | boolean | null,
-    href?: string | number | boolean | null
-  } | null,
-  ia::meta?: {
-    totalCount?: number | string | null,
-    totalSuccess?: number | string | null,
-    totalError?: number | string | null
-  } | null
-} | {
-  success: true,
-  status: number,
-  note: string,
-  body?: any
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## updateAdjustment
-
-`accountsPayable.updateAdjustment`
-
-Update an adjustment. Updates an existing adjustment by setting field values. With appropriate permissions, you can edit an adjustment if it is in the `posted` state and the books are not yet closed.
-
-**Risk:** `write`
-
-```ts
-await corsair.sageintacct.api.accountsPayable.updateAdjustment({ key: '67', description: 'Bill -001 adjustment-1' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `key` | `string \| number` | Yes | System-assigned key for the adjustment. |
-| `id` | `any` | No | Set by Intacct; left out when sent. |
-| `href` | `any` | No | Set by Intacct; left out when sent. |
-| `adjustmentNumber` | `string \| number` | No | Adjustment number used to identify the adjustment.<br />You must specify a unique adjustment number unless document sequencing is configured, in which case the ID is auto-generated. |
-| `recordType` | `any` | No | Set by Intacct; left out when sent. |
-| `action` | `draft \| submit` | No | Deprecated. Use the `state` field instead.<br />Action state of the adjustment:<br />- `submit` - Default action state.<br />- `draft` - Draft action state. |
-| `state` | `any` | No | Set by Intacct; left out when sent. |
-| `vendor` | `object` | No | Vendor associated with the adjustment. |
-| `description` | `string \| number` | No | Detailed explanation of the adjustment. |
-| `createdDate` | `string \| number` | No | Date the adjustment was created. |
-| `isTaxInclusive` | `boolean \| true \| false` | No | Indicates whether the adjustment amount already includes taxes. |
-| `totalEntered` | `any` | No | Set by Intacct; left out when sent. |
-| `totalBaseAmountDue` | `any` | No | Set by Intacct; left out when sent. |
-| `txnTotalEntered` | `any` | No | Set by Intacct; left out when sent. |
-| `txnTotalDue` | `any` | No | Set by Intacct; left out when sent. |
-| `taxSolution` | `object` | No | Tax solution details for this adjustment. |
-| `invoiceType` | `any` | No | Set by Intacct; left out when sent. |
-| `invoiceMode` | `any` | No | Set by Intacct; left out when sent. |
-| `eInvoiceStatus` | `any` | No | Set by Intacct; left out when sent. |
-| `attachment` | `object` | No | Supporting document attached to the adjustment. |
-| `adjustmentSummary` | `object` | No | Adjustment summary used to group the adjustment for processing and posting. |
-| `moduleKey` | `any` | No | Set by Intacct; left out when sent. |
-| `currency` | `object` | No | — |
-| `contacts` | `object` | No | Contacts for the adjustment. If not specified, vendor contacts are used. |
-| `referenceNumber` | `string \| number` | No | Reference number used to identify the adjustment in searches and reports. This number appears on the GL Details report and is printed on checks and vendor stubs. |
-| `paymentInformation` | `object` | No | Payment details for the adjustment. |
-| `audit` | `any` | No | Set by Intacct; left out when sent. |
-| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
-| `lines` | `object[]` | No | — |
-| `adjustmentType` | `any` | No | Set by Intacct; left out when sent. |
-
-<AccordionGroup>
-<Accordion title="vendor full type">
-
-```text
-{
-  id?: string | number,
-  key?: string | number,
-  name?: any,
-  totalDue?: any,
-  href?: any
-}
-```
-</Accordion>
-
-<Accordion title="taxSolution full type">
-
-```text
-{
-  key?: string | number | null,
-  id?: string | number | null,
-  enableMultilineTax?: any,
-  taxCalculationMethod?: any,
-  href?: any
-}
-```
-</Accordion>
-
-<Accordion title="attachment full type">
-
-```text
-{
-  key?: string | number,
-  id?: string | number,
-  href?: any
-}
-```
-</Accordion>
-
-<Accordion title="adjustmentSummary full type">
-
-```text
-{
-  key?: string | number,
-  id?: string | number,
-  name?: any,
-  glPostingDate?: string | number,
-  state?: any,
-  preventGLPosting?: any,
-  href?: any
-}
-```
-</Accordion>
-
-<Accordion title="currency full type">
-
-```text
-{
-  exchangeRateDate?: string | number,
-  exchangeRateTypeId?: string | number,
-  exchangeRate?: number | string,
-  baseCurrency?: string | number,
-  txnCurrency?: string | number
-}
-```
-</Accordion>
-
-<Accordion title="contacts full type">
-
-```text
-{
-  payTo?: {
-    key?: string | number | null,
-    id?: string | number | null,
-    tax?: {
-      taxId?: string | number | null,
-      group?: {
-        key?: string | number | null,
-        id?: string | number | null,
-        href?: any
-      }
-    },
-    href?: any
-  },
-  returnTo?: {
-    key?: string | number,
-    id?: string | number,
-    href?: any
-  }
-}
-```
-</Accordion>
-
-<Accordion title="paymentInformation full type">
-
-```text
-{
-  paidDate?: any,
-  totalBaseAmountPaid?: any,
-  totalBaseAmountSelected?: any,
-  txnTotalSelected?: any,
-  txnTotalPaid?: any
-}
-```
-</Accordion>
-
-<Accordion title="entity full type">
-
-```text
-{
-  key?: any,
-  id?: any,
-  name?: any,
-  href?: any
-}
-```
-</Accordion>
-
-<Accordion title="lines full type">
-
-```text
-{
-  id?: any,
-  key?: string | number,
-  href?: any,
-  baseAmount?: string | number,
-  txnAmount?: string | number,
-  totalTxnAmount?: string | number,
-  memo?: string | number,
-  lineNumber?: any,
-  hasForm1099?: string | number | null,
-  form1099?: {
-    type?: string | number | null,
-    box?: string | number | null
-  },
-  adjustmentType?: any,
-  glAccount?: {
-    key?: string | number,
-    id?: string | number,
-    name?: any,
-    href?: any
-  },
-  overrideOffsetGLAccount?: {
-    key?: string | number,
-    id?: string | number,
-    name?: any,
-    href?: any
-  },
-  accountLabel?: {
-    key?: string | number | null,
-    id?: string | number | null,
-    href?: any
-  },
-  dimensions?: {
-    location?: {
-      key?: (string | number | null)& (string | number | null),
-      id?: (string | number | null)& (string | number | null),
-      name?: (string | number | null)& (string | number | null),
-      href?: (string | number)& (string | number)
-    },
-    department?: {
-      key?: (string | number | null)& (string | number | null),
-      id?: (string | number | null)& (string | number | null),
-      name?: (string | number | null)& (string | number | null),
-      href?: (string | number)& (string | number)
-    },
-    employee?: {
-      key?: string | number | null,
-      id?: string | number | null,
-      name?: any,
-      href?: any
-    },
-    project?: {
-      key?: string | number | null,
-      id?: string | number | null,
-      name?: any,
-      href?: any
-    },
-    customer?: {
-      key?: string | number | null,
-      id?: string | number | null,
-      name?: any,
-      href?: any
-    },
-    vendor?: {
-      key?: string | number | null,
-      id?: string | number | null,
-      name?: any,
-      href?: any
-    },
-    item?: {
-      key?: string | number | null,
-      id?: string | number | null,
-      name?: any,
-      href?: any
-    },
-    warehouse?: {
-      key?: string | number | null,
-      id?: string | number | null,
-      name?: any,
-      href?: any
-    },
-    class?: {
-      key?: string | number | null,
-      id?: string | number | null,
-      name?: any,
-      href?: any
-    },
-    task?: {
-      id?: string | number | null,
-      key?: string | number | null,
-      name?: any,
-      href?: any
-    },
-    costType?: {
-      id?: string | number | null,
-      key?: string | number | null,
-      name?: any,
-      href?: any
-    },
-    asset?: {
-      id?: string | number | null,
-      key?: string | number | null,
-      name?: any,
-      href?: any
-    },
-    contract?: {
-      id?: string | number | null,
-      key?: string | number | null,
-      name?: any,
-      href?: any
-    },
-    affiliateEntity?: {
-      key?: string | number | null,
-      id?: string | number | null,
-      href?: any,
-      name?: any
-    },
-    loanAccount?: {
-      id?: string | number | null,
-      key?: string | number | null,
-      name?: any,
-      href?: any
-    },
-    workOrder?: {
-      key?: string | number | null,
-      id?: string | number | null,
-      name?: any,
-      href?: any
-    },
-    propertyLease?: {
-      key?: string | number | null,
-      id?: string | number | null,
-      name?: any,
-      href?: any
-    },
-    adjustmentAsset?: {
-      key?: string | number | null,
-      id?: string | number | null,
-      name?: any,
-      href?: any
-    }
-  },
-  currency?: {
-    baseCurrency?: any,
-    txnCurrency?: any,
-    exchangeRate?: {
-      date?: string | number | null,
-      rate?: string | number,
-      typeId?: string | number | null
-    }
-  },
-  paymentInformation?: {
-    totalBaseAmountPaid?: any,
-    txnTotalPaid?: any,
-    totalBaseAmountSelected?: any,
-    txnTotalSelected?: any
-  },
-  taxEntries?: {
-    key?: any,
-    id?: any,
-    baseTaxAmount?: string | number,
-    txnTaxAmount?: string | number,
-    taxRate?: number | string,
-    purchasingTaxDetail?: {
-      key?: string | number,
-      id?: string | number,
-      href?: any
-    },
-    adjustmentLine?: any
-  }[],
-  apAdjustment?: any,
-  audit?: {
-    createdDateTime?: any,
-    modifiedDateTime?: any,
-    createdBy?: any,
-    modifiedBy?: any,
-    createdByUser?: any,
-    modifiedByUser?: any
-  },
-  ia::operation?: delete
-}[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  ia::result?: {
-    key?: string | number | boolean | null,
-    id?: string | number | boolean | null,
-    href?: string | number | boolean | null
-  } | null,
-  ia::meta?: {
-    totalCount?: number | string | null,
-    totalSuccess?: number | string | null,
-    totalError?: number | string | null
-  } | null
-} | {
-  success: true,
-  status: number,
-  note: string,
-  body?: any
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
----
 
 ## updateAdjustmentLine
 
@@ -1272,6 +297,9 @@ await corsair.sageintacct.api.accountsPayable.updateAdjustmentLine({
     totalSuccess?: number | string | null,
     totalError?: number | string | null
   } | null
+} | {
+  success: true,
+  status?: number
 } | {
   success: true,
   status: number,
@@ -1588,6 +616,9 @@ await corsair.sageintacct.api.accountsPayable.updateAdvance({ key: '20', descrip
   } | null
 } | {
   success: true,
+  status?: number
+} | {
+  success: true,
   status: number,
   note: string,
   body?: any
@@ -1814,6 +845,9 @@ await corsair.sageintacct.api.accountsPayable.updateAdvanceLine({ key: '39', txn
   } | null
 } | {
   success: true,
+  status?: number
+} | {
+  success: true,
   status: number,
   note: string,
   body?: any
@@ -1912,6 +946,9 @@ await corsair.sageintacct.api.accountsPayable.updateAmortizationTemplate({ key: 
     totalSuccess?: number | string | null,
     totalError?: number | string | null
   } | null
+} | {
+  success: true,
+  status?: number
 } | {
   success: true,
   status: number,
@@ -2458,6 +1495,9 @@ await corsair.sageintacct.api.accountsPayable.updateBill({ key: '99', billNumber
   } | null
 } | {
   success: true,
+  status?: number
+} | {
+  success: true,
   status: number,
   note: string,
   body?: any
@@ -2866,6 +1906,9 @@ await corsair.sageintacct.api.accountsPayable.updateBillLine({ key: '99', txnAmo
   } | null
 } | {
   success: true,
+  status?: number
+} | {
+  success: true,
   status: number,
   note: string,
   body?: any
@@ -2945,6 +1988,9 @@ await corsair.sageintacct.api.accountsPayable.updateCheckRun({
   } | null
 } | {
   success: true,
+  status?: number
+} | {
+  success: true,
   status: number,
   note: string,
   body?: any
@@ -3010,6 +2056,9 @@ await corsair.sageintacct.api.accountsPayable.updateJointPayee({ key: '1', print
     totalSuccess?: number | string | null,
     totalError?: number | string | null
   } | null
+} | {
+  success: true,
+  status?: number
 } | {
   success: true,
   status: number,
@@ -3436,6 +2485,9 @@ await corsair.sageintacct.api.accountsPayable.updatePayment({
   } | null
 } | {
   success: true,
+  status?: number
+} | {
+  success: true,
   status: number,
   note: string,
   body?: any
@@ -3817,6 +2869,9 @@ await corsair.sageintacct.api.accountsPayable.updateRecurringBill({ key: '13', d
   } | null
 } | {
   success: true,
+  status?: number
+} | {
+  success: true,
   status: number,
   note: string,
   body?: any
@@ -4108,6 +3163,9 @@ await corsair.sageintacct.api.accountsPayable.updateRecurringBillLine({
   } | null
 } | {
   success: true,
+  status?: number
+} | {
+  success: true,
   status: number,
   note: string,
   body?: any
@@ -4214,6 +3272,9 @@ await corsair.sageintacct.api.accountsPayable.updateSummary({
     totalSuccess?: number | string | null,
     totalError?: number | string | null
   } | null
+} | {
+  success: true,
+  status?: number
 } | {
   success: true,
   status: number,
@@ -4327,6 +3388,9 @@ await corsair.sageintacct.api.accountsPayable.updateTerm({
     totalSuccess?: number | string | null,
     totalError?: number | string | null
   } | null
+} | {
+  success: true,
+  status?: number
 } | {
   success: true,
   status: number,
@@ -4931,6 +3995,9 @@ await corsair.sageintacct.api.accountsPayable.updateVendor({ key: '111', billing
   } | null
 } | {
   success: true,
+  status?: number
+} | {
+  success: true,
   status: number,
   note: string,
   body?: any
@@ -5024,6 +4091,9 @@ await corsair.sageintacct.api.accountsPayable.updateVendorAccountNumber({ key: '
     totalSuccess?: number | string | null,
     totalError?: number | string | null
   } | null
+} | {
+  success: true,
+  status?: number
 } | {
   success: true,
   status: number,
@@ -5153,6 +4223,9 @@ await corsair.sageintacct.api.accountsPayable.updateVendorContact({
   } | null
 } | {
   success: true,
+  status?: number
+} | {
+  success: true,
   status: number,
   note: string,
   body?: any
@@ -5248,6 +4321,9 @@ await corsair.sageintacct.api.accountsPayable.updateVendorEmailTemplate({
     totalSuccess?: number | string | null,
     totalError?: number | string | null
   } | null
+} | {
+  success: true,
+  status?: number
 } | {
   success: true,
   status: number,
@@ -5409,6 +4485,9 @@ await corsair.sageintacct.api.accountsPayable.updateVendorGroup({ key: '16', des
   } | null
 } | {
   success: true,
+  status?: number
+} | {
+  success: true,
   status: number,
   note: string,
   body?: any
@@ -5519,6 +4598,9 @@ await corsair.sageintacct.api.accountsPayable.updateVendorPaymentProvider({ key:
   } | null
 } | {
   success: true,
+  status?: number
+} | {
+  success: true,
   status: number,
   note: string,
   body?: any
@@ -5623,6 +4705,9 @@ await corsair.sageintacct.api.accountsPayable.updateVendorType({ key: '4', statu
     totalSuccess?: number | string | null,
     totalError?: number | string | null
   } | null
+} | {
+  success: true,
+  status?: number
 } | {
   success: true,
   status: number,

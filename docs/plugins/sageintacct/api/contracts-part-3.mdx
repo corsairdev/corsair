@@ -1,1064 +1,12 @@
 ---
 title: "Sage Intacct API: Contracts, part 3 of 3"
 sidebarTitle: "Contracts (3/3)"
-description: "Sage Intacct API reference for Contracts, part 3 of 3: 17 `sageintacct.api.*` operations with input and output types."
+description: "Sage Intacct API reference for Contracts, part 3 of 3: 12 `sageintacct.api.*` operations with input and output types."
 ---
 
 <Info>
-This part has `contracts.updateComplianceTask` to `contracts.updateRevenueTemplate`. Part of the [Sage Intacct API reference](/plugins/sageintacct/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+This part has `contracts.updateContractType` to `contracts.updateRevenueTemplate`. Part of the [Sage Intacct API reference](/plugins/sageintacct/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
-
-## updateComplianceTask
-
-`contracts.updateComplianceTask`
-
-Update a compliance task. Updates an existing compliance task by setting field values.
-
-**Risk:** `write`
-
-```ts
-await corsair.sageintacct.api.contracts.updateComplianceTask({
-	key: '156',
-	name: 'Monthly compliance review - vendor agreements - ASC 606 - March 2026',
-	description: 'Review of vendor agreements for monthly compliance as detailed in contract ASC 606, updated for March 2026.',
-	taskNumber: 13,
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `key` | `string \| number` | Yes | System-assigned unique key for the compliance task. |
-| `id` | `any` | No | Set by Intacct; left out when sent. |
-| `href` | `any` | No | Set by Intacct; left out when sent. |
-| `name` | `string \| number` | No | Name of the compliance task. |
-| `description` | `string \| number \| null` | No | Provides a brief contextual description of the compliance task. |
-| `taskNumber` | `number \| string \| null` | No | Specifies the numerical position of the task in the checklist. If `null`, Sage Intacct assigns the next available number. Updating the task number causes all remaining tasks in the checklist to be re-sequenced. |
-| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
-| `audit` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="audit full type">
-
-```text
-{
-  createdDateTime?: any,
-  modifiedDateTime?: any,
-  createdBy?: any,
-  modifiedBy?: any,
-  createdByUser?: any,
-  modifiedByUser?: any
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  ia::result?: {
-    key?: string | number | boolean | null,
-    id?: string | number | boolean | null,
-    href?: string | number | boolean | null
-  } | null,
-  ia::meta?: {
-    totalCount?: number | string | null,
-    totalSuccess?: number | string | null,
-    totalError?: number | string | null
-  } | null
-} | {
-  success: true,
-  status: number,
-  note: string,
-  body?: any
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## updateContract
-
-`contracts.updateContract`
-
-Update a contract. Updates an existing contract by setting field values.
-
-**Risk:** `write`
-
-```ts
-await corsair.sageintacct.api.contracts.updateContract({
-	key: '24',
-	location: { key: '6' },
-	contacts: {
-		billTo: { key: '2' },
-	},
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `key` | `string \| number` | Yes | System-assigned unique key for the contract. |
-| `id` | `any` | No | Set by Intacct; left out when sent. |
-| `href` | `any` | No | Set by Intacct; left out when sent. |
-| `webURL` | `any` | No | Set by Intacct; left out when sent. |
-| `name` | `string \| number` | No | Name of the contract. |
-| `parent` | `any` | No | Set by Intacct; left out when sent. |
-| `description` | `string \| number \| null` | No | Provides a brief description for the contract. |
-| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
-| `state` | `draft \| inProgress \| renewed \| canceled \| notRenewed` | No | Indicates the current state of the contract.<br /><br />  * `draft` - The contract is saved, but not posted. A `draft` contract is not included in the General Ledger.<br />  * `inProgress` - The contract is active and posted. It remains in this state until renewed, cancelled or ended without renewal.<br />  * `canceled` - All revenue, expense and billing schedules for all associated contract lines have been canceled.<br />  * `notRenewed` - The `termed` contract completed its term and was not renewed.<br />  * `renewed` - The `termed` contract has been renewed. |
-| `application` | `contracts \| orderEntry` | No | Specifies how the contract is used and the associated application area.<br /><br /><br /><br /><br /><br />  * `contracts` - Standard contract used for billing and revenue recognition, available in the Contracts application which supports subscription billing and revenue management.<br />  * `orderEntry` - Tracking-only contracts used for reporting or analysis, available in both the Contracts and Order Entry applications and can be used as a dimension.<br /><br />For more information, read about the types of contracts tracked (https://www.intacct.com/ia/docs/en_US/help_action/Default.htm#cshid=Types_of_contracts_supported) in the Sage Intacct Help Center. |
-| `startDate` | `string \| number` | No | Indicates the date the contract begins. Once a contract line has been posted, the start date cannot be changed. For evergreen contracts (https://www.intacct.com/ia/docs/en_US/help_action/Default.htm#cshid=Evergreen_quick_reference), the start date also determines the start of each recurring billing period. The billing frequency on the contract line (monthly, quarterly, or annually) defines the length of each period. |
-| `endDate` | `string \| number` | No | Indicates the date the contract ends, determining the timing of the renewal process. Required for `termed` contracts. |
-| `contacts` | `object` | No | Provides details for the contacts associated with the contract. |
-| `cancellationDate` | `string \| number \| null` | No | Indicates the date the contract cancellation takes effect. This marks the end of all billing, revenue, and expense schedules associated with the contract. |
-| `billingFrequency` | `monthly \| quarterly \| annually \| null` | No | Specifies how often the customer is billed under the contract and determines the interval for generating billing schedules. |
-| `paymentTerm` | `object` | No | References the Accounts Receivable (AR) payment term for the contract. |
-| `billingPriceList` | `object` | No | References the price list used to determine billing rates for all contract lines, ensuring consistent pricing across the contract. |
-| `meaPriceList` | `object` | No | Specifies the multiple element arrangement (MEA) allocation price list for a `termed` contract. (Contract Advanced Revenue Recognition subscription) |
-| `holdBilling` | `boolean \| true \| false \| null` | No | Indicates whether to hold the billing schedule for a `termed` contract. When `true`, invoices are not generated from the billing schedule. |
-| `holdRevenue` | `boolean \| true \| false \| null` | No | Indicates whether to hold the revenue schedule for a contract. When `true`, revenue cannot be posted from the revenue schedule. |
-| `holdExpense` | `boolean \| true \| false \| null` | No | Indicates whether to hold the expense schedule for a contract. When `true`, expenses are not posted from the revenue schedule. |
-| `currency` | `object` | No | Provides details about the currencies used in contracts for multi-currency companies. |
-| `isRenewable` | `boolean \| true \| false` | No | Indicates whether the `termed` contract can be renewed. |
-| `renewedContract` | `any` | No | Set by Intacct; left out when sent. |
-| `renewal` | `object` | No | This field is deprecated. Use the `renewalTemplate` field instead. |
-| `renewalTemplate` | `object` | No | References the contract renewal template used to generate renewal contracts, when `isRenewable` is set to `true`. |
-| `billInAdvanceLength` | `number \| string \| null` | No | Specifies the number of time periods in advance of the contract that billing occurs. Overrides the bill-in-advance settings for the customer.<br /><br />For more information, read about bill-in-advance settings (https://www.intacct.com/ia/docs/en_US/help_action/Default.htm#cshid=Bill_contracts_in_advance) in the Sage Intacct Help Center. |
-| `billInAdvancePeriod` | `days \| months \| null` | No | Specifies the time unit by which billing occurs in advance of the contract. Required if bill-in-advance settings are enabled for renewals. |
-| `contractType` | `object` | No | Specifies the contract type used to group and categorize the contract for reporting and tracking. |
-| `deferEstimatedTimeBasedRevenueBy` | `project \| projectAndItem \| projectAndTask \| null` | No | Defines how estimated time-based revenue is deferred based on timesheet hours recorded against time-and-materials projects for `termed` contracts, when the company is set to defer revenue for time and materials projects.<br /><br /><br /><br /><br /><br /> * `project` - Links all timesheet hours to the project. A contract can only include one `inProgress` contract line for each project.<br /> * `projectAndItem` - Timesheet hours are linked to both a specific project and item. Each combination of project and item must be unique across contract lines in the project.<br /> * `projectAndTask` - Links timesheet hours to both a specific task and project. Each task/project combination must be unique across contract lines in the project.<br /><br />For more information, read about deferring estimated time-based revenue (https://www.intacct.com/ia/docs/en_US/help_action/Default.htm#cshid=TOC_estimated_time_based_recognition) in the Sage Intacct Help Center. |
-| `contractTotalAmount` | `any` | No | Set by Intacct; left out when sent. |
-| `billedAmount` | `any` | No | Set by Intacct; left out when sent. |
-| `attachment` | `object` | No | Supporting files related to the contract, such as signed agreements or terms. |
-| `postMemo` | `string \| number \| null` | No | Provides additional comments or notes related to the posting of the contract. |
-| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
-| `dimensions` | `object` | No | — |
-| `audit` | `object` | No | — |
-| `location` | `any` | No | Sent or returned in the vendor's own sample, though the spec doesn't declare it. |
-
-<AccordionGroup>
-<Accordion title="contacts full type">
-
-```text
-{
-  shipTo?: {
-    key?: string | number,
-    id?: string | number,
-    email1?: any,
-    email2?: any,
-    href?: any
-  },
-  billTo?: {
-    key?: string | number,
-    id?: string | number,
-    email1?: any,
-    email2?: any,
-    href?: any
-  },
-  additionalContact?: {
-    key?: string | number | null,
-    id?: string | number | null,
-    email1?: any,
-    email2?: any,
-    href?: any
-  }
-}
-```
-</Accordion>
-
-<Accordion title="paymentTerm full type">
-
-```text
-{
-  key?: string | number,
-  id?: string | number,
-  href?: any
-}
-```
-</Accordion>
-
-<Accordion title="billingPriceList full type">
-
-```text
-{
-  key?: string | number | null,
-  id?: string | number | null,
-  href?: any
-}
-```
-</Accordion>
-
-<Accordion title="meaPriceList full type">
-
-```text
-{
-  key?: string | number | null,
-  id?: string | number | null,
-  href?: any
-}
-```
-</Accordion>
-
-<Accordion title="currency full type">
-
-```text
-{
-  exchangeRateType?: string | number,
-  baseCurrency?: string | number,
-  txnCurrency?: string | number
-}
-```
-</Accordion>
-
-<Accordion title="renewal full type">
-
-```text
-{
-  template?: string | number | null,
-  contractTermType?: termed | evergreen,
-  termLength?: number | string | null,
-  termPeriod?: years | months | days,
-  triggerDate?: string | number | null,
-  date?: string | number | null,
-  billInAdvanceLength?: number | string | null,
-  billInAdvancePeriod?: days | months | null
-}
-```
-</Accordion>
-
-<Accordion title="renewalTemplate full type">
-
-```text
-{
-  key?: string | number,
-  id?: string | number,
-  name?: string | number | null,
-  href?: any,
-  contractTermType?: termed | evergreen,
-  termLength?: number | string | null,
-  termPeriod?: years | months | days,
-  triggerDate?: any,
-  renewalDate?: any,
-  billInAdvanceLengthRenewal?: number | string | null,
-  billInAdvancePeriodRenewal?: days | months | null
-}
-```
-</Accordion>
-
-<Accordion title="contractType full type">
-
-```text
-{
-  key?: string | number | null,
-  name?: string | number | null,
-  id?: string | number | null,
-  href?: any
-}
-```
-</Accordion>
-
-<Accordion title="attachment full type">
-
-```text
-{
-  key?: string | number | null,
-  id?: string | number | null,
-  href?: any
-}
-```
-</Accordion>
-
-<Accordion title="entity full type">
-
-```text
-{
-  key?: any,
-  id?: any,
-  name?: any,
-  href?: any
-}
-```
-</Accordion>
-
-<Accordion title="dimensions full type">
-
-```text
-{
-  location?: {
-    key?: string | number,
-    id?: string | number,
-    name?: any,
-    href?: any
-  },
-  department?: {
-    key?: string | number | null,
-    id?: string | number | null,
-    name?: any,
-    href?: any
-  },
-  class?: {
-    key?: string | number | null,
-    id?: string | number | null,
-    name?: any,
-    href?: any
-  },
-  task?: {
-    id?: string | number | null,
-    key?: string | number | null,
-    name?: any,
-    href?: any
-  },
-  vendor?: {
-    key?: string | number | null,
-    id?: string | number | null,
-    name?: any,
-    href?: any
-  },
-  customer?: {
-    key?: string | number,
-    id?: string | number,
-    name?: any,
-    href?: any
-  },
-  project?: {
-    key?: string | number | null,
-    id?: string | number | null,
-    name?: any,
-    href?: any
-  },
-  employee?: {
-    key?: string | number | null,
-    id?: string | number | null,
-    name?: any,
-    href?: any
-  }
-}
-```
-</Accordion>
-
-<Accordion title="audit full type">
-
-```text
-{
-  createdDateTime?: any,
-  modifiedDateTime?: any,
-  createdBy?: any,
-  modifiedBy?: any,
-  createdByUser?: any,
-  modifiedByUser?: any
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  ia::result?: {
-    key?: string | number | boolean | null,
-    id?: string | number | boolean | null,
-    href?: string | number | boolean | null
-  } | null,
-  ia::meta?: {
-    totalCount?: number | string | null,
-    totalSuccess?: number | string | null,
-    totalError?: number | string | null
-  } | null
-} | {
-  success: true,
-  status: number,
-  note: string,
-  body?: any
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## updateContractGroup
-
-`contracts.updateContractGroup`
-
-Update a contract group. Updates an existing contract group by setting field values.
-
-**Risk:** `write`
-
-```ts
-await corsair.sageintacct.api.contracts.updateContractGroup({ key: '235', description: 'Contains active enterprise SaaS contracts in North America that are due for quarterly renewal in the current fiscal year.' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `key` | `string \| number` | Yes | System-assigned unique key for the contract group. |
-| `id` | `any` | No | Set by Intacct; left out when sent. |
-| `href` | `any` | No | Set by Intacct; left out when sent. |
-| `name` | `string \| number` | No | Name of the contract group. |
-| `description` | `string \| number` | No | Provides a brief contextual description of the contract group and its intended use. |
-| `groupType` | `all \| specific` | No | Indicates the group membership type for the contract group, which determines how contracts are included in the group:<br /><br />* `specific` - Includes specific contracts as `groupMembers`. Use `memberFilter` to further filter the selected contracts if needed.<br />* `all` - Includes all contracts that match the `memberFilter` criteria. |
-| `memberFilter` | `object` | No | References a collection of filters that determine contract group membership. When `groupType` is `all`, the filter selects all matching contracts. When `groupType` is `specific`, the filter is applied to the contracts listed in `groupMembers`. |
-| `groupMembers` | `object[]` | No | References the contracts included in the group when `groupType` is `specific`, along with their sort order. If `memberFilter` is provided, the filter is applied to this listed set. |
-| `isDimensionStructure` | `boolean \| true \| false` | No | Indicates whether a dimension structure is created from the group. If `true`, the group can be added to the rows or columns of a financial report. |
-| `audit` | `object` | No | — |
-| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
-
-<AccordionGroup>
-<Accordion title="memberFilter full type">
-
-```text
-{
-  object?: string | number,
-  filters?: (
-    {
-      $eq?: {
-        id?: any,
-        name?: any,
-        measurements.area?: any,
-        status?: any,
-        billable?: any,
-        projectId?: any
-      }
-    } | {
-      $ne?: Record<string, string | number | null | number | string | null | number | string | null | boolean | true | false>
-    } | {
-      $lt?: Record<string, string | number | number | string | number | string>
-    } | {
-      $lte?: Record<string, string | number | number | string | number | string | boolean | true | false>
-    } | {
-      $gt?: Record<string, string | number | number | string | number | string>
-    } | {
-      $gte?: Record<string, string | number | number | string | number | string | boolean | true | false>
-    } | {
-      $in?: {
-        projectStatus.id?: any
-      }
-    } | {
-      $notIn?: Record<string, (string | number | number | string | number | string | boolean | true | false)[]>
-    } | {
-      $contains?: {
-        id?: any
-      }
-    } | {
-      $notContains?: Record<string, string | number | number | string | number | string>
-    } | {
-      $startsWith?: Record<string, string | number | number | string | number | string>
-    } | {
-      $notStartsWith?: Record<string, string | number | number | string | number | string>
-    } | {
-      $endsWith?: Record<string, string | number | number | string | number | string>
-    } | {
-      $notEndsWith?: Record<string, string | number | number | string | number | string>
-    }
-  )[],
-  filterExpression?: string | number,
-  orderBy?: {
-    id?: any,
-    name?: any
-  }[],
-  size?: number | string
-}
-```
-</Accordion>
-
-<Accordion title="groupMembers full type">
-
-```text
-{
-  key?: string | number,
-  id?: string | number,
-  name?: any,
-  href?: any,
-  sortOrder?: any
-}[]
-```
-</Accordion>
-
-<Accordion title="audit full type">
-
-```text
-{
-  createdDateTime?: any,
-  modifiedDateTime?: any,
-  createdBy?: any,
-  modifiedBy?: any,
-  createdByUser?: any,
-  modifiedByUser?: any
-}
-```
-</Accordion>
-
-<Accordion title="entity full type">
-
-```text
-{
-  key?: any,
-  id?: any,
-  name?: any,
-  href?: any
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  ia::result?: {
-    key?: string | number | boolean | null,
-    id?: string | number | boolean | null,
-    href?: string | number | boolean | null
-  } | null,
-  ia::meta?: {
-    totalCount?: number | string | null,
-    totalSuccess?: number | string | null,
-    totalError?: number | string | null
-  } | null
-} | {
-  success: true,
-  status: number,
-  note: string,
-  body?: any
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## updateContractLine
-
-`contracts.updateContractLine`
-
-Update a contract line. Updates an existing contract line by setting field values.
-
-**Risk:** `write`
-
-```ts
-await corsair.sageintacct.api.contracts.updateContractLine({
-	key: '134',
-	item: { key: '221' },
-	dimensions: {
-		location: { key: '1' },
-	},
-	startDate: '2025-01-06',
-	endDate: '2025-12-31',
-	billing: {
-		quantity: '12',
-		rate: '12',
-		multiplier: '1',
-		discount: '0',
-		method: 'fixedPrice',
-		amountFrequency: 'includeWithEveryInvoice',
-		frequency: 'monthly',
-		flatFixedAmount: '144',
-		baseFlatFixedAmount: '144',
-	},
-	changeType: 'newMRR',
-	revenue: {
-		journal1: {
-			revenueTemplate: { key: '33' },
-		},
-		journal2: {
-			revenueTemplate: { key: '4' },
-		},
-	},
-	postingDate: '2025-04-01',
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `key` | `string \| number` | Yes | System-assigned key for the contract line. |
-| `id` | `any` | No | Set by Intacct; left out when sent. |
-| `href` | `any` | No | Set by Intacct; left out when sent. |
-| `webURL` | `any` | No | Set by Intacct; left out when sent. |
-| `state` | `draft \| inProgress \| renewalOnly \| canceled \| notRenewed \| completed \| revalued \| closed \| renewalForecast` | No | Indicates the current state of the contract line:  <br /><br />- `draft` - The contract line was saved as a preliminary version. A `draft` contract line iss not included in the General Ledger.<br />- `inProgress` - The contract line was posted and is considered in effect. A contract line keeps this state unless it ends without being renewed or is canceled or revalued.<br />- `canceled` - All contract schedules (revenue, expense, and billing) were canceled for this contract line.<br />- ` closed` - For `evergreen` contract lines, indicates that the recurring billing period is closed. If all recurring billing periods are closed, the contract line ends.<br />- `notRenewed` - The contract line was not renewed.<br />- `renewalOnly` - Includes the contract line in the next renewal and does not affect the accounting for the current contract. This can also be considered a `draft` state. <br />- `revalued` - For `projectTime` contract lines, indicates that the Revalue estimation function was used to either close out or revise the remaining un-billed balances for the project.<br />- `completed` - All revenue for this contract line has been recognized.<br />- `renewalForecast` - Generates renewal forecast data (https://www.intacct.com/ia/docs/en_US/help_action/Default.htm#cshid=Renewal_forecasts) for reporting only when a contract line is set to renew or is recurring and its status is `inProgress` on `renewalOnly`. This data does not affect the General Ledger. |
-| `lineNumber` | `any` | No | Set by Intacct; left out when sent. |
-| `recurringBillingPeriod` | `any` | No | Set by Intacct; left out when sent. |
-| `startDate` | `string \| number` | No | Specifies the contract line start date. |
-| `endDate` | `string \| number` | No | Specifies the end date for the contract line. |
-| `cancelationDate` | `any` | No | Set by Intacct; left out when sent. |
-| `changeType` | `newMRR \| addOnMRR \| renewalUpgrade \| renewalDowngrade \| churnMRR \| downgrade \| null` | No | Indicates the type of change applied to the contract line:  <br /><br />- `newMRR` - Revenue associated with this contract line will be tracked as New MRR. <br />- `addOnMRR` - Revenue associated with this contract line will be tracked as Add-on MRR.<br />- `renewalUpgrade` - For renewed contracts, revenue associated with this contract line will be tracked as Renewal upgrade. Also applies when the contract line item was renewed.<br />- `renewalDowngrade` - For renewed contracts, the contract line item is not renewed or the renewed flat/fixed amount is less than the original contract.<br />- `churnMRR` - The contract line was part of a contract where all MRR contract lines were canceled.<br />- `downgrade` - All contract schedules were canceled for the MRR contract line. Other MRR contract lines in the contract are still `inProgress`.<br /><br />For `termed` contracts where the contract line item (not Kit) is eligible for tracking as monthly recurring revenue in companies subscribed to the Software Digital Board Book (https://www.intacct.com/ia/docs/en_US/help_action/Default.htm#cshid=TOC_software_dbb). |
-| `itemDescription` | `string \| number \| null` | No | Specifies a detailed description of the item. |
-| `priceCalculationMemo` | `any` | No | Set by Intacct; left out when sent. |
-| `deliveryStatus` | `delivered \| undelivered` | No | For `termed` contracts, indicates the current status of the delivery, either `delivered` or `undelivered`. |
-| `deliveryDate` | `any` | No | Set by Intacct; left out when sent. |
-| `postingDate` | `string \| number` | No | Specifies the date the contract line is posted to the General Ledger. For `termed` contracts, defaults to the contract line start date minus any bill-in-advance period. For `evergreen` contracts, defaults to the contract line start date and is not editable. |
-| `lineType` | `any` | No | Set by Intacct; left out when sent. |
-| `memo` | `string \| number \| null` | No | Provides notes or contextual information for the contract line. |
-| `shipToSource` | `contractValue \| userSpecifiedValue` | No | Indicates the ship-to contact associated with the contract line:  <br /><br />  - `contractValue` - Uses the ship-to contact from the contract header. If the header's ship-to contact is updated, all contract lines with this source value are updated to match.<br />  - `userSpecifiedValue` - Indicates a user-specified contact, these details are retained if the header's ship-to contact changes. Contract lines with this source value are not updated when the header contact changes. |
-| `billToSource` | `contractValue \| userSpecifiedValue` | No | Indicates the bill-to contact associated with the contract line:  <br /><br />  - `contractValue` - Uses the bill-to contact from the contract header. If the header's bill-to contact is updated, all contract lines with this source value are updated to match.<br />  - `userSpecifiedValue` - Indicates a user-specified contact, these details are retained if the header's bill-to contact changes. Contract lines with this source value  are not updated when the header contact changes. |
-| `revenueDeferralStatus` | `deferRevenueUntilItemIsDelivered \| deferRevenueUntilAllItemsAreDelivered` | No | For `termed` contracts, specifies the revenue recognition deferral status:  <br /><br />  - `deferRevenueUntilItemIsDelivered` - The revenue schedule for the contract line will not start until `deliveryStatus` for this contract line is `delivered`.<br />  - `deferRevenueUntilAllItemsAreDelivered` - The revenue schedule for this contract line will not start until `deliveryStatus` for all contract lines in the contract are `delivered`. |
-| `isRecurring` | `boolean \| true \| false` | No | For `evergreen` contracts, indicates whether the contract line will automatically renew after each recurring billing period ends or when indicated by the evergreen template. |
-| `currency` | `object` | No | For multi-currency companies, specifies the currencies for the contract line. |
-| `billing` | `object` | No | Billing information for the contract line. |
-| `expense` | `object` | No | For `termed` contracts, references the expense schedule associated with the contract line. |
-| `revenue` | `object` | No | References the revenue schedule associated with the contract line. |
-| `renewal` | `object` | No | For `termed` contracts, specifies renewal details for the contract line. |
-| `historical` | `object` | No | — |
-| `contacts` | `any` | No | Set by Intacct; left out when sent. |
-| `contract` | `object` | No | Reference to the owning contract for the contract line. |
-| `item` | `object` | No | Reference to an item associated with the contract line. Items are goods, services, or kits that you purchase from vendors or sell to customers. |
-| `renewalTriggerDate` | `any` | No | Set by Intacct; left out when sent. |
-| `lineRenewalDate` | `any` | No | Set by Intacct; left out when sent. |
-| `customRenewalAmounts` | `object[]` | No | Custom renewal pricing overrides for the contract line. |
-| `parent` | `any` | No | Set by Intacct; left out when sent. |
-| `dimensions` | `object` | No | — |
-| `audit` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="currency full type">
-
-```text
-{
-  exchangeRateDate?: string | number | null,
-  exchangeRate?: string | number,
-  baseCurrency?: any,
-  txnCurrency?: any
-}
-```
-</Accordion>
-
-<Accordion title="billing full type">
-
-```text
-{
-  amountFrequency?: oneTime | useBillingTemplate | includeWithEveryInvoice | null,
-  template?: {
-    key?: string | number | null,
-    id?: string | number | null,
-    method?: any,
-    href?: any
-  },
-  schedule?: any,
-  method?: fixedPrice | quantityBased | projectT&M | projectTime | projectMaterials | null,
-  usageQuantityReset?: afterEachRenewal | afterEachInvoice | null,
-  isUsageQuantityRecurring?: boolean | true | false | null,
-  committedQuantityEndAction?: billUnusedQuantity | cancelUnusedQuantity | doNothing | null,
-  committedQuantityExcess?: billOverage | doNotAllowOverage | doNothing | null,
-  quantityType?: variable | committed | null,
-  durationInPeriods?: any,
-  proratePartialPeriods?: boolean | true | false,
-  frequency?: monthly | quarterly | annually | null,
-  startDate?: string | number,
-  endDate?: string | number,
-  holdDate?: any,
-  resumeDate?: any,
-  memo?: string | number | null,
-  quantity?: string | number | null,
-  rate?: string | number | null,
-  multiplier?: string | number | null,
-  discount?: string | number,
-  flatFixedAmount?: string | number,
-  baseFlatFixedAmount?: any,
-  totalFlatFixedAmount?: any,
-  totalBaseFlatFixedAmount?: any
-}
-```
-</Accordion>
-
-<Accordion title="expense full type">
-
-```text
-{
-  holdDate?: any,
-  resumeDate?: any,
-  memo?: string | number | null
-}
-```
-</Accordion>
-
-<Accordion title="revenue full type">
-
-```text
-{
-  journal1?: {
-    glJournal?: any,
-    revenueTemplate?: {
-      key?: string | number | null,
-      id?: string | number,
-      recognitionMethod?: any,
-      href?: any
-    },
-    revenueSchedule?: any,
-    startDate?: string | number | null,
-    endDate?: string | number | null
-  },
-  journal2?: {
-    glJournal?: any,
-    revenueTemplate?: {
-      key?: string | number | null,
-      id?: string | number | null,
-      recognitionMethod?: any,
-      href?: any
-    },
-    revenueSchedule?: any,
-    startDate?: string | number | null,
-    endDate?: string | number | null
-  },
-  totalQuantity?: string | number | null,
-  resumeDate?: any,
-  holdDate?: any,
-  memo?: string | number | null
-}
-```
-</Accordion>
-
-<Accordion title="renewal full type">
-
-```text
-{
-  renew?: boolean | true | false,
-  billingTemplate?: {
-    key?: string | number,
-    id?: string | number,
-    href?: any
-  }
-}
-```
-</Accordion>
-
-<Accordion title="historical full type">
-
-```text
-{
-  isHistorical?: boolean | true | false,
-  billedAmount?: string | number,
-  recognizedAmount?: string | number,
-  asOfDate?: string | number,
-  offsetGLAccount?: {
-    key?: string | number,
-    id?: string | number,
-    name?: any,
-    href?: any
-  }
-}
-```
-</Accordion>
-
-<Accordion title="contract full type">
-
-```text
-{
-  key?: string | number,
-  id?: string | number,
-  endDate?: any,
-  termType?: any,
-  state?: any,
-  name?: any,
-  href?: any
-}
-```
-</Accordion>
-
-<Accordion title="item full type">
-
-```text
-{
-  key?: string | number,
-  id?: string | number,
-  name?: any,
-  href?: any
-}
-```
-</Accordion>
-
-<Accordion title="customRenewalAmounts full type">
-
-```text
-{
-  key?: string | number | null,
-  renewalNumber?: any,
-  overrideAmount?: string | number | null
-}[]
-```
-</Accordion>
-
-<Accordion title="dimensions full type">
-
-```text
-{
-  location?: {
-    key?: string | number,
-    id?: string | number,
-    name?: any,
-    href?: any
-  },
-  department?: {
-    key?: string | number | null,
-    id?: string | number | null,
-    name?: any,
-    href?: any
-  },
-  class?: {
-    key?: string | number | null,
-    id?: string | number | null,
-    name?: any,
-    href?: any
-  },
-  task?: {
-    id?: string | number | null,
-    key?: string | number | null,
-    name?: any,
-    href?: any
-  },
-  vendor?: {
-    key?: string | number | null,
-    id?: string | number | null,
-    name?: any,
-    href?: any
-  },
-  customer?: {
-    key?: string | number,
-    id?: string | number,
-    name?: any,
-    href?: any
-  },
-  project?: {
-    key?: string | number | null,
-    id?: string | number | null,
-    name?: any,
-    href?: any
-  },
-  employee?: {
-    key?: string | number | null,
-    id?: string | number | null,
-    name?: any,
-    href?: any
-  }
-}
-```
-</Accordion>
-
-<Accordion title="audit full type">
-
-```text
-{
-  createdDateTime?: any,
-  modifiedDateTime?: any,
-  createdBy?: any,
-  modifiedBy?: any,
-  createdByUser?: any,
-  modifiedByUser?: any
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  ia::result?: {
-    key?: string | number | boolean | null,
-    id?: string | number | boolean | null,
-    href?: string | number | boolean | null
-  } | null,
-  ia::meta?: {
-    totalCount?: number | string | null,
-    totalSuccess?: number | string | null,
-    totalError?: number | string | null
-  } | null
-} | {
-  success: true,
-  status: number,
-  note: string,
-  body?: any
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## updateContractRenewalTemplate
-
-`contracts.updateContractRenewalTemplate`
-
-Update a contract renewal template. Updates an existing contract renewal template by setting field values.
-
-**Risk:** `write`
-
-```ts
-await corsair.sageintacct.api.contracts.updateContractRenewalTemplate({
-	key: '42',
-	description: 'Updated 12-month contract renewal template',
-	renewalNotifications: {
-		customerEmail: { enableNotification: true, daysBeforeAfter: 14, beforeOrAfterContractRenewal: 'before' },
-	},
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `key` | `string \| number` | Yes | System-assigned unique key for the contract renewal template. |
-| `id` | `any` | No | Set by Intacct; left out when sent. |
-| `name` | `string \| number` | No | Name of the renewal template. |
-| `href` | `any` | No | Set by Intacct; left out when sent. |
-| `description` | `string \| number` | No | Description of the contract renewal template. |
-| `defaultTerm` | `object` | No | The default term applied to the renewed contract. |
-| `pricing` | `object` | No | Pricing option for the renewed contract. |
-| `recurrenceOptions` | `object` | No | — |
-| `renewalNotifications` | `object` | No | Email notification configuration for contract renewal. |
-| `salesforceOpportunity` | `object` | No | Salesforce opportunity properties. Applies only to companies subscribed to Sage Intacct Advanced CRM Integration. |
-| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
-| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
-
-<AccordionGroup>
-<Accordion title="defaultTerm full type">
-
-```text
-{
-  length?: number | string,
-  period?: years | months | days
-}
-```
-</Accordion>
-
-<Accordion title="pricing full type">
-
-```text
-{
-  type?: sameAsOriginal | useBillingPriceList | markupOrMarkdown | custom,
-  markup?: percentageMarkup | percentageDiscount | actualMarkup | actualDiscount,
-  markupValue?: string | number | null
-}
-```
-</Accordion>
-
-<Accordion title="recurrenceOptions full type">
-
-```text
-{
-  daysBeforeAfter?: number | string,
-  beforeOrAfterDateOfRenewal?: before | after
-}
-```
-</Accordion>
-
-<Accordion title="renewalNotifications full type">
-
-```text
-{
-  customerEmail?: {
-    enableNotification?: boolean | true | false,
-    daysBeforeAfter?: number | string,
-    beforeOrAfterContractRenewal?: before | after,
-    emailTemplate?: {
-      key?: string | number | null,
-      id?: string | number | null,
-      href?: any
-    }
-  },
-  internalEmail?: {
-    enableNotification?: boolean | true | false,
-    daysBeforeAfter?: number | string,
-    beforeOrAfterContractRenewal?: before | after,
-    emailTemplate?: {
-      key?: string | number | null,
-      id?: string | number | null,
-      href?: any
-    }
-  }
-}
-```
-</Accordion>
-
-<Accordion title="salesforceOpportunity full type">
-
-```text
-{
-  enableSalesforceOpportunity?: boolean | true | false,
-  beforeOrAfterContractRenewal?: before | after,
-  daysBeforeAfter?: string | number,
-  renewalName?: string | number,
-  inheritProductsFromParent?: boolean | true | false,
-  stageOfOpportunity?: string | number
-}
-```
-</Accordion>
-
-<Accordion title="entity full type">
-
-```text
-{
-  key?: any,
-  id?: any,
-  name?: any,
-  href?: any
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  ia::result?: {
-    key?: string | number | boolean | null,
-    id?: string | number | boolean | null,
-    href?: string | number | boolean | null
-  } | null,
-  ia::meta?: {
-    totalCount?: number | string | null,
-    totalSuccess?: number | string | null,
-    totalError?: number | string | null
-  } | null
-} | {
-  success: true,
-  status: number,
-  note: string,
-  body?: any
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
----
 
 ## updateContractType
 
@@ -1150,6 +98,9 @@ await corsair.sageintacct.api.contracts.updateContractType({
     totalSuccess?: number | string | null,
     totalError?: number | string | null
   } | null
+} | {
+  success: true,
+  status?: number
 } | {
   success: true,
   status: number,
@@ -1282,6 +233,9 @@ await corsair.sageintacct.api.contracts.updateContractUsage({ key: '4532', quant
   } | null
 } | {
   success: true,
+  status?: number
+} | {
+  success: true,
   status: number,
   note: string,
   body?: any
@@ -1405,6 +359,9 @@ await corsair.sageintacct.api.contracts.updateEvergreenTemplate({
     totalSuccess?: number | string | null,
     totalError?: number | string | null
   } | null
+} | {
+  success: true,
+  status?: number
 } | {
   success: true,
   status: number,
@@ -1653,6 +610,9 @@ await corsair.sageintacct.api.contracts.updateExpense({
   } | null
 } | {
   success: true,
+  status?: number
+} | {
+  success: true,
   status: number,
   note: string,
   body?: any
@@ -1792,6 +752,9 @@ await corsair.sageintacct.api.contracts.updateExpenseSchedule({
   } | null
 } | {
   success: true,
+  status?: number
+} | {
+  success: true,
   status: number,
   note: string,
   body?: any
@@ -1902,6 +865,9 @@ await corsair.sageintacct.api.contracts.updateExpenseTemplate({
   } | null
 } | {
   success: true,
+  status?: number
+} | {
+  success: true,
   status: number,
   note: string,
   body?: any
@@ -1971,6 +937,9 @@ await corsair.sageintacct.api.contracts.updateMeaCategory({ key: '3', status: 'a
     totalSuccess?: number | string | null,
     totalError?: number | string | null
   } | null
+} | {
+  success: true,
+  status?: number
 } | {
   success: true,
   status: number,
@@ -2043,6 +1012,9 @@ await corsair.sageintacct.api.contracts.updateMeaPriceList({ key: '61', status: 
     totalSuccess?: number | string | null,
     totalError?: number | string | null
   } | null
+} | {
+  success: true,
+  status?: number
 } | {
   success: true,
   status: number,
@@ -2209,6 +1181,9 @@ await corsair.sageintacct.api.contracts.updateMeaPriceListEntry({
   } | null
 } | {
   success: true,
+  status?: number
+} | {
+  success: true,
   status: number,
   note: string,
   body?: any
@@ -2293,6 +1268,9 @@ await corsair.sageintacct.api.contracts.updateMeaPriceListEntryLine({
     totalSuccess?: number | string | null,
     totalError?: number | string | null
   } | null
+} | {
+  success: true,
+  status?: number
 } | {
   success: true,
   status: number,
@@ -2440,6 +1418,9 @@ await corsair.sageintacct.api.contracts.updateRevenueSchedule({
   } | null
 } | {
   success: true,
+  status?: number
+} | {
+  success: true,
   status: number,
   note: string,
   body?: any
@@ -2539,6 +1520,9 @@ await corsair.sageintacct.api.contracts.updateRevenueTemplate({
     totalSuccess?: number | string | null,
     totalError?: number | string | null
   } | null
+} | {
+  success: true,
+  status?: number
 } | {
   success: true,
   status: number,

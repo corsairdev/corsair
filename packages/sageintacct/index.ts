@@ -215,11 +215,15 @@ export function sageintacct<const T extends SageIntacctPluginOptions>(
 			if (!clientSecret || !clientId || !username) {
 				throw new AuthMissingError('sageintacct', 'api_key');
 			}
-			return resolveToken(tenant, {
+			const credential = {
 				clientId,
 				clientSecret,
 				username: checkUsername(username),
-			});
+			};
+			// Core's one-time refresh after a 401 on a read mints a new token (Y63).
+			(ctx as Record<string, unknown>)._refreshAuth = () =>
+				resolveToken(tenant, credential, true);
+			return resolveToken(tenant, credential);
 		},
 	} satisfies InternalSageIntacctPlugin;
 }

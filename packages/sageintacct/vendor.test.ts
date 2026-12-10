@@ -604,3 +604,156 @@ describe('errors', () => {
 		}
 	});
 });
+
+describe('review 6 rules (Y63, Y101, Y103, Y105, Y106)', () => {
+	it('masks a secret-named field, a signed link and an Authorization header in an answer (Y101)', async () => {
+		respond([
+			[
+				200,
+				{
+					'ia::result': {
+						key: '45',
+						id: 'V-0045',
+						name: 'Gardener Supplies',
+						integrationApiKey: 'k3y-7d1c9e2a0b4f',
+						portalUrl:
+							'https://portal.example.com/v/45?token=Xk29fQpL7mZ0aWv3&lang=en',
+						webhookHeaders: {
+							Authorization: 'Bearer eyJhbGciOi.e30.c2ln',
+							Accept: 'application/json',
+						},
+					},
+				},
+			],
+		]);
+		const vendor = (await run('accountsPayable.getVendor', { key: '45' })) as {
+			'ia::result': Record<string, unknown>;
+		};
+		expect(vendor['ia::result']).toEqual({
+			key: '45',
+			id: 'V-0045',
+			name: 'Gardener Supplies',
+			integrationApiKey: '[REDACTED]',
+			portalUrl: 'https://portal.example.com/v/45?token=[REDACTED]&lang=en',
+			webhookHeaders: {
+				Authorization: '[REDACTED]',
+				Accept: 'application/json',
+			},
+		});
+	});
+
+	it('reports an empty 2xx as success, on a read and on a write (Y105)', async () => {
+		respond([[200, undefined]]);
+		await expect(
+			run('accountsPayable.getVendor', { key: '45' }),
+		).resolves.toEqual({
+			success: true,
+			status: 200,
+		});
+		respond([[200, undefined]]);
+		await expect(
+			run('accountsPayable.updateVendor', {
+				key: '45',
+				name: 'Gardener Supplies',
+			}),
+		).resolves.toEqual({ success: true, status: 200 });
+	});
+
+	it("checks the spec's date format before anything is sent (Y103)", async () => {
+		respond([]);
+		await expect(
+			run('accountsPayable.createBill', {
+				vendor: { id: 'V-0045' },
+				createdDate: '12/01/2025',
+				dueDate: '2025-12-31',
+			}),
+		).rejects.toThrow('createdDate: Expected a date (YYYY-MM-DD)');
+		expect(sent).toHaveLength(0);
+	});
+
+	it('leaves the reason whole when a sent value has no letter or digit (Y106)', async () => {
+		const message =
+			"Vendor name ' - ' is not valid - id '   ' unknown (tier 2 - 3)";
+		respond([
+			[
+				400,
+				{
+					'ia::result': {
+						'ia::error': {
+							code: 'invalidRequest',
+							message,
+							errorId: 'REST-1028',
+						},
+					},
+				},
+			],
+		]);
+		const error = (await run('accountsPayable.updateVendor', {
+			key: '45',
+			name: ' - ',
+			id: '   ',
+		}).catch((caught: unknown) => caught)) as ApiError;
+		expect(error.message).toBe(
+			`Intacct 400: invalidRequest ${message} (REST-1028)`,
+		);
+	});
+
+	it('drops the cached token after a 401, and gives core a refresh that mints a new one (Y63)', async () => {
+		const build = keyBuilderOf(sageintacct());
+		const ctx: Record<string, unknown> = stored(
+			{ api_key: CLIENT_SECRET, client_id: CLIENT_ID, username: USERNAME },
+			'harbor',
+		);
+		respond([
+			[
+				200,
+				{
+					token_type: 'Bearer',
+					access_token: 'first-token-aaaa',
+					expires_in: 43200,
+				},
+			],
+			[
+				401,
+				{
+					'ia::result': {
+						'ia::error': {
+							code: 'invalidToken',
+							message: 'Token is not valid.',
+						},
+					},
+				},
+			],
+			[
+				200,
+				{
+					token_type: 'Bearer',
+					access_token: 'second-token-bbbb',
+					expires_in: 43200,
+				},
+			],
+			[
+				200,
+				{
+					token_type: 'Bearer',
+					access_token: 'third-token-cccc',
+					expires_in: 43200,
+				},
+			],
+		]);
+		const first = await build(ctx, 'endpoint');
+		expect(first).toBe('first-token-aaaa');
+		const endpoint = (
+			sageintacctEndpointsNested as unknown as Record<
+				string,
+				Record<string, (ctx: unknown, input: unknown) => Promise<unknown>>
+			>
+		).accountsPayable?.getVendor;
+		await expect(
+			endpoint?.({ ...context(), key: first }, { key: '45' }),
+		).rejects.toThrow('Intacct 401');
+		await expect(build(ctx, 'endpoint')).resolves.toBe('second-token-bbbb');
+		const refresh = ctx._refreshAuth as () => Promise<string>;
+		await expect(refresh()).resolves.toBe('third-token-cccc');
+	});
+});

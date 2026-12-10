@@ -35,7 +35,54 @@ type Issue = {
 	keys?: readonly string[];
 	/** zod 4 puts the reason a map key was refused here (`invalid_key`). */
 	issues?: readonly { message?: string }[];
+	/** zod 4 puts each branch's issues of a failed union here (`invalid_union`). */
+	errors?: readonly (readonly Issue[])[];
 };
+
+/**
+ * The branch of a failed union the caller meant: the one whose tag (`kind`,
+ * `type`) matched, so its issues are about the fields, else the one with the
+ * fewest issues.
+ */
+function chosenBranch(
+	branches: readonly (readonly Issue[])[],
+): readonly Issue[] {
+	const tagged = branches.filter(
+		(branch) =>
+			!branch.some(
+				(issue) => issue.code === 'invalid_value' && issue.path.length === 1,
+			),
+	);
+	const pool = tagged.length > 0 ? tagged : branches;
+	return pool.reduce((best, branch) =>
+		branch.length < best.length ? branch : best,
+	);
+}
+
+/**
+ * zod reports a failed union as one `invalid_union` issue ("Invalid input");
+ * its chosen branch's issues, with their full paths, say what is wrong (Y47).
+ */
+function openUnions(issues: readonly Issue[], depth = 0): Issue[] {
+	const found: Issue[] = [];
+	for (const issue of issues) {
+		if (
+			issue.code === 'invalid_union' &&
+			issue.errors &&
+			issue.errors.length > 0 &&
+			depth < 8
+		) {
+			const branch = chosenBranch(issue.errors).map((inner) => ({
+				...inner,
+				path: [...issue.path, ...inner.path],
+			}));
+			found.push(...openUnions(branch, depth + 1));
+		} else {
+			found.push(issue);
+		}
+	}
+	return found;
+}
 
 /**
  * Issue paths and zod's messages, which name what was expected rather than the
@@ -48,7 +95,7 @@ export function describeIssues(
 	mode: 'input' | 'output',
 	limit: number,
 ): string {
-	return issues
+	return openUnions(issues)
 		.slice(0, limit)
 		.map((issue) => {
 			const where =
@@ -257,7 +304,7 @@ export async function runSageIntacctOperation<
 		let value = valid[field.name];
 		if (value === undefined || value === null) continue;
 		// `unknown` because the manifest's JSON Schema nodes are free-form.
-		const property: unknown = (
+		let property: unknown = (
 			operation.input.properties as Record<string, unknown> | undefined
 		)?.[field.name];
 		// A server-set field carried back from a read is not sent.
@@ -356,6 +403,8 @@ function answerOf(
 		}
 		return { success: true };
 	}
+	// An empty 2xx is success, on a read too: nothing to parse, nothing failed (Y105).
+	if (isEmptyAnswer(binary)) return { success: true, status: answer.status };
 	if (operation.response === 'file') {
 		if (!isUsableFile(operation, binary.bytes, binary.contentType)) {
 			throw new Error(`Intacct ${id} answered without a file`);
@@ -363,9 +412,6 @@ function answerOf(
 		return toFileOutput(binary.bytes, binary.contentType, {
 			filename: fileNameFor(id, binary.contentType),
 		});
-	}
-	if (isEmptyAnswer(binary)) {
-		throw new Error(`Intacct ${id} answered without a JSON body`);
 	}
 	if (type.includes('html')) {
 		throw new Error(`Intacct ${id} answered with an HTML page, not JSON`);

@@ -1,582 +1,12 @@
 ---
 title: "Sage Intacct API: Purchasing, part 3 of 3"
 sidebarTitle: "Purchasing (3/3)"
-description: "Sage Intacct API reference for Purchasing, part 3 of 3: 15 `sageintacct.api.*` operations with input and output types."
+description: "Sage Intacct API reference for Purchasing, part 3 of 3: 9 `sageintacct.api.*` operations with input and output types."
 ---
 
 <Info>
-This part has `purchasing.updatePriceSchedule` to `purchasing.updateVendorGlGroup`. Part of the [Sage Intacct API reference](/plugins/sageintacct/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+This part has `purchasing.updateTxnDefinition` to `purchasing.updateVendorGlGroup`. Part of the [Sage Intacct API reference](/plugins/sageintacct/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
-
-## updatePriceSchedule
-
-`purchasing.updatePriceSchedule`
-
-Update a price schedule. Updates an existing purchasing price schedule by setting field values.
-
-**Risk:** `write`
-
-```ts
-await corsair.sageintacct.api.purchasing.updatePriceSchedule({ key: '99', discountPercent: '15' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `key` | `string \| number` | Yes | System-assigned key for the price schedule. |
-| `id` | `any` | No | Set by Intacct; left out when sent. |
-| `href` | `any` | No | Set by Intacct; left out when sent. |
-| `description` | `string \| number` | No | Description of the purchasing price schedule. |
-| `priceList` | `object` | No | Associated purchasing price list. |
-| `discountPercent` | `string \| number` | No | Discount percentage for all items in the associated price list. A positive value decreases prices; a negative value increases prices. |
-| `audit` | `object` | No | — |
-| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
-| `entity` | `object` | No | The entity that the object is associated with. Objects created at the top level do not have an entity reference so the `key`, `id`, and `name` properties will be `null`. |
-
-<AccordionGroup>
-<Accordion title="priceList full type">
-
-```text
-{
-  key?: string | number,
-  id?: string | number,
-  href?: any
-}
-```
-</Accordion>
-
-<Accordion title="audit full type">
-
-```text
-{
-  createdDateTime?: any,
-  modifiedDateTime?: any,
-  createdBy?: any,
-  modifiedBy?: any,
-  createdByUser?: any,
-  modifiedByUser?: any
-}
-```
-</Accordion>
-
-<Accordion title="entity full type">
-
-```text
-{
-  key?: any,
-  id?: any,
-  name?: any,
-  href?: any
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  ia::result?: {
-    key?: string | number | boolean | null,
-    id?: string | number | boolean | null,
-    href?: string | number | boolean | null
-  } | null,
-  ia::meta?: {
-    totalCount?: number | string | null,
-    totalSuccess?: number | string | null,
-    totalError?: number | string | null
-  } | null
-} | {
-  success: true,
-  status: number,
-  note: string,
-  body?: any
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## updateSecondaryVendor
-
-`purchasing.updateSecondaryVendor`
-
-Update a secondary vendor. Updates an existing secondary vendor by setting field values.
-
-**Risk:** `write`
-
-```ts
-await corsair.sageintacct.api.purchasing.updateSecondaryVendor({ key: '99', printAs: 'Ace Plumbing & Hardware' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `key` | `string \| number` | Yes | System-assigned unique key for the secondary vendor. |
-| `id` | `any` | No | Set by Intacct; left out when sent. |
-| `href` | `any` | No | Set by Intacct; left out when sent. |
-| `name` | `string \| number` | No | Name of the secondary vendor. |
-| `printAs` | `string \| number` | No | Name that will print on the check. Usually, this value is the vendor's pay-to contact name and the secondary vendor name. |
-| `primaryDocument` | `object` | No | The primary document associated with this secondary vendor. |
-| `generateInvoiceLienWaiver` | `boolean \| true \| false` | No | Indicates if an invoice lien waiver should be generated for this secondary vendor. |
-| `generatePaymentLienWaiver` | `doNotGenerate \| generateForAllPayments \| generateForJointCheckPaymentsOnly` | No | Indicates if a payemt lien waiver should be generated for this secondary vendor and under what conditions. |
-| `audit` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="primaryDocument full type">
-
-```text
-{
-  href?: any,
-  key?: string | number,
-  id?: string | number
-}
-```
-</Accordion>
-
-<Accordion title="audit full type">
-
-```text
-{
-  createdDateTime?: any,
-  modifiedDateTime?: any,
-  createdBy?: any,
-  modifiedBy?: any,
-  createdByUser?: any,
-  modifiedByUser?: any
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  ia::result?: {
-    key?: string | number | boolean | null,
-    id?: string | number | boolean | null,
-    href?: string | number | boolean | null
-  } | null,
-  ia::meta?: {
-    totalCount?: number | string | null,
-    totalSuccess?: number | string | null,
-    totalError?: number | string | null
-  } | null
-} | {
-  success: true,
-  status: number,
-  note: string,
-  body?: any
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## updateSubtotalTemplate
-
-`purchasing.updateSubtotalTemplate`
-
-Update a subtotal template. Updates an existing subtotal template by setting field values. Changes that are made to a subtotal template that affect the amount or percent of a subtotal line will not apply to existing transaction definitions.
-
-**Risk:** `write`
-
-```ts
-await corsair.sageintacct.api.purchasing.updateSubtotalTemplate({
-	key: '30',
-	lines: [{ key: '28', subtotalType: 'charge', defaultValue: '25.00' }],
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `key` | `string \| number` | Yes | System-assigned unique key for the subtotal template. |
-| `id` | `any` | No | Set by Intacct; left out when sent. |
-| `moduleKey` | `any` | No | Set by Intacct; left out when sent. |
-| `href` | `any` | No | Set by Intacct; left out when sent. |
-| `lines` | `object[]` | No | Line item details for the subtotal template. |
-| `audit` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="lines full type">
-
-```text
-{
-  key?: any,
-  id?: any,
-  description?: string | number,
-  subtotalType?: discount | charge,
-  lineNumber?: number | string,
-  valueType?: amount | percent,
-  defaultValue?: string | number,
-  isApportioned?: boolean | true | false,
-  apportionedAsSubtotal?: boolean | true | false,
-  txnType?: debit | credit | null,
-  applyToLineNumber?: number | string | null,
-  isTax?: boolean | true | false,
-  isAvalaraTax?: boolean | true | false | null,
-  glAccount?: {
-    key?: string | number,
-    id?: string | number,
-    href?: any
-  },
-  offsetGLAccount?: {
-    key?: string | number,
-    id?: string | number,
-    href?: any
-  },
-  href?: any,
-  subtotalTemplate?: {
-    key?: string | number,
-    id?: string | number,
-    href?: any
-  },
-  ia::operation?: delete
-}[]
-```
-</Accordion>
-
-<Accordion title="audit full type">
-
-```text
-{
-  createdDateTime?: any,
-  modifiedDateTime?: any,
-  createdBy?: any,
-  modifiedBy?: any,
-  createdByUser?: any,
-  modifiedByUser?: any
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  ia::result?: {
-    key?: string | number | boolean | null,
-    id?: string | number | boolean | null,
-    href?: string | number | boolean | null
-  } | null,
-  ia::meta?: {
-    totalCount?: number | string | null,
-    totalSuccess?: number | string | null,
-    totalError?: number | string | null
-  } | null
-} | {
-  success: true,
-  status: number,
-  note: string,
-  body?: any
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## updateSubtotalTemplateLine
-
-`purchasing.updateSubtotalTemplateLine`
-
-Update a subtotal template line. Updates an existing subtotal template line object by setting field values. Changes that are made to a subtotal template that affect the amount or percent of a subtotal line will not apply to existing transaction definitions.
-
-**Risk:** `write`
-
-```ts
-await corsair.sageintacct.api.purchasing.updateSubtotalTemplateLine({
-	key: '28',
-	body: { subtotalType: 'charge', defaultValue: '25.00' },
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `key` | `string \| number` | Yes | System-assigned unique key for the subtotal template line. |
-| `body` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  key?: any,
-  id?: any,
-  description?: string | number,
-  subtotalType?: discount | charge,
-  lineNumber?: number | string,
-  valueType?: amount | percent,
-  defaultValue?: string | number,
-  isApportioned?: boolean | true | false,
-  apportionedAsSubtotal?: boolean | true | false,
-  txnType?: debit | credit | null,
-  applyToLineNumber?: number | string | null,
-  isTax?: boolean | true | false,
-  isAvalaraTax?: boolean | true | false | null,
-  glAccount?: {
-    key?: string | number,
-    id?: string | number,
-    href?: any
-  },
-  offsetGLAccount?: {
-    key?: string | number,
-    id?: string | number,
-    href?: any
-  },
-  href?: any,
-  subtotalTemplate?: {
-    key?: string | number,
-    id?: string | number,
-    href?: any
-  },
-  ia::operation?: delete
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  ia::result?: {
-    key?: string | number | boolean | null,
-    id?: string | number | boolean | null,
-    href?: string | number | boolean | null
-  } | null,
-  ia::meta?: {
-    totalCount?: number | string | null,
-    totalSuccess?: number | string | null,
-    totalError?: number | string | null
-  } | null
-} | {
-  success: true,
-  status: number,
-  note: string,
-  body?: any
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## updateTxnAutomationPreference
-
-`purchasing.updateTxnAutomationPreference`
-
-Update a transaction automation preference. Updates an existing transaction automation preference by setting field values.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.sageintacct.api.purchasing.updateTxnAutomationPreference({
-	key: '49',
-	body: {
-		entity: { key: '3' },
-	},
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `key` | `string \| number` | Yes | System-assigned unique key for the transaction automation preference. |
-| `body` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  key?: any,
-  id?: any,
-  moduleName?: any,
-  entity?: {
-    key?: string | number | null,
-    id?: string | number | null,
-    href?: any
-  },
-  sourceDocumentType?: {
-    key?: string | number,
-    id?: string | number,
-    name?: string | number,
-    href?: any
-  },
-  targetDocumentType?: {
-    key?: string | number,
-    id?: string | number,
-    name?: string | number,
-    href?: any
-  },
-  href?: any,
-  audit?: {
-    createdDateTime?: any,
-    modifiedDateTime?: any,
-    createdByUser?: any,
-    modifiedByUser?: any
-  },
-  ia::operation?: delete
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  ia::result?: {
-    key?: string | number | boolean | null,
-    id?: string | number | boolean | null,
-    href?: string | number | boolean | null
-  } | null,
-  ia::meta?: {
-    totalCount?: number | string | null,
-    totalSuccess?: number | string | null,
-    totalError?: number | string | null
-  } | null
-} | {
-  success: true,
-  status: number,
-  note: string,
-  body?: any
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## updateTxnAutomationWithoutMatchPreference
-
-`purchasing.updateTxnAutomationWithoutMatchPreference`
-
-Update a transaction automation without match preference. Updates an existing transaction automation without match preference by setting field values.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.sageintacct.api.purchasing.updateTxnAutomationWithoutMatchPreference({
-	key: '50',
-	body: {
-		entity: { key: '3' },
-	},
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `key` | `string \| number` | Yes | System-assigned unique key for the transaction automation without match preference. |
-| `body` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="body full type">
-
-```text
-{
-  key?: any,
-  id?: any,
-  moduleName?: any,
-  entity?: {
-    key?: string | number | null,
-    id?: string | number | null,
-    href?: any
-  },
-  targetDocumentType?: {
-    key?: string | number,
-    id?: string | number,
-    name?: string | number,
-    href?: any
-  },
-  href?: any,
-  audit?: {
-    createdDateTime?: any,
-    modifiedDateTime?: any,
-    createdByUser?: any,
-    modifiedByUser?: any
-  },
-  ia::operation?: delete
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  ia::result?: {
-    key?: string | number | boolean | null,
-    id?: string | number | boolean | null,
-    href?: string | number | boolean | null
-  } | null,
-  ia::meta?: {
-    totalCount?: number | string | null,
-    totalSuccess?: number | string | null,
-    totalError?: number | string | null
-  } | null
-} | {
-  success: true,
-  status: number,
-  note: string,
-  body?: any
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
----
 
 ## updateTxnDefinition
 
@@ -1055,6 +485,9 @@ await corsair.sageintacct.api.purchasing.updateTxnDefinition({
   } | null
 } | {
   success: true,
+  status?: number
+} | {
+  success: true,
   status: number,
   note: string,
   body?: any
@@ -1192,6 +625,9 @@ await corsair.sageintacct.api.purchasing.updateTxnDefinitionAdditionalGlDetail({
   } | null
 } | {
   success: true,
+  status?: number
+} | {
+  success: true,
   status: number,
   note: string,
   body?: any
@@ -1327,6 +763,9 @@ await corsair.sageintacct.api.purchasing.updateTxnDefinitionApDirectGlDetail({
     totalSuccess?: number | string | null,
     totalError?: number | string | null
   } | null
+} | {
+  success: true,
+  status?: number
 } | {
   success: true,
   status: number,
@@ -1468,6 +907,9 @@ await corsair.sageintacct.api.purchasing.updateTxnDefinitionEntitySettingDetail(
   } | null
 } | {
   success: true,
+  status?: number
+} | {
+  success: true,
   status: number,
   note: string,
   body?: any
@@ -1552,6 +994,9 @@ await corsair.sageintacct.api.purchasing.updateTxnDefinitionInventoryTotalDetail
   } | null
 } | {
   success: true,
+  status?: number
+} | {
+  success: true,
   status: number,
   note: string,
   body?: any
@@ -1631,6 +1076,9 @@ await corsair.sageintacct.api.purchasing.updateTxnDefinitionSourceDocumentDetail
     totalSuccess?: number | string | null,
     totalError?: number | string | null
   } | null
+} | {
+  success: true,
+  status?: number
 } | {
   success: true,
   status: number,
@@ -1748,6 +1196,9 @@ await corsair.sageintacct.api.purchasing.updateTxnDefinitionSubtotalDetail({ key
   } | null
 } | {
   success: true,
+  status?: number
+} | {
+  success: true,
   status: number,
   note: string,
   body?: any
@@ -1831,6 +1282,9 @@ await corsair.sageintacct.api.purchasing.updateTxnMatchTolerancePreference({
   } | null
 } | {
   success: true,
+  status?: number
+} | {
+  success: true,
   status: number,
   note: string,
   body?: any
@@ -1912,6 +1366,9 @@ await corsair.sageintacct.api.purchasing.updateVendorGlGroup({ key: '99', status
     totalSuccess?: number | string | null,
     totalError?: number | string | null
   } | null
+} | {
+  success: true,
+  status?: number
 } | {
   success: true,
   status: number,

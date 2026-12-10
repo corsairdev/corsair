@@ -56,6 +56,53 @@ function patternOf(value: unknown): RegExp | undefined {
 }
 
 /** A number written as a digit string ("100", "9.5"). */
+/** The string formats an input is checked against before it is sent (Y103). */
+const FORMATS: Record<
+	string,
+	{ name: string; check: (text: string) => boolean }
+> = {
+	uuid: {
+		name: 'a UUID (8-4-4-4-12 hex digits)',
+		check: (text) =>
+			/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+				text,
+			),
+	},
+	date: {
+		name: 'a date (YYYY-MM-DD)',
+		check: (text) =>
+			/^\d{4}-\d{2}-\d{2}$/.test(text) && !Number.isNaN(Date.parse(text)),
+	},
+	'date-time': {
+		name: 'a date and time (ISO 8601, e.g. 2026-01-31T09:00:00Z)',
+		check: (text) =>
+			/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?$/i.test(
+				text,
+			) && !Number.isNaN(Date.parse(text.replace(' ', 'T'))),
+	},
+	email: {
+		name: 'an email address',
+		check: (text) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text),
+	},
+	uri: {
+		name: 'an absolute URL',
+		check: (text) => {
+			try {
+				return Boolean(new URL(text).protocol);
+			} catch {
+				return false;
+			}
+		},
+	},
+	duration: {
+		name: 'an ISO 8601 duration (e.g. PT5H)',
+		check: (text) =>
+			/^-?P(?!$)(?:\d+(?:\.\d+)?Y)?(?:\d+(?:\.\d+)?M)?(?:\d+(?:\.\d+)?W)?(?:\d+(?:\.\d+)?D)?(?:T(?=\d)(?:\d+(?:\.\d+)?H)?(?:\d+(?:\.\d+)?M)?(?:\d+(?:\.\d+)?S)?)?$/.test(
+				text,
+			),
+	},
+};
+
 const NUMERIC_STRING = /^-?\d+(\.\d+)?$/;
 
 function withDescription(schema: z.ZodType, value: OpenApiDocument) {
@@ -407,6 +454,13 @@ function schemaFromOpenApi(
 		}
 		const pattern = strict ? patternOf(value.pattern) : undefined;
 		if (pattern) stringSchema = stringSchema.regex(pattern);
+		// The spec's format, checked before the call is sent (Y103).
+		const format = strict ? FORMATS[String(value.format)] : undefined;
+		if (format) {
+			stringSchema = stringSchema.refine(format.check, {
+				message: `Expected ${format.name}`,
+			});
+		}
 		schema = stringSchema;
 		// The string member of a `["integer", "string"]` field (a page size) carries
 		// the field's range too: a digit string gets the same bounds as the number.
@@ -542,6 +596,12 @@ export const SageIntacctEmptyResponseSchema = z
 		success: z
 			.literal(true)
 			.describe('Intacct accepted the call; it answered with no body.'),
+		status: z
+			.number()
+			.optional()
+			.describe(
+				'The 2xx status Intacct answered with, on a route that usually answers with a body.',
+			),
 	})
 	.strict();
 
@@ -592,9 +652,12 @@ function buildOutputSchema(
 	let schema: z.ZodType;
 	if (operation.response === 'empty') schema = SageIntacctEmptyResponseSchema;
 	else if (operation.response === 'file') schema = FileOutputSchema;
-	// The top-level response stays non-null: a null or empty body is malformed.
+	// The top-level response stays non-null: a null body is malformed.
 	else
 		schema = schemaFromOpenApi(operation.output, 'response', definitionCache);
+	// An empty 2xx is success on every route (Y105).
+	if (operation.response !== 'empty')
+		schema = z.union([schema, SageIntacctEmptyResponseSchema]);
 	// A write that landed is never reported as an error (Y90).
 	return operation.method === 'GET'
 		? schema
@@ -815,19 +878,75 @@ function resolved(node: unknown): Record<string, unknown> | undefined {
 	return node;
 }
 
-/** Every object shape a node can take: itself, its allOf members and its variants. */
-function shapesOf(
+/** The single value a shape pins a field to (`kind: { enum: ['Scheduled'] }`), by field. */
+function tagsOf(node: Record<string, unknown>): Map<string, unknown> {
+	const tags = new Map<string, unknown>();
+	for (const shape of allOfShapes(node)) {
+		if (!isRecord(shape.properties)) continue;
+		for (const [name, property] of Object.entries(shape.properties)) {
+			const field = resolved(property);
+			if (!field) continue;
+			if ('const' in field) tags.set(name, field.const);
+			else if (Array.isArray(field.enum) && field.enum.length === 1)
+				tags.set(name, field.enum[0]);
+		}
+	}
+	return tags;
+}
+
+/** A shape and its allOf members (not its variants). */
+function allOfShapes(
 	node: Record<string, unknown>,
 	depth = 0,
 ): Record<string, unknown>[] {
 	if (depth > 16) return [];
 	const shapes = [node];
-	for (const key of ['allOf', 'anyOf', 'oneOf']) {
+	if (Array.isArray(node.allOf)) {
+		for (const member of node.allOf) {
+			const inner = resolved(member);
+			if (inner) shapes.push(...allOfShapes(inner, depth + 1));
+		}
+	}
+	return shapes;
+}
+
+/**
+ * The shapes that describe this value: the node, its allOf members, and of
+ * its variants (anyOf, oneOf) only those whose tag the value carries
+ * (`kind: 'Scheduled'`). A field one variant sets itself (a Fusion rule's
+ * `displayName`) is not server-set in another.
+ */
+function shapesForValue(
+	node: Record<string, unknown>,
+	value: Record<string, unknown>,
+	depth = 0,
+): Record<string, unknown>[] {
+	if (depth > 16) return [];
+	const shapes = [node];
+	if (Array.isArray(node.allOf)) {
+		for (const member of node.allOf) {
+			const inner = resolved(member);
+			if (inner) shapes.push(...shapesForValue(inner, value, depth + 1));
+		}
+	}
+	for (const key of ['anyOf', 'oneOf'] as const) {
 		const members = node[key];
 		if (!Array.isArray(members)) continue;
-		for (const member of members) {
-			const inner = resolved(member);
-			if (inner) shapes.push(...shapesOf(inner, depth + 1));
+		const variants = members
+			.map((member) => resolved(member))
+			.filter((member): member is Record<string, unknown> => !!member);
+		const tagged = variants.filter((variant) => {
+			const tags = tagsOf(variant);
+			return (
+				tags.size > 0 &&
+				[...tags].every(
+					([name, tag]) => !(name in value) || value[name] === tag,
+				) &&
+				[...tags.keys()].some((name) => name in value)
+			);
+		});
+		for (const variant of tagged.length > 0 ? tagged : variants) {
+			shapes.push(...shapesForValue(variant, value, depth + 1));
 		}
 	}
 	return shapes;
@@ -836,7 +955,8 @@ function shapesOf(
 /**
  * The value without the fields its schema marks `readOnly` (server-set: ids,
  * names, created and modified times), at every depth. A field counts as
- * server-set when the shape that declares it says so.
+ * server-set when the shape that declares it says so; of a union, only the
+ * variant the value's tag names counts.
  */
 // `unknown` because the value is a validated request value of any shape.
 export function withoutReadOnly(
@@ -851,7 +971,7 @@ export function withoutReadOnly(
 	}
 	if (!isRecord(value)) return value;
 	const properties: Record<string, unknown> = {};
-	for (const shape of shapesOf(schema)) {
+	for (const shape of shapesForValue(schema, value)) {
 		if (!isRecord(shape.properties)) continue;
 		for (const [name, property] of Object.entries(shape.properties)) {
 			if (!(name in properties)) properties[name] = property;
