@@ -23,6 +23,12 @@ export const fiberaiEndpointsNested = {
 		nlpSearchParse: op('agenticSearch.nlpSearchParse'),
 		slushieRun: op('agenticSearch.slushieRun'),
 	},
+	aiResearch: {
+		domainLookupPolling: op('aiResearch.domainLookupPolling'),
+		domainLookupTrigger: op('aiResearch.domainLookupTrigger'),
+		pollLocalBusinessSearch: op('aiResearch.pollLocalBusinessSearch'),
+		startLocalBusinessSearch: op('aiResearch.startLocalBusinessSearch'),
+	},
 	apiKey: {
 		getAllApiKeys: op('apiKey.getAllApiKeys'),
 		getCurrentApiKey: op('apiKey.getCurrentApiKey'),
@@ -146,6 +152,15 @@ export const fiberaiEndpointsNested = {
 		kitchenSinkCompany: op('kitchenSink.kitchenSinkCompany'),
 		kitchenSinkProfile: op('kitchenSink.kitchenSinkProfile'),
 	},
+	linkedinActivity: {
+		companyPostsLiveFetch: op('linkedinActivity.companyPostsLiveFetch'),
+		postCommentsLiveFetch: op('linkedinActivity.postCommentsLiveFetch'),
+		postReactionsLiveFetch: op('linkedinActivity.postReactionsLiveFetch'),
+		postSearchByKeywords: op('linkedinActivity.postSearchByKeywords'),
+		profileCommentsLiveFetch: op('linkedinActivity.profileCommentsLiveFetch'),
+		profilePostsLiveFetch: op('linkedinActivity.profilePostsLiveFetch'),
+		profileReactionsLiveFetch: op('linkedinActivity.profileReactionsLiveFetch'),
+	},
 	liveFetch: {
 		companyLiveEnrich: op('liveFetch.companyLiveEnrich'),
 		pollBatchLiveEnrich: op('liveFetch.pollBatchLiveEnrich'),
@@ -199,6 +214,19 @@ export const fiberaiEndpointsNested = {
 		peopleSearchCount: op('search.peopleSearchCount'),
 		quickCompanyResolve: op('search.quickCompanyResolve'),
 		quickPersonResolve: op('search.quickPersonResolve'),
+	},
+	socialMediaLookup: {
+		socialMediaLookupBatchPolling: op(
+			'socialMediaLookup.socialMediaLookupBatchPolling',
+		),
+		socialMediaLookupBatchTrigger: op(
+			'socialMediaLookup.socialMediaLookupBatchTrigger',
+		),
+		socialMediaLookupPolling: op('socialMediaLookup.socialMediaLookupPolling'),
+		socialMediaLookupTrigger: op('socialMediaLookup.socialMediaLookupTrigger'),
+		twitterHandleToLinkedinUrl: op(
+			'socialMediaLookup.twitterHandleToLinkedinUrl',
+		),
 	},
 	stealth: {
 		stealthFoundersCount: op('stealth.stealthFoundersCount'),
@@ -273,6 +301,18 @@ export const fiberaiEndpointSchemas = {
 		'agenticSearch.nlpSearchParse',
 	),
 	'agenticSearch.slushieRun': fiberaiSchemaEntry('agenticSearch.slushieRun'),
+	'aiResearch.domainLookupPolling': fiberaiSchemaEntry(
+		'aiResearch.domainLookupPolling',
+	),
+	'aiResearch.domainLookupTrigger': fiberaiSchemaEntry(
+		'aiResearch.domainLookupTrigger',
+	),
+	'aiResearch.pollLocalBusinessSearch': fiberaiSchemaEntry(
+		'aiResearch.pollLocalBusinessSearch',
+	),
+	'aiResearch.startLocalBusinessSearch': fiberaiSchemaEntry(
+		'aiResearch.startLocalBusinessSearch',
+	),
 	'apiKey.getAllApiKeys': fiberaiSchemaEntry('apiKey.getAllApiKeys'),
 	'apiKey.getCurrentApiKey': fiberaiSchemaEntry('apiKey.getCurrentApiKey'),
 	'apiKey.resetApiKeyUsage': fiberaiSchemaEntry('apiKey.resetApiKeyUsage'),
@@ -472,6 +512,27 @@ export const fiberaiEndpointSchemas = {
 	'kitchenSink.kitchenSinkProfile': fiberaiSchemaEntry(
 		'kitchenSink.kitchenSinkProfile',
 	),
+	'linkedinActivity.companyPostsLiveFetch': fiberaiSchemaEntry(
+		'linkedinActivity.companyPostsLiveFetch',
+	),
+	'linkedinActivity.postCommentsLiveFetch': fiberaiSchemaEntry(
+		'linkedinActivity.postCommentsLiveFetch',
+	),
+	'linkedinActivity.postReactionsLiveFetch': fiberaiSchemaEntry(
+		'linkedinActivity.postReactionsLiveFetch',
+	),
+	'linkedinActivity.postSearchByKeywords': fiberaiSchemaEntry(
+		'linkedinActivity.postSearchByKeywords',
+	),
+	'linkedinActivity.profileCommentsLiveFetch': fiberaiSchemaEntry(
+		'linkedinActivity.profileCommentsLiveFetch',
+	),
+	'linkedinActivity.profilePostsLiveFetch': fiberaiSchemaEntry(
+		'linkedinActivity.profilePostsLiveFetch',
+	),
+	'linkedinActivity.profileReactionsLiveFetch': fiberaiSchemaEntry(
+		'linkedinActivity.profileReactionsLiveFetch',
+	),
 	'liveFetch.companyLiveEnrich': fiberaiSchemaEntry(
 		'liveFetch.companyLiveEnrich',
 	),
@@ -572,6 +633,21 @@ export const fiberaiEndpointSchemas = {
 		'search.quickCompanyResolve',
 	),
 	'search.quickPersonResolve': fiberaiSchemaEntry('search.quickPersonResolve'),
+	'socialMediaLookup.socialMediaLookupBatchPolling': fiberaiSchemaEntry(
+		'socialMediaLookup.socialMediaLookupBatchPolling',
+	),
+	'socialMediaLookup.socialMediaLookupBatchTrigger': fiberaiSchemaEntry(
+		'socialMediaLookup.socialMediaLookupBatchTrigger',
+	),
+	'socialMediaLookup.socialMediaLookupPolling': fiberaiSchemaEntry(
+		'socialMediaLookup.socialMediaLookupPolling',
+	),
+	'socialMediaLookup.socialMediaLookupTrigger': fiberaiSchemaEntry(
+		'socialMediaLookup.socialMediaLookupTrigger',
+	),
+	'socialMediaLookup.twitterHandleToLinkedinUrl': fiberaiSchemaEntry(
+		'socialMediaLookup.twitterHandleToLinkedinUrl',
+	),
 	'stealth.stealthFoundersCount': fiberaiSchemaEntry(
 		'stealth.stealthFoundersCount',
 	),
@@ -740,6 +816,25 @@ export const fiberaiEndpointMeta = {
 		description:
 			"Takes free-form text (e.g., 'Senior Product Managers at Series A FinTech startups in New York') and returns matching companies or people. The API determines the result type based on query interpretation — company-specific queries return companies, everything else returns people. Supports cursor-based pagination via a single pageToken. Fixed costs per request (first page only):\n• 2 credits for AI search interpretation\n\nVariable costs per result:\n• 1 credits per company returned\n• 1 credits per profile returned.",
 	},
+	'aiResearch.domainLookupPolling': {
+		riskLevel: 'read',
+		description: 'Poll for the results of a domain lookup task.',
+	},
+	'aiResearch.domainLookupTrigger': {
+		riskLevel: 'destructive',
+		description:
+			"Find a company's domain and email domains using a variety of parameters such as company name, country, state, city, address, other context, and description. NOTE: Estimated time to complete 150 companies is an hour. 3 credits per company. The plugin caps each call at 25 entries. Cost: up to 75 credits.",
+	},
+	'aiResearch.pollLocalBusinessSearch': {
+		riskLevel: 'read',
+		description:
+			'Poll Local Business Agent search results for a given researchRunId.',
+	},
+	'aiResearch.startLocalBusinessSearch': {
+		riskLevel: 'destructive',
+		description:
+			'Search for local businesses and grab contact details. Results are polled asynchronously via the returned researchRunId.  Estimated completion: 1800 seconds. 4 credits per company. The plugin caps each call at 25 entries. Cost: up to 100 credits.',
+	},
 	'apiKey.getAllApiKeys': {
 		riskLevel: 'read',
 		description:
@@ -774,7 +869,7 @@ export const fiberaiEndpointMeta = {
 	'apiRequests.listApiRequests': {
 		riskLevel: 'read',
 		description:
-			"List the API requests your organization has made, newest first, with the parameters you sent and how each call turned out. Use it to answer 'what did my agent actually run?' — debugging a failed run, auditing usage, or quoting an `errorCode` in a support request. Each entry also carries the credits that call charged or refunded and the API key that made it, so you can reconcile individual requests against your credit balance. Filter by time range, route, method, status code, or error code, and page through results with `cursor`. History is retained for 14 days; anything older has been purged. Response bodies are not returned — only the request side of each call. No credits charged.",
+			"List the API requests your organization has made, newest first, with the parameters you sent and how each call turned out. Use it to answer 'what did my agent actually run?' — debugging a failed run, auditing usage, or quoting an `errorCode` in a support request. Each entry also carries the credits that call charged or refunded and the API key that made it, so you can reconcile individual requests against your credit balance. Filter by time range, route, method, status code, or error code, and page through results with `cursor`. History is retained for 14 days; anything older has been purged. Response bodies are not returned — only the request side of each call. No credits charged. Results can include logged request inputs such as contact details submitted in prior calls.",
 	},
 	'audiences.buildAudience': {
 		riskLevel: 'destructive',
@@ -850,7 +945,7 @@ export const fiberaiEndpointMeta = {
 	'companyInfo.bulkCompanyLogos': {
 		riskLevel: 'read',
 		description:
-			'Get logo URLs for a list of companies. Max 10,000 companies can be looked up at a time. You are charged only for logos found. 0.33 credits per company logo found.',
+			'Look up logos for up to 25 companies by domain, LinkedIn URL or organization ID. The maximum is 8.25 credits at 0.33 credits per logo found.',
 	},
 	'companyInfo.companyLogo': {
 		riskLevel: 'read',
@@ -935,7 +1030,7 @@ export const fiberaiEndpointMeta = {
 	'contactDetails.startBatchContactDetails': {
 		riskLevel: 'destructive',
 		description:
-			'Starts fetching contact details for multiple people (up to 2000) in batch. This is an asynchronous task; use the polling endpoint to check progress and get results. Pay only for the data you request:\n• 5 credits for all phone numbers AND all emails\n• 2 credits for work email only\n• 2 credits for personal email only\n• 3 credits for phone only.',
+			'Starts fetching contact details for multiple people in batch. This is an asynchronous task; use the polling endpoint to check progress and get results. Pay only for the data you request:\n• 5 credits for all phone numbers AND all emails\n• 2 credits for work email only\n• 2 credits for personal email only\n• 3 credits for phone only. The plugin caps each call at 25 entries. Cost: up to 125 credits for 25 people using all contact types.',
 	},
 	'contactDetails.syncBudgetedContactReveal': {
 		riskLevel: 'read',
@@ -1040,12 +1135,12 @@ export const fiberaiEndpointMeta = {
 	'exclusions.addCompaniesToExclusionList': {
 		riskLevel: 'write',
 		description:
-			'Add companies to a company exclusion list. No credits charged.',
+			'Add companies to a company exclusion list. No credits charged. The plugin caps each call at 25 entries. Cost: no credits for this request.',
 	},
 	'exclusions.addProspectsToExclusionList': {
 		riskLevel: 'write',
 		description:
-			'Add prospects to a prospect exclusion list. No credits charged.',
+			'Add prospects to a prospect exclusion list. No credits charged. The plugin caps each call at 25 entries. Cost: no credits for this request.',
 	},
 	'exclusions.createCompanyExclusionList': {
 		riskLevel: 'write',
@@ -1104,7 +1199,7 @@ export const fiberaiEndpointMeta = {
 	'jobChanges.addProfilesToList': {
 		riskLevel: 'destructive',
 		description:
-			'Add profiles to the job change list whose job changes you want to track. Note: we automatically remove 404 profiles from the list. Once the upload starts, you can use /job-changes/get-list to track the upload progress. 1 credit per profile tracked. A call accepts up to 25 profiles and can charge up to 25 credits at the published rate.',
+			'Add profiles to the job change list whose job changes you want to track. Note: we automatically remove 404 profiles from the list. Once the upload starts, you can use /job-changes/get-list to track the upload progress. 1 credit per profile tracked. A call accepts up to 25 profiles and can charge up to 25 credits at the published rate. The plugin caps each call at 25 entries. Cost: up to 25 credits at one credit per tracked profile.',
 	},
 	'jobChanges.createJobChangeList': {
 		riskLevel: 'write',
@@ -1143,12 +1238,12 @@ export const fiberaiEndpointMeta = {
 	'kitchenSink.kitchenSinkBulkCompany': {
 		riskLevel: 'read',
 		description:
-			'Search for many companies using a variety of parameters such as LinkedIn slug, LinkedIn URL, name, etc. Returns complete company data if found. 2 credits per company lookup.',
+			'Search for many companies using a variety of parameters such as LinkedIn slug, LinkedIn URL, name, etc. Returns complete company data if found. 2 credits per company lookup. The plugin caps each call at 25 entries. Cost: up to 50 credits.',
 	},
 	'kitchenSink.kitchenSinkBulkProfile': {
 		riskLevel: 'read',
 		description:
-			'Search for many people using a variety of parameters such as LinkedIn slug, LinkedIn URL, or current company information. Returns profile data for each person if found. Providing more information per person (e.g. name + company + LinkedIn) improves match accuracy. Pay per person: 2 credits per lookup, plus 2 additional credits when the liveFetch flag is set.',
+			'Search for many people using a variety of parameters such as LinkedIn slug, LinkedIn URL, or current company information. Returns profile data for each person if found. Providing more information per person (e.g. name + company + LinkedIn) improves match accuracy. Pay per person: 2 credits per lookup, plus 2 additional credits when the liveFetch flag is set. The plugin caps each call at 25 entries. Cost: up to 100 credits with liveFetch.',
 	},
 	'kitchenSink.kitchenSinkCompany': {
 		riskLevel: 'read',
@@ -1159,6 +1254,41 @@ export const fiberaiEndpointMeta = {
 		riskLevel: 'read',
 		description:
 			'Search for a person using a variety of parameters such as LinkedIn slug, LinkedIn URL, email, or current company information. Returns profile data for the person if found. Providing more information (e.g. name + company + LinkedIn) improves match accuracy. Pay per person: 2 credits per lookup, plus 2 additional credits when the liveFetch flag is set.',
+	},
+	'linkedinActivity.companyPostsLiveFetch': {
+		riskLevel: 'read',
+		description:
+			'Fetches recent posts from a LinkedIn company page. Returns a paginated feed of company posts. Each page contains up to 50 posts. 2 credits per page of results.',
+	},
+	'linkedinActivity.postCommentsLiveFetch': {
+		riskLevel: 'read',
+		description:
+			'Fetches paginated comments for a LinkedIn post. Each page contains up to 10 comments. 2 credits per page of results.',
+	},
+	'linkedinActivity.postReactionsLiveFetch': {
+		riskLevel: 'read',
+		description:
+			'Fetches paginated reactions of a specific type for a LinkedIn post. Each page contains up to 10 reactions. 2 credits per page of results.',
+	},
+	'linkedinActivity.postSearchByKeywords': {
+		riskLevel: 'read',
+		description:
+			'Search LinkedIn posts using keyword-based queries. Returns a paginated list of matching posts. A page contains at most 50 posts and may contain fewer.\n\n**Keyword Search Syntax:**\n- **Quoted phrase:** Wrap keywords in quotes to search for a phrase rather than the individual words, e.g. "head of sales".\n- **AND:** Use **AND** between keywords to look for both terms. sales **AND** engineering looks for posts containing both words.\n- **OR:** Use **OR** between keywords to match posts containing any of the terms. sales **OR** marketing matches posts with either word.\n- **NOT:** Use **NOT** before a keyword to exclude posts containing that term. sales **NOT** recruiter matches posts with "sales" but without "recruiter".\n- **Parentheses:** Group terms to control operator precedence. (sales **OR** marketing) **AND** "series A" finds posts about either sales or marketing that also mention "series A".\n- **Operator limit:** A query can contain at most 5 **AND**/**OR**/**NOT** operators in total. A query with more is rejected with a 400; split it into several searches instead.\n\n**Order of precedence:**\n1. **Quotes (" "):** Phrase matching occurs before any Boolean logic is applied.\n2. **Parentheses (()):** Used to explicitly group Boolean logic. Grouped expressions are evaluated before ungrouped logic.\n3. **NOT:** Applied after any parentheses or quoted phrases are resolved.\n4. **AND:** Evaluated after **NOT** but before **OR**.\n5. **OR:** Lowest precedence among Boolean operators.\n\n**Note:** Quoted phrases and AND are applied loosely, so a post can match only part of a phrase or only one side of an AND. Check each post\'s `content` and `publishedAt`. 2 credits per page of results.',
+	},
+	'linkedinActivity.profileCommentsLiveFetch': {
+		riskLevel: 'read',
+		description:
+			'Fetches comments made by a LinkedIn profile. Returns a paginated feed of comments with optional cursor for pagination. Each page returns up to 10 comments. 2 credits per page of results.',
+	},
+	'linkedinActivity.profilePostsLiveFetch': {
+		riskLevel: 'read',
+		description:
+			'Fetches recent posts from a LinkedIn profile. Returns a paginated feed of posts with optional cursor for pagination. Each page returns up to 50 posts. 2 credits per page of results.',
+	},
+	'linkedinActivity.profileReactionsLiveFetch': {
+		riskLevel: 'read',
+		description:
+			'Fetches reactions made by a LinkedIn profile. Returns a paginated feed of reactions with optional cursor for pagination. Each page returns up to 10 reactions. 2 credits per page of results.',
 	},
 	'liveFetch.companyLiveEnrich': {
 		riskLevel: 'read',
@@ -1178,7 +1308,7 @@ export const fiberaiEndpointMeta = {
 	'liveFetch.startBatchLiveEnrich': {
 		riskLevel: 'destructive',
 		description:
-			'Starts a batch live enrichment job for multiple LinkedIn profiles or companies (up to 10,000). This is an asynchronous task; use the polling endpoint to check progress and get results. 2 credits per live fetch.',
+			'Starts a batch live enrichment job for multiple LinkedIn profiles or companies. This is an asynchronous task; use the polling endpoint to check progress and get results. 2 credits per live fetch. The plugin caps each call at 25 entries. Cost: up to 50 credits.',
 	},
 	'lookalikes.lookalikesBulkExportCsv': {
 		riskLevel: 'destructive',
@@ -1193,7 +1323,7 @@ export const fiberaiEndpointMeta = {
 	'lookalikes.lookalikesBulkStart': {
 		riskLevel: 'destructive',
 		description:
-			'Find companies similar to the ones you list, grouped by the patterns in it. Runs take a few minutes — poll /lookalikes/bulk/poll for progress and results. 0.2 credits per lookalike found.',
+			'Find companies similar to the ones you list, grouped by the patterns in it. Runs take a few minutes — poll /lookalikes/bulk/poll for progress and results. 0.2 credits per lookalike found. The plugin caps each call at 25 entries. Cost: 0.2 credits per result, with no published maximum number of results.',
 	},
 	'lookalikes.lookalikesSingle': {
 		riskLevel: 'read',
@@ -1203,7 +1333,7 @@ export const fiberaiEndpointMeta = {
 	'profileInfo.bulkProfilePic': {
 		riskLevel: 'read',
 		description:
-			'Get profile pics for a list of profiles. Max 10,000 profiles can be looked up at a time. You are charged only for profile pics found. 0.33 credits per profile pic found.',
+			'Get profile pics for a list of profiles. You are charged only for profile pics found. 0.33 credits per profile pic found. The plugin caps each call at 25 entries. Cost: up to 8.25 credits for 25 matches.',
 	},
 	'reverseLookup.hemLookup': {
 		riskLevel: 'read',
@@ -1340,12 +1470,36 @@ export const fiberaiEndpointMeta = {
 	'search.quickCompanyResolve': {
 		riskLevel: 'read',
 		description:
-			'Resolves many company identifiers — LinkedIn slug, LinkedIn organization ID, LinkedIn company URL, or domain — to full company records in a single request. 1 credit per company resolved.',
+			'Resolves many company identifiers — LinkedIn slug, LinkedIn organization ID, LinkedIn company URL, or domain — to full company records in a single request. 1 credit per company resolved. The plugin caps each call at 25 entries. Cost: up to 25 credits.',
 	},
 	'search.quickPersonResolve': {
 		riskLevel: 'read',
 		description:
-			'Resolves many person identifiers — LinkedIn slug, numeric LinkedIn user ID, LinkedIn profile URL, LinkedIn entity URN, or Crunchbase person slug — to full profile records in a single request. The response is one result per supplied person, in the same order. 1 credit per person resolved.',
+			'Resolves many person identifiers — LinkedIn slug, numeric LinkedIn user ID, LinkedIn profile URL, LinkedIn entity URN, or Crunchbase person slug — to full profile records in a single request. The response is one result per supplied person, in the same order. 1 credit per person resolved. The plugin caps each call at 25 entries. Cost: up to 25 credits.',
+	},
+	'socialMediaLookup.socialMediaLookupBatchPolling': {
+		riskLevel: 'read',
+		description:
+			'Poll for the results of a batch social media lookup. Returns partial results as they become available, with overall progress statistics.',
+	},
+	'socialMediaLookup.socialMediaLookupBatchTrigger': {
+		riskLevel: 'destructive',
+		description:
+			'Start a batch social media lookup for multiple people. Find X (Twitter) and Instagram profiles using LinkedIn URLs, user IDs, or manual name+context. Results are available via the batch polling endpoint. 3 credits per platform searched per person. The plugin caps each call at 25 entries. Cost: up to 150 credits searching both platforms for 25 people.',
+	},
+	'socialMediaLookup.socialMediaLookupPolling': {
+		riskLevel: 'read',
+		description: 'Poll for the results of a social media lookup task.',
+	},
+	'socialMediaLookup.socialMediaLookupTrigger': {
+		riskLevel: 'destructive',
+		description:
+			'Find social media profiles (Twitter, Instagram) for a person using name and optional context like LinkedIn URL, work email, company, and job title. 3 credits per platform searched.',
+	},
+	'socialMediaLookup.twitterHandleToLinkedinUrl': {
+		riskLevel: 'write',
+		description:
+			"Given an X (Twitter) handle, find the person's LinkedIn profile URL. Accepts bare handles (with or without '@') and full X / Twitter profile URLs. 3 credits per X→LinkedIn lookup.",
 	},
 	'stealth.stealthFoundersCount': {
 		riskLevel: 'read',
@@ -1360,22 +1514,22 @@ export const fiberaiEndpointMeta = {
 	'tracker.addTrackerCompanies': {
 		riskLevel: 'destructive',
 		description:
-			'Add companies to a company tracker list. Identify companies by LinkedIn URL, organization ID, slug, or website domain. At least one identifier is required per company. No credits charged.',
+			'Add companies to a company tracker list. Identify companies by LinkedIn URL, organization ID, slug, or website domain. At least one identifier is required per company. No credits charged. The plugin caps each call at 25 entries. Cost: no credits for this request.',
 	},
 	'tracker.addTrackerPeople': {
 		riskLevel: 'destructive',
 		description:
-			'Add people to a person tracker list. Identify each person by LinkedIn URL, user ID or slug, or by Crunchbase person slug. At least one identifier is required per person. No credits charged.',
+			'Add people to a person tracker list. Identify each person by LinkedIn URL, user ID or slug, or by Crunchbase person slug. At least one identifier is required per person. No credits charged. The plugin caps each call at 25 entries. Cost: no credits for this request.',
 	},
 	'tracker.createTrackerCompanyList': {
 		riskLevel: 'destructive',
 		description:
-			"Create a new company tracker list. By default you add companies manually and we periodically check them for changes matching your tracking rules. Provide `companySearchParams` to instead create a DYNAMIC list that auto-populates with companies matching a query and refreshes over time. Credits are charged per entity per refresh cycle; lists containing premium rules (marked `isPremium` in GET /tracker/rules) bill at a minimum per-entity rate (see your plan's pricing for exact rates). Creating the list itself is free. No credits charged.",
+			"Create a new company tracker list. By default you add companies manually and we periodically check them for changes matching your tracking rules. Provide `companySearchParams` to instead create a DYNAMIC list that auto-populates with companies matching a query and refreshes over time. Credits are charged per entity per refresh cycle; lists containing premium rules (marked `isPremium` in GET /tracker/rules) bill at a minimum per-entity rate (see your plan's pricing for exact rates). Creating the list itself is free. No credits charged. The plugin caps each call at 25 entries. Cost: no credits for this request.",
 	},
 	'tracker.createTrackerPersonList': {
 		riskLevel: 'destructive',
 		description:
-			"Create a new person tracker list. By default you add people manually and we periodically check them for changes matching your tracking rules. Provide `prospectSearchParams` to instead create a DYNAMIC list that auto-populates with people matching a query and refreshes over time. Credits are charged per entity per refresh cycle; lists containing premium rules (marked `isPremium` in GET /tracker/rules) bill at a minimum per-entity rate (see your plan's pricing for exact rates). Creating the list itself is free. No credits charged.",
+			"Create a new person tracker list. By default you add people manually and we periodically check them for changes matching your tracking rules. Provide `prospectSearchParams` to instead create a DYNAMIC list that auto-populates with people matching a query and refreshes over time. Credits are charged per entity per refresh cycle; lists containing premium rules (marked `isPremium` in GET /tracker/rules) bill at a minimum per-entity rate (see your plan's pricing for exact rates). Creating the list itself is free. No credits charged. The plugin caps each call at 25 entries. Cost: no credits for this request.",
 	},
 	'tracker.deleteTrackerCompanyList': {
 		riskLevel: 'destructive',
@@ -1390,7 +1544,7 @@ export const fiberaiEndpointMeta = {
 			'Archive a person tracker list. Stops all monitoring and deactivates all tracked people and rules on the list. Signal history is preserved for audit purposes. No credits charged.',
 	},
 	'tracker.fireTrackerDummy': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Send test signals to validate your integration end-to-end. Add rules with `isDummy: true` to your list, then call this endpoint. Each dummy rule produces a synthetic signal and persists it to your account. If the list has no entities, a well-known example (Google for company lists, Bill Gates for person lists) is added automatically.\n\n**Via webhooks** — If you have a webhook endpoint configured, test signals are delivered immediately with `isDummy: true` in the payload so you can distinguish them from real signals.\n\n**Via API polling** — If you consume signals by polling the API, retrieve your test signals with `GET /v1/tracker/signals/:listId?filter=dummy`. This returns the same response format as production signals, so you can validate your parsing logic without needing a webhook endpoint.\n\nCompletely free, re-triggerable with no cooldown, and has no effect on real monitoring. Dummy rules are never evaluated during normal scheduled runs. No credits charged.',
 	},
@@ -1453,16 +1607,14 @@ export const fiberaiEndpointMeta = {
 			"Initiate an immediate refresh of all tracked people in this list. Each entity is checked for changes against its current monitoring rules. Credits are charged per entity processed. Credits charged per entity processed, tiered by organization volume. Lists containing premium rules bill at a minimum per-entity rate — see your plan's pricing for rates.",
 	},
 	'tracker.removeTrackerCompanies': {
-		riskLevel: 'destructive',
-		irreversible: true,
+		riskLevel: 'write',
 		description:
-			'Remove companies from a company tracker list. Deactivates them so they are no longer monitored, but preserves their signal history. Uses the same identifier format as add-companies. No credits charged.',
+			'Remove companies from a company tracker list. Deactivates them so they are no longer monitored, but preserves their signal history. Uses the same identifier format as add-companies. No credits charged. The plugin caps each call at 25 entries. Cost: no credits for this request.',
 	},
 	'tracker.removeTrackerPeople': {
-		riskLevel: 'destructive',
-		irreversible: true,
+		riskLevel: 'write',
 		description:
-			'Remove people from a person tracker list. Deactivates them so they are no longer monitored, but preserves their signal history. Uses the same identifier format as add-people. No credits charged.',
+			'Remove people from a person tracker list. Deactivates them so they are no longer monitored, but preserves their signal history. Uses the same identifier format as add-people. No credits charged. The plugin caps each call at 25 entries. Cost: no credits for this request.',
 	},
 	'tracker.rescheduleTrackerCompanyList': {
 		riskLevel: 'destructive',
@@ -1477,7 +1629,7 @@ export const fiberaiEndpointMeta = {
 	'tracker.updateTrackerCompanyList': {
 		riskLevel: 'destructive',
 		description:
-			"Update a company tracker list. Supports replace-all (`trackingRules`) or granular (`addRules`/`removeRuleIds`) rule management — but not both in one request. Adding a premium rule (marked `isPremium` in GET /tracker/rules) makes the list bill at a minimum per-entity rate — see your plan's pricing for rates. No credits charged.",
+			"Update a company tracker list. Supports replace-all (`trackingRules`) or granular (`addRules`/`removeRuleIds`) rule management — but not both in one request. Adding a premium rule (marked `isPremium` in GET /tracker/rules) makes the list bill at a minimum per-entity rate — see your plan's pricing for rates. No credits charged. The plugin caps each call at 25 entries. Cost: no credits for this request.",
 	},
 	'tracker.updateTrackerEntityLimit': {
 		riskLevel: 'destructive',
@@ -1487,7 +1639,7 @@ export const fiberaiEndpointMeta = {
 	'tracker.updateTrackerPersonList': {
 		riskLevel: 'destructive',
 		description:
-			"Update a person tracker list. Supports replace-all (`trackingRules`) or granular (`addRules`/`removeRuleIds`) rule management — but not both in one request. Adding a premium rule (marked `isPremium` in GET /tracker/rules) makes the list bill at a minimum per-entity rate — see your plan's pricing for rates. No credits charged.",
+			"Update a person tracker list. Supports replace-all (`trackingRules`) or granular (`addRules`/`removeRuleIds`) rule management — but not both in one request. Adding a premium rule (marked `isPremium` in GET /tracker/rules) makes the list bill at a minimum per-entity rate — see your plan's pricing for rates. No credits charged. The plugin caps each call at 25 entries. Cost: no credits for this request.",
 	},
 	'typeaheads.companyTypeahead': {
 		riskLevel: 'read',

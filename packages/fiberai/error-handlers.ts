@@ -9,7 +9,12 @@ export const errorHandlers = {
 		match: (error: Error) => status(error) === 402,
 		handler: stop,
 	},
-	AUTH_ERROR: { match: (error: Error) => status(error) === 401, handler: stop },
+	AUTH_ERROR: {
+		match: (error: Error) =>
+			status(error) === 401 ||
+			(status(error) === 403 && /invalid api key/i.test(error.message)),
+		handler: stop,
+	},
 	RATE_LIMIT_ERROR: {
 		match: (error: Error) => status(error) === 429,
 		handler: stop,

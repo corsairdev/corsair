@@ -1,4 +1,5 @@
 import { createCorsair } from 'corsair/core';
+import { errorHandlers } from './error-handlers';
 import { fiberai } from './index';
 
 jest.mock('corsair/core', () => ({
@@ -60,7 +61,7 @@ it('sends nested company query filters as JSON without duplicating the key', asy
 it('starts a batch and polls with the same task ID', async () => {
 	const input = {
 		personDetails: [
-			{ linkedinUrl: { value: 'https://www.linkedin.com/in/jane-doe' } },
+			{ linkedinUrl: { value: 'https://www.linkedin.com/in/williamhgates' } },
 		],
 	};
 	const taskId = 'task_1a2b3c4d';
@@ -126,7 +127,7 @@ it('rejects unknown nested filters locally before a charged search', async () =>
 it(
 	'honors a short Retry-After and preserves the rate error when the limit is longer',
 	async () => {
-		const error = { detail: 'Rate limit exceeded' };
+		const error = { message: 'Rate limit exceeded' };
 		mock
 			.mockResolvedValueOnce(
 				Response.json(error, { status: 429, headers: { 'Retry-After': '0' } }),
@@ -141,7 +142,7 @@ it(
 		await expect(api.account.getOrgCredits({})).rejects.toMatchObject({
 			status: 429,
 			retryAfter: 61000,
-			body: error,
+			body: { detail: error.message },
 		});
 	},
 	process.env.CI ? 10_000 : 5_000,
@@ -189,4 +190,130 @@ it('sends a school filter on a stealth founders search', async () => {
 		'output.data',
 		[],
 	);
+});
+
+it('enforces the 25-entry caps on both profile URLs and company IDs', async () => {
+	await expect(
+		api.profileInfo.bulkProfilePic({
+			linkedinUrls: Array.from(
+				{ length: 26 },
+				() => 'https://www.linkedin.com/in/williamhgates',
+			),
+		}),
+	).rejects.toThrow(/linkedinUrls.*<=25/);
+	await expect(
+		api.companyInfo.bulkCompanyLogos({
+			companiesIdentifier: {
+				type: 'liOrgIds',
+				liOrgIds: Array.from({ length: 26 }, (_, i) => String(i)),
+			},
+		}),
+	).rejects.toThrow(/companiesIdentifier.*<=25/);
+	expect(mock).not.toHaveBeenCalled();
+});
+
+it('rejects a tracker rule typo locally', async () => {
+	await expect(
+		api.tracker.previewTrackerSignal({
+			config: {
+				type: 'new_funding_round',
+				entityType: 'company',
+				minAmount: 'abc',
+			},
+		} as never),
+	).rejects.toThrow('Invalid FiberAi input');
+	expect(mock).not.toHaveBeenCalled();
+});
+
+it('keeps allowed enum labels, Fastify advice and credit metadata in vendor errors', async () => {
+	mock
+		.mockResolvedValueOnce(
+			Response.json(
+				{
+					message: 'Allowed values: COMPANY, PROFILE.',
+					statusCode: 400,
+					error: 'Bad Request',
+					advice: ['Choose the entity type that matches the submitted URL.'],
+				},
+				{ status: 400 },
+			),
+		)
+		.mockResolvedValueOnce(
+			Response.json(
+				{
+					message: 'Not enough credits',
+					outOfCreditsAlert: {
+						availableCredits: 3,
+						message: 'Add more credits',
+					},
+					reason: 'CREDITS_EXHAUSTED',
+				},
+				{ status: 402 },
+			),
+		);
+	await expect(
+		api.liveFetch.startBatchLiveEnrich({
+			type: 'COMPANY',
+			identifiers: ['https://www.linkedin.com/company/google'],
+		} as never),
+	).rejects.toMatchObject({
+		status: 400,
+		message: expect.stringContaining('Allowed values: COMPANY, PROFILE.'),
+		body: {
+			advice: ['Choose the entity type that matches the submitted URL.'],
+		},
+	});
+	await expect(api.account.getOrgCredits({})).rejects.toMatchObject({
+		status: 402,
+		message: expect.stringContaining('Available credits: 3'),
+		body: {
+			reason: 'CREDITS_EXHAUSTED',
+			outOfCreditsAlert: { availableCredits: 3 },
+		},
+	});
+});
+
+it('classifies the invalid credential error as authentication', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json({ message: 'Invalid API key provided!' }, { status: 403 }),
+	);
+	const error = await api.account
+		.getOrgCredits({})
+		.catch((failure: Error) => failure);
+	expect(error).toMatchObject({ status: 403 });
+	expect(errorHandlers.AUTH_ERROR.match(error as Error)).toBe(true);
+});
+
+it('masks the callback URL on webhook endpoint reads and updates, including HTTP 202', async () => {
+	const endpointId = 'ep_example';
+	const endpoint = {
+		id: endpointId,
+		url: 'https://hooks.example.com/private/key?token=synthetic',
+	};
+	mock
+		.mockResolvedValueOnce(Response.json({ output: { endpoints: [endpoint] } }))
+		.mockResolvedValueOnce(Response.json({ output: endpoint }))
+		.mockResolvedValueOnce(
+			Response.json(
+				{ output: endpoint },
+				{ status: 202, headers: { 'Retry-After': '5' } },
+			),
+		);
+	await expect(api.webhooks.listWebhookEndpoints({})).resolves.toMatchObject({
+		output: { endpoints: [{ url: 'https://hooks.example.com/redacted' }] },
+	});
+	await expect(
+		api.webhooks.getWebhookEndpoint({ endpointId }),
+	).resolves.toMatchObject({
+		output: { url: 'https://hooks.example.com/redacted' },
+	});
+	await expect(
+		api.webhooks.updateWebhookEndpoint({
+			endpointId,
+			url: 'https://hooks.example.com/incoming',
+		} as never),
+	).resolves.toMatchObject({
+		output: { url: 'https://hooks.example.com/redacted' },
+		retryAfterSeconds: 5,
+	});
 });

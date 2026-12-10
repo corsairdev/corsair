@@ -6021,6 +6021,684 @@
       }
     },
     {
+      "id": "aiResearch.domainLookupPolling",
+      "method": "POST",
+      "path": "/v1/domain-lookup/polling",
+      "tag": "AI research",
+      "summary": "Poll Domain lookup",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "domainAgentRunId": {
+            "type": "string",
+            "description": "The ID of the domain agent run returned by the trigger endpoint."
+          },
+          "cursor": {
+            "type": ["string", "null"],
+            "description": "The cursor from where to start fetching the next page of results. Provide the `nextCursor` from the previous response to continue from there."
+          },
+          "pageSize": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 10,
+            "description": "The number of results to fetch per page."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["domainAgentRunId"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "output": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": ["NOT_STARTED", "STARTED", "DONE", "FAILED"]
+              },
+              "data": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "companyName": {
+                      "type": "string",
+                      "description": "The name of the company."
+                    },
+                    "bestDomain": {
+                      "type": ["string", "null"],
+                      "description": "The best matching domain for the company. Null if no domain was found."
+                    },
+                    "emailDomains": {
+                      "type": ["array", "null"],
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "emailDomain": {
+                            "type": ["string", "null"],
+                            "description": "The email domain found for the company. Personal email domains are excluded."
+                          },
+                          "confidence": {
+                            "type": ["number", "null"],
+                            "minimum": 0,
+                            "maximum": 10,
+                            "description": "The confidence score for the email domain found (1-10, where 10 is most confident)."
+                          },
+                          "rationale": {
+                            "type": ["string", "null"],
+                            "description": "The rationale for the email domain selection."
+                          }
+                        }
+                      },
+                      "description": "The email domains of the company."
+                    },
+                    "allDomains": {
+                      "type": ["array", "null"],
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "All found domains for the company."
+                    },
+                    "confidence": {
+                      "type": ["integer", "null"],
+                      "minimum": 0,
+                      "maximum": 10,
+                      "description": "The confidence score between 0 and 10 denoting the match quality. Higher confidence score means the company has more matching parameters."
+                    },
+                    "rationale": {
+                      "type": "string",
+                      "description": "The reasoning for why the agent chose the given company."
+                    }
+                  },
+                  "required": ["companyName", "rationale"]
+                },
+                "description": "The list of companies found along with their rationale and confidence scores."
+              },
+              "nextCursor": {
+                "type": ["string", "null"],
+                "description": "The pagination cursor for the next page of results. Null if there are no more results."
+              },
+              "hasMore": {
+                "type": "boolean",
+                "description": "Whether there are more results to fetch."
+              }
+            },
+            "required": ["status", "data", "hasMore"]
+          },
+          "chargeInfo": {
+            "$ref": "Chargeinfo502431e3"
+          },
+          "warnings": {
+            "type": ["array", "null"],
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "description": "Full path to extraneous field (e.g., 'searchParams.ExtraField')"
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Warning message"
+                }
+              },
+              "required": ["field", "message"]
+            },
+            "description": "Warnings about extraneous fields in request"
+          },
+          "advice": {
+            "type": ["array", "null"],
+            "items": {
+              "type": "string"
+            },
+            "description": "Tips, recommendations, and suggestions for using this API effectively."
+          }
+        },
+        "required": ["output", "chargeInfo"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "aiResearch.domainLookupTrigger",
+      "method": "POST",
+      "path": "/v1/domain-lookup/trigger",
+      "tag": "AI research",
+      "summary": "Start Domain lookup",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "overAllContext": {
+            "type": "string",
+            "description": "A descriptor of what the companies have in common (e.g. \"British freight brokers\" or \"YC startups\"). Helps disambiguate companies with similar names."
+          },
+          "companyInfo": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "The name of the company."
+                },
+                "domain": {
+                  "type": ["string", "null"],
+                  "description": "The domain of the company if already known (e.g. 'example.com'). If provided and findEmailDomains is true, the agent will skip domain search and only find email domains. Else if not provided, the agent will search for the domain."
+                },
+                "country": {
+                  "type": ["string", "null"],
+                  "description": "The country where the company is based. Provide full country name (e.g. United Kingdom) or ISO 3166-1 alpha-3 code (e.g. GBR)"
+                },
+                "state": {
+                  "type": ["string", "null"],
+                  "description": "The state where the company is based. Provide full state name (e.g. California) or code (e.g. CA)."
+                },
+                "city": {
+                  "type": ["string", "null"],
+                  "description": "The city where the company is located."
+                },
+                "address": {
+                  "type": ["string", "null"],
+                  "description": "The street address of the company."
+                },
+                "findEmailDomains": {
+                  "type": "boolean",
+                  "default": false,
+                  "description": "Whether to find the email domains of the company."
+                },
+                "otherContext": {
+                  "type": ["string", "null"],
+                  "description": "Any other disambiguating information or identifiers for the company, such as \"YC startup\" or \"Italian airline\""
+                },
+                "description": {
+                  "type": ["string", "null"],
+                  "description": "A description of the company, such as what it does or its industry focus."
+                }
+              },
+              "required": ["name"],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 25,
+            "description": "List of companies to look up.  can be provided at a time. This plugin accepts at most 25 entries per call."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["overAllContext", "companyInfo"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "output": {
+            "type": "object",
+            "properties": {
+              "domainAgentRunId": {
+                "type": "string",
+                "description": "The ID of the domain agent run. Provide this to the polling endpoint to get the actual results back."
+              }
+            },
+            "required": ["domainAgentRunId"]
+          },
+          "chargeInfo": {
+            "$ref": "Chargeinfo502431e3"
+          },
+          "warnings": {
+            "type": ["array", "null"],
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "description": "Full path to extraneous field (e.g., 'searchParams.ExtraField')"
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Warning message"
+                }
+              },
+              "required": ["field", "message"]
+            },
+            "description": "Warnings about extraneous fields in request"
+          },
+          "advice": {
+            "type": ["array", "null"],
+            "items": {
+              "type": "string"
+            },
+            "description": "Tips, recommendations, and suggestions for using this API effectively."
+          }
+        },
+        "required": ["output", "chargeInfo"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "aiResearch.pollLocalBusinessSearch",
+      "method": "POST",
+      "path": "/v1/local-business-search/poll",
+      "tag": "AI research",
+      "summary": "Poll local business search",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "researchRunId": {
+            "type": "string",
+            "description": "Research run ID of the local business search"
+          },
+          "pageSize": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 100,
+            "default": 25,
+            "description": "The number of results to return per page"
+          },
+          "cursor": {
+            "type": ["string", "null"],
+            "description": "A pagination cursor returned from a previous search response. Use this to fetch the next page of results. If this is null, then the first page of results will be returned."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["researchRunId"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "output": {
+            "type": "object",
+            "properties": {
+              "researchRunId": {
+                "type": "string",
+                "description": "Research run ID of the local business search"
+              },
+              "status": {
+                "type": "string",
+                "enum": ["PENDING", "RUNNING", "COMPLETED", "FAILED"],
+                "description": "Current status of the research run"
+              },
+              "progress": {
+                "type": "object",
+                "properties": {
+                  "completed": {
+                    "type": "integer",
+                    "description": "Number of companies that have been processed so far"
+                  },
+                  "total": {
+                    "type": "integer",
+                    "description": "Total number of companies submitted for research"
+                  }
+                },
+                "required": ["completed", "total"],
+                "description": "Progress of the research run"
+              },
+              "data": {
+                "type": "object",
+                "properties": {
+                  "observations": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "researchRunId": {
+                          "type": "string"
+                        },
+                        "websiteUrls": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "rationale": {},
+                        "localBusiness": {
+                          "type": "object",
+                          "properties": {
+                            "companyName": {
+                              "type": "string"
+                            },
+                            "domain": {
+                              "type": ["string", "null"]
+                            },
+                            "city": {
+                              "type": ["string", "null"]
+                            },
+                            "state": {
+                              "type": ["string", "null"]
+                            },
+                            "stateCode": {
+                              "type": ["string", "null"]
+                            },
+                            "countryName": {
+                              "type": ["string", "null"]
+                            },
+                            "country3LetterCode": {
+                              "type": ["string", "null"]
+                            },
+                            "address": {
+                              "type": ["string", "null"]
+                            },
+                            "context": {
+                              "type": ["string", "null"]
+                            }
+                          },
+                          "required": ["companyName"]
+                        },
+                        "businessEmails": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "emailAddress": {
+                                "type": "string"
+                              },
+                              "domain": {
+                                "type": ["string", "null"]
+                              }
+                            },
+                            "required": ["emailAddress"]
+                          }
+                        },
+                        "businessPhones": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "phoneNumber": {
+                                "type": "string"
+                              },
+                              "countryCode": {
+                                "type": ["string", "null"]
+                              },
+                              "countryCallingCode": {
+                                "type": ["number", "null"]
+                              }
+                            },
+                            "required": ["phoneNumber"]
+                          }
+                        },
+                        "socialMediaLinks": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "url": {
+                                "type": "string"
+                              },
+                              "platform": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["url", "platform"]
+                          }
+                        },
+                        "employees": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string"
+                              },
+                              "role": {
+                                "type": ["string", "null"]
+                              },
+                              "otherInfo": {},
+                              "emailAddress": {
+                                "type": ["object", "null"],
+                                "properties": {
+                                  "emailAddress": {
+                                    "type": "string"
+                                  },
+                                  "domain": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": ["emailAddress", "domain"]
+                              },
+                              "phoneNumber": {
+                                "type": ["object", "null"],
+                                "properties": {
+                                  "phoneNumber": {
+                                    "type": "string"
+                                  },
+                                  "countryCode": {
+                                    "type": ["string", "null"]
+                                  },
+                                  "countryCallingCode": {
+                                    "type": ["number", "null"]
+                                  }
+                                },
+                                "required": ["phoneNumber"]
+                              },
+                              "socialMediaLinks": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "url": {
+                                      "type": "string"
+                                    },
+                                    "platform": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": ["url", "platform"]
+                                }
+                              }
+                            },
+                            "required": ["name", "socialMediaLinks"]
+                          }
+                        }
+                      },
+                      "required": [
+                        "researchRunId",
+                        "websiteUrls",
+                        "localBusiness",
+                        "businessEmails",
+                        "businessPhones",
+                        "socialMediaLinks",
+                        "employees"
+                      ]
+                    }
+                  }
+                },
+                "required": ["observations"],
+                "description": "The Local business agent search result"
+              },
+              "nextCursor": {
+                "type": ["string", "null"],
+                "description": "The cursor to use to get the next page of results. If this is null, then there are no more results to fetch"
+              }
+            },
+            "required": ["researchRunId", "status", "progress", "data"]
+          },
+          "chargeInfo": {
+            "$ref": "Chargeinfo502431e3"
+          },
+          "warnings": {
+            "type": ["array", "null"],
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "description": "Full path to extraneous field (e.g., 'searchParams.ExtraField')"
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Warning message"
+                }
+              },
+              "required": ["field", "message"]
+            },
+            "description": "Warnings about extraneous fields in request"
+          },
+          "advice": {
+            "type": ["array", "null"],
+            "items": {
+              "type": "string"
+            },
+            "description": "Tips, recommendations, and suggestions for using this API effectively."
+          }
+        },
+        "required": ["output", "chargeInfo"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "aiResearch.startLocalBusinessSearch",
+      "method": "POST",
+      "path": "/v1/local-business-search/start",
+      "tag": "AI research",
+      "summary": "Start Local business AI search",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "companies": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "companyName": {
+                  "type": "string",
+                  "description": "The name of the company to search for."
+                },
+                "companyWebsite": {
+                  "type": ["string", "null"],
+                  "description": "The website URL of the company."
+                },
+                "companyCity": {
+                  "type": ["string", "null"],
+                  "description": "The city where the company is located."
+                },
+                "companyState": {
+                  "type": ["string", "null"],
+                  "description": "The state where the company is located."
+                },
+                "companyCountryName": {
+                  "type": ["string", "null"],
+                  "description": "The country of the company."
+                },
+                "companyCountryCode": {
+                  "type": ["string", "null"],
+                  "description": "The ISO 3166-1 alpha-2 country code."
+                },
+                "companyAddress": {
+                  "type": ["string", "null"],
+                  "description": "The address of the company."
+                },
+                "context": {
+                  "type": ["string", "null"],
+                  "description": "Additional context about the company. Helps distinguish between companies with similar names."
+                }
+              },
+              "required": ["companyName"],
+              "additionalProperties": false
+            },
+            "description": "The companies to search for. This plugin accepts at most 25 entries per call.",
+            "maxItems": 25
+          },
+          "jobTitles": {
+            "type": ["array", "null"],
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 50
+            },
+            "maxItems": 6,
+            "description": "Job titles to search for at each company (e.g. ['CEO', 'Owner']). Omit or null to skip person search.",
+            "nullable": true
+          },
+          "strictJobTitleMatch": {
+            "type": "boolean",
+            "default": false,
+            "description": "If true, only match the same role with different wording (e.g. CEO = Chief Executive Officer). Rejects different roles even if senior/similar (e.g. CEO ≠ Chairman)."
+          },
+          "contactPreferences": {
+            "type": "object",
+            "properties": {
+              "companyEmails": {
+                "type": "boolean",
+                "default": true,
+                "description": "Fetch emails found on the company website"
+              },
+              "companyPhones": {
+                "type": "boolean",
+                "default": true,
+                "description": "Fetch phone numbers found on the company website"
+              },
+              "personEmails": {
+                "type": "boolean",
+                "default": true,
+                "description": "Fetch work/personal emails of people found via job title search"
+              },
+              "personPhones": {
+                "type": "boolean",
+                "default": true,
+                "description": "Fetch phone numbers of people found via job title search"
+              }
+            },
+            "description": "Controls which contact data to fetch for all companies in this payload.",
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false,
+        "required": ["companies"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "output": {
+            "type": "object",
+            "properties": {
+              "researchRunId": {
+                "type": "string",
+                "description": "Run ID for the local business agent run. Use this ID to poll the result of the run."
+              }
+            },
+            "required": ["researchRunId"]
+          },
+          "chargeInfo": {
+            "$ref": "Chargeinfo502431e3"
+          },
+          "warnings": {
+            "type": ["array", "null"],
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "description": "Full path to extraneous field (e.g., 'searchParams.ExtraField')"
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Warning message"
+                }
+              },
+              "required": ["field", "message"]
+            },
+            "description": "Warnings about extraneous fields in request"
+          },
+          "advice": {
+            "type": ["array", "null"],
+            "items": {
+              "type": "string"
+            },
+            "description": "Tips, recommendations, and suggestions for using this API effectively."
+          }
+        },
+        "required": ["output", "chargeInfo"],
+        "additionalProperties": false
+      }
+    },
+    {
       "id": "apiKey.getAllApiKeys",
       "method": "POST",
       "path": "/v1/api-keys",
@@ -8153,7 +8831,8 @@
                 "items": {
                   "type": "string"
                 },
-                "maxItems": 25
+                "maxItems": 25,
+                "description": "This plugin accepts at most 25 entries per call."
               },
               "headquartersCountryCode": {
                 "type": ["object", "null"],
@@ -9015,7 +9694,8 @@
                           "items": {
                             "type": "string"
                           },
-                          "maxItems": 25
+                          "maxItems": 25,
+                          "description": "This plugin accepts at most 25 entries per call."
                         },
                         "logo_url": {
                           "type": ["string", "null"]
@@ -9057,7 +9737,8 @@
                           "items": {
                             "type": "string"
                           },
-                          "maxItems": 25
+                          "maxItems": 25,
+                          "description": "This plugin accepts at most 25 entries per call."
                         },
                         "logo_url": {
                           "type": ["string", "null"]
@@ -11633,7 +12314,8 @@
                       "description": "A domain, like 'example.com' or 'https://example.com'"
                     },
                     "minItems": 1,
-                    "maxItems": 25
+                    "maxItems": 25,
+                    "description": "This plugin accepts at most 25 entries per call."
                   }
                 },
                 "required": ["type", "domains"],
@@ -11654,7 +12336,8 @@
                       "description": "A LinkedIn company URL, like 'https://www.linkedin.com/company/google'"
                     },
                     "minItems": 1,
-                    "maxItems": 25
+                    "maxItems": 25,
+                    "description": "This plugin accepts at most 25 entries per call."
                   }
                 },
                 "required": ["type", "linkedinUrls"],
@@ -11673,14 +12356,15 @@
                       "type": "string"
                     },
                     "minItems": 1,
-                    "maxItems": 10000
+                    "maxItems": 25,
+                    "description": "This plugin accepts at most 25 entries per call."
                   }
                 },
                 "required": ["type", "liOrgIds"],
                 "additionalProperties": false
               }
             ],
-            "description": "The list of companies to get the logo for. Include any of domain, linkedinUrl, or liOrgId. Max 10000 companies can be added at a time."
+            "description": "Look up company logos by up to 25 domains, LinkedIn URLs or LinkedIn organization IDs."
           }
         },
         "additionalProperties": false,
@@ -14814,7 +15498,8 @@
               "additionalProperties": false
             },
             "minItems": 1,
-            "maxItems": 25
+            "maxItems": 25,
+            "description": "This plugin accepts at most 25 entries per call."
           },
           "enrichmentTypes": {
             "type": "object",
@@ -17247,7 +17932,7 @@
               "additionalProperties": false
             },
             "maxItems": 25,
-            "description": "The companies to add to the exclusion list. A maximum of 5000 companies can be added at a time. Each entry needs a domain or a LinkedIn company URL; invalid entries are skipped and reported in the response without failing the request."
+            "description": "The companies to add to the exclusion list. A  can be added at a time. Each entry needs a domain or a LinkedIn company URL; invalid entries are skipped and reported in the response without failing the request. This plugin accepts at most 25 entries per call."
           }
         },
         "additionalProperties": false,
@@ -17356,7 +18041,7 @@
               "additionalProperties": false
             },
             "maxItems": 25,
-            "description": "The prospects to add to the exclusion list. A maximum of 5000 prospects can be added at a time."
+            "description": "The prospects to add to the exclusion list. A  prospects can be added at a time. This plugin accepts at most 25 entries per call."
           }
         },
         "additionalProperties": false,
@@ -18248,7 +18933,7 @@
                   "pattern": "^(https?:\\/\\/)?([a-zA-Z0-9-]+\\.)+[a-zA-Z]{2,}(\\/.*)?$",
                   "description": "A domain, like 'example.com' or 'https://example.com'"
                 },
-                "description": "Domains of the companies to remove from the exclusion list",
+                "description": "Domains of the companies to remove from the exclusion list This plugin accepts at most 25 entries per call.",
                 "maxItems": 25
               },
               "linkedinUrls": {
@@ -18258,7 +18943,7 @@
                   "pattern": "^(https?:\\/\\/)?(\\w+\\.)?linkedin\\.\\w+(\\.\\w+)?\\/(company|company-beta|showcase|organization|school|companies)\\/(?:[^\\/\\?#]+)(\\/[^\\?#]*)?(\\?.*)?(#.*)?$",
                   "description": "A LinkedIn company URL, like 'https://www.linkedin.com/company/google'"
                 },
-                "description": "LinkedIn URLs of the companies to remove from the exclusion list",
+                "description": "LinkedIn URLs of the companies to remove from the exclusion list This plugin accepts at most 25 entries per call.",
                 "maxItems": 25
               }
             },
@@ -18339,7 +19024,7 @@
                   "type": "string"
                 },
                 "minItems": 1,
-                "description": "LinkedIn URLs of the prospects to remove from the exclusion list",
+                "description": "LinkedIn URLs of the prospects to remove from the exclusion list This plugin accepts at most 25 entries per call.",
                 "maxItems": 25
               }
             },
@@ -18430,7 +19115,8 @@
               "additionalProperties": false
             },
             "minItems": 1,
-            "maxItems": 25
+            "maxItems": 25,
+            "description": "This plugin accepts at most 25 entries per call."
           }
         },
         "additionalProperties": false,
@@ -19052,7 +19738,8 @@
               "additionalProperties": false
             },
             "minItems": 1,
-            "maxItems": 25
+            "maxItems": 25,
+            "description": "This plugin accepts at most 25 entries per call."
           }
         },
         "additionalProperties": false,
@@ -19203,7 +19890,8 @@
               "additionalProperties": false
             },
             "minItems": 1,
-            "maxItems": 25
+            "maxItems": 25,
+            "description": "This plugin accepts at most 25 entries per call."
           },
           "liveFetch": {
             "type": ["boolean", "null"],
@@ -19640,6 +20328,1013 @@
               }
             },
             "required": ["data"]
+          },
+          "chargeInfo": {
+            "$ref": "Chargeinfo502431e3"
+          },
+          "warnings": {
+            "type": ["array", "null"],
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "description": "Full path to extraneous field (e.g., 'searchParams.ExtraField')"
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Warning message"
+                }
+              },
+              "required": ["field", "message"]
+            },
+            "description": "Warnings about extraneous fields in request"
+          },
+          "advice": {
+            "type": ["array", "null"],
+            "items": {
+              "type": "string"
+            },
+            "description": "Tips, recommendations, and suggestions for using this API effectively."
+          }
+        },
+        "required": ["output", "chargeInfo"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "linkedinActivity.companyPostsLiveFetch",
+      "method": "POST",
+      "path": "/v1/linkedin-live-fetch/company-posts",
+      "tag": "LinkedIn activity",
+      "summary": "Fetch LinkedIn company posts",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "description": "Company identifier can be either a LinkedIn company slug/url (e.g., 'microsoft' or 'https://www.linkedin.com/company/microsoft') or a numeric linkedin organization ID (e.g., '1035')"
+          },
+          "cursor": {
+            "type": ["string", "null"],
+            "description": "Pagination cursor for fetching additional pages of posts"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["identifier"]
+      },
+      "output": {
+        "$ref": "Profilepostslivefetchoutputa9bfbea0"
+      }
+    },
+    {
+      "id": "linkedinActivity.postCommentsLiveFetch",
+      "method": "POST",
+      "path": "/v1/linkedin-live-fetch/post-comments",
+      "tag": "LinkedIn activity",
+      "summary": "Fetch LinkedIn post comments",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "contentId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "You can get LinkedIn posts from the Profile or Company Posts endpoints. (e.g., 'urn:li:activity:7123456789012345678' or 'urn:li:ugcPost:7391650829398675456')"
+          },
+          "cursor": {
+            "type": ["string", "null"],
+            "description": "Pagination cursor for fetching additional pages of posts"
+          },
+          "includeTaggedUsers": {
+            "type": ["boolean", "null"],
+            "default": false,
+            "description": "When true, also returns the LinkedIn users @-mentioned (tagged) inside each comment. This might be slower so only enable it if needed."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["contentId"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "output": {
+            "type": "object",
+            "properties": {
+              "data": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "commentary": {
+                      "type": ["string", "null"]
+                    },
+                    "commenter": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "linkedinUrl": {
+                          "type": ["string", "null"]
+                        },
+                        "name": {
+                          "type": ["string", "null"]
+                        },
+                        "profilePicture": {
+                          "type": ["string", "null"]
+                        },
+                        "linkedinSlug": {
+                          "type": ["string", "null"]
+                        },
+                        "entityUrn": {
+                          "type": ["string", "null"]
+                        },
+                        "linkedinId": {
+                          "type": ["number", "null"]
+                        }
+                      }
+                    },
+                    "numReactions": {
+                      "type": ["number", "null"]
+                    },
+                    "numComments": {
+                      "type": ["number", "null"]
+                    },
+                    "reactionsByType": {
+                      "type": ["array", "null"],
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "numReactions": {
+                            "type": ["number", "null"]
+                          },
+                          "reactionType": {
+                            "type": ["string", "null"],
+                            "enum": [
+                              "LIKE",
+                              "LOVE",
+                              "INSIGHTFUL",
+                              "CELEBRATE",
+                              "SUPPORT",
+                              "FUNNY",
+                              "CURIOUS",
+                              null
+                            ],
+                            "description": "One of LinkedIn's reaction types. These match the tooltips on LinkedIn's reaction buttons; for instance, 'Like' is the blue thumbs-up. CURIOUS is LinkedIn's retired 'Curious' reaction, still present on older posts."
+                          }
+                        }
+                      }
+                    },
+                    "createdAt": {
+                      "type": ["string", "null"]
+                    },
+                    "taggedUsers": {
+                      "type": ["array", "null"],
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": ["string", "null"]
+                          },
+                          "firstName": {
+                            "type": ["string", "null"]
+                          },
+                          "lastName": {
+                            "type": ["string", "null"]
+                          },
+                          "linkedinUrl": {
+                            "type": ["string", "null"]
+                          },
+                          "linkedinSlug": {
+                            "type": ["string", "null"]
+                          },
+                          "entityUrn": {
+                            "type": ["string", "null"]
+                          },
+                          "linkedinId": {
+                            "type": ["number", "null"]
+                          }
+                        }
+                      }
+                    },
+                    "comments": {
+                      "type": ["array", "null"],
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "commentary": {
+                            "type": ["string", "null"]
+                          },
+                          "commenter": {
+                            "type": ["object", "null"],
+                            "properties": {
+                              "linkedinUrl": {
+                                "type": ["string", "null"]
+                              },
+                              "name": {
+                                "type": ["string", "null"]
+                              },
+                              "profilePicture": {
+                                "type": ["string", "null"]
+                              },
+                              "linkedinSlug": {
+                                "type": ["string", "null"]
+                              },
+                              "entityUrn": {
+                                "type": ["string", "null"]
+                              },
+                              "linkedinId": {
+                                "type": ["number", "null"]
+                              }
+                            }
+                          },
+                          "numReactions": {
+                            "type": ["number", "null"]
+                          },
+                          "numComments": {
+                            "type": ["number", "null"]
+                          },
+                          "reactionsByType": {
+                            "type": ["array", "null"],
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "numReactions": {
+                                  "type": ["number", "null"]
+                                },
+                                "reactionType": {
+                                  "type": ["string", "null"],
+                                  "enum": [
+                                    "LIKE",
+                                    "LOVE",
+                                    "INSIGHTFUL",
+                                    "CELEBRATE",
+                                    "SUPPORT",
+                                    "FUNNY",
+                                    "CURIOUS",
+                                    null
+                                  ],
+                                  "description": "One of LinkedIn's reaction types. These match the tooltips on LinkedIn's reaction buttons; for instance, 'Like' is the blue thumbs-up. CURIOUS is LinkedIn's retired 'Curious' reaction, still present on older posts."
+                                }
+                              }
+                            }
+                          },
+                          "createdAt": {
+                            "type": ["string", "null"]
+                          },
+                          "taggedUsers": {
+                            "type": ["array", "null"],
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": ["string", "null"]
+                                },
+                                "firstName": {
+                                  "type": ["string", "null"]
+                                },
+                                "lastName": {
+                                  "type": ["string", "null"]
+                                },
+                                "linkedinUrl": {
+                                  "type": ["string", "null"]
+                                },
+                                "linkedinSlug": {
+                                  "type": ["string", "null"]
+                                },
+                                "entityUrn": {
+                                  "type": ["string", "null"]
+                                },
+                                "linkedinId": {
+                                  "type": ["number", "null"]
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "cursor": {
+                "type": ["string", "null"]
+              }
+            },
+            "required": ["data"]
+          },
+          "chargeInfo": {
+            "$ref": "Chargeinfo502431e3"
+          },
+          "warnings": {
+            "type": ["array", "null"],
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "description": "Full path to extraneous field (e.g., 'searchParams.ExtraField')"
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Warning message"
+                }
+              },
+              "required": ["field", "message"]
+            },
+            "description": "Warnings about extraneous fields in request"
+          },
+          "advice": {
+            "type": ["array", "null"],
+            "items": {
+              "type": "string"
+            },
+            "description": "Tips, recommendations, and suggestions for using this API effectively."
+          }
+        },
+        "required": ["output", "chargeInfo"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "linkedinActivity.postReactionsLiveFetch",
+      "method": "POST",
+      "path": "/v1/linkedin-live-fetch/post-reactions",
+      "tag": "LinkedIn activity",
+      "summary": "Fetch LinkedIn post reactions",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "contentId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "You can get LinkedIn posts from the Profile or Company Posts endpoints. (e.g., 'urn:li:activity:7123456789012345678' or 'urn:li:ugcPost:7391650829398675456')"
+          },
+          "reactionType": {
+            "type": ["string", "null"],
+            "enum": [
+              "LIKE",
+              "LOVE",
+              "INSIGHTFUL",
+              "CELEBRATE",
+              "SUPPORT",
+              "FUNNY",
+              "CURIOUS",
+              null
+            ],
+            "description": "Type of reaction to fetch. If null, all reactions will be fetched."
+          },
+          "cursor": {
+            "type": ["string", "null"],
+            "description": "Pagination cursor for fetching additional pages of posts"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["contentId"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "output": {
+            "type": "object",
+            "properties": {
+              "data": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "reactionType": {
+                      "type": ["string", "null"],
+                      "enum": [
+                        "LIKE",
+                        "LOVE",
+                        "INSIGHTFUL",
+                        "CELEBRATE",
+                        "SUPPORT",
+                        "FUNNY",
+                        "CURIOUS",
+                        null
+                      ],
+                      "description": "One of LinkedIn's reaction types. These match the tooltips on LinkedIn's reaction buttons; for instance, 'Like' is the blue thumbs-up. CURIOUS is LinkedIn's retired 'Curious' reaction, still present on older posts."
+                    },
+                    "reactor": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "userId": {
+                          "type": ["number", "null"]
+                        },
+                        "entityUrn": {
+                          "type": ["string", "null"]
+                        },
+                        "linkedinUrl": {
+                          "type": ["string", "null"]
+                        },
+                        "linkedinSlug": {
+                          "type": ["string", "null"]
+                        },
+                        "profilePicture": {
+                          "type": ["string", "null"]
+                        },
+                        "name": {
+                          "type": ["string", "null"]
+                        },
+                        "headline": {
+                          "type": ["string", "null"]
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "cursor": {
+                "type": ["string", "null"]
+              }
+            },
+            "required": ["data"]
+          },
+          "chargeInfo": {
+            "$ref": "Chargeinfo502431e3"
+          },
+          "warnings": {
+            "type": ["array", "null"],
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "description": "Full path to extraneous field (e.g., 'searchParams.ExtraField')"
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Warning message"
+                }
+              },
+              "required": ["field", "message"]
+            },
+            "description": "Warnings about extraneous fields in request"
+          },
+          "advice": {
+            "type": ["array", "null"],
+            "items": {
+              "type": "string"
+            },
+            "description": "Tips, recommendations, and suggestions for using this API effectively."
+          }
+        },
+        "required": ["output", "chargeInfo"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "linkedinActivity.postSearchByKeywords",
+      "method": "POST",
+      "path": "/v1/linkedin-live-fetch/posts/search",
+      "tag": "LinkedIn activity",
+      "summary": "Search LinkedIn posts by keywords",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "keywords": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 10000,
+            "description": "Boolean keyword query for LinkedIn posts. Use at most 5 AND/OR/NOT operators in total; operators inside quoted phrases don't count. See the endpoint description for syntax."
+          },
+          "recency": {
+            "type": ["string", "null"],
+            "enum": [
+              "Day",
+              "Week",
+              "Month",
+              "Quarter",
+              "HalfYear",
+              "Year",
+              null
+            ],
+            "description": "Filter posts by how recently they were published. Omit to search posts from any time. Windows longer than a month can return fewer posts per page."
+          },
+          "cursor": {
+            "type": ["string", "null"],
+            "description": "Pagination cursor for fetching additional pages of posts"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["keywords"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "output": {
+            "type": "object",
+            "properties": {
+              "posts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "postId": {
+                      "type": "string"
+                    },
+                    "content": {
+                      "type": ["string", "null"]
+                    },
+                    "postUrl": {
+                      "type": ["string", "null"]
+                    },
+                    "author": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "type": {
+                          "type": ["string", "null"]
+                        },
+                        "name": {
+                          "type": ["string", "null"]
+                        },
+                        "linkedinUrl": {
+                          "type": ["string", "null"]
+                        },
+                        "headline": {
+                          "type": ["string", "null"]
+                        },
+                        "website": {
+                          "type": ["string", "null"]
+                        },
+                        "profilePicture": {
+                          "type": ["string", "null"]
+                        }
+                      }
+                    },
+                    "publishedAt": {
+                      "type": ["string", "null"]
+                    },
+                    "imageUrls": {
+                      "type": ["array", "null"],
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "video": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "videoUrl": {
+                          "type": ["string", "null"]
+                        },
+                        "thumbnailUrl": {
+                          "type": ["string", "null"]
+                        }
+                      }
+                    },
+                    "article": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "title": {
+                          "type": ["string", "null"]
+                        },
+                        "subtitle": {
+                          "type": ["string", "null"]
+                        },
+                        "url": {
+                          "type": ["string", "null"]
+                        },
+                        "description": {
+                          "type": ["string", "null"]
+                        },
+                        "imageUrl": {
+                          "type": ["string", "null"]
+                        }
+                      }
+                    },
+                    "originalPostId": {
+                      "type": ["string", "null"]
+                    },
+                    "originalPost": {
+                      "type": ["object", "null"],
+                      "additionalProperties": {}
+                    },
+                    "resharedBy": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "name": {
+                          "type": ["string", "null"]
+                        },
+                        "linkedinUrl": {
+                          "type": ["string", "null"]
+                        }
+                      }
+                    },
+                    "newsletterUrl": {
+                      "type": ["string", "null"]
+                    },
+                    "newsletterTitle": {
+                      "type": ["string", "null"]
+                    },
+                    "engagement": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "numComments": {
+                          "type": ["number", "null"]
+                        },
+                        "numShares": {
+                          "type": ["number", "null"]
+                        },
+                        "numLikes": {
+                          "type": ["number", "null"]
+                        },
+                        "reactionsByType": {
+                          "type": ["array", "null"],
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "numReactions": {
+                                "type": ["number", "null"]
+                              },
+                              "reactionType": {
+                                "type": ["string", "null"],
+                                "enum": [
+                                  "LIKE",
+                                  "LOVE",
+                                  "INSIGHTFUL",
+                                  "CELEBRATE",
+                                  "SUPPORT",
+                                  "FUNNY",
+                                  "CURIOUS",
+                                  null
+                                ],
+                                "description": "One of LinkedIn's reaction types. These match the tooltips on LinkedIn's reaction buttons; for instance, 'Like' is the blue thumbs-up. CURIOUS is LinkedIn's retired 'Curious' reaction, still present on older posts."
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "required": ["postId"]
+                }
+              },
+              "cursor": {
+                "type": ["string", "null"]
+              }
+            },
+            "required": ["posts"]
+          },
+          "chargeInfo": {
+            "$ref": "Chargeinfo502431e3"
+          },
+          "warnings": {
+            "type": ["array", "null"],
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "description": "Full path to extraneous field (e.g., 'searchParams.ExtraField')"
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Warning message"
+                }
+              },
+              "required": ["field", "message"]
+            },
+            "description": "Warnings about extraneous fields in request"
+          },
+          "advice": {
+            "type": ["array", "null"],
+            "items": {
+              "type": "string"
+            },
+            "description": "Tips, recommendations, and suggestions for using this API effectively."
+          }
+        },
+        "required": ["output", "chargeInfo"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "linkedinActivity.profileCommentsLiveFetch",
+      "method": "POST",
+      "path": "/v1/linkedin-live-fetch/profile-comments",
+      "tag": "LinkedIn activity",
+      "summary": "Fetch LinkedIn profile comments",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "description": "Identifier can be a profile's LinkedIn slug (e.g. 'williamhgates' from <linkedin.com/in/williamhgates>), a Sales Navigator URN (e.g. 'ACwAAA.....'), or a full LinkedIn URL (e.g. 'https://www.linkedin.com/in/williamhgates/')"
+          },
+          "cursor": {
+            "type": ["string", "null"],
+            "description": "Pagination cursor for fetching additional pages of comments"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["identifier"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "output": {
+            "type": "object",
+            "properties": {
+              "comments": {
+                "type": ["array", "null"],
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "commentId": {
+                      "type": ["string", "null"]
+                    },
+                    "content": {
+                      "type": ["string", "null"]
+                    },
+                    "commentedAgo": {
+                      "type": ["string", "null"]
+                    },
+                    "commentedAt": {
+                      "type": ["string", "null"]
+                    },
+                    "commenter": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "linkedinUrl": {
+                          "type": ["string", "null"]
+                        },
+                        "profilePicture": {
+                          "type": ["string", "null"]
+                        },
+                        "linkedinSlug": {
+                          "type": ["string", "null"]
+                        },
+                        "entityUrn": {
+                          "type": ["string", "null"]
+                        },
+                        "linkedinId": {
+                          "type": ["number", "null"]
+                        },
+                        "name": {
+                          "type": ["string", "null"]
+                        }
+                      }
+                    },
+                    "post": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "postUrn": {
+                          "type": ["string", "null"]
+                        },
+                        "postUrl": {
+                          "type": ["string", "null"]
+                        },
+                        "author": {
+                          "type": ["object", "null"],
+                          "properties": {
+                            "name": {
+                              "type": ["string", "null"]
+                            },
+                            "linkedinUrl": {
+                              "type": ["string", "null"]
+                            },
+                            "linkedinSlug": {
+                              "type": ["string", "null"]
+                            },
+                            "entityUrn": {
+                              "type": ["string", "null"]
+                            },
+                            "linkedinId": {
+                              "type": ["number", "null"]
+                            }
+                          }
+                        },
+                        "content": {
+                          "type": ["string", "null"]
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "cursor": {
+                "type": ["string", "null"]
+              }
+            }
+          },
+          "chargeInfo": {
+            "$ref": "Chargeinfo502431e3"
+          },
+          "warnings": {
+            "type": ["array", "null"],
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "description": "Full path to extraneous field (e.g., 'searchParams.ExtraField')"
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Warning message"
+                }
+              },
+              "required": ["field", "message"]
+            },
+            "description": "Warnings about extraneous fields in request"
+          },
+          "advice": {
+            "type": ["array", "null"],
+            "items": {
+              "type": "string"
+            },
+            "description": "Tips, recommendations, and suggestions for using this API effectively."
+          }
+        },
+        "required": ["output", "chargeInfo"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "linkedinActivity.profilePostsLiveFetch",
+      "method": "POST",
+      "path": "/v1/linkedin-live-fetch/profile-posts",
+      "tag": "LinkedIn activity",
+      "summary": "Fetch LinkedIn profile posts",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "description": "Identifier can be a profile's LinkedIn slug (e.g. 'williamhgates' from <linkedin.com/in/williamhgates>), a Sales Navigator URN (e.g. 'ACwAAA.....'), or a full LinkedIn URL (e.g. 'https://www.linkedin.com/in/williamhgates/')"
+          },
+          "cursor": {
+            "type": ["string", "null"],
+            "description": "Pagination cursor for fetching additional pages of posts"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["identifier"]
+      },
+      "output": {
+        "$ref": "Profilepostslivefetchoutputa9bfbea0"
+      }
+    },
+    {
+      "id": "linkedinActivity.profileReactionsLiveFetch",
+      "method": "POST",
+      "path": "/v1/linkedin-live-fetch/profile-reactions",
+      "tag": "LinkedIn activity",
+      "summary": "Fetch LinkedIn profile reactions",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "description": "Identifier can be a profile's LinkedIn slug (e.g. 'williamhgates' from <linkedin.com/in/williamhgates>), a Sales Navigator URN (e.g. 'ACwAAA.....'), or a full LinkedIn URL (e.g. 'https://www.linkedin.com/in/williamhgates/')"
+          },
+          "cursor": {
+            "type": ["string", "null"],
+            "description": "Pagination cursor for fetching additional pages of reactions"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["identifier"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "output": {
+            "type": "object",
+            "properties": {
+              "reactions": {
+                "type": ["array", "null"],
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "reactionId": {
+                      "type": ["string", "null"]
+                    },
+                    "type": {
+                      "type": ["string", "null"],
+                      "enum": [
+                        "LIKE",
+                        "LOVE",
+                        "INSIGHTFUL",
+                        "CELEBRATE",
+                        "SUPPORT",
+                        "FUNNY",
+                        "CURIOUS",
+                        null
+                      ],
+                      "description": "One of LinkedIn's reaction types. These match the tooltips on LinkedIn's reaction buttons; for instance, 'Like' is the blue thumbs-up. CURIOUS is LinkedIn's retired 'Curious' reaction, still present on older posts."
+                    },
+                    "target": {
+                      "type": ["string", "null"]
+                    },
+                    "reactedAgo": {
+                      "type": ["string", "null"]
+                    },
+                    "reactedAt": {
+                      "type": ["string", "null"]
+                    },
+                    "reactor": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "linkedinUrl": {
+                          "type": ["string", "null"]
+                        },
+                        "profilePicture": {
+                          "type": ["string", "null"]
+                        },
+                        "linkedinSlug": {
+                          "type": ["string", "null"]
+                        },
+                        "entityUrn": {
+                          "type": ["string", "null"]
+                        },
+                        "linkedinId": {
+                          "type": ["number", "null"]
+                        }
+                      }
+                    },
+                    "post": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "postUrn": {
+                          "type": ["string", "null"]
+                        },
+                        "postUrl": {
+                          "type": ["string", "null"]
+                        },
+                        "author": {
+                          "type": ["object", "null"],
+                          "properties": {
+                            "name": {
+                              "type": ["string", "null"]
+                            },
+                            "linkedinUrl": {
+                              "type": ["string", "null"]
+                            },
+                            "linkedinSlug": {
+                              "type": ["string", "null"]
+                            },
+                            "entityUrn": {
+                              "type": ["string", "null"]
+                            },
+                            "linkedinId": {
+                              "type": ["number", "null"]
+                            }
+                          }
+                        },
+                        "content": {
+                          "type": ["string", "null"]
+                        }
+                      }
+                    },
+                    "comment": {
+                      "type": ["object", "null"],
+                      "properties": {
+                        "content": {
+                          "type": ["string", "null"]
+                        },
+                        "author": {
+                          "type": ["object", "null"],
+                          "properties": {
+                            "name": {
+                              "type": ["string", "null"]
+                            },
+                            "linkedinUrl": {
+                              "type": ["string", "null"]
+                            },
+                            "linkedinSlug": {
+                              "type": ["string", "null"]
+                            },
+                            "entityUrn": {
+                              "type": ["string", "null"]
+                            },
+                            "linkedinId": {
+                              "type": ["number", "null"]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "cursor": {
+                "type": ["string", "null"]
+              }
+            }
           },
           "chargeInfo": {
             "$ref": "Chargeinfo502431e3"
@@ -20788,7 +22483,7 @@
             },
             "minItems": 1,
             "maxItems": 25,
-            "description": "List of LinkedIn identifiers. For profiles: LinkedIn URL (e.g. 'https://www.linkedin.com/in/williamhgates'), profile slug (e.g. 'williamhgates'), or Sales Navigator URN (e.g. 'ACwAAAjNR6wBsr_od4UG9Y-HRxg21mwhv5xO0FE') or numeric user ID (e.g. '4532776'). For companies: LinkedIn URL (e.g. 'https://www.linkedin.com/company/microsoft'), company slug (e.g. 'microsoft'), or numeric org ID (e.g. '1035')."
+            "description": "List of LinkedIn identifiers. For profiles: LinkedIn URL (e.g. 'https://www.linkedin.com/in/williamhgates'), profile slug (e.g. 'williamhgates'), or Sales Navigator URN (e.g. 'ACwAAAjNR6wBsr_od4UG9Y-HRxg21mwhv5xO0FE') or numeric user ID (e.g. '4532776'). For companies: LinkedIn URL (e.g. 'https://www.linkedin.com/company/microsoft'), company slug (e.g. 'microsoft'), or numeric org ID (e.g. '1035'). This plugin accepts at most 25 entries per call."
           }
         },
         "additionalProperties": false,
@@ -21179,7 +22874,7 @@
             },
             "minItems": 1,
             "maxItems": 25,
-            "description": "The companies to find lookalikes for, identified by domain. Lists longer than 100 companies are grouped from a 100-company sample (your highest-importance companies first); every company you submit is still excluded from the results."
+            "description": "The companies to find lookalikes for, identified by domain. Lists longer than 100 companies are grouped from a 100-company sample (your highest-importance companies first); every company you submit is still excluded from the results. This plugin accepts at most 25 entries per call."
           },
           "maxBuckets": {
             "type": "integer",
@@ -21416,7 +23111,8 @@
               "description": "A LinkedIn URL, like 'https://www.linkedin.com/in/jake'"
             },
             "minItems": 1,
-            "maxItems": 25
+            "maxItems": 25,
+            "description": "This plugin accepts at most 25 entries per call."
           }
         },
         "additionalProperties": false,
@@ -23197,7 +24893,8 @@
                 "items": {
                   "type": "string"
                 },
-                "maxItems": 25
+                "maxItems": 25,
+                "description": "This plugin accepts at most 25 entries per call."
               },
               "headquartersCountryCode": {
                 "type": ["object", "null"],
@@ -24059,7 +25756,8 @@
                           "items": {
                             "type": "string"
                           },
-                          "maxItems": 25
+                          "maxItems": 25,
+                          "description": "This plugin accepts at most 25 entries per call."
                         },
                         "logo_url": {
                           "type": ["string", "null"]
@@ -24101,7 +25799,8 @@
                           "items": {
                             "type": "string"
                           },
-                          "maxItems": 25
+                          "maxItems": 25,
+                          "description": "This plugin accepts at most 25 entries per call."
                         },
                         "logo_url": {
                           "type": ["string", "null"]
@@ -32894,7 +34593,7 @@
             },
             "minItems": 1,
             "maxItems": 25,
-            "description": "Companies to resolve. Each entry is an { identifier, value } pair where identifier is \"linkedinSlug\", \"linkedinOrgId\", \"linkedinUrl\", or \"domain\". Max 100 per request. You are charged only for the ones that resolve."
+            "description": "Companies to resolve. Each entry is an { identifier, value } pair where identifier is \"linkedinSlug\", \"linkedinOrgId\", \"linkedinUrl\", or \"domain\".  You are charged only for the ones that resolve. This plugin accepts at most 25 entries per call."
           }
         },
         "additionalProperties": false,
@@ -33721,7 +35420,7 @@
             },
             "minItems": 1,
             "maxItems": 25,
-            "description": "People to resolve. Each entry is an { identifier, value } pair where identifier is \"linkedinSlug\", \"linkedinUserId\", \"linkedinUrl\", \"entityUrn\", or \"crunchbaseSlug\". Max 100 per request. You are charged only for the ones that resolve."
+            "description": "People to resolve. Each entry is an { identifier, value } pair where identifier is \"linkedinSlug\", \"linkedinUserId\", \"linkedinUrl\", \"entityUrn\", or \"crunchbaseSlug\".  You are charged only for the ones that resolve. This plugin accepts at most 25 entries per call."
           }
         },
         "additionalProperties": false,
@@ -34505,6 +36204,597 @@
       }
     },
     {
+      "id": "socialMediaLookup.socialMediaLookupBatchPolling",
+      "method": "POST",
+      "path": "/v1/social-media-lookup/batch/poll",
+      "tag": "Social media lookup",
+      "summary": "Poll batch social media lookup",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "runId": {
+            "type": "string",
+            "description": "The ID of the batch run returned by the batch trigger endpoint."
+          },
+          "nextPageToken": {
+            "type": ["string", "null"],
+            "description": "Token from the previous response to fetch the next page. Omit for the first page."
+          },
+          "pageSize": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50,
+            "description": "Number of results to return per page (default 50, max 100)."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["runId"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "output": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": ["pending", "in_progress", "completed", "failed"],
+                "description": "Current status of the batch run."
+              },
+              "overallStats": {
+                "type": "object",
+                "properties": {
+                  "totalPeople": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Total number of people in this batch."
+                  },
+                  "numCompleted": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Number of people whose lookup has completed (success or no-match)."
+                  },
+                  "numFailed": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Number of people whose lookup failed (insufficient info, error)."
+                  },
+                  "numRemaining": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Number of people still being processed."
+                  }
+                },
+                "required": [
+                  "totalPeople",
+                  "numCompleted",
+                  "numFailed",
+                  "numRemaining"
+                ],
+                "description": "Summary statistics for the entire batch."
+              },
+              "results": {
+                "type": "array",
+                "items": {
+                  "$ref": "Data0fdd76d7"
+                },
+                "description": "One entry per person on this page."
+              },
+              "nextPageToken": {
+                "type": ["string", "null"],
+                "description": "Token for the next page of results. Null when there are no more results."
+              }
+            },
+            "required": ["status", "overallStats", "results"]
+          },
+          "chargeInfo": {
+            "$ref": "Chargeinfo502431e3"
+          },
+          "warnings": {
+            "type": ["array", "null"],
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "description": "Full path to extraneous field (e.g., 'searchParams.ExtraField')"
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Warning message"
+                }
+              },
+              "required": ["field", "message"]
+            },
+            "description": "Warnings about extraneous fields in request"
+          },
+          "advice": {
+            "type": ["array", "null"],
+            "items": {
+              "type": "string"
+            },
+            "description": "Tips, recommendations, and suggestions for using this API effectively."
+          }
+        },
+        "required": ["output", "chargeInfo"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "socialMediaLookup.socialMediaLookupBatchTrigger",
+      "method": "POST",
+      "path": "/v1/social-media-lookup/batch/trigger",
+      "tag": "Social media lookup",
+      "summary": "Start batch social media lookup (X, Instagram)",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "overallContext": {
+            "type": ["string", "null"],
+            "minLength": 1,
+            "maxLength": 1000,
+            "description": "Optional context about this batch to help disambiguation (e.g. 'AI startup founders'). Applied to all people in the batch."
+          },
+          "platforms": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["TWITTER", "INSTAGRAM"]
+            },
+            "minItems": 1,
+            "description": "Which social media platforms to search. Defaults to Twitter/X.",
+            "maxItems": 2
+          },
+          "people": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "customerProvidedId": {
+                      "type": ["string", "null"],
+                      "description": "Your external ID for this person, echoed back in the response for joining results to your dataset."
+                    },
+                    "inputType": {
+                      "type": "string",
+                      "enum": ["linkedinUrl"]
+                    },
+                    "linkedinUrl": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "LinkedIn profile URL, slug, or entity URN (e.g. https://www.linkedin.com/in/karpathy or just 'karpathy')."
+                    }
+                  },
+                  "required": ["inputType", "linkedinUrl"],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "customerProvidedId": {
+                      "type": ["string", "null"],
+                      "description": "Your external ID for this person, echoed back in the response for joining results to your dataset."
+                    },
+                    "inputType": {
+                      "type": "string",
+                      "enum": ["linkedinUserId"]
+                    },
+                    "linkedinUserId": {
+                      "type": "string",
+                      "pattern": "^\\d+$",
+                      "minLength": 1,
+                      "description": "LinkedIn numeric user ID for this person."
+                    }
+                  },
+                  "required": ["inputType", "linkedinUserId"],
+                  "additionalProperties": false
+                },
+                {
+                  "$ref": "Person8583c31f"
+                }
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 25,
+            "description": "Array of people to look up (1-100). Each person can be identified by LinkedIn URL, LinkedIn user ID, or manual name+context. This plugin accepts at most 25 entries per call."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["people"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "output": {
+            "type": "object",
+            "properties": {
+              "runId": {
+                "type": "string",
+                "description": "The ID of this batch run. Provide to the batch polling endpoint to get results."
+              },
+              "numPeopleEnqueued": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Number of people enqueued for lookup after deduplication."
+              },
+              "numDuplicatesSkipped": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Number of duplicate people skipped (same LinkedIn profile submitted multiple times)."
+              }
+            },
+            "required": ["runId", "numPeopleEnqueued", "numDuplicatesSkipped"]
+          },
+          "chargeInfo": {
+            "$ref": "Chargeinfo502431e3"
+          },
+          "warnings": {
+            "type": ["array", "null"],
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "description": "Full path to extraneous field (e.g., 'searchParams.ExtraField')"
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Warning message"
+                }
+              },
+              "required": ["field", "message"]
+            },
+            "description": "Warnings about extraneous fields in request"
+          },
+          "advice": {
+            "type": ["array", "null"],
+            "items": {
+              "type": "string"
+            },
+            "description": "Tips, recommendations, and suggestions for using this API effectively."
+          }
+        },
+        "required": ["output", "chargeInfo"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "socialMediaLookup.socialMediaLookupPolling",
+      "method": "POST",
+      "path": "/v1/social-media-lookup/polling",
+      "tag": "Social media lookup",
+      "summary": "Poll social media lookup",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "socialMediaFinderRunId": {
+            "type": "string",
+            "description": "The ID of the social media finder run returned by the trigger endpoint."
+          },
+          "cursor": {
+            "type": ["string", "null"],
+            "description": "Cursor from the previous response to fetch the next page. Omit for the first page."
+          },
+          "pageSize": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 10,
+            "description": "Number of results to return per page."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["socialMediaFinderRunId"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "output": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": ["pending", "in_progress", "completed", "failed"],
+                "description": "Current status of the lookup run: pending, in_progress, completed, or failed."
+              },
+              "data": {
+                "type": "array",
+                "items": {
+                  "$ref": "Data0fdd76d7"
+                },
+                "description": "The lookup results for each person in this run."
+              },
+              "nextCursor": {
+                "type": ["string", "null"],
+                "description": "Cursor for the next page of results. Null if there are no more results."
+              },
+              "hasMore": {
+                "type": "boolean",
+                "description": "Whether there are more results to fetch."
+              }
+            },
+            "required": ["status", "data", "hasMore"]
+          },
+          "chargeInfo": {
+            "$ref": "Chargeinfo502431e3"
+          },
+          "warnings": {
+            "type": ["array", "null"],
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "description": "Full path to extraneous field (e.g., 'searchParams.ExtraField')"
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Warning message"
+                }
+              },
+              "required": ["field", "message"]
+            },
+            "description": "Warnings about extraneous fields in request"
+          },
+          "advice": {
+            "type": ["array", "null"],
+            "items": {
+              "type": "string"
+            },
+            "description": "Tips, recommendations, and suggestions for using this API effectively."
+          }
+        },
+        "required": ["output", "chargeInfo"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "socialMediaLookup.socialMediaLookupTrigger",
+      "method": "POST",
+      "path": "/v1/social-media-lookup/trigger",
+      "tag": "Social media lookup",
+      "summary": "Start social media lookup",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "overallContext": {
+            "type": ["string", "null"],
+            "minLength": 1,
+            "maxLength": 1000,
+            "description": "Optional context about the person to help disambiguation (e.g. \"AI researcher at OpenAI\"). Useful for common names. Max 1000 characters."
+          },
+          "platforms": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["TWITTER", "INSTAGRAM"]
+            },
+            "minItems": 1,
+            "description": "Which social media platforms to search. Defaults to Twitter. Supported: TWITTER, INSTAGRAM.",
+            "maxItems": 2
+          },
+          "person": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "customerProvidedId": {
+                    "type": ["string", "null"],
+                    "description": "Your external ID for this person, echoed back in the response for joining results to your dataset."
+                  },
+                  "inputType": {
+                    "type": "string",
+                    "enum": ["linkedinUrl"]
+                  },
+                  "linkedinUrl": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "LinkedIn profile URL, slug, or entity URN (e.g. https://www.linkedin.com/in/karpathy or just 'karpathy')."
+                  }
+                },
+                "required": ["inputType", "linkedinUrl"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "customerProvidedId": {
+                    "type": ["string", "null"],
+                    "description": "Your external ID for this person, echoed back in the response for joining results to your dataset."
+                  },
+                  "inputType": {
+                    "type": "string",
+                    "enum": ["linkedinUserId"]
+                  },
+                  "linkedinUserId": {
+                    "type": "string",
+                    "pattern": "^\\d+$",
+                    "minLength": 1,
+                    "description": "LinkedIn numeric user ID for this person."
+                  }
+                },
+                "required": ["inputType", "linkedinUserId"],
+                "additionalProperties": false
+              },
+              {
+                "$ref": "Person8583c31f"
+              }
+            ],
+            "description": "The person to look up."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["person"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "output": {
+            "type": "object",
+            "properties": {
+              "socialMediaFinderRunId": {
+                "type": "string",
+                "description": "The ID of the social media finder run. Provide this to the polling endpoint to get results."
+              }
+            },
+            "required": ["socialMediaFinderRunId"]
+          },
+          "chargeInfo": {
+            "$ref": "Chargeinfo502431e3"
+          },
+          "warnings": {
+            "type": ["array", "null"],
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "description": "Full path to extraneous field (e.g., 'searchParams.ExtraField')"
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Warning message"
+                }
+              },
+              "required": ["field", "message"]
+            },
+            "description": "Warnings about extraneous fields in request"
+          },
+          "advice": {
+            "type": ["array", "null"],
+            "items": {
+              "type": "string"
+            },
+            "description": "Tips, recommendations, and suggestions for using this API effectively."
+          }
+        },
+        "required": ["output", "chargeInfo"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "socialMediaLookup.twitterHandleToLinkedinUrl",
+      "method": "POST",
+      "path": "/v1/twitter-handle-to-linkedin/single",
+      "tag": "Social media lookup",
+      "summary": "Find LinkedIn URL from X (Twitter) handle",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "handle": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Twitter/X handle to look up. Accepts a bare handle with or without a leading '@' (e.g. 'elonmusk', '@elonmusk'), or a full X/Twitter profile URL (e.g. 'https://x.com/elonmusk', 'twitter.com/@elonmusk')."
+          },
+          "context": {
+            "type": ["string", "null"],
+            "minLength": 1,
+            "maxLength": 1000,
+            "description": "Optional hint about the person, used to disambiguate common-name handles (e.g. \"VC at a16z\" or \"YC W23 founder\"). Improves accuracy on ambiguous handles. Max 1000 characters."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["handle"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "output": {
+            "type": "object",
+            "properties": {
+              "linkedInUrl": {
+                "type": ["string", "null"],
+                "minLength": 1,
+                "description": "LinkedIn profile URL if a match was found, else null."
+              },
+              "confidenceOutOf10": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10,
+                "description": "Match confidence on a 0-10 scale. 0 means no confident match was found; higher values indicate stronger evidence."
+              },
+              "rationale": {
+                "type": ["string", "null"],
+                "minLength": 1,
+                "description": "Short explanation of why this LinkedIn profile was matched. Null for high-confidence direct matches and when no match was found."
+              },
+              "xProfile": {
+                "type": ["object", "null"],
+                "properties": {
+                  "handle": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The X handle, echoed from the fetched profile."
+                  },
+                  "displayName": {
+                    "type": ["string", "null"],
+                    "description": "Display name shown on the X profile. Null if the profile has no display name set."
+                  },
+                  "bio": {
+                    "type": ["string", "null"],
+                    "description": "Profile bio text. Null if the profile has no bio."
+                  },
+                  "location": {
+                    "type": ["string", "null"],
+                    "description": "Location as displayed on the X profile (free-form, not normalized). Null if the user did not set a location."
+                  },
+                  "externalUrl": {
+                    "type": ["string", "null"],
+                    "description": "External URL linked from the X profile (often a personal site or company link). Null if the profile has no external URL."
+                  }
+                },
+                "required": ["handle"],
+                "description": "Public snapshot of the X profile that was used for matching (null if the X profile could not be fetched)."
+              }
+            },
+            "required": ["confidenceOutOf10"]
+          },
+          "chargeInfo": {
+            "$ref": "Chargeinfo502431e3"
+          },
+          "warnings": {
+            "type": ["array", "null"],
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "description": "Full path to extraneous field (e.g., 'searchParams.ExtraField')"
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Warning message"
+                }
+              },
+              "required": ["field", "message"]
+            },
+            "description": "Warnings about extraneous fields in request"
+          },
+          "advice": {
+            "type": ["array", "null"],
+            "items": {
+              "type": "string"
+            },
+            "description": "Tips, recommendations, and suggestions for using this API effectively."
+          }
+        },
+        "required": ["output", "chargeInfo"],
+        "additionalProperties": false
+      }
+    },
+    {
       "id": "stealth.stealthFoundersCount",
       "method": "POST",
       "path": "/v1/stealth-founders/count",
@@ -34856,7 +37146,7 @@
             },
             "minItems": 1,
             "maxItems": 25,
-            "description": "Companies to add. At least one identifier required per company. Up to 10,000 per call."
+            "description": "Companies to add. At least one identifier required per company. This plugin accepts at most 25 entries per call."
           },
           "initialSignals": {
             "type": ["object", "null"],
@@ -35009,7 +37299,7 @@
             },
             "minItems": 1,
             "maxItems": 25,
-            "description": "People to add. At least one identifier required per person. Up to 10,000 per call."
+            "description": "People to add. At least one identifier required per person. This plugin accepts at most 25 entries per call."
           },
           "initialSignals": {
             "type": ["object", "null"],
@@ -35174,7 +37464,7 @@
             },
             "minItems": 1,
             "maxItems": 25,
-            "description": "Tracking rules to evaluate against this list's entities. Multiple rules can be active simultaneously. Rules marked `isPremium` in GET /tracker/rules make the list bill at a minimum per-entity rate — see your plan's pricing for rates."
+            "description": "Tracking rules to evaluate against this list's entities. Multiple rules can be active simultaneously. Rules marked `isPremium` in GET /tracker/rules make the list bill at a minimum per-entity rate — see your plan's pricing for rates. This plugin accepts at most 25 entries per call."
           },
           "companySearchParams": {
             "type": ["object", "null"],
@@ -35202,7 +37492,8 @@
                 "items": {
                   "type": "string"
                 },
-                "maxItems": 25
+                "maxItems": 25,
+                "description": "This plugin accepts at most 25 entries per call."
               },
               "headquartersCountryCode": {
                 "type": ["object", "null"],
@@ -36064,7 +38355,8 @@
                           "items": {
                             "type": "string"
                           },
-                          "maxItems": 25
+                          "maxItems": 25,
+                          "description": "This plugin accepts at most 25 entries per call."
                         },
                         "logo_url": {
                           "type": ["string", "null"]
@@ -36106,7 +38398,8 @@
                           "items": {
                             "type": "string"
                           },
-                          "maxItems": 25
+                          "maxItems": 25,
+                          "description": "This plugin accepts at most 25 entries per call."
                         },
                         "logo_url": {
                           "type": ["string", "null"]
@@ -36566,7 +38859,7 @@
             },
             "minItems": 1,
             "maxItems": 25,
-            "description": "Tracking rules to evaluate against this list's entities. Multiple rules can be active simultaneously. Rules marked `isPremium` in GET /tracker/rules make the list bill at a minimum per-entity rate — see your plan's pricing for rates."
+            "description": "Tracking rules to evaluate against this list's entities. Multiple rules can be active simultaneously. Rules marked `isPremium` in GET /tracker/rules make the list bill at a minimum per-entity rate — see your plan's pricing for rates. This plugin accepts at most 25 entries per call."
           },
           "prospectSearchParams": {
             "type": ["object", "null"],
@@ -38666,7 +40959,8 @@
                 "items": {
                   "type": "string"
                 },
-                "maxItems": 25
+                "maxItems": 25,
+                "description": "This plugin accepts at most 25 entries per call."
               },
               "headquartersCountryCode": {
                 "type": ["object", "null"],
@@ -39528,7 +41822,8 @@
                           "items": {
                             "type": "string"
                           },
-                          "maxItems": 25
+                          "maxItems": 25,
+                          "description": "This plugin accepts at most 25 entries per call."
                         },
                         "logo_url": {
                           "type": ["string", "null"]
@@ -39570,7 +41865,8 @@
                           "items": {
                             "type": "string"
                           },
-                          "maxItems": 25
+                          "maxItems": 25,
+                          "description": "This plugin accepts at most 25 entries per call."
                         },
                         "logo_url": {
                           "type": ["string", "null"]
@@ -41256,7 +43552,7 @@
             },
             "minItems": 1,
             "maxItems": 25,
-            "description": "Companies to remove. Uses the same identifier format as add-companies. Up to 10,000 per call."
+            "description": "Companies to remove. Uses the same identifier format as add-companies. This plugin accepts at most 25 entries per call."
           }
         },
         "additionalProperties": false,
@@ -41357,7 +43653,7 @@
             },
             "minItems": 1,
             "maxItems": 25,
-            "description": "People to remove. Uses the same identifier format as add-people. Up to 10,000 per call."
+            "description": "People to remove. Uses the same identifier format as add-people. This plugin accepts at most 25 entries per call."
           }
         },
         "additionalProperties": false,
@@ -41540,7 +43836,7 @@
             },
             "minItems": 0,
             "maxItems": 25,
-            "description": "Replace ALL existing rules with this set. Pass empty array to clear all rules. Omit to leave unchanged. Cannot be used with `addRules`/`removeRuleIds`. Rules marked `isPremium` in GET /tracker/rules make the list bill at a minimum per-entity rate."
+            "description": "Replace ALL existing rules with this set. Pass empty array to clear all rules. Omit to leave unchanged. Cannot be used with `addRules`/`removeRuleIds`. Rules marked `isPremium` in GET /tracker/rules make the list bill at a minimum per-entity rate. This plugin accepts at most 25 entries per call."
           },
           "addRules": {
             "type": ["array", "null"],
@@ -41548,7 +43844,7 @@
               "$ref": "Trackingrules09db9413"
             },
             "maxItems": 25,
-            "description": "Add rules to the existing set without removing others. The total active rules on the list (existing + added) must not exceed the per-list cap. Cannot be used with `trackingRules`."
+            "description": "Add rules to the existing set without removing others. The total active rules on the list (existing + added) must not exceed the per-list cap. Cannot be used with `trackingRules`. This plugin accepts at most 25 entries per call."
           },
           "removeRuleIds": {
             "type": ["array", "null"],
@@ -41729,7 +44025,7 @@
             },
             "minItems": 0,
             "maxItems": 25,
-            "description": "Replace ALL existing rules with this set. Pass empty array to clear all rules. Omit to leave unchanged. Cannot be used with `addRules`/`removeRuleIds`. Rules marked `isPremium` in GET /tracker/rules make the list bill at a minimum per-entity rate."
+            "description": "Replace ALL existing rules with this set. Pass empty array to clear all rules. Omit to leave unchanged. Cannot be used with `addRules`/`removeRuleIds`. Rules marked `isPremium` in GET /tracker/rules make the list bill at a minimum per-entity rate. This plugin accepts at most 25 entries per call."
           },
           "addRules": {
             "type": ["array", "null"],
@@ -41737,7 +44033,7 @@
               "$ref": "Trackingrules25a10eed"
             },
             "maxItems": 25,
-            "description": "Add rules to the existing set without removing others. The total active rules on the list (existing + added) must not exceed the per-list cap. Cannot be used with `trackingRules`."
+            "description": "Add rules to the existing set without removing others. The total active rules on the list (existing + added) must not exceed the per-list cap. Cannot be used with `trackingRules`. This plugin accepts at most 25 entries per call."
           },
           "removeRuleIds": {
             "type": ["array", "null"],
@@ -79799,22 +82095,13 @@
       "required": ["kind"]
     },
     "School1ac681ba": {
-      "type": [
-        "object",
-        "null"
-      ],
+      "type": ["object", "null"],
       "properties": {
         "exact": {
-          "type": [
-            "object",
-            "null"
-          ],
+          "type": ["object", "null"],
           "properties": {
             "anyOf": {
-              "type": [
-                "array",
-                "null"
-              ],
+              "type": ["array", "null"],
               "items": {
                 "oneOf": [
                   {
@@ -79822,19 +82109,14 @@
                     "properties": {
                       "identifier": {
                         "type": "string",
-                        "enum": [
-                          "domain"
-                        ]
+                        "enum": ["domain"]
                       },
                       "domain": {
                         "type": "string",
                         "pattern": "^(https?:\\/\\/)?([a-zA-Z0-9-]+\\.)+[a-zA-Z]{2,}(\\/.*)?$"
                       }
                     },
-                    "required": [
-                      "identifier",
-                      "domain"
-                    ],
+                    "required": ["identifier", "domain"],
                     "additionalProperties": false
                   },
                   {
@@ -79842,9 +82124,7 @@
                     "properties": {
                       "identifier": {
                         "type": "string",
-                        "enum": [
-                          "linkedin-url"
-                        ]
+                        "enum": ["linkedin-url"]
                       },
                       "linkedin_url": {
                         "type": "string",
@@ -79852,10 +82132,7 @@
                         "pattern": "^https:\\/\\/(www\\.)?linkedin\\.com\\/company\\/[a-zA-Z0-9-]+\\/?.*$"
                       }
                     },
-                    "required": [
-                      "identifier",
-                      "linkedin_url"
-                    ],
+                    "required": ["identifier", "linkedin_url"],
                     "additionalProperties": false
                   },
                   {
@@ -79863,19 +82140,14 @@
                     "properties": {
                       "identifier": {
                         "type": "string",
-                        "enum": [
-                          "linkedin-org-id"
-                        ]
+                        "enum": ["linkedin-org-id"]
                       },
                       "org_id": {
                         "type": "string",
                         "pattern": "^[0-9]+$"
                       }
                     },
-                    "required": [
-                      "identifier",
-                      "org_id"
-                    ],
+                    "required": ["identifier", "org_id"],
                     "additionalProperties": false
                   },
                   {
@@ -79883,81 +82155,49 @@
                     "properties": {
                       "identifier": {
                         "type": "string",
-                        "enum": [
-                          "advanced"
-                        ]
+                        "enum": ["advanced"]
                       },
                       "linkedin_id": {
-                        "type": [
-                          "string",
-                          "null"
-                        ]
+                        "type": ["string", "null"]
                       },
                       "li_org_id": {
                         "type": "string",
                         "minLength": 1
                       },
                       "preferred_name": {
-                        "type": [
-                          "string",
-                          "null"
-                        ]
+                        "type": ["string", "null"]
                       },
                       "names": {
-                        "type": [
-                          "array",
-                          "null"
-                        ],
+                        "type": ["array", "null"],
                         "items": {
                           "type": "string"
                         }
                       },
                       "linkedin_primary_slug": {
-                        "type": [
-                          "string",
-                          "null"
-                        ]
+                        "type": ["string", "null"]
                       },
                       "domains": {
-                        "type": [
-                          "array",
-                          "null"
-                        ],
+                        "type": ["array", "null"],
                         "items": {
                           "type": "string"
                         }
                       },
                       "logo_url": {
-                        "type": [
-                          "string",
-                          "null"
-                        ]
+                        "type": ["string", "null"]
                       },
                       "source": {
-                        "type": [
-                          "string",
-                          "null"
-                        ],
-                        "enum": [
-                          "csv",
-                          null
-                        ]
+                        "type": ["string", "null"],
+                        "enum": ["csv", null]
                       }
                     },
-                    "required": [
-                      "identifier",
-                      "li_org_id"
-                    ],
+                    "required": ["identifier", "li_org_id"],
                     "additionalProperties": false
                   }
                 ]
               }
             },
             "noneOf": {
-              "type": [
-                "array",
-                "null"
-              ],
+              "type": ["array", "null"],
               "items": {
                 "oneOf": [
                   {
@@ -79965,19 +82205,14 @@
                     "properties": {
                       "identifier": {
                         "type": "string",
-                        "enum": [
-                          "domain"
-                        ]
+                        "enum": ["domain"]
                       },
                       "domain": {
                         "type": "string",
                         "pattern": "^(https?:\\/\\/)?([a-zA-Z0-9-]+\\.)+[a-zA-Z]{2,}(\\/.*)?$"
                       }
                     },
-                    "required": [
-                      "identifier",
-                      "domain"
-                    ],
+                    "required": ["identifier", "domain"],
                     "additionalProperties": false
                   },
                   {
@@ -79985,9 +82220,7 @@
                     "properties": {
                       "identifier": {
                         "type": "string",
-                        "enum": [
-                          "linkedin-url"
-                        ]
+                        "enum": ["linkedin-url"]
                       },
                       "linkedin_url": {
                         "type": "string",
@@ -79995,10 +82228,7 @@
                         "pattern": "^https:\\/\\/(www\\.)?linkedin\\.com\\/company\\/[a-zA-Z0-9-]+\\/?.*$"
                       }
                     },
-                    "required": [
-                      "identifier",
-                      "linkedin_url"
-                    ],
+                    "required": ["identifier", "linkedin_url"],
                     "additionalProperties": false
                   },
                   {
@@ -80006,19 +82236,14 @@
                     "properties": {
                       "identifier": {
                         "type": "string",
-                        "enum": [
-                          "linkedin-org-id"
-                        ]
+                        "enum": ["linkedin-org-id"]
                       },
                       "org_id": {
                         "type": "string",
                         "pattern": "^[0-9]+$"
                       }
                     },
-                    "required": [
-                      "identifier",
-                      "org_id"
-                    ],
+                    "required": ["identifier", "org_id"],
                     "additionalProperties": false
                   },
                   {
@@ -80026,71 +82251,42 @@
                     "properties": {
                       "identifier": {
                         "type": "string",
-                        "enum": [
-                          "advanced"
-                        ]
+                        "enum": ["advanced"]
                       },
                       "linkedin_id": {
-                        "type": [
-                          "string",
-                          "null"
-                        ]
+                        "type": ["string", "null"]
                       },
                       "li_org_id": {
                         "type": "string",
                         "minLength": 1
                       },
                       "preferred_name": {
-                        "type": [
-                          "string",
-                          "null"
-                        ]
+                        "type": ["string", "null"]
                       },
                       "names": {
-                        "type": [
-                          "array",
-                          "null"
-                        ],
+                        "type": ["array", "null"],
                         "items": {
                           "type": "string"
                         }
                       },
                       "linkedin_primary_slug": {
-                        "type": [
-                          "string",
-                          "null"
-                        ]
+                        "type": ["string", "null"]
                       },
                       "domains": {
-                        "type": [
-                          "array",
-                          "null"
-                        ],
+                        "type": ["array", "null"],
                         "items": {
                           "type": "string"
                         }
                       },
                       "logo_url": {
-                        "type": [
-                          "string",
-                          "null"
-                        ]
+                        "type": ["string", "null"]
                       },
                       "source": {
-                        "type": [
-                          "string",
-                          "null"
-                        ],
-                        "enum": [
-                          "csv",
-                          null
-                        ]
+                        "type": ["string", "null"],
+                        "enum": ["csv", null]
                       }
                     },
-                    "required": [
-                      "identifier",
-                      "li_org_id"
-                    ],
+                    "required": ["identifier", "li_org_id"],
                     "additionalProperties": false
                   }
                 ]
@@ -80100,25 +82296,16 @@
           "additionalProperties": false
         },
         "nameKeywords": {
-          "type": [
-            "object",
-            "null"
-          ],
+          "type": ["object", "null"],
           "properties": {
             "anyOf": {
-              "type": [
-                "array",
-                "null"
-              ],
+              "type": ["array", "null"],
               "items": {
                 "type": "string"
               }
             },
             "noneOf": {
-              "type": [
-                "array",
-                "null"
-              ],
+              "type": ["array", "null"],
               "items": {
                 "type": "string"
               }
@@ -80127,22 +82314,13 @@
           "additionalProperties": false
         },
         "properties": {
-          "type": [
-            "object",
-            "null"
-          ],
+          "type": ["object", "null"],
           "properties": {
             "country": {
-              "type": [
-                "object",
-                "null"
-              ],
+              "type": ["object", "null"],
               "properties": {
                 "anyOf": {
-                  "type": [
-                    "array",
-                    "null"
-                  ],
+                  "type": ["array", "null"],
                   "items": {
                     "type": "string",
                     "enum": [
@@ -80450,10 +82628,7 @@
                   }
                 },
                 "noneOf": {
-                  "type": [
-                    "array",
-                    "null"
-                  ],
+                  "type": ["array", "null"],
                   "items": {
                     "type": "string",
                     "enum": [
@@ -92029,6 +94204,408 @@
           "type": ["boolean", "null"]
         }
       }
+    },
+    "Candidates4288ba13": {
+      "type": "object",
+      "properties": {
+        "platform": {
+          "type": "string",
+          "enum": [
+            "TWITTER",
+            "LINKEDIN",
+            "INSTAGRAM",
+            "FACEBOOK",
+            "TIKTOK",
+            "YOUTUBE",
+            "THREADS",
+            "PINTEREST",
+            "BLUESKY",
+            "TWITCH",
+            "ASK_FM",
+            "STEAM",
+            "MEDIUM",
+            "YELP",
+            "TRIPADVISOR",
+            "DISCORD",
+            "OTHER"
+          ],
+          "description": "The social media platform this candidate is for."
+        },
+        "handle": {
+          "type": "string",
+          "description": "The handle or username on that platform, without any @ prefix (e.g. 'karpathy')."
+        },
+        "profileUrl": {
+          "type": ["string", "null"],
+          "description": "Full URL to the profile on that platform (e.g. 'https://x.com/karpathy')."
+        },
+        "displayName": {
+          "type": ["string", "null"],
+          "description": "The display name shown on the profile."
+        },
+        "bio": {
+          "type": ["string", "null"],
+          "description": "Profile bio or description."
+        },
+        "location": {
+          "type": ["string", "null"],
+          "description": "Location as displayed on the profile."
+        },
+        "followerCount": {
+          "type": ["integer", "null"],
+          "minimum": 0,
+          "description": "Number of followers on that platform."
+        },
+        "isVerified": {
+          "type": ["boolean", "null"],
+          "description": "Whether the account is verified on that platform."
+        },
+        "confidenceOutOf10": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10,
+          "description": "Confidence score from 0 to 10. Higher scores indicate a stronger match."
+        },
+        "rationale": {
+          "type": ["string", "null"],
+          "description": "The AI reasoning for why this profile was selected as the best match."
+        }
+      },
+      "required": ["platform", "handle", "confidenceOutOf10"]
+    },
+    "Data0fdd76d7": {
+      "type": "object",
+      "properties": {
+        "fullName": {
+          "type": "string",
+          "description": "The full name of the person this result corresponds to."
+        },
+        "customerProvidedId": {
+          "type": ["string", "null"],
+          "description": "The external ID echoed back from the input for joining results to your original dataset."
+        },
+        "outcome": {
+          "type": ["string", "null"],
+          "enum": [
+            "FOUND_CANDIDATES",
+            "NO_CANDIDATES_FOUND",
+            "INSUFFICIENT_INFORMATION",
+            null
+          ],
+          "description": "Overall outcome: FOUND_CANDIDATES if at least one profile was found, NO_CANDIDATES_FOUND if the search returned nothing, INSUFFICIENT_INFORMATION if there was not enough input to search."
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "$ref": "Candidates4288ba13"
+          },
+          "description": "The best-match profiles found, one per platform. Empty if no confident matches were found."
+        },
+        "errorMessage": {
+          "type": ["string", "null"],
+          "description": "Error message if the lookup failed for this person. Null on success."
+        }
+      },
+      "required": ["fullName", "candidates"]
+    },
+    "Datadc3e727e": {
+      "type": "object",
+      "properties": {
+        "postId": {
+          "type": "string"
+        },
+        "author": {
+          "type": ["object", "null"],
+          "properties": {
+            "linkedinUrl": {
+              "type": ["string", "null"]
+            },
+            "name": {
+              "type": ["string", "null"]
+            },
+            "profilePicture": {
+              "type": ["string", "null"]
+            },
+            "linkedinSlug": {
+              "type": ["string", "null"]
+            },
+            "entityUrn": {
+              "type": ["string", "null"]
+            },
+            "linkedinId": {
+              "type": ["number", "null"]
+            }
+          }
+        },
+        "postedAt": {
+          "type": ["object", "null"],
+          "properties": {
+            "noLaterThan": {
+              "type": ["string", "null"]
+            },
+            "noEarlierThan": {
+              "type": ["string", "null"]
+            }
+          }
+        },
+        "engagement": {
+          "$ref": "Engagementf541b6f3"
+        },
+        "imageUrls": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "string"
+          }
+        },
+        "postUrl": {
+          "type": ["string", "null"]
+        },
+        "video": {
+          "type": ["object", "null"],
+          "properties": {
+            "videoUrl": {
+              "type": ["string", "null"]
+            },
+            "thumbnailUrl": {
+              "type": ["string", "null"]
+            }
+          }
+        },
+        "caption": {
+          "type": ["string", "null"]
+        },
+        "subText": {
+          "type": ["string", "null"]
+        },
+        "resharedPost": {
+          "$ref": "Resharedpost94e947b0"
+        },
+        "resharedBy": {
+          "type": ["object", "null"],
+          "properties": {
+            "linkedinUrl": {
+              "type": ["string", "null"]
+            },
+            "name": {
+              "type": ["string", "null"]
+            },
+            "profilePicture": {
+              "type": ["string", "null"]
+            },
+            "linkedinSlug": {
+              "type": ["string", "null"]
+            },
+            "entityUrn": {
+              "type": ["string", "null"]
+            },
+            "linkedinId": {
+              "type": ["number", "null"]
+            }
+          },
+          "description": "The profile or company page that reposted this post. Null when the post was published by the feed's owner rather than reposted."
+        }
+      },
+      "required": ["postId"]
+    },
+    "Engagementf541b6f3": {
+      "type": ["object", "null"],
+      "properties": {
+        "numComments": {
+          "type": ["number", "null"]
+        },
+        "numShares": {
+          "type": ["number", "null"]
+        },
+        "numReactions": {
+          "type": ["number", "null"]
+        },
+        "reactionsByType": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "object",
+            "properties": {
+              "numReactions": {
+                "type": ["number", "null"]
+              },
+              "reactionType": {
+                "type": ["string", "null"],
+                "enum": [
+                  "LIKE",
+                  "LOVE",
+                  "INSIGHTFUL",
+                  "CELEBRATE",
+                  "SUPPORT",
+                  "FUNNY",
+                  "CURIOUS",
+                  null
+                ],
+                "description": "One of LinkedIn's reaction types. These match the tooltips on LinkedIn's reaction buttons; for instance, 'Like' is the blue thumbs-up. CURIOUS is LinkedIn's retired 'Curious' reaction, still present on older posts."
+              }
+            }
+          }
+        }
+      }
+    },
+    "Person8583c31f": {
+      "type": "object",
+      "properties": {
+        "customerProvidedId": {
+          "type": ["string", "null"],
+          "description": "Your external ID for this person, echoed back in the response for joining results to your dataset."
+        },
+        "inputType": {
+          "type": "string",
+          "enum": ["manual"]
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "description": "The full name of the person to look up."
+        },
+        "company": {
+          "type": ["string", "null"],
+          "minLength": 1,
+          "description": "Current company, used to disambiguate common names."
+        },
+        "jobTitle": {
+          "type": ["string", "null"],
+          "minLength": 1,
+          "description": "Current job title."
+        },
+        "workEmail": {
+          "type": ["string", "null"],
+          "description": "Work email address."
+        },
+        "linkedinUrl": {
+          "type": ["string", "null"],
+          "description": "LinkedIn profile URL for additional context (e.g. https://www.linkedin.com/in/karpathy)."
+        }
+      },
+      "required": ["inputType", "fullName"],
+      "additionalProperties": false
+    },
+    "Profilepostslivefetchoutputa9bfbea0": {
+      "type": "object",
+      "properties": {
+        "output": {
+          "type": "object",
+          "properties": {
+            "data": {
+              "type": "array",
+              "items": {
+                "$ref": "Datadc3e727e"
+              }
+            },
+            "cursor": {
+              "type": ["string", "null"]
+            }
+          },
+          "required": ["data"]
+        },
+        "chargeInfo": {
+          "$ref": "Chargeinfo502431e3"
+        },
+        "warnings": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "object",
+            "properties": {
+              "field": {
+                "type": "string",
+                "description": "Full path to extraneous field (e.g., 'searchParams.ExtraField')"
+              },
+              "message": {
+                "type": "string",
+                "description": "Warning message"
+              }
+            },
+            "required": ["field", "message"]
+          },
+          "description": "Warnings about extraneous fields in request"
+        },
+        "advice": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "string"
+          },
+          "description": "Tips, recommendations, and suggestions for using this API effectively."
+        }
+      },
+      "required": ["output", "chargeInfo"],
+      "additionalProperties": false
+    },
+    "Resharedpost94e947b0": {
+      "type": ["object", "null"],
+      "properties": {
+        "postId": {
+          "type": "string"
+        },
+        "author": {
+          "type": ["object", "null"],
+          "properties": {
+            "linkedinUrl": {
+              "type": ["string", "null"]
+            },
+            "name": {
+              "type": ["string", "null"]
+            },
+            "profilePicture": {
+              "type": ["string", "null"]
+            },
+            "linkedinSlug": {
+              "type": ["string", "null"]
+            },
+            "entityUrn": {
+              "type": ["string", "null"]
+            },
+            "linkedinId": {
+              "type": ["number", "null"]
+            }
+          }
+        },
+        "postedAt": {
+          "type": ["object", "null"],
+          "properties": {
+            "noLaterThan": {
+              "type": ["string", "null"]
+            },
+            "noEarlierThan": {
+              "type": ["string", "null"]
+            }
+          }
+        },
+        "engagement": {
+          "$ref": "Engagementf541b6f3"
+        },
+        "imageUrls": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "string"
+          }
+        },
+        "postUrl": {
+          "type": ["string", "null"]
+        },
+        "video": {
+          "type": ["object", "null"],
+          "properties": {
+            "videoUrl": {
+              "type": ["string", "null"]
+            },
+            "thumbnailUrl": {
+              "type": ["string", "null"]
+            }
+          }
+        },
+        "caption": {
+          "type": ["string", "null"]
+        },
+        "subText": {
+          "type": ["string", "null"]
+        }
+      },
+      "required": ["postId"]
     }
   }
 }

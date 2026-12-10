@@ -4,6 +4,8 @@
 // make every declared field optional and nullable. Zod preserves additional
 // response fields at runtime. Regenerate rather than edit.
 
+import type { FileOutput } from 'corsair/http';
+
 export type FiberAiJsonValue =
 	| null
 	| boolean
@@ -23,6 +25,10 @@ export const FIBERAI_OPERATION_IDS = [
 	'agenticSearch.multiSourceSearch',
 	'agenticSearch.nlpSearchParse',
 	'agenticSearch.slushieRun',
+	'aiResearch.domainLookupPolling',
+	'aiResearch.domainLookupTrigger',
+	'aiResearch.pollLocalBusinessSearch',
+	'aiResearch.startLocalBusinessSearch',
 	'apiKey.getAllApiKeys',
 	'apiKey.getCurrentApiKey',
 	'apiKey.resetApiKeyUsage',
@@ -108,6 +114,13 @@ export const FIBERAI_OPERATION_IDS = [
 	'kitchenSink.kitchenSinkBulkProfile',
 	'kitchenSink.kitchenSinkCompany',
 	'kitchenSink.kitchenSinkProfile',
+	'linkedinActivity.companyPostsLiveFetch',
+	'linkedinActivity.postCommentsLiveFetch',
+	'linkedinActivity.postReactionsLiveFetch',
+	'linkedinActivity.postSearchByKeywords',
+	'linkedinActivity.profileCommentsLiveFetch',
+	'linkedinActivity.profilePostsLiveFetch',
+	'linkedinActivity.profileReactionsLiveFetch',
 	'liveFetch.companyLiveEnrich',
 	'liveFetch.pollBatchLiveEnrich',
 	'liveFetch.profileLiveEnrich',
@@ -146,6 +159,11 @@ export const FIBERAI_OPERATION_IDS = [
 	'search.peopleSearchCount',
 	'search.quickCompanyResolve',
 	'search.quickPersonResolve',
+	'socialMediaLookup.socialMediaLookupBatchPolling',
+	'socialMediaLookup.socialMediaLookupBatchTrigger',
+	'socialMediaLookup.socialMediaLookupPolling',
+	'socialMediaLookup.socialMediaLookupTrigger',
+	'socialMediaLookup.twitterHandleToLinkedinUrl',
 	'stealth.stealthFoundersCount',
 	'stealth.stealthFoundersSearch',
 	'tracker.addTrackerCompanies',
@@ -5523,6 +5541,22 @@ export type FiberAiPeople790e7b58Input = {
 	linkedinSlug?: string | null;
 	/** The person's unique identifier from their Crunchbase URL — e.g. `bill-gates` in https://www.crunchbase.com/person/bill-gates. The full URL is accepted too. When a LinkedIn identifier is also given, the LinkedIn identifier decides who is tracked. */
 	crunchbaseSlug?: string | null;
+};
+
+export type FiberAiPerson8583c31fInput = {
+	/** Your external ID for this person, echoed back in the response for joining results to your dataset. */
+	customerProvidedId?: string | null;
+	inputType: 'manual';
+	/** The full name of the person to look up. */
+	fullName: string;
+	/** Current company, used to disambiguate common names. */
+	company?: string | null;
+	/** Current job title. */
+	jobTitle?: string | null;
+	/** Work email address. */
+	workEmail?: string | null;
+	/** LinkedIn profile URL for additional context (e.g. https://www.linkedin.com/in/karpathy). */
+	linkedinUrl?: string | null;
 };
 
 export type FiberAiPersonAddedRoleInput = {
@@ -13283,6 +13317,29 @@ export type FiberAiBestfundinground969484a0 = {
 	post_money_valuation_usd?: number | null;
 } | null;
 
+export type FiberAiCandidates4288ba13 = {
+	/** The social media platform this candidate is for. */
+	platform?: string | null;
+	/** The handle or username on that platform, without any @ prefix (e.g. 'karpathy'). */
+	handle?: string | null;
+	/** Full URL to the profile on that platform (e.g. 'https://x.com/karpathy'). */
+	profileUrl?: string | null;
+	/** The display name shown on the profile. */
+	displayName?: string | null;
+	/** Profile bio or description. */
+	bio?: string | null;
+	/** Location as displayed on the profile. */
+	location?: string | null;
+	/** Number of followers on that platform. */
+	followerCount?: number | null;
+	/** Whether the account is verified on that platform. */
+	isVerified?: boolean | null;
+	/** Confidence score from 0 to 10. Higher scores indicate a stronger match. */
+	confidenceOutOf10?: number | null;
+	/** The AI reasoning for why this profile was selected as the best match. */
+	rationale?: string | null;
+};
+
 export type FiberAiCertificationChange = {
 	/** Certification title */
 	title?: string | null;
@@ -15327,6 +15384,19 @@ export type FiberAiCurrentjobsc3517b1f = {
 	}> | null;
 } | null;
 
+export type FiberAiData0fdd76d7 = {
+	/** The full name of the person this result corresponds to. */
+	fullName?: string | null;
+	/** The external ID echoed back from the input for joining results to your original dataset. */
+	customerProvidedId?: string | null;
+	/** Overall outcome: FOUND_CANDIDATES if at least one profile was found, NO_CANDIDATES_FOUND if the search returned nothing, INSUFFICIENT_INFORMATION if there was not enough input to search. */
+	outcome?: string | null;
+	/** The best-match profiles found, one per platform. Empty if no confident matches were found. */
+	candidates?: Array<FiberAiCandidates4288ba13> | null;
+	/** Error message if the lookup failed for this person. Null on success. */
+	errorMessage?: string | null;
+};
+
 export type FiberAiData17ae5d11 = {
 	articles?: Array<{
 		id?: string | null;
@@ -15474,6 +15544,41 @@ export type FiberAiData17ae5d11 = {
 	has_phone_on_file?: boolean | null;
 	detailed_education?: Array<FiberAiDetailededucationfdba6c44> | null;
 	detailed_work_experiences?: Array<FiberAiDetailedworkexperiencesad5d7bf4> | null;
+};
+
+export type FiberAiDatadc3e727e = {
+	postId?: string | null;
+	author?: {
+		linkedinUrl?: string | null;
+		name?: string | null;
+		profilePicture?: string | null;
+		linkedinSlug?: string | null;
+		entityUrn?: string | null;
+		linkedinId?: number | null;
+	} | null;
+	postedAt?: {
+		noLaterThan?: string | null;
+		noEarlierThan?: string | null;
+	} | null;
+	engagement?: FiberAiEngagementf541b6f3 | null;
+	imageUrls?: Array<string> | null;
+	postUrl?: string | null;
+	video?: {
+		videoUrl?: string | null;
+		thumbnailUrl?: string | null;
+	} | null;
+	caption?: string | null;
+	subText?: string | null;
+	resharedPost?: FiberAiResharedpost94e947b0 | null;
+	/** The profile or company page that reposted this post. Null when the post was published by the feed's owner rather than reposted. */
+	resharedBy?: {
+		linkedinUrl?: string | null;
+		name?: string | null;
+		profilePicture?: string | null;
+		linkedinSlug?: string | null;
+		entityUrn?: string | null;
+		linkedinId?: number | null;
+	} | null;
 };
 
 export type FiberAiDegreecbb21471 = {
@@ -15754,6 +15859,17 @@ export type FiberAiEndpoints22861b48 = {
 	/** When the endpoint was last updated (ISO 8601). */
 	updatedAt?: string | null;
 };
+
+export type FiberAiEngagementf541b6f3 = {
+	numComments?: number | null;
+	numShares?: number | null;
+	numReactions?: number | null;
+	reactionsByType?: Array<{
+		numReactions?: number | null;
+		/** One of LinkedIn's reaction types. These match the tooltips on LinkedIn's reaction buttons; for instance, 'Like' is the blue thumbs-up. CURIOUS is LinkedIn's retired 'Curious' reaction, still present on older posts. */
+		reactionType?: string | null;
+	}> | null;
+} | null;
 
 export type FiberAiExactcompanyv21838fb91 = {
 	identifier?: string | null;
@@ -17829,6 +17945,23 @@ export type FiberAiProfile07fb4a35 = {
 	}> | null;
 };
 
+export type FiberAiProfilepostslivefetchoutputa9bfbea0 = {
+	output?: {
+		data?: Array<FiberAiDatadc3e727e> | null;
+		cursor?: string | null;
+	} | null;
+	chargeInfo?: FiberAiChargeinfo502431e3 | null;
+	/** Warnings about extraneous fields in request */
+	warnings?: Array<{
+		/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+		field?: string | null;
+		/** Warning message */
+		message?: string | null;
+	}> | null;
+	/** Tips, recommendations, and suggestions for using this API effectively. */
+	advice?: Array<string> | null;
+};
+
 /** Search parameters for people search. */
 export type FiberAiProfilesearchparams56736421 = {
 	country3LetterCode?: {
@@ -18479,6 +18612,31 @@ export type FiberAiRescheduletrackercompanylistoutput54aefadb = {
 	/** Tips, recommendations, and suggestions for using this API effectively. */
 	advice?: Array<string> | null;
 };
+
+export type FiberAiResharedpost94e947b0 = {
+	postId?: string | null;
+	author?: {
+		linkedinUrl?: string | null;
+		name?: string | null;
+		profilePicture?: string | null;
+		linkedinSlug?: string | null;
+		entityUrn?: string | null;
+		linkedinId?: number | null;
+	} | null;
+	postedAt?: {
+		noLaterThan?: string | null;
+		noEarlierThan?: string | null;
+	} | null;
+	engagement?: FiberAiEngagementf541b6f3 | null;
+	imageUrls?: Array<string> | null;
+	postUrl?: string | null;
+	video?: {
+		videoUrl?: string | null;
+		thumbnailUrl?: string | null;
+	} | null;
+	caption?: string | null;
+	subText?: string | null;
+} | null;
 
 export type FiberAiRevealedEmail = {
 	/** Work email address */
@@ -19423,6 +19581,83 @@ export type FiberAiOperationInputs = {
 		getDetailedEducation?: boolean | null;
 		/** Whether to include deep details about each work experience item, like the company's LinkedIn URL, website, location, etc. That'll be put in the detailedWorkExperience array. This slows down the API call, so only enable this if you need it. Only applies when the result type is people; ignored for… */
 		getDetailedWorkExperience?: boolean | null;
+	};
+	'aiResearch.domainLookupPolling': {
+		/** The ID of the domain agent run returned by the trigger endpoint. */
+		domainAgentRunId: string;
+		/** The cursor from where to start fetching the next page of results. Provide the `nextCursor` from the previous response to continue from there. */
+		cursor?: string | null;
+		/** The number of results to fetch per page. */
+		pageSize?: number;
+	};
+	'aiResearch.domainLookupTrigger': {
+		/** A descriptor of what the companies have in common (e.g. "British freight brokers" or "YC startups"). Helps disambiguate companies with similar names. */
+		overAllContext: string;
+		/** List of companies to look up. Max 400 companies can be provided at a time. */
+		companyInfo: Array<{
+			/** The name of the company. */
+			name: string;
+			/** The domain of the company if already known (e.g. 'example.com'). If provided and findEmailDomains is true, the agent will skip domain search and only find email domains. Else if not provided, the agent will search for the domain. */
+			domain?: string | null;
+			/** The country where the company is based. Provide full country name (e.g. United Kingdom) or ISO 3166-1 alpha-3 code (e.g. GBR) */
+			country?: string | null;
+			/** The state where the company is based. Provide full state name (e.g. California) or code (e.g. CA). */
+			state?: string | null;
+			/** The city where the company is located. */
+			city?: string | null;
+			/** The street address of the company. */
+			address?: string | null;
+			/** Whether to find the email domains of the company. */
+			findEmailDomains?: boolean;
+			/** Any other disambiguating information or identifiers for the company, such as "YC startup" or "Italian airline" */
+			otherContext?: string | null;
+			/** A description of the company, such as what it does or its industry focus. */
+			description?: string | null;
+		}>;
+	};
+	'aiResearch.pollLocalBusinessSearch': {
+		/** Research run ID of the local business search */
+		researchRunId: string;
+		/** The number of results to return per page */
+		pageSize?: number;
+		/** A pagination cursor returned from a previous search response. Use this to fetch the next page of results. If this is null, then the first page of results will be returned. */
+		cursor?: string | null;
+	};
+	'aiResearch.startLocalBusinessSearch': {
+		/** The companies to search for. */
+		companies: Array<{
+			/** The name of the company to search for. */
+			companyName: string;
+			/** The website URL of the company. */
+			companyWebsite?: string | null;
+			/** The city where the company is located. */
+			companyCity?: string | null;
+			/** The state where the company is located. */
+			companyState?: string | null;
+			/** The country of the company. */
+			companyCountryName?: string | null;
+			/** The ISO 3166-1 alpha-2 country code. */
+			companyCountryCode?: string | null;
+			/** The address of the company. */
+			companyAddress?: string | null;
+			/** Additional context about the company. Helps distinguish between companies with similar names. */
+			context?: string | null;
+		}>;
+		/** Job titles to search for at each company (e.g. ['CEO', 'Owner']). Omit or null to skip person search. */
+		jobTitles?: Array<string> | null;
+		/** If true, only match the same role with different wording (e.g. CEO = Chief Executive Officer). Rejects different roles even if senior/similar (e.g. CEO ≠ Chairman). */
+		strictJobTitleMatch?: boolean;
+		/** Controls which contact data to fetch for all companies in this payload. */
+		contactPreferences?: {
+			/** Fetch emails found on the company website */
+			companyEmails?: boolean;
+			/** Fetch phone numbers found on the company website */
+			companyPhones?: boolean;
+			/** Fetch work/personal emails of people found via job title search */
+			personEmails?: boolean;
+			/** Fetch phone numbers of people found via job title search */
+			personPhones?: boolean;
+		};
 	};
 	'apiKey.getAllApiKeys': {
 		/** Include revoked keys in the results. Defaults to false, returning only active keys. */
@@ -22756,6 +22991,62 @@ export type FiberAiOperationInputs = {
 		getDetailedEducation?: boolean | null;
 		/** When true, returns detailed_work_experiences[] with company_details (domains, preferred_name, linkedin_primary_slug, li_org_id, employee_count_consensus, revenue_estimate) for each work experience. Use this to get company domains, size, and revenue for a person. */
 		getDetailedWorkExperience?: boolean | null;
+	};
+	'linkedinActivity.companyPostsLiveFetch': {
+		/** Company identifier can be either a LinkedIn company slug/url (e.g., 'microsoft' or 'https://www.linkedin.com/company/microsoft') or a numeric linkedin organization ID (e.g., '1035') */
+		identifier: string;
+		/** Pagination cursor for fetching additional pages of posts */
+		cursor?: string | null;
+	};
+	'linkedinActivity.postCommentsLiveFetch': {
+		/** You can get LinkedIn posts from the Profile or Company Posts endpoints. (e.g., 'urn:li:activity:7123456789012345678' or 'urn:li:ugcPost:7391650829398675456') */
+		contentId: string;
+		/** Pagination cursor for fetching additional pages of posts */
+		cursor?: string | null;
+		/** When true, also returns the LinkedIn users @-mentioned (tagged) inside each comment. This might be slower so only enable it if needed. */
+		includeTaggedUsers?: boolean | null;
+	};
+	'linkedinActivity.postReactionsLiveFetch': {
+		/** You can get LinkedIn posts from the Profile or Company Posts endpoints. (e.g., 'urn:li:activity:7123456789012345678' or 'urn:li:ugcPost:7391650829398675456') */
+		contentId: string;
+		/** Type of reaction to fetch. If null, all reactions will be fetched. */
+		reactionType?:
+			| 'LIKE'
+			| 'LOVE'
+			| 'INSIGHTFUL'
+			| 'CELEBRATE'
+			| 'SUPPORT'
+			| 'FUNNY'
+			| 'CURIOUS'
+			| null;
+		/** Pagination cursor for fetching additional pages of posts */
+		cursor?: string | null;
+	};
+	'linkedinActivity.postSearchByKeywords': {
+		/** Boolean keyword query for LinkedIn posts. Use at most 5 AND/OR/NOT operators in total; operators inside quoted phrases don't count. See the endpoint description for syntax. */
+		keywords: string;
+		/** Filter posts by how recently they were published. Omit to search posts from any time. Windows longer than a month can return fewer posts per page. */
+		recency?: 'Day' | 'Week' | 'Month' | 'Quarter' | 'HalfYear' | 'Year' | null;
+		/** Pagination cursor for fetching additional pages of posts */
+		cursor?: string | null;
+	};
+	'linkedinActivity.profileCommentsLiveFetch': {
+		/** Identifier can be a profile's LinkedIn slug (e.g. 'williamhgates' from <linkedin.com/in/williamhgates>), a Sales Navigator URN (e.g. 'ACwAAA.....'), or a full LinkedIn URL (e.g. 'https://www.linkedin.com/in/williamhgates/') */
+		identifier: string;
+		/** Pagination cursor for fetching additional pages of comments */
+		cursor?: string | null;
+	};
+	'linkedinActivity.profilePostsLiveFetch': {
+		/** Identifier can be a profile's LinkedIn slug (e.g. 'williamhgates' from <linkedin.com/in/williamhgates>), a Sales Navigator URN (e.g. 'ACwAAA.....'), or a full LinkedIn URL (e.g. 'https://www.linkedin.com/in/williamhgates/') */
+		identifier: string;
+		/** Pagination cursor for fetching additional pages of posts */
+		cursor?: string | null;
+	};
+	'linkedinActivity.profileReactionsLiveFetch': {
+		/** Identifier can be a profile's LinkedIn slug (e.g. 'williamhgates' from <linkedin.com/in/williamhgates>), a Sales Navigator URN (e.g. 'ACwAAA.....'), or a full LinkedIn URL (e.g. 'https://www.linkedin.com/in/williamhgates/') */
+		identifier: string;
+		/** Pagination cursor for fetching additional pages of reactions */
+		cursor?: string | null;
 	};
 	'liveFetch.companyLiveEnrich': {
 		type: 'slug' | 'orgId' | 'liUrl';
@@ -28409,6 +28700,75 @@ export type FiberAiOperationInputs = {
 			  }
 		>;
 	};
+	'socialMediaLookup.socialMediaLookupBatchPolling': {
+		/** The ID of the batch run returned by the batch trigger endpoint. */
+		runId: string;
+		/** Token from the previous response to fetch the next page. Omit for the first page. */
+		nextPageToken?: string | null;
+		/** Number of results to return per page (default 50, max 100). */
+		pageSize?: number;
+	};
+	'socialMediaLookup.socialMediaLookupBatchTrigger': {
+		/** Optional context about this batch to help disambiguation (e.g. 'AI startup founders'). Applied to all people in the batch. */
+		overallContext?: string | null;
+		/** Which social media platforms to search. Defaults to Twitter/X. */
+		platforms?: Array<'TWITTER' | 'INSTAGRAM'>;
+		/** Array of people to look up (1-100). Each person can be identified by LinkedIn URL, LinkedIn user ID, or manual name+context. */
+		people: Array<
+			| {
+					/** Your external ID for this person, echoed back in the response for joining results to your dataset. */
+					customerProvidedId?: string | null;
+					inputType: 'linkedinUrl';
+					/** LinkedIn profile URL, slug, or entity URN (e.g. https://www.linkedin.com/in/karpathy or just 'karpathy'). */
+					linkedinUrl: string;
+			  }
+			| {
+					/** Your external ID for this person, echoed back in the response for joining results to your dataset. */
+					customerProvidedId?: string | null;
+					inputType: 'linkedinUserId';
+					/** LinkedIn numeric user ID for this person. */
+					linkedinUserId: string;
+			  }
+			| FiberAiPerson8583c31fInput
+		>;
+	};
+	'socialMediaLookup.socialMediaLookupPolling': {
+		/** The ID of the social media finder run returned by the trigger endpoint. */
+		socialMediaFinderRunId: string;
+		/** Cursor from the previous response to fetch the next page. Omit for the first page. */
+		cursor?: string | null;
+		/** Number of results to return per page. */
+		pageSize?: number;
+	};
+	'socialMediaLookup.socialMediaLookupTrigger': {
+		/** Optional context about the person to help disambiguation (e.g. "AI researcher at OpenAI"). Useful for common names. Max 1000 characters. */
+		overallContext?: string | null;
+		/** Which social media platforms to search. Defaults to Twitter. Supported: TWITTER, INSTAGRAM. */
+		platforms?: Array<'TWITTER' | 'INSTAGRAM'>;
+		/** The person to look up. */
+		person:
+			| {
+					/** Your external ID for this person, echoed back in the response for joining results to your dataset. */
+					customerProvidedId?: string | null;
+					inputType: 'linkedinUrl';
+					/** LinkedIn profile URL, slug, or entity URN (e.g. https://www.linkedin.com/in/karpathy or just 'karpathy'). */
+					linkedinUrl: string;
+			  }
+			| {
+					/** Your external ID for this person, echoed back in the response for joining results to your dataset. */
+					customerProvidedId?: string | null;
+					inputType: 'linkedinUserId';
+					/** LinkedIn numeric user ID for this person. */
+					linkedinUserId: string;
+			  }
+			| FiberAiPerson8583c31fInput;
+	};
+	'socialMediaLookup.twitterHandleToLinkedinUrl': {
+		/** Twitter/X handle to look up. Accepts a bare handle with or without a leading '@' (e.g. 'elonmusk', '@elonmusk'), or a full X/Twitter profile URL (e.g. 'https://x.com/elonmusk', 'twitter.com/@elonmusk'). */
+		handle: string;
+		/** Optional hint about the person, used to disambiguate common-name handles (e.g. "VC at a16z" or "YC W23 founder"). Improves accuracy on ambiguous handles. Max 1000 characters. */
+		context?: string | null;
+	};
 	'stealth.stealthFoundersCount': {
 		stealthConfig: FiberAiStealthconfig0efbc8d3Input;
 		searchParams?: FiberAiSearchparams4b26e636Input;
@@ -33411,6 +33771,156 @@ export type FiberAiOperationOutputs = {
 		/** Tips, recommendations, and suggestions for using this API effectively. */
 		advice?: Array<string> | null;
 	};
+	'aiResearch.domainLookupPolling': {
+		output?: {
+			status?: string | null;
+			/** The list of companies found along with their rationale and confidence scores. */
+			data?: Array<{
+				/** The name of the company. */
+				companyName?: string | null;
+				/** The best matching domain for the company. Null if no domain was found. */
+				bestDomain?: string | null;
+				/** The email domains of the company. */
+				emailDomains?: Array<{
+					/** The email domain found for the company. Personal email domains are excluded. */
+					emailDomain?: string | null;
+					/** The confidence score for the email domain found (1-10, where 10 is most confident). */
+					confidence?: number | null;
+					/** The rationale for the email domain selection. */
+					rationale?: string | null;
+				}> | null;
+				/** All found domains for the company. */
+				allDomains?: Array<string> | null;
+				/** The confidence score between 0 and 10 denoting the match quality. Higher confidence score means the company has more matching parameters. */
+				confidence?: number | null;
+				/** The reasoning for why the agent chose the given company. */
+				rationale?: string | null;
+			}> | null;
+			/** The pagination cursor for the next page of results. Null if there are no more results. */
+			nextCursor?: string | null;
+			/** Whether there are more results to fetch. */
+			hasMore?: boolean | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'aiResearch.domainLookupTrigger': {
+		output?: {
+			/** The ID of the domain agent run. Provide this to the polling endpoint to get the actual results back. */
+			domainAgentRunId?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'aiResearch.pollLocalBusinessSearch': {
+		output?: {
+			/** Research run ID of the local business search */
+			researchRunId?: string | null;
+			/** Current status of the research run */
+			status?: string | null;
+			/** Progress of the research run */
+			progress?: {
+				/** Number of companies that have been processed so far */
+				completed?: number | null;
+				/** Total number of companies submitted for research */
+				total?: number | null;
+			} | null;
+			/** The Local business agent search result */
+			data?: {
+				observations?: Array<{
+					researchRunId?: string | null;
+					websiteUrls?: Array<string> | null;
+					rationale?: FiberAiJsonValue | null;
+					localBusiness?: {
+						companyName?: string | null;
+						domain?: string | null;
+						city?: string | null;
+						state?: string | null;
+						stateCode?: string | null;
+						countryName?: string | null;
+						country3LetterCode?: string | null;
+						address?: string | null;
+						context?: string | null;
+					} | null;
+					businessEmails?: Array<{
+						emailAddress?: string | null;
+						domain?: string | null;
+					}> | null;
+					businessPhones?: Array<{
+						phoneNumber?: string | null;
+						countryCode?: string | null;
+						countryCallingCode?: number | null;
+					}> | null;
+					socialMediaLinks?: Array<{
+						url?: string | null;
+						platform?: string | null;
+					}> | null;
+					employees?: Array<{
+						name?: string | null;
+						role?: string | null;
+						otherInfo?: FiberAiJsonValue | null;
+						emailAddress?: {
+							emailAddress?: string | null;
+							domain?: string | null;
+						} | null;
+						phoneNumber?: {
+							phoneNumber?: string | null;
+							countryCode?: string | null;
+							countryCallingCode?: number | null;
+						} | null;
+						socialMediaLinks?: Array<{
+							url?: string | null;
+							platform?: string | null;
+						}> | null;
+					}> | null;
+				}> | null;
+			} | null;
+			/** The cursor to use to get the next page of results. If this is null, then there are no more results to fetch */
+			nextCursor?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'aiResearch.startLocalBusinessSearch': {
+		output?: {
+			/** Run ID for the local business agent run. Use this ID to poll the result of the run. */
+			researchRunId?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
 	'apiKey.getAllApiKeys': {
 		output?: {
 			/** Every API key belonging to your organization. */
@@ -35710,6 +36220,259 @@ export type FiberAiOperationOutputs = {
 		/** Tips, recommendations, and suggestions for using this API effectively. */
 		advice?: Array<string> | null;
 	};
+	'linkedinActivity.companyPostsLiveFetch': FiberAiProfilepostslivefetchoutputa9bfbea0;
+	'linkedinActivity.postCommentsLiveFetch': {
+		output?: {
+			data?: Array<{
+				commentary?: string | null;
+				commenter?: {
+					linkedinUrl?: string | null;
+					name?: string | null;
+					profilePicture?: string | null;
+					linkedinSlug?: string | null;
+					entityUrn?: string | null;
+					linkedinId?: number | null;
+				} | null;
+				numReactions?: number | null;
+				numComments?: number | null;
+				reactionsByType?: Array<{
+					numReactions?: number | null;
+					/** One of LinkedIn's reaction types. These match the tooltips on LinkedIn's reaction buttons; for instance, 'Like' is the blue thumbs-up. CURIOUS is LinkedIn's retired 'Curious' reaction, still present on older posts. */
+					reactionType?: string | null;
+				}> | null;
+				createdAt?: string | null;
+				taggedUsers?: Array<{
+					name?: string | null;
+					firstName?: string | null;
+					lastName?: string | null;
+					linkedinUrl?: string | null;
+					linkedinSlug?: string | null;
+					entityUrn?: string | null;
+					linkedinId?: number | null;
+				}> | null;
+				comments?: Array<{
+					commentary?: string | null;
+					commenter?: {
+						linkedinUrl?: string | null;
+						name?: string | null;
+						profilePicture?: string | null;
+						linkedinSlug?: string | null;
+						entityUrn?: string | null;
+						linkedinId?: number | null;
+					} | null;
+					numReactions?: number | null;
+					numComments?: number | null;
+					reactionsByType?: Array<{
+						numReactions?: number | null;
+						/** One of LinkedIn's reaction types. These match the tooltips on LinkedIn's reaction buttons; for instance, 'Like' is the blue thumbs-up. CURIOUS is LinkedIn's retired 'Curious' reaction, still present on older posts. */
+						reactionType?: string | null;
+					}> | null;
+					createdAt?: string | null;
+					taggedUsers?: Array<{
+						name?: string | null;
+						firstName?: string | null;
+						lastName?: string | null;
+						linkedinUrl?: string | null;
+						linkedinSlug?: string | null;
+						entityUrn?: string | null;
+						linkedinId?: number | null;
+					}> | null;
+				}> | null;
+			}> | null;
+			cursor?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'linkedinActivity.postReactionsLiveFetch': {
+		output?: {
+			data?: Array<{
+				/** One of LinkedIn's reaction types. These match the tooltips on LinkedIn's reaction buttons; for instance, 'Like' is the blue thumbs-up. CURIOUS is LinkedIn's retired 'Curious' reaction, still present on older posts. */
+				reactionType?: string | null;
+				reactor?: {
+					userId?: number | null;
+					entityUrn?: string | null;
+					linkedinUrl?: string | null;
+					linkedinSlug?: string | null;
+					profilePicture?: string | null;
+					name?: string | null;
+					headline?: string | null;
+				} | null;
+			}> | null;
+			cursor?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'linkedinActivity.postSearchByKeywords': {
+		output?: {
+			posts?: Array<{
+				postId?: string | null;
+				content?: string | null;
+				postUrl?: string | null;
+				author?: {
+					type?: string | null;
+					name?: string | null;
+					linkedinUrl?: string | null;
+					headline?: string | null;
+					website?: string | null;
+					profilePicture?: string | null;
+				} | null;
+				publishedAt?: string | null;
+				imageUrls?: Array<string> | null;
+				video?: {
+					videoUrl?: string | null;
+					thumbnailUrl?: string | null;
+				} | null;
+				article?: {
+					title?: string | null;
+					subtitle?: string | null;
+					url?: string | null;
+					description?: string | null;
+					imageUrl?: string | null;
+				} | null;
+				originalPostId?: string | null;
+				originalPost?: Record<string, FiberAiJsonValue> | null;
+				resharedBy?: {
+					name?: string | null;
+					linkedinUrl?: string | null;
+				} | null;
+				newsletterUrl?: string | null;
+				newsletterTitle?: string | null;
+				engagement?: {
+					numComments?: number | null;
+					numShares?: number | null;
+					numLikes?: number | null;
+					reactionsByType?: Array<{
+						numReactions?: number | null;
+						/** One of LinkedIn's reaction types. These match the tooltips on LinkedIn's reaction buttons; for instance, 'Like' is the blue thumbs-up. CURIOUS is LinkedIn's retired 'Curious' reaction, still present on older posts. */
+						reactionType?: string | null;
+					}> | null;
+				} | null;
+			}> | null;
+			cursor?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'linkedinActivity.profileCommentsLiveFetch': {
+		output?: {
+			comments?: Array<{
+				commentId?: string | null;
+				content?: string | null;
+				commentedAgo?: string | null;
+				commentedAt?: string | null;
+				commenter?: {
+					linkedinUrl?: string | null;
+					profilePicture?: string | null;
+					linkedinSlug?: string | null;
+					entityUrn?: string | null;
+					linkedinId?: number | null;
+					name?: string | null;
+				} | null;
+				post?: {
+					postUrn?: string | null;
+					postUrl?: string | null;
+					author?: {
+						name?: string | null;
+						linkedinUrl?: string | null;
+						linkedinSlug?: string | null;
+						entityUrn?: string | null;
+						linkedinId?: number | null;
+					} | null;
+					content?: string | null;
+				} | null;
+			}> | null;
+			cursor?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'linkedinActivity.profilePostsLiveFetch': FiberAiProfilepostslivefetchoutputa9bfbea0;
+	'linkedinActivity.profileReactionsLiveFetch': {
+		output?: {
+			reactions?: Array<{
+				reactionId?: string | null;
+				/** One of LinkedIn's reaction types. These match the tooltips on LinkedIn's reaction buttons; for instance, 'Like' is the blue thumbs-up. CURIOUS is LinkedIn's retired 'Curious' reaction, still present on older posts. */
+				type?: string | null;
+				target?: string | null;
+				reactedAgo?: string | null;
+				reactedAt?: string | null;
+				reactor?: {
+					linkedinUrl?: string | null;
+					profilePicture?: string | null;
+					linkedinSlug?: string | null;
+					entityUrn?: string | null;
+					linkedinId?: number | null;
+				} | null;
+				post?: {
+					postUrn?: string | null;
+					postUrl?: string | null;
+					author?: {
+						name?: string | null;
+						linkedinUrl?: string | null;
+						linkedinSlug?: string | null;
+						entityUrn?: string | null;
+						linkedinId?: number | null;
+					} | null;
+					content?: string | null;
+				} | null;
+				comment?: {
+					content?: string | null;
+					author?: {
+						name?: string | null;
+						linkedinUrl?: string | null;
+						linkedinSlug?: string | null;
+						entityUrn?: string | null;
+						linkedinId?: number | null;
+					} | null;
+				} | null;
+			}> | null;
+			cursor?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
 	'liveFetch.companyLiveEnrich': {
 		output?: {
 			/** The enriched company data. A 404 status is returned if the company was not found. */
@@ -37407,6 +38170,128 @@ export type FiberAiOperationOutputs = {
 						optedOut?: boolean | null;
 				  }
 			> | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'socialMediaLookup.socialMediaLookupBatchPolling': {
+		output?: {
+			/** Current status of the batch run. */
+			status?: string | null;
+			/** Summary statistics for the entire batch. */
+			overallStats?: {
+				/** Total number of people in this batch. */
+				totalPeople?: number | null;
+				/** Number of people whose lookup has completed (success or no-match). */
+				numCompleted?: number | null;
+				/** Number of people whose lookup failed (insufficient info, error). */
+				numFailed?: number | null;
+				/** Number of people still being processed. */
+				numRemaining?: number | null;
+			} | null;
+			/** One entry per person on this page. */
+			results?: Array<FiberAiData0fdd76d7> | null;
+			/** Token for the next page of results. Null when there are no more results. */
+			nextPageToken?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'socialMediaLookup.socialMediaLookupBatchTrigger': {
+		output?: {
+			/** The ID of this batch run. Provide to the batch polling endpoint to get results. */
+			runId?: string | null;
+			/** Number of people enqueued for lookup after deduplication. */
+			numPeopleEnqueued?: number | null;
+			/** Number of duplicate people skipped (same LinkedIn profile submitted multiple times). */
+			numDuplicatesSkipped?: number | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'socialMediaLookup.socialMediaLookupPolling': {
+		output?: {
+			/** Current status of the lookup run: pending, in_progress, completed, or failed. */
+			status?: string | null;
+			/** The lookup results for each person in this run. */
+			data?: Array<FiberAiData0fdd76d7> | null;
+			/** Cursor for the next page of results. Null if there are no more results. */
+			nextCursor?: string | null;
+			/** Whether there are more results to fetch. */
+			hasMore?: boolean | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'socialMediaLookup.socialMediaLookupTrigger': {
+		output?: {
+			/** The ID of the social media finder run. Provide this to the polling endpoint to get results. */
+			socialMediaFinderRunId?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'socialMediaLookup.twitterHandleToLinkedinUrl': {
+		output?: {
+			/** LinkedIn profile URL if a match was found, else null. */
+			linkedInUrl?: string | null;
+			/** Match confidence on a 0-10 scale. 0 means no confident match was found; higher values indicate stronger evidence. */
+			confidenceOutOf10?: number | null;
+			/** Short explanation of why this LinkedIn profile was matched. Null for high-confidence direct matches and when no match was found. */
+			rationale?: string | null;
+			/** Public snapshot of the X profile that was used for matching (null if the X profile could not be fetched). */
+			xProfile?: {
+				/** The X handle, echoed from the fetched profile. */
+				handle?: string | null;
+				/** Display name shown on the X profile. Null if the profile has no display name set. */
+				displayName?: string | null;
+				/** Profile bio text. Null if the profile has no bio. */
+				bio?: string | null;
+				/** Location as displayed on the X profile (free-form, not normalized). Null if the user did not set a location. */
+				location?: string | null;
+				/** External URL linked from the X profile (often a personal site or company link). Null if the profile has no external URL. */
+				externalUrl?: string | null;
+			} | null;
 		} | null;
 		chargeInfo?: FiberAiChargeinfo502431e3 | null;
 		/** Warnings about extraneous fields in request */

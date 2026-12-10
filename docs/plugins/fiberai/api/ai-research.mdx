@@ -1,0 +1,552 @@
+---
+title: "Fiber AI API: Ai Research"
+sidebarTitle: "Ai Research"
+description: "Fiber AI API reference for Ai Research: 4 `fiberai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fiber AI API reference](/plugins/fiberai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## domainLookupPolling
+
+`aiResearch.domainLookupPolling`
+
+Poll for the results of a domain lookup task.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.aiResearch.domainLookupPolling({ domainAgentRunId: 'run_example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domainAgentRunId` | `string` | Yes | The ID of the domain agent run returned by the trigger endpoint. |
+| `cursor` | `string \| null` | No | The cursor from where to start fetching the next page of results. Provide the `nextCursor` from the previous response to continue from there. |
+| `pageSize` | `number` | No | The number of results to fetch per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  status?: string | null,
+  data?: {
+    companyName?: string | null,
+    bestDomain?: string | null | null,
+    emailDomains?: {
+      emailDomain?: string | null | null,
+      confidence?: number | null | null,
+      rationale?: string | null | null
+    }[] | null | null,
+    allDomains?: string[] | null | null,
+    confidence?: number | null | null,
+    rationale?: string | null
+  }[] | null,
+  nextCursor?: string | null | null,
+  hasMore?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## domainLookupTrigger
+
+`aiResearch.domainLookupTrigger`
+
+Find a company's domain and email domains using a variety of parameters such as company name, country, state, city, address, other context, and description. NOTE: Estimated time to complete 150 companies is an hour. 3 credits per company. The plugin caps each call at 25 entries. Cost: up to 75 credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fiberai.api.aiResearch.domainLookupTrigger({
+	overAllContext: 'Find the official company domain.',
+	companyInfo: [{ name: 'Acme' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `overAllContext` | `string` | Yes | A descriptor of what the companies have in common (e.g. "British freight brokers" or "YC startups"). Helps disambiguate companies with similar names. |
+| `companyInfo` | `object[]` | Yes | List of companies to look up.  can be provided at a time. This plugin accepts at most 25 entries per call. |
+
+<AccordionGroup>
+<Accordion title="companyInfo full type">
+
+```text
+{
+  name: string,
+  domain?: string | null,
+  country?: string | null,
+  state?: string | null,
+  city?: string | null,
+  address?: string | null,
+  findEmailDomains?: boolean,
+  otherContext?: string | null,
+  description?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  domainAgentRunId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pollLocalBusinessSearch
+
+`aiResearch.pollLocalBusinessSearch`
+
+Poll Local Business Agent search results for a given researchRunId.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.aiResearch.pollLocalBusinessSearch({ researchRunId: 'run_example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `researchRunId` | `string` | Yes | Research run ID of the local business search |
+| `pageSize` | `number` | No | The number of results to return per page |
+| `cursor` | `string \| null` | No | A pagination cursor returned from a previous search response. Use this to fetch the next page of results. If this is null, then the first page of results will be returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  researchRunId?: string | null,
+  status?: string | null,
+  progress?: {
+    completed?: number | null,
+    total?: number | null
+  } | null,
+  data?: {
+    observations?: {
+      researchRunId?: string | null,
+      websiteUrls?: string[] | null,
+      rationale?: any | null,
+      localBusiness?: {
+        companyName?: string | null,
+        domain?: string | null | null,
+        city?: string | null | null,
+        state?: string | null | null,
+        stateCode?: string | null | null,
+        countryName?: string | null | null,
+        country3LetterCode?: string | null | null,
+        address?: string | null | null,
+        context?: string | null | null
+      } | null,
+      businessEmails?: {
+        emailAddress?: string | null,
+        domain?: string | null | null
+      }[] | null,
+      businessPhones?: {
+        phoneNumber?: string | null,
+        countryCode?: string | null | null,
+        countryCallingCode?: number | null | null
+      }[] | null,
+      socialMediaLinks?: {
+        url?: string | null,
+        platform?: string | null
+      }[] | null,
+      employees?: {
+        name?: string | null,
+        role?: string | null | null,
+        otherInfo?: any | null,
+        emailAddress?: {
+          emailAddress?: string | null,
+          domain?: string | null
+        } | null | null,
+        phoneNumber?: {
+          phoneNumber?: string | null,
+          countryCode?: string | null | null,
+          countryCallingCode?: number | null | null
+        } | null | null,
+        socialMediaLinks?: {
+          url?: string | null,
+          platform?: string | null
+        }[] | null
+      }[] | null
+    }[] | null
+  } | null,
+  nextCursor?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startLocalBusinessSearch
+
+`aiResearch.startLocalBusinessSearch`
+
+Search for local businesses and grab contact details. Results are polled asynchronously via the returned researchRunId.  Estimated completion: 1800 seconds. 4 credits per company. The plugin caps each call at 25 entries. Cost: up to 100 credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fiberai.api.aiResearch.startLocalBusinessSearch({
+	companies: [{ companyName: 'Acme', companyCity: 'San Francisco' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companies` | `object[]` | Yes | The companies to search for. This plugin accepts at most 25 entries per call. |
+| `jobTitles` | `string[] \| null` | No | Job titles to search for at each company (e.g. ['CEO', 'Owner']). Omit or null to skip person search. |
+| `strictJobTitleMatch` | `boolean` | No | If true, only match the same role with different wording (e.g. CEO = Chief Executive Officer). Rejects different roles even if senior/similar (e.g. CEO ≠ Chairman). |
+| `contactPreferences` | `object` | No | Controls which contact data to fetch for all companies in this payload. |
+
+<AccordionGroup>
+<Accordion title="companies full type">
+
+```text
+{
+  companyName: string,
+  companyWebsite?: string | null,
+  companyCity?: string | null,
+  companyState?: string | null,
+  companyCountryName?: string | null,
+  companyCountryCode?: string | null,
+  companyAddress?: string | null,
+  context?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="contactPreferences full type">
+
+```text
+{
+  companyEmails?: boolean,
+  companyPhones?: boolean,
+  personEmails?: boolean,
+  personPhones?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  researchRunId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

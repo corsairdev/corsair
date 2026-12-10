@@ -25,8 +25,21 @@ function retryAfterMs(header: string | null) {
 		: undefined;
 }
 
-export function sanitizeResponse(value: unknown): unknown {
-	if (Array.isArray(value)) return value.map(sanitizeResponse);
+export function sanitizeResponse(
+	value: unknown,
+	endpointUrls = false,
+): unknown {
+	if (typeof value === 'string')
+		return value.replace(/https?:\/\/[^\s"'<>]+/g, (link) => {
+			const url = URL.parse(link);
+			return [...(url?.searchParams.keys() ?? [])].some((name) =>
+				/^(?:access_key|token|signature|x-amz-.*)$/i.test(name),
+			)
+				? '[REDACTED]'
+				: link;
+		});
+	if (Array.isArray(value))
+		return value.map((item) => sanitizeResponse(item, endpointUrls));
 	if (typeof value !== 'object' || value === null) return value;
 	return Object.fromEntries(
 		Object.entries(value)
@@ -36,8 +49,20 @@ export function sanitizeResponse(value: unknown): unknown {
 						key,
 					),
 			)
-			.map(([key, item]) => [key, sanitizeResponse(item)]),
+			.map(([key, item]) => [
+				key,
+				endpointUrls && key === 'url' && typeof item === 'string'
+					? maskEndpointUrl(item)
+					: sanitizeResponse(item, endpointUrls),
+			]),
 	);
+}
+
+function maskEndpointUrl(value: string): string {
+	const parsed = URL.parse(value);
+	return parsed && ['http:', 'https:'].includes(parsed.protocol)
+		? `${parsed.origin}/redacted`
+		: '[REDACTED]';
 }
 
 function errorDetails(
@@ -57,7 +82,7 @@ function errorDetails(
 					loc: Array.isArray(error.loc)
 						? error.loc.flatMap<string | number>((part: unknown) =>
 								typeof part === 'string'
-									? [scrub(part)]
+									? [part]
 									: typeof part === 'number'
 										? [part]
 										: [],
@@ -74,7 +99,26 @@ function errorDetails(
 					provider.error_description ??
 					provider.error,
 			);
-	const type = redact(provider.type ?? provider.code ?? nested.code);
+	const type = redact(
+		provider.type ?? provider.code ?? nested.code ?? provider.error,
+	);
+	const billingReason = redact(provider.reason ?? nested.reason);
+	const advice = Array.isArray(provider.advice)
+		? provider.advice.flatMap((value: unknown) => {
+				const safe = redact(value);
+				return safe ? [safe] : [];
+			})
+		: undefined;
+	const alert = asErrorRecord(provider.outOfCreditsAlert);
+	const billMessage = redact(alert.message);
+	const availableCredits =
+		typeof alert.availableCredits === 'number'
+			? alert.availableCredits
+			: undefined;
+	const outOfCreditsAlert =
+		billMessage || availableCredits !== undefined
+			? { message: billMessage, availableCredits }
+			: undefined;
 	const reason =
 		typeof detail === 'string'
 			? detail
@@ -83,7 +127,21 @@ function errorDetails(
 						[error.loc?.join('.'), error.msg].filter(Boolean).join(': '),
 					)
 					.join('; ');
-	return { body: { detail, type }, reason };
+	return {
+		body: { detail, type, reason: billingReason, advice, outOfCreditsAlert },
+		reason: [
+			reason,
+			type ? `(${type})` : undefined,
+			billingReason,
+			billMessage && billMessage !== reason ? billMessage : undefined,
+			availableCredits === undefined
+				? undefined
+				: `Available credits: ${availableCredits}`,
+			...(advice ?? []),
+		]
+			.filter(Boolean)
+			.join(' '),
+	};
 }
 
 function timeoutFor(route: string, input: Record<string, unknown>): number {
@@ -114,6 +172,7 @@ export async function sendFiberAi(
 	query: URLSearchParams,
 	body: Record<string, unknown> | undefined,
 	input: Record<string, unknown>,
+	echoInput: Record<string, unknown>,
 	retryTimedOut: boolean,
 ): Promise<unknown> {
 	if (!key) throw new AuthMissingError('fiberai', 'api_key');
@@ -160,11 +219,16 @@ export async function sendFiberAi(
 		}
 		if (response.ok) {
 			if (response.status === 202 && retryAfter !== undefined) {
-				return { ...asErrorRecord(data), retryAfterSeconds: retryAfter / 1000 };
+				return {
+					...asErrorRecord(
+						sanitizeResponse(data, route.startsWith('/v1/webhooks/endpoints')),
+					),
+					retryAfterSeconds: retryAfter / 1000,
+				};
 			}
-			return sanitizeResponse(data);
+			return sanitizeResponse(data, route.startsWith('/v1/webhooks/endpoints'));
 		}
-		const details = errorDetails(data, key, input);
+		const details = errorDetails(data, key, echoInput);
 		throw new ApiError(
 			{ method, url: route },
 			{
