@@ -126,7 +126,7 @@ it.each([
 	expect(error).toBeInstanceOf(ApiError);
 	expect(error).toMatchObject({
 		status: 403,
-		message: `Enrich Layer HTTP 403: Forbidden: ${description.replace('support@enrichlayer.com', '[REDACTED]')}`,
+		message: `Enrich Layer HTTP 403: Forbidden: ${description}`,
 	});
 	expect(errorHandlers.CREDIT_ERROR.match(error as Error)).toBe(isCreditError);
 	expect(mock).toHaveBeenCalledTimes(1);
@@ -365,4 +365,69 @@ it('keeps status and retry metadata when provider reason text is oversized', asy
 		retryAfter: 91000,
 		body: { description: '[Provider error text exceeded 4096 characters]' },
 	});
+});
+
+it('preserves a v2 OAuth-style error and nested reasons', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json(
+			{
+				error: 'invalid_request',
+				error_description: 'The search filters are not compatible',
+				errors: [
+					{ loc: ['query', 'country'], msg: 'Check the country filter' },
+				],
+			},
+			{ status: 400 },
+		),
+	);
+	await expect(
+		api.companies.search({ country: 'US', page_size: '1' }),
+	).rejects.toMatchObject({
+		status: 400,
+		message:
+			'Enrich Layer HTTP 400: invalid_request: The search filters are not compatible: query.country: Check the country filter',
+		body: {
+			errors: [{ loc: ['query', 'country'], msg: 'Check the country filter' }],
+		},
+	});
+});
+
+it('retains credit numbers and option labels in a provider error', async () => {
+	const description =
+		'You need 5 credits for this request. The extra field must be include or exclude.';
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ description }, { status: 403 }));
+	await expect(
+		api.emails.findPersonal({
+			profile_url: 'https://www.linkedin.com/in/williamhgates/',
+			page_size: '5',
+		} as never),
+	).rejects.toThrow(description);
+});
+
+it('rejects an invalid prose-enum value locally without echoing it', async () => {
+	const mock = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		api.companies.search({
+			type: 'invalid_personal_value',
+			page_size: '1',
+		} as never),
+	).rejects.toThrow(/type: Invalid option/);
+	expect(mock).not.toHaveBeenCalled();
+});
+
+it('does not scrub accepted option labels from vendor guidance', async () => {
+	const description =
+		'extra must be include or exclude. live_fetch=force is not allowed.';
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ description }, { status: 400 }));
+	await expect(
+		api.people.get({
+			profile_url: 'https://www.linkedin.com/in/williamhgates/',
+			extra: 'include',
+			live_fetch: 'force',
+		} as never),
+	).rejects.toThrow(description);
 });

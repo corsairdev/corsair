@@ -111,19 +111,6 @@ function isConstraintOnly(value: unknown): boolean {
 	);
 }
 
-/** The field sets of an `anyOf` made only of `{ required: [...] }` members. */
-// `unknown` because the anyOf list is raw provider JSON Schema.
-function requiredAlternatives(list: unknown): string[][] {
-	if (!Array.isArray(list) || list.length === 0) return [];
-	if (!list.every(isConstraintOnly)) return [];
-	return list.map((member) =>
-		(Array.isArray(member.required) ? member.required : []).filter(
-			// `unknown` because required entries are parsed from provider JSON.
-			(name: unknown): name is string => typeof name === 'string',
-		),
-	);
-}
-
 // `unknown` is necessary because a reference resolves to a provider schema document.
 function resolve(value: unknown): unknown {
 	let current = value;
@@ -380,9 +367,6 @@ function schemaFromOpenApi(
 		} else {
 			const shape: Record<string, z.ZodType> = {};
 			for (const [name, property] of Object.entries(properties)) {
-				// Server-set fields (an id, a sync status) are never part of a request.
-				if (strict && isRecord(property) && property.readOnly === true)
-					continue;
 				const propertySchema = schemaFromOpenApi(property, mode, cache);
 				shape[name] =
 					strict && required.includes(name)
@@ -391,34 +375,9 @@ function schemaFromOpenApi(
 							? propertySchema.optional()
 							: propertySchema.nullish();
 			}
-			// Unknown keys are kept (see SchemaMode), except in a request object the
-			// spec closes with `additionalProperties: false`.
-			let objectSchema =
-				strict && value.additionalProperties === false
-					? z.object(shape).strict()
-					: z.object(shape).passthrough();
-			// `anyOf: [{required: [a]}, {required: [b]}]` on a request: at least one
-			// of those fields must be set.
-			const alternatives = strict ? requiredAlternatives(value.anyOf) : [];
-			if (alternatives.length > 0) {
-				objectSchema = objectSchema.superRefine((input, ctx) => {
-					const given = input as Record<string, unknown>;
-					const met = alternatives.some((names) =>
-						names.every(
-							(name) => given[name] !== undefined && given[name] !== null,
-						),
-					);
-					if (!met) {
-						ctx.addIssue({
-							code: 'custom',
-							message: `EnrichLayer needs at least one of: ${alternatives
-								.map((names) => names.join(' + '))
-								.join(', ')}`,
-						});
-					}
-				});
-			}
-			schema = objectSchema;
+			schema = strict
+				? z.object(shape).strict()
+				: z.object(shape).passthrough();
 		}
 	} else {
 		// `unknown` is necessary because the spec leaves this JSON value untyped.
@@ -583,7 +542,7 @@ function lazyRecord(
 export const enrichlayerInputSchemas = lazyRecord(getEnrichLayerInputSchema);
 export const enrichlayerOutputSchemas = lazyRecord(getEnrichLayerOutputSchema);
 
-type FieldLocation = 'query' | 'body';
+type FieldLocation = 'query';
 type InputField = { name: string; in: FieldLocation; wire: string };
 const fieldCache = new Map<string, readonly InputField[]>();
 
@@ -597,9 +556,9 @@ export function enrichlayerInputFields(id: string): readonly InputField[] {
 	const fields = Object.entries(properties).map(
 		([name, property]): InputField => {
 			const location = isRecord(property)
-				? (property['x-corsair-in'] ?? 'body')
-				: 'body';
-			if (location !== 'query' && location !== 'body')
+				? (property['x-corsair-in'] ?? 'query')
+				: 'query';
+			if (location !== 'query')
 				throw new Error('Unsupported input location for ' + id + '.' + name);
 			return { name, in: location, wire: name };
 		},

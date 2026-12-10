@@ -105,7 +105,7 @@ export const enrichlayerEndpointMeta = {
 	'companies.getPicture': {
 		riskLevel: 'read',
 		description:
-			'Cost: 0 credit / successful request. Get the profile picture of a company. Returns profile pictures from cached company profiles.',
+			'Free. Get the profile picture of a company. Returns profile pictures from cached company profiles.',
 	},
 	'companies.resolve': {
 		riskLevel: 'read',
@@ -114,8 +114,7 @@ export const enrichlayerEndpointMeta = {
 	},
 	'companies.resolveId': {
 		riskLevel: 'read',
-		description:
-			'Cost: 0 credit / successful request. Look up the vanity ID of a company by its numeric ID.',
+		description: 'Free. Look up the vanity ID of a company by its numeric ID.',
 	},
 	'companies.search': {
 		riskLevel: 'read',
@@ -124,13 +123,12 @@ export const enrichlayerEndpointMeta = {
 	},
 	'credits.get': {
 		riskLevel: 'read',
-		description:
-			'Cost: 0 credit / successful request. Get your current credit balance.',
+		description: 'Free. Get your current credit balance.',
 	},
 	'emails.checkDisposable': {
 		riskLevel: 'read',
 		description:
-			'Cost: 0 credit / successful request. Check whether an email address belongs to a disposable email service.',
+			'Free. Check whether an email address belongs to a disposable email service.',
 	},
 	'emails.findCandidates': {
 		riskLevel: 'read',
@@ -155,7 +153,7 @@ export const enrichlayerEndpointMeta = {
 	'employees.findByRole': {
 		riskLevel: 'read',
 		description:
-			'Cost: 3 credits / successful request. Returns the profile of a person who most closely matches a specified role in a company. For instance, it can identify the "CTO" of "Apple". The endpoint returns a single result that represents the closest match. Credits are charged on any 200 response, including when no matching profile is found. For a detailed comparison, see the Employee Search Endpoint or the Person Search Endpoint. Enriching the matched profile adds 1 credit.',
+			'Cost: 3 credits / successful request. Returns the profile of a person who most closely matches a specified role in a company. For instance, it can identify the "CTO" of "Apple". The endpoint returns a single result that represents the closest match. Credits are charged on any 200 response, including when no matching profile is found. For a detailed comparison, use employees.search or people.search. Enriching the matched profile adds 1 credit.',
 	},
 	'employees.list': {
 		riskLevel: 'read',
@@ -190,7 +188,7 @@ export const enrichlayerEndpointMeta = {
 	'people.getPicture': {
 		riskLevel: 'read',
 		description:
-			'Cost: 0 credit / successful request. Get the profile picture of a person. Returns profile pictures from cached people profiles.',
+			'Free. Get the profile picture of a person. Returns profile pictures from cached people profiles.',
 	},
 	'people.identify': {
 		riskLevel: 'read',

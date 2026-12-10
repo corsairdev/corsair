@@ -672,13 +672,13 @@ export type EnrichLayerPersonGroup = {
 export type EnrichLayerPersonLookupUrlEnrichResult = {
 	/** The profile URL */
 	url?: string | null;
-	/** A measure of how similar the input name is to the name in the returned profile. Values can range from `0` to `1` , with `0` indicating no similarity and `1` implying high similarity. In cases where a current profile for comparison is not available in our dataset, the result may be `null`. */
+	/** A measure of how similar the input name is to the name in the returned profile. Values can range from `0` to `1` , with `0` indicating no similarity and `1` implying high similarity. In cases where a current profile for comparison is not available in the Enrich Layer dataset, the result may be `null`. */
 	name_similarity_score?: number | null;
-	/** A measure of how similar the input company name/domain is to the name/domain of past or present companies in the returned profile. The score ranges from `0` to `1` , with `0` signifying no similarity and `1` denoting high similarity. If a relevant profile is unavailable in our dataset for… */
+	/** A measure of how similar the input company name/domain is to the name/domain of past or present companies in the returned profile. The score ranges from `0` to `1` , with `0` signifying no similarity and `1` denoting high similarity. If a relevant profile is unavailable in the Enrich Layer dataset for… */
 	company_similarity_score?: number | null;
-	/** A measure of how similar the input title is to the returned profile's past or present titles. Scores vary from `0` to `1` , where `0` means no similarity and `1` indicates high similarity. If a relevant profile for comparison isn't available in our dataset, a `null` result may occur. */
+	/** A measure of how similar the input title is to the returned profile's past or present titles. Scores vary from `0` to `1` , where `0` means no similarity and `1` indicates high similarity. If a relevant profile for comparison isn't available in the Enrich Layer dataset, a `null` result may occur. */
 	title_similarity_score?: number | null;
-	/** A measure of how similar the input location is to the returned profile's current location. The range is from `0` to `1` , with `0` representing no similarity and `1` signifying high similarity. If there isn't a relevant profile in our dataset for comparison, the score might be `null`. */
+	/** A measure of how similar the input location is to the returned profile's current location. The range is from `0` to `1` , with `0` representing no similarity and `1` signifying high similarity. If there isn't a relevant profile in the Enrich Layer dataset for comparison, the score might be `null`. */
 	location_similarity_score?: number | null;
 	profile?: EnrichLayerPersonEndpointResponse | null;
 	/** ISO 8601 timestamp since the enriched profile was last retrieved. */
@@ -836,7 +836,7 @@ export type EnrichLayerReverseEmailUrlEnrichResult = {
 	/** Returns the Facebook Profile URL that belongs to this email address. */
 	facebook_profile_url?: string | null;
 	url?: string | null;
-	/** This metric quantifies the degree of resemblance between the queried profile and the retrieved one. Scores range from `0` (no similarity) to `1` (high similarity). In the event that our dataset lacks a pertinent profile for comparison, the assigned score might be `null`. */
+	/** This metric quantifies the degree of resemblance between the queried profile and the retrieved one. Scores range from `0` (no similarity) to `1` (high similarity). In the event that the Enrich Layer dataset lacks a pertinent profile for comparison, the assigned score might be `null`. */
 	similarity_score?: number | null;
 	backwards_compatibility_notes?: string | null;
 	profile?: EnrichLayerPersonEndpointResponse | null;
@@ -947,7 +947,15 @@ export type EnrichLayerOperationInputs = {
 		/** Filter companies based in cities matching the provided search expression. */
 		city?: string;
 		/** Filter companies of the provided type. Possible values: * `EDUCATIONAL`: Educational Institution * `GOVERNMENT_AGENCY`: Government Agency * `NON_PROFIT` : Nonprofit * `PARTNERSHIP` : Partnership * `PRIVATELY_HELD` : Privately Held * `PUBLIC_COMPANY` : Public Company * `SELF_EMPLOYED` :… */
-		type?: string;
+		type?:
+			| 'EDUCATIONAL'
+			| 'GOVERNMENT_AGENCY'
+			| 'NON_PROFIT'
+			| 'PARTNERSHIP'
+			| 'PRIVATELY_HELD'
+			| 'PUBLIC_COMPANY'
+			| 'SELF_EMPLOYED'
+			| 'SELF_OWNED';
 		/** Filter companies with a follower count of **more than** this value. */
 		follower_count_min?: string;
 		/** Filter companies with a follower count **less than** this value. */
@@ -961,7 +969,13 @@ export type EnrichLayerOperationInputs = {
 		/** Filter companies that have a speciality that matches the provided search expression. Please note that we use the spelling `specialities` rather than `specialties` in this document. */
 		specialities?: string;
 		/** Filter companies based on their employee count category. This parameter will take precedence over `employee_count_min` and `employee_count_max` parameters. The valid values are: - `custom` (default): uses `employee_count_min` and `employee_count_max` parameters - `startup`: 1-10 employees -… */
-		employee_count_category?: string;
+		employee_count_category?:
+			| 'custom'
+			| 'startup'
+			| 'small'
+			| 'medium'
+			| 'large'
+			| 'enterprise';
 		/** Filter companies with **at most** this many employees. */
 		employee_count_max?: string;
 		/** Filter companies with **at least** this many employees. */
@@ -1070,7 +1084,7 @@ export type EnrichLayerOperationInputs = {
 		/** Sort employees by recency. Valid values are: * `recently-joined` - Sort employees by their join date. The most recent employee is on the top of the list. * `recently-left` - Sort employees by their departure date. The most recent employee who had just left is on the top of this list. * `oldest`… */
 		sort_by?: 'none' | 'recently-joined' | 'recently-left' | 'oldest';
 		/** Enable support for Company Profile URLs with numerical IDs. This parameter accepts the following values: - `false` (default value) - Will not resolve numerical IDs. - `true` - Enable support for Company Profile URLs with numerical IDs. Costs an extra `2` credit on top of the base cost of the… */
-		resolve_numeric_id?: string;
+		resolve_numeric_id?: 'false' | 'true';
 		/** The cursor for fetching the next page of results. Take the value of the `after` query parameter from the `next_page` URL of the previous response. */
 		after?: string;
 	};
@@ -1086,7 +1100,7 @@ export type EnrichLayerOperationInputs = {
 		/** Get the full profile of employees instead of only their profile urls. The completed page includes enriched profiles. The valid values are: * `skip` (default): lists employee's profile url * `enrich`: lists full profile of employees Calling this API endpoint with this parameter would add `1`… */
 		enrich_profiles?: 'skip' | 'enrich';
 		/** Enable support for Company Profile URLs with numerical IDs. This parameter accepts the following values: - `false` (default value) - Will not resolve numerical IDs. - `true` - Enable support for Company Profile URLs with numerical IDs. Costs an extra `2` credit on top of the base cost of the… */
-		resolve_numeric_id?: string;
+		resolve_numeric_id?: 'false' | 'true';
 	};
 	'jobs.count': {
 		/** The nature of the job. It accepts the following 7 case-insensitive values only: - `full-time` - `part-time` - `contract` - `internship` - `temporary` - `volunteer` - `anything` (default) */
@@ -1101,7 +1115,7 @@ export type EnrichLayerOperationInputs = {
 		geo_id?: string;
 		/** The keyword to search for. */
 		keyword?: string;
-		/** The `search_id` of the company. You can get the `search_id` of a company via Company Profile API. */
+		/** The `search_id` of the company. You can get the `search_id` of a company from companies.get. */
 		search_id?: string;
 	};
 	'jobs.get': {
@@ -1121,7 +1135,7 @@ export type EnrichLayerOperationInputs = {
 		geo_id?: string;
 		/** The keyword to search for. */
 		keyword?: string;
-		/** The `search_id` of the company. You can get the `search_id` of a company via Company Profile API. */
+		/** The `search_id` of the company. You can get the `search_id` of a company from companies.get. */
 		search_id?: string;
 		/** The token for fetching the next page of results. Take the value of the `pagination` query parameter from the `next_page_api_url` of the previous response. */
 		pagination?: string;
@@ -1189,7 +1203,7 @@ export type EnrichLayerOperationInputs = {
 		company_domain: string;
 		/** First name of the user */
 		first_name: string;
-		/** Controls whether the API endpoint performs similarity comparisons between the input parameters and the results or simply returns the closest match. For instance, if you are searching for a person named "Jane Smith", and the closest result we have is "Tom Garcia", our similarity checks will… */
+		/** Controls whether the API endpoint performs similarity comparisons between the input parameters and the results or simply returns the closest match. For instance, if you are searching for a person named "Jane Smith", and the closest result we have is "Tom Garcia", Enrich Layer similarity checks will… */
 		similarity_checks?: 'include' | 'skip';
 		/** Enrich the result with a cached profile of the lookup result. The valid values are: * `skip` (default): do not enrich the results with cached profile data * `enrich`: enriches the result with cached profile data Calling this API endpoint with this parameter would add 1 credit. If you require… */
 		enrich_profile?: 'skip' | 'enrich';
@@ -1274,7 +1288,15 @@ export type EnrichLayerOperationInputs = {
 		/** Filter people who are currently working at a company based in a city matching the provided search expression. */
 		current_company_city?: string;
 		/** Filter people who are currently working at a company of the provided type. Possible values: * `EDUCATIONAL`: Educational Institution * `GOVERNMENT_AGENCY`: Government Agency * `NON_PROFIT` : Nonprofit * `PARTNERSHIP` : Partnership * `PRIVATELY_HELD` : Privately Held * `PUBLIC_COMPANY` : Public… */
-		current_company_type?: string;
+		current_company_type?:
+			| 'EDUCATIONAL'
+			| 'GOVERNMENT_AGENCY'
+			| 'NON_PROFIT'
+			| 'PARTNERSHIP'
+			| 'PRIVATELY_HELD'
+			| 'PUBLIC_COMPANY'
+			| 'SELF_EMPLOYED'
+			| 'SELF_OWNED';
 		/** Filter people who are currently working at a company with a follower count of **more than** this value. */
 		current_company_follower_count_min?: string;
 		/** Filter people who are currently working at a company with a follower count **less than** this value. */
@@ -1286,7 +1308,13 @@ export type EnrichLayerOperationInputs = {
 		/** Filter people who are currently working at a company with a specialty matching the provided search expression. Please note that we use the spelling `specialities` rather than `specialties` in this document. */
 		current_company_specialities?: string;
 		/** Filter people who are currently working at a company in this employee count category. This parameter will take precedence over `current_company_employee_count_min` and `current_company_employee_count_max` parameters. The valid values are: - `custom` (default): uses… */
-		current_company_employee_count_category?: string;
+		current_company_employee_count_category?:
+			| 'custom'
+			| 'startup'
+			| 'small'
+			| 'medium'
+			| 'large'
+			| 'enterprise';
 		/** Filter people who are currently working at a company with **at least** this many employees. */
 		current_company_employee_count_min?: string;
 		/** Filter people who are currently working at a company with **at most** this many employees. */

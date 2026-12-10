@@ -367,7 +367,7 @@ await corsair.enrichlayer.api.companies.get({ url: 'https://www.linkedin.com/com
 
 `companies.getPicture`
 
-Cost: 0 credit / successful request. Get the profile picture of a company. Returns profile pictures from cached company profiles.
+Free. Get the profile picture of a company. Returns profile pictures from cached company profiles.
 
 **Risk:** `read`
 
@@ -576,7 +576,7 @@ await corsair.enrichlayer.api.companies.resolve({ company_domain: 'accenture.com
 
 `companies.resolveId`
 
-Cost: 0 credit / successful request. Look up the vanity ID of a company by its numeric ID.
+Free. Look up the vanity ID of a company by its numeric ID.
 
 **Risk:** `read`
 
@@ -621,14 +621,14 @@ await corsair.enrichlayer.api.companies.search({ country: 'US', industry: 'techn
 | `country` | `string` | No | Filter companies with an office based in this country. This parameter accepts a case-insensitive [Alpha-2 ISO3166 country code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2). |
 | `region` | `string` | No | Filter companies with an office based in this region. A “region” in this context means “state,” “province,” or similar political division, depending on what country you’re querying. |
 | `city` | `string` | No | Filter companies based in cities matching the provided search expression. |
-| `type` | `string` | No | Filter companies of the provided type. Possible values: * `EDUCATIONAL`: Educational Institution * `GOVERNMENT_AGENCY`: Government Agency * `NON_PROFIT` : Nonprofit * `PARTNERSHIP` : Partnership * `PRIVATELY_HELD` : Privately Held * `PUBLIC_COMPANY` : Public Company * `SELF_EMPLOYED` : Self-Employed * `SELF_OWNED` : Sole Proprietorship |
+| `type` | `EDUCATIONAL \| GOVERNMENT_AGENCY \| NON_PROFIT \| PARTNERSHIP \| PRIVATELY_HELD \| PUBLIC_COMPANY \| SELF_EMPLOYED \| SELF_OWNED` | No | Filter companies of the provided type. Possible values: * `EDUCATIONAL`: Educational Institution * `GOVERNMENT_AGENCY`: Government Agency * `NON_PROFIT` : Nonprofit * `PARTNERSHIP` : Partnership * `PRIVATELY_HELD` : Privately Held * `PUBLIC_COMPANY` : Public Company * `SELF_EMPLOYED` : Self-Employed * `SELF_OWNED` : Sole Proprietorship |
 | `follower_count_min` | `string` | No | Filter companies with a follower count of **more than** this value. |
 | `follower_count_max` | `string` | No | Filter companies with a follower count **less than** this value. |
 | `name` | `string` | No | Filter companies with a name matching the provided search expression. |
-| `industry` | `string` | No | Filter companies belonging to an `industry` that matches the provided search expression. The `industry` attribute, found in a Company profile, describes the primary industry in which the company operates. The value of this attribute is an enumerator. [See the full list of possible values for this attribute](https://enrichlayer.com/docs/guides/industry-values). We also infer a company's industry from various attributes. For example, the primary industry for `https://www.linkedin.com/company/apple` may be `Computers and Electronics Manufacturing`, but we may also classify it under `Software Development`. If you want to filter by the primary industry only, please refer to the `primary_industry` parameter. |
+| `industry` | `string` | No | Filter companies belonging to an `industry` that matches the provided search expression. The `industry` attribute, found in a Company profile, describes the primary industry in which the company operates. The value of this attribute is an enumerator. [See the full list of possible values for this attribute](https://enrichlayer.com/docs/guides/industry-values). Enrich Layer also infers a company's industry from various attributes. For example, the primary industry for `https://www.linkedin.com/company/apple` may be `Computers and Electronics Manufacturing`, but we may also classify it under `Software Development`. If you want to filter by the primary industry only, please refer to the `primary_industry` parameter. |
 | `primary_industry` | `string` | No | Filter companies that has an industry that matches the provided search expression as the primary industry. The `industry` attribute, found in a Company profile, describes the primary industry in which the company operates. The value of this attribute is an enumerator. [See the full list of possible values for this attribute](https://enrichlayer.com/docs/guides/industry-values). |
 | `specialities` | `string` | No | Filter companies that have a speciality that matches the provided search expression. Please note that we use the spelling `specialities` rather than `specialties` in this document. |
-| `employee_count_category` | `string` | No | Filter companies based on their employee count category. This parameter will take precedence over `employee_count_min` and `employee_count_max` parameters. The valid values are: - `custom` (default): uses `employee_count_min` and `employee_count_max` parameters - `startup`: 1-10 employees - `small`: 11-50 employees - `medium`: 51-250 employees - `large`: 251-1000 employees - `enterprise`: 1001+ employees |
+| `employee_count_category` | `custom \| startup \| small \| medium \| large \| enterprise` | No | Filter companies based on their employee count category. This parameter will take precedence over `employee_count_min` and `employee_count_max` parameters. The valid values are: - `custom` (default): uses `employee_count_min` and `employee_count_max` parameters - `startup`: 1-10 employees - `small`: 11-50 employees - `medium`: 51-250 employees - `large`: 251-1000 employees - `enterprise`: 1001+ employees |
 | `employee_count_max` | `string` | No | Filter companies with **at most** this many employees. |
 | `employee_count_min` | `string` | No | Filter companies with **at least** this many employees. |
 | `description` | `string` | No | Filter companies with a description matching the provided search expression. |
@@ -814,7 +814,7 @@ await corsair.enrichlayer.api.companies.search({ country: 'US', industry: 'techn
 
 `credits.get`
 
-Cost: 0 credit / successful request. Get your current credit balance.
+Free. Get your current credit balance.
 
 **Risk:** `read`
 
@@ -841,7 +841,7 @@ await corsair.enrichlayer.api.credits.get({});
 
 `emails.checkDisposable`
 
-Cost: 0 credit / successful request. Check whether an email address belongs to a disposable email service.
+Free. Check whether an email address belongs to a disposable email service.
 
 **Risk:** `read`
 
@@ -1072,7 +1072,7 @@ await corsair.enrichlayer.api.employees.count({ url: 'https://www.linkedin.com/c
 
 `employees.findByRole`
 
-Cost: 3 credits / successful request. Returns the profile of a person who most closely matches a specified role in a company. For instance, it can identify the "CTO" of "Apple". The endpoint returns a single result that represents the closest match. Credits are charged on any 200 response, including when no matching profile is found. For a detailed comparison, see the Employee Search Endpoint or the Person Search Endpoint. Enriching the matched profile adds 1 credit.
+Cost: 3 credits / successful request. Returns the profile of a person who most closely matches a specified role in a company. For instance, it can identify the "CTO" of "Apple". The endpoint returns a single result that represents the closest match. Credits are charged on any 200 response, including when no matching profile is found. For a detailed comparison, use employees.search or people.search. Enriching the matched profile adds 1 credit.
 
 **Risk:** `read`
 
@@ -1370,7 +1370,7 @@ await corsair.enrichlayer.api.employees.list({ url: 'https://www.linkedin.com/co
 | `page_size` | `string` | Yes | Results per request, from 1 to 100. |
 | `employment_status` | `current \| past \| all` | No | Parameter to tell the API to return past or current employees. Valid values are `current`, `past`, and `all`: * `current` (default) : lists current employees * `past` : lists past employees * `all` : lists current & past employees |
 | `sort_by` | `none \| recently-joined \| recently-left \| oldest` | No | Sort employees by recency. Valid values are: * `recently-joined` - Sort employees by their join date. The most recent employee is on the top of the list. * `recently-left` - Sort employees by their departure date. The most recent employee who had just left is on the top of this list. * `oldest` - Returns the oldest employees first. The oldest employee who had joined this company historically is on the top of this list. * `none` - The default value. Do not sort. If this parameter is supplied with a value other than `none`, will add `50` credits to the base cost of the API endpoint regardless number of results returned. It will also add an additional cost of `10` credits per employee returned. |
-| `resolve_numeric_id` | `string` | No | Enable support for Company Profile URLs with numerical IDs. This parameter accepts the following values: - `false` (default value) - Will not resolve numerical IDs. - `true` - Enable support for Company Profile URLs with numerical IDs. Costs an extra `2` credit on top of the base cost of the endpoint. |
+| `resolve_numeric_id` | `false \| true` | No | Enable support for Company Profile URLs with numerical IDs. This parameter accepts the following values: - `false` (default value) - Will not resolve numerical IDs. - `true` - Enable support for Company Profile URLs with numerical IDs. Costs an extra `2` credit on top of the base cost of the endpoint. |
 | `after` | `string` | No | The cursor for fetching the next page of results. Take the value of the `after` query parameter from the `next_page` URL of the previous response. |
 
 
@@ -1630,7 +1630,7 @@ await corsair.enrichlayer.api.employees.search({ company_profile_url: 'https://w
 | `page_size` | `string` | Yes | Results per request, from 1 to 100. |
 | `country` | `string` | No | Limit the result set to the country locality of the profile. For example, set the parameter of `country=us` if you only want profiles from the US. This parameter accepts a case-insensitive [Alpha-2 ISO3166 country code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2). Costs an extra `3` credit per result returned. |
 | `enrich_profiles` | `skip \| enrich` | No | Get the full profile of employees instead of only their profile urls. The completed page includes enriched profiles. The valid values are: * `skip` (default): lists employee's profile url * `enrich`: lists full profile of employees Calling this API endpoint with this parameter would add `1` credit per employee returned. |
-| `resolve_numeric_id` | `string` | No | Enable support for Company Profile URLs with numerical IDs. This parameter accepts the following values: - `false` (default value) - Will not resolve numerical IDs. - `true` - Enable support for Company Profile URLs with numerical IDs. Costs an extra `2` credit on top of the base cost of the endpoint. |
+| `resolve_numeric_id` | `false \| true` | No | Enable support for Company Profile URLs with numerical IDs. This parameter accepts the following values: - `false` (default value) - Will not resolve numerical IDs. - `true` - Enable support for Company Profile URLs with numerical IDs. Costs an extra `2` credit on top of the base cost of the endpoint. |
 
 
 
@@ -1892,7 +1892,7 @@ await corsair.enrichlayer.api.jobs.count({ search_id: '1035' });
 | `flexibility` | `string` | No | The flexibility of the job. It accepts the following 3 case insensitive values only: - `remote` - `on-site` - `hybrid` - `anything` (default) |
 | `geo_id` | `string` | No | The `geo_id` of the location to search for. For example, `92000000` is the `geo_id` of world wide. |
 | `keyword` | `string` | No | The keyword to search for. |
-| `search_id` | `string` | No | The `search_id` of the company. You can get the `search_id` of a company via Company Profile API. |
+| `search_id` | `string` | No | Use the search_id field returned by companies.get. |
 
 
 
@@ -1996,7 +1996,7 @@ await corsair.enrichlayer.api.jobs.list({ search_id: '1035' });
 | `flexibility` | `string` | No | The flexibility of the job. It accepts the following 3 case insensitive values only: - `remote` - `on-site` - `hybrid` - `anything` (default) |
 | `geo_id` | `string` | No | The `geo_id` of the location to search for. For example, `92000000` is the `geo_id` of world wide. |
 | `keyword` | `string` | No | The keyword to search for. |
-| `search_id` | `string` | No | The `search_id` of the company. You can get the `search_id` of a company via Company Profile API. |
+| `search_id` | `string` | No | Use the search_id field returned by companies.get. |
 | `pagination` | `string` | No | The token for fetching the next page of results. Take the value of the `pagination` query parameter from the `next_page_api_url` of the previous response. |
 
 
@@ -2459,7 +2459,7 @@ await corsair.enrichlayer.api.people.get({ profile_url: 'https://www.linkedin.co
 
 `people.getPicture`
 
-Cost: 0 credit / successful request. Get the profile picture of a person. Returns profile pictures from cached people profiles.
+Free. Get the profile picture of a person. Returns profile pictures from cached people profiles.
 
 **Risk:** `read`
 
@@ -2842,7 +2842,7 @@ await corsair.enrichlayer.api.people.resolve({ company_domain: 'gatesfoundation.
 |------|------|----------|-------------|
 | `company_domain` | `string` | Yes | Company name or domain |
 | `first_name` | `string` | Yes | First name of the user |
-| `similarity_checks` | `include \| skip` | No | Controls whether the API endpoint performs similarity comparisons between the input parameters and the results or simply returns the closest match. For instance, if you are searching for a person named "Jane Smith", and the closest result we have is "Tom Garcia", our similarity checks will discard the obviously incorrect result and return `null` instead of a false positive. Include similarity checks to eliminate false positives. However, be aware that this might yield fewer results as false positives are discarded. Credits will still be deducted even if we return `null`. You can choose to skip similarity checks, in which case no credits will be charged if we return `null`. This parameter accepts the following values: * `include` (default) - Perform similarity checks and discard false positives. Credits will be deducted even if we return null . * `skip` - Bypass similarity checks. No credits will be deducted if no results are returned. |
+| `similarity_checks` | `include \| skip` | No | Controls whether the API endpoint performs similarity comparisons between the input parameters and the results or simply returns the closest match. For instance, if you are searching for a person named "Jane Smith", and the closest result we have is "Tom Garcia", Enrich Layer similarity checks will discard the obviously incorrect result and return `null` instead of a false positive. Include similarity checks to eliminate false positives. However, be aware that this might yield fewer results as false positives are discarded. Credits will still be deducted even if we return `null`. You can choose to skip similarity checks, in which case no credits will be charged if we return `null`. This parameter accepts the following values: * `include` (default) - Perform similarity checks and discard false positives. Credits will be deducted even if we return null . * `skip` - Bypass similarity checks. No credits will be deducted if no results are returned. |
 | `enrich_profile` | `skip \| enrich` | No | Enrich the result with a cached profile of the lookup result. The valid values are: * `skip` (default): do not enrich the results with cached profile data * `enrich`: enriches the result with cached profile data Calling this API endpoint with this parameter would add 1 credit. If you require fresh profile data, please chain this API call with the [People Profile Endpoint](https://enrichlayer.com/docs/api/v2/people-api/person-profile) with the `use_cache=if-recent` parameter. |
 | `location` | `string` | No | The location of this user. Name of country, city or state. |
 | `title` | `string` | No | Title that user is holding at his/her current job |
@@ -2855,10 +2855,10 @@ await corsair.enrichlayer.api.people.resolve({ company_domain: 'gatesfoundation.
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `url` | `string \| null \| null` | No | The profile URL |
-| `name_similarity_score` | `number \| null \| null` | No | A measure of how similar the input name is to the name in the returned profile. Values can range from `0` to `1` , with `0` indicating no similarity and `1` implying high similarity. In cases where a current profile for comparison is not available in our dataset, the result may be `null`. |
-| `company_similarity_score` | `number \| null \| null` | No | A measure of how similar the input company name/domain is to the name/domain of past or present companies in the returned profile. The score ranges from `0` to `1` , with `0` signifying no similarity and `1` denoting high similarity. If a relevant profile is unavailable in our dataset for comparison, a `null` score may be returned. |
-| `title_similarity_score` | `number \| null \| null` | No | A measure of how similar the input title is to the returned profile's past or present titles. Scores vary from `0` to `1` , where `0` means no similarity and `1` indicates high similarity. If a relevant profile for comparison isn't available in our dataset, a `null` result may occur. |
-| `location_similarity_score` | `number \| null \| null` | No | A measure of how similar the input location is to the returned profile's current location. The range is from `0` to `1` , with `0` representing no similarity and `1` signifying high similarity. If there isn't a relevant profile in our dataset for comparison, the score might be `null`. |
+| `name_similarity_score` | `number \| null \| null` | No | A measure of how similar the input name is to the name in the returned profile. Values can range from `0` to `1` , with `0` indicating no similarity and `1` implying high similarity. In cases where a current profile for comparison is not available in the Enrich Layer dataset, the result may be `null`. |
+| `company_similarity_score` | `number \| null \| null` | No | A measure of how similar the input company name/domain is to the name/domain of past or present companies in the returned profile. The score ranges from `0` to `1` , with `0` signifying no similarity and `1` denoting high similarity. If a relevant profile is unavailable in the Enrich Layer dataset for comparison, a `null` score may be returned. |
+| `title_similarity_score` | `number \| null \| null` | No | A measure of how similar the input title is to the returned profile's past or present titles. Scores vary from `0` to `1` , where `0` means no similarity and `1` indicates high similarity. If a relevant profile for comparison isn't available in the Enrich Layer dataset, a `null` result may occur. |
+| `location_similarity_score` | `number \| null \| null` | No | A measure of how similar the input location is to the returned profile's current location. The range is from `0` to `1` , with `0` representing no similarity and `1` signifying high similarity. If there isn't a relevant profile in the Enrich Layer dataset for comparison, the score might be `null`. |
 | `profile` | `object \| null` | No | — |
 | `last_updated` | `string \| null \| null` | No | ISO 8601 timestamp since the enriched profile was last retrieved. |
 
@@ -3139,7 +3139,7 @@ await corsair.enrichlayer.api.people.resolveByEmail({ email: 'satya@microsoft.co
 | `twitter_profile_url` | `string \| null \| null` | No | Returns the Twitter Profile URL that belongs to this email address. |
 | `facebook_profile_url` | `string \| null \| null` | No | Returns the Facebook Profile URL that belongs to this email address. |
 | `url` | `string \| null \| null` | No | — |
-| `similarity_score` | `number \| null \| null` | No | This metric quantifies the degree of resemblance between the queried profile and the retrieved one. Scores range from `0` (no similarity) to `1` (high similarity). In the event that our dataset lacks a pertinent profile for comparison, the assigned score might be `null`. |
+| `similarity_score` | `number \| null \| null` | No | This metric quantifies the degree of resemblance between the queried profile and the retrieved one. Scores range from `0` (no similarity) to `1` (high similarity). In the event that the Enrich Layer dataset lacks a pertinent profile for comparison, the assigned score might be `null`. |
 | `backwards_compatibility_notes` | `string \| null \| null` | No | — |
 | `profile` | `object \| null` | No | — |
 | `last_updated` | `string \| null \| null` | No | ISO 8601 timestamp since the enriched profile was last retrieved. |
@@ -3469,13 +3469,13 @@ await corsair.enrichlayer.api.people.search({ country: 'US', current_role_title:
 | `current_company_country` | `string` | No | Filter people who are currently working at a company with an office based in this country. This parameter accepts a case-insensitive [Alpha-2 ISO3166 country code](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2). |
 | `current_company_region` | `string` | No | Filter people who are currently working at a company based in a region matching the provided search expression. |
 | `current_company_city` | `string` | No | Filter people who are currently working at a company based in a city matching the provided search expression. |
-| `current_company_type` | `string` | No | Filter people who are currently working at a company of the provided type. Possible values: * `EDUCATIONAL`: Educational Institution * `GOVERNMENT_AGENCY`: Government Agency * `NON_PROFIT` : Nonprofit * `PARTNERSHIP` : Partnership * `PRIVATELY_HELD` : Privately Held * `PUBLIC_COMPANY` : Public Company * `SELF_EMPLOYED` : Self-Employed * `SELF_OWNED` : Sole Proprietorship |
+| `current_company_type` | `EDUCATIONAL \| GOVERNMENT_AGENCY \| NON_PROFIT \| PARTNERSHIP \| PRIVATELY_HELD \| PUBLIC_COMPANY \| SELF_EMPLOYED \| SELF_OWNED` | No | Filter people who are currently working at a company of the provided type. Possible values: * `EDUCATIONAL`: Educational Institution * `GOVERNMENT_AGENCY`: Government Agency * `NON_PROFIT` : Nonprofit * `PARTNERSHIP` : Partnership * `PRIVATELY_HELD` : Privately Held * `PUBLIC_COMPANY` : Public Company * `SELF_EMPLOYED` : Self-Employed * `SELF_OWNED` : Sole Proprietorship |
 | `current_company_follower_count_min` | `string` | No | Filter people who are currently working at a company with a follower count of **more than** this value. |
 | `current_company_follower_count_max` | `string` | No | Filter people who are currently working at a company with a follower count **less than** this value. |
-| `current_company_industry` | `string` | No | Filter people who are currently working at a company belonging to an `industry` that matches the provided search expression. The `industry` attribute, found in a Company profile, describes the primary industry in which the company operates. The value of this attribute is an enumerator. [See the full list of possible values for this attribute](https://enrichlayer.com/docs/guides/industry-values). We also infer a company's industry from various attributes. For example, the primary industry for `https://www.linkedin.com/company/apple` may be `Computers and Electronics Manufacturing`, but we may also classify it under `Software Development`. If you want to filter by the primary industry only, please refer to the `current_company_primary_industry` parameter. |
+| `current_company_industry` | `string` | No | Filter people who are currently working at a company belonging to an `industry` that matches the provided search expression. The `industry` attribute, found in a Company profile, describes the primary industry in which the company operates. The value of this attribute is an enumerator. [See the full list of possible values for this attribute](https://enrichlayer.com/docs/guides/industry-values). Enrich Layer also infers a company's industry from various attributes. For example, the primary industry for `https://www.linkedin.com/company/apple` may be `Computers and Electronics Manufacturing`, but we may also classify it under `Software Development`. If you want to filter by the primary industry only, please refer to the `current_company_primary_industry` parameter. |
 | `current_company_primary_industry` | `string` | No | Filter people who are currently working at a company belonging to an `industry` that matches the provided search expression. The `industry` attribute, found in a Company profile, describes the primary industry in which the company operates. The value of this attribute is an enumerator. [See the full list of possible values for this attribute](https://enrichlayer.com/docs/guides/industry-values). |
 | `current_company_specialities` | `string` | No | Filter people who are currently working at a company with a specialty matching the provided search expression. Please note that we use the spelling `specialities` rather than `specialties` in this document. |
-| `current_company_employee_count_category` | `string` | No | Filter people who are currently working at a company in this employee count category. This parameter will take precedence over `current_company_employee_count_min` and `current_company_employee_count_max` parameters. The valid values are: - `custom` (default): uses `current_company_employee_count_min` and `current_company_employee_count_max` parameters - `startup`: 1-10 employees - `small`: 11-50 employees - `medium`: 51-250 employees - `large`: 251-1000 employees - `enterprise`: 1001+ employees |
+| `current_company_employee_count_category` | `custom \| startup \| small \| medium \| large \| enterprise` | No | Filter people who are currently working at a company in this employee count category. This parameter will take precedence over `current_company_employee_count_min` and `current_company_employee_count_max` parameters. The valid values are: - `custom` (default): uses `current_company_employee_count_min` and `current_company_employee_count_max` parameters - `startup`: 1-10 employees - `small`: 11-50 employees - `medium`: 51-250 employees - `large`: 251-1000 employees - `enterprise`: 1001+ employees |
 | `current_company_employee_count_min` | `string` | No | Filter people who are currently working at a company with **at least** this many employees. |
 | `current_company_employee_count_max` | `string` | No | Filter people who are currently working at a company with **at most** this many employees. |
 | `current_company_description` | `string` | No | Filter people who are currently working at a company with a description matching the provided search expression. |

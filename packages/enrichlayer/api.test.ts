@@ -1,7 +1,10 @@
 import { createCorsair } from 'corsair/core';
 import { enrichlayer } from './index';
 
-const key = process.env.ENRICHLAYER_API_KEY;
+const key =
+	process.env.CORSAIR_PLUGIN_LIVE === '1'
+		? process.env.ENRICHLAYER_API_KEY
+		: undefined;
 if (!key)
 	process.stderr.write(
 		'Skipping Enrich Layer live tests: ENRICHLAYER_API_KEY is not set\n',

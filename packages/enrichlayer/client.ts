@@ -28,13 +28,56 @@ function readVendorError(
 	key: string,
 	input: Record<string, unknown>,
 ) {
-	const { code, name, description } = asErrorRecord(body);
-	const redact = redactProviderText(key, input);
+	const provider = asErrorRecord(body);
+	const { code, name } = provider;
+	const scrub = redactProviderText(key, input, 'enrichlayer.com');
+	const redact = (value: string) =>
+		value.length > 4096
+			? '[Provider error text exceeded 4096 characters]'
+			: scrub(value);
+	const nested = asErrorRecord(provider.error);
+	const candidates = [
+		provider.description,
+		provider.error_description,
+		provider.message,
+		provider.detail,
+		nested.message,
+		provider.error,
+	];
+	const detail = candidates.find(
+		(value): value is string => typeof value === 'string' && value.length > 0,
+	);
+	const list = Array.isArray(provider.errors)
+		? provider.errors
+		: Array.isArray(provider.detail)
+			? provider.detail
+			: undefined;
+	const errors = list?.slice(0, 20).map((value: unknown) => {
+		const issue = asErrorRecord(value);
+		return {
+			loc: Array.isArray(issue.loc)
+				? issue.loc.filter(
+						(part): part is string | number =>
+							typeof part === 'string' || typeof part === 'number',
+					)
+				: undefined,
+			msg:
+				typeof issue.msg === 'string'
+					? redact(issue.msg)
+					: typeof issue.message === 'string'
+						? redact(issue.message)
+						: undefined,
+			type: typeof issue.type === 'string' ? issue.type : undefined,
+		};
+	});
 	return {
 		code: typeof code === 'number' ? code : undefined,
 		name: typeof name === 'string' ? redact(name) : undefined,
-		description:
-			typeof description === 'string' ? redact(description) : undefined,
+		description: detail ? redact(detail) : undefined,
+		...(typeof provider.error === 'string'
+			? { error: redact(provider.error) }
+			: {}),
+		...(errors?.length ? { errors } : {}),
 	};
 }
 
@@ -96,7 +139,15 @@ export async function getEnrichLayer(
 			cachedProfileAgeSeconds >= 0;
 		if (!v3 && response.status === 403 && !vendor.name && !vendor.description)
 			vendor.description = 'You have run out of credits';
-		const reason = [vendor.name, vendor.description].filter(Boolean).join(': ');
+		const reason = [
+			vendor.name ?? vendor.error,
+			vendor.description,
+			...(vendor.errors ?? []).map(({ loc, msg }) =>
+				[loc?.join('.'), msg].filter(Boolean).join(': '),
+			),
+		]
+			.filter(Boolean)
+			.join(': ');
 		throw new ApiError(
 			{ method: 'GET', url: path },
 			{
