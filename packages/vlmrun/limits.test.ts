@@ -94,8 +94,10 @@ describe('contact details in errors', () => {
 	});
 });
 
-it('returns an exhausted daily quota without attempting another request', async () => {
-	const error = failed(429, undefined, { detail: 'daily limit reached' });
+it('returns the anonymous usage-limit response without attempting another request', async () => {
+	const error = failed(429, undefined, {
+		error: { type: 'usage_limit_exceeded', message: 'Usage limit exceeded.' },
+	});
 	const send = jest.fn().mockRejectedValue(error);
 	await expect(withCappedRateLimitWaits(send, rateLimit)).rejects.toBe(error);
 	expect(send).toHaveBeenCalledTimes(1);

@@ -658,9 +658,14 @@
             "x-corsair-in": "query",
             "type": "string",
             "minLength": 1
+          },
+          "filename": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Workspace filename to retrieve an artifact.",
+            "x-corsair-in": "query"
           }
         },
-        "required": ["object_id"],
         "anyOf": [
           {
             "required": ["session_id"]
@@ -670,6 +675,70 @@
           }
         ],
         "x-corsair-exactly-one": ["session_id", "execution_id"]
+      }
+    },
+    {
+      "id": "artifacts.list",
+      "method": "GET",
+      "path": "/v1/artifacts",
+      "tag": "artifacts",
+      "summary": "List Artifact Metadata",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "session_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Session ID for the artifacts",
+            "x-corsair-in": "query"
+          },
+          "execution_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Execution ID for the artifacts",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          }
+        },
+        "anyOf": [
+          {
+            "required": ["session_id"]
+          },
+          {
+            "required": ["execution_id"]
+          }
+        ],
+        "x-corsair-exactly-one": ["session_id", "execution_id"]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true
       }
     },
     {
@@ -841,7 +910,6 @@
       "summary": "Systemone",
       "request": "json",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -1041,7 +1109,6 @@
       "summary": "Systemone Models",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {}
@@ -1221,7 +1288,6 @@
       "summary": "Embeddings",
       "request": "json",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -2038,7 +2104,6 @@
       "summary": "Chat Completions",
       "request": "json",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -2322,7 +2387,6 @@
       "summary": "Read Completion",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -2345,7 +2409,6 @@
       "summary": "Get File",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -2369,7 +2432,6 @@
       "summary": "Upload File",
       "request": "multipart",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -2397,7 +2459,6 @@
       "summary": "Get Model Detail",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {
@@ -2420,7 +2481,6 @@
       "summary": "List Models",
       "request": "none",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {}
@@ -2991,7 +3051,6 @@
       "summary": "Audio Transcriptions",
       "request": "multipart",
       "response": "json",
-      "singleAttempt": true,
       "input": {
         "type": "object",
         "properties": {

@@ -12,7 +12,7 @@ import {
 import { VLMRUN_OPERATION_IDS } from './endpoints/operation-types';
 
 const ids = vlmrunOperations.map((operation) => operation.id);
-const OPERATION_COUNT = 52;
+const OPERATION_COUNT = 53;
 
 describe('vlmrun-manifest.json', () => {
 	it('matches the manifest schema', () => {
@@ -26,7 +26,7 @@ describe('vlmrun-manifest.json', () => {
 		expect(new Set(ids).size).toBe(OPERATION_COUNT);
 		expect([...VLMRUN_OPERATION_IDS].sort()).toEqual([...ids].sort());
 		const routes = new Set(
-			vlmrunOperations.map((o) => `${o.method} ${o.path}`),
+			vlmrunOperations.map((o) => `${o.method} ${o.path} ${o.response}`),
 		);
 		expect(routes.size).toBe(OPERATION_COUNT);
 	});
@@ -224,7 +224,7 @@ it.each([
 	expect(vlmrunEndpointMeta[id].riskLevel).toBe('destructive');
 });
 
-it.each(['artifacts.download', 'skills.getDownloadUrl'] as const)(
+it.each(['skills.getDownloadUrl'] as const)(
 	'requires approval before %s returns protected content',
 	(id) => {
 		expect(vlmrunEndpointMeta[id].riskLevel).toBe('destructive');

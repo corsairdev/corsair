@@ -521,9 +521,30 @@ export function vlmrunOperationFor(id: string): VlmRunOperationDefinition {
 
 function buildInputSchema(operation: VlmRunOperationDefinition): z.ZodType {
 	const schema = schemaFromOpenApi(operation.input, 'request', new Map());
+	if (operation.id === 'artifacts.download') {
+		return schema.superRefine((input, context) => {
+			if (!isRecord(input)) return;
+			if ((input.object_id === undefined) === (input.filename === undefined)) {
+				context.addIssue({
+					code: 'custom',
+					path: ['object_id'],
+					message: 'Supply exactly one of object_id or filename',
+				});
+			}
+		});
+	}
+
 	if (operation.id === 'skills.create') {
 		return schema.superRefine((input, context) => {
 			if (!isRecord(input) || typeof input.file_id !== 'string') return;
+			if (!input.file_id.trim()) {
+				context.addIssue({
+					code: 'custom',
+					path: ['file_id'],
+					message: 'Supply a nonempty file ID or omit file_id',
+				});
+				return;
+			}
 			for (const field of ['name', 'description'] as const) {
 				const value = input[field];
 				if (typeof value !== 'string' || !value.trim()) {

@@ -307,27 +307,32 @@ describe('errors', () => {
 		expect(JSON.stringify(api.request)).not.toContain(KEY);
 	});
 
-	it('sends a single-attempt request once, even on a 429', async () => {
-		reply(429, { message: 'daily limit reached' });
-		const error = await makeVlmRunRequest(
-			{ key: 'k', options: {} },
-			{ method: 'GET', path: '/openai/models', singleAttempt: true },
-		).catch((e: unknown) => e);
-		expect(error).toBeInstanceOf(ApiError);
-		expect((error as ApiError).status).toBe(429);
-		expect(calls).toHaveLength(1);
-	});
-
-	it('marks every single-attempt route in the manifest', async () => {
-		const operation = vlmrunOperations.find((o) => o.singleAttempt);
-		assert.ok(operation);
-		reply(429, { message: 'daily limit reached' });
-		const error = await endpointFor(operation.id)(
-			ctx(),
-			docs.apiExamples[operation.id]?.args ?? {},
-		).catch((e: unknown) => e);
-		expect((error as ApiError).status).toBe(429);
-		expect(calls).toHaveLength(1);
+	it('honors Retry-After on a documented gateway limit', async () => {
+		const fetch = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				Response.json(
+					{
+						error: {
+							type: 'rate_limit_exceeded',
+							message: 'Rate limit exceeded.',
+							tier: 'authenticated',
+						},
+					},
+					{ status: 429, headers: { 'Retry-After': '0' } },
+				),
+			)
+			.mockResolvedValueOnce(Response.json({ data: [] }));
+		await expect(
+			makeVlmRunRequest(
+				{ key: 'k', options: {} },
+				{
+					method: 'GET',
+					path: '/openai/models',
+				},
+			),
+		).resolves.toEqual({ data: [] });
+		expect(fetch).toHaveBeenCalledTimes(2);
 	});
 
 	it('reads the common error body shapes', () => {

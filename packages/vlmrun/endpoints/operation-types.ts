@@ -25,6 +25,7 @@ export const VLMRUN_OPERATION_IDS = [
 	'agents.listModels',
 	'agents.lookup',
 	'artifacts.download',
+	'artifacts.list',
 	'audio.generate',
 	'chats.list',
 	'chats.listMessages',
@@ -1257,7 +1258,14 @@ export type VlmRunOperationInputs = {
 		/** Execution ID for the artifacts */
 		execution_id?: string | null;
 		/** Object ID to retrieve a single artifact */
-		object_id: string;
+		object_id?: string;
+		filename?: string;
+	};
+	'artifacts.list': {
+		session_id?: string | null;
+		execution_id?: string | null;
+		limit?: number;
+		offset?: number;
 	};
 	'audio.generate': {
 		/** Optional metadata to pass to the model. */
@@ -1778,6 +1786,7 @@ export type VlmRunOperationOutputs = {
 	'agents.listModels': VlmRunModel;
 	'agents.lookup': VlmRunAgentInfoResponse;
 	'artifacts.download': FileOutput;
+	'artifacts.list': Record<string, VlmRunJsonValue>;
 	'audio.generate': VlmRunJsonValue;
 	'chats.list': Array<VlmRunChatThread>;
 	'chats.listMessages': VlmRunChatHistory;

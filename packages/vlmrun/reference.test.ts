@@ -310,3 +310,95 @@ it('rejects multiple artifact IDs and missing file-based skill metadata', async 
 	);
 	expect(fetch).not.toHaveBeenCalled();
 });
+
+it('omits a chat media token and keyed media URLs while retaining ordinary image URLs', async () => {
+	const client = createCorsair({
+		plugins: [vlmrun({ key: 'mock-vlmrun-key' })],
+	}).vlmrun.api;
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({
+			created_at: '2026-12-01T12:00:00Z',
+			updated_at: '2026-12-01T12:00:00Z',
+			media_token: 'mock-session-media',
+			messages: [
+				{
+					role: 'user',
+					content: [
+						{
+							type: 'image_url',
+							image_url: {
+								url: 'https://api.vlm.run/media/one?media_token=mock-session-media',
+							},
+						},
+						{
+							type: 'image_url',
+							image_url: { url: 'https://example.com/two.png' },
+						},
+					],
+				},
+			],
+		}),
+	);
+	const result = await client.chats.listMessages({
+		session_id: 'test-session',
+	});
+	expect(result).not.toHaveProperty('media_token');
+	expect(JSON.stringify(result)).not.toContain('mock-session-media');
+	expect(JSON.stringify(result)).toContain('https://example.com/two.png');
+});
+
+it('keeps the schema vocabulary and vendor validation reason', async () => {
+	const client = createCorsair({
+		plugins: [vlmrun({ key: 'mock-vlmrun-key' })],
+	}).vlmrun.api;
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json(
+			{
+				detail: [
+					{ loc: ['body', 'name'], msg: 'Field required', type: 'missing' },
+					{
+						loc: ['body', 'json_schema'],
+						msg: 'Input should be a valid object type with properties',
+						type: 'value_error',
+					},
+				],
+			},
+			{ status: 422 },
+		),
+	);
+	await expect(
+		client.skills.create({
+			prompt: 'Extract invoice fields.',
+			json_schema: {
+				type: 'object',
+				properties: { invoice: { type: 'string' } },
+				required: ['invoice'],
+			},
+		}),
+	).rejects.toThrow(
+		'name: Field required; json_schema: Input should be a valid object type with properties',
+	);
+});
+
+it('lists artifacts from an execution with the documented pagination query', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({
+			items: [],
+			limit: 20,
+			offset: 40,
+		}),
+	);
+	const client = createCorsair({
+		plugins: [vlmrun({ key: 'mock-vlmrun-key' })],
+	}).vlmrun.api;
+	await expect(
+		client.artifacts.list({
+			execution_id: 'exec_example',
+			limit: 20,
+			offset: 40,
+		}),
+	).resolves.toEqual({ items: [], limit: 20, offset: 40 });
+	expect(fetch.mock.calls[0]?.[0]).toBe(
+		'https://api.vlm.run/v1/artifacts?execution_id=exec_example&limit=20&offset=40',
+	);
+});

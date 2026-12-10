@@ -12,7 +12,7 @@ pnpm add @corsair-dev/vlmrun
 
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
-| `agentChat.create` | `vlmrun.api.agentChat.create` | `destructive` | Handle chat completion requests. Supports both authenticated and public (unauthenticated) requests. Guest users are limited to the playground UI path at $0.50/day per IP and browser fingerprint. Authenticated free users are not subject to a daily chat cap after they sign in. |
+| `agentChat.create` | `vlmrun.api.agentChat.create` | `destructive` | Run an agent chat completion. Billing depends on the model and token usage. Priority requests cost 1.8 times the standard rate when selected. |
 | `agentExecutions.create` | `vlmrun.api.agentExecutions.create` | `destructive` | Start a paid execution of a selected agent with a prompt and any referenced files. |
 | `agentExecutions.get` | `vlmrun.api.agentExecutions.get` | `read` | Get agent execution by ID. |
 | `agentExecutions.list` | `vlmrun.api.agentExecutions.list` | `read` | Get all agent executions for the user organization with pagination. |
@@ -21,13 +21,14 @@ pnpm add @corsair-dev/vlmrun
 | `agents.list` | `vlmrun.api.agents.list` | `read` | List the configured agents accessible to your organization. |
 | `agents.listModels` | `vlmrun.api.agents.listModels` | `read` | List all available models. |
 | `agents.lookup` | `vlmrun.api.agents.lookup` | `read` | Find an existing agent using the lookup fields in the request. |
-| `artifacts.download` | `vlmrun.api.artifacts.download` | `destructive` | Download a generated file using its object ID and either its chat session ID or agent execution ID. |
-| `audio.generate` | `vlmrun.api.audio.generate` | `destructive` | Generate structured prediction for the given audio file. |
+| `artifacts.download` | `vlmrun.api.artifacts.download` | `read` | Download an existing execution or chat artifact by its object ID or filename. |
+| `artifacts.list` | `vlmrun.api.artifacts.list` | `read` | List paginated artifact metadata for a chat session or agent execution. |
+| `audio.generate` | `vlmrun.api.audio.generate` | `destructive` | Generate a structured prediction for the given audio file. By default batch mode returns a pending prediction to poll with predictions.get, or you can supply callback_url. Set batch to false to wait for the result in the same request. Billing depends on model and media usage. |
 | `chats.list` | `vlmrun.api.chats.list` | `read` | List all chat threads for a user. |
-| `chats.listMessages` | `vlmrun.api.chats.listMessages` | `read` | Get the chat messages or history for a session. Supports both authenticated and public (unauthenticated) requests. - Authenticated users can access their own chats or public chats - Guest users can only access public chats - Superusers can access any chat - Token-bearing sessions require a matching session_token for non-owner access. |
+| `chats.listMessages` | `vlmrun.api.chats.listMessages` | `read` | List a session’s messages. A private chat you do not own requires its session token. Media download credentials are omitted. |
 | `decisions.create` | `vlmrun.api.decisions.create` | `destructive` | Send state and typed questions to a Decision model and receive typed answers with probabilities. |
 | `decisions.listModels` | `vlmrun.api.decisions.listModels` | `read` | List models that can answer structured Gateway Decisions requests. |
-| `documents.generate` | `vlmrun.api.documents.generate` | `destructive` | Generate structured prediction for the given document. |
+| `documents.generate` | `vlmrun.api.documents.generate` | `destructive` | Generate a structured prediction for the given document. By default batch mode returns a pending prediction to poll with predictions.get, or you can supply callback_url. Set batch to false to wait for the result in the same request. Billing depends on model and media usage. |
 | `domains.getSchema` | `vlmrun.api.domains.getSchema` | `read` | Get the JSON schema for a given domain (document.invoice, document.receipt, etc). |
 | `domains.list` | `vlmrun.api.domains.list` | `read` | Get the list of supported domains. |
 | `embeddings.create` | `vlmrun.api.embeddings.create` | `destructive` | Generate and return embeddings for text or media using a Gateway model. |
@@ -51,7 +52,7 @@ pnpm add @corsair-dev/vlmrun
 | `gatewayModels.list` | `vlmrun.api.gatewayModels.list` | `read` | List the model IDs and capabilities available on the VLM Run Gateway. |
 | `health.get` | `vlmrun.api.health.get` | `read` | Check the VLM Run Agents service health. |
 | `hub.getVersion` | `vlmrun.api.hub.getVersion` | `read` | Read the version and basic metadata of the hosted schema hub. |
-| `images.generate` | `vlmrun.api.images.generate` | `destructive` | Generate structured prediction for the given image. |
+| `images.generate` | `vlmrun.api.images.generate` | `destructive` | Generate a structured prediction for the given image. By default batch mode returns a pending prediction to poll with predictions.get, or you can supply callback_url. Set batch to false to wait for the result in the same request. Billing depends on model and media usage. |
 | `models.list` | `vlmrun.api.models.list` | `read` | Get the list of supported models. |
 | `predictions.get` | `vlmrun.api.predictions.get` | `read` | Get prediction JSON by request ID. |
 | `predictions.getDomain` | `vlmrun.api.predictions.getDomain` | `read` | Get the domain name and additional info for a prediction by its ID. |
@@ -63,7 +64,7 @@ pnpm add @corsair-dev/vlmrun
 | `skills.lookup` | `vlmrun.api.skills.lookup` | `read` | Lookup a skill by ID, name, or name+version. |
 | `skills.update` | `vlmrun.api.skills.update` | `destructive` | Create a new version of an existing skill. This creates a NEW database record with: - A new unique ID - The same name as the original skill - A new auto-generated version (format: YYYYMMDD-<8-char-sha256>) Workflow: 1. Upload new skill zip via POST /v1/files -> get file_id 2. Call this endpoint with the original skill_id and new file_id to create a new version. |
 | `transcriptions.create` | `vlmrun.api.transcriptions.create` | `destructive` | Upload a supported audio file and transcribe spoken audio with a Gateway model. |
-| `videos.generate` | `vlmrun.api.videos.generate` | `destructive` | Generate structured prediction for the given video file. |
+| `videos.generate` | `vlmrun.api.videos.generate` | `destructive` | Generate a structured prediction for the given video file. By default batch mode returns a pending prediction to poll with predictions.get, or you can supply callback_url. Set batch to false to wait for the result in the same request. Billing depends on model and media usage. |
 
 ## Auth
 

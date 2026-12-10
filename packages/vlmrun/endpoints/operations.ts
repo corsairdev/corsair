@@ -235,7 +235,54 @@ export function queryValue(value: unknown, join?: string): unknown {
 	return value;
 }
 
+// A chat media token authorizes downloads. Keep the rest of the message intact.
+function omitChatMediaCredentials(value: unknown): unknown {
+	const token =
+		value &&
+		typeof value === 'object' &&
+		'media_token' in value &&
+		typeof value.media_token === 'string'
+			? value.media_token
+			: undefined;
+	function signed(value: string) {
+		try {
+			const url = new URL(value);
+			return (
+				[...url.searchParams].some(
+					([key, item]) =>
+						/^(media_token|token|access_key|signature|x-amz-.*)$/i.test(key) ||
+						(token && item.includes(token)),
+				) ||
+				Boolean(
+					token &&
+						(url.href.includes(token) ||
+							url.href.includes(encodeURIComponent(token))),
+				)
+			);
+		} catch {
+			return false;
+		}
+	}
+	function mask(value: unknown, field = ''): unknown {
+		if (Array.isArray(value)) return value.map((entry) => mask(entry, field));
+		if (typeof value === 'string' && /(?:^|_)url$/.test(field)) {
+			return signed(value) ? undefined : value;
+		}
+		if (!value || typeof value !== 'object') return value;
+		return Object.fromEntries(
+			Object.entries(value).flatMap(([key, child]) => {
+				if (key === 'media_token') return [];
+				const result = mask(child, key);
+				return result === undefined ? [] : [[key, result]];
+			}),
+		);
+	}
+	return mask(value);
+}
+
 function omitSignedLinks(id: VlmRunOperationId, result: unknown): unknown {
+	if (id === 'chats.listMessages' || id === 'artifacts.list')
+		return omitChatMediaCredentials(result);
 	const omit =
 		id === 'gatewayFiles.get'
 			? 'url'
@@ -322,7 +369,6 @@ export function createVlmRunOperation<Id extends VlmRunOperationId>(
 			query,
 			headers,
 			...(operation.timeoutMs ? { timeoutMs: operation.timeoutMs } : {}),
-			...(operation.singleAttempt ? { singleAttempt: true } : {}),
 		};
 		// Fields the vendor sets itself never go back, even when the caller passes an object it read.
 		for (const name of operation.serverSetFields ?? []) delete valid[name];

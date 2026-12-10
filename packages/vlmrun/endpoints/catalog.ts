@@ -26,6 +26,7 @@ export const vlmrunEndpointsNested = {
 	},
 	artifacts: {
 		download: op('artifacts.download'),
+		list: op('artifacts.list'),
 	},
 	audio: {
 		generate: op('audio.generate'),
@@ -124,6 +125,7 @@ export const vlmrunEndpointSchemas = {
 	'agents.listModels': vlmrunSchemaEntry('agents.listModels'),
 	'agents.lookup': vlmrunSchemaEntry('agents.lookup'),
 	'artifacts.download': vlmrunSchemaEntry('artifacts.download'),
+	'artifacts.list': vlmrunSchemaEntry('artifacts.list'),
 	'audio.generate': vlmrunSchemaEntry('audio.generate'),
 	'chats.list': vlmrunSchemaEntry('chats.list'),
 	'chats.listMessages': vlmrunSchemaEntry('chats.listMessages'),
@@ -172,7 +174,7 @@ export const vlmrunEndpointMeta = {
 	'agentChat.create': {
 		riskLevel: 'destructive',
 		description:
-			'Handle chat completion requests. Supports both authenticated and public (unauthenticated) requests. Guest users are limited to the playground UI path at $0.50/day per IP and browser fingerprint. Authenticated free users are not subject to a daily chat cap after they sign in.',
+			'Run an agent chat completion. Billing depends on the model and token usage. Priority requests cost 1.8 times the standard rate when selected.',
 	},
 	'agentExecutions.create': {
 		riskLevel: 'destructive',
@@ -212,13 +214,19 @@ export const vlmrunEndpointMeta = {
 			'Find an existing agent using the lookup fields in the request.',
 	},
 	'artifacts.download': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
-			'Download a generated file using its object ID and either its chat session ID or agent execution ID.',
+			'Download an existing execution or chat artifact by its object ID or filename.',
+	},
+	'artifacts.list': {
+		riskLevel: 'read',
+		description:
+			'List paginated artifact metadata for a chat session or agent execution.',
 	},
 	'audio.generate': {
 		riskLevel: 'destructive',
-		description: 'Generate structured prediction for the given audio file.',
+		description:
+			'Generate a structured prediction for the given audio file. By default batch mode returns a pending prediction to poll with predictions.get, or you can supply callback_url. Set batch to false to wait for the result in the same request. Billing depends on model and media usage.',
 	},
 	'chats.list': {
 		riskLevel: 'read',
@@ -227,7 +235,7 @@ export const vlmrunEndpointMeta = {
 	'chats.listMessages': {
 		riskLevel: 'read',
 		description:
-			'Get the chat messages or history for a session. Supports both authenticated and public (unauthenticated) requests. - Authenticated users can access their own chats or public chats - Guest users can only access public chats - Superusers can access any chat - Token-bearing sessions require a matching session_token for non-owner access.',
+			'List a session’s messages. A private chat you do not own requires its session token. Media download credentials are omitted.',
 	},
 	'decisions.create': {
 		riskLevel: 'destructive',
@@ -241,7 +249,8 @@ export const vlmrunEndpointMeta = {
 	},
 	'documents.generate': {
 		riskLevel: 'destructive',
-		description: 'Generate structured prediction for the given document.',
+		description:
+			'Generate a structured prediction for the given document. By default batch mode returns a pending prediction to poll with predictions.get, or you can supply callback_url. Set batch to false to wait for the result in the same request. Billing depends on model and media usage.',
 	},
 	'domains.getSchema': {
 		riskLevel: 'read',
@@ -353,7 +362,8 @@ export const vlmrunEndpointMeta = {
 	},
 	'images.generate': {
 		riskLevel: 'destructive',
-		description: 'Generate structured prediction for the given image.',
+		description:
+			'Generate a structured prediction for the given image. By default batch mode returns a pending prediction to poll with predictions.get, or you can supply callback_url. Set batch to false to wait for the result in the same request. Billing depends on model and media usage.',
 	},
 	'models.list': {
 		riskLevel: 'read',
@@ -407,6 +417,7 @@ export const vlmrunEndpointMeta = {
 	},
 	'videos.generate': {
 		riskLevel: 'destructive',
-		description: 'Generate structured prediction for the given video file.',
+		description:
+			'Generate a structured prediction for the given video file. By default batch mode returns a pending prediction to poll with predictions.get, or you can supply callback_url. Set batch to false to wait for the result in the same request. Billing depends on model and media usage.',
 	},
 } as const satisfies RequiredPluginEndpointMeta<typeof vlmrunEndpointsNested>;
