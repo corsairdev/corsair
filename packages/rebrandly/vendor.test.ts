@@ -1056,3 +1056,172 @@ describe('review 5', () => {
 		);
 	});
 });
+
+describe('rules Y103, Y105, Y106, Y112, Y115, Y117 (12-10)', () => {
+	it('answers `{ success: true }` to an empty 2xx, on a write and a read (Y105)', async () => {
+		respond([201, undefined]);
+		await expect(
+			createRebrandlyOperation('links.create')(context(), {
+				destination: 'https://contoso.com/page',
+			}),
+		).resolves.toEqual({ success: true });
+		jest.restoreAllMocks();
+		respond([204, undefined]);
+		await expect(
+			createRebrandlyOperation('links.get')(context(), {
+				link_id: 'abc123def456',
+			}),
+		).resolves.toEqual({ success: true });
+	});
+
+	it("refuses an input that breaks the spec's format before sending it (Y103)", async () => {
+		respond([200, []]);
+		await expect(
+			createRebrandlyOperation('links.create')(context(), {
+				destination: 'contoso.com/page',
+			}),
+		).rejects.toThrow('Invalid URL: expected an absolute URL');
+		await expect(
+			createRebrandlyOperation('analytics.query')(context(), {
+				metrics: ['clicks'],
+				start_date: 'last month',
+				end_date: '2026-11-30',
+			}),
+		).rejects.toThrow('Invalid date: expected YYYY-MM-DD');
+		await expect(
+			createRebrandlyOperation('accountInvites.create')(context(), {
+				email: 'jane.smith at contoso.com',
+			}),
+		).rejects.toThrow('Invalid email address');
+		await expect(
+			createRebrandlyOperation('links.list')(context(), {
+				dateFrom: '2026-02-30',
+			}),
+		).rejects.toThrow('Invalid date: expected YYYY-MM-DD');
+		expect(sent).toHaveLength(0);
+		await createRebrandlyOperation('links.list')(context(), {
+			dateFrom: '2026-11-01',
+			dateTo: '2026-11-30',
+		});
+		expect(sent[0]?.url.searchParams.get('dateFrom')).toBe('2026-11-01');
+	});
+
+	it('sends a two-value status and searchBy as one comma-joined value, as the spec says (`explode: false`) (Y112)', async () => {
+		respond([200, []]);
+		await createRebrandlyOperation('links.search')(context(), {
+			term: 'spring',
+			status: ['active', 'trashed'],
+			searchBy: ['destination', 'slashtag'],
+		});
+		expect(sent[0]?.url.searchParams.getAll('status')).toEqual([
+			'active,trashed',
+		]);
+		expect(sent[0]?.url.searchParams.getAll('searchBy')).toEqual([
+			'destination,slashtag',
+		]);
+	});
+
+	it('keeps the whole reason when an id or a name was sent as a space or a dash (Y106)', async () => {
+		const reason = "Link ' ' not found - check the id - or the title ' '.";
+		respond([404, { property: 'id', message: reason, code: 'NotFound' }]);
+		const error = await failure(
+			createRebrandlyOperation('links.get')(context(), { link_id: ' ' }),
+		);
+		expect(error.message).toBe(`Rebrandly 404: id: ${reason} [NotFound]`);
+		const named = withoutRequestData(
+			new ApiError(
+				{
+					method: 'POST',
+					url: '/account/invites',
+					body: {
+						firstName: ' ',
+						lastName: '-',
+						title: '""',
+						email: 'jane.smith@contoso.com',
+					},
+				},
+				{
+					url: 'https://api.rebrandly.com/v1/account/invites',
+					ok: false,
+					status: 400,
+					statusText: 'Bad Request',
+					body: {
+						property: 'firstName',
+						message: 'Name \' \' - "" is not valid',
+						code: 'InvalidFormat',
+					},
+				},
+				'Bad Request',
+			),
+			KEY,
+		);
+		expect(named.message).toBe(
+			'Rebrandly 400: firstName: Name \' \' - "" is not valid [InvalidFormat]',
+		);
+	});
+
+	it("keeps Rebrandly's own address and host whole, and only those (Y117)", () => {
+		const error = withoutRequestData(
+			new ApiError(
+				{
+					method: 'POST',
+					url: '/links',
+					body: {
+						title: 'Private Client support@rebrandly.com',
+						description: 'Northwind.rebrandly.com.evil.net',
+						email: 'bob@notrebrandly.com',
+					},
+				},
+				{
+					url: 'https://api.rebrandly.com/v1/links',
+					ok: false,
+					status: 400,
+					statusText: 'Bad Request',
+					body: {
+						property: 'title',
+						message:
+							'Title Private Client support@rebrandly.com and host Northwind.rebrandly.com.evil.net refused for bob@notrebrandly.com; write to support@rebrandly.com or see app.rebrandly.com',
+						code: 'InvalidFormat',
+					},
+				},
+				'Bad Request',
+			),
+			KEY,
+		);
+		expect(error.message).toBe(
+			'Rebrandly 400: title: Title [REDACTED] and host [REDACTED] refused for [email]; write to support@rebrandly.com or see app.rebrandly.com [InvalidFormat]',
+		);
+	});
+
+	it('scrubs a key on a sent link on its own when Rebrandly echoes it apart from the link, as sent or encoded (Y115)', () => {
+		const error = withoutRequestData(
+			new ApiError(
+				{
+					method: 'POST',
+					url: '/links',
+					body: {
+						destination:
+							'https://hooks.contoso.com/in?campaign=spring&secret=my%20long%20passphrase',
+					},
+				},
+				{
+					url: 'https://api.rebrandly.com/v1/links',
+					ok: false,
+					status: 400,
+					statusText: 'Bad Request',
+					body: {
+						property: 'destination',
+						message:
+							'Destination parameter secret=my long passphrase (my%20long%20passphrase) is not allowed for campaign spring',
+						code: 'InvalidFormat',
+					},
+				},
+				'Bad Request',
+			),
+			KEY,
+		);
+		expect(error.message).toBe(
+			'Rebrandly 400: destination: Destination parameter secret=[REDACTED] ([REDACTED]) is not allowed for campaign spring [InvalidFormat]',
+		);
+	});
+});

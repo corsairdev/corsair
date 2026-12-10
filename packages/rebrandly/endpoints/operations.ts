@@ -261,16 +261,18 @@ export function createRebrandlyOperation<Id extends RebrandlyOperationId>(
 		// proxy or login page, never a Rebrandly answer.
 		const html =
 			typeof result === 'string' && /^\s*<(!doctype|html)/i.test(result);
-		if (html || result === undefined) {
-			const problem = html
-				? 'answered with an HTML page, not JSON'
-				: 'answered without a valid JSON body';
+		// An empty 2xx (a 204, or a 200 with no body) is success on every route
+		// (Y105). Core reads an empty body, and JSON it can't parse, as
+		// `undefined`; Rebrandly's JSON answers parse.
+		const empty = result === undefined || result === '';
+		if (html) {
+			const problem = 'answered with an HTML page, not JSON';
 			if (!wrote) throw new Error(`Rebrandly ${id} ${problem}`);
 			landed = `it ${problem}`;
 		}
-		response = result;
+		response = empty ? { success: true } : result;
 
-		if (landed === undefined) {
+		if (landed === undefined && !empty) {
 			// The output schema is built from the documented response; a read whose
 			// body doesn't match it is an error, never replaced with a default.
 			const parsedOutput = getRebrandlyOutputSchema(id).safeParse(response);
