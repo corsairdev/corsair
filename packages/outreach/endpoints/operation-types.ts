@@ -66,6 +66,7 @@ export const OUTREACH_OPERATION_IDS = [
 	'calls.create',
 	'calls.delete',
 	'calls.get',
+	'calls.getRecordingLinks',
 	'calls.list',
 	'complianceRequests.create',
 	'complianceRequests.get',
@@ -107,6 +108,7 @@ export const OUTREACH_OPERATION_IDS = [
 	'imports.upsertCustomObjects',
 	'imports.validateUpload',
 	'kaiaRecordings.get',
+	'kaiaRecordings.getLinks',
 	'kaiaRecordings.list',
 	'kaiaVoiceImports.create',
 	'mailAliases.get',
@@ -10135,6 +10137,9 @@ export type OutreachOperationInputs = {
 		/** Sparse fieldsets: resource type to comma-separated fields (e.g. `{"prospect": "firstName,lastName"}`). */
 		fields?: Record<string, string>;
 	};
+	'calls.getRecordingLinks': {
+		id: number;
+	};
 	'calls.list': {
 		/** Filters as `filter[<attribute>]=<value>`. A value can be exact (`"Sally"`), a comma list (`"1,2,3"`), a range (`"5..10"`, `"2017-01-01..inf"`, `"neginf..2017-01-01"`), `"__null__"` or `"__notnull__"`; a list (`["Sally", "Katie"]`) or `{gte, lte}` object switches the request to the new filter… */
 		filter?: Record<
@@ -10607,6 +10612,9 @@ export type OutreachOperationInputs = {
 		include?: string;
 		/** Sparse fieldsets: resource type to comma-separated fields (e.g. `{"prospect": "firstName,lastName"}`). */
 		fields?: Record<string, string>;
+	};
+	'kaiaRecordings.getLinks': {
+		id: number;
 	};
 	'kaiaRecordings.list': {
 		/** Filters as `filter[<attribute>]=<value>`. A value can be exact (`"Sally"`), a comma list (`"1,2,3"`), a range (`"5..10"`, `"2017-01-01..inf"`, `"neginf..2017-01-01"`), `"__null__"` or `"__notnull__"`; a list (`["Sally", "Katie"]`) or `{gte, lte}` object switches the request to the new filter… */
@@ -12278,6 +12286,22 @@ export type OutreachOperationOutputs = {
 		data?: OutreachCallResource | null;
 		included?: Array<OutreachIncludedResource> | null;
 	};
+	'calls.getRecordingLinks': {
+		data?: {
+			/** `call`. */
+			type?: string | null;
+			id?: number | null;
+			attributes?: {
+				/** The URL of the call's audio recording. This field only accepts HTTP and HTTPS values. */
+				recordingUrl?: string | null;
+				/** The URL of the call’s voicemail audio recording. */
+				voicemailRecordingUrl?: string | null;
+			} | null;
+			links?: {
+				self?: string | null;
+			} | null;
+		} | null;
+	};
 	'calls.list': {
 		data?: Array<OutreachCallResource> | null;
 		included?: Array<OutreachIncludedResource> | null;
@@ -12468,6 +12492,22 @@ export type OutreachOperationOutputs = {
 	'kaiaRecordings.get': {
 		data?: OutreachKaiaRecordingResource | null;
 		included?: Array<OutreachIncludedResource> | null;
+	};
+	'kaiaRecordings.getLinks': {
+		data?: {
+			/** `kaiaRecording`. */
+			type?: string | null;
+			id?: number | null;
+			attributes?: {
+				/** URL to view the recording */
+				recordingUrl?: string | null;
+				/** Self-authenticating URL to fetch transcript JSON (2-hour expiry). Hidden field. Returns 307 to the transcript, 202 with a Retry-After header while transcription is still running, 204 when the recording has no transcript, 503 with a Retry-After header while a re-transcription is in progress, or… */
+				transcriptUrl?: string | null;
+			} | null;
+			links?: {
+				self?: string | null;
+			} | null;
+		} | null;
 	};
 	'kaiaRecordings.list': {
 		data?: Array<OutreachKaiaRecordingResource> | null;

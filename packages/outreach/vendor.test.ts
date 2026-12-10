@@ -632,4 +632,48 @@ describe('inputs', () => {
 		});
 		expect(result.data?.attributes).toEqual({ direction: 'outbound' });
 	});
+
+	it('hands the audio links back on calls.getRecordingLinks, asking only for them (Y54)', async () => {
+		const links = {
+			recordingUrl: 'https://recordings.northwind.example/calls/1.wav',
+			voicemailRecordingUrl:
+				'https://recordings.northwind.example/calls/1-voicemail.wav',
+		};
+		respond([200, { data: { type: 'call', id: 1, attributes: links } }]);
+		const result = await createOutreachOperation('calls.getRecordingLinks')(
+			context(),
+			{ id: 1 },
+		);
+		expect(result).toEqual({
+			data: { type: 'call', id: 1, attributes: links },
+		});
+		expect(sent[0]?.method).toBe('GET');
+		expect(sent[0]?.url.pathname).toBe('/api/v2/calls/1');
+		expect(sent[0]?.url.searchParams.get('fields[call]')).toBe(
+			'recordingUrl,voicemailRecordingUrl',
+		);
+	});
+
+	it("hands a Kaia recording's audio and transcript links back on kaiaRecordings.getLinks (Y54)", async () => {
+		const links = {
+			recordingUrl: 'https://kaia.northwind.example/recordings/7.mp3',
+			transcriptUrl:
+				'https://kaia.northwind.example/transcripts/7.json?sig=abc',
+		};
+		respond([
+			200,
+			{ data: { type: 'kaiaRecording', id: 7, attributes: links } },
+		]);
+		const result = await createOutreachOperation('kaiaRecordings.getLinks')(
+			context(),
+			{ id: 7 },
+		);
+		expect(result).toEqual({
+			data: { type: 'kaiaRecording', id: 7, attributes: links },
+		});
+		expect(sent[0]?.url.pathname).toBe('/api/v2/kaiaRecordings/7');
+		expect(sent[0]?.url.searchParams.get('fields[kaiaRecording]')).toBe(
+			'recordingUrl,transcriptUrl',
+		);
+	});
 });

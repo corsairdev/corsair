@@ -4,6 +4,7 @@ import type { BinaryResponse } from 'corsair/http';
 import type { OutreachRequest } from '../client';
 import {
 	makeOutreachRequest,
+	OUTREACH_LINK_READS,
 	outreachDocument,
 	tryGetStoredKey,
 	withoutCredentials,
@@ -183,10 +184,13 @@ export function createOutreachOperation<Id extends OutreachOperationId>(
 			}
 		}
 
+		const linkRead = OUTREACH_LINK_READS[operation.path];
+		if (linkRead) query[`fields[${linkRead.type}]`] = linkRead.fields.join(',');
 		const request: OutreachRequest = {
 			method: operation.method,
 			plain: outreachPlainValues(id),
-			path: operation.path,
+			// A link read (Y54) calls the Outreach route it stands for.
+			path: linkRead?.path ?? operation.path,
 			pathParameters,
 			query,
 			// A route that may answer with no body is read as bytes: core turns
@@ -234,8 +238,13 @@ export function createOutreachOperation<Id extends OutreachOperationId>(
 			throw new Error(`Outreach ${id} answered without a valid JSON body`);
 		}
 		bodyOnly = operation.emptyOk === true && result !== EMPTY;
+		// A link read answers only the links it asked for, so nothing is dropped there.
 		response =
-			result === EMPTY ? { success: true } : withoutCredentials(result);
+			result === EMPTY
+				? { success: true }
+				: linkRead
+					? result
+					: withoutCredentials(result);
 
 		// The output schema is built from the documented response; a body that
 		// doesn't match it is an error, never replaced with a default.

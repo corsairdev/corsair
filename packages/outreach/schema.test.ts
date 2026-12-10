@@ -15,7 +15,7 @@ import { OUTREACH_OPERATION_IDS } from './endpoints/operation-types';
 const ids = outreachOperations.map((operation) => operation.id);
 // 254 routes in Outreach's OpenAPI file, plus the five custom object record routes and GET /schema
 // from the Custom Objects guide (developers.outreach.io/api/custom-objects).
-const OPERATION_COUNT = 261;
+const OPERATION_COUNT = 263;
 
 const riskOf = (id: string) =>
 	outreachEndpointMeta[id as keyof typeof outreachEndpointMeta].riskLevel;
@@ -215,6 +215,18 @@ describe('risk levels (R8)', () => {
 			['customObjects.list', 'read'],
 			['schema.get', 'read'],
 			['schema.customFields', 'read'],
+		]);
+	});
+
+	it('rates the two link reads destructive: their links work for anyone holding them (Y54)', () => {
+		expect(
+			['calls.getRecordingLinks', 'kaiaRecordings.getLinks'].map((id) => [
+				id,
+				riskOf(id),
+			]),
+		).toEqual([
+			['calls.getRecordingLinks', 'destructive'],
+			['kaiaRecordings.getLinks', 'destructive'],
 		]);
 	});
 

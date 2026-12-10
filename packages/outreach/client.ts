@@ -133,6 +133,26 @@ export const OUTREACH_RESOURCE_TYPES: Readonly<Record<string, string>> = {
 };
 
 /**
+ * Reads that answer the links every other answer leaves out (Y54, CREDENTIAL_FIELDS), by
+ * operation path: the Outreach route they call and the sparse fieldset they ask for, so the answer
+ * holds those links and nothing else.
+ */
+export const OUTREACH_LINK_READS: Readonly<
+	Record<string, { path: string; type: string; fields: readonly string[] }>
+> = {
+	'/calls/{id}/recordingLinks': {
+		path: '/calls/{id}',
+		type: 'call',
+		fields: ['recordingUrl', 'voicemailRecordingUrl'],
+	},
+	'/kaiaRecordings/{id}/links': {
+		path: '/kaiaRecordings/{id}',
+		type: 'kaiaRecording',
+		fields: ['recordingUrl', 'transcriptUrl'],
+	},
+};
+
+/**
  * Answer fields dropped by resource type wherever they appear (primary data or `included`):
  * values that work as credentials (a webhook's signing `secret` and its `cleanupToken`, which can
  * delete the webhook; a Kaia recording's `transcriptUrl`, "self-authenticating", valid 2 hours; a

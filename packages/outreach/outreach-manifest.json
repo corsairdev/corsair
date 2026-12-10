@@ -4790,6 +4790,76 @@
 			}
 		},
 		{
+			"id": "calls.getRecordingLinks",
+			"method": "GET",
+			"path": "/calls/{id}/recordingLinks",
+			"tag": "Call",
+			"summary": "Get a Call's Recording Links",
+			"request": "none",
+			"response": "json",
+			"input": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "integer",
+						"x-corsair-in": "path"
+					}
+				},
+				"required": [
+					"id"
+				]
+			},
+			"output": {
+				"type": "object",
+				"required": [
+					"data"
+				],
+				"properties": {
+					"data": {
+						"type": "object",
+						"required": [
+							"type",
+							"id"
+						],
+						"properties": {
+							"type": {
+								"type": "string",
+								"description": "`call`."
+							},
+							"id": {
+								"type": "integer"
+							},
+							"attributes": {
+								"type": "object",
+								"properties": {
+									"recordingUrl": {
+										"description": "The URL of the call's audio recording. This field only accepts HTTP and HTTPS values.",
+										"maxLength": 255,
+										"nullable": true,
+										"type": "string"
+									},
+									"voicemailRecordingUrl": {
+										"description": "The URL of the call’s voicemail audio recording.",
+										"maxLength": 1024,
+										"nullable": true,
+										"type": "string"
+									}
+								}
+							},
+							"links": {
+								"type": "object",
+								"properties": {
+									"self": {
+										"type": "string"
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		{
 			"id": "calls.list",
 			"method": "GET",
 			"path": "/calls",
@@ -7701,6 +7771,76 @@
 				"required": [
 					"data"
 				]
+			}
+		},
+		{
+			"id": "kaiaRecordings.getLinks",
+			"method": "GET",
+			"path": "/kaiaRecordings/{id}/links",
+			"tag": "Kaia Recording",
+			"summary": "Get a Kaia Recording's Links",
+			"request": "none",
+			"response": "json",
+			"input": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "integer",
+						"x-corsair-in": "path"
+					}
+				},
+				"required": [
+					"id"
+				]
+			},
+			"output": {
+				"type": "object",
+				"required": [
+					"data"
+				],
+				"properties": {
+					"data": {
+						"type": "object",
+						"required": [
+							"type",
+							"id"
+						],
+						"properties": {
+							"type": {
+								"type": "string",
+								"description": "`kaiaRecording`."
+							},
+							"id": {
+								"type": "integer"
+							},
+							"attributes": {
+								"type": "object",
+								"properties": {
+									"recordingUrl": {
+										"description": "URL to view the recording",
+										"maxLength": 2048,
+										"nullable": true,
+										"type": "string"
+									},
+									"transcriptUrl": {
+										"description": "Self-authenticating URL to fetch transcript JSON (2-hour expiry). Hidden field. Returns 307 to the transcript, 202 with a Retry-After header while transcription is still running, 204 when the recording has no transcript, 503 with a Retry-After header while a re-transcription is in progress, or 429 with a Retry-After header when the organization exceeds its Kaia rate limit.",
+										"maxLength": 4096,
+										"nullable": true,
+										"type": "string"
+									}
+								}
+							},
+							"links": {
+								"type": "object",
+								"properties": {
+									"self": {
+										"type": "string"
+									}
+								}
+							}
+						}
+					}
+				}
 			}
 		},
 		{

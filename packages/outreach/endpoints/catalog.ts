@@ -77,6 +77,7 @@ export const outreachEndpointsNested = {
 		create: op('calls.create'),
 		delete: op('calls.delete'),
 		get: op('calls.get'),
+		getRecordingLinks: op('calls.getRecordingLinks'),
 		list: op('calls.list'),
 	},
 	complianceRequests: {
@@ -140,6 +141,7 @@ export const outreachEndpointsNested = {
 	},
 	kaiaRecordings: {
 		get: op('kaiaRecordings.get'),
+		getLinks: op('kaiaRecordings.getLinks'),
 		list: op('kaiaRecordings.list'),
 	},
 	kaiaVoiceImports: {
@@ -462,6 +464,7 @@ export const outreachEndpointSchemas = {
 	'calls.create': outreachSchemaEntry('calls.create'),
 	'calls.delete': outreachSchemaEntry('calls.delete'),
 	'calls.get': outreachSchemaEntry('calls.get'),
+	'calls.getRecordingLinks': outreachSchemaEntry('calls.getRecordingLinks'),
 	'calls.list': outreachSchemaEntry('calls.list'),
 	'complianceRequests.create': outreachSchemaEntry('complianceRequests.create'),
 	'complianceRequests.get': outreachSchemaEntry('complianceRequests.get'),
@@ -521,6 +524,7 @@ export const outreachEndpointSchemas = {
 	),
 	'imports.validateUpload': outreachSchemaEntry('imports.validateUpload'),
 	'kaiaRecordings.get': outreachSchemaEntry('kaiaRecordings.get'),
+	'kaiaRecordings.getLinks': outreachSchemaEntry('kaiaRecordings.getLinks'),
 	'kaiaRecordings.list': outreachSchemaEntry('kaiaRecordings.list'),
 	'kaiaVoiceImports.create': outreachSchemaEntry('kaiaVoiceImports.create'),
 	'mailAliases.get': outreachSchemaEntry('mailAliases.get'),
@@ -975,6 +979,11 @@ export const outreachEndpointMeta = {
 		description:
 			'Get a Call by ID. A log of an inbound or outbound call made with a prospect.',
 	},
+	'calls.getRecordingLinks': {
+		riskLevel: 'destructive',
+		description:
+			"Get a call's recording and voicemail recording links (call audio); `calls.get` leaves them out. Answers links to the call audio that work for anyone holding them.",
+	},
 	'calls.list': {
 		riskLevel: 'read',
 		description:
@@ -1173,6 +1182,11 @@ export const outreachEndpointMeta = {
 	'kaiaRecordings.get': {
 		riskLevel: 'read',
 		description: 'Get a Kaia Recording by ID.',
+	},
+	'kaiaRecordings.getLinks': {
+		riskLevel: 'destructive',
+		description:
+			"Get a Kaia recording's audio link and its self-authenticating transcript link (valid 2 hours); `kaiaRecordings.get` leaves them out. Answers links to the recording audio and transcript that work for anyone holding them.",
 	},
 	'kaiaRecordings.list': {
 		riskLevel: 'read',

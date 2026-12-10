@@ -1,6 +1,6 @@
 # @corsair-dev/outreach
 
-Work with Outreach prospects, accounts, sequences, mailings, tasks, calls and opportunities (261 operations).
+Work with Outreach prospects, accounts, sequences, mailings, tasks, calls and opportunities (263 operations).
 
 ## Install
 
@@ -65,6 +65,7 @@ pnpm add @corsair-dev/outreach
 | `calls.create` | `outreach.api.calls.create` | `write` | Create a New Call. A log of an inbound or outbound call made with a prospect. |
 | `calls.delete` | `outreach.api.calls.delete` | `destructive` | Delete an Existing Call by ID. |
 | `calls.get` | `outreach.api.calls.get` | `read` | Get a Call by ID. A log of an inbound or outbound call made with a prospect. |
+| `calls.getRecordingLinks` | `outreach.api.calls.getRecordingLinks` | `destructive` | Get a call's recording and voicemail recording links (call audio); `calls.get` leaves them out. Answers links to the call audio that work for anyone holding them. |
 | `calls.list` | `outreach.api.calls.list` | `read` | Get a Collection of Calls. A log of an inbound or outbound call made with a prospect. |
 | `complianceRequests.create` | `outreach.api.complianceRequests.create` | `destructive` | This is a non-standard case please read [this section](/api/common-patterns/#create-compliance-requests). Deletes a person's personal data from Outreach (GDPR request); it cannot be undone. |
 | `complianceRequests.get` | `outreach.api.complianceRequests.get` | `read` | Get a Compliance Request by ID. A regulatory request to delete or export an individual's PII. |
@@ -106,6 +107,7 @@ pnpm add @corsair-dev/outreach
 | `imports.upsertCustomObjects` | `outreach.api.imports.upsertCustomObjects` | `destructive` | This is the action to upsert records of a custom object. Bulk upsert uses a record's `data.id` attribute to determine uniqueness. The provided dupe method will be applied during processing of records that already exist in Outreach. Imports and overwrites people's records in bulk. |
 | `imports.validateUpload` | `outreach.api.imports.validateUpload` | `read` | Validates the uploaded file. |
 | `kaiaRecordings.get` | `outreach.api.kaiaRecordings.get` | `read` | Get a Kaia Recording by ID. |
+| `kaiaRecordings.getLinks` | `outreach.api.kaiaRecordings.getLinks` | `destructive` | Get a Kaia recording's audio link and its self-authenticating transcript link (valid 2 hours); `kaiaRecordings.get` leaves them out. Answers links to the recording audio and transcript that work for anyone holding them. |
 | `kaiaRecordings.list` | `outreach.api.kaiaRecordings.list` | `read` | Get a Collection of Kaia Recordings. |
 | `kaiaVoiceImports.create` | `outreach.api.kaiaVoiceImports.create` | `destructive` | Create a New Kaia Voice Import. Import third party recording. Prerequisite is CreateCall API should be called before. The recording must be a 2-channel (stereo) WAV file — mono audio is not supported. See the `metadata` attribute for how to specify which channel is the seller vs. the buyer. Uploads a call recording (voice data) for Kaia to transcribe. |
 | `mailAliases.get` | `outreach.api.mailAliases.get` | `read` | Get a Mail Alias by ID. Alternative email name for a mailbox. |
