@@ -3,11 +3,11 @@
 // documented examples and error schemas (components_errors_*).
 import type { ApiError } from 'corsair/http';
 import { retryAfterHeaderMs } from './client';
-import { createRedditAdsOperation } from './endpoints';
 import {
-	redditAdsEndpointMeta,
-	redditAdsEndpointSchemas,
-} from './endpoints/catalog';
+	createRedditAdsOperation,
+	getRedditAdsResultSchema,
+} from './endpoints';
+import { redditAdsEndpointMeta } from './endpoints/catalog';
 import type { RedditAdsLandedWrite } from './endpoints/operation-types';
 import type { RedditAdsContext } from './index';
 import { redditads } from './index';
@@ -976,14 +976,14 @@ describe('review 5 CodeRabbit follow-ups', () => {
 	});
 
 	it('publishes a result schema that takes the landed-write shapes', () => {
-		const output = redditAdsEndpointSchemas['customAudiences.delete'].output;
+		const output = getRedditAdsResultSchema('customAudiences.delete');
 		expect(output.safeParse({ success: true }).success).toBe(true);
 		expect(
 			output.safeParse({ success: true, status: 200, body: { data: {} } })
 				.success,
 		).toBe(true);
 		expect(
-			redditAdsEndpointSchemas['campaigns.update'].output.safeParse({
+			getRedditAdsResultSchema('campaigns.update').safeParse({
 				status: 200,
 				body: 'queued',
 				schemaMismatch: 'data: Invalid input',

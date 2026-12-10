@@ -189,6 +189,7 @@ export {
 	createRedditAdsOperation,
 	getRedditAdsInputSchema,
 	getRedditAdsOutputSchema,
+	getRedditAdsResultSchema,
 	REDDIT_ADS_OPERATION_IDS,
 } from './endpoints';
 export type {

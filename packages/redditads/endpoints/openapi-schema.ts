@@ -677,7 +677,7 @@ export function redditAdsSchemaEntry(id: string): {
 			return getRedditAdsInputSchema(id);
 		},
 		get output() {
-			return getRedditAdsResultSchema(id);
+			return getRedditAdsOutputSchema(id);
 		},
 	};
 }
@@ -697,7 +697,10 @@ function lazyRecord(
 
 /** Every operation's schemas by id. Reading a key builds that schema (then cached). */
 export const redditAdsInputSchemas = lazyRecord(getRedditAdsInputSchema);
-export const redditAdsOutputSchemas = lazyRecord(getRedditAdsResultSchema);
+export const redditAdsOutputSchemas = lazyRecord(getRedditAdsOutputSchema);
+
+/** What each operation resolves with, landed-write shapes included (`getRedditAdsResultSchema`). */
+export const redditAdsResultSchemas = lazyRecord(getRedditAdsResultSchema);
 
 /**
  * - `path`, `query`: the named parameter.
