@@ -358,8 +358,8 @@ it('keeps the schema vocabulary and vendor validation reason', async () => {
 				detail: [
 					{ loc: ['body', 'name'], msg: 'Field required', type: 'missing' },
 					{
-						loc: ['body', 'json_schema'],
-						msg: 'Input should be a valid object type with properties',
+						loc: ['body', 'json_schema', 'properties', 'type'],
+						msg: 'Input should be a valid dictionary. The type of value must be one of string, number',
 						type: 'value_error',
 					},
 				],
@@ -372,12 +372,18 @@ it('keeps the schema vocabulary and vendor validation reason', async () => {
 			prompt: 'Extract invoice fields.',
 			json_schema: {
 				type: 'object',
-				properties: { invoice: { type: 'string' } },
-				required: ['invoice'],
+				properties: {
+					name: { type: 'string' },
+					total: { type: 'number' },
+					type: { type: 'string' },
+					value: { type: 'string' },
+				},
+				required: ['name', 'total', 'type', 'value'],
 			},
 		}),
-	).rejects.toThrow(
-		'name: Field required; json_schema: Input should be a valid object type with properties',
+	).rejects.toHaveProperty(
+		'message',
+		'VlmRun 422: name: Field required; json_schema.properties.type: Input should be a valid dictionary. The type of value must be one of string, number',
 	);
 });
 
@@ -434,7 +440,8 @@ it('redacts a gateway JSON Schema label and preserves its field path', async () 
 				},
 			},
 		}),
-	).rejects.toThrow(
-		"Invalid schema [REDACTED]: missing '[REDACTED]' in required",
+	).rejects.toHaveProperty(
+		'message',
+		"VlmRun 422: Invalid schema [REDACTED]: missing 'customerLedger_total' in required",
 	);
 });

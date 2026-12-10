@@ -251,7 +251,7 @@ export const vlmrunEndpointMeta = {
 	'decisions.create': {
 		riskLevel: 'destructive',
 		description:
-			'Send state and typed questions to a Decision model and receive typed answers with probabilities. VLM Run bills usage in USD by model tokens and tools without a per-run dollar cap. Priority, where offered, is 1.8 times standard.',
+			'Send state and typed questions to a Decision model and receive typed answers with probabilities. VLM Run bills usage in USD by model tokens and tools without a per-run dollar cap. Priority, where offered, is 1.8 times standard. A request that times out may still be charged.',
 	},
 	'decisions.listModels': {
 		riskLevel: 'read',
@@ -342,7 +342,7 @@ export const vlmrunEndpointMeta = {
 	'gatewayChat.create': {
 		riskLevel: 'destructive',
 		description:
-			'Generate a non-streamed chat completion with a Gateway vision or language model. The selected gateway model bills the request in USD by input and output usage. Authenticated requests have no per-call dollar cap.',
+			'Generate a non-streamed chat completion with a Gateway vision or language model. The selected gateway model bills the request in USD by input and output usage. Authenticated requests have no per-call dollar cap. A request that times out may still be charged.',
 	},
 	'gatewayCompletions.get': {
 		riskLevel: 'read',
@@ -436,7 +436,7 @@ export const vlmrunEndpointMeta = {
 	'transcriptions.create': {
 		riskLevel: 'destructive',
 		description:
-			'Upload a supported audio file and transcribe it with a Gateway model. Billing is based on input audio duration at the model rate in USD. Authenticated requests have no per-call dollar cap.',
+			'Upload a supported audio file and transcribe it with a Gateway model. Billing is based on input audio duration at the model rate in USD. Authenticated requests have no per-call dollar cap. A request that times out may still be charged.',
 	},
 	'videos.generate': {
 		riskLevel: 'destructive',

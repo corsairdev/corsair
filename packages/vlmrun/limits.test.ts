@@ -103,13 +103,13 @@ it('returns the anonymous usage-limit response without attempting another reques
 	expect(send).toHaveBeenCalledTimes(1);
 });
 
-it('scrubs decision question IDs in provider error locations', () => {
+it('preserves Decision question paths while scrubbing question contents from errors', () => {
 	const label = 'customer-reference-117';
 	const source = failed(422, undefined, {
 		detail: [
 			{
 				loc: ['body', 'questions', label],
-				msg: 'Invalid question',
+				msg: 'Invalid question: Summarize this',
 				type: 'value_error',
 			},
 		],
@@ -131,6 +131,8 @@ it('scrubs decision question IDs in provider error locations', () => {
 		source.message,
 	);
 	const clean = withoutRequestData(error);
-	expect(clean.message).toContain('questions.[REDACTED]: Invalid question');
-	expect(JSON.stringify(clean.body)).not.toContain(label);
+	expect(clean.message).toBe(
+		`VlmRun 422: questions.${label}: Invalid question: [REDACTED]`,
+	);
+	expect(JSON.stringify(clean.body)).not.toContain('Summarize this');
 });
