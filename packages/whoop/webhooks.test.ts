@@ -80,7 +80,9 @@ describe('signature', () => {
 
 describe('processWebhook', () => {
 	const corsair = () =>
-		createCorsair({ plugins: [whoop({ webhookSecret: CLIENT_SECRET })] });
+		createCorsair({
+			plugins: [whoop({ webhookSecret: CLIENT_SECRET, whoopUserId: 456 })],
+		});
 
 	it.each([
 		['sleep.updated', 'sleep.updated'],
@@ -110,6 +112,26 @@ describe('processWebhook', () => {
 		).resolves.toMatchObject({ response: { success: false, statusCode: 401 } });
 	});
 
+	it('answers an event type WHOOP adds later with 2xx, as unhandled (Y93)', async () => {
+		const raw = body(456, 'body_measurement.updated');
+		await expect(
+			processWebhook(corsair(), signed(raw), raw),
+		).resolves.toMatchObject({
+			plugin: 'whoop',
+			action: 'other.received',
+			response: { success: true },
+		});
+	});
+
+	it("refuses another member's event for the default tenant, with 2xx so WHOOP doesn't retry (Y104)", async () => {
+		const raw = body(999);
+		await expect(
+			processWebhook(corsair(), signed(raw), raw),
+		).resolves.toMatchObject({
+			response: { success: false, statusCode: 200 },
+		});
+	});
+
 	it('routes a Hub retry that carries no signature headers (X49, rule 21)', async () => {
 		const raw = body();
 		const HUB_UNSTORED_HEADER =
@@ -122,7 +144,7 @@ describe('processWebhook', () => {
 		expect(Object.keys(kept)).toEqual(['content-type']);
 		await expect(
 			processWebhook(
-				createCorsair({ plugins: [whoop()] }),
+				createCorsair({ plugins: [whoop({ whoopUserId: 456 })] }),
 				kept,
 				raw,
 				undefined,
@@ -204,6 +226,22 @@ describe('tenants', () => {
 				});
 				expect(seen.at(-1)).toBe(tenantId);
 			}
+		} finally {
+			testDb.cleanup();
+		}
+	});
+
+	it("runs no hook for a member no tenant linked, even when the default tenant's secret checks out (Y104)", async () => {
+		const { corsair, testDb } = await twoTenants();
+		try {
+			const raw = body(77777);
+			// It falls to the default tenant, whose secret signs it: still not handed on.
+			await expect(
+				processWebhook(corsair, signed(raw, 'default-tenant-only'), raw),
+			).resolves.toMatchObject({
+				response: { success: false, statusCode: 200 },
+			});
+			expect(seen).toEqual([]);
 		} finally {
 			testDb.cleanup();
 		}

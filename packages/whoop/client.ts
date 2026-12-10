@@ -157,7 +157,7 @@ export async function makeWhoopRequest(
 	ctx: WhoopCallContext,
 	request: WhoopRequest,
 ): Promise<WhoopAnswer> {
-	const target = await whoopTarget(ctx);
+	let target = await whoopTarget(ctx);
 	const base = target.base;
 	const url = whoopRequestUrl(base, request);
 	const headers: Record<string, string> = {
@@ -166,6 +166,7 @@ export async function makeWhoopRequest(
 		...target.headers,
 	};
 	if (request.body !== undefined) headers['Content-Type'] = 'application/json';
+	let reauthorized = false;
 	const requestOptions: ApiRequestOptions = {
 		method: request.method,
 		url: request.path,
@@ -216,6 +217,23 @@ export async function makeWhoopRequest(
 		}
 		if (response.ok) {
 			return { status: response.status, body, headers: response.headers };
+		}
+		// Y94: the vendor's refresh invalidates the old access token, so a 401
+		// on a call a replay can't double-act on (a read, or an idempotent
+		// DELETE) gets one refresh and one replay.
+		if (
+			response.status === 401 &&
+			!reauthorized &&
+			(request.retrySafe || request.method === 'DELETE')
+		) {
+			const refresh = (ctx as { _refreshAuth?: () => Promise<string> })
+				._refreshAuth;
+			if (typeof refresh === 'function') {
+				reauthorized = true;
+				target = await whoopTarget({ ...ctx, key: await refresh() });
+				Object.assign(headers, target.headers);
+				continue;
+			}
 		}
 		const retryAfter =
 			whoopRetryAfterMs(response.headers) ??
@@ -531,6 +549,10 @@ function protectedRanges(text: string): { start: number; end: number }[] {
 	return ranges;
 }
 
+/** A value that is only a date or a date-time. */
+const DATE_VALUE =
+	/^\d{4}-\d{2}-\d{2}([T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?)?$/i;
+
 /** Sent strings shorter than this are not scrubbed unless they are credentials or identifiers (Y49). */
 const SHORT_VALUE_FLOOR = 3;
 
@@ -563,6 +585,9 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		// Deep enough for any request body a route takes; still bounded.
 		if (depth > 64 || value === undefined || value === null) return;
 		if (typeof value === 'string') {
+			// A date or time the call names (a range, a day) is not a secret, and
+			// the vendor's reason quotes it ("Invalid date range ...").
+			if (!secret && DATE_VALUE.test(value)) return;
 			// Never an empty string (Y91). Under 3 characters only for a credential
 			// or an identifier: a short word ("is", "US") is too common to scrub (Y49).
 			const floor = secret || identifier ? 1 : SHORT_VALUE_FLOOR;

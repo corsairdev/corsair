@@ -12,7 +12,7 @@ pnpm add @corsair-dev/whoop
 
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
-| `access.revoke` | `whoop.api.access.revoke` | `destructive` | Revoke the access token granted by the user. If the associated OAuth client is configured to receive webhooks, it will no longer receive them for this user. Ends the app's access to this member: the token stops working and WHOOP stops sending their webhooks. The member has to connect again to restore it. |
+| `access.revoke` | `whoop.api.access.revoke` | `destructive` | Revokes the app's access token for this member: it stops working, WHOOP stops sending their webhooks, and only the member connecting again restores it. A 401 (the token was just refreshed elsewhere) gets one refresh and one replay. |
 | `activityIds.getV2` | `whoop.api.activityIds.getV2` | `read` | Looks up the v2 UUID of an activity (a sleep or workout) from its v1 integer id, for data stored from the retired v1 API. |
 | `bodyMeasurements.get` | `whoop.api.bodyMeasurements.get` | `read` | Retrieves the body measurements (height, weight, max heart rate) for the authenticated user. |
 | `cycles.get` | `whoop.api.cycles.get` | `read` | Get the cycle for the specified ID. |
@@ -32,7 +32,7 @@ Auth: OAuth 2.0. Corsair prompts your tenant for credentials on first use.
 
 ## Webhooks
 
-Handles 6 webhook events. See the reference for payloads and `webhookHooks`.
+Handles 7 webhook events. See the reference for payloads and `webhookHooks`.
 
 ## Reference
 

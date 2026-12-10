@@ -233,6 +233,36 @@ describe('plugin', () => {
 		).rejects.toThrow();
 	});
 
+	it('retries the sign-in lookup once after a 429 and fails loudly after a second failure (Y104)', async () => {
+		const sent = reply(
+			{
+				status: 429,
+				text: 'Too Many Requests',
+				headers: { 'x-ratelimit-reset': '0' },
+			},
+			{ body: { user_id: 10129 } },
+		);
+		await expect(
+			resolveWhoopTenantLink({ access_token: 'fresh-access-token' } as never),
+		).resolves.toEqual({ linkType: 'whoop_user_id', externalId: '10129' });
+		expect(sent).toHaveLength(2);
+		reply(
+			{
+				status: 503,
+				text: 'unavailable',
+				headers: { 'x-ratelimit-reset': '0' },
+			},
+			{
+				status: 503,
+				text: 'unavailable',
+				headers: { 'x-ratelimit-reset': '0' },
+			},
+		);
+		await expect(
+			resolveWhoopTenantLink({ access_token: 'fresh-access-token' } as never),
+		).rejects.toThrow('WHOOP profile lookup failed (HTTP 503)');
+	});
+
 	it("stores the member's WHOOP user_id at sign-in (X48)", async () => {
 		const sent = reply({
 			body: { user_id: 10129, email: 'jsmith123@whoop.com' },
@@ -255,7 +285,7 @@ describe('echo scrub (Y49, Y79, Y91)', () => {
 		expect(error.message).toBe('WHOOP 400: Invalid nextToken value');
 	});
 
-	it('scrubs a sent token-like value but keeps a common word the vendor also uses', async () => {
+	it('scrubs a sent token-like value and keeps the rest of the message whole', async () => {
 		reply({
 			status: 400,
 			text: 'nextToken MTIzOjEyMzEyMw is not valid for this end of the list',
@@ -267,5 +297,35 @@ describe('echo scrub (Y49, Y79, Y91)', () => {
 		expect(error.message).toBe(
 			'WHOOP 400: nextToken [REDACTED] is not valid for this end of the list',
 		);
+	});
+});
+
+describe('review 6', () => {
+	it('refreshes once and replays the revoke after a 401 (Y94)', async () => {
+		const sent = reply(
+			{ status: 401, text: 'Authorization was not valid' },
+			{ status: 204 },
+		);
+		const refresh = jest.fn().mockResolvedValue('refreshed-access-token');
+		const ctx = Object.assign(context(), { _refreshAuth: refresh });
+		await expect(
+			createWhoopOperation('access.revoke')(ctx, {}),
+		).resolves.toEqual({ success: true });
+		expect(refresh).toHaveBeenCalledTimes(1);
+		expect(sent).toHaveLength(2);
+		expect(
+			(sent[1]?.init.headers as Record<string, string>).Authorization,
+		).toBe('Bearer refreshed-access-token');
+	});
+
+	it('keeps v2 UUIDs and ISO times, and points v1 ids at activityIds.getV2 (Y103)', async () => {
+		await expect(
+			createWhoopOperation('sleeps.get')(context(), { sleepId: '1234' }),
+		).rejects.toThrow(
+			'sleepId: Invalid UUID: WHOOP v2 ids are UUIDs; look up a v1 integer id with activityIds.getV2',
+		);
+		await expect(
+			createWhoopOperation('cycles.list')(context(), { start: 'yesterday' }),
+		).rejects.toThrow(/start: Invalid date-time/);
 	});
 });

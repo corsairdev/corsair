@@ -69,6 +69,13 @@ export type WhoopPluginOptions = {
 	 * tenant has no stored integration.
 	 */
 	webhookSecret?: string;
+	/**
+	 * The default tenant's WHOOP `user_id` (profile.get), for an app that
+	 * stores no accounts: webhook events for any other member are not handed
+	 * to the default tenant (Y104). Other tenants store `whoop_user_id` at
+	 * sign-in.
+	 */
+	whoopUserId?: number | string;
 	hooks?: InternalWhoopPlugin['hooks'];
 	webhookHooks?: InternalWhoopPlugin['webhookHooks'];
 	errorHandlers?: CorsairErrorHandler;
@@ -139,16 +146,18 @@ export type ExternalWhoopPlugin<T extends WhoopPluginOptions> =
 /**
  * After sign-in, the account's WHOOP user id (`GET /v2/user/profile/basic`,
  * `user_id`): webhook events name it. The token response carries no user id,
- * so this asks the API once. A failed lookup leaves the link empty: events for
- * that member then go to the URL's tenant or the default tenant until
- * `keys.set_whoop_user_id` stores it.
+ * so this asks the API. WHOOP allows 100 requests a minute for the whole app,
+ * so a 429 or 5xx is retried once, after `X-RateLimit-Reset` when that is a
+ * few seconds away (Y104). If it still fails, the error says so (core logs
+ * it) and that member's events are refused as unrouted until
+ * `keys.set_whoop_user_id` stores the id; they never go to another tenant.
  */
 export async function resolveWhoopTenantLink(
 	tokens: TokenResponse,
 ): Promise<WebhookTenantMatch | null> {
 	const accessToken = tokens.access_token;
 	if (!accessToken) return null;
-	try {
+	for (let attempt = 1; ; attempt++) {
 		const response = await fetch(`${WHOOP_API_BASE}/v2/user/profile/basic`, {
 			headers: {
 				Accept: 'application/json',
@@ -156,12 +165,25 @@ export async function resolveWhoopTenantLink(
 			},
 			signal: AbortSignal.timeout(10_000),
 		});
-		if (!response.ok) return null;
-		const body = (await response.json()) as { user_id?: unknown };
-		const id = toExternalId(body.user_id);
-		return id ? { linkType: 'whoop_user_id', externalId: id } : null;
-	} catch {
-		return null;
+		if (response.ok) {
+			const body = (await response.json()) as { user_id?: unknown };
+			const id = toExternalId(body.user_id);
+			if (!id)
+				throw new Error(
+					'WHOOP profile answered without a user_id; webhook events for this member are refused until keys.set_whoop_user_id stores it',
+				);
+			return { linkType: 'whoop_user_id', externalId: id };
+		}
+		const retryable = response.status === 429 || response.status >= 500;
+		if (!retryable || attempt >= 2) {
+			throw new Error(
+				`WHOOP profile lookup failed (HTTP ${response.status}); webhook events for this member are refused until keys.set_whoop_user_id stores their user_id`,
+			);
+		}
+		const reset = Number(response.headers.get('x-ratelimit-reset'));
+		const wait =
+			Number.isFinite(reset) && reset > 0 && reset <= 5 ? reset * 1000 : 1000;
+		await new Promise((done) => setTimeout(done, wait));
 	}
 }
 

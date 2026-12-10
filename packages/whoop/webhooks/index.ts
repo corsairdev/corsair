@@ -6,6 +6,7 @@ import type {
 	WebhookTenantMatch,
 } from 'corsair/core';
 import { z } from 'zod';
+import { tryGetStoredKey } from '../client';
 import type { WhoopContext } from '../index';
 
 /**
@@ -49,6 +50,58 @@ const EVENTS = {
 } as const;
 
 type EventType = keyof typeof EVENTS;
+
+/** Any WHOOP event body, for an event type WHOOP adds later (Y93). */
+const ANY_EVENT = z.looseObject({
+	user_id: z.number().int().describe('The WHOOP user the event is about.'),
+	id: z
+		.union([z.string(), z.number()])
+		.describe('The id of the record the event is about.'),
+	type: z.string().describe('The event type WHOOP sent.'),
+	trace_id: z
+		.string()
+		.nullish()
+		.describe('Repeats on a duplicate delivery of the same event.'),
+});
+
+function isKnownType(type: unknown): boolean {
+	return typeof type === 'string' && Object.hasOwn(EVENTS, type);
+}
+
+/**
+ * Whether the event's member is this tenant's own (Y104): the account's
+ * stored `whoop_user_id` (from profile.get at sign-in, or
+ * `keys.set_whoop_user_id`), or the default tenant's `whoopUserId` option. An event for a member no tenant stored is never
+ * handed to the default tenant.
+ */
+async function ownMember(ctx: WhoopContext, userId: number): Promise<boolean> {
+	// The default tenant may name its member as an option (an app without a database, X54).
+	if (
+		(ctx.tenantId ?? 'default') === 'default' &&
+		ctx.options.whoopUserId !== undefined
+	) {
+		return String(ctx.options.whoopUserId) === String(userId);
+	}
+	let stored: string | undefined;
+	try {
+		stored = await tryGetStoredKey(() => ctx.keys.get_whoop_user_id());
+	} catch {
+		// No key store (an app without a database) or no account for this tenant.
+		stored = undefined;
+	}
+	return stored !== undefined && stored === String(userId);
+}
+
+/**
+ * A signed delivery for a member this tenant didn't store: answered 2xx, since
+ * WHOOP's retries can't link it, with no handler data so no hook runs.
+ */
+const UNROUTED = {
+	success: false,
+	statusCode: 200,
+	error:
+		'Unrouted WHOOP event: its user_id is not linked to this tenant (store it with keys.set_whoop_user_id)',
+} as const;
 
 function header(headers: RawWebhookRequest['headers'], name: string) {
 	for (const [field, value] of Object.entries(headers)) {
@@ -126,6 +179,7 @@ function webhook<T extends EventType>(
 					error: 'Invalid WHOOP webhook',
 				};
 			}
+			if (!(await ownMember(ctx, parsed.data.user_id))) return UNROUTED;
 			return {
 				success: true,
 				data: parsed.data as z.output<(typeof EVENTS)[T]>,
@@ -133,6 +187,52 @@ function webhook<T extends EventType>(
 		},
 	};
 }
+
+/**
+ * An event type WHOOP adds later: checked and routed like the others, then
+ * handed on as `unhandled` with its type, and answered 2xx so WHOOP doesn't
+ * retry it (its webhooks page: "simply respond with a 2XX status code").
+ */
+const otherEvent: CorsairWebhook<
+	WhoopContext,
+	unknown,
+	z.output<typeof ANY_EVENT> & { unhandled: true }
+> = {
+	match: (request) => {
+		const body = parseBody(request.body);
+		return (
+			ANY_EVENT.safeParse(body).success &&
+			!isKnownType((body as { type?: unknown }).type)
+		);
+	},
+	handler: async (ctx, request) => {
+		if (
+			request.hubVerified !== true &&
+			!verifyWhoopSignature(request, ctx.key)
+		) {
+			return {
+				success: false,
+				statusCode: 401,
+				error: 'Invalid WHOOP signature',
+			};
+		}
+		const parsed = ANY_EVENT.safeParse(
+			parseBody(request.rawBody ?? request.payload),
+		);
+		if (!parsed.success) {
+			return {
+				success: false,
+				statusCode: 400,
+				error: 'Invalid WHOOP webhook',
+			};
+		}
+		if (!(await ownMember(ctx, parsed.data.user_id))) return UNROUTED;
+		return {
+			success: true,
+			data: { ...parsed.data, unhandled: true as const },
+		};
+	},
+};
 
 export const whoopWebhooksNested = {
 	sleep: {
@@ -147,6 +247,7 @@ export const whoopWebhooksNested = {
 		updated: webhook('recovery.updated'),
 		deleted: webhook('recovery.deleted'),
 	},
+	other: { received: otherEvent },
 };
 
 const DESCRIPTIONS: Record<EventType, string> = {
@@ -160,17 +261,25 @@ const DESCRIPTIONS: Record<EventType, string> = {
 	'recovery.deleted': 'A recovery was deleted (its sleep was deleted).',
 };
 
-export const whoopWebhookSchemas = Object.fromEntries(
-	(Object.keys(EVENTS) as EventType[]).map((type) => [
-		type,
-		{ description: DESCRIPTIONS[type], payload: EVENTS[type] },
-	]),
-) as { [T in EventType]: { description: string; payload: (typeof EVENTS)[T] } };
+export const whoopWebhookSchemas = {
+	...(Object.fromEntries(
+		(Object.keys(EVENTS) as EventType[]).map((type) => [
+			type,
+			{ description: DESCRIPTIONS[type], payload: EVENTS[type] },
+		]),
+	) as {
+		[T in EventType]: { description: string; payload: (typeof EVENTS)[T] };
+	}),
+	'other.received': {
+		description:
+			"An event type this plugin doesn't know yet (WHOOP adds them over time): its body, marked `unhandled: true`.",
+		payload: ANY_EVENT,
+	},
+};
 
-/** A WHOOP delivery: one of the six event bodies (signature headers aren't required: Hub drops them). */
+/** A WHOOP delivery: any `{ user_id, id, type }` event body (signature headers aren't required: Hub drops them). */
 export function matchWhoopWebhook(request: RawWebhookRequest): boolean {
-	const body = parseBody(request.body);
-	return Object.values(EVENTS).some((schema) => schema.safeParse(body).success);
+	return ANY_EVENT.safeParse(parseBody(request.body)).success;
 }
 
 /** The tenant whose account stored this WHOOP `user_id` (profile.get at sign-in). */

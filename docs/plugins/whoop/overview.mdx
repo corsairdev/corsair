@@ -8,16 +8,16 @@ Use **WHOOP** through Corsair: one client, typed API calls, and incoming webhook
 
 Create an app in the [WHOOP Developer Dashboard](https://developer-dashboard.whoop.com/), store its client id and secret on the integration, and each tenant signs in with their WHOOP account. The plugin asks for the six read scopes and `offline`, which WHOOP needs to return a refresh token; access tokens last about an hour, each refresh token works once, and core refreshes them (the refresh request also names `offline`, as WHOOP's docs show).
 
-Lists (`cycles.list`, `recoveries.list`, `sleeps.list`, `workouts.list`) take `limit` (up to 25), `start`, `end` and `nextToken`, and answer with `records` and `next_token`. WHOOP allows 100 requests a minute and 10,000 a day per app: a 429 is retried when `X-RateLimit-Reset` is a minute or less away, and the daily limit comes back at once with `retryAfter`. `access.revoke` ends the app's access for the member (and their webhooks) and needs approval; every other operation reads. The data is the member's own health data, and `profile.get` includes their name and email.
+Lists (`cycles.list`, `recoveries.list`, `sleeps.list`, `workouts.list`) take `limit` (up to 25), `start`, `end` and `nextToken`, and answer with `records` and `next_token`. WHOOP allows 100 requests a minute and 10,000 a day per app: a 429 is retried when `X-RateLimit-Reset` is a minute or less away, and the daily limit comes back at once with `retryAfter`. `access.revoke` ends the app's access for the member (and their webhooks) and needs approval; every other operation reads. Ids are v2 UUIDs (`activityIds.getV2` converts a v1 integer id) and `start`/`end` are ISO times; both are checked before the call. The data is the member's own health data, and `profile.get` includes their name and email.
 
-Webhooks: WHOOP posts `sleep.updated`, `sleep.deleted`, `workout.updated`, `workout.deleted`, `recovery.updated` and `recovery.deleted` (v2 bodies: `user_id`, the sleep or workout UUID in `id`, `type`, `trace_id`) to the Webhook URL set on the app. Each is signed with the app's client secret, so the integration's stored `client_secret` checks it (or the `webhookSecret` option for the default tenant); deliveries older than two hours are refused (WHOOP retries for about an hour). Events route to the tenant whose account stored that `user_id` (read with `profile.get` at sign-in). Webhooks work with `processWebhook` (self-hosted); Hub delivery needs Hub support.
+Webhooks: WHOOP posts `sleep.updated`, `sleep.deleted`, `workout.updated`, `workout.deleted`, `recovery.updated` and `recovery.deleted` (v2 bodies: `user_id`, the sleep or workout UUID in `id`, `type`, `trace_id`) to the Webhook URL set on the app. Each is signed with the app's client secret, so the integration's stored `client_secret` checks it (or the `webhookSecret` option for the default tenant); deliveries older than two hours are refused (WHOOP retries for about an hour). Events route to the tenant whose account stored that `user_id` (read with `profile.get` at sign-in, retried once if WHOOP answers 429 or 5xx). An event for a member no tenant stored is answered 2xx and runs no hook: it never goes to the default tenant. An app without a database names its member with the `whoopUserId` option. An event type WHOOP adds later is answered 2xx as `other.received`, marked `unhandled`. Webhooks work with `processWebhook` (self-hosted); Hub delivery needs Hub support.
 
 Left out: the 9 Trusted Partner routes (lab requisitions, service requests, documents, test data). They take a WHOOP lab partner's own client-credentials token, not the member's.
 
 **What you get:**
 
 - 13 typed API operations
-- 6 incoming webhook event types
+- 7 incoming webhook event types
 
 ## Setup
 
@@ -123,7 +123,7 @@ See the full list on the [API](/plugins/whoop/api) page.
 
 ## Webhooks
 
-This plugin registers **6** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+This plugin registers **7** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
 
 See [Webhooks](/plugins/whoop/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
 

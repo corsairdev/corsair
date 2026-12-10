@@ -29,6 +29,20 @@ export const WHOOP_OPERATION_IDS = [
 ] as const;
 
 /**
+ * An empty 2xx answer (Y105: a day with no data), or the documented 204 with its reason.
+ */
+export type WhoopNoData = { noData: true; status?: number; reason?: string };
+
+/** A documented answer, or no data; the answer's fields read as undefined on the no-data side. */
+export type WhoopOrNoData<T> = T extends readonly unknown[]
+	? T | WhoopNoData
+	:
+			| T
+			| (WhoopNoData & {
+					[K in Exclude<keyof T, keyof WhoopNoData>]?: undefined;
+			  });
+
+/**
  * A write WHOOP accepted (2xx) whose answer isn't the documented shape: no
  * body, a body on a route documented without one, or a body the output schema
  * refused (`schemaMismatch` says how). The write still happened (Y90).
@@ -369,22 +383,22 @@ export type WhoopOperationInputs = {
 };
 
 export type WhoopOperationOutputs = {
-	'activityIds.getV2': WhoopActivityIdMappingResponse;
-	'cycles.get': WhoopCycle;
-	'cycles.list': WhoopPaginatedCycleResponse;
-	'cycles.getSleep': WhoopSleep;
-	'recoveries.list': WhoopRecoveryCollection;
-	'recoveries.getForCycle': WhoopRecovery;
-	'sleeps.get': WhoopSleep;
-	'sleeps.list': WhoopPaginatedSleepResponse;
-	'bodyMeasurements.get': WhoopUserBodyMeasurement;
-	'profile.get': WhoopUserBasicProfile;
+	'activityIds.getV2': WhoopOrNoData<WhoopActivityIdMappingResponse>;
+	'cycles.get': WhoopOrNoData<WhoopCycle>;
+	'cycles.list': WhoopOrNoData<WhoopPaginatedCycleResponse>;
+	'cycles.getSleep': WhoopOrNoData<WhoopSleep>;
+	'recoveries.list': WhoopOrNoData<WhoopRecoveryCollection>;
+	'recoveries.getForCycle': WhoopOrNoData<WhoopRecovery>;
+	'sleeps.get': WhoopOrNoData<WhoopSleep>;
+	'sleeps.list': WhoopOrNoData<WhoopPaginatedSleepResponse>;
+	'bodyMeasurements.get': WhoopOrNoData<WhoopUserBodyMeasurement>;
+	'profile.get': WhoopOrNoData<WhoopUserBasicProfile>;
 	'access.revoke':
 		| {
 				/** WHOOP accepted the call; it answered with no body. */
 				success: true;
 		  }
 		| WhoopLandedWrite;
-	'workouts.get': WhoopWorkoutV2;
-	'workouts.list': WhoopWorkoutCollection;
+	'workouts.get': WhoopOrNoData<WhoopWorkoutV2>;
+	'workouts.list': WhoopOrNoData<WhoopWorkoutCollection>;
 };

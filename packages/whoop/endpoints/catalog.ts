@@ -60,7 +60,7 @@ export const whoopEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			"Revoke the access token granted by the user. If the associated OAuth client is configured to receive webhooks, it will no longer receive them for this user. Ends the app's access to this member: the token stops working and WHOOP stops sending their webhooks. The member has to connect again to restore it.",
+			"Revokes the app's access token for this member: it stops working, WHOOP stops sending their webhooks, and only the member connecting again restores it. A 401 (the token was just refreshed elsewhere) gets one refresh and one replay.",
 	},
 	'activityIds.getV2': {
 		riskLevel: 'read',

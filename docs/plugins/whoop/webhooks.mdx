@@ -12,6 +12,8 @@ The WHOOP plugin handles incoming webhooks. Point your provider’s subscription
 
 ## Webhook map
 
+- `other`
+  - `received` (`other.received`)
 - `recovery`
   - `deleted` (`recovery.deleted`)
   - `updated` (`recovery.updated`)
@@ -51,6 +53,45 @@ export async function POST(request: Request) {
 ```
 
 ## Events
+
+## Other
+
+### Received
+
+`other.received`
+
+An event type this plugin doesn't know yet (WHOOP adds them over time): its body, marked `unhandled: true`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number` | Yes | The WHOOP user the event is about. |
+| `id` | `string \| number` | Yes | The id of the record the event is about. |
+| `type` | `string` | Yes | The event type WHOOP sent. |
+| `trace_id` | `string \| null` | No | Repeats on a duplicate delivery of the same event. |
+
+
+
+**`webhookHooks` example**
+
+```ts
+whoop({
+    webhookHooks: {
+        other: {
+            received: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
 
 ## Recovery
 
