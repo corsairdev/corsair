@@ -108,11 +108,12 @@ const configurationOutputs = new Set<PromptLayerOperationId>([
 	'sheetColumns.create',
 	'sheetColumns.update',
 	'sheetColumns.list',
-	'sheetRows.list',
 	'prompts.get',
 	'prompts.getRaw',
 	'prompts.list',
 	'prompts.publish',
+	'prompts.updateVersion',
+	'prompts.upsertByExternalId',
 	'requests.log',
 ]);
 
@@ -202,10 +203,23 @@ export function createPromptLayerOperation<Id extends PromptLayerOperationId>(
 			);
 		}
 
+		const result = parsedOutput.data;
+		if (
+			id === 'sheetRows.list' &&
+			result &&
+			typeof result === 'object' &&
+			'columns' in result &&
+			Array.isArray(result.columns)
+		) {
+			return {
+				...result,
+				columns: maskPromptLayerConfiguration(result.columns),
+			} as PromptLayerOperationOutputs[Id];
+		}
 		return (
 			configurationOutputs.has(id)
-				? maskPromptLayerConfiguration(parsedOutput.data)
-				: parsedOutput.data
+				? maskPromptLayerConfiguration(result)
+				: result
 		) as PromptLayerOperationOutputs[Id];
 	};
 }

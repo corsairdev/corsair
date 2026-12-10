@@ -365,3 +365,56 @@ it('redacts values from open request parameters even when they contain a type fi
 		),
 	).rejects.toThrow('Invalid request parameter [REDACTED]');
 });
+
+it('scrubs free-form workflow input that resembles an API schema', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			response(
+				{ success: false, message: 'Invalid synthetic-sensitive-value' },
+				400,
+			),
+		);
+	await expect(
+		api().workflows.run({
+			workflow_name: 'example-workflow',
+			input_variables: {
+				schema: { schema: { api_key: 'synthetic-sensitive-value' } },
+			},
+		}),
+	).rejects.toThrow('Invalid [REDACTED]');
+});
+
+it('masks ENDPOINT column configurations without changing JSON cell values', async () => {
+	const value = {
+		type: 'MCP',
+		config: { headers: { 'Content-Type': 'text/plain' } },
+	};
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		response({
+			data: [
+				{
+					row_index: 0,
+					cells: {
+						'f2c10645-bc08-4e15-9f43-88f05a27130c': { value },
+					},
+				},
+			],
+			columns: [
+				{
+					type: 'ENDPOINT',
+					config: { headers: { Authorization: 'Bearer token123' } },
+				},
+			],
+		}),
+	);
+	await expect(
+		api().sheetRows.list({
+			table_id: 'f2c10645-bc08-4e15-9f43-88f05a27130c',
+			sheet_id: '0635ad75-4425-4170-9af7-6177d760c358',
+		}),
+	).resolves.toMatchObject({
+		data: [{ cells: { 'f2c10645-bc08-4e15-9f43-88f05a27130c': { value } } }],
+		columns: [{ config: { headers: { Authorization: '***' } } }],
+	});
+});

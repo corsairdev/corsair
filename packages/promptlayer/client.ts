@@ -493,46 +493,6 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		}
 	};
 
-	// Schema documents have a vocabulary of their own. Only their free-text
-	// annotations and examples can echo caller data.
-	const visitSchema = (value: unknown, depth: number) => {
-		if (depth > 64) return;
-		if (Array.isArray(value)) {
-			for (const item of value) visitSchema(item, depth + 1);
-			return;
-		}
-		const fields = recordOf(value);
-		if (!fields) return;
-		for (const [keyword, child] of Object.entries(fields)) {
-			if (
-				[
-					'title',
-					'description',
-					'enum',
-					'const',
-					'examples',
-					'default',
-				].includes(keyword)
-			) {
-				visit(child, [], depth + 1, false);
-			} else if (
-				[
-					'properties',
-					'patternProperties',
-					'$defs',
-					'definitions',
-					'dependentSchemas',
-				].includes(keyword)
-			) {
-				for (const [name, schema] of Object.entries(recordOf(child) ?? {})) {
-					visitSchema(schema, depth + 1);
-				}
-			} else {
-				visitSchema(child, depth + 1);
-			}
-		}
-	};
-
 	const visit = (
 		value: unknown,
 		nodes: WireSchema[],
@@ -583,33 +543,6 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		if (!fields) return;
 		for (const [key, inner] of Object.entries(fields)) {
 			if (callerMap) add(key, false, true);
-			if (
-				[
-					'schema',
-					'json_schema',
-					'input_schema',
-					'data_extraction_schema',
-					'output_schema',
-				].includes(key) &&
-				recordOf(inner) &&
-				(recordOf(recordOf(inner)?.schema) ||
-					Object.keys(inner as WireSchema).some((name) =>
-						[
-							'type',
-							'properties',
-							'required',
-							'$schema',
-							'$ref',
-							'allOf',
-							'anyOf',
-							'oneOf',
-							'items',
-						].includes(name),
-					))
-			) {
-				visitSchema(inner, depth + 1);
-				continue;
-			}
 
 			const child = nodes.flatMap((node) =>
 				schemaVariants(
