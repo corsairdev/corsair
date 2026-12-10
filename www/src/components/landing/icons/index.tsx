@@ -1,7 +1,11 @@
 export function PlusCorner() {
 	return (
 		<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden>
-			<path d="M7 0v14M0 7h14" stroke="#4a38f5" strokeWidth="1" />
+			<path
+				d="M7 0v14M0 7h14"
+				stroke="color-mix(in oklab, var(--foreground) 35%, transparent)"
+				strokeWidth="1"
+			/>
 		</svg>
 	);
 }

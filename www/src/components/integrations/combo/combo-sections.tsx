@@ -33,14 +33,14 @@ export async function AppDetails({ combo }: { combo: ComboData }) {
 	return (
 		<section className="py-10 md:py-12">
 			<div className="mx-auto max-w-[960px] px-4 sm:px-6 md:px-10">
-				<h2 className="text-center font-[family-name:var(--landing-font-serif)] text-[clamp(1.5rem,3vw,2rem)] font-light tracking-[-0.03em] text-[#1c1c1c]">
+				<h2 className="text-center font-[family-name:var(--font-sign)] text-[clamp(1.5rem,3vw,2rem)] tracking-[0.02em] text-foreground">
 					{combo.displayA} and {combo.displayB} details
 				</h2>
 				<div className="mt-7 grid gap-3 md:grid-cols-2">
 					{cards.map(({ slug, integration }) => (
 						<article
 							key={slug}
-							className="rounded-md border border-[#1c1c1c]/10 bg-white px-4 py-5 transition-colors hover:border-[#1c1c1c]/22 sm:px-5"
+							className="rounded-md border border-foreground/10 bg-card px-4 py-5 transition-colors hover:border-foreground/22 sm:px-5"
 						>
 							<div className="flex items-center gap-3">
 								<IntegrationLogo
@@ -49,23 +49,23 @@ export async function AppDetails({ combo }: { combo: ComboData }) {
 									size={40}
 									className="rounded-md"
 								/>
-								<h3 className="text-[17px] font-semibold text-[#1c1c1c]">
+								<h3 className="text-[17px] font-semibold text-foreground">
 									{integration.displayName}
 								</h3>
 							</div>
-							<p className="mt-3 text-[14px] leading-relaxed text-[#1c1c1c66]">
+							<p className="mt-3 text-[14px] leading-relaxed text-foreground/40">
 								{integration.blurb}
 							</p>
 							<div className="mt-4 flex flex-wrap gap-3 text-[13px] font-medium">
 								<Link
 									href={integrationPageUrl(slug)}
-									className="text-[#4a38f5] no-underline hover:underline"
+									className="text-primary no-underline hover:underline"
 								>
 									See {integration.displayName} integration
 								</Link>
 								<a
 									href={integrationDocsUrl(slug)}
-									className="text-[#4a38f5] no-underline hover:underline"
+									className="text-primary no-underline hover:underline"
 								>
 									{integration.displayName} docs
 								</a>
