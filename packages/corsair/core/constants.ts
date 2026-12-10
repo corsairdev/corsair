@@ -560,6 +560,7 @@ export const BaseProviders = [
 	'laposta',
 	'launchdarkly',
 	'leadmagic',
+	'leadsforge',
 	'leexi',
 	'leiga',
 	'lemlist',
@@ -1657,6 +1658,7 @@ export const ProviderDisplayNames = {
 	laposta: 'Laposta',
 	launchdarkly: 'LaunchDarkly',
 	leadmagic: 'LeadMagic',
+	leadsforge: 'LeadsForge',
 	leexi: 'Leexi',
 	leiga: 'Leiga',
 	lemlist: 'Lemlist',
@@ -2761,6 +2763,7 @@ export type AllProviders =
 	| 'laposta'
 	| 'launchdarkly'
 	| 'leadmagic'
+	| 'leadsforge'
 	| 'leexi'
 	| 'leiga'
 	| 'lemlist'

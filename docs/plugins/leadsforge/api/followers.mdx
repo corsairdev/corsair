@@ -1,0 +1,393 @@
+---
+title: "LeadsForge API: Followers"
+sidebarTitle: "Followers"
+description: "LeadsForge API reference for Followers: 10 `leadsforge.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [LeadsForge API reference](/plugins/leadsforge/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getJob
+
+`followers.getJob`
+
+Returns the status and counters of a company followers job: status is in_progress, then completed, failed or no_results. Poll it until the status is final, then read GET /company-followers/jobs/&#123;jobID&#125;/results. Requires the job ID returned when the job was created.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsforge.api.followers.getJob({ jobID: '5f1c2e3a-0b1d-4c2e-9f3a-1b2c3d4e5f60' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobID` | `string` | Yes | Job ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientRequestID` | `string \| null` | No | — |
+| `companyLogoUrl` | `string \| null` | No | — |
+| `companyName` | `string \| null` | No | — |
+| `completedAt` | `string \| null` | No | — |
+| `consumedCredits` | `number \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `error` | `string \| null` | No | — |
+| `followerCount` | `number \| null` | No | FollowerCount is the follower count of the company page when the job started. |
+| `jobID` | `string \| null` | No | — |
+| `linkedinUrl` | `string \| null` | No | — |
+| `processed` | `number \| null` | No | Processed is the number of followers collected so far. It is live on GET /company-followers/jobs/&#123;jobID&#125;; in GET /company-followers/jobs it stays 0 until the job ends. |
+| `reservedCredits` | `number \| null` | No | — |
+| `resultsURL` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `statusURL` | `string \| null` | No | — |
+| `total` | `number \| null` | No | Total is the number of followers the job aims to collect: the smaller of limit and followerCount. |
+| `updatedAt` | `string \| null` | No | — |
+
+
+
+---
+
+## listCountries
+
+`followers.listCountries`
+
+Returns the country values accepted by countries on POST /company-followers/search. No input.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsforge.api.followers.listCountries({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `countries` | `string[] \| null` | No | — |
+
+
+
+---
+
+## listDepartments
+
+`followers.listDepartments`
+
+Returns the department values accepted by departments on POST /company-followers/search. No input.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsforge.api.followers.listDepartments({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `departments` | `string[] \| null` | No | — |
+
+
+
+---
+
+## listJobs
+
+`followers.listJobs`
+
+Lists your company followers jobs, most recent first. Use the filters (status, clientRequestID, from/to) to recover a job whose ID you lost. Requires limit.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsforge.api.followers.listJobs({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | Offset |
+| `limit` | `number` | Yes | Page size (max 100) |
+| `status` | `in_progress \| completed \| failed \| no_results` | No | Filter by status |
+| `clientRequestID` | `string` | No | Filter by your clientRequestID |
+| `from` | `string` | No | Created-at lower bound (RFC3339) |
+| `to` | `string` | No | Created-at upper bound (RFC3339) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobs` | `object[] \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="jobs full type">
+
+```text
+{
+  clientRequestID?: string | null,
+  companyLogoUrl?: string | null,
+  companyName?: string | null,
+  completedAt?: string | null,
+  consumedCredits?: number | null,
+  createdAt?: string | null,
+  error?: string | null,
+  followerCount?: number | null,
+  jobID?: string | null,
+  linkedinUrl?: string | null,
+  processed?: number | null,
+  reservedCredits?: number | null,
+  resultsURL?: string | null,
+  status?: string | null,
+  statusURL?: string | null,
+  total?: number | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listJobTitles
+
+`followers.listJobTitles`
+
+Pages through the job title values accepted by jobTitles on POST /company-followers/search; search narrows the list. page starts at 1, page_size is 1-20; if page or page_size is missing, the whole list is returned unpaged.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsforge.api.followers.listJobTitles({ search: 'engineer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Search query |
+| `page` | `number` | No | Page number |
+| `page_size` | `number` | No | Page size |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobTitles` | `string[] \| null` | No | — |
+| `totalPages` | `number \| null` | No | — |
+
+
+
+---
+
+## listLevels
+
+`followers.listLevels`
+
+Returns the seniority level values accepted by levels on POST /company-followers/search. No input.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsforge.api.followers.listLevels({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `levels` | `string[] \| null` | No | — |
+
+
+
+---
+
+## listMetros
+
+`followers.listMetros`
+
+Returns the metro area values accepted by metros on POST /company-followers/search. No input.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsforge.api.followers.listMetros({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metros` | `string[] \| null` | No | — |
+
+
+
+---
+
+## listResults
+
+`followers.listResults`
+
+Pages through the followers collected by a company followers job. Requires the job ID; limit is 1-500 and defaults to 50.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsforge.api.followers.listResults({ jobID: '5f1c2e3a-0b1d-4c2e-9f3a-1b2c3d4e5f60' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobID` | `string` | Yes | Job ID |
+| `offset` | `number` | No | Offset |
+| `limit` | `number` | No | Page size (1-500, default 50) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobID` | `string \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `total` | `number \| null` | No | Total is the number of result rows you can page through; it can be slightly above the job's processed. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  companyLocation?: string | null,
+  companyLogoUrl?: string | null,
+  companyName?: string | null,
+  companyProfileUrl?: string | null,
+  firstName?: string | null,
+  industry?: string | null,
+  lastName?: string | null,
+  location?: string | null,
+  name?: string | null,
+  personID?: string | null,
+  profilePictureUrl?: string | null,
+  profileUrl?: string | null,
+  summary?: string | null,
+  title?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStates
+
+`followers.listStates`
+
+Returns the state and region values accepted by states on POST /company-followers/search. No input.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadsforge.api.followers.listStates({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `states` | `string[] \| null` | No | — |
+
+
+
+---
+
+## start
+
+`followers.start`
+
+Collect followers for a LinkedIn company page and create a Leadsforge list. Poll followers.getJob and followers.listResults. At most 100 times the account companyFollowersPrice.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leadsforge.api.followers.start({ limit: 100, linkedinUrl: 'https://www.linkedin.com/company/salesforgeai' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Idempotency key - if a job with this key already exists in your account, the existing job is returned as is, whatever the body as long as it is valid. Use a new key to start a new job |
+| `clientRequestID` | `string` | No | — |
+| `countries` | `string[]` | No | — |
+| `departments` | `string[]` | No | — |
+| `jobTitles` | `string[]` | No | — |
+| `levels` | `string[]` | No | — |
+| `limit` | `number` | Yes | — |
+| `linkedinUrl` | `string` | Yes | — |
+| `metros` | `string[]` | No | — |
+| `states` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientRequestID` | `string \| null` | No | — |
+| `companyLogoUrl` | `string \| null` | No | — |
+| `companyName` | `string \| null` | No | — |
+| `completedAt` | `string \| null` | No | — |
+| `consumedCredits` | `number \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `error` | `string \| null` | No | — |
+| `followerCount` | `number \| null` | No | FollowerCount is the follower count of the company page when the job started. |
+| `jobID` | `string \| null` | No | — |
+| `linkedinUrl` | `string \| null` | No | — |
+| `processed` | `number \| null` | No | Processed is the number of followers collected so far. It is live on GET /company-followers/jobs/&#123;jobID&#125;; in GET /company-followers/jobs it stays 0 until the job ends. |
+| `reservedCredits` | `number \| null` | No | — |
+| `resultsURL` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `statusURL` | `string \| null` | No | — |
+| `total` | `number \| null` | No | Total is the number of followers the job aims to collect: the smaller of limit and followerCount. |
+| `updatedAt` | `string \| null` | No | — |
+
+
+
+---

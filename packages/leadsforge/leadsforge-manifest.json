@@ -1,0 +1,3451 @@
+{
+  "source": "https://api.leadsforge.ai/public/swagger/doc.json",
+  "fetched": "2026-12-09",
+  "operations": [
+    {
+      "id": "account.getBalance",
+      "method": "GET",
+      "path": "/v1/balance",
+      "tag": "Balance",
+      "summary": "Get credit balance",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "CreditBalanceResponse"
+      }
+    },
+    {
+      "id": "enrichment.findEmail",
+      "method": "POST",
+      "path": "/v1/enrichment/email",
+      "tag": "Enrichment",
+      "summary": "Find email (synchronous)",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "company": {
+            "type": "string"
+          },
+          "companyDomain": {
+            "type": "string"
+          },
+          "externalID": {
+            "maxLength": 128,
+            "type": "string"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "linkedinURL": {
+            "type": "string"
+          },
+          "personID": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "SyncEnrichmentResponse"
+      }
+    },
+    {
+      "id": "enrichment.findPhone",
+      "method": "POST",
+      "path": "/v1/enrichment/phone",
+      "tag": "Enrichment",
+      "summary": "Find phone number (synchronous)",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "company": {
+            "type": "string"
+          },
+          "companyDomain": {
+            "type": "string"
+          },
+          "externalID": {
+            "maxLength": 128,
+            "type": "string"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "linkedinURL": {
+            "type": "string"
+          },
+          "personID": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "SyncEnrichmentResponse"
+      }
+    },
+    {
+      "id": "enrichment.getJob",
+      "method": "GET",
+      "path": "/v1/enrichment/jobs/{jobID}",
+      "tag": "Enrichment",
+      "summary": "Get enrichment job",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "jobID": {
+            "type": "string",
+            "description": "Job ID",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["jobID"]
+      },
+      "output": {
+        "$ref": "EnrichmentJobResponse"
+      }
+    },
+    {
+      "id": "enrichment.listJobs",
+      "method": "GET",
+      "path": "/v1/enrichment/jobs",
+      "tag": "Enrichment",
+      "summary": "List enrichment jobs",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "offset": {
+            "minimum": 0,
+            "type": "integer",
+            "description": "Offset",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer",
+            "description": "Page size (max 100)",
+            "x-corsair-in": "query"
+          },
+          "status": {
+            "enum": ["in_progress", "completed", "failed"],
+            "type": "string",
+            "description": "Filter by status",
+            "x-corsair-in": "query"
+          },
+          "channel": {
+            "enum": ["email", "phone", "linkedin"],
+            "type": "string",
+            "description": "Filter by channel",
+            "x-corsair-in": "query"
+          },
+          "clientRequestID": {
+            "maxLength": 128,
+            "type": "string",
+            "description": "Filter by your clientRequestID",
+            "x-corsair-in": "query"
+          },
+          "from": {
+            "type": "string",
+            "description": "Created-at lower bound (RFC3339)",
+            "x-corsair-in": "query"
+          },
+          "to": {
+            "type": "string",
+            "description": "Created-at upper bound (RFC3339)",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["limit"]
+      },
+      "output": {
+        "$ref": "EnrichmentJobsListResponse"
+      }
+    },
+    {
+      "id": "enrichment.listResults",
+      "method": "GET",
+      "path": "/v1/enrichment/jobs/{jobID}/results",
+      "tag": "Enrichment",
+      "summary": "List enrichment results",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "jobID": {
+            "type": "string",
+            "description": "Job ID",
+            "x-corsair-in": "path"
+          },
+          "offset": {
+            "minimum": 0,
+            "type": "integer",
+            "description": "Offset",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "maximum": 500,
+            "minimum": 1,
+            "type": "integer",
+            "description": "Page size (1-500)",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["jobID", "limit"]
+      },
+      "output": {
+        "$ref": "EnrichmentJobResultsResponse"
+      }
+    },
+    {
+      "id": "enrichment.startEmails",
+      "method": "POST",
+      "path": "/v1/enrichment/emails",
+      "tag": "Enrichment",
+      "summary": "Find emails",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "idempotencyKey": {
+            "type": "string",
+            "description": "Idempotency key - a repeat with the same key for the same channel returns the existing job as is; it can still get 429 from the rate limit, retry it with the same key",
+            "x-corsair-in": "header",
+            "x-corsair-header": "Idempotency-Key",
+            "x-corsair-name": "Idempotency-Key"
+          },
+          "clientRequestID": {
+            "maxLength": 128,
+            "type": "string"
+          },
+          "people": {
+            "items": {
+              "$ref": "EnrichmentPerson"
+            },
+            "maxItems": 25,
+            "minItems": 1,
+            "type": "array"
+          },
+          "personIDs": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 25,
+            "minItems": 1,
+            "type": "array"
+          },
+          "saveToList": {
+            "description": "Save the job results to a Leadsforge list.",
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "EnrichmentJobResponse"
+      }
+    },
+    {
+      "id": "enrichment.startLinkedIn",
+      "method": "POST",
+      "path": "/v1/enrichment/linkedin",
+      "tag": "Enrichment",
+      "summary": "Find LinkedIn profiles",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "idempotencyKey": {
+            "type": "string",
+            "description": "Idempotency key - a repeat with the same key for the same channel returns the existing job as is; it can still get 429 from the rate limit, retry it with the same key",
+            "x-corsair-in": "header",
+            "x-corsair-header": "Idempotency-Key",
+            "x-corsair-name": "Idempotency-Key"
+          },
+          "clientRequestID": {
+            "maxLength": 128,
+            "type": "string"
+          },
+          "people": {
+            "items": {
+              "$ref": "EnrichmentPerson"
+            },
+            "maxItems": 25,
+            "minItems": 1,
+            "type": "array"
+          },
+          "personIDs": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 25,
+            "minItems": 1,
+            "type": "array"
+          },
+          "saveToList": {
+            "description": "Save the job results to a Leadsforge list.",
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "EnrichmentJobResponse"
+      }
+    },
+    {
+      "id": "enrichment.startPhones",
+      "method": "POST",
+      "path": "/v1/enrichment/phones",
+      "tag": "Enrichment",
+      "summary": "Find phone numbers",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "idempotencyKey": {
+            "type": "string",
+            "description": "Idempotency key - a repeat with the same key for the same channel returns the existing job as is; it can still get 429 from the rate limit, retry it with the same key",
+            "x-corsair-in": "header",
+            "x-corsair-header": "Idempotency-Key",
+            "x-corsair-name": "Idempotency-Key"
+          },
+          "clientRequestID": {
+            "maxLength": 128,
+            "type": "string"
+          },
+          "people": {
+            "items": {
+              "$ref": "EnrichmentPerson"
+            },
+            "maxItems": 25,
+            "minItems": 1,
+            "type": "array"
+          },
+          "personIDs": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 25,
+            "minItems": 1,
+            "type": "array"
+          },
+          "saveToList": {
+            "description": "Save the job results to a Leadsforge list.",
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "EnrichmentJobResponse"
+      }
+    },
+    {
+      "id": "followers.getJob",
+      "method": "GET",
+      "path": "/v1/company-followers/jobs/{jobID}",
+      "tag": "Company followers",
+      "summary": "Get company followers job",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "jobID": {
+            "type": "string",
+            "description": "Job ID",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["jobID"]
+      },
+      "output": {
+        "$ref": "CompanyFollowersJobResponse"
+      }
+    },
+    {
+      "id": "followers.listCountries",
+      "method": "GET",
+      "path": "/v1/company-followers/filters/countries",
+      "tag": "Company followers",
+      "summary": "List company followers countries",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "FollowersCountriesResponse"
+      }
+    },
+    {
+      "id": "followers.listDepartments",
+      "method": "GET",
+      "path": "/v1/company-followers/filters/departments",
+      "tag": "Company followers",
+      "summary": "List company followers departments",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "FollowersDepartmentsResponse"
+      }
+    },
+    {
+      "id": "followers.listJobTitles",
+      "method": "GET",
+      "path": "/v1/company-followers/filters/job-titles",
+      "tag": "Company followers",
+      "summary": "List company followers job titles",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "search": {
+            "type": "string",
+            "description": "Search query",
+            "x-corsair-in": "query"
+          },
+          "page": {
+            "minimum": 1,
+            "type": "integer",
+            "description": "Page number",
+            "x-corsair-in": "query"
+          },
+          "page_size": {
+            "maximum": 20,
+            "minimum": 1,
+            "type": "integer",
+            "description": "Page size",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "FollowersJobTitlesResponse"
+      }
+    },
+    {
+      "id": "followers.listJobs",
+      "method": "GET",
+      "path": "/v1/company-followers/jobs",
+      "tag": "Company followers",
+      "summary": "List company followers jobs",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "offset": {
+            "minimum": 0,
+            "type": "integer",
+            "description": "Offset",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer",
+            "description": "Page size (max 100)",
+            "x-corsair-in": "query"
+          },
+          "status": {
+            "enum": ["in_progress", "completed", "failed", "no_results"],
+            "type": "string",
+            "description": "Filter by status",
+            "x-corsair-in": "query"
+          },
+          "clientRequestID": {
+            "maxLength": 128,
+            "type": "string",
+            "description": "Filter by your clientRequestID",
+            "x-corsair-in": "query"
+          },
+          "from": {
+            "type": "string",
+            "description": "Created-at lower bound (RFC3339)",
+            "x-corsair-in": "query"
+          },
+          "to": {
+            "type": "string",
+            "description": "Created-at upper bound (RFC3339)",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["limit"]
+      },
+      "output": {
+        "$ref": "CompanyFollowersJobsListResponse"
+      }
+    },
+    {
+      "id": "followers.listLevels",
+      "method": "GET",
+      "path": "/v1/company-followers/filters/levels",
+      "tag": "Company followers",
+      "summary": "List company followers levels",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "FollowersLevelsResponse"
+      }
+    },
+    {
+      "id": "followers.listMetros",
+      "method": "GET",
+      "path": "/v1/company-followers/filters/metros",
+      "tag": "Company followers",
+      "summary": "List company followers metro areas",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "FollowersMetrosResponse"
+      }
+    },
+    {
+      "id": "followers.listResults",
+      "method": "GET",
+      "path": "/v1/company-followers/jobs/{jobID}/results",
+      "tag": "Company followers",
+      "summary": "List company followers results",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "jobID": {
+            "type": "string",
+            "description": "Job ID",
+            "x-corsair-in": "path"
+          },
+          "offset": {
+            "minimum": 0,
+            "type": "integer",
+            "description": "Offset",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "default": 50,
+            "maximum": 500,
+            "minimum": 1,
+            "type": "integer",
+            "description": "Page size (1-500, default 50)",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["jobID"]
+      },
+      "output": {
+        "$ref": "CompanyFollowersResultsResponse"
+      }
+    },
+    {
+      "id": "followers.listStates",
+      "method": "GET",
+      "path": "/v1/company-followers/filters/states",
+      "tag": "Company followers",
+      "summary": "List company followers states",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "FollowersStatesResponse"
+      }
+    },
+    {
+      "id": "followers.start",
+      "method": "POST",
+      "path": "/v1/company-followers/search",
+      "tag": "Company followers",
+      "summary": "Search company followers",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "idempotencyKey": {
+            "type": "string",
+            "description": "Idempotency key - if a job with this key already exists in your account, the existing job is returned as is, whatever the body as long as it is valid. Use a new key to start a new job",
+            "x-corsair-in": "header",
+            "x-corsair-header": "Idempotency-Key",
+            "x-corsair-name": "Idempotency-Key"
+          },
+          "clientRequestID": {
+            "maxLength": 128,
+            "type": "string"
+          },
+          "countries": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "departments": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "jobTitles": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "levels": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "limit": {
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "linkedinUrl": {
+            "type": "string"
+          },
+          "metros": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "states": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["limit", "linkedinUrl"]
+      },
+      "output": {
+        "$ref": "CompanyFollowersJobResponse"
+      }
+    },
+    {
+      "id": "followersV2.draftFilters",
+      "method": "POST",
+      "path": "/v2/company-followers/filters/draft",
+      "tag": "Company followers v2",
+      "summary": "Suggest company followers filters (v2)",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "maxLength": 2000,
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["description"]
+      },
+      "output": {
+        "$ref": "CompanyFollowersFiltersDraftResponse"
+      }
+    },
+    {
+      "id": "followersV2.getJob",
+      "method": "GET",
+      "path": "/v2/company-followers/jobs/{jobID}",
+      "tag": "Company followers v2",
+      "summary": "Get company followers job (v2)",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "jobID": {
+            "type": "string",
+            "description": "Job ID",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["jobID"]
+      },
+      "output": {
+        "$ref": "FollowersV2JobResponse"
+      }
+    },
+    {
+      "id": "followersV2.listFilters",
+      "method": "GET",
+      "path": "/v2/company-followers/filters",
+      "tag": "Company followers v2",
+      "summary": "List company followers filters (v2)",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "CompanyFollowersCatalogResponse"
+      }
+    },
+    {
+      "id": "followersV2.listResults",
+      "method": "GET",
+      "path": "/v2/company-followers/jobs/{jobID}/results",
+      "tag": "Company followers v2",
+      "summary": "Get company followers job results (v2)",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "jobID": {
+            "type": "string",
+            "description": "Job ID",
+            "x-corsair-in": "path"
+          },
+          "offset": {
+            "type": "integer",
+            "description": "Offset",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Page size (max 500)",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["jobID"]
+      },
+      "output": {
+        "$ref": "FollowersV2ResultsResponse"
+      }
+    },
+    {
+      "id": "followersV2.start",
+      "method": "POST",
+      "path": "/v2/company-followers/search",
+      "tag": "Company followers v2",
+      "summary": "Search company followers (v2)",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "idempotencyKey": {
+            "type": "string",
+            "description": "Idempotency key - if a job with this key already exists for this account, the existing job is returned as-is",
+            "x-corsair-in": "header",
+            "x-corsair-header": "Idempotency-Key",
+            "x-corsair-name": "Idempotency-Key"
+          },
+          "companyUrl": {
+            "type": "string"
+          },
+          "countries": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "departments": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "icpFilters": {
+            "description": "ICPFilters takes any filter from GET /v2/company-followers/filters, by LinkedIn id (or free text for titles), with exclude to drop a value.",
+            "items": {
+              "$ref": "FollowersICPFilter"
+            },
+            "type": "array"
+          },
+          "jobTitles": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "levels": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "limit": {
+            "description": "Limit is required: credits are reserved up front, so we never guess \"all followers\" into a 50k-sized reservation.",
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "states": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["companyUrl", "limit"]
+      },
+      "output": {
+        "$ref": "FollowersV2JobResponse"
+      }
+    },
+    {
+      "id": "lookalikes.listDepartments",
+      "method": "GET",
+      "path": "/v1/lookalikes/filters/departments",
+      "tag": "Lookalikes",
+      "summary": "List lookalikes departments",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "DepartmentsResponse"
+      }
+    },
+    {
+      "id": "lookalikes.listEmployeeRanges",
+      "method": "GET",
+      "path": "/v1/lookalikes/filters/employee-ranges",
+      "tag": "Lookalikes",
+      "summary": "List lookalikes employee ranges",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "EmployeeRangesResponse"
+      }
+    },
+    {
+      "id": "lookalikes.listFundingStages",
+      "method": "GET",
+      "path": "/v1/lookalikes/filters/funding-stages",
+      "tag": "Lookalikes",
+      "summary": "List lookalikes funding stages",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "FundingStagesResponse"
+      }
+    },
+    {
+      "id": "lookalikes.listLocations",
+      "method": "GET",
+      "path": "/v1/lookalikes/filters/locations",
+      "tag": "Lookalikes",
+      "summary": "List lookalikes locations",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "LookalikesLocationsResponse"
+      }
+    },
+    {
+      "id": "lookalikes.listSeniorities",
+      "method": "GET",
+      "path": "/v1/lookalikes/filters/seniorities",
+      "tag": "Lookalikes",
+      "summary": "List lookalikes seniorities",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "SenioritiesResponse"
+      }
+    },
+    {
+      "id": "lookalikes.preview",
+      "method": "POST",
+      "path": "/v1/lookalikes/preview",
+      "tag": "Lookalikes",
+      "summary": "Preview lookalike companies",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "categories": {
+            "description": "One of b2b, b2c, b2g, ecommerce, media, service-provider, mobile, saas.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "domains": {
+            "description": "Company domains without scheme or path, e.g. salesforge.ai.",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "minItems": 1,
+            "type": "array"
+          },
+          "employeeRanges": {
+            "description": "Values from GET /lookalikes/filters/employee-ranges.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "fundingStages": {
+            "description": "One of seed, angel, venture, debt_financing, series_a ... series_h, other.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "locations": {
+            "description": "Country codes and region IDs from GET /lookalikes/filters/locations.",
+            "items": {
+              "$ref": "CompanyLookalikesLocation"
+            },
+            "type": "array"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["domains"]
+      },
+      "output": {
+        "$ref": "LookalikesPreviewResponse"
+      }
+    },
+    {
+      "id": "lookalikes.search",
+      "method": "POST",
+      "path": "/v1/lookalikes/search",
+      "tag": "Lookalikes",
+      "summary": "Search lookalike companies",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "idempotencyKey": {
+            "type": "string",
+            "description": "Idempotency key - remembered for 10 minutes per account; a retry with the same key returns the original result without charging credits again. Use a new key for each distinct request",
+            "x-corsair-in": "header",
+            "x-corsair-header": "Idempotency-Key",
+            "x-corsair-name": "Idempotency-Key"
+          },
+          "categories": {
+            "description": "One of b2b, b2c, b2g, ecommerce, media, service-provider, mobile, saas.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "domains": {
+            "description": "Company domains without scheme or path, e.g. salesforge.ai.",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "minItems": 1,
+            "type": "array"
+          },
+          "employeeRanges": {
+            "description": "Values from GET /lookalikes/filters/employee-ranges.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "fundingStages": {
+            "description": "One of seed, angel, venture, debt_financing, series_a ... series_h, other.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "locations": {
+            "description": "Country codes and region IDs from GET /lookalikes/filters/locations.",
+            "items": {
+              "$ref": "CompanyLookalikesLocation"
+            },
+            "type": "array"
+          },
+          "page": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "pageSize": {
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["domains", "page", "pageSize"]
+      },
+      "output": {
+        "$ref": "LookalikesSearchResponse"
+      }
+    },
+    {
+      "id": "maps.getJob",
+      "method": "GET",
+      "path": "/v1/maps-discovery/jobs/{jobID}",
+      "tag": "Maps discovery",
+      "summary": "Get maps search job",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "jobID": {
+            "type": "string",
+            "description": "Job ID",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["jobID"]
+      },
+      "output": {
+        "$ref": "MapsSearchJobResponse"
+      }
+    },
+    {
+      "id": "maps.getOwnerJob",
+      "method": "GET",
+      "path": "/v1/maps-discovery/owner-jobs/{jobID}",
+      "tag": "Maps discovery",
+      "summary": "Get maps owner job",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "jobID": {
+            "type": "string",
+            "description": "Job ID",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["jobID"]
+      },
+      "output": {
+        "$ref": "MapsOwnerJobResponse"
+      }
+    },
+    {
+      "id": "maps.listCategories",
+      "method": "GET",
+      "path": "/v1/maps-discovery/filters/categories",
+      "tag": "Maps discovery",
+      "summary": "List business categories",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "MapsCategoriesResponse"
+      }
+    },
+    {
+      "id": "maps.listJobs",
+      "method": "GET",
+      "path": "/v1/maps-discovery/jobs",
+      "tag": "Maps discovery",
+      "summary": "List maps search jobs",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "offset": {
+            "minimum": 0,
+            "type": "integer",
+            "description": "Offset",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer",
+            "description": "Page size (max 100)",
+            "x-corsair-in": "query"
+          },
+          "status": {
+            "enum": ["in_progress", "completed", "failed", "no_results"],
+            "type": "string",
+            "description": "Filter by status",
+            "x-corsair-in": "query"
+          },
+          "clientRequestID": {
+            "maxLength": 128,
+            "type": "string",
+            "description": "Filter by your clientRequestID",
+            "x-corsair-in": "query"
+          },
+          "from": {
+            "type": "string",
+            "description": "Created-at lower bound (RFC3339)",
+            "x-corsair-in": "query"
+          },
+          "to": {
+            "type": "string",
+            "description": "Created-at upper bound (RFC3339)",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["limit"]
+      },
+      "output": {
+        "$ref": "MapsSearchJobsListResponse"
+      }
+    },
+    {
+      "id": "maps.listOwnerJobs",
+      "method": "GET",
+      "path": "/v1/maps-discovery/owner-jobs",
+      "tag": "Maps discovery",
+      "summary": "List maps owner jobs",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "offset": {
+            "minimum": 0,
+            "type": "integer",
+            "description": "Offset",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer",
+            "description": "Page size (max 100)",
+            "x-corsair-in": "query"
+          },
+          "status": {
+            "enum": ["in_progress", "completed", "failed", "no_results"],
+            "type": "string",
+            "description": "Filter by status",
+            "x-corsair-in": "query"
+          },
+          "clientRequestID": {
+            "maxLength": 128,
+            "type": "string",
+            "description": "Filter by your clientRequestID",
+            "x-corsair-in": "query"
+          },
+          "from": {
+            "type": "string",
+            "description": "Created-at lower bound (RFC3339)",
+            "x-corsair-in": "query"
+          },
+          "to": {
+            "type": "string",
+            "description": "Created-at upper bound (RFC3339)",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["limit"]
+      },
+      "output": {
+        "$ref": "MapsOwnerJobsListResponse"
+      }
+    },
+    {
+      "id": "maps.listOwnerResults",
+      "method": "GET",
+      "path": "/v1/maps-discovery/owner-jobs/{jobID}/results",
+      "tag": "Maps discovery",
+      "summary": "List maps owner results",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "jobID": {
+            "type": "string",
+            "description": "Job ID",
+            "x-corsair-in": "path"
+          },
+          "offset": {
+            "minimum": 0,
+            "type": "integer",
+            "description": "Offset",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "default": 50,
+            "maximum": 200,
+            "minimum": 1,
+            "type": "integer",
+            "description": "Page size (max 200, default 50)",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["jobID"]
+      },
+      "output": {
+        "$ref": "MapsOwnerJobResultsResponse"
+      }
+    },
+    {
+      "id": "maps.listResults",
+      "method": "GET",
+      "path": "/v1/maps-discovery/jobs/{jobID}/results",
+      "tag": "Maps discovery",
+      "summary": "List maps search results",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "jobID": {
+            "type": "string",
+            "description": "Job ID",
+            "x-corsair-in": "path"
+          },
+          "offset": {
+            "maximum": 5000,
+            "minimum": 0,
+            "type": "integer",
+            "description": "Offset (max 5000)",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "default": 50,
+            "maximum": 200,
+            "minimum": 1,
+            "type": "integer",
+            "description": "Page size (max 200, default 50)",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["jobID"]
+      },
+      "output": {
+        "$ref": "MapsSearchJobResultsResponse"
+      }
+    },
+    {
+      "id": "maps.startSearch",
+      "method": "POST",
+      "path": "/v1/maps-discovery/search",
+      "tag": "Maps discovery",
+      "summary": "Search local businesses on Google Maps",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "idempotencyKey": {
+            "type": "string",
+            "description": "Idempotency key - if a job with this key already exists in your account, the existing job is returned as is; use a new key to start a new job",
+            "x-corsair-in": "header",
+            "x-corsair-header": "Idempotency-Key",
+            "x-corsair-name": "Idempotency-Key"
+          },
+          "categories": {
+            "description": "Categories restrict results to Google Maps categories (GET /maps-discovery/filters/categories). Without keywords, a value that is not a Google category is searched as a keyword; with keywords it is rejected with 400.",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          "clientRequestID": {
+            "maxLength": 128,
+            "type": "string"
+          },
+          "keywords": {
+            "description": "Keywords are free-text Google Maps searches; every place Google returns for them is kept. At least one keyword or category is required.",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          "language": {
+            "maxLength": 10,
+            "type": "string"
+          },
+          "lat": {
+            "description": "Lat is the latitude of the search center. Send it explicitly: an omitted value is read as 0.",
+            "maximum": 90,
+            "minimum": -90,
+            "type": "number"
+          },
+          "limit": {
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "lng": {
+            "description": "Lng is the longitude of the search center. Send it explicitly: an omitted value is read as 0.",
+            "maximum": 180,
+            "minimum": -180,
+            "type": "number"
+          },
+          "radiusKm": {
+            "description": "RadiusKm is the search radius in kilometres, greater than 0 and at most 500.",
+            "maximum": 500,
+            "type": "number"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["limit", "radiusKm", "lat", "lng"]
+      },
+      "output": {
+        "$ref": "MapsSearchJobResponse"
+      }
+    },
+    {
+      "id": "salesNavigator.count",
+      "method": "POST",
+      "path": "/v1/salesnav/total-count",
+      "tag": "salesnav",
+      "summary": "Count Sales Navigator search results (free)",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "salesnavUrl": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["salesnavUrl"]
+      },
+      "output": {
+        "$ref": "SalesNavCountResponse"
+      }
+    },
+    {
+      "id": "salesNavigator.getJob",
+      "method": "GET",
+      "path": "/v1/salesnav/jobs/{jobID}",
+      "tag": "salesnav",
+      "summary": "Get Sales Navigator scrape job status",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "jobID": {
+            "type": "string",
+            "description": "Job ID",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["jobID"]
+      },
+      "output": {
+        "$ref": "SalesNavJobResponse"
+      }
+    },
+    {
+      "id": "salesNavigator.start",
+      "method": "POST",
+      "path": "/v1/salesnav/jobs",
+      "tag": "salesnav",
+      "summary": "Scrape a LinkedIn Sales Navigator search",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "idempotencyKey": {
+            "type": "string",
+            "description": "Idempotency key - if a job with this key already exists for this account, the existing job is returned as-is",
+            "x-corsair-in": "header",
+            "x-corsair-header": "Idempotency-Key",
+            "x-corsair-name": "Idempotency-Key"
+          },
+          "limit": {
+            "minimum": 1,
+            "type": "integer",
+            "maximum": 100
+          },
+          "salesnavUrl": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["salesnavUrl", "limit"]
+      },
+      "output": {
+        "$ref": "SalesNavJobResponse"
+      }
+    },
+    {
+      "id": "search.countPeople",
+      "method": "POST",
+      "path": "/v1/search/count",
+      "tag": "Search",
+      "summary": "Count people",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "companyBusinessModels": {
+            "$ref": "IncludeExcludeFilter"
+          },
+          "companyDomains": {
+            "$ref": "IncludeExcludeFilter"
+          },
+          "companyEmployeeNumberRange": {
+            "$ref": "MinMaxFilter"
+          },
+          "companyFoundedYearRange": {
+            "$ref": "MinMaxFilter"
+          },
+          "companyFundingRounds": {
+            "$ref": "IncludeExcludeFilter"
+          },
+          "companyIDs": {
+            "$ref": "IncludeExcludeFilter"
+          },
+          "companyIndustries": {
+            "$ref": "IncludeExcludeFilter"
+          },
+          "companyKeywords": {
+            "$ref": "IncludeExcludeAllFilter"
+          },
+          "companyLocations": {
+            "$ref": "IncludeExcludeFilter"
+          },
+          "companyNames": {
+            "$ref": "IncludeExcludeFilter"
+          },
+          "companyNiches": {
+            "$ref": "IncludeExcludeFilter"
+          },
+          "companyRequired": {
+            "description": "CompanyRequired true returns only people with a known company.",
+            "type": "boolean"
+          },
+          "companyRevenueRanges": {
+            "items": {
+              "$ref": "RevenueCategory"
+            },
+            "type": "array"
+          },
+          "companyTechnologies": {
+            "$ref": "AnyAllFilter"
+          },
+          "companyTypes": {
+            "$ref": "IncludeExcludeFilter"
+          },
+          "companyYearsInBusinessRange": {
+            "$ref": "MinMaxFilter"
+          },
+          "leadDepartments": {
+            "$ref": "IncludeExcludeFilter"
+          },
+          "leadIDs": {
+            "$ref": "IncludeExcludeFilter"
+          },
+          "leadJobTitles": {
+            "$ref": "JobTitleFilter"
+          },
+          "leadLanguages": {
+            "$ref": "LanguageFilter"
+          },
+          "leadLocations": {
+            "$ref": "IncludeExcludeFilter"
+          },
+          "leadSeniorities": {
+            "$ref": "IncludeExcludeFilter"
+          },
+          "leadTenure": {
+            "$ref": "MinMaxFilter"
+          },
+          "maxContactsPerCompany": {
+            "description": "MaxContactsPerCompany caps the people returned per company, up to 100; 0 or absent means no cap.",
+            "maximum": 100,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "SearchCountResponse"
+      }
+    },
+    {
+      "id": "search.findPeople",
+      "method": "POST",
+      "path": "/v1/search",
+      "tag": "Search",
+      "summary": "Search people",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "cursor": {
+            "type": "string",
+            "description": "Cursor from the previous page",
+            "x-corsair-in": "query"
+          },
+          "companyBusinessModels": {
+            "$ref": "IncludeExcludeFilter"
+          },
+          "companyDomains": {
+            "$ref": "IncludeExcludeFilter"
+          },
+          "companyEmployeeNumberRange": {
+            "$ref": "MinMaxFilter"
+          },
+          "companyFoundedYearRange": {
+            "$ref": "MinMaxFilter"
+          },
+          "companyFundingRounds": {
+            "$ref": "IncludeExcludeFilter"
+          },
+          "companyIDs": {
+            "$ref": "IncludeExcludeFilter"
+          },
+          "companyIndustries": {
+            "$ref": "IncludeExcludeFilter"
+          },
+          "companyKeywords": {
+            "$ref": "IncludeExcludeAllFilter"
+          },
+          "companyLocations": {
+            "$ref": "IncludeExcludeFilter"
+          },
+          "companyNames": {
+            "$ref": "IncludeExcludeFilter"
+          },
+          "companyNiches": {
+            "$ref": "IncludeExcludeFilter"
+          },
+          "companyRequired": {
+            "description": "CompanyRequired true returns only people with a known company.",
+            "type": "boolean"
+          },
+          "companyRevenueRanges": {
+            "items": {
+              "$ref": "RevenueCategory"
+            },
+            "type": "array"
+          },
+          "companyTechnologies": {
+            "$ref": "AnyAllFilter"
+          },
+          "companyTypes": {
+            "$ref": "IncludeExcludeFilter"
+          },
+          "companyYearsInBusinessRange": {
+            "$ref": "MinMaxFilter"
+          },
+          "leadDepartments": {
+            "$ref": "IncludeExcludeFilter"
+          },
+          "leadIDs": {
+            "$ref": "IncludeExcludeFilter"
+          },
+          "leadJobTitles": {
+            "$ref": "JobTitleFilter"
+          },
+          "leadLanguages": {
+            "$ref": "LanguageFilter"
+          },
+          "leadLocations": {
+            "$ref": "IncludeExcludeFilter"
+          },
+          "leadSeniorities": {
+            "$ref": "IncludeExcludeFilter"
+          },
+          "leadTenure": {
+            "$ref": "MinMaxFilter"
+          },
+          "limit": {
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "maxContactsPerCompany": {
+            "description": "MaxContactsPerCompany caps the people returned per company, up to 100; 0 or absent means no cap.",
+            "maximum": 100,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "SearchPeopleResponse"
+      }
+    },
+    {
+      "id": "search.listCompanyTypes",
+      "method": "GET",
+      "path": "/v1/search/filters/company-types",
+      "tag": "Search filters",
+      "summary": "List search company types",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "items": {
+          "$ref": "SearchCompanyType"
+        },
+        "type": "array"
+      }
+    },
+    {
+      "id": "search.listDepartments",
+      "method": "GET",
+      "path": "/v1/search/filters/departments",
+      "tag": "Search filters",
+      "summary": "List search departments",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "DepartmentsResponse"
+      }
+    },
+    {
+      "id": "search.listFundingTypes",
+      "method": "GET",
+      "path": "/v1/search/filters/funding-types",
+      "tag": "Search filters",
+      "summary": "List search funding types",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "items": {
+          "$ref": "FundingTypeResponse"
+        },
+        "type": "array"
+      }
+    },
+    {
+      "id": "search.listIndustries",
+      "method": "GET",
+      "path": "/v1/search/filters/industries",
+      "tag": "Search filters",
+      "summary": "List search industries",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "search": {
+            "type": "string",
+            "description": "Search query",
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "type": "integer",
+            "description": "Offset",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer",
+            "description": "Limit (1-100)",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["limit"]
+      },
+      "output": {
+        "items": {
+          "$ref": "SearchIndustry"
+        },
+        "type": "array"
+      }
+    },
+    {
+      "id": "search.listRevenueRanges",
+      "method": "GET",
+      "path": "/v1/search/filters/revenue-ranges",
+      "tag": "Search filters",
+      "summary": "List search revenue ranges",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "SearchRevenueRangesResponse"
+      }
+    },
+    {
+      "id": "search.listSeniorities",
+      "method": "GET",
+      "path": "/v1/search/filters/seniorities",
+      "tag": "Search filters",
+      "summary": "List search seniorities",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "SenioritiesResponse"
+      }
+    },
+    {
+      "id": "search.suggestLocations",
+      "method": "GET",
+      "path": "/v1/filters/locations/suggestions",
+      "tag": "Search filters",
+      "summary": "Suggest locations",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "search": {
+            "type": "string",
+            "description": "Location string to resolve (e.g. Cataluna, Spain)",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "default": 5,
+            "type": "integer",
+            "description": "Max suggestions (max 25)",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "$ref": "LocationSuggestionsResponse"
+      }
+    }
+  ],
+  "definitions": {
+    "AnyAllFilter": {
+      "properties": {
+        "all": {
+          "description": "All matches only when every value matches.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "any": {
+          "description": "Any matches when at least one of the values matches.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object",
+      "additionalProperties": false
+    },
+    "CompanyFollowerResultItem": {
+      "properties": {
+        "companyLocation": {
+          "type": "string"
+        },
+        "companyLogoUrl": {
+          "type": "string"
+        },
+        "companyName": {
+          "type": "string"
+        },
+        "companyProfileUrl": {
+          "type": "string"
+        },
+        "firstName": {
+          "type": "string"
+        },
+        "industry": {
+          "type": "string"
+        },
+        "lastName": {
+          "type": "string"
+        },
+        "location": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "personID": {
+          "type": "string"
+        },
+        "profilePictureUrl": {
+          "type": "string"
+        },
+        "profileUrl": {
+          "description": "ProfileURL is the LinkedIn profile URL. It can change on a later read; use personID as a stable key when present.",
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "CompanyFollowersCatalogFilter": {
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "mode": {
+          "enum": ["pills", "type", "free", "toggle"],
+          "type": "string"
+        },
+        "section": {
+          "type": "string"
+        },
+        "values": {
+          "items": {
+            "$ref": "CompanyFollowersCatalogValue"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "CompanyFollowersCatalogResponse": {
+      "properties": {
+        "filters": {
+          "items": {
+            "$ref": "CompanyFollowersCatalogFilter"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "CompanyFollowersCatalogValue": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "CompanyFollowersFiltersDraftResponse": {
+      "properties": {
+        "assumptions": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "icpFilters": {
+          "items": {
+            "$ref": "FollowersICPFilter"
+          },
+          "type": "array"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "CompanyFollowersJobResponse": {
+      "properties": {
+        "clientRequestID": {
+          "type": "string"
+        },
+        "companyLogoUrl": {
+          "type": "string"
+        },
+        "companyName": {
+          "type": "string"
+        },
+        "completedAt": {
+          "type": "string"
+        },
+        "consumedCredits": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "error": {
+          "type": "string"
+        },
+        "followerCount": {
+          "description": "FollowerCount is the follower count of the company page when the job started.",
+          "type": "integer"
+        },
+        "jobID": {
+          "type": "string"
+        },
+        "linkedinUrl": {
+          "type": "string"
+        },
+        "processed": {
+          "description": "Processed is the number of followers collected so far. It is live on GET /company-followers/jobs/{jobID}; in GET /company-followers/jobs it stays 0 until the job ends.",
+          "type": "integer"
+        },
+        "reservedCredits": {
+          "type": "number"
+        },
+        "resultsURL": {
+          "type": "string"
+        },
+        "status": {
+          "enum": ["in_progress", "completed", "failed", "no_results"],
+          "type": "string"
+        },
+        "statusURL": {
+          "type": "string"
+        },
+        "total": {
+          "description": "Total is the number of followers the job aims to collect: the smaller of limit and followerCount.",
+          "type": "integer"
+        },
+        "updatedAt": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "CompanyFollowersJobsListResponse": {
+      "properties": {
+        "jobs": {
+          "items": {
+            "$ref": "CompanyFollowersJobResponse"
+          },
+          "type": "array"
+        },
+        "limit": {
+          "type": "integer"
+        },
+        "offset": {
+          "type": "integer"
+        },
+        "total": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "CompanyFollowersResultsResponse": {
+      "properties": {
+        "jobID": {
+          "type": "string"
+        },
+        "limit": {
+          "type": "integer"
+        },
+        "offset": {
+          "type": "integer"
+        },
+        "results": {
+          "items": {
+            "$ref": "CompanyFollowerResultItem"
+          },
+          "type": "array"
+        },
+        "total": {
+          "description": "Total is the number of result rows you can page through; it can be slightly above the job's processed.",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "CompanyLookalikesLocation": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "type": {
+          "enum": ["country", "region"],
+          "type": "string"
+        }
+      },
+      "required": ["id", "type"],
+      "type": "object",
+      "additionalProperties": false
+    },
+    "CreditBalanceResponse": {
+      "properties": {
+        "availableCredits": {
+          "type": "number"
+        },
+        "companyFollowersPrice": {
+          "type": "number"
+        },
+        "companyLookalikePrice": {
+          "type": "number"
+        },
+        "emailEnrichmentPrice": {
+          "type": "number"
+        },
+        "linkedinEnrichmentPrice": {
+          "type": "number"
+        },
+        "mapsDiscoveryPrice": {
+          "type": "number"
+        },
+        "mapsOwnerEmailPrice": {
+          "type": "number"
+        },
+        "mapsOwnerPhonePrice": {
+          "type": "number"
+        },
+        "phoneNumberEnrichmentPrice": {
+          "type": "number"
+        },
+        "reservedCredits": {
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
+    "DepartmentsResponse": {
+      "properties": {
+        "departments": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "EmployeeRangesResponse": {
+      "properties": {
+        "employeeRanges": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "EnrichmentJobResponse": {
+      "properties": {
+        "channel": {
+          "enum": ["email", "phone", "linkedin"],
+          "type": "string"
+        },
+        "clientRequestID": {
+          "type": "string"
+        },
+        "completedAt": {
+          "type": "string"
+        },
+        "consumedCredits": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "failed": {
+          "type": "integer"
+        },
+        "jobID": {
+          "type": "string"
+        },
+        "processed": {
+          "type": "integer"
+        },
+        "reservedCredits": {
+          "type": "number"
+        },
+        "resultsURL": {
+          "description": "ResultsURL is the path of this job's results on the API host, e.g. /public/v1/enrichment/jobs/{jobID}/results.",
+          "type": "string"
+        },
+        "status": {
+          "enum": ["in_progress", "completed", "failed"],
+          "type": "string"
+        },
+        "statusURL": {
+          "description": "StatusURL is the path of this job on the API host, e.g. /public/v1/enrichment/jobs/{jobID}.",
+          "type": "string"
+        },
+        "succeeded": {
+          "type": "integer"
+        },
+        "total": {
+          "type": "integer"
+        },
+        "updatedAt": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "EnrichmentJobResult": {
+      "properties": {
+        "channel": {
+          "enum": ["email", "phone", "linkedin"],
+          "type": "string"
+        },
+        "completedAt": {
+          "type": "string"
+        },
+        "error": {
+          "description": "Error is the reason on failed results.",
+          "type": "string"
+        },
+        "externalID": {
+          "type": "string"
+        },
+        "inputCompany": {
+          "type": "string"
+        },
+        "inputFirstName": {
+          "type": "string"
+        },
+        "inputLastName": {
+          "type": "string"
+        },
+        "inputLinkedinURL": {
+          "type": "string"
+        },
+        "jobID": {
+          "type": "string"
+        },
+        "payload": {
+          "additionalProperties": {},
+          "description": "Payload holds the found value on succeeded results: payload.email (email jobs), payload.phoneNumber (phone jobs) or payload.linkedinURL (LinkedIn jobs). Absent on not_found and failed results.",
+          "type": "object"
+        },
+        "person": {
+          "$ref": "PersonIdentity"
+        },
+        "personID": {
+          "type": "string"
+        },
+        "status": {
+          "enum": ["succeeded", "failed", "not_found"],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "EnrichmentJobResultsResponse": {
+      "properties": {
+        "jobID": {
+          "type": "string"
+        },
+        "limit": {
+          "type": "integer"
+        },
+        "offset": {
+          "type": "integer"
+        },
+        "results": {
+          "items": {
+            "$ref": "EnrichmentJobResult"
+          },
+          "type": "array"
+        },
+        "total": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "EnrichmentJobsListResponse": {
+      "properties": {
+        "jobs": {
+          "items": {
+            "$ref": "EnrichmentJobResponse"
+          },
+          "type": "array"
+        },
+        "limit": {
+          "type": "integer"
+        },
+        "offset": {
+          "type": "integer"
+        },
+        "total": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "EnrichmentPerson": {
+      "properties": {
+        "company": {
+          "type": "string"
+        },
+        "companyDomain": {
+          "type": "string"
+        },
+        "externalID": {
+          "maxLength": 128,
+          "type": "string"
+        },
+        "firstName": {
+          "type": "string"
+        },
+        "lastName": {
+          "type": "string"
+        },
+        "linkedinURL": {
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "additionalProperties": false
+    },
+    "FollowersCountriesResponse": {
+      "properties": {
+        "countries": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "FollowersDepartmentsResponse": {
+      "properties": {
+        "departments": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "FollowersICPFilter": {
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "values": {
+          "items": {
+            "$ref": "FollowersICPValue"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object",
+      "additionalProperties": false
+    },
+    "FollowersICPValue": {
+      "properties": {
+        "exclude": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "additionalProperties": false
+    },
+    "FollowersJobTitlesResponse": {
+      "properties": {
+        "jobTitles": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "totalPages": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "FollowersLevelsResponse": {
+      "properties": {
+        "levels": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "FollowersMetrosResponse": {
+      "properties": {
+        "metros": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "FollowersStatesResponse": {
+      "properties": {
+        "states": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "FollowersV2JobResponse": {
+      "properties": {
+        "collected": {
+          "type": "integer"
+        },
+        "companyLogoUrl": {
+          "type": "string"
+        },
+        "companyName": {
+          "type": "string"
+        },
+        "companyUrl": {
+          "type": "string"
+        },
+        "completedAt": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "creditsUsed": {
+          "type": "number"
+        },
+        "error": {
+          "type": "string"
+        },
+        "followerCount": {
+          "type": "integer"
+        },
+        "jobID": {
+          "type": "string"
+        },
+        "resultsURL": {
+          "type": "string"
+        },
+        "status": {
+          "enum": ["in_progress", "completed", "failed", "no_results"],
+          "type": "string"
+        },
+        "statusURL": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "FollowersV2ResultItem": {
+      "properties": {
+        "companyName": {
+          "type": "string"
+        },
+        "companyProfileUrl": {
+          "type": "string"
+        },
+        "firstName": {
+          "type": "string"
+        },
+        "industry": {
+          "type": "string"
+        },
+        "isPremium": {
+          "type": "boolean"
+        },
+        "lastName": {
+          "type": "string"
+        },
+        "location": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "objectUrn": {
+          "type": "string"
+        },
+        "profileUrl": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "FollowersV2ResultsResponse": {
+      "properties": {
+        "count": {
+          "type": "integer"
+        },
+        "jobID": {
+          "type": "string"
+        },
+        "limit": {
+          "type": "integer"
+        },
+        "offset": {
+          "type": "integer"
+        },
+        "results": {
+          "items": {
+            "$ref": "FollowersV2ResultItem"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "FundingStagesResponse": {
+      "properties": {
+        "fundingStages": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "FundingTypeResponse": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "IncludeExcludeAllFilter": {
+      "properties": {
+        "exclude": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "include": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "matchAll": {
+          "description": "MatchAll true requires every include value to match; false (default) matches any of them.",
+          "type": "boolean"
+        }
+      },
+      "type": "object",
+      "additionalProperties": false
+    },
+    "IncludeExcludeFilter": {
+      "properties": {
+        "exclude": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "include": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object",
+      "additionalProperties": false
+    },
+    "JobTitleFilter": {
+      "properties": {
+        "exactMatch": {
+          "description": "ExactMatch true matches the whole title instead (case-insensitive).",
+          "type": "boolean"
+        },
+        "exclude": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "include": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object",
+      "additionalProperties": false
+    },
+    "LanguageFilter": {
+      "properties": {
+        "exclude": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "include": {
+          "description": "Include takes language names as on the profile, e.g. \"English\" (case-sensitive).",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "primaryOnly": {
+          "description": "PrimaryOnly true keeps only native or bilingual speakers.",
+          "type": "boolean"
+        }
+      },
+      "type": "object",
+      "additionalProperties": false
+    },
+    "LeadCompany": {
+      "properties": {
+        "domain": {
+          "type": "string"
+        },
+        "employeeCount": {
+          "type": "integer"
+        },
+        "id": {
+          "type": "string"
+        },
+        "industry": {
+          "description": "Industry may be null.",
+          "type": "string"
+        },
+        "keywords": {
+          "description": "Keywords may be null.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "location": {
+          "$ref": "LeadLocation"
+        },
+        "revenueRange": {
+          "$ref": "LeadRevenueRange"
+        },
+        "website": {
+          "description": "Website may be null.",
+          "type": "string"
+        },
+        "yearsInBusiness": {
+          "description": "YearsInBusiness may be null.",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "LeadLocation": {
+      "properties": {
+        "city": {
+          "description": "City may be null.",
+          "type": "string"
+        },
+        "country": {
+          "description": "Country may be null.",
+          "type": "string"
+        },
+        "state": {
+          "description": "State may be null.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "LeadRevenueRange": {
+      "properties": {
+        "end": {
+          "type": "integer"
+        },
+        "start": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "LocationSuggestionsResponse": {
+      "properties": {
+        "suggestions": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "LookalikeCompany": {
+      "properties": {
+        "description": {
+          "type": "string"
+        },
+        "domain": {
+          "type": "string"
+        },
+        "industry": {
+          "type": "string"
+        },
+        "keywords": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "logo": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "website": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "LookalikesLocation": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "type": {
+          "enum": ["country", "region"],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "LookalikesLocationsResponse": {
+      "properties": {
+        "locations": {
+          "items": {
+            "$ref": "LookalikesLocation"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "LookalikesPreviewResponse": {
+      "properties": {
+        "companies": {
+          "items": {
+            "$ref": "LookalikeCompany"
+          },
+          "type": "array"
+        },
+        "totalCount": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "LookalikesSearchResponse": {
+      "properties": {
+        "companies": {
+          "items": {
+            "$ref": "LookalikeCompany"
+          },
+          "type": "array"
+        },
+        "page": {
+          "type": "integer"
+        },
+        "totalCount": {
+          "type": "integer"
+        },
+        "totalPages": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "MapsBusinessItem": {
+      "properties": {
+        "address": {
+          "type": "string"
+        },
+        "businessID": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string"
+        },
+        "domain": {
+          "type": "string"
+        },
+        "lat": {
+          "type": "number"
+        },
+        "lng": {
+          "type": "number"
+        },
+        "name": {
+          "type": "string"
+        },
+        "permanentlyClosed": {
+          "type": "boolean"
+        },
+        "phone": {
+          "type": "string"
+        },
+        "placeID": {
+          "type": "string"
+        },
+        "rating": {
+          "type": "number"
+        },
+        "reviewsCount": {
+          "type": "integer"
+        },
+        "temporarilyClosed": {
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "MapsCategoriesResponse": {
+      "properties": {
+        "categories": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "MapsOwnerBusinessItem": {
+      "properties": {
+        "businessID": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "status": {
+          "enum": ["queued", "cached", "skipped", "already_enriching"],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "MapsOwnerJobResponse": {
+      "properties": {
+        "accepted": {
+          "description": "Accepted is the number of businesses that got an owner search: queued plus cached.",
+          "type": "integer"
+        },
+        "businesses": {
+          "items": {
+            "$ref": "MapsOwnerBusinessItem"
+          },
+          "type": "array"
+        },
+        "clientRequestID": {
+          "type": "string"
+        },
+        "completedAt": {
+          "type": "string"
+        },
+        "consumedCredits": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "error": {
+          "description": "Error is set on failed and no_results jobs, and on completed jobs that stopped looking up contacts early because credits ran out.",
+          "type": "string"
+        },
+        "jobID": {
+          "type": "string"
+        },
+        "maxResults": {
+          "type": "integer"
+        },
+        "ownersFound": {
+          "type": "integer"
+        },
+        "processed": {
+          "description": "Processed is the number of accepted businesses whose owner search has finished; it never exceeds accepted. It is live on GET /maps-discovery/owner-jobs/{jobID}; in GET /maps-discovery/owner-jobs it stays 0 until the job ends. Use status, not processed, to tell when the job is done.",
+          "type": "integer"
+        },
+        "reservedCredits": {
+          "type": "number"
+        },
+        "resultsURL": {
+          "type": "string"
+        },
+        "searchJobID": {
+          "type": "string"
+        },
+        "status": {
+          "enum": ["in_progress", "completed", "failed", "no_results"],
+          "type": "string"
+        },
+        "statusURL": {
+          "type": "string"
+        },
+        "total": {
+          "description": "Total is the number of business IDs in the request, duplicates included.",
+          "type": "integer"
+        },
+        "updatedAt": {
+          "type": "string"
+        },
+        "wantEmail": {
+          "type": "boolean"
+        },
+        "wantPhone": {
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "MapsOwnerJobResultsResponse": {
+      "properties": {
+        "jobID": {
+          "type": "string"
+        },
+        "limit": {
+          "type": "integer"
+        },
+        "offset": {
+          "type": "integer"
+        },
+        "results": {
+          "items": {
+            "$ref": "MapsOwnerLeadItem"
+          },
+          "type": "array"
+        },
+        "total": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "MapsOwnerJobsListResponse": {
+      "properties": {
+        "jobs": {
+          "items": {
+            "$ref": "MapsOwnerJobResponse"
+          },
+          "type": "array"
+        },
+        "limit": {
+          "type": "integer"
+        },
+        "offset": {
+          "type": "integer"
+        },
+        "total": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "MapsOwnerLeadItem": {
+      "properties": {
+        "businessID": {
+          "type": "string"
+        },
+        "companyName": {
+          "type": "string"
+        },
+        "domain": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "emailStatus": {
+          "description": "EmailStatus is the state of the email lookup. enriched: found; not_found: looked up, nothing found; not_enriched: not requested or not started; out_of_credits: not looked up because credits ran out; failed and skipped: not looked up because of an error; queued, in_progress and enqueue_failed: not finished yet.",
+          "enum": [
+            "not_enriched",
+            "queued",
+            "in_progress",
+            "enriched",
+            "not_found",
+            "failed",
+            "skipped",
+            "out_of_credits",
+            "enqueue_failed"
+          ],
+          "type": "string"
+        },
+        "firstName": {
+          "type": "string"
+        },
+        "fullName": {
+          "type": "string"
+        },
+        "lastName": {
+          "type": "string"
+        },
+        "personID": {
+          "type": "string"
+        },
+        "phone": {
+          "type": "string"
+        },
+        "phoneStatus": {
+          "description": "PhoneStatus is the state of the phone lookup, with the same values as emailStatus.",
+          "enum": [
+            "not_enriched",
+            "queued",
+            "in_progress",
+            "enriched",
+            "not_found",
+            "failed",
+            "skipped",
+            "out_of_credits",
+            "enqueue_failed"
+          ],
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "MapsSearchJobResponse": {
+      "properties": {
+        "categories": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "clientRequestID": {
+          "type": "string"
+        },
+        "completedAt": {
+          "type": "string"
+        },
+        "consumedCredits": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "error": {
+          "description": "Error is set on failed and no_results jobs.",
+          "type": "string"
+        },
+        "foundCount": {
+          "type": "integer"
+        },
+        "jobID": {
+          "type": "string"
+        },
+        "keywords": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "language": {
+          "type": "string"
+        },
+        "lat": {
+          "type": "number"
+        },
+        "limit": {
+          "type": "integer"
+        },
+        "lng": {
+          "type": "number"
+        },
+        "radiusKm": {
+          "type": "number"
+        },
+        "reservedCredits": {
+          "type": "number"
+        },
+        "resultsURL": {
+          "type": "string"
+        },
+        "status": {
+          "enum": ["in_progress", "completed", "failed", "no_results"],
+          "type": "string"
+        },
+        "statusURL": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "MapsSearchJobResultsResponse": {
+      "properties": {
+        "jobID": {
+          "type": "string"
+        },
+        "limit": {
+          "type": "integer"
+        },
+        "offset": {
+          "type": "integer"
+        },
+        "results": {
+          "items": {
+            "$ref": "MapsBusinessItem"
+          },
+          "type": "array"
+        },
+        "total": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "MapsSearchJobsListResponse": {
+      "properties": {
+        "jobs": {
+          "items": {
+            "$ref": "MapsSearchJobResponse"
+          },
+          "type": "array"
+        },
+        "limit": {
+          "type": "integer"
+        },
+        "offset": {
+          "type": "integer"
+        },
+        "total": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "MinMaxFilter": {
+      "properties": {
+        "max": {
+          "type": "integer"
+        },
+        "min": {
+          "type": "integer"
+        }
+      },
+      "type": "object",
+      "additionalProperties": false
+    },
+    "PersonIdentity": {
+      "properties": {
+        "company": {
+          "type": "string"
+        },
+        "firstName": {
+          "type": "string"
+        },
+        "jobTitle": {
+          "type": "string"
+        },
+        "lastName": {
+          "type": "string"
+        },
+        "location": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "RevenueCategory": {
+      "enum": [
+        "very_small",
+        "small_lower",
+        "small_upper",
+        "lower_mid_sized",
+        "mid_sized_lower",
+        "mid_sized_upper",
+        "large_lower",
+        "large_upper",
+        "enterprise_lower",
+        "enterprise_upper",
+        "global_giants_lower",
+        "global_giants_upper",
+        "super_enterprises"
+      ],
+      "type": "string"
+    },
+    "SalesNavCountResponse": {
+      "properties": {
+        "count": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "SalesNavJobResponse": {
+      "properties": {
+        "completedAt": {
+          "type": "string"
+        },
+        "contactsAdded": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "creditsUsed": {
+          "type": "number"
+        },
+        "emailsFound": {
+          "type": "integer"
+        },
+        "enrichEmail": {
+          "type": "boolean"
+        },
+        "enrichFirstN": {
+          "type": "integer"
+        },
+        "enrichPhone": {
+          "type": "boolean"
+        },
+        "error": {
+          "type": "string"
+        },
+        "jobID": {
+          "type": "string"
+        },
+        "limit": {
+          "type": "integer"
+        },
+        "listID": {
+          "type": "string"
+        },
+        "phonesFound": {
+          "type": "integer"
+        },
+        "salesnavUrl": {
+          "type": "string"
+        },
+        "scraped": {
+          "type": "integer"
+        },
+        "skipped": {
+          "type": "integer"
+        },
+        "status": {
+          "enum": [
+            "pending",
+            "scraping",
+            "importing",
+            "enriching",
+            "exporting",
+            "completed",
+            "failed"
+          ],
+          "type": "string"
+        },
+        "statusURL": {
+          "type": "string"
+        },
+        "tags": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "updatedAt": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "SearchCompanyType": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "SearchCountResponse": {
+      "properties": {
+        "totalCount": {
+          "type": "integer"
+        },
+        "warnings": {
+          "items": {
+            "$ref": "SearchFilterWarning"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "SearchFilterWarning": {
+      "properties": {
+        "filter": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "SearchIndustry": {
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "SearchLead": {
+      "properties": {
+        "company": {
+          "$ref": "LeadCompany"
+        },
+        "firstName": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "jobTitle": {
+          "description": "JobTitle may be null.",
+          "type": "string"
+        },
+        "lastName": {
+          "type": "string"
+        },
+        "location": {
+          "$ref": "LeadLocation"
+        }
+      },
+      "type": "object"
+    },
+    "SearchPeopleResponse": {
+      "properties": {
+        "cursor": {
+          "type": "string"
+        },
+        "leads": {
+          "items": {
+            "$ref": "SearchLead"
+          },
+          "type": "array"
+        },
+        "warnings": {
+          "items": {
+            "$ref": "SearchFilterWarning"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "SearchRevenueRange": {
+      "properties": {
+        "display": {
+          "type": "string"
+        },
+        "value": {
+          "enum": [
+            "very_small",
+            "small_lower",
+            "small_upper",
+            "lower_mid_sized",
+            "mid_sized_lower",
+            "mid_sized_upper",
+            "large_lower",
+            "large_upper",
+            "enterprise_lower",
+            "enterprise_upper",
+            "global_giants_lower",
+            "global_giants_upper",
+            "super_enterprises"
+          ],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "SearchRevenueRangesResponse": {
+      "properties": {
+        "revenueRanges": {
+          "items": {
+            "$ref": "SearchRevenueRange"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "SenioritiesResponse": {
+      "properties": {
+        "seniorities": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "SyncEnrichmentResponse": {
+      "properties": {
+        "channel": {
+          "enum": ["email", "phone"],
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "externalID": {
+          "type": "string"
+        },
+        "personID": {
+          "type": "string"
+        },
+        "phoneNumber": {
+          "type": "string"
+        },
+        "status": {
+          "enum": ["succeeded", "not_found"],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    }
+  }
+}

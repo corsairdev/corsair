@@ -1,0 +1,289 @@
+import { leadsforgeEndpointsNested as api } from './endpoints/catalog';
+import type { LeadsforgeContext } from './index';
+import { leadsforge } from './index';
+
+const key = 'mock-leadsforge-key';
+const context = { key, options: {} } as LeadsforgeContext;
+const fetchMock = jest.fn<ReturnType<typeof fetch>, Parameters<typeof fetch>>();
+const jobID = '5f1c2e3a-0b1d-4c2e-9f3a-1b2c3d4e5f60';
+const personID = '6f1e2d3c-4b5a-5968-8776-a5b4c3d2e1f0';
+const linkedinURL = 'https://www.linkedin.com/in/example-profile';
+const companyUrl = 'https://www.linkedin.com/company/hubspot';
+
+function reply(body: unknown, status = 200, headers?: Record<string, string>) {
+	fetchMock.mockResolvedValueOnce(
+		new Response(JSON.stringify(body), { status, headers }),
+	);
+}
+
+function expectRequest(
+	path: string,
+	method: 'GET' | 'POST',
+	body?: object,
+	idempotencyKey?: string,
+) {
+	const [url, request] = fetchMock.mock.calls.at(-1) ?? [];
+	const actual = new URL(String(url));
+	const expected = new URL(`https://api.leadsforge.ai/public${path}`);
+	actual.searchParams.sort();
+	expected.searchParams.sort();
+	expect(actual.href).toBe(expected.href);
+	expect(request).toMatchObject({
+		method,
+		headers: {
+			Authorization: key,
+			...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}),
+		},
+	});
+	if (body) expect(JSON.parse(String(request?.body))).toEqual(body);
+	else expect(request?.body).toBeUndefined();
+}
+
+beforeEach(() => {
+	fetchMock.mockReset();
+	fetchMock.mockRejectedValue(new Error('Unexpected vendor request'));
+	jest.spyOn(globalThis, 'fetch').mockImplementation(fetchMock);
+});
+
+afterEach(() => jest.restoreAllMocks());
+
+it('sends the raw API key and reads account-specific prices', async () => {
+	const balance = {
+		availableCredits: 150,
+		reservedCredits: 25,
+		emailEnrichmentPrice: 1,
+		phoneNumberEnrichmentPrice: 10,
+	};
+	reply(balance);
+	expect(await api.account.getBalance(context, {})).toEqual(balance);
+	expectRequest('/v1/balance', 'GET');
+});
+
+it('sends the documented nested search filters and pages by cursor only', async () => {
+	const filters = {
+		limit: 100,
+		leadJobTitles: { include: ['Head of Sales'] },
+		companyLocations: { include: ['Germany'] },
+		companyEmployeeNumberRange: { min: 11, max: 200 },
+		maxContactsPerCompany: 3,
+	};
+	const page = {
+		leads: [{ id: personID, company: null, location: null }],
+		cursor: 'page+2==',
+	};
+	reply(page);
+	expect(await api.search.findPeople(context, filters)).toEqual(page);
+	expectRequest('/v1/search', 'POST', filters);
+	reply({ leads: [] });
+	await api.search.findPeople(context, { cursor: 'page+2==' });
+	expectRequest('/v1/search?cursor=page%2B2%3D%3D', 'POST');
+});
+
+it('counts filtered leads without a per-page limit', async () => {
+	const filters = { companyDomains: { include: ['salesforge.ai'] } };
+	reply({ total: 42 });
+	await expect(
+		api.search.countPeople(context, filters),
+	).resolves.toHaveProperty('total', 42);
+	expectRequest('/v1/search/count', 'POST', filters);
+});
+
+it('uses the documented synchronous contact shape', async () => {
+	reply({
+		status: 'succeeded',
+		channel: 'email',
+		personID,
+		email: 'jane@example.test',
+	});
+	await expect(
+		api.enrichment.findEmail(context, { linkedinURL }),
+	).resolves.toHaveProperty('email', 'jane@example.test');
+	expectRequest('/v1/enrichment/email', 'POST', { linkedinURL });
+});
+
+it.each([
+	['emails', 'email', api.enrichment.startEmails],
+	['phones', 'phone', api.enrichment.startPhones],
+	['linkedin', 'linkedin', api.enrichment.startLinkedIn],
+] as const)(
+	'starts a bounded %s job with idempotency and polls its results',
+	async (route, channel, start) => {
+		const body = {
+			people: [{ linkedinURL, externalID: 'crm-42' }],
+			clientRequestID: 'crm-import-42',
+		};
+		reply(
+			{
+				jobID,
+				channel,
+				status: 'in_progress',
+				reservedCredits: 25,
+				webhookURL: 'https://hooks.example.test/private',
+			},
+			202,
+		);
+		const started = await start(context, {
+			...body,
+			idempotencyKey: 'import-42',
+		});
+		expect(started).toMatchObject({ jobID, reservedCredits: 25 });
+		expect(started).not.toHaveProperty('webhookURL');
+		expectRequest(`/v1/enrichment/${route}`, 'POST', body, 'import-42');
+		reply({ jobID, channel, status: 'completed', consumedCredits: 1 });
+		await expect(
+			api.enrichment.getJob(context, { jobID }),
+		).resolves.toMatchObject({ consumedCredits: 1 });
+		expectRequest(`/v1/enrichment/jobs/${jobID}`, 'GET');
+		reply({
+			jobID,
+			limit: 10,
+			offset: 0,
+			total: 1,
+			results: [{ jobID, personID, status: 'succeeded' }],
+		});
+		await expect(
+			api.enrichment.listResults(context, { jobID, limit: 10, offset: 0 }),
+		).resolves.toHaveProperty('results.0.personID', personID);
+		expectRequest(
+			`/v1/enrichment/jobs/${jobID}/results?limit=10&offset=0`,
+			'GET',
+		);
+	},
+);
+
+it('sends domains and filters to both lookalike endpoints', async () => {
+	const domains = { domains: ['salesforge.ai'], employeeRanges: ['11-50'] };
+	reply({ companies: [], total: 0 });
+	await api.lookalikes.preview(context, domains);
+	expectRequest('/v1/lookalikes/preview', 'POST', domains);
+	const page = { ...domains, page: 1, pageSize: 10 };
+	reply({ companies: [], total: 0 });
+	await api.lookalikes.search(context, {
+		...page,
+		idempotencyKey: 'lookalikes-1',
+	});
+	expectRequest('/v1/lookalikes/search', 'POST', page, 'lookalikes-1');
+});
+
+it('starts both versions of the follower job on their own routes', async () => {
+	reply({ jobID, status: 'in_progress', reservedCredits: 10 }, 202);
+	await expect(
+		api.followers.start(context, { linkedinUrl: companyUrl, limit: 10 }),
+	).resolves.toHaveProperty('jobID', jobID);
+	expectRequest('/v1/company-followers/search', 'POST', {
+		linkedinUrl: companyUrl,
+		limit: 10,
+	});
+	reply({ jobID, status: 'in_progress', companyUrl }, 202);
+	await expect(
+		api.followersV2.start(context, { companyUrl, limit: 10 }),
+	).resolves.toHaveProperty('jobID', jobID);
+	expectRequest('/v2/company-followers/search', 'POST', {
+		companyUrl,
+		limit: 10,
+	});
+});
+
+it('drafts v2 audience filters without starting an export', async () => {
+	const body = { description: 'VPs of engineering in Germany' };
+	reply({ icpFilters: [], assumptions: [] });
+	await expect(
+		api.followersV2.draftFilters(context, body),
+	).resolves.toHaveProperty('icpFilters', []);
+	expectRequest('/v2/company-followers/filters/draft', 'POST', body);
+});
+
+it('starts a maps discovery job and retains the job result count', async () => {
+	const body = {
+		lat: 40.758,
+		lng: -73.9855,
+		radiusKm: 5,
+		limit: 100,
+		categories: ['dentist', 'dental clinic'],
+	};
+	reply({ jobID, status: 'in_progress', limit: 100, foundCount: 0 }, 202);
+	await expect(api.maps.startSearch(context, body)).resolves.toMatchObject({
+		jobID,
+		foundCount: 0,
+	});
+	expectRequest('/v1/maps-discovery/search', 'POST', body);
+});
+
+it('counts and starts a Sales Navigator search only with an explicit limit', async () => {
+	const salesnavUrl =
+		'https://www.linkedin.com/sales/search/people?keywords=cto';
+	reply({ total: 42 });
+	await api.salesNavigator.count(context, { salesnavUrl });
+	expectRequest('/v1/salesnav/total-count', 'POST', { salesnavUrl });
+	reply({ jobID, status: 'in_progress' }, 202);
+	await api.salesNavigator.start(context, { salesnavUrl, limit: 20 });
+	expectRequest('/v1/salesnav/jobs', 'POST', { salesnavUrl, limit: 20 });
+});
+
+it('preserves the documented validation messages and excludes echoed credentials', async () => {
+	reply(
+		{
+			message: 'invalid request body',
+			code: 'bad_request',
+			data: { validations: ['limit is a required field', `key: ${key}`] },
+		},
+		400,
+	);
+	await expect(
+		api.search.findPeople(context, { limit: 10 }),
+	).rejects.toMatchObject({
+		status: 400,
+		body: {
+			code: 'bad_request',
+			message: 'invalid request body',
+			data: { validations: ['limit is a required field', 'key: [REDACTED]'] },
+		},
+	});
+});
+
+it('retries a 429 rejection with the same idempotency key, then stops on an empty 503', async () => {
+	reply({ message: 'rate limited', code: 'rate_limited' }, 429, {
+		'Retry-After': '0',
+	});
+	fetchMock.mockResolvedValueOnce(new Response(null, { status: 503 }));
+	await expect(
+		api.enrichment.startEmails(context, {
+			people: [{ linkedinURL }],
+			idempotencyKey: 'request-42',
+		}),
+	).rejects.toMatchObject({
+		status: 503,
+		message: expect.stringContaining('Reuse the idempotency key'),
+	});
+	expect(fetchMock).toHaveBeenCalledTimes(2);
+	for (const [, request] of fetchMock.mock.calls) {
+		expect(request?.headers).toMatchObject({ 'Idempotency-Key': 'request-42' });
+	}
+});
+
+it('fails fast on insufficient credits', async () => {
+	reply({ message: 'insufficient credits', code: 'insufficient_credits' }, 402);
+	await expect(
+		api.enrichment.findEmail(context, { personID }),
+	).rejects.toMatchObject({
+		status: 402,
+		body: { code: 'insufficient_credits' },
+	});
+	expect(fetchMock).toHaveBeenCalledTimes(1);
+});
+
+it('never uses the default account key for another tenant', async () => {
+	const buildKey = leadsforge({ key }).keyBuilder;
+	const tenant = {
+		authType: 'api_key',
+		options: {},
+		tenantId: 'another-tenant',
+		keys: { get_api_key: async () => null },
+	};
+	await expect(
+		buildKey?.(
+			tenant as Parameters<NonNullable<typeof buildKey>>[0],
+			'endpoint',
+		),
+	).rejects.toThrow();
+});
