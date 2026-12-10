@@ -8,9 +8,13 @@ Use **Checkout.com** through Corsair: one client, typed API calls.
 
 Sign in with a secret API key from the Checkout.com Dashboard (Developers &gt; Keys) and store the account's unique `prefix` (Developers &gt; Overview): calls go to `https://{prefix}.api.checkout.com`, or the sandbox host for a `sk_sbox_` key. The default tenant can pass `key` and `prefix` as options.
 
-Payments, captures, refunds, voids, reversals, transfers, accepting a dispute, forwarding card data, stored instruments and secrets, workflow destinations and sub-entity payout settings need approval. Amounts are in the currency's minor unit. Pass `idempotency_key` on payments and transfers so a retry never charges or moves money twice; writes are never replayed by the plugin.
+Payments, captures, refunds, voids, reversals, transfers, payment links and hosted payment pages, accepting a dispute, forwarding card data, stored instruments and secrets, workflow destinations and sub-entity payout settings need approval. Amounts are in the currency's minor unit. Pass `idempotency_key` on payments and transfers so a retry never charges or moves money twice; writes are never replayed by the plugin.
 
-Answers keep only the last 4 characters of national id, document, tax, IBAN and bank account numbers, mask dates of birth, and drop the encrypted card number, the 3DS cryptogram and workflow signing keys.
+Raw card data is not accepted: no full card number or CVV goes through the plugin, so Corsair stays out of PCI scope. Pay, store, refund to or pay out to a card by token (`tok_`, from Checkout.com's Frames or Flow), instrument id (`src_`) or network token; card metadata is looked up by BIN, token or instrument id.
+
+Balances, transfers, the Forward API and its secrets, and sub-entity files are on their own hosts (`balances.`, `transfers.`, `forward.` and `files.checkout.com`, or the sandbox ones).
+
+Answers mask a workflow webhook action's header values (an `Authorization` value) and keep only the last 4 characters of national id, document, tax, IBAN and bank account numbers, mask dates of birth, and drop the encrypted card number, the 3DS cryptogram and workflow signing keys.
 
 Left out: routes that take an OAuth token with a product scope (Issuing, Inventory, network tokens, card testing and the sandbox simulators, forex, standalone authentication), the Identity Verification add-on (document and biometric checks), routes that take the public key (client-side tokenization), the Agentic Commerce Protocol route (signed by the agent platform), and the multipart dispute file upload. Checkout.com delivers events through workflows; receiving them as webhooks is not built yet.
 

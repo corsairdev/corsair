@@ -1,7 +1,7 @@
 import type { z } from 'zod';
 import {
 	checkoutComInputSchemas,
-	checkoutComOutputSchemas,
+	checkoutComResultSchemas,
 } from './openapi-schema';
 import type {
 	CheckoutComOperationInputs,
@@ -29,8 +29,9 @@ export const CheckoutComEndpointInputSchemas =
 		Record<keyof CheckoutComEndpointInputs, z.ZodType>
 	>;
 
+/** What each operation resolves with: the documented answer, no data, or (for a write) a landed write. */
 export const CheckoutComEndpointOutputSchemas =
 	// `unknown` because TypeScript can't see the getters Object.defineProperty adds (see above).
-	checkoutComOutputSchemas as unknown as Readonly<
+	checkoutComResultSchemas as unknown as Readonly<
 		Record<keyof CheckoutComEndpointOutputs, z.ZodType>
 	>;

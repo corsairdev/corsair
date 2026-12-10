@@ -352,7 +352,7 @@ Record<string, {
 
 `subEntities.getPaymentInstrument`
 
-Retrieve the details of a specific payment instrument used for sub-entity payouts.
+Retrieve the details of a specific payment instrument used for sub-entity payouts. Gets a sub-entity payment instrument, with its `etag` when Checkout.com sends one.
 
 **Risk:** `read`
 
@@ -380,6 +380,7 @@ await corsair.checkoutcom.api.subEntities.getPaymentInstrument({ entityId: 'ent_
 | `type` | `string \| null` | No | The instrument type |
 | `currency` | `string \| null` | No | The account's currency, as a 3-letter ISO currency code |
 | `_links` | `object \| null` | No | — |
+| `etag` | `string \| null` | No | The answer's `ETag` header, when Checkout.com sends one: pass it as `if_match` to update this payment instrument. |
 
 <AccordionGroup>
 <Accordion title="_links full type">
@@ -623,7 +624,7 @@ Record<string, {
 
 `subEntities.getReserveRule`
 
-Retrieve the details of a specific reserve rule.
+Retrieve the details of a specific reserve rule. Gets a reserve rule, with its `etag` to pass as `if_match` to subEntities.updateReserveRule.
 
 **Risk:** `read`
 
@@ -649,6 +650,7 @@ await corsair.checkoutcom.api.subEntities.getReserveRule({ entityId: 'ent_w4jelh
 | `valid_from` | `string \| null` | No | The date and time the reserve rule will come into effect. This must be at least 15 minutes in the future. |
 | `id` | `string \| null` | No | — |
 | `_links` | `object \| null` | No | — |
+| `etag` | `string \| null` | No | The answer's `ETag` header, when Checkout.com sends one: pass it as `if_match` to update this reserve rule. |
 
 <AccordionGroup>
 <Accordion title="rolling full type">
@@ -1175,7 +1177,7 @@ await corsair.checkoutcom.api.subEntities.updateBusinessDetails({
 
 `subEntities.updatePaymentInstrument`
 
-Set an existing payment instrument as default. This will make it the destination instrument when a scheduled payout is made. You can also update the label of a payment instrument.
+Set an existing payment instrument as default. This will make it the destination instrument when a scheduled payout is made. You can also update the label of a payment instrument. Updates a sub-entity payment instrument's label or default flag; pass its ETag as `if_match`.
 
 **Risk:** `destructive`
 
@@ -1183,8 +1185,8 @@ Set an existing payment instrument as default. This will make it the destination
 await corsair.checkoutcom.api.subEntities.updatePaymentInstrument({
 	entityId: 'ent_w4jelhppmfiufdnatam37wrfc4',
 	id: 'ppi_qn4nis4k3ykpzzu7cvtuvhqqga',
+	if_match: 'Y3Y9MCZydj0w',
 	label: 'Peter\'s Personal Account',
-	headers: { 'if-match': 'Y3Y9MCZydj0w' },
 });
 ```
 
@@ -1194,20 +1196,9 @@ await corsair.checkoutcom.api.subEntities.updatePaymentInstrument({
 |------|------|----------|-------------|
 | `entityId` | `string` | Yes | The sub-entity's ID. |
 | `id` | `string` | Yes | The payment instrument's ID. |
+| `if_match` | `string` | Yes | The payment instrument's ETag (the `etag` of subEntities.getPaymentInstrument). The payment instrument ETag value |
 | `label` | `string` | No | A reference that you can use to identify the payment instrument. |
 | `default` | `boolean` | No | For ad-hoc payouts, the payment instrument is explicitly specified in the payout request. For scheduled payouts, the first payment instrument created for a given currency will be used for that currency's payout schedule. To change the payment instrument associated with a payout schedule, update the payout schedule. (Deprecated) Specifies whether the payment instrument should be set as the default payout destination. |
-| `headers` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="headers full type">
-
-```text
-{
-  if-match: string
-}
-```
-</Accordion>
-</AccordionGroup>
 
 
 
@@ -1489,7 +1480,7 @@ await corsair.checkoutcom.api.subEntities.updateRepresentatives({
 
 `subEntities.updateReserveRule`
 
-Update an upcoming reserve rule. Only reserve rules that have never been active can be updated.
+Update an upcoming reserve rule. Only reserve rules that have never been active can be updated. Updates a reserve rule; pass the `etag` from subEntities.getReserveRule as `if_match`.
 
 **Risk:** `destructive`
 
@@ -1538,6 +1529,7 @@ await corsair.checkoutcom.api.subEntities.updateReserveRule({
 |------|------|----------|-------------|
 | `id` | `string \| null` | No | — |
 | `_links` | `object \| null` | No | — |
+| `etag` | `string \| null` | No | The answer's `ETag` header, when Checkout.com sends one: pass it as `if_match` to update this reserve rule. |
 
 <AccordionGroup>
 <Accordion title="_links full type">

@@ -8,9 +8,13 @@ recommendedAuth: api_key
 overviewNote: |
   Sign in with a secret API key from the Checkout.com Dashboard (Developers > Keys) and store the account's unique `prefix` (Developers > Overview): calls go to `https://{prefix}.api.checkout.com`, or the sandbox host for a `sk_sbox_` key. The default tenant can pass `key` and `prefix` as options.
 
-  Payments, captures, refunds, voids, reversals, transfers, accepting a dispute, forwarding card data, stored instruments and secrets, workflow destinations and sub-entity payout settings need approval. Amounts are in the currency's minor unit. Pass `idempotency_key` on payments and transfers so a retry never charges or moves money twice; writes are never replayed by the plugin.
+  Payments, captures, refunds, voids, reversals, transfers, payment links and hosted payment pages, accepting a dispute, forwarding card data, stored instruments and secrets, workflow destinations and sub-entity payout settings need approval. Amounts are in the currency's minor unit. Pass `idempotency_key` on payments and transfers so a retry never charges or moves money twice; writes are never replayed by the plugin.
 
-  Answers keep only the last 4 characters of national id, document, tax, IBAN and bank account numbers, mask dates of birth, and drop the encrypted card number, the 3DS cryptogram and workflow signing keys.
+  Raw card data is not accepted: no full card number or CVV goes through the plugin, so Corsair stays out of PCI scope. Pay, store, refund to or pay out to a card by token (`tok_`, from Checkout.com's Frames or Flow), instrument id (`src_`) or network token; card metadata is looked up by BIN, token or instrument id.
+
+  Balances, transfers, the Forward API and its secrets, and sub-entity files are on their own hosts (`balances.`, `transfers.`, `forward.` and `files.checkout.com`, or the sandbox ones).
+
+  Answers mask a workflow webhook action's header values (an `Authorization` value) and keep only the last 4 characters of national id, document, tax, IBAN and bank account numbers, mask dates of birth, and drop the encrypted card number, the 3DS cryptogram and workflow signing keys.
 
   Left out: routes that take an OAuth token with a product scope (Issuing, Inventory, network tokens, card testing and the sandbox simulators, forex, standalone authentication), the Identity Verification add-on (document and biometric checks), routes that take the public key (client-side tokenization), the Agentic Commerce Protocol route (signed by the agent platform), and the multipart dispute file upload. Checkout.com delivers events through workflows; receiving them as webhooks is not built yet.
 examples:
@@ -172,7 +176,7 @@ apiExamples:
   subEntities.updateBusinessDetails:
     args: {"id": "ent_w4jelhppmfiufdnatam37wrfc4", "details": {"legal_name": "The Online Retailer", "trading_name": "Online Retail Co", "registered_address": {"address_line1": "444 Test Avenue", "city": "Anytown", "zip": "67890-1234", "country": "US", "state": "FL"}, "principal_address": {"address_line1": "123 Anywhere St.", "city": "Anytown", "zip": "12345-6789", "country": "US", "address_line2": "Apt. 456", "state": "AL"}, "additional_trading_names": ["Online Retail"], "documents": {"company_verification": {"type": "incorporation_document", "front": "file_wxglze3wwywujg4nna5fb7ldli"}, "proof_of_principal_address": {"type": "proof_of_address", "front": "file_6lbss42ezvoufcb2beo76rvwly"}, "proof_of_registered_address": {"type": "proof_of_address", "front": "file_ovcw6dxu2rjecmb4nqzk3wtgli"}}}}
   subEntities.updatePaymentInstrument:
-    args: {"entityId": "ent_w4jelhppmfiufdnatam37wrfc4", "id": "ppi_qn4nis4k3ykpzzu7cvtuvhqqga", "label": "Peter's Personal Account", "headers": {"if-match": "Y3Y9MCZydj0w"}}
+    args: {"entityId": "ent_w4jelhppmfiufdnatam37wrfc4", "id": "ppi_qn4nis4k3ykpzzu7cvtuvhqqga", "if_match": "Y3Y9MCZydj0w", "label": "Peter's Personal Account"}
   subEntities.updatePayoutSchedule:
     args: {"id": "ent_w4jelhppmfiufdnatam37wrfc4", "schedule": {"ISO": {"enabled": true, "threshold": 100, "payment_instrument_id": "ppi_w4jelhppmfiufdnatam37wrfc4", "recurrence": {"frequency": "weekly"}}}}
   subEntities.updateRepresentatives:

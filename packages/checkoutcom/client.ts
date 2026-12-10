@@ -66,6 +66,8 @@ export type CheckoutComRequest = {
 	file?: boolean;
 	/** The Accept header for a file route. */
 	accept?: string;
+	/** Which of the vendor's hosts serves this route (`bases` in target.ts); the main one when unset. */
+	host?: string;
 	/** Request headers the caller set through documented header parameters (`Idempotency-Key`). */
 	headers?: Record<string, string>;
 };
@@ -171,7 +173,7 @@ export async function makeCheckoutComRequest(
 	request: CheckoutComRequest,
 ): Promise<CheckoutComAnswer> {
 	const target = await checkoutComTarget(ctx);
-	const base = target.base;
+	const base = (request.host && target.bases[request.host]) || target.base;
 	const url = checkoutComRequestUrl(base, request);
 	const headers: Record<string, string> = {
 		Accept: (request.file ? request.accept : undefined) ?? 'application/json',

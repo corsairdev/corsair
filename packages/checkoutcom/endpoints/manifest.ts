@@ -39,8 +39,19 @@ const OperationSchema = z
 		retrySafe: z.literal(true).optional(),
 		/** The OAuth scopes the spec lists for the route. */
 		scopes: z.array(z.string()).optional(),
+		host: z.string().optional(),
+		/** The bytes a file answer must start with (`PK` for a ZIP), so an error page isn't taken for the file. */
+		magic: z.string().optional(),
 	})
-	.strict();
+	.strict()
+	// A JSON answer without its schema would parse as anything.
+	.refine(
+		(operation) =>
+			operation.response !== 'json' || operation.output !== undefined,
+		{
+			message: 'a JSON operation needs its output schema',
+		},
+	);
 
 export const CheckoutComManifestSchema = z
 	.object({

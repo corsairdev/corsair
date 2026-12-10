@@ -176,6 +176,7 @@ export function createCheckoutComOperation<Id extends CheckoutComOperationId>(
 			retrySafe: operation.retrySafe === true,
 			file: operation.response === 'file',
 			accept: operation.accept,
+			host: operation.host,
 			headers,
 		};
 		// A body that is a union at its root goes out as the one input that holds it.
@@ -222,8 +223,19 @@ export function createCheckoutComOperation<Id extends CheckoutComOperationId>(
 			const filename = named
 				? safeDecode(named).split(/[\\/]/).pop()
 				: undefined;
+			const bytes = answer.bytes ?? new Uint8Array();
+			if (
+				operation.magic &&
+				!Buffer.from(bytes.subarray(0, operation.magic.length)).equals(
+					Buffer.from(operation.magic),
+				)
+			) {
+				throw new Error(
+					`Checkout.com ${id} answered ${answer.status} with something other than the file (${answer.headers.get('content-type') ?? 'no content type'})`,
+				);
+			}
 			const file = toFileOutput(
-				answer.bytes ?? new Uint8Array(),
+				bytes,
 				answer.headers.get('content-type'),
 				filename ? { filename } : {},
 			);

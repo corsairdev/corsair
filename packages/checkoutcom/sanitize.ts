@@ -8,7 +8,11 @@
  * - dates of birth are masked whole;
  * - card secrets are dropped: the JWE-encrypted full card number and the 3DS
  *   cryptogram (CAVV);
- * - a workflow action's webhook signing key (`signature.key`) is dropped.
+ * - a workflow action's webhook signing key (`signature.key`) is dropped, and
+ *   the values of its `headers` (an `Authorization` value) are masked whole;
+ *   the header names stay.
+ * The reserve-rule and payment-instrument answers get the `ETag` header as
+ * `etag`: the update takes it as `if_match`.
  * `balances.getTopUpInstructions` is left as it is: those are Checkout.com's
  * own receiving accounts, which the merchant needs to send funds to.
  */
@@ -16,11 +20,23 @@
 export function sanitizeCheckoutComResponse(
 	id: string,
 	body: unknown,
-	_headers: Headers,
+	headers: Headers,
 ): unknown {
 	if (id === 'balances.getTopUpInstructions') return body;
-	return scrubbed(body, '', 0);
+	const result = scrubbed(body, '', 0, id.startsWith('workflows.'));
+	const etag = headers.get('etag');
+	if (ETAG_ANSWERS.has(id) && etag && isRecord(result)) {
+		return { ...result, etag };
+	}
+	return result;
 }
+
+/** Answers whose update needs the version they came at (`If-Match`). */
+const ETAG_ANSWERS = new Set([
+	'subEntities.getReserveRule',
+	'subEntities.updateReserveRule',
+	'subEntities.getPaymentInstrument',
+]);
 
 // `unknown` because the answer is untrusted provider JSON.
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -50,10 +66,16 @@ export function lastFour(value: unknown): unknown {
 }
 
 // `unknown` because each value is copied as it came, minus the fields above.
-function scrubbed(value: unknown, parent: string, depth: number): unknown {
+function scrubbed(
+	value: unknown,
+	parent: string,
+	depth: number,
+	workflow: boolean,
+): unknown {
 	if (depth > 16) return value;
-	if (Array.isArray(value))
-		return value.map((item) => scrubbed(item, parent, depth + 1));
+	if (Array.isArray(value)) {
+		return value.map((item) => scrubbed(item, parent, depth + 1, workflow));
+	}
 	if (!isRecord(value)) return value;
 	// `unknown` because each kept field keeps its own type.
 	const result: Record<string, unknown> = {};
@@ -61,6 +83,13 @@ function scrubbed(value: unknown, parent: string, depth: number): unknown {
 		if (DROPPED.has(key)) continue;
 		// A workflow webhook's signing key.
 		if (parent === 'signature' && key === 'key') continue;
+		// A workflow webhook action's headers: an Authorization value goes out with each event.
+		if (workflow && key === 'headers' && isRecord(inner)) {
+			result[key] = Object.fromEntries(
+				Object.keys(inner).map((name) => [name, '****']),
+			);
+			continue;
+		}
 		if (
 			LAST_FOUR.has(key) ||
 			(parent === 'identification' && key === 'number')
@@ -70,7 +99,7 @@ function scrubbed(value: unknown, parent: string, depth: number): unknown {
 			result[key] =
 				typeof inner === 'string' && inner.length > 0 ? '****-**-**' : inner;
 		} else {
-			result[key] = scrubbed(inner, key, depth + 1);
+			result[key] = scrubbed(inner, key, depth + 1, workflow);
 		}
 	}
 	return result;

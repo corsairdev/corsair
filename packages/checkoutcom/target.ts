@@ -9,6 +9,13 @@ import { AuthMissingError } from 'corsair/core';
 export const CHECKOUT_COM_API_BASE = 'https://api.checkout.com';
 export const CHECKOUT_COM_SANDBOX_BASE = 'https://api.sandbox.checkout.com';
 
+/**
+ * Routes the spec serves from Checkout.com's other hosts (as the official Node
+ * SDK does): balances, transfers, the Forward API and its secrets, and
+ * sub-entity files. These hosts take no account prefix.
+ */
+const OTHER_HOSTS = ['balances', 'transfers', 'forward', 'files'] as const;
+
 export type CheckoutComCallContext = {
 	/** The secret API key (`sk_...` or `sk_sbox_...`). */
 	key: string;
@@ -36,10 +43,11 @@ async function prefixOf(
 /**
  * The base URL and headers of a call: the secret key as a Bearer token, on
  * the sandbox host for a `sk_sbox_` key and the live host otherwise, with the
- * account's prefix in front.
+ * account's prefix in front; `bases` are the other hosts, sandbox or live alike.
  */
 export async function checkoutComTarget(ctx: CheckoutComCallContext): Promise<{
 	base: string;
+	bases: Record<string, string>;
 	headers: Record<string, string>;
 	secrets: string[];
 }> {
@@ -55,6 +63,12 @@ export async function checkoutComTarget(ctx: CheckoutComCallContext): Promise<{
 	}
 	return {
 		base: `https://${prefix ? `${prefix}.` : ''}${host}`,
+		bases: Object.fromEntries(
+			OTHER_HOSTS.map((name) => [
+				name,
+				`https://${name}.${sandbox ? 'sandbox.' : ''}checkout.com`,
+			]),
+		),
 		headers: { Authorization: `Bearer ${ctx.key}` },
 		secrets: [ctx.key],
 	};

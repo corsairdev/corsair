@@ -83,7 +83,7 @@
         "required": ["entityId", "id"]
       },
       "output": {
-        "$ref": "PlatformsPaymentInstrumentRead"
+        "$ref": "PlatformsPaymentInstrumentReadWithEtag"
       },
       "retrySafe": true,
       "scopes": ["accounts"]
@@ -109,6 +109,12 @@
             "description": "The payment instrument's ID.",
             "x-corsair-in": "path"
           },
+          "if_match": {
+            "type": "string",
+            "description": "The payment instrument's ETag (the `etag` of subEntities.getPaymentInstrument). The payment instrument ETag value",
+            "x-corsair-in": "header",
+            "x-corsair-wire": "If-Match"
+          },
           "label": {
             "maxLength": 50,
             "minLength": 1,
@@ -118,19 +124,9 @@
           "default": {
             "type": "boolean",
             "description": "For ad-hoc payouts, the payment instrument is explicitly specified in the payout request. For scheduled payouts, the first payment instrument created for a given currency will be used for that currency's payout schedule. To change the payment instrument associated with a payout schedule, update the payout schedule. (Deprecated) Specifies whether the payment instrument should be set as the default payout destination."
-          },
-          "headers": {
-            "required": ["if-match"],
-            "type": "object",
-            "properties": {
-              "if-match": {
-                "type": "string",
-                "description": "The payment instrument ETag value"
-              }
-            }
           }
         },
-        "required": ["entityId", "id"],
+        "required": ["entityId", "id", "if_match"],
         "additionalProperties": false
       },
       "output": {
@@ -175,7 +171,7 @@
         "required": ["entityId", "id"]
       },
       "output": {
-        "$ref": "ReserveRuleReadResponse"
+        "$ref": "ReserveRuleReadResponseWithEtag"
       },
       "retrySafe": true,
       "scopes": ["accounts"]
@@ -219,7 +215,7 @@
         "additionalProperties": false
       },
       "output": {
-        "$ref": "ReserveRuleWriteResponse"
+        "$ref": "ReserveRuleWriteResponseWithEtag"
       },
       "scopes": ["accounts"]
     },
@@ -1127,6 +1123,7 @@
         "$ref": "BalancesResponse"
       },
       "retrySafe": true,
+      "host": "balances",
       "scopes": ["balances"]
     },
     {
@@ -1744,6 +1741,7 @@
         "$ref": "TopUpInstructionsResponse"
       },
       "retrySafe": true,
+      "host": "balances",
       "scopes": ["balances", "balances:top-up-instructions"]
     },
     {
@@ -1789,6 +1787,7 @@
       "output": {
         "$ref": "PlatformsFileUploadResponse"
       },
+      "host": "files",
       "scopes": ["files"]
     },
     {
@@ -1819,6 +1818,7 @@
         "$ref": "PlatformsFileRetrieveResponse"
       },
       "retrySafe": true,
+      "host": "files",
       "scopes": ["files", "files:retrieve"]
     },
     {
@@ -2509,6 +2509,7 @@
       "output": {
         "$ref": "ForwardResponse"
       },
+      "host": "forward",
       "scopes": ["forward"]
     },
     {
@@ -2535,6 +2536,7 @@
         "$ref": "GetForwardRequestResponse"
       },
       "retrySafe": true,
+      "host": "forward",
       "scopes": ["forward"]
     },
     {
@@ -6610,6 +6612,7 @@
         }
       },
       "retrySafe": true,
+      "host": "forward",
       "scopes": ["forward", "forward:secrets"]
     },
     {
@@ -6646,6 +6649,7 @@
       "output": {
         "$ref": "SecretResponse"
       },
+      "host": "forward",
       "scopes": ["forward", "forward:secrets"]
     },
     {
@@ -6681,6 +6685,7 @@
       "output": {
         "$ref": "SecretResponse"
       },
+      "host": "forward",
       "scopes": ["forward", "forward:secrets"]
     },
     {
@@ -6703,6 +6708,7 @@
         },
         "required": ["name"]
       },
+      "host": "forward",
       "scopes": ["forward", "forward:secrets"]
     },
     {
@@ -6784,6 +6790,7 @@
       "output": {
         "$ref": "CreateTransferResponse"
       },
+      "host": "transfers",
       "scopes": ["transfers:create"]
     },
     {
@@ -6809,6 +6816,7 @@
         "$ref": "Transfer"
       },
       "retrySafe": true,
+      "host": "transfers",
       "scopes": ["transfers:view"]
     }
   ],
@@ -6858,7 +6866,7 @@
     "PlatformsHostedOnboardReinviteResponse": {
       "type": "object"
     },
-    "PlatformsPaymentInstrumentRead": {
+    "PlatformsPaymentInstrumentReadWithEtag": {
       "type": "object",
       "allOf": [
         {
@@ -6888,6 +6896,16 @@
               "additionalProperties": {
                 "$ref": "Link"
               }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "etag": {
+              "type": "string",
+              "readOnly": true,
+              "description": "The answer's `ETag` header, when Checkout.com sends one: pass it as `if_match` to update this payment instrument."
             }
           }
         }
@@ -6921,7 +6939,7 @@
         }
       }
     },
-    "ReserveRuleReadResponse": {
+    "ReserveRuleReadResponseWithEtag": {
       "type": "object",
       "allOf": [
         {
@@ -6943,6 +6961,16 @@
               "additionalProperties": {
                 "$ref": "Link"
               }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "etag": {
+              "type": "string",
+              "readOnly": true,
+              "description": "The answer's `ETag` header, when Checkout.com sends one: pass it as `if_match` to update this reserve rule."
             }
           }
         }
@@ -7007,7 +7035,7 @@
     "ReserveRuleId": {
       "type": "string"
     },
-    "ReserveRuleWriteResponse": {
+    "ReserveRuleWriteResponseWithEtag": {
       "type": "object",
       "allOf": [
         {
@@ -7028,6 +7056,16 @@
                   "$ref": "Link"
                 }
               }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "etag": {
+              "type": "string",
+              "readOnly": true,
+              "description": "The answer's `ETag` header, when Checkout.com sends one: pass it as `if_match` to update this reserve rule."
             }
           }
         }
@@ -7376,6 +7414,41 @@
           }
         }
       }
+    },
+    "PlatformsPaymentInstrumentRead": {
+      "type": "object",
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "The ID of the sub-entity's payment instrument."
+            },
+            "status": {
+              "$ref": "PlatformsPaymentInstrumentStatus"
+            },
+            "instrument_id": {
+              "type": "string",
+              "description": "The payment instrument's ID. Only available once the instrument status is `verified`."
+            }
+          }
+        },
+        {
+          "$ref": "PlatformsPaymentInstrument"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "_links": {
+              "type": "object",
+              "additionalProperties": {
+                "$ref": "Link"
+              }
+            }
+          }
+        }
+      ]
     },
     "PlatformsPaymentInstrumentCreate": {
       "oneOf": [
@@ -8218,6 +8291,59 @@
           }
         }
       }
+    },
+    "ReserveRuleReadResponse": {
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "ReserveRuleCreateRequest"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "ReserveRuleId"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "_links": {
+              "type": "object",
+              "additionalProperties": {
+                "$ref": "Link"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "ReserveRuleWriteResponse": {
+      "type": "object",
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "ReserveRuleId"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "_links": {
+              "type": "object",
+              "properties": {
+                "self": {
+                  "$ref": "Link"
+                }
+              }
+            }
+          }
+        }
+      ]
     },
     "BacsNotificationResponse": {
       "required": ["event_id"],
@@ -13562,9 +13688,6 @@
           "$ref": "StoreBankAccountInstrumentRequest"
         },
         {
-          "$ref": "StoreCardInstrumentRequest"
-        },
-        {
           "$ref": "StoreTokenInstrumentRequest"
         },
         {
@@ -13700,113 +13823,6 @@
       },
       "description": "The customer's details"
     },
-    "StoreCardInstrumentRequest": {
-      "required": ["number", "expiry_month", "expiry_year"],
-      "type": "object",
-      "properties": {
-        "type": {
-          "allOf": [
-            {
-              "$ref": "StoreInstrumentRequestType"
-            },
-            {
-              "enum": ["card"],
-              "type": "string"
-            }
-          ],
-          "description": "The type of instrument."
-        },
-        "number": {
-          "maxLength": 16,
-          "minLength": 16,
-          "pattern": "^[0-9]{16}$",
-          "type": "string",
-          "description": "The card number."
-        },
-        "expiry_month": {
-          "maximum": 12,
-          "minimum": 1,
-          "type": "integer",
-          "description": "The card's expiration month."
-        },
-        "expiry_year": {
-          "maxLength": 4,
-          "minLength": 4,
-          "type": "integer",
-          "description": "The card's expiration year."
-        },
-        "name": {
-          "type": "string",
-          "description": "The cardholder's name."
-        },
-        "account_holder": {
-          "$ref": "StoreAccountHolderTokenRequest"
-        },
-        "customer": {
-          "$ref": "StoreCustomerInstrumentRequest"
-        },
-        "entity_id": {
-          "type": "string",
-          "description": "The client entity, used for billing purposes. If you do not provide an `entity_id`, you must provide a `processing_channel_id` instead."
-        },
-        "processing_channel_id": {
-          "type": "string",
-          "description": "The processing channel, used for billing purposes. If you do not provide a `processing_channel_id`, you must provide an `entity_id` instead."
-        },
-        "network_token": {
-          "$ref": "ProvisionNetworkToken"
-        },
-        "metadata": {
-          "allOf": [
-            {
-              "$ref": "InstrumentMetadata"
-            }
-          ],
-          "description": "Your own key-value pairs to store with the payment instrument. If the request matches a payment instrument you've already stored (for example, the same card for the same customer), the response returns the existing instrument's metadata, and the metadata in this request is not stored. To change it, use the Update an instrument endpoint. You can reference metadata values in Forward API requests using the `{{metadata.KEY}}` placeholder."
-        }
-      },
-      "description": "Details of the token to store."
-    },
-    "StoreAccountHolderTokenRequest": {
-      "type": "object",
-      "properties": {
-        "first_name": {
-          "type": "string",
-          "description": "The first name of the account holder"
-        },
-        "last_name": {
-          "type": "string",
-          "description": "The last name of the account holder"
-        },
-        "billing_address": {
-          "allOf": [
-            {
-              "$ref": "Address"
-            }
-          ],
-          "description": "The billing address of the account holder"
-        },
-        "phone": {
-          "allOf": [
-            {
-              "$ref": "PhoneNumber"
-            }
-          ],
-          "description": "The phone number of the account holder"
-        }
-      },
-      "description": "The account holder details"
-    },
-    "ProvisionNetworkToken": {
-      "type": "object",
-      "properties": {
-        "provision": {
-          "type": "boolean",
-          "description": "Indicates whether a network token should be provisioned or not. If you do not pass the provision field, the default value will be set as false."
-        }
-      },
-      "description": "Provision network token details"
-    },
     "StoreTokenInstrumentRequest": {
       "required": ["type", "token"],
       "type": "object",
@@ -13844,6 +13860,36 @@
         }
       },
       "description": "Store token details"
+    },
+    "StoreAccountHolderTokenRequest": {
+      "type": "object",
+      "properties": {
+        "first_name": {
+          "type": "string",
+          "description": "The first name of the account holder"
+        },
+        "last_name": {
+          "type": "string",
+          "description": "The last name of the account holder"
+        },
+        "billing_address": {
+          "allOf": [
+            {
+              "$ref": "Address"
+            }
+          ],
+          "description": "The billing address of the account holder"
+        },
+        "phone": {
+          "allOf": [
+            {
+              "$ref": "PhoneNumber"
+            }
+          ],
+          "description": "The phone number of the account holder"
+        }
+      },
+      "description": "The account holder details"
     },
     "StoreSepaInstrumentRequest": {
       "required": ["instrument_data", "account_holder"],
@@ -15909,9 +15955,6 @@
     "CardMetadataRequestSource": {
       "oneOf": [
         {
-          "$ref": "CardMetadataRequestSourceCard"
-        },
-        {
           "$ref": "CardMetadataRequestSourceBin"
         },
         {
@@ -15922,24 +15965,6 @@
         }
       ],
       "description": "The source object"
-    },
-    "CardMetadataRequestSourceCard": {
-      "required": ["type", "number"],
-      "type": "object",
-      "properties": {
-        "type": {
-          "type": "string",
-          "description": "The source type"
-        },
-        "number": {
-          "maxLength": 19,
-          "minLength": 12,
-          "pattern": "^[0-9]+$",
-          "type": "string",
-          "description": "The Primary Account Number (PAN)"
-        }
-      },
-      "description": "An existing payment source"
     },
     "CardMetadataRequestSourceBin": {
       "required": ["type", "bin"],
@@ -21071,9 +21096,6 @@
         "source": {
           "$ref": "PaymentRequestSource"
         },
-        "fallback_source": {
-          "$ref": "PaymentRequestFallbackSource"
-        },
         "amount": {
           "maximum": 9999999999,
           "minimum": 0,
@@ -21286,9 +21308,6 @@
       "type": "object",
       "oneOf": [
         {
-          "$ref": "PaymentRequestCardSource"
-        },
-        {
           "$ref": "PaymentRequestWeChatPaySource"
         },
         {
@@ -21407,95 +21426,6 @@
       },
       "description": "The source of the payment. You can encrypt this field by using the `Cko-Encryption-Key-Id` and `Cko-Encrypted-Properties` [headers](https://api-reference.checkout.com/tag/payments/POST/payments.headers.Cko-Encryption-Key-Id)."
     },
-    "PaymentRequestCardSource": {
-      "required": ["type", "number", "expiry_month", "expiry_year"],
-      "type": "object",
-      "properties": {
-        "number": {
-          "type": "string",
-          "description": "The card number (without separators). You can encrypt this field by using the `Cko-Encryption-Key-Id` and `Cko-Encrypted-Properties` [headers](https://api-reference.checkout.com/tag/payments/POST/payments.headers.Cko-Encryption-Key-Id)."
-        },
-        "expiry_month": {
-          "maximum": 12,
-          "minimum": 1,
-          "type": "integer",
-          "description": "The expiry month of the card"
-        },
-        "expiry_year": {
-          "type": "integer",
-          "description": "4-digit expiry year of the card"
-        },
-        "name": {
-          "type": "string",
-          "description": "The name of the cardholder"
-        },
-        "cvv": {
-          "maxLength": 4,
-          "minLength": 3,
-          "type": "string",
-          "description": "The card verification value/code. 3 digits, except for American Express (4 digits)"
-        },
-        "stored": {
-          "type": "boolean",
-          "description": "Indicates whether this card is being submitted from your own stored card-on-file system, rather than being entered by the customer at the time of payment. Set to `true` when you provide card details that you already have on file for the customer.",
-          "default": false
-        },
-        "store_for_future_use": {
-          "type": "boolean",
-          "description": "This must be set to true if you intend to reuse the payment credentials in subsequent payments. Setting the field as false will mean that a payment instrument will not be included in the payment response.",
-          "default": true
-        },
-        "billing_address": {
-          "allOf": [
-            {
-              "$ref": "Address"
-            }
-          ],
-          "description": "The billing address of the cardholder"
-        },
-        "phone": {
-          "allOf": [
-            {
-              "$ref": "PhoneNumber"
-            }
-          ],
-          "description": "The phone number of the cardholder"
-        },
-        "account_holder": {
-          "required": ["type"],
-          "type": "object",
-          "properties": {
-            "type": {
-              "type": "string"
-            }
-          },
-          "description": "Information about the account holder of the card"
-        },
-        "allow_update": {
-          "type": "boolean",
-          "description": "Specifies whether to use the Real-Time Account Updater to update the card information.",
-          "default": true
-        },
-        "type": {
-          "type": "string",
-          "allOf": [
-            {
-              "$ref": "PaymentRequestSourceType"
-            },
-            {
-              "enum": ["card"],
-              "type": "string"
-            }
-          ],
-          "description": "The payment source type."
-        }
-      },
-      "description": "A card payment source"
-    },
-    "PaymentRequestSourceType": {
-      "type": "string",
-      "description": "Ordered list of payment request source types used for discriminators"
-    },
     "PaymentRequestWeChatPaySource": {
       "required": ["type"],
       "type": "object",
@@ -21543,6 +21473,10 @@
           "description": "The payment source type."
         }
       }
+    },
+    "PaymentRequestSourceType": {
+      "type": "string",
+      "description": "Ordered list of payment request source types used for discriminators"
     },
     "PaymentRequestVippsSource": {
       "required": ["type"],
@@ -22802,12 +22736,6 @@
           "type": "string",
           "description": "The customer's name"
         },
-        "cvv": {
-          "maxLength": 4,
-          "minLength": 3,
-          "type": "string",
-          "description": "The card verification value/code. 3 digits, except for American Express (4 digits)"
-        },
         "billing_address": {
           "allOf": [
             {
@@ -22852,11 +22780,6 @@
           "pattern": "^(src)_(\\w{26})$",
           "type": "string",
           "description": "The payment source identifier (e.g., a card source identifier)"
-        },
-        "cvv": {
-          "pattern": "^tok_(\\w{26})$|^\\d{3,4}$",
-          "type": "string",
-          "description": "The card verification value (CVV) or code, if the source is a card. The expected format varies: for American Express cards, this should be a 4-digit code; for other cards, this should be a 3-digit code; for Checkout.com CVV tokens, this should be an ID value with the prefix `tok_`."
         },
         "payment_method": {
           "type": "string",
@@ -22952,82 +22875,6 @@
         }
       },
       "description": "A customer source"
-    },
-    "PaymentRequestFallbackSource": {
-      "required": ["type", "number", "expiry_month", "expiry_year"],
-      "type": "object",
-      "properties": {
-        "number": {
-          "type": "string",
-          "description": "The card number (without separators)"
-        },
-        "expiry_month": {
-          "maximum": 12,
-          "minimum": 1,
-          "type": "integer",
-          "description": "The expiry month of the card"
-        },
-        "expiry_year": {
-          "type": "integer",
-          "description": "4-digit expiry year of the card"
-        },
-        "name": {
-          "type": "string",
-          "description": "The name of the cardholder"
-        },
-        "cvv": {
-          "maxLength": 4,
-          "minLength": 3,
-          "type": "string",
-          "description": "The card verification value/code. 3 digits, except for American Express (4 digits)"
-        },
-        "stored": {
-          "type": "boolean",
-          "description": "Indicates whether this card is being submitted from your own stored card-on-file system, rather than being entered by the customer at the time of payment. Set to `true` when you provide card details that you already have on file for the customer.",
-          "default": false
-        },
-        "store_for_future_use": {
-          "type": "boolean",
-          "description": "This must be set to true if you intend to reuse the payment credentials in subsequent payments. Setting the field as false will mean that a payment instrument will not be included in the payment response.",
-          "default": true
-        },
-        "billing_address": {
-          "allOf": [
-            {
-              "$ref": "Address"
-            }
-          ],
-          "description": "The billing address of the cardholder"
-        },
-        "phone": {
-          "allOf": [
-            {
-              "$ref": "PhoneNumber"
-            }
-          ],
-          "description": "The phone number of the cardholder"
-        },
-        "account_holder": {
-          "type": "object",
-          "description": "Information about the account holder of the card"
-        },
-        "allow_update": {
-          "type": "boolean",
-          "description": "Specifies whether to use the Real-Time Account Updater to update the card information.",
-          "default": true
-        },
-        "type": {
-          "type": "string",
-          "allOf": [
-            {
-              "enum": ["card"],
-              "type": "string"
-            }
-          ],
-          "description": "The payment source type."
-        }
-      },
-      "description": "A card payment source. Only applicable if you set `source.type` to `network_token` in the request."
     },
     "PartialAuthorization": {
       "required": ["enabled"],
@@ -24410,21 +24257,6 @@
         {
           "allOf": [
             {
-              "$ref": "01_CardPayoutRequest_DestinationTypeCard"
-            },
-            {
-              "type": "object",
-              "properties": {
-                "type": {
-                  "const": "card"
-                }
-              }
-            }
-          ]
-        },
-        {
-          "allOf": [
-            {
               "$ref": "02_CardPayoutRequest_DestinationTypeNetworkToken"
             },
             {
@@ -24479,45 +24311,6 @@
         }
       },
       "description": "The destination of the payout. You can encrypt this field by using the `Cko-Encryption-Key-Id` and `Cko-Encrypted-Properties` [headers](https://api-reference.checkout.com/tag/payments/POST/payments.headers.Cko-Encryption-Key-Id)."
-    },
-    "01_CardPayoutRequest_DestinationTypeCard": {
-      "required": [
-        "type",
-        "number",
-        "expiry_month",
-        "expiry_year",
-        "account_holder"
-      ],
-      "type": "object",
-      "properties": {
-        "type": {
-          "enum": ["card"],
-          "type": "string",
-          "description": "The payout destination type."
-        },
-        "number": {
-          "maxLength": 19,
-          "type": "string",
-          "description": "The card number. You can encrypt this field by using the `Cko-Encryption-Key-Id` and `Cko-Encrypted-Properties` [headers](https://api-reference.checkout.com/tag/payments/POST/payments.headers.Cko-Encryption-Key-Id)."
-        },
-        "expiry_month": {
-          "maxLength": 2,
-          "minLength": 1,
-          "type": "integer",
-          "description": "The card's expiration month."
-        },
-        "expiry_year": {
-          "maxLength": 4,
-          "minLength": 4,
-          "type": "integer",
-          "description": "The card's expiration year."
-        },
-        "account_holder": {
-          "type": "object",
-          "description": "The payout destination account holder."
-        }
-      },
-      "description": "A card payout destination."
     },
     "02_CardPayoutRequest_DestinationTypeNetworkToken": {
       "required": [
@@ -25577,9 +25370,6 @@
           "$ref": "UnreferencedRefundRequestDestinationTypeId"
         },
         {
-          "$ref": "UnreferencedRefundRequestDestinationTypeCard"
-        },
-        {
           "$ref": "UnreferencedRefundRequestDestinationTypeNetworkToken"
         }
       ],
@@ -26014,12 +25804,13 @@
       },
       "description": "The destination of the unreferenced refund."
     },
-    "UnreferencedRefundRequestDestinationTypeCard": {
+    "UnreferencedRefundRequestDestinationTypeNetworkToken": {
       "required": [
         "type",
-        "number",
+        "token",
         "expiry_month",
         "expiry_year",
+        "token_type",
         "account_holder"
       ],
       "type": "object",
@@ -26028,22 +25819,37 @@
           "type": "string",
           "description": "The unreferenced refund destination type."
         },
-        "number": {
-          "maxLength": 19,
+        "token": {
           "type": "string",
-          "description": "The card number."
+          "description": "The network token's Primary Account Number (PAN)."
         },
         "expiry_month": {
+          "minimum": 1,
           "maxLength": 2,
           "minLength": 1,
           "type": "integer",
-          "description": "The card's expiration month."
+          "description": "The network token's expiration month."
         },
         "expiry_year": {
           "maxLength": 4,
           "minLength": 4,
           "type": "integer",
-          "description": "The card's expiration year."
+          "description": "The network token's expiration year."
+        },
+        "token_type": {
+          "enum": ["vts", "mdes", "applepay", "googlepay"],
+          "type": "string",
+          "description": "The network token type."
+        },
+        "cryptogram": {
+          "maxLength": 50,
+          "type": "string",
+          "description": "The network token's Base64-encoded cryptographic identifier (TAVV). The cryptogram is used by card schemes to validate the token verification result."
+        },
+        "eci": {
+          "maxLength": 2,
+          "type": "string",
+          "description": "The network token's Electronic Commerce Indicator (ECI) security level."
         },
         "account_holder": {
           "$ref": "UnreferencedRefundRequestNameRequiredAccountHolder"
@@ -26207,59 +26013,6 @@
         }
       },
       "description": "The unreferenced refund destination account holder's details."
-    },
-    "UnreferencedRefundRequestDestinationTypeNetworkToken": {
-      "required": [
-        "type",
-        "token",
-        "expiry_month",
-        "expiry_year",
-        "token_type",
-        "account_holder"
-      ],
-      "type": "object",
-      "properties": {
-        "type": {
-          "type": "string",
-          "description": "The unreferenced refund destination type."
-        },
-        "token": {
-          "type": "string",
-          "description": "The network token's Primary Account Number (PAN)."
-        },
-        "expiry_month": {
-          "minimum": 1,
-          "maxLength": 2,
-          "minLength": 1,
-          "type": "integer",
-          "description": "The network token's expiration month."
-        },
-        "expiry_year": {
-          "maxLength": 4,
-          "minLength": 4,
-          "type": "integer",
-          "description": "The network token's expiration year."
-        },
-        "token_type": {
-          "enum": ["vts", "mdes", "applepay", "googlepay"],
-          "type": "string",
-          "description": "The network token type."
-        },
-        "cryptogram": {
-          "maxLength": 50,
-          "type": "string",
-          "description": "The network token's Base64-encoded cryptographic identifier (TAVV). The cryptogram is used by card schemes to validate the token verification result."
-        },
-        "eci": {
-          "maxLength": 2,
-          "type": "string",
-          "description": "The network token's Electronic Commerce Indicator (ECI) security level."
-        },
-        "account_holder": {
-          "$ref": "UnreferencedRefundRequestNameRequiredAccountHolder"
-        }
-      },
-      "description": "The destination of the unreferenced refund."
     },
     "Amount": {
       "maximum": 9007199254740991,
@@ -30093,10 +29846,6 @@
             "details": {
               "type": "object",
               "properties": {
-                "number": {
-                  "type": "string",
-                  "description": "The card number (without separators)."
-                },
                 "last4": {
                   "type": "string",
                   "description": "The last four digits of the card number.",
@@ -30123,10 +29872,6 @@
                 "name": {
                   "type": "string",
                   "description": "The cardholder's name."
-                },
-                "cvv": {
-                  "type": "string",
-                  "description": "The card verification value/code. 3 digits, except for American Express (4 digits)."
                 },
                 "stored": {
                   "type": "boolean",

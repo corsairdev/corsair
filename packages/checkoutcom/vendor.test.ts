@@ -319,6 +319,8 @@ describe('plugin', () => {
 			'workflows.create',
 			'subEntities.updatePayoutSchedule',
 			'disputes.accept',
+			'paymentLinks.create',
+			'hostedPayments.create',
 		]) {
 			expect(destructive).toContain(id);
 		}
@@ -348,5 +350,183 @@ describe('plugin', () => {
 				'endpoint',
 			),
 		).rejects.toThrow();
+	});
+});
+
+describe('review 7', () => {
+	it('sends balances, transfers, Forward and sub-entity file routes to their own hosts', async () => {
+		const sent = reply(
+			{ status: 204 },
+			{ status: 204 },
+			{ status: 204 },
+			{ status: 204 },
+			{ status: 204 },
+		);
+		const ctx = context({ prefix: 'a1b2c3d4' });
+		await createCheckoutComOperation('balances.get')(ctx, {
+			id: 'ent_w4jelhppmfiufdnatam37wrfc4',
+		} as never);
+		await createCheckoutComOperation('transfers.get')(ctx, {
+			id: 'tra_y3oqhf46pyzuxjbcn2giaqnb4a',
+		} as never);
+		await createCheckoutComOperation('forward.get')(ctx, {
+			id: 'fwd_01HK153X00VZ1K15Z3HYC0QGPN',
+		} as never);
+		await createCheckoutComOperation('secrets.list')(ctx, {} as never);
+		await createCheckoutComOperation('subEntities.getFile')(
+			context({ key: LIVE_KEY, prefix: 'a1b2c3d4' }),
+			{
+				entityId: 'ent_w4jelhppmfiufdnatam37wrfc4',
+				fileId: 'file_6lbss42ezvoufcb2beo76rvwly',
+			} as never,
+		);
+		expect(sent.map((call) => call.url)).toEqual([
+			'https://balances.sandbox.checkout.com/balances/ent_w4jelhppmfiufdnatam37wrfc4',
+			'https://transfers.sandbox.checkout.com/transfers/tra_y3oqhf46pyzuxjbcn2giaqnb4a',
+			'https://forward.sandbox.checkout.com/forward/fwd_01HK153X00VZ1K15Z3HYC0QGPN',
+			'https://forward.sandbox.checkout.com/secrets',
+			'https://files.checkout.com/entities/ent_w4jelhppmfiufdnatam37wrfc4/files/file_6lbss42ezvoufcb2beo76rvwly',
+		]);
+	});
+
+	it('refuses raw card numbers and CVVs without echoing them (PCI)', async () => {
+		const PAN = '4242424242424242';
+		const attempts: [string, unknown][] = [
+			[
+				'payments.request',
+				{
+					idempotency_key: 'order-1',
+					request: {
+						source: {
+							type: 'card',
+							number: PAN,
+							expiry_month: 6,
+							expiry_year: 2030,
+							cvv: '100',
+						},
+						amount: 6540,
+						currency: 'USD',
+					},
+				},
+			],
+			[
+				'payments.request',
+				{
+					idempotency_key: 'order-2',
+					request: {
+						source: {
+							type: 'id',
+							id: 'src_nwd3m4in3hkuddfpjsaevunhdy',
+							cvv: '100',
+						},
+						amount: 6540,
+						currency: 'USD',
+					},
+				},
+			],
+			[
+				'payments.request',
+				{
+					idempotency_key: 'order-3',
+					request: {
+						source: { type: 'id', id: 'src_nwd3m4in3hkuddfpjsaevunhdy' },
+						fallback_source: {
+							type: 'card',
+							number: PAN,
+							expiry_month: 6,
+							expiry_year: 2030,
+						},
+						amount: 6540,
+						currency: 'USD',
+					},
+				},
+			],
+			[
+				'instruments.create',
+				{
+					instrument: {
+						type: 'card',
+						number: PAN,
+						expiry_month: 6,
+						expiry_year: 2030,
+					},
+				},
+			],
+			['cardMetadata.get', { source: { type: 'card', number: PAN } }],
+		];
+		const calls = jest.mocked(globalThis.fetch).mock.calls.length;
+		for (const [id, input] of attempts) {
+			const error = await createCheckoutComOperation(id as never)(
+				context(),
+				input as never,
+			).then(
+				() => undefined,
+				(failure: Error) => failure,
+			);
+			expect(error).toBeInstanceOf(Error);
+			expect(error?.message).toMatch(/Invalid input for checkoutcom/);
+			expect(error?.message).not.toContain(PAN);
+		}
+		expect(jest.mocked(globalThis.fetch).mock.calls.length).toBe(calls);
+	});
+
+	it("masks a workflow webhook action's header values", async () => {
+		reply({
+			body: {
+				id: 'wf_c7svxlvo2bbuva4f6s3xu4f7wm',
+				name: 'Payment notifications',
+				actions: [
+					{
+						type: 'webhook',
+						url: 'https://example.com/hook',
+						headers: { Authorization: 'Bearer hook-secret-123' },
+					},
+				],
+			},
+		});
+		const workflow = await createCheckoutComOperation('workflows.get')(
+			context(),
+			{ workflowId: 'wf_c7svxlvo2bbuva4f6s3xu4f7wm' },
+		);
+		const text = JSON.stringify(workflow);
+		expect(text).not.toContain('hook-secret-123');
+		expect(text).toContain('"Authorization":"****"');
+	});
+
+	it('sends If-Match as a header and returns the ETag the update needs', async () => {
+		const sent = reply(
+			{ body: {} },
+			{
+				headers: { ETag: 'Y3Y9MCZydj0w' },
+				body: {
+					id: 'rsv_qn4nis4k3ykpzzu7cvtuvhqqga',
+					type: 'rolling',
+					valid_from: '2001-01-01T13:33:00.0000000+00:00',
+					rolling: { percentage: 10, holding_duration: { weeks: 2 } },
+				},
+			},
+		);
+		await createCheckoutComOperation('subEntities.updatePaymentInstrument')(
+			context(),
+			{
+				entityId: 'ent_w4jelhppmfiufdnatam37wrfc4',
+				id: 'ppi_qn4nis4k3ykpzzu7cvtuvhqqga',
+				if_match: 'Y3Y9MCZydj0w',
+				label: 'Main account',
+			} as never,
+		);
+		expect(sent[0]?.init.method).toBe('PATCH');
+		expect(header(sent[0], 'If-Match')).toBe('Y3Y9MCZydj0w');
+		expect(JSON.parse(String(sent[0]?.init.body))).toEqual({
+			label: 'Main account',
+		});
+		const rule = await createCheckoutComOperation('subEntities.getReserveRule')(
+			context(),
+			{
+				entityId: 'ent_w4jelhppmfiufdnatam37wrfc4',
+				id: 'rsv_qn4nis4k3ykpzzu7cvtuvhqqga',
+			} as never,
+		);
+		expect((rule as { etag?: string }).etag).toBe('Y3Y9MCZydj0w');
 	});
 });

@@ -445,9 +445,9 @@ export const checkoutComEndpointMeta = {
 			"Forwards an API request to a third-party endpoint. For example, you can forward payment credentials you've stored in our Vault to a third-party payment processor. Sends an HTTP request to a third-party endpoint with the card details Checkout.com holds put into it (PCI vault forwarding), so the call needs approval.",
 	},
 	'hostedPayments.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create a Hosted Payments Page session and pass through all the payment information, like the amount, currency, country and reference. To get started with our Hosted Payments Page, contact your solutions engineer or request support.',
+			'Create a Hosted Payments Page session and pass through all the payment information, like the amount, currency, country and reference. To get started with our Hosted Payments Page, contact your solutions engineer or request support. Creates a hosted payment page; a customer who opens it is charged the amount, so the call needs approval.',
 	},
 	'hostedPayments.get': {
 		riskLevel: 'read',
@@ -483,9 +483,9 @@ export const checkoutComEndpointMeta = {
 		description: 'Returns all the Payment Context details.',
 	},
 	'paymentLinks.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create a Payment Link and pass through all the payment information, like the amount, currency, country and reference.',
+			'Create a Payment Link and pass through all the payment information, like the amount, currency, country and reference. Creates a payment link; a customer who opens it is charged the amount, so the call needs approval.',
 	},
 	'paymentLinks.get': {
 		riskLevel: 'read',
@@ -650,7 +650,7 @@ export const checkoutComEndpointMeta = {
 	'subEntities.getPaymentInstrument': {
 		riskLevel: 'read',
 		description:
-			'Retrieve the details of a specific payment instrument used for sub-entity payouts.',
+			'Retrieve the details of a specific payment instrument used for sub-entity payouts. Gets a sub-entity payment instrument, with its `etag` when Checkout.com sends one.',
 	},
 	'subEntities.getPayoutSchedule': {
 		riskLevel: 'read',
@@ -669,7 +669,8 @@ export const checkoutComEndpointMeta = {
 	},
 	'subEntities.getReserveRule': {
 		riskLevel: 'read',
-		description: 'Retrieve the details of a specific reserve rule.',
+		description:
+			'Retrieve the details of a specific reserve rule. Gets a reserve rule, with its `etag` to pass as `if_match` to subEntities.updateReserveRule.',
 	},
 	'subEntities.listMembers': {
 		riskLevel: 'read',
@@ -708,7 +709,7 @@ export const checkoutComEndpointMeta = {
 	'subEntities.updatePaymentInstrument': {
 		riskLevel: 'destructive',
 		description:
-			'Set an existing payment instrument as default. This will make it the destination instrument when a scheduled payout is made. You can also update the label of a payment instrument.',
+			"Set an existing payment instrument as default. This will make it the destination instrument when a scheduled payout is made. You can also update the label of a payment instrument. Updates a sub-entity payment instrument's label or default flag; pass its ETag as `if_match`.",
 	},
 	'subEntities.updatePayoutSchedule': {
 		riskLevel: 'destructive',
@@ -723,7 +724,7 @@ export const checkoutComEndpointMeta = {
 	'subEntities.updateReserveRule': {
 		riskLevel: 'destructive',
 		description:
-			'Update an upcoming reserve rule. Only reserve rules that have never been active can be updated.',
+			'Update an upcoming reserve rule. Only reserve rules that have never been active can be updated. Updates a reserve rule; pass the `etag` from subEntities.getReserveRule as `if_match`.',
 	},
 	'tokens.getMetadata': {
 		riskLevel: 'read',

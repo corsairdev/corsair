@@ -148,20 +148,6 @@ export type CheckoutComLandedWrite =
 export type CheckoutComOperationId =
 	(typeof CHECKOUT_COM_OPERATION_IDS)[number];
 
-/** A card payout destination. */
-export type CheckoutCom01CardPayoutRequestDestinationTypeCardInput = {
-	/** The payout destination type. */
-	type: 'card';
-	/** The card number. You can encrypt this field by using the `Cko-Encryption-Key-Id` and `Cko-Encrypted-Properties` [headers](https://api-reference.checkout.com/tag/payments/POST/payments.headers.Cko-Encryption-Key-Id). */
-	number: string;
-	/** The card's expiration month. */
-	expiry_month: number;
-	/** The card's expiration year. */
-	expiry_year: number;
-	/** The payout destination account holder. */
-	account_holder: Record<string, CheckoutComJsonValue>;
-};
-
 export type CheckoutCom01CardPayoutRequestSenderAccountHolderIndividualInput = {
 	/** The type of entity performing the payout. */
 	type: string;
@@ -1286,16 +1272,12 @@ export type CheckoutComCardInput = CheckoutComPaymentSetupPaymentMethodInput & {
 		id?: string;
 	};
 	details?: {
-		/** The card number (without separators). */
-		number?: string;
 		/** The expiry month of the card. */
 		expiry_month?: number;
 		/** The expiry year of the card. */
 		expiry_year?: number;
 		/** The cardholder's name. */
 		name?: string;
-		/** The card verification value/code. 3 digits, except for American Express (4 digits). */
-		cvv?: string;
 		/** Indicates whether this card is being submitted from your own stored card-on-file system, rather than being entered by the customer at the time of payment. Set to `true` when you provide card details that you already have on file for the customer. */
 		stored?: boolean;
 		/** Indicates whether to use the Real-Time Account Updater to update the card information. */
@@ -1314,7 +1296,6 @@ export type CheckoutComCardInput = CheckoutComPaymentSetupPaymentMethodInput & {
 
 /** The source object */
 export type CheckoutComCardMetadataRequestSourceInput =
-	| CheckoutComCardMetadataRequestSourceCardInput
 	| CheckoutComCardMetadataRequestSourceBinInput
 	| CheckoutComCardMetadataRequestSourceTokenInput
 	| CheckoutComCardMetadataRequestSourceInstrumentInput;
@@ -1325,14 +1306,6 @@ export type CheckoutComCardMetadataRequestSourceBinInput = {
 	type: string;
 	/** The issuer's Bank Identification Number (BIN) */
 	bin: string;
-};
-
-/** An existing payment source */
-export type CheckoutComCardMetadataRequestSourceCardInput = {
-	/** The source type */
-	type: string;
-	/** The Primary Account Number (PAN) */
-	number: string;
 };
 
 /** An existing payment source */
@@ -1425,9 +1398,6 @@ export type CheckoutComCardPayoutRequestInput = {
 
 /** The destination of the payout. You can encrypt this field by using the `Cko-Encryption-Key-Id` and `Cko-Encrypted-Properties` [headers](https://api-reference.checkout.com/tag/payments/POST/payments.headers.Cko-Encryption-Key-Id). */
 export type CheckoutComCardPayoutRequestDestinationInput =
-	| (CheckoutCom01CardPayoutRequestDestinationTypeCardInput & {
-			type?: 'card';
-	  })
 	| (CheckoutCom02CardPayoutRequestDestinationTypeNetworkTokenInput & {
 			type?: 'network_token';
 	  })
@@ -2595,7 +2565,6 @@ export type CheckoutComPaymentRecipientInput = {
 
 export type CheckoutComPaymentRequestInput = {
 	source?: CheckoutComPaymentRequestSourceInput;
-	fallback_source?: CheckoutComPaymentRequestFallbackSourceInput;
 	/** The payment amount. To perform a card verification, do not provide the amount or provide a value of `0`. The amount must be provided in the minor currency unit. */
 	amount?: number;
 	/** The three-letter ISO currency code */
@@ -2753,36 +2722,6 @@ export type CheckoutComPaymentRequestBlikSourceInput = {
 	partner_agreement_id?: string;
 };
 
-/** A card payment source */
-export type CheckoutComPaymentRequestCardSourceInput = {
-	/** The card number (without separators). You can encrypt this field by using the `Cko-Encryption-Key-Id` and `Cko-Encrypted-Properties` [headers](https://api-reference.checkout.com/tag/payments/POST/payments.headers.Cko-Encryption-Key-Id). */
-	number: string;
-	/** The expiry month of the card */
-	expiry_month: number;
-	/** 4-digit expiry year of the card */
-	expiry_year: number;
-	/** The name of the cardholder */
-	name?: string;
-	/** The card verification value/code. 3 digits, except for American Express (4 digits) */
-	cvv?: string;
-	/** Indicates whether this card is being submitted from your own stored card-on-file system, rather than being entered by the customer at the time of payment. Set to `true` when you provide card details that you already have on file for the customer. */
-	stored?: boolean;
-	/** This must be set to true if you intend to reuse the payment credentials in subsequent payments. Setting the field as false will mean that a payment instrument will not be included in the payment response. */
-	store_for_future_use?: boolean;
-	/** The billing address of the cardholder */
-	billing_address?: CheckoutComAddressInput;
-	/** The phone number of the cardholder */
-	phone?: CheckoutComPhoneNumberInput;
-	/** Information about the account holder of the card */
-	account_holder?: {
-		type: string;
-	};
-	/** Specifies whether to use the Real-Time Account Updater to update the card information. */
-	allow_update?: boolean;
-	/** The payment source type. */
-	type: CheckoutComPaymentRequestSourceTypeInput & 'card';
-};
-
 /** A customer source */
 export type CheckoutComPaymentRequestCustomerSourceInput = {
 	/** The customer's identifier. */
@@ -2817,34 +2756,6 @@ export type CheckoutComPaymentRequestEpsSourceInput = {
 	/** Purpose of the payment as appearing on customer's bank statement. */
 	purpose: string;
 	account_holder?: CheckoutComAccountHolderEpsInput;
-};
-
-/** A card payment source. Only applicable if you set `source.type` to `network_token` in the request. */
-export type CheckoutComPaymentRequestFallbackSourceInput = {
-	/** The card number (without separators) */
-	number: string;
-	/** The expiry month of the card */
-	expiry_month: number;
-	/** 4-digit expiry year of the card */
-	expiry_year: number;
-	/** The name of the cardholder */
-	name?: string;
-	/** The card verification value/code. 3 digits, except for American Express (4 digits) */
-	cvv?: string;
-	/** Indicates whether this card is being submitted from your own stored card-on-file system, rather than being entered by the customer at the time of payment. Set to `true` when you provide card details that you already have on file for the customer. */
-	stored?: boolean;
-	/** This must be set to true if you intend to reuse the payment credentials in subsequent payments. Setting the field as false will mean that a payment instrument will not be included in the payment response. */
-	store_for_future_use?: boolean;
-	/** The billing address of the cardholder */
-	billing_address?: CheckoutComAddressInput;
-	/** The phone number of the cardholder */
-	phone?: CheckoutComPhoneNumberInput;
-	/** Information about the account holder of the card */
-	account_holder?: Record<string, CheckoutComJsonValue>;
-	/** Specifies whether to use the Real-Time Account Updater to update the card information. */
-	allow_update?: boolean;
-	/** The payment source type. */
-	type: 'card';
 };
 
 /** Fawry Source */
@@ -2892,8 +2803,6 @@ export type CheckoutComPaymentRequestIdDestinationInput = {
 export type CheckoutComPaymentRequestIdSourceInput = {
 	/** The payment source identifier (e.g., a card source identifier) */
 	id: string;
-	/** The card verification value (CVV) or code, if the source is a card. The expected format varies: for American Express cards, this should be a 4-digit code; for other cards, this should be a 3-digit code; for Checkout.com CVV tokens, this should be an ID value with the prefix `tok_`. */
-	cvv?: string;
 	/** The payment method. Payment Method required for ACH payment */
 	payment_method?: string;
 	/** The cardholder's billing address. */
@@ -3003,8 +2912,6 @@ export type CheckoutComPaymentRequestNetworkTokenSourceInput = {
 	store_for_future_use?: boolean;
 	/** The customer's name */
 	name?: string;
-	/** The card verification value/code. 3 digits, except for American Express (4 digits) */
-	cvv?: string;
 	/** The customer's billing address */
 	billing_address?: CheckoutComAddressInput;
 	/** The customer's phone number */
@@ -3208,7 +3115,6 @@ export type CheckoutComPaymentRequestSequraSourceInput = {
 
 /** The source of the payment. You can encrypt this field by using the `Cko-Encryption-Key-Id` and `Cko-Encrypted-Properties` [headers](https://api-reference.checkout.com/tag/payments/POST/payments.headers.Cko-Encryption-Key-Id). */
 export type CheckoutComPaymentRequestSourceInput =
-	| CheckoutComPaymentRequestCardSourceInput
 	| CheckoutComPaymentRequestWeChatPaySourceInput
 	| CheckoutComPaymentRequestVippsSourceInput
 	| CheckoutComPaymentRequestTwintSourceInput
@@ -4135,12 +4041,6 @@ export type CheckoutComPlatformsPaymentInstrumentStatusInput =
 	| 'verified'
 	| 'unverified';
 
-/** Provision network token details */
-export type CheckoutComProvisionNetworkTokenInput = {
-	/** Indicates whether a network token should be provisioned or not. If you do not pass the provision field, the default value will be set as false. */
-	provision?: boolean;
-};
-
 /** The purpose of the payment. This field might be required for AFT transactions depending on the card's `issuer_country`. To view a card's `issuer_country`, [retrieve the card's metadata](https://api-reference.checkout.com/#operation/requestCardMetadata!c=200&path=issuer_country&t=response). See… */
 export type CheckoutComPurposeInput =
 	| 'donations'
@@ -4462,29 +4362,6 @@ export type CheckoutComStoreBankAccountInstrumentRequestInput = {
 	metadata?: CheckoutComInstrumentMetadataInput;
 };
 
-/** Details of the token to store. */
-export type CheckoutComStoreCardInstrumentRequestInput = {
-	/** The type of instrument. */
-	type?: CheckoutComStoreInstrumentRequestTypeInput & 'card';
-	/** The card number. */
-	number: string;
-	/** The card's expiration month. */
-	expiry_month: number;
-	/** The card's expiration year. */
-	expiry_year: number;
-	/** The cardholder's name. */
-	name?: string;
-	account_holder?: CheckoutComStoreAccountHolderTokenRequestInput;
-	customer?: CheckoutComStoreCustomerInstrumentRequestInput;
-	/** The client entity, used for billing purposes. If you do not provide an `entity_id`, you must provide a `processing_channel_id` instead. */
-	entity_id?: string;
-	/** The processing channel, used for billing purposes. If you do not provide a `processing_channel_id`, you must provide an `entity_id` instead. */
-	processing_channel_id?: string;
-	network_token?: CheckoutComProvisionNetworkTokenInput;
-	/** Your own key-value pairs to store with the payment instrument. If the request matches a payment instrument you've already stored (for example, the same card for the same customer), the response returns the existing instrument's metadata, and the metadata in this request is not stored. To change… */
-	metadata?: CheckoutComInstrumentMetadataInput;
-};
-
 /** The customer's details */
 export type CheckoutComStoreCustomerInstrumentRequestInput = {
 	/** The identifier of an existing customer */
@@ -4502,7 +4379,6 @@ export type CheckoutComStoreCustomerInstrumentRequestInput = {
 /** The type of instrument to be stored */
 export type CheckoutComStoreInstrumentRequestInput =
 	| CheckoutComStoreBankAccountInstrumentRequestInput
-	| CheckoutComStoreCardInstrumentRequestInput
 	| CheckoutComStoreTokenInstrumentRequestInput
 	| CheckoutComStoreSepaInstrumentRequestInput
 	| CheckoutComStoreAchInstrumentRequestInput
@@ -4795,21 +4671,7 @@ export type CheckoutComUnreferencedRefundRequestCorporateAccountHolderInput = {
 export type CheckoutComUnreferencedRefundRequestDestinationInput =
 	| CheckoutComUnreferencedRefundRequestDestinationTypeTokenInput
 	| CheckoutComUnreferencedRefundRequestDestinationTypeIdInput
-	| CheckoutComUnreferencedRefundRequestDestinationTypeCardInput
 	| CheckoutComUnreferencedRefundRequestDestinationTypeNetworkTokenInput;
-
-/** The destination of the unreferenced refund. */
-export type CheckoutComUnreferencedRefundRequestDestinationTypeCardInput = {
-	/** The unreferenced refund destination type. */
-	type: string;
-	/** The card number. */
-	number: string;
-	/** The card's expiration month. */
-	expiry_month: number;
-	/** The card's expiration year. */
-	expiry_year: number;
-	account_holder: CheckoutComUnreferencedRefundRequestNameRequiredAccountHolderInput;
-};
 
 /** The destination of the unreferenced refund. */
 export type CheckoutComUnreferencedRefundRequestDestinationTypeIdInput = {
@@ -6145,8 +6007,6 @@ export type CheckoutComCard = CheckoutComPaymentSetupPaymentMethod & {
 		id?: string | null;
 	} | null;
 	details?: {
-		/** The card number (without separators). */
-		number?: string | null;
 		/** The last four digits of the card number. */
 		last4?: string | null;
 		/** The card issuer's Bank Identification Number (BIN). */
@@ -6159,8 +6019,6 @@ export type CheckoutComCard = CheckoutComPaymentSetupPaymentMethod & {
 		expiry_year?: number | null;
 		/** The cardholder's name. */
 		name?: string | null;
-		/** The card verification value/code. 3 digits, except for American Express (4 digits). */
-		cvv?: string | null;
 		/** Indicates whether this card is being submitted from your own stored card-on-file system, rather than being entered by the customer at the time of payment. Set to `true` when you provide card details that you already have on file for the customer. */
 		stored?: boolean | null;
 		/** The time by which the card details must be confirmed. */
@@ -9709,6 +9567,19 @@ export type CheckoutComPlatformsPaymentInstrumentRead = {
 		_links?: Record<string, CheckoutComLink> | null;
 	};
 
+export type CheckoutComPlatformsPaymentInstrumentReadWithEtag = {
+	/** The ID of the sub-entity's payment instrument. */
+	id?: string | null;
+	status?: CheckoutComPlatformsPaymentInstrumentStatus | null;
+	/** The payment instrument's ID. Only available once the instrument status is `verified`. */
+	instrument_id?: string | null;
+} & CheckoutComPlatformsPaymentInstrument & {
+		_links?: Record<string, CheckoutComLink> | null;
+	} & {
+		/** The answer's `ETag` header, when Checkout.com sends one: pass it as `if_match` to update this payment instrument. */
+		etag?: string | null;
+	};
+
 /** The status of your sub-entity's payment instrument. The status indicates the instrument's stage of verification, and whether it can be used for payouts. */
 export type CheckoutComPlatformsPaymentInstrumentStatus = string;
 
@@ -9869,6 +9740,16 @@ export type CheckoutComReserveRuleReadResponse =
 		_links?: Record<string, CheckoutComLink> | null;
 	};
 
+export type CheckoutComReserveRuleReadResponseWithEtag =
+	CheckoutComReserveRuleCreateRequest & {
+		id?: CheckoutComReserveRuleId | null;
+	} & {
+		_links?: Record<string, CheckoutComLink> | null;
+	} & {
+		/** The answer's `ETag` header, when Checkout.com sends one: pass it as `if_match` to update this reserve rule. */
+		etag?: string | null;
+	};
+
 export type CheckoutComReserveRuleUpdateRequest = {
 	type?: string | null;
 	rolling?: CheckoutComRollingReserveRule | null;
@@ -9880,6 +9761,17 @@ export type CheckoutComReserveRuleWriteResponse = {
 	_links?: {
 		self?: CheckoutComLink | null;
 	} | null;
+};
+
+export type CheckoutComReserveRuleWriteResponseWithEtag = {
+	id?: CheckoutComReserveRuleId | null;
+} & {
+	_links?: {
+		self?: CheckoutComLink | null;
+	} | null;
+} & {
+	/** The answer's `ETag` header, when Checkout.com sends one: pass it as `if_match` to update this reserve rule. */
+	etag?: string | null;
 };
 
 /** Only available as a result of a 3DS2 authentication. The response from the DS or ACS which indicates whether a transaction qualifies as an authenticated transaction or account verification. Only available if communication with the scheme was successful and the Session is in a final state. • Y =… */
@@ -11354,14 +11246,12 @@ export type CheckoutComOperationInputs = {
 		entityId: string;
 		/** The payment instrument's ID. */
 		id: string;
+		/** The payment instrument's ETag (the `etag` of subEntities.getPaymentInstrument). The payment instrument ETag value */
+		if_match: string;
 		/** A reference that you can use to identify the payment instrument. */
 		label?: string;
 		/** For ad-hoc payouts, the payment instrument is explicitly specified in the payout request. For scheduled payouts, the first payment instrument created for a given currency will be used for that currency's payout schedule. To change the payment instrument associated with a payout schedule, update… */
 		default?: boolean;
-		headers?: {
-			/** The payment instrument ETag value */
-			'if-match': string;
-		};
 	};
 	'subEntities.getReserveRule': {
 		/** The sub-entity's ID. */
@@ -13090,7 +12980,7 @@ export type CheckoutComOperationOutputs = {
 	'subEntities.reinviteMember':
 		| CheckoutComOrNoData<CheckoutComPlatformsHostedOnboardReinviteResponse>
 		| CheckoutComLandedWrite;
-	'subEntities.getPaymentInstrument': CheckoutComOrNoData<CheckoutComPlatformsPaymentInstrumentRead>;
+	'subEntities.getPaymentInstrument': CheckoutComOrNoData<CheckoutComPlatformsPaymentInstrumentReadWithEtag>;
 	'subEntities.updatePaymentInstrument':
 		| CheckoutComOrNoData<
 				CheckoutComEntityLinks & {
@@ -13098,9 +12988,9 @@ export type CheckoutComOperationOutputs = {
 				}
 		  >
 		| CheckoutComLandedWrite;
-	'subEntities.getReserveRule': CheckoutComOrNoData<CheckoutComReserveRuleReadResponse>;
+	'subEntities.getReserveRule': CheckoutComOrNoData<CheckoutComReserveRuleReadResponseWithEtag>;
 	'subEntities.updateReserveRule':
-		| CheckoutComOrNoData<CheckoutComReserveRuleWriteResponse>
+		| CheckoutComOrNoData<CheckoutComReserveRuleWriteResponseWithEtag>
 		| CheckoutComLandedWrite;
 	'subEntities.getBusinessDetails': CheckoutComOrNoData<
 		CheckoutComBusinessDetailsCompany | CheckoutComBusinessDetailsSoleTrader
