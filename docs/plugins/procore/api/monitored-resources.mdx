@@ -1,0 +1,83 @@
+---
+title: "Procore API: Monitored Resources"
+sidebarTitle: "Monitored Resources"
+description: "Procore API reference for Monitored Resources: 1 `procore.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`monitoredResources.list`
+
+List Monitored Resources. Returns a paginated list of monitored resources for a project. Each page has a maximum of 100 items for public callers. Pagination is applied in memory after the full result set is built. Rows are sorted by `array_to_string(flat_code_array, '.')` with natural sort, then by resource created_at and id. Pass `scope=active` to limit to budget line items whose forecast calculation strategy is `monitored`; omit or pass `scope=all` for v1 parity. Note: `budget_line_item.display_label` is a composed cost-code / cost-type / biller string for group headers; it is not a persisted budget line item name or description.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.monitoredResources.list({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `scope` | `active \| all` | No | `all` (default) returns resources for every budget line item that still has monitoring resources. `active` limits to line items whose budget forecast calculation strategy is `monitored`. |
+| `forecast_start_date` | `string` | No | Forecast start date in ISO 8601 date format (YYYY-MM-DD). Defaults to today in the project time zone. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | number | null,
+    description?: string | number | null,
+    start_date?: string | number | null,
+    end_date?: string | number | null,
+    unit_of_measure?: string | number | null,
+    unit_cost?: string | number | null,
+    utilization?: string | number | null,
+    units_remaining?: string | number | null,
+    total_units?: string | number | null,
+    calculated_unit_cost?: string | number | null,
+    forecast_to_complete?: string | number | null,
+    planned_total_cost?: string | number | null,
+    budget_line_item?: {
+      id?: string | number | null,
+      display_label?: string | number | null
+    } | null
+  }[] | null,
+  meta?: {
+    scope?: string | null,
+    forecast_start_date?: string | number | null,
+    currency_configuration?: {
+      currency_iso_code?: string | number | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

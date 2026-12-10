@@ -1,0 +1,288 @@
+---
+title: "Sixtyfour API: Contacts"
+sidebarTitle: "Contacts"
+description: "Sixtyfour API reference for Contacts: 3 `sixtyfour.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sixtyfour API reference](/plugins/sixtyfour/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## find
+
+`contacts.find`
+
+Start a contact job for up to 25 people. Work email, personal email and phone cost 0.5, 2 and 3 credits per result. Confirming discovered email addresses costs up to 0.1 credit per verification. The plugin cap permits up to 142.5 credits when all 25 requests yield all three contact types and verify both emails.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sixtyfour.api.contacts.find({
+	person: { name: 'Saarth Shah', company: 'Sixtyfour' },
+	find: ['work_email', 'personal_email', 'phone'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string \| null` | No | — |
+| `person` | `object \| null` | No | One person to look up. |
+| `people` | `object[] \| null` | No | People to look up, up to 25 records. |
+| `find` | `(work_email \| personal_email \| phone)[]` | Yes | Contact types to find: work_email, personal_email or phone. Choose 1 to 3 unique values. |
+| `verify_emails` | `boolean` | No | If true, verifies found email addresses. If false, returns the first address with UNKNOWN status. Default: true. |
+| `include_match_status` | `boolean` | No | If true, retains whether all requested lookups matched on each Job item. If false, omits matched. Default: false. A completed lookup without a match is not a failed item. |
+| `wait_seconds` | `number` | No | Seconds to wait for the Job to finish. Default: 5. Range: 0 to 20. |
+| `webhook_url` | `string \| null` | No | HTTPS URL to notify when the Job finishes. Omit to use polling. |
+
+<AccordionGroup>
+<Accordion title="person full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="people full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | Job identifier, normally prefixed with `job_`. Store it exactly as returned. GET /v1/jobs/&#123;job_id&#125; also accepts IDs returned by unversioned endpoints. |
+| `status` | `string \| null` | No | Current Job status. Stop polling on `succeeded`, `failed` or `canceled`. |
+| `created_at` | `string \| null` | No | UTC timestamp when the job was created, in ISO 8601 format. |
+| `next_poll_after` | `number \| null \| null` | No | Seconds before the next poll. Present only while the Job is queued or running. |
+| `progress` | `object \| null` | No | Operation-specific progress while queued or running; omitted when unavailable. |
+| `result` | `any \| null` | No | Successful output when available. Use jobs.downloadResult for a bulk result file. |
+| `error` | `object \| null` | No | Failure details when available; omitted otherwise. |
+| `feedback` | `string \| null \| null` | No | Feedback instructions naming this public Job, accepted by POST /v1/feedback. |
+| `output_fields` | `string[] \| null \| null` | No | Fields belonging to standalone intelligence structured data, including echoed input fields. |
+| `run_id` | `string \| null \| null` | No | Execution attempt identifier, when available. |
+| `workspace_url` | `string \| null \| null` | No | Browser link to the run workspace, when available. |
+| `contact_types` | `string[] \| null \| null` | No | Contact lookups requested by this Job, in execution order. |
+| `investigation` | `object \| null` | No | Atlas investigation this research run belongs to. |
+| `completed_at` | `string \| null \| null` | No | UTC time the Job completed, when available. |
+| `operation` | `string \| null` | No | — |
+| `counts` | `object \| null` | No | Input record counts, when available. |
+| `charge_credits` | `number \| null \| null` | No | Net credits captured at retrieval, including refunds. May change after the Job finishes; null when unavailable, unknown, or withheld by spend permissions. |
+
+<AccordionGroup>
+<Accordion title="progress full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  error_code?: string | null,
+  detail?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="investigation full type">
+
+```text
+{
+  investigation_id?: string | null,
+  workspace_url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="counts full type">
+
+```text
+{
+  total?: number | null,
+  succeeded?: number | null,
+  failed?: number | null,
+  pending?: number | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reverseLookup
+
+`contacts.reverseLookup`
+
+Start reverse lookup for up to 25 inputs. Matches cost 0.5 credits per email or 3 per phone, up to 75 credits per request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sixtyfour.api.contacts.reverseLookup({ email: 'alex@acme.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string \| null` | No | — |
+| `context` | `object \| null` | No | Additional person fields retained as input context. Contact and custom_id fields take precedence. |
+| `custom_id` | `string \| null` | No | Your identifier for matching this record to its result. |
+| `email` | `string \| null` | No | Email address to look up. Supply exactly one of email or phone. |
+| `phone` | `string \| null` | No | Phone number to look up, for example +14155550123. Supply exactly one of phone or email. |
+| `person` | `object \| null` | No | Person fields to retain as reverse-lookup context. Include the contact selected by by. |
+| `by` | `email \| phone \| null` | No | Which contact in person to look up. This selects the operation when both contacts are present. |
+| `include_match_status` | `boolean` | No | If true, retains whether all requested lookups matched on each Job item. If false, omits matched. Default: false. A completed lookup without a match is not a failed item. |
+| `items` | `object[] \| null` | No | Email addresses or phone numbers to look up, up to 25 records. Use one contact type per request. |
+| `wait_seconds` | `number` | No | Seconds to wait for the Job to finish. Default: 5. Range: 0 to 20. |
+| `webhook_url` | `string \| null` | No | HTTPS URL to notify when the Job finishes. Omit to use polling. |
+
+<AccordionGroup>
+<Accordion title="context full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="person full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  context?: {
+  } | null,
+  custom_id?: string | null,
+  email?: string | null,
+  phone?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | Job identifier, normally prefixed with `job_`. Store it exactly as returned. GET /v1/jobs/&#123;job_id&#125; also accepts IDs returned by unversioned endpoints. |
+| `status` | `string \| null` | No | Current Job status. Stop polling on `succeeded`, `failed` or `canceled`. |
+| `created_at` | `string \| null` | No | UTC timestamp when the job was created, in ISO 8601 format. |
+| `next_poll_after` | `number \| null \| null` | No | Seconds before the next poll. Present only while the Job is queued or running. |
+| `progress` | `object \| null` | No | Operation-specific progress while queued or running; omitted when unavailable. |
+| `result` | `any \| null` | No | Successful output when available. Use jobs.downloadResult for a bulk result file. |
+| `error` | `object \| null` | No | Failure details when available; omitted otherwise. |
+| `feedback` | `string \| null \| null` | No | Feedback instructions naming this public Job, accepted by POST /v1/feedback. |
+| `output_fields` | `string[] \| null \| null` | No | Fields belonging to standalone intelligence structured data, including echoed input fields. |
+| `run_id` | `string \| null \| null` | No | Execution attempt identifier, when available. |
+| `workspace_url` | `string \| null \| null` | No | Browser link to the run workspace, when available. |
+| `contact_types` | `string[] \| null \| null` | No | Contact lookups requested by this Job, in execution order. |
+| `investigation` | `object \| null` | No | Atlas investigation this research run belongs to. |
+| `completed_at` | `string \| null \| null` | No | UTC time the Job completed, when available. |
+| `operation` | `string \| null` | No | — |
+| `counts` | `object \| null` | No | Input record counts, when available. |
+| `charge_credits` | `number \| null \| null` | No | Net credits captured at retrieval, including refunds. May change after the Job finishes; null when unavailable, unknown, or withheld by spend permissions. |
+
+<AccordionGroup>
+<Accordion title="progress full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  error_code?: string | null,
+  detail?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="investigation full type">
+
+```text
+{
+  investigation_id?: string | null,
+  workspace_url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="counts full type">
+
+```text
+{
+  total?: number | null,
+  succeeded?: number | null,
+  failed?: number | null,
+  pending?: number | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verifyEmail
+
+`contacts.verifyEmail`
+
+Verify one email at 0.1 credit per request.
+
+**Risk:** `read`
+
+```ts
+await corsair.sixtyfour.api.contacts.verifyEmail({ email: 'alex@acme.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string \| null` | No | — |
+| `email` | `string` | Yes | The email address to check. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string \| null` | No | Email address checked. |
+| `status` | `string \| null` | No | Whether the address can receive mail: valid, risky, invalid or unknown. |
+| `score` | `number \| null \| null` | No | Likelihood that the address can receive mail, from 0 to 100. Higher is better. Null when unavailable. |
+
+
+
+---
+

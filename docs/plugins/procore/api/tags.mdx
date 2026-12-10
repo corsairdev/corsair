@@ -1,0 +1,367 @@
+---
+title: "Procore API: Tags"
+sidebarTitle: "Tags"
+description: "Procore API reference for Tags: 8 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createForCompany
+
+`tags.createForCompany`
+
+Create Company Tag. Creates a Resource Planning Tag for the given company.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.tags.createForCompany({
+	company_id: 8,
+	body_company_id: 8,
+	globally_accessible: true,
+	group_ids: ['550e8400-e29b-41d4-a716-446655440000', '4f7e9e5b-d4f5-4a73-8a97-4e6b72fb5c19'],
+	name: 'High Priority',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `body_company_id` | `number` | Yes | Unique identifier for the company. NOTE - this is a Laborchart company ID. |
+| `name` | `string` | Yes | The Tag's name. |
+| `abbreviation` | `string` | No | A 5-character max String representing the abbreviation that will appear in most Tag views. Defaults to the first 5 characters of the name if not provided. |
+| `categories` | `string[]` | No | Array of Tag Categories this Tag should be available to, if Tag Categories are enabled. |
+| `color` | `string` | No | Hexadecimal color code for the Tag, used for categorization and visual distinction. |
+| `expr_days_warning` | `number` | No | Number of days before expiration when the Tag should be in "warning" mode. Only relevant if `require_expr_date` is true. |
+| `globally_accessible` | `boolean` | Yes | Controls whether the Tag should be globally available to all current and future Groups. |
+| `group_ids` | `string[]` | Yes | Array of UUIDs for which Groups this Tag should be available to or be removed from depending on context. For adding availability, if `globally_accessible` is true, this can be an empty array. |
+| `require_expr_date` | `boolean` | No | Controls whether the Tag should require an expiration date when applied to a Person. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createMakeFromBeingAvailableTo
+
+`tags.createMakeFromBeingAvailableTo`
+
+Make Tag from being Available to Group. Makes a Resource Planning Tag available to a given Group.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.tags.createMakeFromBeingAvailableTo({
+	company_id: 8,
+	tag_id: 851254,
+	group_ids: ['550e8400-e29b-41d4-a716-446655440000', '4f7e9e5b-d4f5-4a73-8a97-4e6b72fb5c19'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `tag_id` | `number` | Yes | Unique identifier for the tag. |
+| `group_ids` | `string[]` | Yes | Array of UUIDs for which Groups this Tag should be available to or removed from, depending on the context. If `globally_accessible` is true, this can be an empty array. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  group_ids?: (string | number)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteResourcePlanning
+
+`tags.deleteResourcePlanning`
+
+Delete a Resource Planning Tag. Deletes a Resource Planning Tag.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.tags.deleteResourcePlanning({ company_id: 8, tag_id: 851254 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `tag_id` | `number` | Yes | Unique identifier for the tag. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getResourcePlanning
+
+`tags.getResourcePlanning`
+
+Get a Single Resource Planning Tag. Gets a single Resource Planning Tag.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.tags.getResourcePlanning({ company_id: 8, tag_id: 851254 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `tag_id` | `number` | Yes | Unique identifier for the tag. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `group_ids` | `(string \| number)[] \| null` | No | — |
+| `globally_accessible` | `boolean \| null` | No | — |
+| `abbreviation` | `string \| number \| null` | No | — |
+| `require_expr_date` | `boolean \| null` | No | — |
+| `expr_days_warning` | `number \| string \| null` | No | — |
+| `color` | `string \| number \| null` | No | — |
+| `categories` | `(string \| number)[] \| null` | No | — |
+
+
+
+---
+
+## listResourcePlanningForCompany
+
+`tags.listResourcePlanningForCompany`
+
+Get All Resource Planning Tag for a Company. Gets all of the Resource Planning Tags belonging to a Company.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.tags.listResourcePlanningForCompany({ company_id: 8 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  group_ids?: (string | number)[] | null,
+  globally_accessible?: boolean | null,
+  abbreviation?: string | number | null,
+  require_expr_date?: boolean | null,
+  expr_days_warning?: number | string | null,
+  color?: string | number | null,
+  categories?: (string | number)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listResourcePlanningForGroup
+
+`tags.listResourcePlanningForGroup`
+
+Get All Resource Planning Tag for a Group. Gets all of the Resource Planning Tags belonging to a Group.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.tags.listResourcePlanningForGroup({ company_id: 8, group_id: 50779 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `group_id` | `number` | Yes | Unique identifier for the group |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  group_ids?: (string | number)[] | null,
+  globally_accessible?: boolean | null,
+  abbreviation?: string | number | null,
+  require_expr_date?: boolean | null,
+  expr_days_warning?: number | string | null,
+  color?: string | number | null,
+  categories?: (string | number)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeAvailablilityToGroup
+
+`tags.removeAvailablilityToGroup`
+
+Remove Tag Availablility to Group. Removes a Resource Planning Tag from being available to a given group or groups.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.tags.removeAvailablilityToGroup({
+	company_id: 8,
+	tag_id: 851254,
+	group_id: 50779,
+	group_ids: ['00000000-0000-0000-4000-0001538d3601'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `tag_id` | `number` | Yes | Unique identifier for the tag. |
+| `group_id` | `number` | Yes | Unique identifier for the group |
+| `group_ids` | `string[]` | Yes | Array of UUIDs for which Groups this Tag should be available to or be removed from depending on context. For adding availability, if globally_accessible is true, this can be an empty array. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  group_ids?: (string | number)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateForCompany
+
+`tags.updateForCompany`
+
+Update Company Tag. Updates a Resource Planning Tag for the given company.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.tags.updateForCompany({
+	company_id: 8,
+	tag_id: 851254,
+	body_company_id: 8,
+	globally_accessible: true,
+	group_ids: ['550e8400-e29b-41d4-a716-446655440000', '4f7e9e5b-d4f5-4a73-8a97-4e6b72fb5c19'],
+	name: 'High Priority',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | Unique identifier for the company. This parameter accepts both formats: - **Recommended**: Procore company ID (integer) - Use this for new integrations - Legacy: LaborChart UUID format (uuid string) - Supported for backward compatibility A proxy layer automatically handles both formats, but using the Procore company ID is preferred for consistency with other Procore APIs. |
+| `tag_id` | `number` | Yes | Unique identifier for the tag. |
+| `body_company_id` | `number` | Yes | Unique identifier for the company. NOTE - this is a Laborchart company ID. |
+| `name` | `string` | Yes | The Tag's name. |
+| `abbreviation` | `string` | No | A 5-character max String representing the abbreviation that will appear in most Tag views. Defaults to the first 5 characters of the name if not provided. |
+| `categories` | `string[]` | No | Array of Tag Categories this Tag should be available to, if Tag Categories are enabled. |
+| `color` | `string` | No | Hexadecimal color code for the Tag, used for categorization and visual distinction. |
+| `expr_days_warning` | `number` | No | Number of days before expiration when the Tag should be in "warning" mode. Only relevant if `require_expr_date` is true. |
+| `globally_accessible` | `boolean` | Yes | Controls whether the Tag should be globally available to all current and future Groups. |
+| `group_ids` | `string[]` | Yes | Array of UUIDs for which Groups this Tag should be available to or be removed from depending on context. For adding availability, if `globally_accessible` is true, this can be an empty array. |
+| `require_expr_date` | `boolean` | No | Controls whether the Tag should require an expiration date when applied to a Person. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `group_ids` | `(string \| number)[] \| null` | No | — |
+| `globally_accessible` | `boolean \| null` | No | — |
+| `abbreviation` | `string \| number \| null` | No | — |
+| `require_expr_date` | `boolean \| null` | No | — |
+| `expr_days_warning` | `number \| string \| null` | No | — |
+| `color` | `string \| number \| null` | No | — |
+| `categories` | `(string \| number)[] \| null` | No | — |
+
+
+
+---
+

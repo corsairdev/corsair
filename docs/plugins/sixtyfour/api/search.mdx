@@ -1,0 +1,693 @@
+---
+title: "Sixtyfour API: Search"
+sidebarTitle: "Search"
+description: "Sixtyfour API reference for Search: 6 `sixtyfour.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sixtyfour API reference](/plugins/sixtyfour/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## companies
+
+`search.companies`
+
+Start a company search. Up to 100 returned results at 0.1 credit per result, at most 10 credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sixtyfour.api.search.companies({
+	filters: {
+		query: {
+			match_phrase: { company_name: 'Sixtyfour' },
+		},
+	},
+	page_size: 25,
+	wait_seconds: 0,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string \| null` | No | — |
+| `filters` | `object \| null` | No | Filter query. Use instead of query, simple_filters, parsed_query, seeds or search_id. |
+| `simple_filters` | `object \| null` | No | Filters with Mongo-style operators. Use instead of query, filters, parsed_query, seeds or search_id. |
+| `parsed_query` | `object \| null` | No | Structured filter set from a previous Search result. Use instead of query, filters, simple_filters, seeds or search_id. |
+| `query` | `string \| null` | No | Natural-language description of matching records. Use instead of filters, simple_filters, parsed_query, seeds or search_id. |
+| `seeds` | `object[] \| null` | No | Example people to find similar profiles, up to 1,000 records. Only for people search; use instead of filters, query or search_id. |
+| `guidance` | `string \| null` | No | Natural-language guidance for finding similar people. Only with seeds. |
+| `search_id` | `string \| null` | No | Saved search to run. Use instead of filters, simple_filters, parsed_query, query or seeds. |
+| `cursor` | `string \| null` | No | Exclusive cursor returned by a previous paged Search result. Send it alone to continue that search. |
+| `page_size` | `number \| null` | No | Return one page of this many records. Use instead of the bulk Job result. Range: 1 to 100. |
+| `max_results` | `number \| null` | No | Maximum records across all pages. Bulk default: 10. With seeds, use 0 to prepare a saved search without retrieving or charging for rows. For a paged Search, omission uses the caller's Search limit. |
+| `query_mode` | `standard \| deep \| null` | No | For natural-language queries, `standard` uses the existing filter planner; `deep` uses deep research. Omission preserves the deep-search default. |
+| `output_shape` | `raw \| workflow \| null` | No | Shape of returned rows. Paged Search defaults to `raw`; bulk Search retains `workflow` rows. |
+| `exclude_list_ids` | `string[] \| null` | No | Lists whose members to exclude. Omit to exclude none. Limit: 5 by default, up to 10 with a higher organization limit. |
+| `exclude_entity_ids` | `string[] \| null` | No | Identifiers to exclude as a post-filter. People mode accepts LinkedIn public IDs or profile URLs; company mode accepts LinkedIn company IDs, company URLs or domains. Up to 1,000 values. |
+| `location_expansion_enabled` | `boolean \| null` | No | If true, also matches places near a location in `query`. If false, matches only the location given. Default: true. |
+| `expand_structured_location` | `boolean` | No | Expand structured location filters before matching nearby places. Defaults to false. |
+| `location_expansion_radius_miles` | `number` | No | Search radius for location expansion, in miles. Range: 5 to 200. Defaults to 10. |
+| `wait_seconds` | `number` | No | Seconds to wait for the Job to finish. Default: 5. Range: 0 to 20. |
+| `webhook_url` | `string \| null` | No | HTTPS URL to notify when the Job finishes. Omit to use polling. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="simple_filters full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="parsed_query full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="seeds full type">
+
+```text
+(
+  {
+  } | string
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | Job identifier, normally prefixed with `job_`. Store it exactly as returned. GET /v1/jobs/&#123;job_id&#125; also accepts IDs returned by unversioned endpoints. |
+| `status` | `string \| null` | No | Current Job status. Stop polling on `succeeded`, `failed` or `canceled`. |
+| `created_at` | `string \| null` | No | UTC timestamp when the job was created, in ISO 8601 format. |
+| `next_poll_after` | `number \| null \| null` | No | Seconds before the next poll. Present only while the Job is queued or running. |
+| `progress` | `object \| null` | No | Operation-specific progress while queued or running; omitted when unavailable. |
+| `result` | `object \| null` | No | Native Search metadata and, for paged Search, the raw rows in `items`. |
+| `error` | `object \| null` | No | Failure details when available; omitted otherwise. |
+| `feedback` | `string \| null \| null` | No | Feedback instructions naming this public Job, accepted by POST /v1/feedback. |
+| `output_fields` | `string[] \| null \| null` | No | Fields belonging to standalone intelligence structured data, including echoed input fields. |
+| `run_id` | `string \| null \| null` | No | Execution attempt identifier, when available. |
+| `workspace_url` | `string \| null \| null` | No | Browser link to the run workspace, when available. |
+| `contact_types` | `string[] \| null \| null` | No | Contact lookups requested by this Job, in execution order. |
+| `investigation` | `object \| null` | No | Atlas investigation this research run belongs to. |
+| `completed_at` | `string \| null \| null` | No | UTC time the Job completed, when available. |
+| `operation` | `string \| null` | No | — |
+| `counts` | `object \| null` | No | Input record counts, when available. |
+| `charge_credits` | `number \| null \| null` | No | Net credits captured at retrieval, including refunds. May change after the Job finishes; null when unavailable, unknown, or withheld by spend permissions. |
+
+<AccordionGroup>
+<Accordion title="progress full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="result full type">
+
+```text
+{
+  seed_diagnostics?: {
+    seed_type?: string | null,
+    supplied?: number | null,
+    parsed?: number | null,
+    resolved?: number | null,
+    skipped?: number | null,
+    analyzed?: number | null,
+    errors?: string[] | null,
+    warnings?: string[] | null,
+    identity_resolution?: {
+      exact_matches?: number | null,
+      similarity_matches?: number | null,
+      dropped_below_threshold?: number | null,
+      ambiguous_matches?: number | null,
+      duplicates_removed?: number | null,
+      average_confidence?: number | null | null
+    } | null
+  } | null | null,
+  warnings?: string[] | null | null,
+  search_id?: string | null | null,
+  count?: number | null,
+  output_file_id?: string | null | null,
+  items?: {
+  }[] | null | null,
+  next_cursor?: string | null | null,
+  cursor_expires_in_seconds?: number | null | null,
+  page_size?: number | null | null,
+  page_count?: number | null | null,
+  page_number?: number | null | null,
+  total_pages?: number | null | null,
+  max_pages?: number | null | null,
+  max_results?: number | null | null,
+  remaining_results?: number | null | null,
+  total_results?: number | null | null,
+  total_available?: number | null | null,
+  total_available_lower_bound?: number | null | null,
+  parsed_query?: {
+  } | null | null,
+  natural_language_query?: string | null | null,
+  output_shape?: string | null | null,
+  unmet_constraints?: string[] | null | null,
+  company_filter_truncated?: Record<string, number> | null | null,
+  query_mode?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  error_code?: string | null,
+  detail?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="investigation full type">
+
+```text
+{
+  investigation_id?: string | null,
+  workspace_url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="counts full type">
+
+```text
+{
+  total?: number | null,
+  succeeded?: number | null,
+  failed?: number | null,
+  pending?: number | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCompanyFieldValues
+
+`search.getCompanyFieldValues`
+
+Lists the most frequent values of one company search field.
+
+**Risk:** `read`
+
+```ts
+await corsair.sixtyfour.api.search.getCompanyFieldValues({ field: 'industry', max_results: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field` | `string` | Yes | Search field whose values to list. Use a field returned by the fields endpoint. |
+| `max_results` | `number` | No | Maximum values to return. Default: 25. Range: 1 to 100. |
+| `filters` | `object \| null` | No | Filters to apply before counting values. Omit to count all matching records. |
+| `simple_filters` | `object \| null` | No | Simple search filters to apply before counting values. Use instead of filters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="simple_filters full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mode` | `string \| null` | No | `people` or `company`. |
+| `field` | `string \| null` | No | Field requested by the caller. |
+| `canonical_field` | `string \| null` | No | Canonical field path used for aggregation. |
+| `nested_path` | `string \| null \| null` | No | Nested path, if any. |
+| `value_type` | `string \| null` | No | Aggregation target type (keyword, long, etc.). |
+| `supports_top_values` | `boolean \| null` | No | Whether this field supports top-values aggregation. |
+| `supports_exact_filter_snippet` | `boolean \| null` | No | Whether the response includes deterministic filter snippets. |
+| `related_fields` | `string[] \| null` | No | Other field paths representing the same concept (e.g. flat counterpart of nested). |
+| `preferred_for_exact_match` | `boolean \| null` | No | Recommended for simple exact-match queries over its nested counterpart. |
+| `total_scoped_documents` | `number \| null` | No | Total documents matched by the scoped query. |
+| `items` | `object[] \| null` | No | Field values ordered by frequency. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  value?: string | number | number | boolean | null | null,
+  count?: number | null,
+  percent_of_scope?: number | null,
+  filter_snippet?: {
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPeopleFieldValues
+
+`search.getPeopleFieldValues`
+
+Lists the most frequent values of one people search field.
+
+**Risk:** `read`
+
+```ts
+await corsair.sixtyfour.api.search.getPeopleFieldValues({ field: 'title', max_results: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field` | `string` | Yes | Search field whose values to list. Use a field returned by the fields endpoint. |
+| `max_results` | `number` | No | Maximum values to return. Default: 25. Range: 1 to 100. |
+| `filters` | `object \| null` | No | Filters to apply before counting values. Omit to count all matching records. |
+| `simple_filters` | `object \| null` | No | Simple search filters to apply before counting values. Use instead of filters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="simple_filters full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mode` | `string \| null` | No | `people` or `company`. |
+| `field` | `string \| null` | No | Field requested by the caller. |
+| `canonical_field` | `string \| null` | No | Canonical field path used for aggregation. |
+| `nested_path` | `string \| null \| null` | No | Nested path, if any. |
+| `value_type` | `string \| null` | No | Aggregation target type (keyword, long, etc.). |
+| `supports_top_values` | `boolean \| null` | No | Whether this field supports top-values aggregation. |
+| `supports_exact_filter_snippet` | `boolean \| null` | No | Whether the response includes deterministic filter snippets. |
+| `related_fields` | `string[] \| null` | No | Other field paths representing the same concept (e.g. flat counterpart of nested). |
+| `preferred_for_exact_match` | `boolean \| null` | No | Recommended for simple exact-match queries over its nested counterpart. |
+| `total_scoped_documents` | `number \| null` | No | Total documents matched by the scoped query. |
+| `items` | `object[] \| null` | No | Field values ordered by frequency. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  value?: string | number | number | boolean | null | null,
+  count?: number | null,
+  percent_of_scope?: number | null,
+  filter_snippet?: {
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCompanyFields
+
+`search.listCompanyFields`
+
+Lists supported fields and query limits for company searches.
+
+**Risk:** `read`
+
+```ts
+await corsair.sixtyfour.api.search.listCompanyFields({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `object[] \| null` | No | Supported search fields and their query capabilities. |
+| `nested_paths` | `string[] \| null` | No | Paths to nested records that can be searched together. |
+| `limits` | `object \| null` | No | Limits on a `filters` query. |
+| `simple_query_operators` | `string[] \| null \| null` | No | Mongo-style operators accepted by simple_filters. |
+| `cache_ttl_seconds` | `number \| null` | No | Seconds this response may be cached. |
+| `max_results` | `number \| null` | No | Maximum results allowed for one search. |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  field?: string | null,
+  field_type?: string | null,
+  nested_path?: string | null | null,
+  queryable?: boolean | null,
+  sortable?: boolean | null,
+  rangeable?: boolean | null,
+  sort_field?: string | null | null,
+  value_type?: string | null,
+  supports_top_values?: boolean | null,
+  supports_exact_filter_snippet?: boolean | null,
+  related_fields?: string[] | null,
+  preferred_for_exact_match?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="limits full type">
+
+```text
+{
+  max_query_depth?: number | null,
+  max_clause_count?: number | null,
+  max_terms_per_clause?: number | null,
+  max_sort_clauses?: number | null,
+  max_string_length?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPeopleFields
+
+`search.listPeopleFields`
+
+Lists supported fields and query limits for people searches.
+
+**Risk:** `read`
+
+```ts
+await corsair.sixtyfour.api.search.listPeopleFields({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `object[] \| null` | No | Supported search fields and their query capabilities. |
+| `nested_paths` | `string[] \| null` | No | Paths to nested records that can be searched together. |
+| `limits` | `object \| null` | No | Limits on a `filters` query. |
+| `simple_query_operators` | `string[] \| null \| null` | No | Mongo-style operators accepted by simple_filters. |
+| `cache_ttl_seconds` | `number \| null` | No | Seconds this response may be cached. |
+| `max_results` | `number \| null` | No | Maximum results allowed for one search. |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  field?: string | null,
+  field_type?: string | null,
+  nested_path?: string | null | null,
+  queryable?: boolean | null,
+  sortable?: boolean | null,
+  rangeable?: boolean | null,
+  sort_field?: string | null | null,
+  value_type?: string | null,
+  supports_top_values?: boolean | null,
+  supports_exact_filter_snippet?: boolean | null,
+  related_fields?: string[] | null,
+  preferred_for_exact_match?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="limits full type">
+
+```text
+{
+  max_query_depth?: number | null,
+  max_clause_count?: number | null,
+  max_terms_per_clause?: number | null,
+  max_sort_clauses?: number | null,
+  max_string_length?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## people
+
+`search.people`
+
+Start a people search. Up to 100 returned results at 0.1 credit per result, at most 10 credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sixtyfour.api.search.people({
+	query: 'Engineers at Sixtyfour in San Francisco',
+	query_mode: 'standard',
+	page_size: 25,
+	wait_seconds: 0,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string \| null` | No | — |
+| `filters` | `object \| null` | No | Filter query. Use instead of query, simple_filters, parsed_query, seeds or search_id. |
+| `simple_filters` | `object \| null` | No | Filters with Mongo-style operators. Use instead of query, filters, parsed_query, seeds or search_id. |
+| `parsed_query` | `object \| null` | No | Structured filter set from a previous Search result. Use instead of query, filters, simple_filters, seeds or search_id. |
+| `query` | `string \| null` | No | Natural-language description of matching records. Use instead of filters, simple_filters, parsed_query, seeds or search_id. |
+| `seeds` | `object[] \| null` | No | Example people to find similar profiles, up to 1,000 records. Only for people search; use instead of filters, query or search_id. |
+| `guidance` | `string \| null` | No | Natural-language guidance for finding similar people. Only with seeds. |
+| `search_id` | `string \| null` | No | Saved search to run. Use instead of filters, simple_filters, parsed_query, query or seeds. |
+| `cursor` | `string \| null` | No | Exclusive cursor returned by a previous paged Search result. Send it alone to continue that search. |
+| `page_size` | `number \| null` | No | Return one page of this many records. Use instead of the bulk Job result. Range: 1 to 100. |
+| `max_results` | `number \| null` | No | Maximum records across all pages. Bulk default: 10. With seeds, use 0 to prepare a saved search without retrieving or charging for rows. For a paged Search, omission uses the caller's Search limit. |
+| `query_mode` | `standard \| deep \| null` | No | For natural-language queries, `standard` uses the existing filter planner; `deep` uses deep research. Omission preserves the deep-search default. |
+| `output_shape` | `raw \| workflow \| null` | No | Shape of returned rows. Paged Search defaults to `raw`; bulk Search retains `workflow` rows. |
+| `exclude_list_ids` | `string[] \| null` | No | Lists whose members to exclude. Omit to exclude none. Limit: 5 by default, up to 10 with a higher organization limit. |
+| `exclude_entity_ids` | `string[] \| null` | No | Identifiers to exclude as a post-filter. People mode accepts LinkedIn public IDs or profile URLs; company mode accepts LinkedIn company IDs, company URLs or domains. Up to 1,000 values. |
+| `location_expansion_enabled` | `boolean \| null` | No | If true, also matches places near a location in `query`. If false, matches only the location given. Default: true. |
+| `expand_structured_location` | `boolean` | No | Expand structured location filters before matching nearby places. Defaults to false. |
+| `location_expansion_radius_miles` | `number` | No | Search radius for location expansion, in miles. Range: 5 to 200. Defaults to 10. |
+| `wait_seconds` | `number` | No | Seconds to wait for the Job to finish. Default: 5. Range: 0 to 20. |
+| `webhook_url` | `string \| null` | No | HTTPS URL to notify when the Job finishes. Omit to use polling. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="simple_filters full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="parsed_query full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="seeds full type">
+
+```text
+(
+  {
+  } | string
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | Job identifier, normally prefixed with `job_`. Store it exactly as returned. GET /v1/jobs/&#123;job_id&#125; also accepts IDs returned by unversioned endpoints. |
+| `status` | `string \| null` | No | Current Job status. Stop polling on `succeeded`, `failed` or `canceled`. |
+| `created_at` | `string \| null` | No | UTC timestamp when the job was created, in ISO 8601 format. |
+| `next_poll_after` | `number \| null \| null` | No | Seconds before the next poll. Present only while the Job is queued or running. |
+| `progress` | `object \| null` | No | Operation-specific progress while queued or running; omitted when unavailable. |
+| `result` | `object \| null` | No | Native Search metadata and, for paged Search, the raw rows in `items`. |
+| `error` | `object \| null` | No | Failure details when available; omitted otherwise. |
+| `feedback` | `string \| null \| null` | No | Feedback instructions naming this public Job, accepted by POST /v1/feedback. |
+| `output_fields` | `string[] \| null \| null` | No | Fields belonging to standalone intelligence structured data, including echoed input fields. |
+| `run_id` | `string \| null \| null` | No | Execution attempt identifier, when available. |
+| `workspace_url` | `string \| null \| null` | No | Browser link to the run workspace, when available. |
+| `contact_types` | `string[] \| null \| null` | No | Contact lookups requested by this Job, in execution order. |
+| `investigation` | `object \| null` | No | Atlas investigation this research run belongs to. |
+| `completed_at` | `string \| null \| null` | No | UTC time the Job completed, when available. |
+| `operation` | `string \| null` | No | — |
+| `counts` | `object \| null` | No | Input record counts, when available. |
+| `charge_credits` | `number \| null \| null` | No | Net credits captured at retrieval, including refunds. May change after the Job finishes; null when unavailable, unknown, or withheld by spend permissions. |
+
+<AccordionGroup>
+<Accordion title="progress full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="result full type">
+
+```text
+{
+  seed_diagnostics?: {
+    seed_type?: string | null,
+    supplied?: number | null,
+    parsed?: number | null,
+    resolved?: number | null,
+    skipped?: number | null,
+    analyzed?: number | null,
+    errors?: string[] | null,
+    warnings?: string[] | null,
+    identity_resolution?: {
+      exact_matches?: number | null,
+      similarity_matches?: number | null,
+      dropped_below_threshold?: number | null,
+      ambiguous_matches?: number | null,
+      duplicates_removed?: number | null,
+      average_confidence?: number | null | null
+    } | null
+  } | null | null,
+  warnings?: string[] | null | null,
+  search_id?: string | null | null,
+  count?: number | null,
+  output_file_id?: string | null | null,
+  items?: {
+  }[] | null | null,
+  next_cursor?: string | null | null,
+  cursor_expires_in_seconds?: number | null | null,
+  page_size?: number | null | null,
+  page_count?: number | null | null,
+  page_number?: number | null | null,
+  total_pages?: number | null | null,
+  max_pages?: number | null | null,
+  max_results?: number | null | null,
+  remaining_results?: number | null | null,
+  total_results?: number | null | null,
+  total_available?: number | null | null,
+  total_available_lower_bound?: number | null | null,
+  parsed_query?: {
+  } | null | null,
+  natural_language_query?: string | null | null,
+  output_shape?: string | null | null,
+  unmet_constraints?: string[] | null | null,
+  company_filter_truncated?: Record<string, number> | null | null,
+  query_mode?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  error_code?: string | null,
+  detail?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="investigation full type">
+
+```text
+{
+  investigation_id?: string | null,
+  workspace_url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="counts full type">
+
+```text
+{
+  total?: number | null,
+  succeeded?: number | null,
+  failed?: number | null,
+  pending?: number | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

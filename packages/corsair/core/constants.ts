@@ -235,6 +235,7 @@ export const BaseProviders = [
 	'collegefootballdata',
 	'cometapi',
 	'commcare',
+	'commercelayer',
 	'companieshouse',
 	'companyenrich',
 	'composio',
@@ -283,6 +284,7 @@ export const BaseProviders = [
 	'datagma',
 	'datarobot',
 	'daytona',
+	'deel',
 	'deepgram',
 	'deepl',
 	'deepline',
@@ -310,6 +312,7 @@ export const BaseProviders = [
 	'docsbotai',
 	'docsumo',
 	'documenso',
+	'documint',
 	'docupilot',
 	'docupost',
 	'docuseal',
@@ -601,6 +604,7 @@ export const BaseProviders = [
 	'listclean',
 	'listennotes',
 	'litescrape',
+	'livechat',
 	'livesession',
 	'lob',
 	'lodgify',
@@ -651,6 +655,7 @@ export const BaseProviders = [
 	'microsoftfabric',
 	'microsoftintune',
 	'microsoftplanner',
+	'microsoftsentinel',
 	'microsofttodo',
 	'millionverifier',
 	'mindbody',
@@ -767,6 +772,7 @@ export const BaseProviders = [
 	'pinecone',
 	'pingone',
 	'pinterest',
+	'pipedream',
 	'pipedrive',
 	'penpot',
 	'perigon',
@@ -803,6 +809,7 @@ export const BaseProviders = [
 	'posthog',
 	'postman',
 	'prisma',
+	'procore',
 	'productboard',
 	'productlane',
 	'promptlayer',
@@ -830,6 +837,7 @@ export const BaseProviders = [
 	'readwise',
 	'realphonevalidation',
 	'reamaze',
+	'rebrandly',
 	'recallai',
 	'recruitee',
 	'redcircle',
@@ -867,6 +875,7 @@ export const BaseProviders = [
 	'route4me',
 	'rudderstacktransform',
 	'runpod',
+	'sageintacct',
 	'salesflare',
 	'salesforce',
 	'salesloft',
@@ -925,6 +934,7 @@ export const BaseProviders = [
 	'simplero',
 	'simplesat',
 	'sitespeakai',
+	'sixtyfour',
 	'skyvern',
 	'slack',
 	'slackbot',
@@ -1374,6 +1384,7 @@ export const ProviderDisplayNames = {
 	collegefootballdata: 'College Football Data',
 	cometapi: 'CometAPI',
 	commcare: 'CommCare',
+	commercelayer: 'Commerce Layer',
 	companieshouse: 'Companies House',
 	companyenrich: 'CompanyEnrich',
 	composio: 'Composio',
@@ -1422,6 +1433,7 @@ export const ProviderDisplayNames = {
 	datagma: 'Datagma',
 	datarobot: 'DataRobot',
 	daytona: 'Daytona',
+	deel: 'Deel',
 	deepgram: 'Deepgram',
 	deepl: 'DeepL',
 	deepline: 'Deepline',
@@ -1449,6 +1461,7 @@ export const ProviderDisplayNames = {
 	docsbotai: 'DocsBot AI',
 	docsumo: 'Docsumo',
 	documenso: 'Documenso',
+	documint: 'Documint',
 	docupilot: 'Docupilot',
 	docupost: 'Docupost',
 	docuseal: 'DocuSeal',
@@ -1740,6 +1753,7 @@ export const ProviderDisplayNames = {
 	listclean: 'Listclean',
 	listennotes: 'Listen Notes',
 	litescrape: 'LiteScrape',
+	livechat: 'LiveChat',
 	livesession: 'LiveSession',
 	lob: 'Lob',
 	lodgify: 'Lodgify',
@@ -1790,6 +1804,7 @@ export const ProviderDisplayNames = {
 	microsoftfabric: 'Microsoft Fabric',
 	microsoftintune: 'Microsoft Intune',
 	microsoftplanner: 'Microsoft Planner',
+	microsoftsentinel: 'Microsoft Sentinel',
 	microsofttodo: 'Microsoft To Do',
 	millionverifier: 'MillionVerifier',
 	mindbody: 'Mindbody',
@@ -1906,6 +1921,7 @@ export const ProviderDisplayNames = {
 	pinecone: 'Pinecone',
 	pingone: 'PingOne',
 	pinterest: 'Pinterest',
+	pipedream: 'Pipedream',
 	pipedrive: 'Pipedrive',
 	penpot: 'Penpot',
 	perigon: 'Perigon',
@@ -1942,6 +1958,7 @@ export const ProviderDisplayNames = {
 	posthog: 'PostHog',
 	postman: 'Postman',
 	prisma: 'Prisma',
+	procore: 'Procore',
 	productboard: 'Productboard',
 	productlane: 'Productlane',
 	promptlayer: 'PromptLayer',
@@ -1969,6 +1986,7 @@ export const ProviderDisplayNames = {
 	readwise: 'Readwise',
 	realphonevalidation: 'RealPhoneValidation',
 	reamaze: 'Re:amaze',
+	rebrandly: 'Rebrandly',
 	recallai: 'Recall.ai',
 	recruitee: 'Recruitee',
 	redcircle: 'RedCircle API',
@@ -2006,6 +2024,7 @@ export const ProviderDisplayNames = {
 	route4me: 'Route4Me',
 	rudderstacktransform: 'RudderStack Transformations',
 	runpod: 'RunPod',
+	sageintacct: 'Sage Intacct',
 	salesflare: 'Salesflare',
 	salesforce: 'Salesforce',
 	salesloft: 'Salesloft',
@@ -2064,6 +2083,7 @@ export const ProviderDisplayNames = {
 	simplero: 'Simplero',
 	simplesat: 'Simplesat',
 	sitespeakai: 'SiteSpeakAI',
+	sixtyfour: 'Sixtyfour',
 	skyvern: 'Skyvern',
 	slack: 'Slack',
 	slackbot: 'Slackbot',
@@ -2520,6 +2540,7 @@ export type AllProviders =
 	| 'collegefootballdata'
 	| 'cometapi'
 	| 'commcare'
+	| 'commercelayer'
 	| 'companieshouse'
 	| 'companyenrich'
 	| 'composio'
@@ -2568,6 +2589,7 @@ export type AllProviders =
 	| 'datagma'
 	| 'datarobot'
 	| 'daytona'
+	| 'deel'
 	| 'deepgram'
 	| 'deepl'
 	| 'deepline'
@@ -2595,6 +2617,7 @@ export type AllProviders =
 	| 'docsbotai'
 	| 'docsumo'
 	| 'documenso'
+	| 'documint'
 	| 'docupilot'
 	| 'docupost'
 	| 'docuseal'
@@ -2886,6 +2909,7 @@ export type AllProviders =
 	| 'listclean'
 	| 'listennotes'
 	| 'litescrape'
+	| 'livechat'
 	| 'livesession'
 	| 'lob'
 	| 'lodgify'
@@ -2936,6 +2960,7 @@ export type AllProviders =
 	| 'microsoftfabric'
 	| 'microsoftintune'
 	| 'microsoftplanner'
+	| 'microsoftsentinel'
 	| 'microsofttodo'
 	| 'millionverifier'
 	| 'mindbody'
@@ -3052,6 +3077,7 @@ export type AllProviders =
 	| 'pingdom'
 	| 'pingone'
 	| 'pinterest'
+	| 'pipedream'
 	| 'pipedrive'
 	| 'penpot'
 	| 'perigon'
@@ -3088,6 +3114,7 @@ export type AllProviders =
 	| 'posthog'
 	| 'postman'
 	| 'prisma'
+	| 'procore'
 	| 'productboard'
 	| 'productlane'
 	| 'promptlayer'
@@ -3115,6 +3142,7 @@ export type AllProviders =
 	| 'readwise'
 	| 'realphonevalidation'
 	| 'reamaze'
+	| 'rebrandly'
 	| 'recallai'
 	| 'recruitee'
 	| 'redcircle'
@@ -3152,6 +3180,7 @@ export type AllProviders =
 	| 'route4me'
 	| 'rudderstacktransform'
 	| 'runpod'
+	| 'sageintacct'
 	| 'salesflare'
 	| 'salesforce'
 	| 'salesloft'
@@ -3210,6 +3239,7 @@ export type AllProviders =
 	| 'simplero'
 	| 'simplesat'
 	| 'sitespeakai'
+	| 'sixtyfour'
 	| 'skyvern'
 	| 'slack'
 	| 'slackbot'
