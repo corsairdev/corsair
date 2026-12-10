@@ -24,7 +24,7 @@ export function errorEchoInput(
 	}
 
 	function visit(value: unknown, schemas: unknown[], depth = 0): unknown {
-		if (depth > 64 || typeof value === 'boolean') return undefined;
+		if (depth > 256 || typeof value === 'boolean') return undefined;
 		const nodes = schemas.flatMap((node) => expand(node));
 		if (
 			nodes.some(
