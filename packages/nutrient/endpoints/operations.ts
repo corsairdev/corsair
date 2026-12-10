@@ -256,21 +256,24 @@ export function queryValue(value: unknown, join?: string): unknown {
 }
 
 function omitPublicLinks(id: NutrientOperationId, value: unknown): unknown {
-	if (id !== 'runs.get' && id !== 'runs.list' && id !== 'shares.list')
+	if (id === 'runs.get') return omitField(value, 'shareUrl');
+	if (id !== 'runs.list' && id !== 'shares.list') return value;
+	if (
+		value === null ||
+		typeof value !== 'object' ||
+		!('data' in value) ||
+		!Array.isArray(value.data)
+	)
 		return value;
-	return stripLinks(value, id === 'shares.list');
+	const field = id === 'shares.list' ? 'url' : 'shareUrl';
+	return { ...value, data: value.data.map((item) => omitField(item, field)) };
 }
 
-function stripLinks(value: unknown, shareList: boolean): unknown {
-	if (Array.isArray(value))
-		return value.map((item) => stripLinks(item, shareList));
-	if (!value || typeof value !== 'object') return value;
+function omitField(value: unknown, field: string): unknown {
+	if (value === null || typeof value !== 'object' || Array.isArray(value))
+		return value;
 	return Object.fromEntries(
-		Object.entries(value)
-			.filter(
-				([field]) => field !== 'shareUrl' && !(shareList && field === 'url'),
-			)
-			.map(([field, child]) => [field, stripLinks(child, shareList)]),
+		Object.entries(value).filter(([name]) => name !== field),
 	);
 }
 

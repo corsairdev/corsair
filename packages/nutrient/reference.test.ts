@@ -290,3 +290,23 @@ it('downloads an HTML build only when the job expects HTML', async () => {
 		'answered without a file',
 	);
 });
+
+it('drops only the run’s public link and keeps customer schema properties intact', async () => {
+	const instructions = {
+		schema: { type: 'object', properties: { shareUrl: { type: 'string' } } },
+	};
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockRejectedValue(new Error('Unexpected Nutrient request'))
+		.mockResolvedValueOnce(
+			Response.json({
+				id: runId,
+				shareUrl: 'https://example.com/public-share',
+				instructions,
+			}),
+		);
+	const result = await api().runs.get({ runId });
+	expect(result).not.toHaveProperty('shareUrl');
+	expect(result).toHaveProperty('instructions', instructions);
+	expect(fetch).toHaveBeenCalledTimes(1);
+});
