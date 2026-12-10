@@ -334,7 +334,11 @@ it('preserves DRF error fields and the email enum when the API rejects delivery 
 	mockFetch().mockResolvedValueOnce(
 		Response.json(
 			{
-				errors: { to_email: ['This field is required for email deliveries.'] },
+				errors: {
+					delivery: {
+						to_email: ['This field is required for email deliveries.'],
+					},
+				},
 				non_field_errors: [
 					'Merge field items.sku is not valid for this delivery.',
 				],
@@ -350,8 +354,9 @@ it('preserves DRF error fields and the email enum when the API rejects delivery 
 			account: 1,
 			to_email: ['billing@example.test'],
 		}),
-	).rejects.toThrow(
-		'to_email: This field is required for email deliveries.; Merge field items.sku is not valid for this delivery.',
+	).rejects.toHaveProperty(
+		'message',
+		'Docupilot 400: delivery.to_email: This field is required for email deliveries.; Merge field items.sku is not valid for this delivery.',
 	);
 });
 

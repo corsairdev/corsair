@@ -437,6 +437,34 @@ function textOf(value: unknown): string | undefined {
  * with a message), `detail` (a string or a list of validation entries) or
  * `errors`. A bare text body counts unless it is an HTML page.
  */
+function validationMessages(value: unknown): string[] {
+	const messages: string[] = [];
+	function visit(entry: unknown, path: string[], depth: number): void {
+		if (messages.length >= 5 || depth > 8) return;
+		if (typeof entry === 'string') {
+			const message = textOf(entry);
+			if (message)
+				messages.push(path.length ? `${path.join('.')}: ${message}` : message);
+		} else if (Array.isArray(entry)) {
+			for (const [index, child] of entry.entries()) {
+				visit(
+					child,
+					typeof child === 'string' ? path : [...path, String(index)],
+					depth + 1,
+				);
+				if (messages.length >= 5) break;
+			}
+		} else {
+			for (const [field, child] of Object.entries(recordOf(entry) ?? {})) {
+				visit(child, [...path, field], depth + 1);
+				if (messages.length >= 5) break;
+			}
+		}
+	}
+	visit(value, [], 0);
+	return messages;
+}
+
 // `unknown` because the body is untrusted provider JSON or text.
 export function docupilotErrorMessage(
 	status: number,
@@ -459,12 +487,7 @@ export function docupilotErrorMessage(
 		const text = body.trim();
 		if (text.length > 0 && !text.startsWith('<')) reason = text;
 	}
-	const validation = Object.entries(recordOf(fields.errors) ?? {})
-		.flatMap(([field, value]) => {
-			const message = textOf(value);
-			return message ? [`${field}: ${message}`] : [];
-		})
-		.slice(0, 5);
+	const validation = validationMessages(fields.errors);
 	const nonField = textOf(fields.non_field_errors);
 	if (nonField) validation.push(nonField);
 	if (validation.length)
@@ -493,8 +516,30 @@ const WHOLE_WORD_BELOW = 6;
  * like these (a password, a token, a code, a phone number), where every
  * length counts.
  */
-const SECRET_KEY =
-	/pass|secret|token|credential|key$|otp|code$|phone|number|email|address|to$|from$/i;
+function isSensitiveEchoField(field: string): boolean {
+	const name = field
+		.replace(/([a-z0-9])([A-Z])/g, '$1_$2')
+		.replace(/[- ]/g, '_')
+		.toLowerCase();
+	return /(?:^|_)(?:password|passphrase|passcode|secret|token|key|credential|credentials|otp|pin|signature|authorization|cookie|email|phone|id|otp_code|verification_code|phone_number|account_number|routing_number|ssn)$/.test(
+		name,
+	);
+}
+
+function isDiagnosticControl(field: string, schema: WireSchema[]): boolean {
+	return (
+		[
+			'model',
+			'models',
+			'field',
+			'field_name',
+			'operator',
+			'output_format',
+			'voice_language',
+		].includes(field) &&
+		schema.some((node) => Object.hasOwn(recordOf(node.properties) ?? {}, field))
+	);
+}
 
 type SentString = { text: string; wholeWord: boolean };
 
@@ -537,7 +582,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		]),
 	);
 	const add = (text: string, secret: boolean, wholeWord = false) => {
-		if (text.length >= (secret ? 1 : 2) && !found.has(text)) {
+		if (text.length >= (secret ? 1 : 3) && !found.has(text)) {
 			found.set(text, wholeWord || text.length < WHOLE_WORD_BELOW);
 		}
 	};
@@ -578,7 +623,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 				const child = nodes.flatMap((node) =>
 					schemaVariants(recordOf(node.properties)?.[key]),
 				);
-				const secretField = secret || SECRET_KEY.test(key);
+				const secretField = secret || isSensitiveEchoField(key);
 				visit(
 					typeof entry === 'string' ? entry : entry.name,
 					child,
@@ -610,6 +655,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 			);
 		});
 		for (const [key, inner] of Object.entries(fields)) {
+			if (!secret && isDiagnosticControl(key, matching)) continue;
 			if (callerMap) add(key, false, true);
 
 			const child = matching.flatMap((node) =>
@@ -617,7 +663,13 @@ function sentStrings(request: ApiError['request']): SentString[] {
 					recordOf(node.properties)?.[key] ?? node.additionalProperties,
 				),
 			);
-			visit(inner, child, depth + 1, secret || SECRET_KEY.test(key), false);
+			visit(
+				inner,
+				child,
+				depth + 1,
+				secret || isSensitiveEchoField(key),
+				false,
+			);
 		}
 	};
 
@@ -635,7 +687,9 @@ function sentStrings(request: ApiError['request']): SentString[] {
 	visit(request.formData, root, 0, false);
 	visit(request.headers, root, 0, true);
 	visit(request.query, root, 0, false);
-	visit(request.path, root, 0, true);
+	for (const [key, value] of Object.entries(request.path ?? {})) {
+		if (!isDiagnosticControl(key, root)) visit(value, [], 0, true);
+	}
 	return [...found].map(([text, wholeWord]) => ({ text, wholeWord }));
 }
 
@@ -688,7 +742,9 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 		return Object.fromEntries(
 			Object.entries(value).map(([field, child]) => [
 				field,
-				scrubSent(child, sent, depth + 1),
+				field === 'loc' && Array.isArray(child)
+					? child
+					: scrubSent(child, sent, depth + 1),
 			]),
 		);
 	}

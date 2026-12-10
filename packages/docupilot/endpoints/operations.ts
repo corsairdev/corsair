@@ -400,6 +400,7 @@ export function createDocupilotOperation<Id extends DocupilotOperationId>(
 
 		const request: DocupilotRequest = {
 			method: operation.method,
+			timeoutMs: operation.timeoutMs,
 			path: operation.path,
 			pathParameters,
 			query,

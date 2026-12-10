@@ -81,8 +81,8 @@ pnpm add @corsair-dev/docupilot
 | `extensions.get` | `docupilot.api.extensions.get` | `read` | Get extension config by unique id. |
 | `extensions.run` | `docupilot.api.extensions.run` | `destructive` | Execute extension by unique id. Each generated or delivered document uses one document from the monthly quota. |
 | `files.append` | `docupilot.api.files.append` | `destructive` | Append supported files into a single PDF and return the configured output. Processing costs one merge credit. |
-| `files.convert` | `docupilot.api.files.convert` | `destructive` | Convert source files to the selected format using the workspace document service. Processing may consume workspace document credits. Processing costs one merge credit. Use test=true for a watermarked result without deducting merge credits. |
-| `files.transformPdf` | `docupilot.api.files.transformPdf` | `destructive` | Create an output PDF using the supplied page transformations. Processing may consume workspace document credits. Processing costs one merge credit. Use test=true for a watermarked result without deducting merge credits. |
+| `files.convert` | `docupilot.api.files.convert` | `destructive` | Convert source files to the selected format using the workspace document service. Processing costs one merge credit. Use test=true for a watermarked result without deducting merge credits. |
+| `files.transformPdf` | `docupilot.api.files.transformPdf` | `destructive` | Create an output PDF using the supplied page transformations. Processing costs one merge credit. Use test=true for a watermarked result without deducting merge credits. |
 | `folders.create` | `docupilot.api.folders.create` | `write` | Create a folder to organize templates and documents. |
 | `folders.delete` | `docupilot.api.folders.delete` | `destructive` | This operation moves all templates under this folder to home directory. |
 | `folders.list` | `docupilot.api.folders.list` | `read` | Get list of folders. |
@@ -94,7 +94,7 @@ pnpm add @corsair-dev/docupilot
 | `history.retryDelivery` | `docupilot.api.history.retryDelivery` | `destructive` | Retry delivery of a previously generated document. Each generated or delivered document uses one document from the monthly quota. |
 | `mergeLinks.create` | `docupilot.api.mergeLinks.create` | `destructive` | Create a link that anyone who knows the path can use to generate documents. A request to the public merge link uses one document from the monthly quota per generated file. |
 | `mergeLinks.delete` | `docupilot.api.mergeLinks.delete` | `destructive` | delete a Docupilot mergeLinks resource. |
-| `mergeLinks.list` | `docupilot.api.mergeLinks.list` | `destructive` | URL to create document will be {host}/{path}. |
+| `mergeLinks.list` | `docupilot.api.mergeLinks.list` | `destructive` | List public merge links for the template. Anyone holding one of these links can generate documents that count against the workspace quota. |
 | `organization.get` | `docupilot.api.organization.get` | `read` | get current organization details. |
 | `team.list` | `docupilot.api.team.list` | `read` | List all team members. |
 | `templates.copy` | `docupilot.api.templates.copy` | `write` | Copy template including preferences, deliveries. |

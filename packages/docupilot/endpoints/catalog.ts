@@ -637,12 +637,12 @@ export const docupilotEndpointMeta = {
 	'files.convert': {
 		riskLevel: 'destructive',
 		description:
-			'Convert source files to the selected format using the workspace document service. Processing may consume workspace document credits. Processing costs one merge credit. Use test=true for a watermarked result without deducting merge credits.',
+			'Convert source files to the selected format using the workspace document service. Processing costs one merge credit. Use test=true for a watermarked result without deducting merge credits.',
 	},
 	'files.transformPdf': {
 		riskLevel: 'destructive',
 		description:
-			'Create an output PDF using the supplied page transformations. Processing may consume workspace document credits. Processing costs one merge credit. Use test=true for a watermarked result without deducting merge credits.',
+			'Create an output PDF using the supplied page transformations. Processing costs one merge credit. Use test=true for a watermarked result without deducting merge credits.',
 	},
 	'folders.create': {
 		riskLevel: 'write',
@@ -693,7 +693,8 @@ export const docupilotEndpointMeta = {
 	},
 	'mergeLinks.list': {
 		riskLevel: 'destructive',
-		description: 'URL to create document will be {host}/{path}.',
+		description:
+			'List public merge links for the template. Anyone holding one of these links can generate documents that count against the workspace quota.',
 	},
 	'organization.get': {
 		riskLevel: 'read',

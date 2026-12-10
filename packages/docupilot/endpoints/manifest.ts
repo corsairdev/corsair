@@ -24,6 +24,7 @@ const OperationSchema = z
 		path: z.string().regex(/^\/[A-Za-z0-9_/{}.-]*$/),
 		tag: z.string(),
 		summary: z.string(),
+		timeoutMs: z.number().int().positive().optional(),
 		/** `json`: a JSON body. `multipart`: a form (file fields as bytes). `none`: no body. */
 		request: z.enum(['json', 'multipart', 'none']),
 		/** `json`: a JSON body. `file`: bytes returned as a Files output. `text`: `{ text }`. `empty`: a 2xx with no body. */
