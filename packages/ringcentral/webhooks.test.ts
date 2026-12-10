@@ -157,10 +157,21 @@ describe('verifyRingCentralToken', () => {
 				`${OTHER_TOKEN}\n${TOKEN}`,
 			),
 		).toBe(true);
-		expect(ringcentralWebhookSecrets(`${OTHER_TOKEN}, ${TOKEN}`)).toEqual([
-			OTHER_TOKEN,
-			TOKEN,
-		]);
+		expect(ringcentralWebhookSecrets(` ${OTHER_TOKEN}\r\n${TOKEN} \n`)).toEqual(
+			[OTHER_TOKEN, TOKEN],
+		);
+	});
+
+	it('compares a token with spaces or commas whole, never its parts (Y90)', () => {
+		const spaced = 'hello world, again';
+		expect(
+			verifyRingCentralToken({ headers: headersFor(spaced) }, spaced),
+		).toBe(true);
+		for (const part of ['hello', 'world,', 'again', 'world']) {
+			expect(
+				verifyRingCentralToken({ headers: headersFor(part) }, spaced),
+			).toBe(false);
+		}
 	});
 
 	it('rejects another token, a missing header and an empty secret', () => {

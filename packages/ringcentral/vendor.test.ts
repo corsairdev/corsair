@@ -1354,6 +1354,54 @@ describe('RingCentral scrub keeps its own words (Y49, Y78, Y79)', () => {
 		);
 	});
 
+	it('keeps an enum path value and the `~` default RingCentral quotes back (Y81)', async () => {
+		respond([
+			[
+				404,
+				{
+					errorCode: 'CMN-102',
+					message:
+						'Profile image of size 195x195 is not found for extension ~ of account 400131426008',
+				},
+			],
+		]);
+		const error = (await createRingCentralOperation(
+			'profileImage.downloadScaled',
+		)(context(ACCESS_TOKEN), {
+			accountId: '400131426008',
+			extensionId: '~',
+			scaleSize: '195x195',
+		}).catch((caught: unknown) => caught)) as ApiError;
+		expect(error.message).toBe(
+			'RingCentral 404: CMN-102 Profile image of size 195x195 is not found for extension ~ of account [REDACTED]',
+		);
+	});
+
+	it('returns with the reason intact when a secret-named and a plain field are empty (Y91)', async () => {
+		respond([
+			[
+				400,
+				{
+					errorCode: 'CMN-101',
+					message: 'Parameter [from.phoneNumber] value is invalid: empty',
+				},
+			],
+		]);
+		const error = (await createRingCentralOperation('sms.send')(
+			context(ACCESS_TOKEN),
+			{
+				accountId: '~',
+				extensionId: '~',
+				from: { phoneNumber: '' },
+				to: [{ phoneNumber: '+14155550123' }],
+				text: '',
+			},
+		).catch((caught: unknown) => caught)) as ApiError;
+		expect(error.message).toBe(
+			'RingCentral 400: CMN-101 Parameter [from.phoneNumber] value is invalid: empty',
+		);
+	});
+
 	it('still scrubs a short value sent as an id or in the path', async () => {
 		respond([
 			[

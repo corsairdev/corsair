@@ -52,9 +52,9 @@ export type RingCentralPluginOptions = {
 	/** An access token you mint yourself, sent as is. Default tenant only. */
 	key?: string;
 	/**
-	 * The `verificationToken` of each webhook subscription, separated by
-	 * spaces, commas or new lines. Default tenant only; left out, the plugin
-	 * reads the account's stored webhook_signature.
+	 * The `verificationToken` of each webhook subscription, one per line
+	 * (each compared whole). Default tenant only; left out, the plugin reads
+	 * the account's stored webhook_signature.
 	 */
 	webhookSecret?: string;
 	hooks?: InternalRingCentralPlugin['hooks'];

@@ -284,7 +284,8 @@ const documentedValueCache = new Map<string, ReadonlySet<string>>();
 
 /**
  * The values an operation's input only takes from a documented list (its
- * enums and constants: `SMS`, `Inbound`, `ReadMessages`). They are not user
+ * enums and constants: `SMS`, `Inbound`, `ReadMessages`) and its documented
+ * defaults, in any location (body, query, path, form). They are not user
  * data, so an error that quotes one back keeps it (RingCentral's reason names
  * the value it refused); everything else the call sent is scrubbed.
  */
@@ -312,6 +313,9 @@ export function ringcentralDocumentedValues(id: string): ReadonlySet<string> {
 			}
 		}
 		if (typeof record.const === 'string') found.add(record.const);
+		// A documented default (`~` for the current account, `v1.0`) is the
+		// vendor's value, not the caller's.
+		if (typeof record.default === 'string') found.add(record.default);
 		for (const [key, value] of Object.entries(record)) {
 			if (key !== 'enum' && key !== 'example' && key !== 'default') {
 				visit(value, depth + 1);

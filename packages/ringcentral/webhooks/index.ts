@@ -22,9 +22,9 @@ import type { RingCentralContext } from '../index';
 //   ownerId, body }`, where `event` is the filter with the real account and
 //   extension ids, and `ownerId` is the extension that owns the subscription.
 // - Each subscription has its own token and a notification doesn't name it
-//   beyond `subscriptionId`, so the stored secret may list several (separated
-//   by spaces, commas or new lines): a notification is accepted when the header
-//   matches any of them.
+//   beyond `subscriptionId`, so the stored secret may list several, one per
+//   line: a notification is accepted when the header matches any of them. A
+//   token is compared whole, spaces and commas included.
 
 function header(
 	headers: RawWebhookRequest['headers'],
@@ -70,9 +70,16 @@ function emptyBody(request: RawWebhookRequest): boolean {
 	return false;
 }
 
-/** The secrets in a stored webhook secret: one per subscription. */
+/**
+ * The tokens in a stored webhook secret: one per line, one per subscription.
+ * A token is any string the caller chose, so spaces and commas inside a line
+ * stay part of it; only the ends are trimmed, as HTTP trims a header value.
+ */
 export function ringcentralWebhookSecrets(secret: string): string[] {
-	return secret.split(/[\s,]+/).filter(Boolean);
+	return secret
+		.split(/\r?\n/)
+		.map((line) => line.trim())
+		.filter(Boolean);
 }
 
 /** Constant-time compare. Length may short-circuit; length is not secret. */

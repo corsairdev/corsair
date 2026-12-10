@@ -436,7 +436,11 @@ export function withoutRequestData(
 			...sensitive
 				// The link ids and upload values the transport can't see; the same
 				// length rule as the values it can (ids carry digits).
-				.filter((text) => text.length >= SHORTEST_SCRUBBED || /\d/.test(text))
+				.filter(
+					(text) =>
+						text.length > 0 &&
+						(text.length >= SHORTEST_SCRUBBED || /\d/.test(text)),
+				)
 				.map((text) => ({
 					text,
 					wholeWord: text.length < WHOLE_WORD_BELOW,
@@ -801,8 +805,9 @@ function sentStrings(request: ApiError['request']): SentString[] {
 	};
 	visit(request.body, 0, false, true);
 	visit(request.query, 0, false);
-	// Path values are ids: scrubbed at any length.
-	visit(request.path, 0, true, false, true);
+	// Path values by their names, like body fields: an id (`messageId`) or a
+	// secret (`pin`) at any length, anything else from three characters.
+	visit(request.path, 0, false);
 	return [...found]
 		.map(([text, wholeWord]) => ({ text, wholeWord }))
 		.sort((a, b) => b.text.length - a.text.length);
@@ -858,6 +863,8 @@ function scrubText(text: string, sent: SentString[]): string {
 		}
 	}
 	for (const item of sent) {
+		// An empty string matches at every index and never advances (Y91).
+		if (!item.text) continue;
 		if (item.wholeWord) {
 			const pattern = new RegExp(
 				`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,
