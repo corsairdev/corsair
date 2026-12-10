@@ -416,6 +416,49 @@ describe('error scrub (Y79, Y81, Y91, Y97, Y98)', () => {
 		);
 	});
 
+	// Review 5 #4's own probes: a sent count and a release track inside dbt's words.
+	it('keeps a sent state and thread count in the reason (Y98)', async () => {
+		jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+			answer(
+				400,
+				failed(400, 'The request was invalid.', {
+					threads: ['Ensure this value is greater than or equal to 1.'],
+				}),
+			),
+		);
+		const error = await createDbtcloudOperation('credentials.create')(ctx(), {
+			account_id: ACCOUNT,
+			project_id: PROJECT,
+			state: 1,
+			target_name: 'default',
+			threads: 0,
+			type: 'postgres',
+		}).catch((e: unknown) => e);
+		expect((error as ApiError).message).toBe(
+			'dbt Cloud 400: The request was invalid.: threads: Ensure this value is greater than or equal to 1.',
+		);
+	});
+
+	it('keeps a sent release track inside a longer one (Y79)', async () => {
+		jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+			answer(
+				400,
+				failed(400, 'The request was invalid.', {
+					dbt_version: [
+						'"latest-fusion" is not a valid choice. Use latest, compatible or extended.',
+					],
+				}),
+			),
+		);
+		const error = await createDbtcloudOperation('jobs.create')(ctx(), {
+			...JOB,
+			dbt_version: 'latest',
+		}).catch((e: unknown) => e);
+		expect((error as ApiError).message).toBe(
+			'dbt Cloud 400: The request was invalid.: dbt_version: "latest-fusion" is not a valid choice. Use latest, compatible or extended.',
+		);
+	});
+
 	it('keeps a timeout the call sent (Y98)', async () => {
 		jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
 			answer(

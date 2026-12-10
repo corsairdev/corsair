@@ -257,10 +257,7 @@ describe('requests', () => {
 describe('responses', () => {
 	it('refuses an object route that answers a list', async () => {
 		const operation = dbtcloudOperations.find(
-			(o) =>
-				o.response === 'json' &&
-				!o.emptyOk &&
-				resolveSchema(o.output).type === 'object',
+			(o) => o.response === 'json' && resolveSchema(o.output).type === 'object',
 		);
 		assert.ok(operation);
 		reply(200, [1, 2]);

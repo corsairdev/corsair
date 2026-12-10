@@ -907,12 +907,14 @@ export type DbtcloudV3SalesforceConnectionInput = {
 	adapter_id?: number;
 };
 
-export type DbtcloudV3ServiceTokenPermissionGrantInput = {
+export type DbtcloudV3ServiceTokenPermissionGrantRequestInput = {
 	permission_set: DbtcloudV3PredefinedPermissionSetInput;
 	/** The project to which the permissions are scoped. If none, then the permissions apply to all projects. */
 	project_id?: number;
 	/** Environment types the permission set can write to. Allowed values: development, other, staging, production, all. `other` is shown as General in the dbt UI. */
-	writable_environment_categories?: Array<string>;
+	writable_environment_categories?: Array<
+		'development' | 'staging' | 'production' | 'other' | 'all'
+	>;
 };
 
 export type DbtcloudV3SnowflakeConnectionInput = {
@@ -1265,7 +1267,7 @@ export type DbtcloudV2HumanReadableJobDefinitionResponse = {
 	run_generate_sources?: boolean | null;
 	run_lint?: boolean | null;
 	errors_on_lint_failure?: boolean | null;
-	/** List of cost optimization features to enable for this job. <br/><br/> <b>Valid values:</b> <ul> <li>"state_aware_orchestration" - Enable orchestration that adapts to state changes (Private beta, requires fusion)</li> <li>"efficient_testing" - Aggregate generic tests into a single query and reuse… */
+	/** List of cost optimization features to enable for this job. Valid values: "state_aware_orchestration" - Enable orchestration that adapts to state changes (Private beta, requires fusion); "efficient_testing" - Aggregate generic tests into a single query and reuse redundant tests (Private beta,… */
 	cost_optimization_features?: Array<string> | null;
 	settings?: DbtcloudV2JobDefinitionSettings | null;
 	/** A value of 1 means this entity is active and a value of 2 means this entity is deleted */
@@ -1326,7 +1328,7 @@ export type DbtcloudV2InternalJobDefinition = {
 	run_generate_sources?: boolean | null;
 	run_lint?: boolean | null;
 	errors_on_lint_failure?: boolean | null;
-	/** List of cost optimization features to enable for this job. <br/><br/> <b>Valid values:</b> <ul> <li>"state_aware_orchestration" - Enable orchestration that adapts to state changes (Private beta, requires fusion)</li> <li>"efficient_testing" - Aggregate generic tests into a single query and reuse… */
+	/** List of cost optimization features to enable for this job. Valid values: "state_aware_orchestration" - Enable orchestration that adapts to state changes (Private beta, requires fusion); "efficient_testing" - Aggregate generic tests into a single query and reuse redundant tests (Private beta,… */
 	cost_optimization_features?: Array<string> | null;
 	settings?: DbtcloudV2JobDefinitionSettings | null;
 	/** A value of 1 means this entity is active and a value of 2 means this entity is deleted */
@@ -3345,7 +3347,7 @@ export type DbtcloudV3JobDefinitionV2 = {
 	errors_on_lint_failure?: boolean | null;
 	deferring_environment_id?: number | null;
 	deferring_job_definition_id?: number | null;
-	/** List of cost optimization features to enable for this job. <br/><br/> <b>Valid values:</b> <ul> <li>"state_aware_orchestration" - Enable orchestration that adapts to state changes (Private beta, requires fusion)</li> <li>"efficient_testing" - Aggregate generic tests into a single query and reuse… */
+	/** List of cost optimization features to enable for this job. Valid values: "state_aware_orchestration" - Enable orchestration that adapts to state changes (Private beta, requires fusion); "efficient_testing" - Aggregate generic tests into a single query and reuse redundant tests (Private beta,… */
 	cost_optimization_features?: Array<string> | null;
 };
 
@@ -5017,7 +5019,7 @@ export type DbtcloudOperationInputs = {
 		pk__in?: Array<number>;
 		project_id: number;
 		project_id__in?: Array<number>;
-		/** Filters by soft deletion state. <ul> <li> <strong>"active"</strong> / <strong>1</strong>: Only active resources </li> <li> <strong>"deleted"</strong> / <strong>2</strong>: Only deleted resources </li> <li> <strong>"all"</strong>: All resources </li> </ul> */
+		/** Filters by soft deletion state. "active" / 1: Only active resources; "deleted" / 2: Only deleted resources; "all": All resources. */
 		state?: number | 'active' | 'deleted' | 'all';
 		type?: string;
 	};
@@ -5183,7 +5185,7 @@ export type DbtcloudOperationInputs = {
 		order_by?: string;
 		pk?: number;
 		pk__in?: Array<number>;
-		/** Filters by soft deletion state. <ul> <li> <strong>"active"</strong> / <strong>1</strong>: Only active resources </li> <li> <strong>"deleted"</strong> / <strong>2</strong>: Only deleted resources </li> <li> <strong>"all"</strong>: All resources </li> </ul> */
+		/** Filters by soft deletion state. "active" / 1: Only active resources; "deleted" / 2: Only deleted resources; "all": All resources. */
 		state?: number | 'active' | 'deleted' | 'all';
 	};
 	'groups.update': {
@@ -5362,7 +5364,7 @@ export type DbtcloudOperationInputs = {
 		/** Filters the results to a specific Project */
 		project_id?: number;
 		project_id__in?: Array<number>;
-		/** Filters by soft deletion state. <ul> <li> <strong>"active"</strong> / <strong>1</strong>: Only active resources </li> <li> <strong>"deleted"</strong> / <strong>2</strong>: Only deleted resources </li> <li> <strong>"all"</strong>: All resources </li> </ul> */
+		/** Filters by soft deletion state. "active" / 1: Only active resources; "deleted" / 2: Only deleted resources; "all": All resources. */
 		state?: number | 'active' | 'deleted' | 'all';
 		triggers_schedule?: boolean;
 	};
@@ -5474,7 +5476,7 @@ export type DbtcloudOperationInputs = {
 		/** Field to order results by. Prefix with '-' for descending order. */
 		order_by?: string;
 		pk?: number;
-		/** Filters by soft deletion state. <ul> <li> <strong>"active"</strong> / <strong>1</strong>: Only active resources </li> <li> <strong>"deleted"</strong> / <strong>2</strong>: Only deleted resources </li> <li> <strong>"all"</strong>: All resources </li> </ul> */
+		/** Filters by soft deletion state. "active" / 1: Only active resources; "deleted" / 2: Only deleted resources; "all": All resources. */
 		state?: number | 'active' | 'deleted' | 'all';
 	};
 	'licenseMaps.update': {
@@ -5679,7 +5681,7 @@ export type DbtcloudOperationInputs = {
 		order_by?: string;
 		pk?: number;
 		slack_channel_id?: string;
-		/** Filters by soft deletion state. <ul> <li> <strong>"active"</strong> / <strong>1</strong>: Only active resources </li> <li> <strong>"deleted"</strong> / <strong>2</strong>: Only deleted resources </li> <li> <strong>"all"</strong>: All resources </li> </ul> */
+		/** Filters by soft deletion state. "active" / 1: Only active resources; "deleted" / 2: Only deleted resources; "all": All resources. */
 		state?: number | 'active' | 'deleted' | 'all';
 		type?: 1 | 2 | 3 | 4 | 5;
 		user_id?: number;
@@ -5738,7 +5740,7 @@ export type DbtcloudOperationInputs = {
 		/** Field to order results by. Prefix with '-' for descending order. */
 		order_by?: string;
 		pk?: number;
-		/** Filters by soft deletion state. <ul> <li> <strong>"active"</strong> / <strong>1</strong>: Only active resources </li> <li> <strong>"deleted"</strong> / <strong>2</strong>: Only deleted resources </li> <li> <strong>"all"</strong>: All resources </li> </ul> */
+		/** Filters by soft deletion state. "active" / 1: Only active resources; "deleted" / 2: Only deleted resources; "all": All resources. */
 		state?: number | 'active' | 'deleted' | 'all';
 		type?: string;
 	};
@@ -5934,7 +5936,7 @@ export type DbtcloudOperationInputs = {
 		pk?: number;
 		pk__gt?: number;
 		pk__in?: Array<number>;
-		/** Filters by soft deletion state. <ul> <li> <strong>"active"</strong> / <strong>1</strong>: Only active resources </li> <li> <strong>"deleted"</strong> / <strong>2</strong>: Only deleted resources </li> <li> <strong>"all"</strong>: All resources </li> </ul> */
+		/** Filters by soft deletion state. "active" / 1: Only active resources; "deleted" / 2: Only deleted resources; "all": All resources. */
 		state?: number | 'active' | 'deleted' | 'all';
 	};
 	'projects.update': {
@@ -5999,7 +6001,7 @@ export type DbtcloudOperationInputs = {
 		project_id: number;
 		project_id__in?: Array<number>;
 		remote_url?: string;
-		/** Filters by soft deletion state. <ul> <li> <strong>"active"</strong> / <strong>1</strong>: Only active resources </li> <li> <strong>"deleted"</strong> / <strong>2</strong>: Only deleted resources </li> <li> <strong>"all"</strong>: All resources </li> </ul> */
+		/** Filters by soft deletion state. "active" / 1: Only active resources; "deleted" / 2: Only deleted resources; "all": All resources. */
 		state?: number | 'active' | 'deleted' | 'all';
 	};
 	'repositories.update': {
@@ -6276,7 +6278,7 @@ export type DbtcloudOperationInputs = {
 		order_by?: string;
 		pk?: number;
 		project_id?: number;
-		/** Filters by soft deletion state. <ul> <li> <strong>"active"</strong> / <strong>1</strong>: Only active resources </li> <li> <strong>"deleted"</strong> / <strong>2</strong>: Only deleted resources </li> <li> <strong>"all"</strong>: All resources </li> </ul> */
+		/** Filters by soft deletion state. "active" / 1: Only active resources; "deleted" / 2: Only deleted resources; "all": All resources. */
 		state?: number | 'active' | 'deleted' | 'all';
 	};
 	'serviceTokens.create': {
@@ -6288,7 +6290,7 @@ export type DbtcloudOperationInputs = {
 		/** The name of the service token */
 		name: string;
 		/** Permissions to assign to the service token */
-		permission_grants?: Array<DbtcloudV3ServiceTokenPermissionGrantInput>;
+		permission_grants?: Array<DbtcloudV3ServiceTokenPermissionGrantRequestInput>;
 		/** When the token stops authenticating. Omit for no expiry. Must be in the future, no more than 365 days out, with a timezone offset. */
 		expires_at?: string;
 		/** Issues the token on this service principal, which holds its permissions. Takes no permission grants. */
@@ -6363,7 +6365,7 @@ export type DbtcloudOperationInputs = {
 		/** Field to order results by. Prefix with '-' for descending order. */
 		order_by?: string;
 		pk?: number;
-		/** Filters by soft deletion state. <ul> <li> <strong>"active"</strong> / <strong>1</strong>: Only active resources </li> <li> <strong>"deleted"</strong> / <strong>2</strong>: Only deleted resources </li> <li> <strong>"all"</strong>: All resources </li> </ul> */
+		/** Filters by soft deletion state. "active" / 1: Only active resources; "deleted" / 2: Only deleted resources; "all": All resources. */
 		state?: number | 'active' | 'deleted' | 'all';
 	};
 	'sshTunnels.update': {

@@ -28,8 +28,6 @@ const OperationSchema = z
 		request: z.enum(['json', 'none']),
 		/** `json`: a JSON body. `file`: bytes returned as a Files output. `empty`: a 2xx with no body. */
 		response: z.enum(['json', 'file', 'empty']),
-		/** A JSON route that may also answer with no body. */
-		emptyOk: z.literal(true).optional(),
 		/** The input field that holds the whole body (a JSON array, a file). */
 		bodyField: z.string().optional(),
 		/** Path fields the JSON body declares too (`account_id`): sent in both (Y99). */
