@@ -1,0 +1,140 @@
+---
+title: "Neo4j plugin"
+sidebarTitle: "Overview"
+description: "Run Cypher queries and transactions on a Neo4j database through the Query API, and manage Aura instances, snapshots, projects, users, IP filters, GraphQL APIs, agents, imports and Graph Analytics sessions through the Aura API (151 operations)."
+---
+
+Use **Neo4j** through Corsair: one client, typed API calls.
+
+Two APIs, two credentials, both stored on the account:
+
+- **Query API** (`query.*`, `transactions.*`): Cypher on one database server. Store `query_url`, the server's HTTP address (an Aura instance's `https://<id>.databases.neo4j.io`, or a self-managed server such as `https://graph.acme.com:7473`), and the database user's `query_username` and `query_password`. Calls send `Authorization: Basic`. Self-managed servers work when Corsair can reach them; the Query API needs Neo4j 5.19 or later.
+- **Aura API** (everything else): Aura's management API on api.neo4j.io (cloud only). Create an Aura API client in the Aura console (Account settings &gt; Client credentials &gt; Aura API) and store its `client_id` and the client secret as `api_key`. The plugin exchanges them for a one-hour Bearer token at `https://api.neo4j.io/oauth/token` and reuses it, as Neo4j asks. The credentials act with the roles of the Aura user who created them.
+
+Aura allows 25 requests a minute on Free and trial accounts without billing and 125 on the others; the billing routes allow 10 a day. Requests time out after 45 seconds. Operations marked v1beta5, v2beta1 or v2beta2 are Aura API betas Neo4j may change.
+
+`query.read` runs in read access mode (Neo4j refuses writes) and refuses LOAD CSV and APOC, dbms, GenAI and GDS procedures; `query.run` and the transaction operations run any Cypher with write access and need approval.
+
+**What you get:**
+
+- 151 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/neo4j better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/neo4j better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/neo4j better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/neo4j better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { neo4j } from '@corsair-dev/neo4j';
+
+export const corsair = createCorsair({
+	plugins: [
+		neo4j(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Neo4j API key before the first call: `pnpm corsair setup --plugin=neo4j --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+neo4j()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'neo4j',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List a person's friends**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.neo4j.api.query.read({
+	database: 'neo4j',
+	statement: 'MATCH (p:Person {name: $name})-[:KNOWS]->(friend) RETURN friend.name AS friend LIMIT 25',
+	parameters: { name: 'Alice' },
+});
+```
+
+
+**Pause an instance**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.neo4j.api.projects.instances.pause({ organization_id: 'c4ea09e5-44b2-418e-9aae-0c98c37d1f38', project_id: '9aa289f6-1ccf-57c8-bc90-a0c3cecc82ac', instance_id: '2f49c2b3' });
+```
+
+
+See the full list on the [API](/plugins/neo4j/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/neo4j/api">
+    Every `neo4j.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

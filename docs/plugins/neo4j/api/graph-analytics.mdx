@@ -1,0 +1,285 @@
+---
+title: "Neo4j API: Graph Analytics"
+sidebarTitle: "Graph Analytics"
+description: "Neo4j API reference for Graph Analytics: 5 `neo4j.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Neo4j API reference](/plugins/neo4j/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## sessions.create
+
+`graphAnalytics.sessions.create`
+
+Get or create a GDS Session. If no session with a matching name and project is found, one will be created. A session is either attached to an instance, or standalone.
+
+**Risk:** `write`
+
+```ts
+await corsair.neo4j.api.graphAnalytics.sessions.create({ name: 'people-and-fruit' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | The name of the session. |
+| `memory` | `string` | No | The memory of the session in 'GB' |
+| `ttl` | `string` | No | The time to live of the session. If not specified, defaults to 1 hour. |
+| `instance_id` | `string` | No | The ID of the instance the session will be attached to. Enables projecting data from the instance and write-back of results. |
+| `database_uuid` | `string` | No | The UUID of the Neo4j database from which the session was created from. |
+| `tenant_id` | `string` | No | The ID of the Tenant/Project to which the session belongs. |
+| `cloud_provider` | `gcp \| aws \| azure` | No | The cloud provider hosting the session. Please refer to your Aura project configurations, returned by the GET /tenants/&#123;tenantId&#125; endpoint, for a list of valid cloud_providers for your project. |
+| `region` | `string` | No | The region where the session is hosted. Please refer to your Aura project instance configurations, returned by the GET /tenants/&#123;tenantId&#125; endpoint, for a list of valid regions for your project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `errors` | `object \| null` | No | Used for describing one or more errors returned by an endpoint. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  errors?: {
+    message?: string | null,
+    reason?: string | null,
+    field?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sessions.delete
+
+`graphAnalytics.sessions.delete`
+
+Deletes a GDS Session by ID.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.neo4j.api.graphAnalytics.sessions.delete({ sessionId: 'f5138f3b-7956' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | GDS Session ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `errors` | `object \| null` | No | Used for describing one or more errors returned by an endpoint. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  errors?: {
+    message?: string | null,
+    reason?: string | null,
+    field?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sessions.estimateSize
+
+`graphAnalytics.sessions.estimateSize`
+
+This endpoint estimates the size of a new GDS Session based on the provided configuration. The recommended size can can be used to create a session using POST `/sessions`. The response includes the recommended session size, the estimated memory for the session.
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.graphAnalytics.sessions.estimateSize({ node_count: 1, relationship_count: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `node_count` | `number` | Yes | The number of nodes to be stored in the instance. |
+| `node_property_count` | `number` | No | The number of properties per node. |
+| `node_label_count` | `number` | No | The number of labels per node. |
+| `relationship_count` | `number` | Yes | The number of relationships to be stored in the instance. |
+| `relationship_property_count` | `number` | No | The number of properties per relationship. |
+| `algorithm_categories` | `string[]` | No | The algorithm categories to be used in the instance. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  recommended_size?: string | null,
+  estimated_memory?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sessions.get
+
+`graphAnalytics.sessions.get`
+
+Returns a single GDS Session by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.graphAnalytics.sessions.get({ sessionId: 'f5138f3b-7956' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sessionId` | `string` | Yes | GDS Session ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `errors` | `object \| null` | No | Used for describing one or more errors returned by an endpoint. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  errors?: {
+    message?: string | null,
+    reason?: string | null,
+    field?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sessions.list
+
+`graphAnalytics.sessions.list`
+
+Returns a list of GDS Sessions. This endpoint returns a list containing a summary of each of your GDS Sessions.
+
+**Risk:** `read`
+
+```ts
+await corsair.neo4j.api.graphAnalytics.sessions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instanceId` | `string` | No | Instance ID |
+| `tenantId` | `string` | No | An optional project ID to filter GDS Sessions |
+| `organizationId` | `string` | No | An optional organization ID to filter GDS Sessions |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    cloud_provider?: string | null,
+    created_at?: string | null,
+    expiry_date?: string | null,
+    host?: string | null,
+    id?: string | null,
+    instance_id?: string | null,
+    database_uuid?: string | null,
+    memory?: string | null,
+    name?: string | null,
+    tenant_id?: string | null,
+    region?: string | null,
+    status?: string | null,
+    ttl?: number | null,
+    user_id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
