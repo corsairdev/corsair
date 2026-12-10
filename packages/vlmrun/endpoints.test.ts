@@ -177,9 +177,13 @@ describe('requests', () => {
 });
 
 describe('responses', () => {
-	it('refuses an object route that answers a list', async () => {
+	it('refuses a read of an object route that answers a list', async () => {
 		const operation = vlmrunOperations.find(
-			(o) => o.response === 'json' && resolveSchema(o.output).type === 'object',
+			(o) =>
+				o.method === 'GET' &&
+				o.response === 'json' &&
+				resolveSchema(o.output).type === 'object' &&
+				!/^(?:files|gatewayFiles)\.download$|^chats\.downloadMedia$/.test(o.id),
 		);
 		assert.ok(operation);
 		reply(200, [1, 2]);

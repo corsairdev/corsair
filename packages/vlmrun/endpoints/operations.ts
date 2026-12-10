@@ -427,7 +427,12 @@ export function createVlmRunOperation<Id extends VlmRunOperationId>(
 		const request: VlmRunRequest = {
 			method: operation.method,
 			path: operation.path,
-			requireJsonResponse: operation.response === 'json' && !textTranscription,
+			// A write's 2xx text is handed back below (Y90), so only reads make core
+			// refuse a body that isn't JSON.
+			requireJsonResponse:
+				operation.response === 'json' &&
+				!textTranscription &&
+				operation.method === 'GET',
 			pathParameters,
 			query,
 			headers,
@@ -444,6 +449,24 @@ export function createVlmRunOperation<Id extends VlmRunOperationId>(
 			request.body = await buildForm(operation, valid, wire);
 		}
 
+		// A write VLM Run answered with a 2xx has landed (generates and agent
+		// executions are billed): an answer of another shape (an HTML page, no
+		// JSON, data the schema doesn't know) comes back masked as
+		// `{ success, raw }` instead of an error that invites a second send
+		// (Y90, Y110). Core's request() exposes no status, only that it was a
+		// 2xx. Reads still throw.
+		const landed = operation.method !== 'GET';
+		const asLanded = (raw: unknown) =>
+			// Cast through `unknown`: the landed shape is outside the documented outputs.
+			({
+				success: true,
+				raw: omitSignedLinks(
+					id,
+					typeof raw === 'string' ? raw.slice(0, 2000) : raw,
+				),
+			}) as unknown as VlmRunOperationOutputs[Id];
+
+		// `unknown` because the response is untrusted until the output schema parses it.
 		let response: unknown;
 		if (id === 'chats.downloadMedia') {
 			const history = await makeVlmRunRequest(ctx, request);
@@ -472,22 +495,34 @@ export function createVlmRunOperation<Id extends VlmRunOperationId>(
 				filename: fileNameFor(id, binary.contentType),
 			});
 		} else {
-			const result = await makeVlmRunRequest(ctx, request);
+			let result = await makeVlmRunRequest(ctx, request);
 			// Core hands back a non-JSON body as a string; an HTML page there is a
 			// proxy or login page, never a VlmRun answer.
 			if (typeof result === 'string' && /^\s*<(!doctype|html)/i.test(result)) {
+				if (landed) return asLanded(result);
 				throw new Error(`VlmRun ${id} answered with an HTML page, not JSON`);
 			}
+			// A write's JSON sent with another content type is still read as JSON;
+			// its other text comes back as it came.
+			if (landed && typeof result === 'string' && !textTranscription) {
+				try {
+					result = JSON.parse(result);
+				} catch {
+					return asLanded(result);
+				}
+			}
 			if (result === undefined) {
+				if (landed) return asLanded('');
 				throw new Error(`VlmRun ${id} answered without a valid JSON body`);
 			}
 			response = omitSignedLinks(id, result);
 		}
 
-		// The output schema is built from the documented response; a body that
-		// doesn't match it is an error, never replaced with a default.
+		// The output schema is built from the documented response; a read whose
+		// body doesn't match it is an error, never replaced with a default.
 		const parsedOutput = getVlmRunOutputSchema(id).safeParse(response);
 		if (!parsedOutput.success) {
+			if (landed) return asLanded(response);
 			throw new Error(
 				`VlmRun ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,
 			);

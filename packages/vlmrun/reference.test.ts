@@ -127,21 +127,31 @@ it('honors the default tenant proxy for both Agents and Gateway requests', async
 	]);
 });
 
-it('rejects plain text or null returned by a JSON-only POST', async () => {
+it('rejects plain text from a JSON read', async () => {
 	jest
 		.spyOn(globalThis, 'fetch')
-		.mockResolvedValueOnce(new Response('upstream unavailable'))
-		.mockResolvedValueOnce(Response.json(null));
+		.mockResolvedValueOnce(new Response('upstream unavailable'));
 	await expect(api().gatewayModels.list({})).rejects.toThrow(
 		'Expected a valid JSON response',
 	);
-	await expect(
-		api().audio.generate({
-			domain: 'audio.transcription',
-			file_id: 'file_abc123',
-		}),
-	).rejects.toThrow('Expected a response body');
 });
+
+it.each([
+	['null', Response.json(null), null],
+	['plain text', new Response('upstream unavailable'), 'upstream unavailable'],
+	['an empty body', new Response(null, { status: 201 }), ''],
+])(
+	'returns a billed generate that answered with %s raw instead of throwing (Y90)',
+	async (_, answer, raw) => {
+		jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(answer);
+		await expect(
+			api().audio.generate({
+				domain: 'audio.transcription',
+				file_id: 'file_abc123',
+			}),
+		).resolves.toEqual({ success: true, raw });
+	},
+);
 
 it('forwards the session token in a header and omits it from errors', async () => {
 	const fetch = jest
@@ -268,7 +278,7 @@ it('returns file metadata without upstream signed links', async () => {
 	]);
 });
 
-it('rejects a malformed Gateway chat choices field', async () => {
+it('returns a malformed Gateway chat answer raw instead of inviting a billed retry (Y90)', async () => {
 	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
 		Response.json({
 			model: 'qwen/qwen3.8-27b',
@@ -280,7 +290,10 @@ it('rejects a malformed Gateway chat choices field', async () => {
 			model: 'qwen/qwen3.8-27b',
 			messages: [{ role: 'user', content: 'Summarize this receipt.' }],
 		}),
-	).rejects.toThrow('did not match its documented schema');
+	).resolves.toEqual({
+		success: true,
+		raw: { model: 'qwen/qwen3.8-27b', choices: 'wrong' },
+	});
 });
 
 it('requests file metadata with link generation explicitly disabled', async () => {
@@ -491,4 +504,89 @@ it('preserves caller JSON Schema enum and const values in the complete error', a
 			},
 		}),
 	).rejects.toHaveProperty('message', `VlmRun 422: ${message}`);
+});
+
+describe('error scrub of sent values', () => {
+	const vendorError = (message: string, status = 422) =>
+		jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(Response.json({ error: { message } }, { status }));
+
+	it.each(['', ' ', '-'])(
+		'leaves the vendor reason whole when %j is sent under a secret-named and a normal field (Y91, Y106)',
+		async (blank) => {
+			const message = 'Invalid skill: (x) - add a value, then retry.';
+			vendorError(message);
+			await expect(
+				api().skills.create({
+					name: blank,
+					description: blank,
+					prompt: 'Extract the totals.',
+				} as never),
+			).rejects.toHaveProperty('message', `VlmRun 422: ${message}`);
+			vendorError(message);
+			await expect(
+				api().agentChat.create({
+					messages: [{ role: 'user', content: 'Read the balance.' }],
+					session_token: blank,
+					id: blank,
+				} as never),
+			).rejects.toHaveProperty('message', `VlmRun 422: ${message}`);
+		},
+	);
+
+	it('keeps the support address when a skill is named "support" (Y97)', async () => {
+		vendorError('Skill support exists already. Contact support@vlm.run.', 409);
+		await expect(
+			api().skills.create({
+				name: 'support',
+				prompt: 'Extract the totals.',
+			} as never),
+		).rejects.toHaveProperty(
+			'message',
+			'VlmRun 409: Skill [REDACTED] exists already. Contact support@vlm.run.',
+		);
+	});
+
+	it('keeps only the vendor address and hosts inside an overlapping sent value (Y117)', async () => {
+		vendorError(
+			'Skill Private Client support@vlm.run and bob@notvlm.run refused; see https://docs.vlm.run/errors and https://app.vlm.run/skills/acme-prod.',
+		);
+		await expect(
+			api().skills.create({
+				name: 'Private Client support@vlm.run',
+				description: 'bob@notvlm.run',
+				prompt: 'acme-prod',
+			} as never),
+		).rejects.toHaveProperty(
+			'message',
+			'VlmRun 422: Skill [REDACTED] support@vlm.run and [REDACTED] refused; see https://docs.vlm.run/errors and https://app.vlm.run/skills/[REDACTED].',
+		);
+	});
+
+	it('keeps the vendor docs URL when the caller sent the bare domain', async () => {
+		vendorError('Unknown source vlm.run; see https://docs.vlm.run/skills.');
+		await expect(
+			api().skills.create({
+				name: 'vlm.run',
+				prompt: 'Extract the totals.',
+			} as never),
+		).rejects.toHaveProperty(
+			'message',
+			'VlmRun 422: Unknown source vlm.run; see https://docs.vlm.run/skills.',
+		);
+	});
+
+	it('masks other addresses at the vendor domain and look-alike hosts', async () => {
+		vendorError('Ask jane@vlm.run or open vlm.run.evil.net.');
+		await expect(
+			api().skills.create({
+				name: 'vlm.run.evil.net',
+				prompt: 'Extract the totals.',
+			} as never),
+		).rejects.toHaveProperty(
+			'message',
+			'VlmRun 422: Ask [REDACTED] or open [REDACTED].',
+		);
+	});
 });
