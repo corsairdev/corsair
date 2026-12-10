@@ -375,6 +375,26 @@ export function createSkyvernOperation<Id extends SkyvernOperationId>(
 			request.body = await buildForm(operation, valid, wire);
 		}
 
+		// A write Skyvern answered with a 2xx has landed (tasks.run and agents.run
+		// start billed runs): an answer of another shape (a body where none is
+		// documented, an HTML page, no JSON, data the schema doesn't know) comes
+		// back masked as `{ success, raw }` instead of an error that invites a
+		// second send (Y90, Y110). Core's request() exposes no status, only that
+		// it was a 2xx. Reads still throw.
+		const landed = operation.method !== 'GET';
+		const asLanded = (raw: unknown) =>
+			// Cast through `unknown`: the landed shape is outside the documented outputs.
+			({
+				success: true,
+				raw: sanitizeSkyvernRead(
+					id,
+					typeof raw === 'string' ? raw.slice(0, 2000) : raw,
+				),
+			}) as unknown as SkyvernOperationOutputs[Id];
+		// `unknown` because the raw answer is bytes or text from core.
+		const asText = (raw: unknown): unknown =>
+			isBinaryResponse(raw) ? new TextDecoder().decode(raw.bytes) : raw;
+
 		// `unknown` because the response is untrusted until the output schema parses it.
 		let response: unknown;
 		if (id === 'artifacts.download' && typeof valid.run_id === 'string') {
@@ -398,28 +418,42 @@ export function createSkyvernOperation<Id extends SkyvernOperationId>(
 			// is still read: JSON is fine, but bytes that aren't JSON point at
 			// something other than Skyvern (a proxy page) and throw instead of
 			// counting as a success.
-			decodeMaybeEmpty(id, await makeSkyvernRequest(ctx, request));
+			const raw = await makeSkyvernRequest(ctx, request);
+			try {
+				decodeMaybeEmpty(id, raw);
+			} catch (error) {
+				if (!landed) throw error;
+				return asLanded(asText(raw));
+			}
 			response = { success: true };
 		} else if (response === undefined) {
 			let result = await makeSkyvernRequest(ctx, request);
 			// Core hands back a non-JSON body as a string; an HTML page there is a
 			// proxy or login page, never a Skyvern answer.
 			if (typeof result === 'string' && /^\s*<(!doctype|html)/i.test(result)) {
+				if (landed) return asLanded(result);
 				throw new Error(`Skyvern ${id} answered with an HTML page, not JSON`);
 			}
 			if (operation.emptyOk) {
-				result = decodeMaybeEmpty(id, result);
+				try {
+					result = decodeMaybeEmpty(id, result);
+				} catch (error) {
+					if (!landed) throw error;
+					return asLanded(asText(result));
+				}
 			}
 			if (result === undefined) {
+				if (landed) return asLanded('');
 				throw new Error(`Skyvern ${id} answered without a valid JSON body`);
 			}
 			response = result === EMPTY ? { success: true } : result;
 		}
 
-		// The output schema is built from the documented response; a body that
-		// doesn't match it is an error, never replaced with a default.
+		// The output schema is built from the documented response; a read whose
+		// body doesn't match it is an error, never replaced with a default.
 		const parsedOutput = getSkyvernOutputSchema(id).safeParse(response);
 		if (!parsedOutput.success) {
+			if (landed) return asLanded(response);
 			throw new Error(
 				`Skyvern ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,
 			);

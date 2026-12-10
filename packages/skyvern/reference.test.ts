@@ -484,3 +484,61 @@ it('sends Idempotency-Key as a header when creating an agent', async () => {
 	);
 	expect(String(init?.body)).not.toContain('idempotency_key');
 });
+
+describe('error scrub of sent values', () => {
+	const vendorError = (detail: string, status = 422) =>
+		jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(Response.json({ detail }, { status }));
+
+	it.each(['', ' ', '-'])(
+		'leaves the vendor reason whole when %j is sent under a secret-named and a normal field (Y91, Y106)',
+		async (blank) => {
+			const detail = 'Invalid profile: (x) - add a value, then retry.';
+			vendorError(detail);
+			await expect(
+				api().browserProfiles.create({
+					name: 'Account QA',
+					description: blank,
+					proxy_session_id: blank,
+				} as never),
+			).rejects.toHaveProperty('message', `Skyvern 422: ${detail}`);
+			vendorError(detail);
+			await expect(
+				api().agents.create({
+					yaml_definition: 'title: Invoice Processing',
+					idempotency_key: blank,
+				} as never),
+			).rejects.toHaveProperty('message', `Skyvern 422: ${detail}`);
+		},
+	);
+
+	it('keeps only the vendor address and hosts inside an overlapping sent value (Y97, Y117)', async () => {
+		vendorError(
+			'Profile Private Client support@skyvern.com and bob@notskyvern.com refused; see https://docs.skyvern.com/errors and https://app.skyvern.com/profiles/acme-prod.',
+		);
+		await expect(
+			api().browserProfiles.create({
+				name: 'Private Client support@skyvern.com',
+				description: 'bob@notskyvern.com',
+				browser_session_id: 'acme-prod',
+				workflow_run_id: 'skyvern.com',
+			} as never),
+		).rejects.toHaveProperty(
+			'message',
+			'Skyvern 422: Profile [REDACTED] support@skyvern.com and [REDACTED] refused; see https://docs.skyvern.com/errors and https://app.skyvern.com/profiles/[REDACTED].',
+		);
+	});
+
+	it('masks other addresses at the vendor domain and look-alike hosts', async () => {
+		vendorError('Ask jane@skyvern.com or open skyvern.com.evil.net.');
+		await expect(
+			api().browserProfiles.create({
+				name: 'skyvern.com.evil.net',
+			} as never),
+		).rejects.toHaveProperty(
+			'message',
+			'Skyvern 422: Ask [REDACTED] or open [REDACTED].',
+		);
+	});
+});

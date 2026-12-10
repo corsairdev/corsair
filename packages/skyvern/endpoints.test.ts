@@ -273,9 +273,9 @@ describe('requests', () => {
 });
 
 describe('responses', () => {
-	it('refuses a JSON route that answers something other than JSON', async () => {
+	it('refuses a read that answers something other than JSON', async () => {
 		const operation = skyvernOperations.find(
-			(o) => o.response === 'json' && o.emptyOk,
+			(o) => o.method === 'GET' && o.response === 'json',
 		);
 		assert.ok(operation);
 		reply(200, '<html>proxy</html>', 'text/html');
@@ -284,12 +284,13 @@ describe('responses', () => {
 				ctx(),
 				docs.apiExamples[operation.id]?.args ?? {},
 			),
-		).rejects.toThrow(/not JSON/);
+		).rejects.toThrow('Skyvern answered without a valid JSON body');
 	});
 
-	it('refuses an object route that answers a list', async () => {
+	it('refuses a read of an object route that answers a list', async () => {
 		const operation = skyvernOperations.find(
 			(o) =>
+				o.method === 'GET' &&
 				o.response === 'json' &&
 				!o.emptyOk &&
 				resolveSchema(o.output).type === 'object',
@@ -302,6 +303,38 @@ describe('responses', () => {
 				docs.apiExamples[operation.id]?.args ?? {},
 			),
 		).rejects.toThrow(/did not match its documented schema/);
+	});
+
+	const run = () =>
+		endpointFor('tasks.run')(ctx(), docs.apiExamples['tasks.run']?.args ?? {});
+
+	it.each([
+		[
+			'an HTML page',
+			'<html>Run queued</html>',
+			'text/html',
+			'<html>Run queued</html>',
+		],
+		['no body', undefined, 'application/json', ''],
+		['a list', [1, 2], 'application/json', [1, 2]],
+	])(
+		'returns a billed run start that answered with %s instead of throwing (Y90)',
+		async (_, body, contentType, raw) => {
+			reply(200, body, contentType);
+			await expect(run()).resolves.toEqual({ success: true, raw });
+		},
+	);
+
+	it('masks private links in a landed run answer of another shape (Y110)', async () => {
+		reply(200, {
+			run_id: 42,
+			recording_url: 'https://cdn.example/rec.mp4?sig=synthetic',
+			browser_address: 'wss://browser.example/session?token=synthetic',
+		});
+		await expect(run()).resolves.toEqual({
+			success: true,
+			raw: { run_id: 42 },
+		});
 	});
 });
 
