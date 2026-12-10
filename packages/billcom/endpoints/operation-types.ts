@@ -9141,7 +9141,7 @@ export type BillcomOperationInputs = {
 		product?: 'ap_ar' | 'spend';
 	};
 	'webhookSubscriptions.create': {
-		/** Idempotency key. The key must be in the UUID4 format. */
+		/** Idempotency key. The key must be in the UUID4 format (Corsair makes one when left out). */
 		idempotencyKey?: string;
 		/** Corsair only, not sent to BILL: which events this call is for. `ap_ar` (AP/AR events) signs in with the developer key; `spend` (Spend & Expense events) sends the Spend & Expense API token. Left out: taken from the event types in the body, else the sign-in when one is stored, else the token. */
 		product?: 'ap_ar' | 'spend';
@@ -9187,7 +9187,7 @@ export type BillcomOperationInputs = {
 		notificationUrl: string;
 	};
 	'webhookSubscriptions.rotateSecurityKey': {
-		/** Idempotency key. The key must be in the UUID4 format. */
+		/** Idempotency key. The key must be in the UUID4 format (Corsair makes one when left out). */
 		idempotencyKey?: string;
 		/** BILL-generated ID of the subscription */
 		subscriptionId: string;

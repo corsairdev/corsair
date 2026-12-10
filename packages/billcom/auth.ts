@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { AuthMissingError } from 'corsair/core';
 import { z } from 'zod';
 
@@ -215,6 +216,32 @@ export type BillcomSignIn = {
 	organizationId: string;
 };
 
+/**
+ * The session cache slot of a tenant's sign-in: the tenant name and a digest
+ * of the sign-in values. Hub runs many corsair instances in one process and
+ * the cache is process-wide, so two instances that use the same tenant name
+ * with different sign-ins get different slots, and a renewal never hands one
+ * instance's session to the other.
+ */
+export function billcomSessionSlot(
+	tenant: string,
+	credential: BillcomSignIn,
+): string {
+	const digest = createHash('sha256')
+		.update(
+			JSON.stringify([
+				credential.environment,
+				credential.devKey,
+				credential.username,
+				credential.password,
+				credential.organizationId,
+			]),
+		)
+		.digest('hex')
+		.slice(0, 16);
+	return `${tenant}#${digest}`;
+}
+
 function sameSignIn(a: BillcomSignIn, b: BillcomSignIn) {
 	return (
 		a.environment === b.environment &&
@@ -299,7 +326,8 @@ type Session = {
 };
 
 /**
- * Keeps one BILL API session per tenant. `session` signs in when there is no
+ * Keeps one BILL API session per sign-in slot (billcomSessionSlot: the
+ * tenant and its sign-in values). `session` signs in when there is no
  * session, the sign-in values changed or the session sat idle past
  * BILLCOM_SESSION_IDLE_MS; `renew` replaces a session BILL refused (BDC_1109),
  * unless another call already did; `touch` records a successful call.
@@ -720,16 +748,20 @@ export async function resolveBillcomCredential(
 			call.auth === 'events' ? MISSING_AP_AR : MISSING_SESSION,
 		);
 	}
-	const sessionId = await billcomSessions.session(tenant, {
+	const signIn: BillcomSignIn = {
 		environment,
 		devKey: values.devKey,
 		username: values.username,
 		password: values.password,
 		organizationId: values.organizationId,
-	});
+	};
+	// The slot, not the bare tenant name, names the session from here on
+	// (renew, touch): it belongs to this sign-in only.
+	const slot = billcomSessionSlot(tenant, signIn);
+	const sessionId = await billcomSessions.session(slot, signIn);
 	return {
 		environment,
-		session: { tenant, devKey: values.devKey, sessionId },
+		session: { tenant: slot, devKey: values.devKey, sessionId },
 	};
 }
 

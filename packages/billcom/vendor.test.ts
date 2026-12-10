@@ -113,7 +113,7 @@ function context(
 const BILL = {
 	id: '00n01JNHWMHHHZIJ0e27',
 	vendorId: VENDOR_ID,
-	vendorName: 'Northwind Office Supply',
+	vendorName: 'Happy Music Supplies',
 	invoice: { invoiceNumber: 'INV-20871', invoiceDate: '2026-11-28' },
 	dueDate: '2026-12-28',
 	amount: 1250.5,
@@ -251,7 +251,7 @@ describe('writes and deletes', () => {
 		]);
 		const stored: Stored = {
 			dev_key: DEV_KEY,
-			username: 'ap@harborcoffee.co',
+			username: 'ap@example.com',
 			password: 'correct horse battery',
 			organization_id: ORG_ID,
 			webhook_signature: withBillcomSigningKey(
@@ -315,7 +315,7 @@ describe('developer-key sessions (webhooks API)', () => {
 		]);
 		const keys = keysOf({
 			dev_key: DEV_KEY,
-			username: 'ap@harborcoffee.co',
+			username: 'ap@example.com',
 			password: 'correct horse battery',
 			organization_id: ORG_ID,
 		});
@@ -341,7 +341,7 @@ describe('developer-key sessions (webhooks API)', () => {
 		);
 		expect(sent[0]?.url).toBe('https://gateway.prod.bill.com/connect/v3/login');
 		expect(JSON.parse(String(sent[0]?.body))).toEqual({
-			username: 'ap@harborcoffee.co',
+			username: 'ap@example.com',
 			password: 'correct horse battery',
 			organizationId: ORG_ID,
 			devKey: DEV_KEY,
@@ -382,7 +382,7 @@ describe('developer-key sessions (webhooks API)', () => {
 					organizationId: ORG_ID,
 					status: { enabled: true, actor: 'CLIENT' },
 					events: [{ type: 'bill.created', version: '1' }],
-					notificationUrl: 'https://hooks.harborcoffee.co/billcom',
+					notificationUrl: 'https://example.com/billmanagement',
 					createdTime: '2026-12-10T23:25:27.127+00:00',
 					securityKey: 'sk-one-time-8c2f4e6a1b3d',
 				},
@@ -390,7 +390,7 @@ describe('developer-key sessions (webhooks API)', () => {
 		]);
 		const stored: Stored = {
 			dev_key: DEV_KEY,
-			username: 'ap@harborcoffee.co',
+			username: 'ap@example.com',
 			password: 'correct horse battery',
 			organization_id: ORG_ID,
 			webhook_signature: 'hand-set-key',
@@ -410,7 +410,7 @@ describe('developer-key sessions (webhooks API)', () => {
 				name: 'Bill events',
 				status: { enabled: true },
 				events: [{ type: 'bill.created', version: '1' }],
-				notificationUrl: 'https://hooks.harborcoffee.co/billcom',
+				notificationUrl: 'https://example.com/billmanagement',
 			},
 		);
 		expect(sent[1]?.method).toBe('POST');
@@ -471,10 +471,7 @@ describe('errors and limits (Errors, API rate limits)', () => {
 					},
 				],
 			],
-			[
-				200,
-				{ id: VENDOR_ID, name: 'Northwind Office Supply', archived: false },
-			],
+			[200, { id: VENDOR_ID, name: 'Happy Music Supplies', archived: false }],
 		]);
 		const started = Date.now();
 		const vendor = await createBillcomOperation('vendors.get')(
@@ -493,7 +490,7 @@ describe('masking (rule 15)', () => {
 			[
 				200,
 				{
-					nameOnAccount: 'Northwind Office Supply LLC',
+					nameOnAccount: 'Happy Music Supplies LLC',
 					accountNumber: '111222333',
 					routingNumber: '074000010',
 					type: 'CHECKING',
@@ -507,7 +504,7 @@ describe('masking (rule 15)', () => {
 		);
 		expect(account.accountNumber).toBe('****2333');
 		expect(account.routingNumber).toBe('****0010');
-		expect(account.nameOnAccount).toBe('Northwind Office Supply LLC');
+		expect(account.nameOnAccount).toBe('Happy Music Supplies LLC');
 	});
 
 	it("masks the company owner's date of birth and tax ID whole (Y100)", async () => {
@@ -516,7 +513,7 @@ describe('masking (rule 15)', () => {
 				200,
 				{
 					id: '00802TQPTZAEQBDS5v84',
-					name: 'Harbor Coffee Roasters',
+					name: 'Happy Music Supplies',
 					taxId: '987654321',
 					companyOwner: {
 						firstName: 'Dana',
@@ -553,11 +550,11 @@ describe('tenants (rule 13)', () => {
 			[200, { results: [] }],
 		]);
 		const list = createBillcomOperation('bills.list');
-		const options = { baseUrl: 'https://bill-proxy.harborcoffee.co' };
+		const options = { baseUrl: 'https://bill-proxy.example.com' };
 		await list(context(ACCESS_TOKEN, keysOf({}), undefined, options), {});
 		await list(context(ACCESS_TOKEN, keysOf({}), 'acme', options), {});
 		expect(sent[0]?.url).toBe(
-			'https://bill-proxy.harborcoffee.co/connect/v3/bills',
+			'https://bill-proxy.example.com/connect/v3/bills',
 		);
 		expect(sent[1]?.url).toBe('https://gateway.prod.bill.com/connect/v3/bills');
 	});
@@ -597,7 +594,7 @@ describe('review 3 rules (Y43, Y47, Y49, Y50, Y54)', () => {
 	it('names the fields a nested object takes when a key is unknown (Y47)', async () => {
 		const error = await failure(
 			createBillcomOperation('vendors.create')(context(ACCESS_TOKEN), {
-				name: 'Harbor Coffee Roasters',
+				name: 'Happy Music Supplies',
 				address: {
 					line1: '12 Pier Rd',
 					city: 'Portland',
@@ -625,14 +622,14 @@ describe('review 3 rules (Y43, Y47, Y49, Y50, Y54)', () => {
 						severity: 'ERROR',
 						category: 'DOWNSTREAM',
 						message:
-							'accountType BUSINESS is not allowed for vendor Harbor Coffee Roasters',
+							'accountType BUSINESS is not allowed for vendor Happy Music Supplies',
 					},
 				],
 			],
 		]);
 		const error = await failure(
 			createBillcomOperation('vendors.create')(context(ACCESS_TOKEN), {
-				name: 'Harbor Coffee Roasters',
+				name: 'Happy Music Supplies',
 				accountType: 'BUSINESS',
 				address: {
 					line1: '12 Pier Rd',
@@ -643,7 +640,7 @@ describe('review 3 rules (Y43, Y47, Y49, Y50, Y54)', () => {
 			}),
 		);
 		expect(error.message).toContain('accountType BUSINESS is not allowed');
-		expect(error.message).not.toContain('Harbor Coffee Roasters');
+		expect(error.message).not.toContain('Happy Music Supplies');
 
 		sent = [];
 		respond([
@@ -888,7 +885,7 @@ describe('review 4 rules (Y44, Y50, Y51, Y54-Y56, Y64, Y66)', () => {
 					status: { enabled: true },
 					events: [{ type: 'bill.created', version: '1' }],
 					notificationUrl:
-						'https://paperless-hooks.azurewebsites.net/api/billcom?code=fn-key-9c1d7e&secret=rcv-3a8f&view=full',
+						'https://example.com/billmanagement?code=fn-key-9c1d7e&secret=rcv-3a8f&view=full',
 				},
 			],
 		]);
@@ -910,7 +907,7 @@ describe('review 4 rules (Y44, Y50, Y51, Y54-Y56, Y64, Y66)', () => {
 			'webhookSubscriptions.get',
 		)(context(key, keys, 'receiver-url'), { subscriptionId: SUBSCRIPTION_ID });
 		expect(subscription.notificationUrl).toBe(
-			'https://paperless-hooks.azurewebsites.net/api/billcom?view=full',
+			'https://example.com/billmanagement?view=full',
 		);
 	});
 
@@ -1047,7 +1044,7 @@ describe('echo scrub (Y78, Y79)', () => {
 describe('idempotency keys (Y70)', () => {
 	const stored: Stored = {
 		dev_key: DEV_KEY,
-		username: 'ap@harborcoffee.co',
+		username: 'ap@example.com',
 		password: 'correct horse battery',
 		organization_id: ORG_ID,
 	};
@@ -1064,7 +1061,7 @@ describe('idempotency keys (Y70)', () => {
 				name: 'Bill events',
 				status: { enabled: true },
 				events: [{ type: 'bill.created', version: '1' }],
-				notificationUrl: 'https://hooks.harborcoffee.co/billcom',
+				notificationUrl: 'https://example.com/billmanagement',
 				...(idempotencyKey ? { idempotencyKey } : {}),
 			},
 		);
@@ -1108,7 +1105,7 @@ describe('idempotency keys (Y70)', () => {
 					organizationId: ORG_ID,
 					status: { enabled: true, actor: 'CLIENT' },
 					events: [{ type: 'bill.created', version: '1' }],
-					notificationUrl: 'https://hooks.harborcoffee.co/billcom',
+					notificationUrl: 'https://example.com/billmanagement',
 					createdTime: '2026-12-10T23:25:27.127+00:00',
 					securityKey: 'sk-one-time-1a2b3c4d5e6f',
 				},
@@ -1117,6 +1114,96 @@ describe('idempotency keys (Y70)', () => {
 		const answer = await create('idem-given', given);
 		expect(sent[1]?.headers.get('x-idempotent-key')).toBe(given);
 		expect(answer.idempotencyKey).toBe(given);
+	});
+
+	it('refuses a key that is not a UUID4, and names no key when nothing was sent', async () => {
+		respond([[200, { sessionId: 'sess-not-uuid', organizationId: ORG_ID }]]);
+		const error = await create('idem-not-uuid', 'retry-1').catch(
+			(e: unknown) => e,
+		);
+		expect(error).toBeInstanceOf(Error);
+		expect((error as Error).message).toContain('Invalid input for billcom');
+		expect((error as Error).message).toContain('idempotencyKey');
+		expect((error as Error).message).not.toContain('retry-1');
+		expect((error as Error).message).not.toContain('if BILL got the call');
+		// The key builder signed in; the create itself never went out.
+		expect(sent.map((request) => request.url)).not.toContain(
+			'https://gateway.prod.bill.com/connect-events/v3/subscriptions',
+		);
+	});
+});
+
+describe('two instances on one tenant name (CodeRabbit auth.ts:340)', () => {
+	it('renews only the sign-in the refused call used', async () => {
+		const SHARED = 'shared-tenant-y6';
+		const signInA = keysOf({
+			dev_key: DEV_KEY,
+			username: 'ap@example.com',
+			password: 'correct horse battery',
+			organization_id: ORG_ID,
+		});
+		const signInB = keysOf({
+			dev_key: DEV_KEY,
+			username: 'ar@example.com',
+			password: 'another horse battery',
+			organization_id: ORG_ID,
+		});
+		const deferred = JSON.stringify({
+			environment: 'production',
+			deferred: true,
+		});
+		const list = createBillcomOperation('webhookSubscriptions.list');
+		respond([
+			[200, { sessionId: 'sess-a1', organizationId: ORG_ID }],
+			[200, { results: [] }],
+			[200, { sessionId: 'sess-b1', organizationId: ORG_ID }],
+			[200, { results: [] }],
+			[
+				401,
+				[
+					{
+						timestamp: '2026-12-25T00:00:00.000+00:00',
+						code: 'BDC_1109',
+						severity: 'ERROR',
+						category: 'DOWNSTREAM',
+						message: 'Session is invalid.  Please log in.',
+					},
+				],
+			],
+			[200, { sessionId: 'sess-a2', organizationId: ORG_ID }],
+			[200, { results: [] }],
+		]);
+		await list(context(deferred, signInA, SHARED), {});
+		await list(context(deferred, signInB, SHARED), {});
+		await list(context(deferred, signInA, SHARED), {});
+		// A's third call reuses A's session; when BILL refuses it, A signs in
+		// again as A, never taking B's session.
+		expect(sent.map((request) => request.headers.get('sessionid'))).toEqual([
+			null,
+			'sess-a1',
+			null,
+			'sess-b1',
+			'sess-a1',
+			null,
+			'sess-a2',
+		]);
+		expect(JSON.parse(String(sent[5]?.body)).username).toBe('ap@example.com');
+	});
+});
+
+describe('subscription signing keys (CodeRabbit operations.ts:553)', () => {
+	it('drops a securityKey nested anywhere in an answer or event', () => {
+		const masked = maskBillcomBankDetails({
+			id: SUBSCRIPTION_ID,
+			data: {
+				subscription: { securityKey: 'sk-nested-9f8e7d', name: 'Bill events' },
+			},
+			items: [{ securityKey: 'sk-in-list-1a2b3c' }],
+		});
+		const text = JSON.stringify(masked);
+		expect(text).not.toContain('sk-nested');
+		expect(text).not.toContain('sk-in-list');
+		expect(text).toContain('Bill events');
 	});
 });
 

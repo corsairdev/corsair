@@ -345,9 +345,9 @@ describe('requests', () => {
 		expect(
 			baseUrlOf({
 				key: KEY,
-				options: { baseUrl: 'https://bill-proxy.harborcoffee.co/' },
+				options: { baseUrl: 'https://bill-proxy.example.com/' },
 			}),
-		).toBe('https://bill-proxy.harborcoffee.co');
+		).toBe('https://bill-proxy.example.com');
 		expect(() =>
 			baseUrlOf({ key: KEY, options: { baseUrl: 'file:///etc/passwd' } }),
 		).toThrow('https URL');
@@ -355,7 +355,7 @@ describe('requests', () => {
 		expect(() =>
 			baseUrlOf({
 				key: KEY,
-				options: { baseUrl: 'http://bill-proxy.harborcoffee.co' },
+				options: { baseUrl: 'http://bill-proxy.example.com' },
 			}),
 		).toThrow('https URL');
 		expect(

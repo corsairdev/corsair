@@ -31,7 +31,7 @@ describe('rebuilt errors', () => {
 				{ method: 'GET', url: '/connect/v3/vendors' },
 				{
 					message:
-						'Duplicate of Harbor Coffee Roasters (+1 415-555-0142, (415) 555-0199, 415.555.0123, 415 555 0177); retry in 30 seconds on 2026-12-08',
+						'Duplicate of Happy Music Supplies (+1 415-555-0142, (415) 555-0199, 415.555.0123, 415 555 0177); retry in 30 seconds on 2026-12-08',
 				},
 			),
 			'key-7d1e9c',
@@ -43,7 +43,7 @@ describe('rebuilt errors', () => {
 	});
 
 	it('drops a sent value whole when it holds an email', () => {
-		const note = 'Call ap@harborcoffee.co about invoice INV-20871';
+		const note = 'Call ap@example.com about invoice INV-20871';
 		const error = withoutRequestData(
 			failed(
 				{ method: 'POST', url: '/connect/v3/vendors', body: { note } },
@@ -53,7 +53,7 @@ describe('rebuilt errors', () => {
 			'https://gateway.prod.bill.com',
 		);
 		expect(error.message).not.toContain('INV-20871');
-		expect(error.message).not.toContain('ap@harborcoffee.co');
+		expect(error.message).not.toContain('ap@example.com');
 		expect(error.message).toContain('is too long');
 	});
 
@@ -269,5 +269,55 @@ describe('selector values and deep links (Y101)', () => {
 		const checked = JSON.stringify(withoutAnyLinkCredentials(nested));
 		expect(checked).not.toContain('X-Amz-Signature');
 		expect(checked).toContain(LINKS_TOO_DEEP);
+	});
+});
+
+describe("only the vendor's exact span survives (Y117)", () => {
+	const scrubbed = (note: string, message: string, key = 'key-7d1e9c') =>
+		withoutRequestData(
+			failed(
+				{ method: 'POST', url: '/connect/v3/vendors', body: { note } },
+				{ message },
+			),
+			key,
+			'https://gateway.prod.bill.com',
+		).message;
+
+	it("redacts the rest of a sent value that holds the vendor's address", () => {
+		const note = 'Private Client support@bill.com';
+		const message = scrubbed(note, `Payee ${note} was refused.`);
+		expect(message).not.toContain('Private Client');
+		expect(message).toContain('[REDACTED]support@bill.com was refused.');
+	});
+
+	it("redacts a host that only starts with the vendor's domain", () => {
+		const note = 'Northwind.bill.com.evil.net';
+		const message = scrubbed(note, `Host ${note} is not allowed.`);
+		expect(message).not.toContain('Northwind');
+		expect(message).not.toContain('evil.net');
+		expect(message).toContain('Host [REDACTED] is not allowed.');
+	});
+
+	it("redacts a customer label before the vendor's domain", () => {
+		const message = scrubbed('Northwind', 'Use Northwind.bill.com instead.');
+		expect(message).toContain('Use [REDACTED].bill.com instead.');
+	});
+
+	it("redacts the key even inside the vendor's own host", () => {
+		const message = scrubbed(
+			'unrelated',
+			'Proxy refused https://developer.bill.com/ for this call.',
+			'developer',
+		);
+		expect(message).toContain('https://[REDACTED].bill.com/');
+	});
+
+	it("keeps role addresses only, and masks a person at the vendor's domain", () => {
+		const message = scrubbed(
+			'unrelated',
+			'Write to help@developer.bill.com, not jane.doe@bill.com.',
+		);
+		expect(message).toContain('help@developer.bill.com');
+		expect(message).not.toContain('jane.doe');
 	});
 });

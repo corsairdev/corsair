@@ -295,16 +295,24 @@ function landedWrite(
 	return {
 		landed: true,
 		status: '2xx',
-		note: `BILL answered ${id} with a 2xx, so the write is done, but the answer was ${why}. Don't send it again: read the record to check it.`,
+		note: `BILL (or a proxy in front of it) answered ${id} with a 2xx, so the write most likely went through, but the answer was ${why}. Don't send it again: read the record to check it.`,
 		answer: typeof answer === 'string' ? answer.slice(0, 2000) : answer,
 	};
 }
 
+/** An error raised before the call went out: its input was refused, or no account is connected. */
+function sentNothing(error: Error): boolean {
+	return (
+		error instanceof AuthMissingError ||
+		error.message.startsWith('Invalid input for billcom ')
+	);
+}
+
 /**
  * Y70: BILL requires a UUID4 `X-Idempotent-Key` on subscription and security key creation. One
- * is made when the caller sends none; it comes back in the answer and in every error, so a retry
- * after a timeout or an unreadable answer reuses it instead of creating a second subscription or
- * key.
+ * is made when the caller sends none; it comes back in the answer and in every error from a call
+ * that went out, so a retry after a timeout or an unreadable answer reuses it instead of creating
+ * a second subscription or key.
  */
 function withIdempotencyKey<Id extends BillcomOperationId>(
 	id: Id,
@@ -327,7 +335,9 @@ function withIdempotencyKey<Id extends BillcomOperationId>(
 			});
 			return Object.assign({}, output, { idempotencyKey: key });
 		} catch (error) {
-			if (error instanceof Error) {
+			// Only once the call went out: a refused input or a missing
+			// connection sent nothing, so there is nothing to retry.
+			if (error instanceof Error && !sentNothing(error)) {
 				error.message = `${error.message} (idempotencyKey ${key}: if BILL got the call, retry with this idempotencyKey so it is not done twice)`;
 			}
 			throw error;
@@ -519,11 +529,11 @@ export function createBillcomOperation<Id extends BillcomOperationId>(
 		// `unknown` because only the subscription routes take this field.
 		const subscriptionId = (parsedInput.data as Record<string, unknown>)
 			.subscriptionId;
-		response = await takeSecurityKey(
-			ctx,
+		// The new key is stored and taken out first; the mask then drops a
+		// `securityKey` left at any depth (CodeRabbit operations.ts:553).
+		response = maskBillcomAnswer(
 			id,
-			subscriptionId,
-			maskBillcomAnswer(id, response),
+			await takeSecurityKey(ctx, id, subscriptionId, response),
 		);
 		if (id === 'webhookSubscriptions.delete') {
 			await forgetSecurityKey(ctx, subscriptionId);

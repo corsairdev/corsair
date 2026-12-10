@@ -32,6 +32,14 @@ const BANK_OBJECTS = /bank-?account/i;
 /** Personal values masked whole wherever they appear (Y100). */
 const PERSONAL = new Set(['dateOfBirth']);
 
+/**
+ * Dropped wherever they appear: a webhook subscription's signing key. The
+ * create and rotate answers' own key is stored and taken out before the mask
+ * runs (operations.ts takeSecurityKey); one nested anywhere else never
+ * reaches the agent.
+ */
+const DROPPED = new Set(['securityKey']);
+
 const MAX_DEPTH = 12;
 
 /** What a value nested deeper than MAX_DEPTH becomes: left out, never unmasked. */
@@ -63,6 +71,7 @@ export function maskBillcomBankDetails(
 	// `unknown` because each field keeps its own type.
 	const result: Record<string, unknown> = {};
 	for (const [key, inner] of Object.entries(value)) {
+		if (DROPPED.has(key)) continue;
 		if (key === 'payload' && typeof inner === 'string') {
 			result[key] = maskJsonString(inner, depth);
 			continue;

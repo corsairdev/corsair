@@ -51,7 +51,7 @@ const BANK_ACCOUNT_CREATED = JSON.stringify({
 	},
 	'bank-account': {
 		id: 'bac01123ABC456DEF789',
-		nameOnAccount: 'Harbor Coffee Roasters',
+		nameOnAccount: 'Happy Music Supplies',
 		accountNumber: '*****2333',
 		routingNumber: '074000010',
 		archived: false,
@@ -189,7 +189,7 @@ describe('notifications through processWebhook', () => {
 				'bank-account': {
 					accountNumber: '****2333',
 					routingNumber: '****0010',
-					nameOnAccount: 'Harbor Coffee Roasters',
+					nameOnAccount: 'Happy Music Supplies',
 				},
 			},
 		});

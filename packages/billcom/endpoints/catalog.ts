@@ -1718,8 +1718,9 @@ export const billcomEndpointMeta = {
 		description: 'Get a list of payment terms for the organization.',
 	},
 	'paymentTerms.update': {
-		riskLevel: 'write',
-		description: 'Update details about an existing payment term.',
+		riskLevel: 'destructive',
+		description:
+			"Update details about an existing payment term. The term's due-date rule applies to every later bill and invoice that uses this term, so a change moves when they fall due; it needs approval.",
 	},
 	'payments.cancel': {
 		riskLevel: 'destructive',
@@ -1759,7 +1760,7 @@ export const billcomEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Void an existing payment. Void a bill payment that has started processing and cannot be canceled (with `POST /v3/payments/{paymentId}/cancel`). You can attempt to void payments made both with BILL (online) and outside BILL (offline). Void a payment made with BILL (online) In your /`POST /v3/payments/{paymentId}/void` request: * Set `paymentId` as the BILL-generated ID of the payment. The value begins with `stp`. * Set `type` as the void payment request type * Set `reason` as the reason for voiding the payment See Can I cancel or void a Payables payment? in the BILL Help Center to learn about the BILL void payment process and timing in the production environment.',
+			'Void an existing payment. Void a bill payment that has started processing and cannot be canceled (with `POST /v3/payments/{paymentId}/cancel`). You can attempt to void payments made both with BILL (online) and outside BILL (offline). Void a payment made with BILL (online) In your /`POST /v3/payments/{paymentId}/void` request: * Set `paymentId` as the BILL-generated ID of the payment. The value begins with `stp`. * Set `type` as the void payment request type * Set `reason` as the reason for voiding the payment BILL Help Center "Can I cancel or void a Payables payment?": https://help.bill.com/direct/s/article/115005898063.',
 	},
 	'receivablePayments.charge': {
 		riskLevel: 'destructive',
@@ -2086,7 +2087,7 @@ export const billcomEndpointMeta = {
 	'spend.transactions.answer3dsChallenge': {
 		riskLevel: 'destructive',
 		description:
-			'Accept or reject a transaction 3D Secure (3DS) challenge. When a transaction is created, a 3DS challenge may trigger to verify the identity of the cardholder. Use this endpoint to approve or deny the transaction. The Spend & Expense user must have the `ADMIN` user role to perform this operation. Subscribe to the `spend.three-ds-challenge.created` event to get a webhook notification when a 3DS challenge is triggered for a transaction. See Spend & Expense 3DS challenge notification payload for more information. See 3-D Secure - BILL Spend & Expense in the BILL Help Center to learn more about 3D Secure at BILL.',
+			'Accept or reject a transaction 3D Secure (3DS) challenge. When a transaction is created, a 3DS challenge may trigger to verify the identity of the cardholder. Use this endpoint to approve or deny the transaction. The Spend & Expense user must have the `ADMIN` user role to perform this operation. Subscribe to the `spend.three-ds-challenge.created` event to get a webhook notification when a 3DS challenge is triggered for a transaction. See Spend & Expense 3DS challenge notification payload for more information. BILL Help Center "3-D Secure - BILL Spend & Expense": https://help.bill.com/direct/s/article/5955655.',
 	},
 	'spend.transactions.createUploadUrl': {
 		riskLevel: 'destructive',
@@ -2126,7 +2127,7 @@ export const billcomEndpointMeta = {
 	'spend.transactions.updateCustomFields': {
 		riskLevel: 'write',
 		description:
-			'Update details about custom fields and their values applied to an existing transaction. You cannot update custom fields in a locked transaction. When a transaction is locked, `isLocked` is set as `true`. You can get information about your transactions with `GET /v3/spend/transactions` or `GET /v3/spend/transactions/{transactionId}. See Lock or unlock custom fields for a transaction in the BILL Help Center for more information.',
+			'Update details about custom fields and their values applied to an existing transaction. You cannot update custom fields in a locked transaction. When a transaction is locked, `isLocked` is set as `true`. You can get information about your transactions with `GET /v3/spend/transactions` or `GET /v3/spend/transactions/{transactionId}. BILL Help Center "Lock or unlock custom fields for a transaction": https://help.bill.com/direct/s/article/4278891.',
 	},
 	'spend.users.create': {
 		riskLevel: 'destructive',
@@ -2263,7 +2264,7 @@ export const billcomEndpointMeta = {
 	'vendors.create': {
 		riskLevel: 'destructive',
 		description:
-			'Create a new vendor. Requirements for enabling vendor payments Vendor address details are required for paying a vendor by check or for inviting the vendor to join the BILL network. * `line1` * `city` * `stateOrProvince` * `zipOrPostalCode` * `country` * `payeeName` **Note**: A vendor can be enrolled to accept virtual card payments even without being connected in the BILL network. See Virtual card FAQ in the BILL Help Center for more information. Address state/province rules for international vendors The `address.stateOrProvince` field enforces strict validation for the US, Canada, and Australia: * **United States (US)**: 2-character state code (for example, `CA`, `NY`).',
+			'Create a new vendor. Requirements for enabling vendor payments Vendor address details are required for paying a vendor by check or for inviting the vendor to join the BILL network. * `line1` * `city` * `stateOrProvince` * `zipOrPostalCode` * `country` * `payeeName` **Note**: A vendor can be enrolled to accept virtual card payments even without being connected in the BILL network. BILL Help Center "Virtual card FAQ": https://help.bill.com/direct/s/article/360021237411.',
 	},
 	'vendors.createMany': {
 		riskLevel: 'destructive',
@@ -2321,7 +2322,7 @@ export const billcomEndpointMeta = {
 	'webhookSubscriptions.create': {
 		riskLevel: 'destructive',
 		description:
-			'Create a new event subscription. You can subscribe to multiple events with a single request. You can create up to 10 webhook subscriptions per organization. BILL provides a full catalog of all the events that you can subscribe to with `GET /v3/events/catalog`. See Get events catalog in the API reference for more information. BILL guide "Webhooks": https://developer.bill.com/docs/webhooks. The one-time securityKey in the answer is stored on the connected account (it signs every notification) and removed from the answer; securityKeyStored says whether it was stored. The answer and any error carry the idempotencyKey sent (one is made when none is given): retry with it after a timeout so BILL does not act twice.',
+			'Create a new event subscription. You can subscribe to multiple events with a single request. You can create up to 10 webhook subscriptions per organization. BILL provides a full catalog of all the events that you can subscribe to with `GET /v3/events/catalog`. See Get events catalog in the API reference for more information. BILL guide "Webhooks": https://developer.bill.com/docs/webhooks. The one-time securityKey in the answer is stored on the connected account (it signs every notification) and removed from the answer; securityKeyStored says whether it was stored. The answer and any error raised after the request went out carry the idempotencyKey sent (a UUID4; one is made when none is given): retry with it after a timeout so BILL does not act twice.',
 	},
 	'webhookSubscriptions.delete': {
 		riskLevel: 'destructive',
@@ -2345,7 +2346,7 @@ export const billcomEndpointMeta = {
 	'webhookSubscriptions.rotateSecurityKey': {
 		riskLevel: 'destructive',
 		description:
-			'Create a new security key for your subscription. When you create a new subscription, a one-time `securityKey` is one of the generated values in the response. All event notifications sent to your `notificationUrl` are signed with this key using the HMAC-SHA256 algorithm. The key is sent as the `x-bill-sha-signature` header value in the notification. You can use the security key to verify all notifications sent to you. It is good practice to keep the security key for your subscription updated in a timely manner. You can use this endpoint to generate a new security key based on your desired frequency. BILL guide "Webhooks": https://developer.bill.com/docs/webhooks. The one-time securityKey in the answer is stored on the connected account (it signs every notification) and removed from the answer; securityKeyStored says whether it was stored. The answer and any error carry the idempotencyKey sent (one is made when none is given): retry with it after a timeout so BILL does not act twice.',
+			'Create a new security key for your subscription. When you create a new subscription, a one-time `securityKey` is one of the generated values in the response. All event notifications sent to your `notificationUrl` are signed with this key using the HMAC-SHA256 algorithm. The key is sent as the `x-bill-sha-signature` header value in the notification. You can use the security key to verify all notifications sent to you. It is good practice to keep the security key for your subscription updated in a timely manner. You can use this endpoint to generate a new security key based on your desired frequency. BILL guide "Webhooks": https://developer.bill.com/docs/webhooks. The one-time securityKey in the answer is stored on the connected account (it signs every notification) and removed from the answer; securityKeyStored says whether it was stored. The answer and any error raised after the request went out carry the idempotencyKey sent (a UUID4; one is made when none is given): retry with it after a timeout so BILL does not act twice.',
 	},
 	'webhookSubscriptions.sendTest': {
 		riskLevel: 'write',

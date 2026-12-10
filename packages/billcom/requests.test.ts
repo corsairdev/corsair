@@ -67,10 +67,10 @@ const ATTACHMENT_UPLOADED = {
 };
 const DOCUMENT_UPLOADED = { uploadId: '{document_upload_id}' };
 
-const PDF = '%PDF-1.7 W-9 Harbor Coffee Roasters';
+const PDF = '%PDF-1.7 W-9 Happy Music Supplies';
 const FILE = {
 	base64: Buffer.from(PDF).toString('base64'),
-	filename: 'w9-harbor-coffee.pdf',
+	filename: 'w9-happy-music-supplies.pdf',
 	contentType: 'application/pdf',
 };
 
@@ -78,30 +78,33 @@ describe('file uploads (raw bytes, name in the query)', () => {
 	it.each([
 		[
 			'attachments.uploadForVendor',
-			{ vendorId: '00901ZTKAMYJXLRP3gd4', name: 'w9-harbor-coffee.pdf' },
-			`${GATEWAY}/attachments/vendors/00901ZTKAMYJXLRP3gd4?name=w9-harbor-coffee.pdf`,
+			{ vendorId: '00901ZTKAMYJXLRP3gd4', name: 'w9-happy-music-supplies.pdf' },
+			`${GATEWAY}/attachments/vendors/00901ZTKAMYJXLRP3gd4?name=w9-happy-music-supplies.pdf`,
 			ATTACHMENT_UPLOADED,
 		],
 		[
 			'attachments.uploadForCustomer',
-			{ customerId: '0cu01QZKWRXTLPJM7h2d', name: 'w9-harbor-coffee.pdf' },
-			`${GATEWAY}/attachments/customers/0cu01QZKWRXTLPJM7h2d?name=w9-harbor-coffee.pdf`,
+			{
+				customerId: '0cu01QZKWRXTLPJM7h2d',
+				name: 'w9-happy-music-supplies.pdf',
+			},
+			`${GATEWAY}/attachments/customers/0cu01QZKWRXTLPJM7h2d?name=w9-happy-music-supplies.pdf`,
 			ATTACHMENT_UPLOADED,
 		],
 		[
 			'attachments.uploadForInvoice',
 			{
 				invoiceId: '00e01JNHWMHHHZIJ3k8s',
-				name: 'w9-harbor-coffee.pdf',
+				name: 'w9-happy-music-supplies.pdf',
 				replaceInvoicePdf: true,
 			},
-			`${GATEWAY}/attachments/invoices/00e01JNHWMHHHZIJ3k8s?name=w9-harbor-coffee.pdf&replaceInvoicePdf=true`,
+			`${GATEWAY}/attachments/invoices/00e01JNHWMHHHZIJ3k8s?name=w9-happy-music-supplies.pdf&replaceInvoicePdf=true`,
 			ATTACHMENT_UPLOADED,
 		],
 		[
 			'documents.uploadForBill',
-			{ billId: '00n01JNHWMHHHZIJ0e27', name: 'w9-harbor-coffee.pdf' },
-			`${GATEWAY}/documents/bills/00n01JNHWMHHHZIJ0e27?name=w9-harbor-coffee.pdf`,
+			{ billId: '00n01JNHWMHHHZIJ0e27', name: 'w9-happy-music-supplies.pdf' },
+			`${GATEWAY}/documents/bills/00n01JNHWMHHHZIJ0e27?name=w9-happy-music-supplies.pdf`,
 			DOCUMENT_UPLOADED,
 		],
 	] as const)('%s posts the file bytes', async (id, args, url, answer) => {
@@ -151,10 +154,10 @@ describe('bodies that are a list or a nested object', () => {
 
 	it('creates vendors in bulk with the items list as the body', async () => {
 		respond({
-			vendors: [{ id: '00901ZTKAMYJXLRP3gd4', name: 'Harbor Coffee Roasters' }],
+			vendors: [{ id: '00901ZTKAMYJXLRP3gd4', name: 'Happy Music Supplies' }],
 		});
 		const vendor = {
-			name: 'Harbor Coffee Roasters',
+			name: 'Happy Music Supplies',
 			address: {
 				line1: '113 Salinas Court',
 				city: 'Palo Alto',
@@ -177,7 +180,7 @@ describe('bodies that are a list or a nested object', () => {
 			createBillcomOperation('vendors.createMany')(context(), {
 				items: [
 					{
-						name: 'Harbor Coffee Roasters',
+						name: 'Happy Music Supplies',
 						address: {
 							line1: '113 Salinas Court',
 							city: 'Palo Alto',
@@ -408,7 +411,7 @@ it("leaves a receipt's presigned upload URL out of a transaction read (Y20, Y32)
 		receipts: [
 			{
 				url: 'https://bill-receipts.s3.amazonaws.com/upload/3b8f2c1e?X-Amz-Signature=5d1c',
-				filename: 'harbor-coffee-receipt.jpg',
+				filename: 'receipt-1042.png',
 				uuid: '9ddf9db2-210c-45cc-a5b8-c25f3f741721',
 			},
 		],
@@ -422,7 +425,7 @@ it("leaves a receipt's presigned upload URL out of a transaction read (Y20, Y32)
 	);
 	expect(transaction.receipts).toEqual([
 		{
-			filename: 'harbor-coffee-receipt.jpg',
+			filename: 'receipt-1042.png',
 			uuid: '9ddf9db2-210c-45cc-a5b8-c25f3f741721',
 		},
 	]);

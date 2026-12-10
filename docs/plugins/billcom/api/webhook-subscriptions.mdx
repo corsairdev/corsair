@@ -12,7 +12,7 @@ Part of the [BILL API reference](/plugins/billcom/api), which lists every operat
 
 `webhookSubscriptions.create`
 
-Create a new event subscription. You can subscribe to multiple events with a single request. You can create up to 10 webhook subscriptions per organization. BILL provides a full catalog of all the events that you can subscribe to with `GET /v3/events/catalog`. See Get events catalog in the API reference for more information. BILL guide "Webhooks": https://developer.bill.com/docs/webhooks. The one-time securityKey in the answer is stored on the connected account (it signs every notification) and removed from the answer; securityKeyStored says whether it was stored. The answer and any error carry the idempotencyKey sent (one is made when none is given): retry with it after a timeout so BILL does not act twice.
+Create a new event subscription. You can subscribe to multiple events with a single request. You can create up to 10 webhook subscriptions per organization. BILL provides a full catalog of all the events that you can subscribe to with `GET /v3/events/catalog`. See Get events catalog in the API reference for more information. BILL guide "Webhooks": https://developer.bill.com/docs/webhooks. The one-time securityKey in the answer is stored on the connected account (it signs every notification) and removed from the answer; securityKeyStored says whether it was stored. The answer and any error raised after the request went out carry the idempotencyKey sent (a UUID4; one is made when none is given): retry with it after a timeout so BILL does not act twice.
 
 **Risk:** `destructive`
 
@@ -21,7 +21,7 @@ await corsair.billcom.api.webhookSubscriptions.create({
 	name: 'Bill events',
 	status: { enabled: true },
 	events: [{ type: 'bill.created', version: '1' }, { type: 'bill.updated', version: '1' }, { type: 'bill.archived', version: '1' }],
-	notificationUrl: 'https://hooks.harborcoffee.co/billcom',
+	notificationUrl: 'https://example.com/billmanagement',
 });
 ```
 
@@ -29,7 +29,7 @@ await corsair.billcom.api.webhookSubscriptions.create({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `idempotencyKey` | `string` | No | Idempotency key. The key must be in the UUID4 format. |
+| `idempotencyKey` | `string` | No | Idempotency key. The key must be in the UUID4 format (Corsair makes one when left out). |
 | `product` | `ap_ar \| spend` | No | Corsair only, not sent to BILL: which events this call is for. `ap_ar` (AP/AR events) signs in with the developer key; `spend` (Spend & Expense events) sends the Spend & Expense API token. Left out: taken from the event types in the body, else the sign-in when one is stored, else the token. |
 | `name` | `string` | Yes | Subscription name |
 | `status` | `object` | Yes | Subscription status information |
@@ -266,7 +266,7 @@ await corsair.billcom.api.webhookSubscriptions.replace({
 	name: 'Bill events',
 	status: { enabled: true },
 	events: [{ type: 'bill.created', version: '1' }, { type: 'bill.updated', version: '1' }, { type: 'bill.archived', version: '1' }],
-	notificationUrl: 'https://hooks.harborcoffee.co/billcom',
+	notificationUrl: 'https://example.com/billmanagement',
 });
 ```
 
@@ -349,7 +349,7 @@ await corsair.billcom.api.webhookSubscriptions.replace({
 
 `webhookSubscriptions.rotateSecurityKey`
 
-Create a new security key for your subscription. When you create a new subscription, a one-time `securityKey` is one of the generated values in the response. All event notifications sent to your `notificationUrl` are signed with this key using the HMAC-SHA256 algorithm. The key is sent as the `x-bill-sha-signature` header value in the notification. You can use the security key to verify all notifications sent to you. It is good practice to keep the security key for your subscription updated in a timely manner. You can use this endpoint to generate a new security key based on your desired frequency. BILL guide "Webhooks": https://developer.bill.com/docs/webhooks. The one-time securityKey in the answer is stored on the connected account (it signs every notification) and removed from the answer; securityKeyStored says whether it was stored. The answer and any error carry the idempotencyKey sent (one is made when none is given): retry with it after a timeout so BILL does not act twice.
+Create a new security key for your subscription. When you create a new subscription, a one-time `securityKey` is one of the generated values in the response. All event notifications sent to your `notificationUrl` are signed with this key using the HMAC-SHA256 algorithm. The key is sent as the `x-bill-sha-signature` header value in the notification. You can use the security key to verify all notifications sent to you. It is good practice to keep the security key for your subscription updated in a timely manner. You can use this endpoint to generate a new security key based on your desired frequency. BILL guide "Webhooks": https://developer.bill.com/docs/webhooks. The one-time securityKey in the answer is stored on the connected account (it signs every notification) and removed from the answer; securityKeyStored says whether it was stored. The answer and any error raised after the request went out carry the idempotencyKey sent (a UUID4; one is made when none is given): retry with it after a timeout so BILL does not act twice.
 
 **Risk:** `destructive`
 
@@ -361,7 +361,7 @@ await corsair.billcom.api.webhookSubscriptions.rotateSecurityKey({ subscriptionI
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `idempotencyKey` | `string` | No | Idempotency key. The key must be in the UUID4 format. |
+| `idempotencyKey` | `string` | No | Idempotency key. The key must be in the UUID4 format (Corsair makes one when left out). |
 | `subscriptionId` | `string` | Yes | BILL-generated ID of the subscription |
 | `product` | `ap_ar \| spend` | No | Corsair only, not sent to BILL: which events this call is for. `ap_ar` (AP/AR events) signs in with the developer key; `spend` (Spend & Expense events) sends the Spend & Expense API token. Left out: taken from the event types in the body, else the sign-in when one is stored, else the token. |
 
