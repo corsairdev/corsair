@@ -1,4 +1,5 @@
 import { createCorsair } from 'corsair/core';
+import type { FileOutput } from 'corsair/http';
 import { ApiError, downloadPublicFile } from 'corsair/http';
 import { createClearoutOperation } from './endpoints';
 import { errorHandlers } from './error-handlers';
@@ -268,9 +269,14 @@ it.each([
 				),
 			);
 		const lists = kind === 'finder' ? api.finderLists : api.verificationLists;
-		await expect(
-			lists.download({ list_id: '5d076c8e3b53f9b0f3cf6abb' }),
-		).resolves.toMatchObject({ byteLength: 3, contentType: 'text/csv' });
+		const result: FileOutput = await lists.download({
+			list_id: '5d076c8e3b53f9b0f3cf6abb',
+		});
+		expect(result).toMatchObject({
+			byteLength: 3,
+			contentType: 'text/csv',
+			text: 'a,b',
+		});
 		expect(downloadPublicFile).toHaveBeenCalledWith(data.url, {
 			maxBytes: 16777216,
 			timeoutMs: 60000,

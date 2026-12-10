@@ -924,10 +924,7 @@ export type ClearoutOperationOutputs = {
 	'finderLists.delete':
 		| ClearoutBulkSuccessResponseType
 		| ClearoutBulkFailureListNotAvailableResponseType;
-	'finderLists.download':
-		| ClearoutBulkFinderResultDownloadSuccessResponseType
-		| ClearoutBulkFinderResultDownloadFailureResponseType
-		| ClearoutBulkFinderResultDownloadResultFileExpiredResponseType;
+	'finderLists.download': FileOutput;
 	'finderLists.getStatus':
 		| ClearoutBulkEmailFinderProgressStatusSuccessResponseType
 		| ClearoutBulkEmailFinderProgressStatusFailureResponseType;
@@ -943,10 +940,7 @@ export type ClearoutOperationOutputs = {
 	'verificationLists.delete':
 		| ClearoutBulkSuccessResponseType
 		| ClearoutBulkFailureListNotAvailableResponseType;
-	'verificationLists.download':
-		| ClearoutBulkVerifyResultDownloadSuccessResponseType
-		| ClearoutBulkVerifyResultDownloadFailureResponseType
-		| ClearoutBulkVerifyResultDownloadResultFileExpiredResponseType;
+	'verificationLists.download': FileOutput;
 	'verificationLists.getStatus':
 		| ClearoutBulkVerifyProgressStatusSuccessResponseType
 		| ClearoutBulkVerifyProgressStatusFailureResponseType
