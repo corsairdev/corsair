@@ -31,7 +31,7 @@ export function CopyPromptButton({
 				void copy();
 			}}
 			className={cn(
-				'inline-flex shrink-0 items-center gap-1.5 rounded-md bg-[#1c1c1c] px-3 py-1.5 text-[13px] font-medium text-white transition-colors hover:bg-[#333] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4a38f5]',
+				'inline-flex shrink-0 items-center gap-1.5 rounded-md bg-foreground px-3 py-1.5 text-[13px] font-medium text-background transition-colors hover:bg-foreground/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
 				className,
 			)}
 		>
