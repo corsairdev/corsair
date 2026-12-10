@@ -754,22 +754,13 @@ function fieldNames(): Set<string> {
 }
 
 /**
- * Y101b: a selector value the vendor may quote back. Each token must name a
- * field: a property in this plugin's schemas, or a word in the selector
- * field's own description. A single word a caller pasted there ("Rivera") is
- * not one, so it is scrubbed.
+ * Y101b: a selector value the vendor may quote back. Each token must be a
+ * property name in this plugin's schemas; a word a caller pasted there
+ * ("Rivera", or "Both" from a description's prose) is not, so it is scrubbed
+ * (CodeRabbit openapi-schema.ts:768).
  */
-function namesFields(value: string, options: OpenApiDocument[]): boolean {
+function namesFields(value: string): boolean {
 	if (!SELECTOR_VALUE.test(value)) return false;
-	const described = new Set(
-		options
-			.flatMap((option) =>
-				typeof option.description === 'string'
-					? (option.description.match(/[A-Za-z_][\w$]*/g) ?? [])
-					: [],
-			)
-			.map((word) => word.toLowerCase()),
-	);
 	const known = fieldNames();
 	return value.split(',').every((part) =>
 		part
@@ -779,7 +770,7 @@ function namesFields(value: string, options: OpenApiDocument[]): boolean {
 			.split('.')
 			.every((segment) => {
 				const word = segment.toLowerCase();
-				return known.has(word) || described.has(word);
+				return known.has(word);
 			}),
 	);
 }
@@ -815,7 +806,7 @@ export function plainSentValues(
 				(Array.isArray(option.enum) && option.enum.includes(value)) ||
 				option.const === value,
 		);
-		if (listed || (fieldName && namesFields(value, options))) return [value];
+		if (listed || (fieldName && namesFields(value))) return [value];
 		others.add(value);
 		return [];
 	}
@@ -827,9 +818,7 @@ export function plainSentValues(
 		// A joined list goes out as one query value.
 		if (
 			fieldName &&
-			value.every(
-				(item) => typeof item === 'string' && namesFields(item, options),
-			)
+			value.every((item) => typeof item === 'string' && namesFields(item))
 		) {
 			found.push(value.join(','));
 		}

@@ -88,11 +88,13 @@ function tokenErrorReason(
 		(part): part is string => typeof part === 'string' && part.trim() !== '',
 	);
 	if (parts.length === 0) return undefined;
-	let reason = parts.join(': ').slice(0, 300);
+	// Redacted before the length cap: cut first, a secret across the cut would
+	// leave its first characters behind (CodeRabbit tipalti auth.ts:122).
+	let reason = parts.join(': ');
 	for (const value of [credential.clientSecret, credential.clientId]) {
 		if (value) reason = reason.split(value).join('[REDACTED]');
 	}
-	return reason;
+	return reason.slice(0, 300);
 }
 
 /**
@@ -292,7 +294,7 @@ async function signIn(credential: BillcomSignIn): Promise<string> {
 		const first = errors.success ? errors.data[0] : undefined;
 		const code = first?.code;
 		// BILL's reason (`BDC_1101: ...`), without the sign-in values.
-		let reason = [code, first?.message?.slice(0, 300)]
+		let reason = [code, first?.message]
 			.filter((part) => part !== undefined && part !== '')
 			.join(': ');
 		for (const value of [
@@ -302,6 +304,8 @@ async function signIn(credential: BillcomSignIn): Promise<string> {
 		]) {
 			if (value) reason = reason.split(value).join('[REDACTED]');
 		}
+		// Capped after redaction, so no secret is cut in half.
+		reason = reason.slice(0, 300);
 		const why = reason ? `: ${reason}` : '';
 		// BDC_1101 wrong username/password, BDC_1102 wrong developer key: ask the
 		// account to connect again. BDC_1144: the hourly sign-in limit (200).

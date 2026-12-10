@@ -80,7 +80,16 @@ export function maskBillcomBankDetails(
 			continue;
 		}
 		if (key === 'receipts' && Array.isArray(inner)) {
-			result[key] = inner.map(withoutReceiptUrl);
+			// Each receipt is masked too after its url goes, so a securityKey (or a
+			// bank number) in one is dropped like anywhere else (CodeRabbit mask.ts:83).
+			result[key] = inner.map((receipt) =>
+				maskBillcomBankDetails(
+					withoutReceiptUrl(receipt),
+					false,
+					depth + 2,
+					everywhere,
+				),
+			);
 			continue;
 		}
 		if (typeof inner === 'string' && PERSONAL.has(key)) {

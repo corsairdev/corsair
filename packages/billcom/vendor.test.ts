@@ -200,6 +200,32 @@ describe('OAuth client credentials (Get started with BILL OAuth)', () => {
 		);
 		expect(sent[0]?.url).toBe('https://auth.bill.com/authx/token');
 	});
+
+	it('redacts the client secret before cutting a long reason (CodeRabbit tipalti auth.ts:122)', async () => {
+		// The secret starts at character 290, across the 300-character cap.
+		respond([
+			[
+				401,
+				{
+					message: `AUTHX-102 invalid_client, details=${'x'.repeat(255)} cs-cut-secret-4b7e1d9c refused`,
+				},
+			],
+		]);
+		const refused = keyBuilder(
+			{
+				tenantId: 'oauth-cut',
+				meteredOperationId: 'vendors.list',
+				keys: keysOf({
+					api_key: 'cs-cut-secret-4b7e1d9c',
+					client_id: CLIENT_ID,
+				}),
+			},
+			'endpoint',
+		).catch((caught: unknown) => caught);
+		const message = String(((await refused) as Error).message);
+		expect(message).toContain('[REDACTED]');
+		expect(message).not.toContain('cs-cut-sec');
+	});
 });
 
 describe('writes and deletes', () => {
@@ -1240,6 +1266,24 @@ describe('subscription signing keys (CodeRabbit operations.ts:553)', () => {
 		expect(text).not.toContain('sk-nested');
 		expect(text).not.toContain('sk-in-list');
 		expect(text).toContain('Bill events');
+	});
+
+	it('drops a securityKey inside a receipt (CodeRabbit mask.ts:83)', () => {
+		const text = JSON.stringify(
+			maskBillcomBankDetails({
+				receipts: [
+					{
+						uuid: 'rcpt-1042',
+						filename: 'receipt-1042.png',
+						url: 'https://uploads.example.com/receipt-1042.png?X-Amz-Signature=abc',
+						securityKey: 'sk-receipt-1a2b3c',
+					},
+				],
+			}),
+		);
+		expect(text).not.toContain('sk-receipt');
+		expect(text).not.toContain('X-Amz-Signature');
+		expect(text).toContain('receipt-1042.png');
 	});
 });
 

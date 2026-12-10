@@ -4,6 +4,7 @@ import {
 	billcomRetryWaitMs,
 	withoutRequestData,
 } from './client';
+import { billcomOperations } from './endpoints/manifest';
 import { plainSentValues } from './endpoints/openapi-schema';
 import { LINKS_TOO_DEEP, withoutAnyLinkCredentials } from './links';
 
@@ -240,27 +241,37 @@ describe('selector values and deep links (Y101)', () => {
 	const schema = {
 		type: 'object',
 		properties: {
-			include: {
-				type: 'string',
-				description: 'Lines, Details, createdAt or dueDate.',
-			},
+			include: { type: 'string', description: 'Both, or dueDate.' },
 			customerName: { type: 'string' },
 		},
 	};
 
 	it('scrubs a single word under a selector key that names no field (Y101b)', () => {
 		expect(plainSentValues(schema, { include: 'Rivera' })).toEqual([]);
-		expect(plainSentValues(schema, { include: 'Lines,Rivera' })).toEqual([]);
-		expect(plainSentValues(schema, { include: 'Lines' })).toEqual(['Lines']);
+		expect(plainSentValues(schema, { include: 'dueDate,Rivera' })).toEqual([]);
+		expect(plainSentValues(schema, { include: 'dueDate' })).toEqual([
+			'dueDate',
+		]);
+		// A word of the description's prose is not a field name.
+		expect(plainSentValues(schema, { include: 'Both' })).toEqual([]);
+	});
+
+	it("scrubs `Both` sent as accountingClasses.list's sort (real manifest)", () => {
+		const input = billcomOperations.find(
+			(operation) => operation.id === 'accountingClasses.list',
+		)?.input;
+		expect(JSON.stringify(input)).toContain('Both');
+		expect(plainSentValues(input, { sort: 'Both' })).toEqual([]);
+		expect(plainSentValues(input, { sort: 'name:asc' })).toEqual(['name:asc']);
 	});
 
 	it('keeps field names sent under a selector key, and scrubs free text there', () => {
-		expect(plainSentValues(schema, { include: 'Lines,Details' })).toEqual([
-			'Lines,Details',
+		expect(plainSentValues(schema, { include: 'dueDate,name' })).toEqual([
+			'dueDate,name',
 		]);
 		expect(
-			plainSentValues(schema, { include: '-createdAt,dueDate:asc' }),
-		).toEqual(['-createdAt,dueDate:asc']);
+			plainSentValues(schema, { include: '-createdTime,dueDate:asc' }),
+		).toEqual(['-createdTime,dueDate:asc']);
 		expect(plainSentValues(schema, { include: 'Dana Rivera' })).toEqual([]);
 	});
 
