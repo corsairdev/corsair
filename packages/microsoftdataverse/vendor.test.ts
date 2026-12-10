@@ -1754,3 +1754,99 @@ describe('access, secrets and limits (review 5)', () => {
 		).rejects.toThrow('records.list');
 	});
 });
+
+describe('review 6 rules (Y63, Y101, Y105, Y106)', () => {
+	it('masks secret-named columns and signed URL parameters in a row, and keeps the rest (Y101)', async () => {
+		respond([
+			[
+				200,
+				{
+					'@odata.etag': 'W/"536530"',
+					name: 'Partner feed',
+					msdyn_apikey: 'k3y-7d1c9e2a0b4f',
+					msdyn_feedurl:
+						'https://feeds.contoso.com/v1/events?code=Xk29fQpL7mZ0aWv3&format=json',
+					websiteurl: 'https://www.contoso.com/about',
+				},
+			],
+		]);
+		await expect(
+			run('records.get', {
+				entitySet: 'msdyn_partnerfeeds',
+				id: '7f0c8d3e-5a1b-4c2d-9e8f-0a1b2c3d4e5f',
+			}),
+		).resolves.toEqual({
+			'@odata.etag': 'W/"536530"',
+			name: 'Partner feed',
+			msdyn_apikey: '[REDACTED]',
+			msdyn_feedurl:
+				'https://feeds.contoso.com/v1/events?code=[REDACTED]&format=json',
+			websiteurl: 'https://www.contoso.com/about',
+		});
+	});
+
+	it('reports an empty 2xx as success, on a read and on a write (Y105)', async () => {
+		respond([[200, undefined]]);
+		await expect(
+			run('records.get', {
+				entitySet: 'accounts',
+				id: '7f0c8d3e-5a1b-4c2d-9e8f-0a1b2c3d4e5f',
+			}),
+		).resolves.toEqual({ success: true });
+		respond([[201, undefined]]);
+		await expect(
+			run('records.create', {
+				entitySet: 'accounts',
+				record: { name: 'Fourth Coffee' },
+			}),
+		).resolves.toEqual({ success: true });
+	});
+
+	it('leaves the reason whole when a sent value has no letter or digit (Y106)', async () => {
+		const message =
+			"Account name ' - ' is not valid - city '   ' unknown, code ', ,' (tier 2 - 3)";
+		respond([[400, { error: { code: '0x80040203', message } }]]);
+		const error = (await run('records.create', {
+			entitySet: 'accounts',
+			record: { name: ' - ', address1_city: '   ', accountnumber: ', ,' },
+		}).catch((caught: unknown) => caught)) as ApiError;
+		expect(error.message).toBe(`Dataverse 400: 0x80040203 ${message}`);
+	});
+
+	it('drops the cached token after a 401, and gives core a refresh that mints a new one (Y63)', async () => {
+		const stored: Stored = {
+			api_key: CLIENT_SECRET,
+			client_id: CLIENT_ID,
+			directory_id: DIRECTORY,
+			environment_url: ORIGIN,
+			organization_id: ORG_ID,
+		};
+		const build = keyBuilderOf(microsoftdataverse());
+		const ctx: Record<string, unknown> = keysOf(stored, 'harbor');
+		respond([
+			[200, { ...tokenAnswer, access_token: 'first-token-aaaa' }],
+			[
+				401,
+				{
+					error: {
+						code: '0x80072560',
+						message: 'The user is not a member of the organization.',
+					},
+				},
+			],
+			[200, { ...tokenAnswer, access_token: 'second-token-bbbb' }],
+			[200, { ...tokenAnswer, access_token: 'third-token-cccc' }],
+		]);
+		const first = await build(ctx, 'endpoint');
+		expect(first).toBe('first-token-aaaa');
+		await expect(
+			createDataverseOperation('records.list')(
+				{ ...context(), key: first } as MicrosoftDataverseContext,
+				{ entitySet: 'accounts' } as never,
+			),
+		).rejects.toThrow('Dataverse 401');
+		await expect(build(ctx, 'endpoint')).resolves.toBe('second-token-bbbb');
+		const refresh = ctx._refreshAuth as () => Promise<string>;
+		await expect(refresh()).resolves.toBe('third-token-cccc');
+	});
+});

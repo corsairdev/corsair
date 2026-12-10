@@ -6,6 +6,8 @@ import type {
 	RateLimitConfig,
 } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
+import { forgetDataverseToken } from './auth';
+import { isScrubbable } from './credentials';
 
 /**
  * The Dataverse Web API (learn.microsoft.com/power-apps/developer/data-platform/webapi/overview):
@@ -221,6 +223,11 @@ export async function makeDataverseRequest(
 				await new Promise((done) => setTimeout(done, wait));
 				continue;
 			}
+			// A token Dataverse refuses (revoked, a rotated secret) is dropped, so
+			// the next call signs in again (Y63).
+			if (error instanceof ApiError && error.status === 401) {
+				forgetDataverseToken(ctx.key);
+			}
 			if (error instanceof ApiError) {
 				throw withoutRequestData(error, {
 					key: ctx.key,
@@ -353,7 +360,7 @@ export function withoutRequestData(
 	const sent: SentString[] = [
 		...(input.key ? [{ text: input.key, wholeWord: false }] : []),
 		...(input.sensitive ?? [])
-			.filter((text) => text.length >= MIN_SCRUB_LENGTH)
+			.filter((text) => text.length >= MIN_SCRUB_LENGTH && isScrubbable(text))
 			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubSent(withoutAnnotations(error.body), sent);
@@ -538,8 +545,9 @@ function scrubText(text: string, sent: readonly SentString[]): string {
 		}
 	}
 	for (const item of sent) {
-		// An empty string matches everywhere and never advances the search (Y91).
-		if (!item.text) continue;
+		// A value with no letter or digit (an empty string, a space, `-`) matches
+		// all over the reason and garbles it (Y91, Y106).
+		if (!isScrubbable(item.text)) continue;
 		if (item.wholeWord) {
 			const pattern = new RegExp(
 				`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,
@@ -610,7 +618,7 @@ function scrubSent(
 export function leafValues(value: unknown, depth = 0, key = ''): string[] {
 	if (depth > 32 || value === null || value === undefined) return [];
 	if (key === '@odata.type' || key.endsWith('@odata.bind')) return [];
-	if (typeof value === 'string') return value.length > 0 ? [value] : [];
+	if (typeof value === 'string') return isScrubbable(value) ? [value] : [];
 	if (Array.isArray(value)) {
 		return value.flatMap((item) => leafValues(item, depth + 1, key));
 	}

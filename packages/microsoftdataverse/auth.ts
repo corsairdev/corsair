@@ -207,21 +207,43 @@ async function mint(credential: DataverseAppCredential): Promise<Token> {
 	};
 }
 
+/** Every resolver's way to drop a token Dataverse refused (`forgetDataverseToken`). */
+const forgetters = new Set<(accessToken: string) => void>();
+
+/**
+ * Drops a token Dataverse answered 401 to (revoked, a rotated secret), so the
+ * next call mints a new one instead of reusing it until it expires (Y63).
+ */
+export function forgetDataverseToken(accessToken: string): void {
+	for (const drop of forgetters) drop(accessToken);
+}
+
 /**
  * Keeps one app-only token per tenant and mints a new one five minutes before
- * it expires, or when the environment, directory, client id or secret
- * changes. Concurrent calls share one token request; a failed one is removed,
- * so a later call tries again.
+ * it expires, when the environment, directory, client id or secret changes,
+ * when Dataverse refused it (`forgetDataverseToken`), or when `fresh` asks
+ * for one (core's one-time refresh after a 401). Concurrent calls share one
+ * token request; a failed one is removed, so a later call tries again.
  */
 export function createDataverseTokenResolver() {
 	const cache = new Map<
 		string,
 		{ credential: DataverseAppCredential; next: Promise<Token> }
 	>();
+	/** Which tenant a minted token belongs to, to drop it when Dataverse refuses it. */
+	const tenantOf = new Map<string, string>();
+	forgetters.add((accessToken) => {
+		const tenant = tenantOf.get(accessToken);
+		if (tenant === undefined) return;
+		tenantOf.delete(accessToken);
+		cache.delete(tenant);
+	});
 	return async function resolve(
 		tenant: string,
 		credential: DataverseAppCredential,
+		fresh = false,
 	): Promise<string> {
+		if (fresh) cache.delete(tenant);
 		for (;;) {
 			const cached = cache.get(tenant);
 			if (cached && sameCredential(cached.credential, credential)) {
@@ -239,7 +261,13 @@ export function createDataverseTokenResolver() {
 				if (oldest !== undefined) cache.delete(oldest);
 			}
 			try {
-				return (await entry.next).accessToken;
+				const { accessToken } = await entry.next;
+				tenantOf.set(accessToken, tenant);
+				if (tenantOf.size > MAX_CACHED_TENANTS) {
+					const oldest = tenantOf.keys().next().value;
+					if (oldest !== undefined) tenantOf.delete(oldest);
+				}
+				return accessToken;
 			} catch (error) {
 				if (cache.get(tenant) === entry) cache.delete(tenant);
 				throw error;

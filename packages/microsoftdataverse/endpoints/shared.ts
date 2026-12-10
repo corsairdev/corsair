@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { DATAVERSE_API_PATH } from '../auth';
+import { redactCredentials } from '../credentials';
 
 /**
  * A table, entity set, column or navigation property name. Dataverse names
@@ -330,23 +331,18 @@ const STORED_SECRET = new Set([
 	'connectionstring',
 ]);
 
-/** The answer with every stored credential replaced by `[REDACTED]`; the rest unchanged. */
+/**
+ * The answer with every credential replaced by `[REDACTED]`, the rest
+ * unchanged: the stored columns above (and their formatted-value
+ * annotations), plus what the shared rules find (`credentials.ts`, Y101):
+ * secret key names (`msdyn_apikey`), the credential entries of any headers
+ * map, and signed URL parameters (`sig`, `code`, `token`).
+ */
 // `unknown` because the answer is untrusted JSON until its schema parses it.
-export function withoutStoredSecrets(value: unknown, depth = 0): unknown {
-	if (depth > 64 || typeof value !== 'object' || value === null) return value;
-	if (Array.isArray(value)) {
-		return value.map((item) => withoutStoredSecrets(item, depth + 1));
-	}
-	// `unknown` because each field keeps its own type.
-	const result: Record<string, unknown> = {};
-	for (const [key, inner] of Object.entries(value)) {
-		const column = key.split('@')[0]?.toLowerCase() ?? '';
-		result[key] =
-			STORED_SECRET.has(column) && typeof inner === 'string'
-				? '[REDACTED]'
-				: withoutStoredSecrets(inner, depth + 1);
-	}
-	return result;
+export function withoutStoredSecrets(value: unknown): unknown {
+	return redactCredentials(value, undefined, {
+		secret: (key) => STORED_SECRET.has(key.split('@')[0]?.toLowerCase() ?? ''),
+	});
 }
 
 export function refuseOptIn(

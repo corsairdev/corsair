@@ -12,7 +12,7 @@ import {
 import type { MicrosoftDataverseContext } from '../index';
 import type { DataverseOperationId } from './definitions';
 import { DATAVERSE_UPLOAD_MAX_BYTES, dataverseOperations } from './definitions';
-import { withoutStoredSecrets } from './shared';
+import { EmptySchema, withoutStoredSecrets } from './shared';
 
 export type DataverseOperationInputs = {
 	[Id in DataverseOperationId]: z.input<
@@ -220,9 +220,14 @@ export function createDataverseOperation<Id extends DataverseOperationId>(
 		// Stored credentials never leave an answer, rows reached by `$expand` included (Y84).
 		if (operation.response !== 'file')
 			response = withoutStoredSecrets(response);
-		let output = operation.output.safeParse(response);
+		// Every route takes the empty answer's shape too (Y105).
+		const outputSchema =
+			operation.response === 'file'
+				? operation.output
+				: operation.output.or(EmptySchema);
+		let output = outputSchema.safeParse(response);
 		if (!output.success && request.method !== 'GET') {
-			output = operation.output.safeParse(
+			output = outputSchema.safeParse(
 				landed(
 					answer,
 					new Error(
@@ -255,6 +260,8 @@ function shapeAnswer(
 	kind: (typeof dataverseOperations)[DataverseOperationId]['response'],
 	answer: unknown,
 ): unknown {
+	// An empty 2xx is success, on a read too: nothing to parse, nothing failed (Y105).
+	if (kind !== 'file' && isEmptyAnswer(answer)) return { success: true };
 	let response: unknown;
 	{
 		switch (kind) {

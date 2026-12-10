@@ -250,12 +250,16 @@ export function microsoftdataverse<
 				if (!clientSecret || !clientId || !directoryId) {
 					throw new AuthMissingError('microsoftdataverse', 'api_key');
 				}
-				token = await resolveToken(tenant, {
+				const credential = {
 					environmentOrigin: origin,
 					directoryId,
 					clientId,
 					clientSecret,
-				});
+				};
+				// Core's one-time refresh after a 401 on a read mints a new token (Y63).
+				(ctx as Record<string, unknown>)._refreshAuth = () =>
+					resolveToken(tenant, credential, true);
+				token = await resolveToken(tenant, credential);
 			}
 			await learnOrganization(tenant, ctx, origin, token);
 			return token;
