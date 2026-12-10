@@ -32,7 +32,7 @@ await corsair.microsoftfabric.api.sqlEndpoints.getConnectionString({
 | `workspaceId` | `string` | Yes | The workspace ID. |
 | `sqlEndpointId` | `string` | Yes | The SQL endpoint ID. |
 | `guestTenantId` | `string` | No | The guest tenant ID if the end user's tenant is different from the SQL endpoint's tenant. |
-| `privateLinkType` | `None \| Workspace` | No | Indicates the type of private link this connection string uses. Additional `privateLinkType` types may be added over time. |
+| `privateLinkType` | `None \| Workspace` | No | Indicates the type of private link this connection string uses. Additional `privateLinkType` types may be added over time. None: No private link (default); Workspace: Workspace private Link. |
 
 
 
@@ -71,8 +71,8 @@ await corsair.microsoftfabric.api.sqlEndpoints.getMetadataSyncMigrationStatus({ 
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `syncArchitectureVersion` | `string \| null` | No | The synchronization architecture version. Additional SyncArchitectureVersion types may be added over time. |
-| `itemMigrationDirection` | `string \| null` | No | The direction of an active metadata sync migration. Additional ItemMigrationDirection types may be added over time. |
+| `syncArchitectureVersion` | `string \| null` | No | The synchronization architecture version. Additional SyncArchitectureVersion types may be added over time. V1: The v1 regular-table synchronization architecture; V2: The v2 external-table synchronization architecture. |
+| `itemMigrationDirection` | `string \| null` | No | The direction of an active metadata sync migration. Additional ItemMigrationDirection types may be added over time. MigratingToV2: A migration from the v1 regular-table architecture to the v2 external-table architecture is in progress; MigratingToV1: A migration from the v2 external-table architecture to the v1 regular-table architecture is in progress. |
 | `tableFailures` | `object[] \| null` | No | The tables that failed in the most recent completed migration attempt. |
 | `lastMigrationAttempt` | `object \| null` | No | A summary of a completed metadata sync migration attempt. |
 
@@ -142,7 +142,7 @@ await corsair.microsoftfabric.api.sqlEndpoints.getSqlAuditSettings({ workspaceId
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `state` | `string \| null` | No | Audit settings state. Additional AuditSettingsState may be added over time. |
+| `state` | `string \| null` | No | Audit settings state. Additional AuditSettingsState may be added over time. Enabled: Enable the SQL audit; Disabled: Disable the SQL audit. |
 | `retentionDays` | `number \| null` | No | Retention days. 0 indicates indefinite retention period. |
 | `auditActionsAndGroups` | `string[] \| null` | No | Audit actions and groups. |
 | `predicateExpression` | `string \| null` | No | The predicate expression that determines whether an audit event is processed. Specify only the `<predicate_expression>` value; don't include the `WHERE` keyword. The expression uses the following syntax from CREATE SERVER AUDIT (Transact-SQL) (https://learn.microsoft.com/sql/t-sql/statements/create-server-audit-transact-sql?view=sql-server-ver17):<br /><br />```syntaxsql<br /><predicate_expression> ::=<br />    { [ NOT ] <predicate_factor><br />    [ { AND \| OR } [ NOT ] { <predicate_factor> } ] [ ,... n ] }<br /><br /><predicate_factor> ::=<br />    event_field_name { = \| < > \| != \| > \| >= \| < \| <= \| LIKE }<br />    { number \| 'string' }<br />```<br /><br />Event field names correspond to the audit record columns documented in sys.fn_get_audit_file (Transact-SQL) (https://learn.microsoft.com/sql/relational-databases/system-functions/sys-fn-get-audit-file-transact-sql?view=sql-server-ver17&tabs=sqlserver). All documented fields can be used except `file_name`, `audit_file_offset`, and `event_time`. Although `action_id` and `class_type` are returned as strings, they can only be compared with numeric values in a predicate. String comparisons don't perform implicit type conversion. The maximum expression length is 3,000 characters. An empty string means that no predicate is applied. |
@@ -306,7 +306,8 @@ await corsair.microsoftfabric.api.sqlEndpoints.preflightMetadataSyncUpgrade({ wo
   status: Running,
   operationId?: string,
   location?: string,
-  jobInstanceId?: string
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
 } | {
   evaluatedTableCount?: number | null,
   eligibleTableCount?: number | null,
@@ -315,6 +316,11 @@ await corsair.microsoftfabric.api.sqlEndpoints.preflightMetadataSyncUpgrade({ wo
     tableName?: string | null,
     correctiveAction?: string | null
   }[] | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
 }
 ```
 </Accordion>
@@ -379,7 +385,8 @@ await corsair.microsoftfabric.api.sqlEndpoints.refreshMetadata({ workspaceId: 'c
   status: Running,
   operationId?: string,
   location?: string,
-  jobInstanceId?: string
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
 } | {
   value?: {
     tableName?: string | null,
@@ -402,6 +409,11 @@ await corsair.microsoftfabric.api.sqlEndpoints.refreshMetadata({ workspaceId: 'c
     lastSuccessfulSyncDateTime?: string | null,
     syncArchitectureVersion?: string | null
   }[] | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
 }
 ```
 </Accordion>
@@ -436,12 +448,24 @@ await corsair.microsoftfabric.api.sqlEndpoints.setAuditActionsAndGroups({
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  success: true,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -470,21 +494,32 @@ await corsair.microsoftfabric.api.sqlEndpoints.updateSqlAuditSettings({
 |------|------|----------|-------------|
 | `workspaceId` | `string` | Yes | The workspace ID. |
 | `itemId` | `string` | Yes | The item ID. |
-| `state` | `Enabled \| Disabled` | No | Audit settings state. Additional AuditSettingsState may be added over time. |
+| `state` | `Enabled \| Disabled` | No | Audit settings state. Additional AuditSettingsState may be added over time. Enabled: Enable the SQL audit; Disabled: Disable the SQL audit. |
 | `retentionDays` | `number` | No | Retention days. |
 | `predicateExpression` | `string` | No | The predicate expression that determines whether an audit event is processed. Specify only the `<predicate_expression>` value; don't include the `WHERE` keyword. The expression uses the following syntax from CREATE SERVER AUDIT (Transact-SQL) (https://learn.microsoft.com/sql/t-sql/statements/create-server-audit-transact-sql?view=sql-server-ver17):<br /><br />```syntaxsql<br /><predicate_expression> ::=<br />    { [ NOT ] <predicate_factor><br />    [ { AND \| OR } [ NOT ] { <predicate_factor> } ] [ ,... n ] }<br /><br /><predicate_factor> ::=<br />    event_field_name { = \| < > \| != \| > \| >= \| < \| <= \| LIKE }<br />    { number \| 'string' }<br />```<br /><br />Event field names correspond to the audit record columns documented in sys.fn_get_audit_file (Transact-SQL) (https://learn.microsoft.com/sql/relational-databases/system-functions/sys-fn-get-audit-file-transact-sql?view=sql-server-ver17&tabs=sqlserver). All documented fields can be used except `file_name`, `audit_file_offset`, and `event_time`. Although `action_id` and `class_type` are returned as strings, they can only be compared with numeric values in a predicate. String comparisons don't perform implicit type conversion. The maximum expression length is 3,000 characters. When SQL auditing is enabled for the first time, omitting this property applies no predicate. On subsequent updates, omitting this property leaves the existing predicate unchanged. Specify an empty string to remove the existing predicate. |
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `state` | `string \| null` | No | Audit settings state. Additional AuditSettingsState may be added over time. |
-| `retentionDays` | `number \| null` | No | Retention days. 0 indicates indefinite retention period. |
-| `auditActionsAndGroups` | `string[] \| null` | No | Audit actions and groups. |
-| `predicateExpression` | `string \| null` | No | The predicate expression that determines whether an audit event is processed. Specify only the `<predicate_expression>` value; don't include the `WHERE` keyword. The expression uses the following syntax from CREATE SERVER AUDIT (Transact-SQL) (https://learn.microsoft.com/sql/t-sql/statements/create-server-audit-transact-sql?view=sql-server-ver17):<br /><br />```syntaxsql<br /><predicate_expression> ::=<br />    { [ NOT ] <predicate_factor><br />    [ { AND \| OR } [ NOT ] { <predicate_factor> } ] [ ,... n ] }<br /><br /><predicate_factor> ::=<br />    event_field_name { = \| < > \| != \| > \| >= \| < \| <= \| LIKE }<br />    { number \| 'string' }<br />```<br /><br />Event field names correspond to the audit record columns documented in sys.fn_get_audit_file (Transact-SQL) (https://learn.microsoft.com/sql/relational-databases/system-functions/sys-fn-get-audit-file-transact-sql?view=sql-server-ver17&tabs=sqlserver). All documented fields can be used except `file_name`, `audit_file_offset`, and `event_time`. Although `action_id` and `class_type` are returned as strings, they can only be compared with numeric values in a predicate. String comparisons don't perform implicit type conversion. The maximum expression length is 3,000 characters. An empty string means that no predicate is applied. |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  state?: string | null,
+  retentionDays?: number | null,
+  auditActionsAndGroups?: string[] | null,
+  predicateExpression?: string | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -520,7 +555,8 @@ await corsair.microsoftfabric.api.sqlEndpoints.upgradeMetadataSync({ workspaceId
   status: Running,
   operationId?: string,
   location?: string,
-  jobInstanceId?: string
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
 } | {
   syncArchitectureVersion?: string | null,
   itemMigrationStatus?: string | null,
@@ -543,6 +579,11 @@ await corsair.microsoftfabric.api.sqlEndpoints.upgradeMetadataSync({ workspaceId
       }[] | null
     } | null
   }[] | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
 }
 ```
 </Accordion>

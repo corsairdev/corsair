@@ -43,6 +43,10 @@ const OperationSchema = z
 		 * `Location` header names (a job instance).
 		 */
 		accepted: z.enum(['operation', 'location']).optional(),
+		/** The 202 also says how long to wait before polling (`Retry-After`). */
+		acceptedRetryAfter: z.boolean().optional(),
+		/** The answer carries an `ETag` the matching `If-Match` input takes. */
+		etag: z.boolean().optional(),
 		input: OpenApiSchemaDocument,
 		output: OpenApiSchemaDocument.optional(),
 	})

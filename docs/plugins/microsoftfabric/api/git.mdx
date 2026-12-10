@@ -30,7 +30,7 @@ await corsair.microsoftfabric.api.git.commit({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `workspaceId` | `string` | Yes | The workspace ID. |
-| `mode` | `All \| Selective \| FileLevelSelective` | Yes | Modes for the commit operation. Additional modes may be added over time. |
+| `mode` | `All \| Selective \| FileLevelSelective` | Yes | Modes for the commit operation. Additional modes may be added over time. All: Commit all uncommitted changes. The caller is not required to provide the list of items to commit; Selective: Commit a specified list of items that have uncommitted changes. Use the `items` property to specify items; FileLevelSelective: Commit specified files within specified items. Use the `itemsWithFileSelection` property to specify items and files. |
 | `workspaceHead` | `string` | No | Full SHA hash that the workspace is synced to.<br />The hash can be retrieved from the Git Status API. |
 | `comment` | `string` | No | Caller-free comment for this commit. Maximum length is 300 characters.<br />If no comment is provided by the caller, use the default Git provider comment. |
 | `items` | `object[]` | No | Specific items to commit. This is relevant only for the Selective commit mode. Mutually exclusive with itemsWithFileSelection.<br />The items can be retrieved from the Git Status API. |
@@ -71,9 +71,16 @@ await corsair.microsoftfabric.api.git.commit({
   status: Running,
   operationId?: string,
   location?: string,
-  jobInstanceId?: string
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
 } | {
-  success: true
+  success: true,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
 }
 ```
 </Accordion>
@@ -122,14 +129,14 @@ await corsair.microsoftfabric.api.git.connect({
   repositoryName: string,
   branchName: string,
   directoryName: string,
-  organizationName?: string,
-  projectName?: string
+  organizationName: string,
+  projectName: string
 } | {
   gitProviderType: (AzureDevOps | GitHub)& GitHub,
   repositoryName: string,
   branchName: string,
   directoryName: string,
-  ownerName?: string,
+  ownerName: string,
   customDomainName?: string
 }
 ```
@@ -140,7 +147,7 @@ await corsair.microsoftfabric.api.git.connect({
 ```text
 {
   source: (ConfiguredConnection | Automatic | None)& ConfiguredConnection,
-  connectionId?: string
+  connectionId: string
 } | {
   source: (ConfiguredConnection | Automatic | None)& Automatic
 }
@@ -159,12 +166,24 @@ await corsair.microsoftfabric.api.git.connect({
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  success: true,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -187,19 +206,30 @@ await corsair.microsoftfabric.api.git.createWorkspaceRelation({ workspaceId: '55
 |------|------|----------|-------------|
 | `workspaceId` | `string` | Yes | The workspace ID. |
 | `relatedWorkspaceId` | `string` | Yes | The related workspace ID. |
-| `relationType` | `Base \| Branch \| RelatedWorkspace` | Yes | The type of the related workspace in the relation. Additional related workspace types may be added over time. |
+| `relationType` | `Base \| Branch \| RelatedWorkspace` | Yes | The type of the related workspace in the relation. Additional related workspace types may be added over time. Base: The related workspace is the base (source) workspace; Branch: The related workspace is a branch workspace; RelatedWorkspace: The related workspace has a general relation. |
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | The workspace relation ID. |
-| `workspaceId` | `string \| null` | No | The workspace ID. |
-| `relatedWorkspaceId` | `string \| null` | No | The related workspace ID. |
-| `relationType` | `string \| null` | No | The type of the related workspace in the relation. Additional related workspace types may be added over time. |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  id?: string | null,
+  workspaceId?: string | null,
+  relatedWorkspaceId?: string | null,
+  relationType?: string | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -225,12 +255,24 @@ await corsair.microsoftfabric.api.git.deleteWorkspaceRelation({ workspaceId: '55
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  success: true,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -255,12 +297,24 @@ await corsair.microsoftfabric.api.git.disconnect({ workspaceId: '1565e6a3-c020-4
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  success: true,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -291,8 +345,8 @@ await corsair.microsoftfabric.api.git.getConnection({ workspaceId: '1455b6a2-c12
 |------|------|----------|-------------|
 | `gitProviderDetails` | `object \| null` | No | The Git provider details. |
 | `gitSyncDetails` | `object \| null` | No | Contains the sync details. |
-| `gitConnectionState` | `string \| null` | No | Git connection state. Additional connection state types may be added over time. |
-| `gitConnectionType` | `string \| null` | No | The type of Git connection. Additional GitConnectionType types may be added over time. |
+| `gitConnectionState` | `string \| null` | No | Git connection state. Additional connection state types may be added over time. NotConnected: Not connected state; Connected: Connected state; ConnectedAndInitialized: Connected and initialized state. |
+| `gitConnectionType` | `string \| null` | No | The type of Git connection. Additional GitConnectionType types may be added over time. Full: All items in the branch are synced to the workspace; Selective: Only user-selected items are synced to the workspace. |
 
 <AccordionGroup>
 <Accordion title="gitProviderDetails full type">
@@ -355,7 +409,7 @@ await corsair.microsoftfabric.api.git.getConnectionSettings({ workspaceId: '1565
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `additionalRolesAuthorizedToChangeBranch` | `string \| null` | No | The additional workspace roles beyond admin that are allowed to change the connected Git branch. Additional values may be added over time. |
+| `additionalRolesAuthorizedToChangeBranch` | `string \| null` | No | The additional workspace roles beyond admin that are allowed to change the connected Git branch. Additional values may be added over time. None: No additional roles beyond admin can change branches. This is the default; MemberAndContributor: Members and contributors can also change branches in addition to admins. |
 
 
 
@@ -433,7 +487,8 @@ await corsair.microsoftfabric.api.git.getStatus({ workspaceId: '1455b6a2-c120-4c
   status: Running,
   operationId?: string,
   location?: string,
-  jobInstanceId?: string
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
 } | {
   workspaceHead?: string | null,
   remoteCommitHash?: string | null,
@@ -473,7 +528,7 @@ Initialize a connection for a workspace that's connected to Git. To use this API
 **Risk:** `destructive`
 
 ```ts
-await corsair.microsoftfabric.api.git.initializeConnection({ workspaceId: '1565e6a3-c020-4c0c-dda7-92bafe99eec5' });
+await corsair.microsoftfabric.api.git.initializeConnection({ workspaceId: '1565e6a3-c020-4c0c-dda7-92bafe99eec5', initializationStrategy: 'PreferRemote' });
 ```
 
 **Input**
@@ -481,7 +536,7 @@ await corsair.microsoftfabric.api.git.initializeConnection({ workspaceId: '1565e
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `workspaceId` | `string` | Yes | The workspace ID. |
-| `initializationStrategy` | `None \| PreferRemote \| PreferWorkspace` | No | The strategy required for an initialization process when content exists on both the remote side and the workspace side. Additional strategies may be added over time. |
+| `initializationStrategy` | `None \| PreferRemote \| PreferWorkspace` | No | The strategy required for an initialization process when content exists on both the remote side and the workspace side. Additional strategies may be added over time. None: No strategy defined; PreferRemote: Prefer remote Git side content; PreferWorkspace: Prefer workspace side content. |
 
 
 
@@ -495,11 +550,17 @@ await corsair.microsoftfabric.api.git.initializeConnection({ workspaceId: '1565e
   status: Running,
   operationId?: string,
   location?: string,
-  jobInstanceId?: string
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
 } | {
   requiredAction?: string | null,
   workspaceHead?: string | null,
   remoteCommitHash?: string | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
 }
 ```
 </Accordion>
@@ -561,7 +622,7 @@ await corsair.microsoftfabric.api.git.listWorkspaceRelations({ workspaceId: '666
 
 Updates the connection settings for a Git-connected workspace (preview). Only properties included in the request body are updated; omitted properties remain unchanged.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.microsoftfabric.api.git.updateConnectionSettings({ workspaceId: '1565e6a3-c020-4c0c-dda7-92bafe99eec5', additionalRolesAuthorizedToChangeBranch: 'MemberAndContributor' });
@@ -572,16 +633,27 @@ await corsair.microsoftfabric.api.git.updateConnectionSettings({ workspaceId: '1
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `workspaceId` | `string` | Yes | The workspace ID. |
-| `additionalRolesAuthorizedToChangeBranch` | `None \| MemberAndContributor` | No | The additional workspace roles beyond admin that are allowed to change the connected Git branch. Additional values may be added over time. |
+| `additionalRolesAuthorizedToChangeBranch` | `None \| MemberAndContributor` | No | The additional workspace roles beyond admin that are allowed to change the connected Git branch. Additional values may be added over time. None: No additional roles beyond admin can change branches. This is the default; MemberAndContributor: Members and contributors can also change branches in addition to admins. |
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `additionalRolesAuthorizedToChangeBranch` | `string \| null` | No | The additional workspace roles beyond admin that are allowed to change the connected Git branch. Additional values may be added over time. |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  additionalRolesAuthorizedToChangeBranch?: string | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -590,7 +662,7 @@ await corsair.microsoftfabric.api.git.updateConnectionSettings({ workspaceId: '1
 
 `git.updateFromRemote`
 
-Updates the workspace with commits pushed to the connected branch (preview). To use deployment plan support, callers must specify `true` as the value for the query parameter `beta`. To use this API, the caller's Git credentials must be configured using Update My Git Credentials API. You can use the Get My Git Credentials API to check the Git credentials configuration. The update only affects items in the workspace that were changed in those commits. If called after the Connect and Initialize Connection APIs, it will perform a full update of the entire workspace.
+Updates the workspace with commits pushed to the connected branch (preview). To use this API, the caller's Git credentials must be configured using Update My Git Credentials API. You can use the Get My Git Credentials API to check the Git credentials configuration. The update only affects items in the workspace that were changed in those commits. If called after the Connect and Initialize Connection APIs, it will perform a full update of the entire workspace.
 
 **Risk:** `destructive`
 
@@ -637,10 +709,10 @@ await corsair.microsoftfabric.api.git.updateFromRemote({
   }[],
   deploymentPlan?: {
     referenceType: (ByItemId | ByLogicalId)& ByItemId,
-    itemId?: string
+    itemId: string
   } | {
     referenceType: (ByItemId | ByLogicalId)& ByLogicalId,
-    logicalId?: string
+    logicalId: string
   }
 }
 ```
@@ -659,9 +731,16 @@ await corsair.microsoftfabric.api.git.updateFromRemote({
   status: Running,
   operationId?: string,
   location?: string,
-  jobInstanceId?: string
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
 } | {
-  success: true
+  success: true,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
 }
 ```
 </Accordion>
@@ -705,6 +784,11 @@ await corsair.microsoftfabric.api.git.updateMyCredentials({ workspaceId: '1565e6
   source?: string & string | null
 } | {
   source?: string & string | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
 }
 ```
 </Accordion>

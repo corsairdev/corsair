@@ -135,6 +135,15 @@ function resolve(value: unknown): unknown {
  * to attach a description to a $ref, or to build one object from its parts). Returns undefined
  * when a member is not a plain object.
  */
+/** Keys an allOf member may carry and still fold into the merged object. */
+const FOLDED_KEYS = new Set([
+	'required',
+	'readOnly',
+	'description',
+	'title',
+	'nullable',
+]);
+
 // `unknown` because allOf members are raw provider JSON Schema documents, resolved and checked below.
 function mergeAllOf(members: unknown[]): OpenApiDocument | undefined {
 	// `unknown` is necessary because merged property schemas are provider JSON Schema values.
@@ -149,8 +158,13 @@ function mergeAllOf(members: unknown[]): OpenApiDocument | undefined {
 		if (Array.isArray(part.oneOf) || Array.isArray(part.anyOf)) {
 			return undefined;
 		}
-		// A string or number member (allOf used to attach a description to a $ref).
-		if (part.type !== 'object' && !isRecord(part.properties)) return undefined;
+		// A member that only adds `required`, `readOnly` or a description folds
+		// into the object (Y95); a string or number member (allOf attaching a
+		// description to a $ref) does not merge.
+		const onlyMeta = Object.keys(part).every((key) => FOLDED_KEYS.has(key));
+		if (part.type !== 'object' && !isRecord(part.properties) && !onlyMeta) {
+			return undefined;
+		}
 		if (isRecord(part.properties)) {
 			for (const [name, schema] of Object.entries(part.properties)) {
 				// A property two members both declare must satisfy both, so neither
@@ -345,6 +359,11 @@ function schemaFromOpenApi(
 							...(isRecord(merged.properties) ? merged.properties : {}),
 							...(isRecord(value.properties) ? value.properties : {}),
 						},
+						// The parent's own `required` list counts too (Y95).
+						required: [
+							...(Array.isArray(merged.required) ? merged.required : []),
+							...(Array.isArray(value.required) ? value.required : []),
+						],
 					},
 					mode,
 					cache,
@@ -504,6 +523,12 @@ export const MicrosoftFabricEmptyResponseSchema = z
 		success: z
 			.literal(true)
 			.describe('Fabric accepted the call; it answered with no body.'),
+		etag: z
+			.string()
+			.optional()
+			.describe(
+				'The `ETag` Fabric answered with, for the matching `If-Match` input.',
+			),
 	})
 	.strict();
 
@@ -569,13 +594,19 @@ export const MicrosoftFabricAcceptedSchema = z
 			.string()
 			.optional()
 			.describe(
-				'The resource to poll (the `Location` header): a job instance.',
+				'The URL to poll (the `Location` header): the operation state, or a job instance.',
 			),
 		jobInstanceId: z
 			.string()
 			.optional()
 			.describe(
-				'The job instance the call started or changed: read it with jobs.getInstance.',
+				'For a job run or cancel: the job instance, to read with jobs.getInstance.',
+			),
+		retryAfterSeconds: z
+			.number()
+			.optional()
+			.describe(
+				'How long Fabric asks to wait before polling (the `Retry-After` header).',
 			),
 	})
 	.strict();
@@ -593,10 +624,32 @@ function buildOutputSchema(
 	// The top-level response stays non-null: a null or empty body is malformed.
 	else
 		schema = schemaFromOpenApi(operation.output, 'response', definitionCache);
-	return operation.accepted
-		? z.union([MicrosoftFabricAcceptedSchema, schema])
-		: schema;
+	if (operation.accepted)
+		schema = z.union([MicrosoftFabricAcceptedSchema, schema]);
+	// A write that landed is never reported as an error (Y90).
+	return operation.method === 'GET'
+		? schema
+		: z.union([schema, MicrosoftFabricLandedSchema]);
 }
+
+/**
+ * What a write returns when Fabric answered 2xx with a body the route does
+ * not document (none, HTML, another shape): it landed, so it is reported as
+ * done, with the status and the raw answer (Y90).
+ */
+export const MicrosoftFabricLandedSchema = z
+	.object({
+		success: z.literal(true),
+		status: z.number().describe('The 2xx status Fabric answered with.'),
+		note: z
+			.string()
+			.describe(
+				'What was unexpected about the answer; the write itself landed.',
+			),
+		// `unknown` because the answer did not match what the route documents.
+		body: z.unknown().optional().describe('The answer as Fabric sent it.'),
+	})
+	.strict();
 
 /** The response schema of one manifest definition (what a read of that shape returns). */
 export function microsoftfabricDefinitionOutputSchema(name: string): z.ZodType {
@@ -678,6 +731,11 @@ export type MicrosoftFabricInputField = {
 	in: MicrosoftFabricFieldLocation;
 	/** A query list sent as one joined value (`roles=Admin,Member`). */
 	join?: string;
+	/**
+	 * A path value that spans segments (`dags/example_dag.py`,
+	 * `Files/folder/name`): each segment is encoded and the `/` kept (Y85).
+	 */
+	segments?: boolean;
 	/** The content type a `rawBody` field is sent with. */
 	media?: string;
 };
@@ -706,6 +764,7 @@ export function microsoftfabricInputFields(
 		return {
 			name,
 			in: location as MicrosoftFabricFieldLocation,
+			...(record['x-corsair-segments'] === true ? { segments: true } : {}),
 			...(typeof record['x-corsair-join'] === 'string'
 				? { join: record['x-corsair-join'] }
 				: {}),

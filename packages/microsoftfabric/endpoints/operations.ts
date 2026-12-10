@@ -2,8 +2,11 @@ import type { CorsairEndpoint } from 'corsair/core';
 import { logEventFromContext } from 'corsair/core';
 import type { BinaryResponse, FileInput } from 'corsair/http';
 import { resolveFileInput, toFileOutput } from 'corsair/http';
-import type { MicrosoftFabricRequest } from '../client';
-import { makeMicrosoftFabricRequest } from '../client';
+import type { MicrosoftFabricAnswer, MicrosoftFabricRequest } from '../client';
+import {
+	makeMicrosoftFabricRequest,
+	redactMicrosoftFabricOutput,
+} from '../client';
 import type { MicrosoftFabricContext } from '../index';
 import type { MicrosoftFabricOperationDefinition } from './manifest';
 import { microsoftfabricDefinitions } from './manifest';
@@ -228,6 +231,80 @@ function lastSegment(location: string): string | undefined {
 	}
 }
 
+/** The body of a 2xx answer as the route documents it, or an error saying how it differs. */
+// `unknown` because the answer is untrusted until the output schema parses it.
+function answerOf(
+	id: string,
+	operation: MicrosoftFabricOperationDefinition,
+	answer: MicrosoftFabricAnswer,
+): unknown {
+	const binary = answer.body;
+	const type = (binary.contentType ?? '').toLowerCase();
+	if (operation.response === 'empty') {
+		if (!isEmptyAnswer(binary)) {
+			throw new Error(
+				`Fabric ${id} answered with a body; the route is documented without one`,
+			);
+		}
+		return {
+			success: true,
+			...(operation.etag && answer.etag ? { etag: answer.etag } : {}),
+		};
+	}
+	if (
+		operation.response === 'file' ||
+		(operation.response === 'auto' && !type.includes('json'))
+	) {
+		if (!isUsableFile(operation, binary.bytes, binary.contentType)) {
+			throw new Error(`Fabric ${id} answered without a file`);
+		}
+		return toFileOutput(binary.bytes, binary.contentType, {
+			filename: fileNameFor(id, binary.contentType),
+		});
+	}
+	if (isEmptyAnswer(binary)) {
+		throw new Error(`Fabric ${id} answered without a JSON body`);
+	}
+	if (type.includes('html')) {
+		throw new Error(`Fabric ${id} answered with an HTML page, not JSON`);
+	}
+	// Vendor-issued credentials never leave an answer (Y84).
+	const json = redactMicrosoftFabricOutput(jsonOf(id, binary.bytes));
+	if (
+		operation.etag &&
+		answer.etag &&
+		typeof json === 'object' &&
+		json !== null &&
+		!Array.isArray(json) &&
+		!('etag' in json)
+	) {
+		return { ...json, etag: answer.etag };
+	}
+	return json;
+}
+
+/** A write's 2xx answer that is not the documented shape: done, with the raw answer (Y90). */
+function landed(answer: MicrosoftFabricAnswer, error: unknown) {
+	const text = new TextDecoder().decode(answer.body.bytes).trim();
+	// `unknown` because the answer is whatever Fabric sent.
+	let body: unknown = text.length > 0 ? text : undefined;
+	try {
+		body =
+			text.length > 0
+				? redactMicrosoftFabricOutput(JSON.parse(text))
+				: undefined;
+	} catch {
+		// Text or HTML: kept as text, cut to 2,000 characters.
+		body = text.length > 2000 ? `${text.slice(0, 2000)}...` : body;
+	}
+	return {
+		success: true,
+		status: answer.status,
+		note: error instanceof Error ? error.message : 'unexpected answer',
+		...(body === undefined ? {} : { body }),
+	};
+}
+
 /**
  * One endpoint per manifest operation. The caller passes one flat object;
  * each named field goes to the path, query string, a header or the body as
@@ -256,6 +333,7 @@ export function createMicrosoftFabricOperation<
 		const headers: Record<string, string> = {
 			...(operation.fixedHeaders ?? {}),
 		};
+		const segmentParameters = new Set<string>();
 		// `unknown` because each body field keeps its validated type.
 		let body: unknown;
 		let mediaType: string | undefined;
@@ -268,6 +346,7 @@ export function createMicrosoftFabricOperation<
 			switch (field.in) {
 				case 'path':
 					pathParameters[wire] = String(value);
+					if (field.segments) segmentParameters.add(wire);
 					break;
 				case 'query':
 					query[wire] = queryValue(value, field.join);
@@ -301,76 +380,55 @@ export function createMicrosoftFabricOperation<
 			method: operation.method,
 			path: operation.path,
 			pathParameters,
+			segmentParameters,
 			query,
 			headers,
 			...(body === undefined ? {} : { body }),
 			...(mediaType ? { mediaType } : {}),
 			documented: microsoftfabricDocumentedValues(id),
-			// Every answer is read as bytes: a 202 or 204 has no body, a download
-			// has no JSON, and the `accepted` header is read alongside.
-			responseType: 'binary',
-			...(operation.accepted
-				? {
-						acceptedHeader:
-							operation.accepted === 'operation'
-								? 'x-ms-operation-id'
-								: 'location',
-					}
-				: {}),
 		};
 
 		const answer = await makeMicrosoftFabricRequest(ctx, request);
 
 		// `unknown` because the response is untrusted until the output schema parses it.
 		let response: unknown;
-		if (operation.accepted && answer.accepted) {
-			response =
-				operation.accepted === 'operation'
-					? { status: 'Running', operationId: answer.accepted }
-					: {
-							status: 'Running',
-							location: answer.accepted,
-							...(lastSegment(answer.accepted)
-								? { jobInstanceId: lastSegment(answer.accepted) }
-								: {}),
-						};
+		if (operation.accepted && answer.status === 202) {
+			// Only a 202 runs in the background: a 200 or 201 from the same route
+			// carries the finished result (Y58).
+			const job =
+				operation.accepted === 'location' && answer.location
+					? lastSegment(answer.location)
+					: undefined;
+			response = {
+				status: 'Running',
+				...(answer.operationId ? { operationId: answer.operationId } : {}),
+				...(answer.location ? { location: answer.location } : {}),
+				...(job ? { jobInstanceId: job } : {}),
+				...(answer.retryAfterSeconds !== undefined
+					? { retryAfterSeconds: answer.retryAfterSeconds }
+					: {}),
+			};
 		} else {
-			const binary = answer.body;
-			const type = (binary?.contentType ?? '').toLowerCase();
-			if (operation.response === 'empty') {
-				if (!isEmptyAnswer(binary)) {
-					throw new Error(
-						`Fabric ${id} answered with a body; the route is documented without one`,
-					);
-				}
-				response = { success: true };
-			} else if (
-				operation.response === 'file' ||
-				(operation.response === 'auto' && !type.includes('json'))
-			) {
-				if (
-					!binary ||
-					!isUsableFile(operation, binary.bytes, binary.contentType)
-				) {
-					throw new Error(`Fabric ${id} answered without a file`);
-				}
-				response = toFileOutput(binary.bytes, binary.contentType, {
-					filename: fileNameFor(id, binary.contentType),
-				});
-			} else {
-				if (!binary || isEmptyAnswer(binary)) {
-					throw new Error(`Fabric ${id} answered without a JSON body`);
-				}
-				if (type.includes('html')) {
-					throw new Error(`Fabric ${id} answered with an HTML page, not JSON`);
-				}
-				response = jsonOf(id, binary.bytes);
+			try {
+				response = answerOf(id, operation, answer);
+			} catch (error) {
+				// A write that returned 2xx landed: report it, never invite a retry (Y90).
+				if (operation.method === 'GET') throw error;
+				response = landed(answer, error);
 			}
 		}
 
 		// The output schema is built from the documented response; a body that
 		// doesn't match it is an error, never replaced with a default.
-		const parsedOutput = getMicrosoftFabricOutputSchema(id).safeParse(response);
+		let parsedOutput = getMicrosoftFabricOutputSchema(id).safeParse(response);
+		if (!parsedOutput.success && operation.method !== 'GET') {
+			parsedOutput = getMicrosoftFabricOutputSchema(id).safeParse({
+				success: true,
+				status: answer.status,
+				note: `the answer did not match the documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,
+				body: response,
+			});
+		}
 		if (!parsedOutput.success) {
 			throw new Error(
 				`Fabric ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,

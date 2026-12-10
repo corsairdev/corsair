@@ -40,9 +40,16 @@ await corsair.microsoftfabric.api.jobs.cancelInstance({ workspaceId: '4b218778-e
   status: Running,
   operationId?: string,
   location?: string,
-  jobInstanceId?: string
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
 } | {
-  success: true
+  success: true,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
 }
 ```
 </Accordion>
@@ -95,35 +102,35 @@ await corsair.microsoftfabric.api.jobs.createSchedule({
   startDateTime: string,
   endDateTime: string,
   localTimeZoneId: string,
-  interval?: number
+  interval: number
 } | {
   type: (Cron | Daily | Weekly | Monthly)& Daily,
   startDateTime: string,
   endDateTime: string,
   localTimeZoneId: string,
-  times?: string[]
+  times: string[]
 } | {
   type: (Cron | Daily | Weekly | Monthly)& Weekly,
   startDateTime: string,
   endDateTime: string,
   localTimeZoneId: string,
-  times?: string[],
-  weekdays?: (Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday)[]
+  times: string[],
+  weekdays: (Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday)[]
 } | {
   type: (Cron | Daily | Weekly | Monthly)& Monthly,
   startDateTime: string,
   endDateTime: string,
   localTimeZoneId: string,
-  recurrence?: number,
-  occurrence?: {
+  recurrence: number,
+  occurrence: {
     occurrenceType: (DayOfMonth | OrdinalWeekday)& DayOfMonth,
-    dayOfMonth?: number
+    dayOfMonth: number
   } | {
     occurrenceType: (DayOfMonth | OrdinalWeekday)& OrdinalWeekday,
-    weekIndex?: First | Second | Third | Fourth | Fifth,
-    weekday?: Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday
+    weekIndex: First | Second | Third | Fourth | Fifth,
+    weekday: Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday
   },
-  times?: string[]
+  times: string[]
 }
 ```
 </Accordion>
@@ -131,131 +138,126 @@ await corsair.microsoftfabric.api.jobs.createSchedule({
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | The schedule ID. |
-| `enabled` | `boolean \| null` | No | Whether this schedule is enabled. True - Enabled, False - Disabled. |
-| `createdDateTime` | `string \| null` | No | The created time stamp of this schedule in UTC, using the YYYY-MM-DDTHH:mm:ssZ format. |
-| `configuration` | `object \| null` | No | Item schedule plan detail settings. |
-| `owner` | `object \| null` | No | Represents an identity or a Microsoft Entra group. |
-| `executionData` | `Record<string, any> \| null` | No | The execution data for a scheduled job. This is fixed static data, defined by the specific item job type. |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="configuration full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  type?: string & string | null,
-  startDateTime?: string | null,
-  endDateTime?: string | null,
-  localTimeZoneId?: string | null,
-  interval?: number | null
-} | {
-  type?: string & string | null,
-  startDateTime?: string | null,
-  endDateTime?: string | null,
-  localTimeZoneId?: string | null,
-  times?: string[] | null
-} | {
-  type?: string & string | null,
-  startDateTime?: string | null,
-  endDateTime?: string | null,
-  localTimeZoneId?: string | null,
-  times?: string[] | null,
-  weekdays?: string[] | null
-} | {
-  type?: string & string | null,
-  startDateTime?: string | null,
-  endDateTime?: string | null,
-  localTimeZoneId?: string | null,
-  recurrence?: number | null,
-  occurrence?: {
-    occurrenceType?: string & string | null,
-    dayOfMonth?: number | null
+  id?: string | null,
+  enabled?: boolean | null,
+  createdDateTime?: string | null,
+  configuration?: {
+    type?: string & string | null,
+    startDateTime?: string | null,
+    endDateTime?: string | null,
+    localTimeZoneId?: string | null,
+    interval?: number | null
   } | {
-    occurrenceType?: string & string | null,
-    weekIndex?: string | null,
-    weekday?: string | null
+    type?: string & string | null,
+    startDateTime?: string | null,
+    endDateTime?: string | null,
+    localTimeZoneId?: string | null,
+    times?: string[] | null
+  } | {
+    type?: string & string | null,
+    startDateTime?: string | null,
+    endDateTime?: string | null,
+    localTimeZoneId?: string | null,
+    times?: string[] | null,
+    weekdays?: string[] | null
+  } | {
+    type?: string & string | null,
+    startDateTime?: string | null,
+    endDateTime?: string | null,
+    localTimeZoneId?: string | null,
+    recurrence?: number | null,
+    occurrence?: {
+      occurrenceType?: string & string | null,
+      dayOfMonth?: number | null
+    } | {
+      occurrenceType?: string & string | null,
+      weekIndex?: string | null,
+      weekday?: string | null
+    } | null,
+    times?: string[] | null
   } | null,
-  times?: string[] | null
-} | null
-```
-</Accordion>
-
-<Accordion title="owner full type">
-
-```text
-{
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null,
-  userDetails?: {
-    userPrincipalName?: string | null
-  } | null
-} | {
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null,
-  servicePrincipalDetails?: {
-    aadAppId?: string | null
-  } | null
-} | {
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null,
-  groupDetails?: {
-    groupType?: string | null
-  } | null
-} | {
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null,
-  servicePrincipalProfileDetails?: {
-    parentPrincipal?: {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null,
-      userDetails?: {
-        userPrincipalName?: string | null
-      } | null
-    } | {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null,
-      servicePrincipalDetails?: {
-        aadAppId?: string | null
-      } | null
-    } | {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null,
-      groupDetails?: {
-        groupType?: string | null
-      } | null
-    } | {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null,
-      servicePrincipalProfileDetails?: {
-        parentPrincipal?: (recursive) | null
-      } | null
-    } | {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null
+  owner?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
     } | null
-  } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  executionData?: Record<string, any> | null
 } | {
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null
-} | null
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -288,12 +290,24 @@ await corsair.microsoftfabric.api.jobs.deleteSchedule({
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  success: true,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -327,8 +341,8 @@ await corsair.microsoftfabric.api.jobs.getInstance({ workspaceId: '4b218778-e7a5
 | `id` | `string \| null` | No | Job instance Id |
 | `itemId` | `string \| null` | No | Item Id |
 | `jobType` | `string \| null` | No | Job type |
-| `invokeType` | `string \| null` | No | The item job invoke type. Additional invokeTypes may be added over time. |
-| `status` | `string \| null` | No | The item job status. Additional statuses may be added over time. |
+| `invokeType` | `string \| null` | No | The item job invoke type. Additional invokeTypes may be added over time. Scheduled: Job is scheduled; Manual: Job is invoked manually. |
+| `status` | `string \| null` | No | The item job status. Additional statuses may be added over time. NotStarted: Job not started; InProgress: Job in progress; Completed: Job completed; Failed: Job failed; Cancelled: Job cancelled; Deduped: A job instance of the same job type is already running and this job instance is skipped. |
 | `rootActivityId` | `string \| null` | No | Root activity id to trace requests across services |
 | `startTimeUtc` | `string \| null` | No | Job start time in UTC |
 | `endTimeUtc` | `string \| null` | No | Job end time in UTC |
@@ -807,9 +821,16 @@ await corsair.microsoftfabric.api.jobs.run({ workspaceId: '4b218778-e7a5-4d73-81
   status: Running,
   operationId?: string,
   location?: string,
-  jobInstanceId?: string
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
 } | {
-  success: true
+  success: true,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
 }
 ```
 </Accordion>
@@ -864,35 +885,35 @@ await corsair.microsoftfabric.api.jobs.updateSchedule({
   startDateTime: string,
   endDateTime: string,
   localTimeZoneId: string,
-  interval?: number
+  interval: number
 } | {
   type: (Cron | Daily | Weekly | Monthly)& Daily,
   startDateTime: string,
   endDateTime: string,
   localTimeZoneId: string,
-  times?: string[]
+  times: string[]
 } | {
   type: (Cron | Daily | Weekly | Monthly)& Weekly,
   startDateTime: string,
   endDateTime: string,
   localTimeZoneId: string,
-  times?: string[],
-  weekdays?: (Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday)[]
+  times: string[],
+  weekdays: (Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday)[]
 } | {
   type: (Cron | Daily | Weekly | Monthly)& Monthly,
   startDateTime: string,
   endDateTime: string,
   localTimeZoneId: string,
-  recurrence?: number,
-  occurrence?: {
+  recurrence: number,
+  occurrence: {
     occurrenceType: (DayOfMonth | OrdinalWeekday)& DayOfMonth,
-    dayOfMonth?: number
+    dayOfMonth: number
   } | {
     occurrenceType: (DayOfMonth | OrdinalWeekday)& OrdinalWeekday,
-    weekIndex?: First | Second | Third | Fourth | Fifth,
-    weekday?: Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday
+    weekIndex: First | Second | Third | Fourth | Fifth,
+    weekday: Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday
   },
-  times?: string[]
+  times: string[]
 }
 ```
 </Accordion>
@@ -900,131 +921,126 @@ await corsair.microsoftfabric.api.jobs.updateSchedule({
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | The schedule ID. |
-| `enabled` | `boolean \| null` | No | Whether this schedule is enabled. True - Enabled, False - Disabled. |
-| `createdDateTime` | `string \| null` | No | The created time stamp of this schedule in UTC, using the YYYY-MM-DDTHH:mm:ssZ format. |
-| `configuration` | `object \| null` | No | Item schedule plan detail settings. |
-| `owner` | `object \| null` | No | Represents an identity or a Microsoft Entra group. |
-| `executionData` | `Record<string, any> \| null` | No | The execution data for a scheduled job. This is fixed static data, defined by the specific item job type. |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="configuration full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  type?: string & string | null,
-  startDateTime?: string | null,
-  endDateTime?: string | null,
-  localTimeZoneId?: string | null,
-  interval?: number | null
-} | {
-  type?: string & string | null,
-  startDateTime?: string | null,
-  endDateTime?: string | null,
-  localTimeZoneId?: string | null,
-  times?: string[] | null
-} | {
-  type?: string & string | null,
-  startDateTime?: string | null,
-  endDateTime?: string | null,
-  localTimeZoneId?: string | null,
-  times?: string[] | null,
-  weekdays?: string[] | null
-} | {
-  type?: string & string | null,
-  startDateTime?: string | null,
-  endDateTime?: string | null,
-  localTimeZoneId?: string | null,
-  recurrence?: number | null,
-  occurrence?: {
-    occurrenceType?: string & string | null,
-    dayOfMonth?: number | null
+  id?: string | null,
+  enabled?: boolean | null,
+  createdDateTime?: string | null,
+  configuration?: {
+    type?: string & string | null,
+    startDateTime?: string | null,
+    endDateTime?: string | null,
+    localTimeZoneId?: string | null,
+    interval?: number | null
   } | {
-    occurrenceType?: string & string | null,
-    weekIndex?: string | null,
-    weekday?: string | null
+    type?: string & string | null,
+    startDateTime?: string | null,
+    endDateTime?: string | null,
+    localTimeZoneId?: string | null,
+    times?: string[] | null
+  } | {
+    type?: string & string | null,
+    startDateTime?: string | null,
+    endDateTime?: string | null,
+    localTimeZoneId?: string | null,
+    times?: string[] | null,
+    weekdays?: string[] | null
+  } | {
+    type?: string & string | null,
+    startDateTime?: string | null,
+    endDateTime?: string | null,
+    localTimeZoneId?: string | null,
+    recurrence?: number | null,
+    occurrence?: {
+      occurrenceType?: string & string | null,
+      dayOfMonth?: number | null
+    } | {
+      occurrenceType?: string & string | null,
+      weekIndex?: string | null,
+      weekday?: string | null
+    } | null,
+    times?: string[] | null
   } | null,
-  times?: string[] | null
-} | null
-```
-</Accordion>
-
-<Accordion title="owner full type">
-
-```text
-{
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null,
-  userDetails?: {
-    userPrincipalName?: string | null
-  } | null
-} | {
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null,
-  servicePrincipalDetails?: {
-    aadAppId?: string | null
-  } | null
-} | {
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null,
-  groupDetails?: {
-    groupType?: string | null
-  } | null
-} | {
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null,
-  servicePrincipalProfileDetails?: {
-    parentPrincipal?: {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null,
-      userDetails?: {
-        userPrincipalName?: string | null
-      } | null
-    } | {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null,
-      servicePrincipalDetails?: {
-        aadAppId?: string | null
-      } | null
-    } | {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null,
-      groupDetails?: {
-        groupType?: string | null
-      } | null
-    } | {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null,
-      servicePrincipalProfileDetails?: {
-        parentPrincipal?: (recursive) | null
-      } | null
-    } | {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null
+  owner?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
     } | null
-  } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  executionData?: Record<string, any> | null
 } | {
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null
-} | null
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---

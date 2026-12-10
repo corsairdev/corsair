@@ -16,9 +16,10 @@ export const FABRIC_RESOURCE = 'https://api.fabric.microsoft.com';
 /**
  * The delegated scopes the sign-in asks for. Fabric accepts the generic item
  * scopes in place of each item type's own ("Item.ReadWrite.All or
- * Lakehouse.ReadWrite.All"), so these cover every operation:
- * Tenant.ReadWrite.All is for the admin operations and needs a Fabric
- * administrator (and admin consent).
+ * Lakehouse.ReadWrite.All"), so these cover every operation except the admin
+ * ones. Tenant.ReadWrite.All (the admin operations) needs a Fabric
+ * administrator and admin consent, so it is asked for only with the
+ * `adminScopes` option (`FABRIC_ADMIN_SCOPE`).
  */
 export const FABRIC_SCOPES = [
 	'Workspace.ReadWrite.All',
@@ -44,8 +45,10 @@ export const FABRIC_SCOPES = [
 	'DatabricksCatalog.Read.All',
 	'MicrosoftIQ.Read.All',
 	'ExternalDataShare.Accept.All',
-	'Tenant.ReadWrite.All',
 ].map((scope) => `${FABRIC_RESOURCE}/${scope}`);
+
+/** The admin operations' scope: needs a Fabric administrator's consent. */
+export const FABRIC_ADMIN_SCOPE = `${FABRIC_RESOURCE}/Tenant.ReadWrite.All`;
 
 /** A Microsoft Entra directory (tenant) id: a GUID or a verified domain. */
 const DIRECTORY_ID =

@@ -34,7 +34,7 @@ await corsair.microsoftfabric.api.playbooks.addSectionRoleAssignment({
 | `playbookId` | `string` | Yes | The Playbook identifier. |
 | `sectionPath` | `string` | Yes | The complete logical section path rooted at the Playbook display name. The value can contain slash-separated segments and matches to the end of the route. |
 | `principal` | `object` | Yes | Represents an identity or a Microsoft Entra group. |
-| `role` | `User \| Curator` | Yes | The role held on a section. Additional section roles may be added over time. |
+| `role` | `User \| Curator` | Yes | The role held on a section. Additional section roles may be added over time. User: Grants access to the section without curation rights; Curator: Grants access and the ability to configure the section and its descendants. |
 
 <AccordionGroup>
 <Accordion title="principal full type">
@@ -89,86 +89,88 @@ await corsair.microsoftfabric.api.playbooks.addSectionRoleAssignment({
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `principal` | `object \| null` | No | Represents an identity or a Microsoft Entra group. |
-| `role` | `string \| null` | No | The role held on a section. Additional section roles may be added over time. |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="principal full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null,
-  userDetails?: {
-    userPrincipalName?: string | null
-  } | null
-} | {
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null,
-  servicePrincipalDetails?: {
-    aadAppId?: string | null
-  } | null
-} | {
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null,
-  groupDetails?: {
-    groupType?: string | null
-  } | null
-} | {
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null,
-  servicePrincipalProfileDetails?: {
-    parentPrincipal?: {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null,
-      userDetails?: {
-        userPrincipalName?: string | null
-      } | null
-    } | {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null,
-      servicePrincipalDetails?: {
-        aadAppId?: string | null
-      } | null
-    } | {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null,
-      groupDetails?: {
-        groupType?: string | null
-      } | null
-    } | {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null,
-      servicePrincipalProfileDetails?: {
-        parentPrincipal?: (recursive) | null
-      } | null
-    } | {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null
+  principal?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
     } | null
-  } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  role?: string | null
 } | {
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null
-} | null
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -234,7 +236,8 @@ await corsair.microsoftfabric.api.playbooks.create({ workspaceId: 'cfafbeb1-8037
   status: Running,
   operationId?: string,
   location?: string,
-  jobInstanceId?: string
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
 } | {
   id?: string | null,
   logicalId?: string | null,
@@ -315,6 +318,11 @@ await corsair.microsoftfabric.api.playbooks.create({ workspaceId: 'cfafbeb1-8037
   sensitivityLabel?: {
     id?: string | null
   } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
 }
 ```
 </Accordion>
@@ -370,7 +378,7 @@ await corsair.microsoftfabric.api.playbooks.createOrUpdateContext({
   sourceType: FabricIQ | WorkIQ | FoundryIQ | ConnectorIQ | WebIQ,
   itemType: (Report | SemanticModel | DataAgent | Ontology | Person | Mail | Meeting | Chat | Channel | File | Site | KnowledgeBase | ConnectorItem | WebIQItem)& Report,
   locator?: string,
-  identifiers?: {
+  identifiers: {
     workspaceId: string,
     itemId: string
   }
@@ -378,7 +386,7 @@ await corsair.microsoftfabric.api.playbooks.createOrUpdateContext({
   sourceType: FabricIQ | WorkIQ | FoundryIQ | ConnectorIQ | WebIQ,
   itemType: (Report | SemanticModel | DataAgent | Ontology | Person | Mail | Meeting | Chat | Channel | File | Site | KnowledgeBase | ConnectorItem | WebIQItem)& SemanticModel,
   locator?: string,
-  identifiers?: {
+  identifiers: {
     workspaceId: string,
     itemId: string
   }
@@ -386,7 +394,7 @@ await corsair.microsoftfabric.api.playbooks.createOrUpdateContext({
   sourceType: FabricIQ | WorkIQ | FoundryIQ | ConnectorIQ | WebIQ,
   itemType: (Report | SemanticModel | DataAgent | Ontology | Person | Mail | Meeting | Chat | Channel | File | Site | KnowledgeBase | ConnectorItem | WebIQItem)& DataAgent,
   locator?: string,
-  identifiers?: {
+  identifiers: {
     workspaceId: string,
     itemId: string
   }
@@ -394,7 +402,7 @@ await corsair.microsoftfabric.api.playbooks.createOrUpdateContext({
   sourceType: FabricIQ | WorkIQ | FoundryIQ | ConnectorIQ | WebIQ,
   itemType: (Report | SemanticModel | DataAgent | Ontology | Person | Mail | Meeting | Chat | Channel | File | Site | KnowledgeBase | ConnectorItem | WebIQItem)& Ontology,
   locator?: string,
-  identifiers?: {
+  identifiers: {
     workspaceId: string,
     itemId: string
   }
@@ -402,21 +410,21 @@ await corsair.microsoftfabric.api.playbooks.createOrUpdateContext({
   sourceType: FabricIQ | WorkIQ | FoundryIQ | ConnectorIQ | WebIQ,
   itemType: (Report | SemanticModel | DataAgent | Ontology | Person | Mail | Meeting | Chat | Channel | File | Site | KnowledgeBase | ConnectorItem | WebIQItem)& Person,
   locator?: string,
-  identifiers?: {
+  identifiers: {
     personId: string
   }
 } | {
   sourceType: FabricIQ | WorkIQ | FoundryIQ | ConnectorIQ | WebIQ,
   itemType: (Report | SemanticModel | DataAgent | Ontology | Person | Mail | Meeting | Chat | Channel | File | Site | KnowledgeBase | ConnectorItem | WebIQItem)& Mail,
   locator?: string,
-  identifiers?: {
+  identifiers: {
     itemId: string
   }
 } | {
   sourceType: FabricIQ | WorkIQ | FoundryIQ | ConnectorIQ | WebIQ,
   itemType: (Report | SemanticModel | DataAgent | Ontology | Person | Mail | Meeting | Chat | Channel | File | Site | KnowledgeBase | ConnectorItem | WebIQItem)& Meeting,
   locator?: string,
-  identifiers?: {
+  identifiers: {
     organizerAddress: string,
     iCalUId: string,
     isSeries?: boolean
@@ -425,14 +433,14 @@ await corsair.microsoftfabric.api.playbooks.createOrUpdateContext({
   sourceType: FabricIQ | WorkIQ | FoundryIQ | ConnectorIQ | WebIQ,
   itemType: (Report | SemanticModel | DataAgent | Ontology | Person | Mail | Meeting | Chat | Channel | File | Site | KnowledgeBase | ConnectorItem | WebIQItem)& Chat,
   locator?: string,
-  identifiers?: {
+  identifiers: {
     chatId: string
   }
 } | {
   sourceType: FabricIQ | WorkIQ | FoundryIQ | ConnectorIQ | WebIQ,
   itemType: (Report | SemanticModel | DataAgent | Ontology | Person | Mail | Meeting | Chat | Channel | File | Site | KnowledgeBase | ConnectorItem | WebIQItem)& Channel,
   locator?: string,
-  identifiers?: {
+  identifiers: {
     teamId: string,
     channelId: string
   }
@@ -440,7 +448,7 @@ await corsair.microsoftfabric.api.playbooks.createOrUpdateContext({
   sourceType: FabricIQ | WorkIQ | FoundryIQ | ConnectorIQ | WebIQ,
   itemType: (Report | SemanticModel | DataAgent | Ontology | Person | Mail | Meeting | Chat | Channel | File | Site | KnowledgeBase | ConnectorItem | WebIQItem)& File,
   locator?: string,
-  identifiers?: {
+  identifiers: {
     itemId: string,
     fileExtension?: string
   }
@@ -448,14 +456,14 @@ await corsair.microsoftfabric.api.playbooks.createOrUpdateContext({
   sourceType: FabricIQ | WorkIQ | FoundryIQ | ConnectorIQ | WebIQ,
   itemType: (Report | SemanticModel | DataAgent | Ontology | Person | Mail | Meeting | Chat | Channel | File | Site | KnowledgeBase | ConnectorItem | WebIQItem)& Site,
   locator?: string,
-  identifiers?: {
+  identifiers: {
     siteId: string
   }
 } | {
   sourceType: FabricIQ | WorkIQ | FoundryIQ | ConnectorIQ | WebIQ,
   itemType: (Report | SemanticModel | DataAgent | Ontology | Person | Mail | Meeting | Chat | Channel | File | Site | KnowledgeBase | ConnectorItem | WebIQItem)& KnowledgeBase,
   locator?: string,
-  identifiers?: {
+  identifiers: {
     foundryIQService: string,
     knowledgeBaseName: string,
     api-version: string
@@ -464,14 +472,14 @@ await corsair.microsoftfabric.api.playbooks.createOrUpdateContext({
   sourceType: FabricIQ | WorkIQ | FoundryIQ | ConnectorIQ | WebIQ,
   itemType: (Report | SemanticModel | DataAgent | Ontology | Person | Mail | Meeting | Chat | Channel | File | Site | KnowledgeBase | ConnectorItem | WebIQItem)& ConnectorItem,
   locator?: string,
-  identifiers?: {
+  identifiers: {
     pluginName: string
   }
 } | {
   sourceType: FabricIQ | WorkIQ | FoundryIQ | ConnectorIQ | WebIQ,
   itemType: (Report | SemanticModel | DataAgent | Ontology | Person | Mail | Meeting | Chat | Channel | File | Site | KnowledgeBase | ConnectorItem | WebIQItem)& WebIQItem,
   locator?: string,
-  identifiers?: {
+  identifiers: {
     url: string
   }
 }
@@ -481,12 +489,24 @@ await corsair.microsoftfabric.api.playbooks.createOrUpdateContext({
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  success: true,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -520,12 +540,24 @@ await corsair.microsoftfabric.api.playbooks.createOrUpdateGroup({
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  success: true,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -559,12 +591,24 @@ await corsair.microsoftfabric.api.playbooks.createOrUpdateSection({
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  success: true,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -590,12 +634,24 @@ await corsair.microsoftfabric.api.playbooks.delete({ workspaceId: 'cfafbeb1-8037
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  success: true,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -622,12 +678,24 @@ await corsair.microsoftfabric.api.playbooks.deleteContext({ workspaceId: 'cfafbe
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  success: true,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -660,12 +728,24 @@ await corsair.microsoftfabric.api.playbooks.deleteGroup({
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  success: true,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -698,12 +778,24 @@ await corsair.microsoftfabric.api.playbooks.deleteSection({
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  success: true,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -736,12 +828,24 @@ await corsair.microsoftfabric.api.playbooks.deleteSectionRoleAssignment({
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  success: true,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -1101,7 +1205,7 @@ await corsair.microsoftfabric.api.playbooks.getDefinition({ workspaceId: 'cfafbe
 |------|------|----------|-------------|
 | `workspaceId` | `string` | Yes | The workspace identifier. |
 | `playbookId` | `string` | Yes | The Playbook identifier. |
-| `format` | `PlaybookV1` | No | The requested definition format. The only supported value is `PlaybookV1`; if omitted, `PlaybookV1` is returned. Additional formats may be added over time. |
+| `format` | `PlaybookV1` | No | The requested definition format. The only supported value is `PlaybookV1`; if omitted, `PlaybookV1` is returned. Additional formats may be added over time. PlaybookV1: Playbook version 1 definition format. |
 
 
 
@@ -1115,7 +1219,8 @@ await corsair.microsoftfabric.api.playbooks.getDefinition({ workspaceId: 'cfafbe
   status: Running,
   operationId?: string,
   location?: string,
-  jobInstanceId?: string
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
 } | {
   definition?: {
     format?: string | null,
@@ -1125,6 +1230,11 @@ await corsair.microsoftfabric.api.playbooks.getDefinition({ workspaceId: 'cfafbe
       payloadType?: string | null
     }[] | null
   } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
 }
 ```
 </Accordion>
@@ -1257,7 +1367,7 @@ await corsair.microsoftfabric.api.playbooks.getUserPreference({ workspaceId: 'cf
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `active` | `boolean \| null` | No | Whether the Playbook participates in the caller's Microsoft IQ agent-query context after applying defaults and policy. |
-| `lockState` | `string \| null` | No | Whether and why the caller's preference is locked. Additional policy-driven lock reasons may be added over time. |
+| `lockState` | `string \| null` | No | Whether and why the caller's preference is locked. Additional policy-driven lock reasons may be added over time. Unlocked: The caller can change the preference; LockedByPolicy: The preference is locked by policy. |
 
 
 
@@ -1573,113 +1683,101 @@ await corsair.microsoftfabric.api.playbooks.update({
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | The item ID. |
-| `logicalId` | `string \| null` | No | The item's logical identifier. Corresponding item instances share the same logical ID. The value is null when no logical ID has been assigned. |
-| `displayName` | `string \| null` | No | The item display name. |
-| `description` | `string \| null` | No | The item description. |
-| `type` | `string \| null` | No | The type of the item. Additional item types may be added over time. |
-| `workspaceId` | `string \| null` | No | The workspace ID. |
-| `folderId` | `string \| null` | No | The folder ID. |
-| `tags` | `object[] \| null` | No | List of applied tags. |
-| `defaultIdentity` | `object \| null` | No | Represents an identity or a Microsoft Entra group. |
-| `sensitivityLabel` | `object \| null` | No | Represents a sensitivity label applied to an item. |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="tags full type">
+<Accordion title="Output full type">
 
 ```text
 {
   id?: string | null,
-  displayName?: string | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="defaultIdentity full type">
-
-```text
-{
-  id?: string | null,
+  logicalId?: string | null,
   displayName?: string | null,
-  type?: string & string | null,
-  userDetails?: {
-    userPrincipalName?: string | null
-  } | null
-} | {
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null,
-  servicePrincipalDetails?: {
-    aadAppId?: string | null
-  } | null
-} | {
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null,
-  groupDetails?: {
-    groupType?: string | null
-  } | null
-} | {
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null,
-  servicePrincipalProfileDetails?: {
-    parentPrincipal?: {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null,
-      userDetails?: {
-        userPrincipalName?: string | null
-      } | null
-    } | {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null,
-      servicePrincipalDetails?: {
-        aadAppId?: string | null
-      } | null
-    } | {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null,
-      groupDetails?: {
-        groupType?: string | null
-      } | null
-    } | {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null,
-      servicePrincipalProfileDetails?: {
-        parentPrincipal?: (recursive) | null
-      } | null
-    } | {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null
+  description?: string | null,
+  type?: string | null,
+  workspaceId?: string | null,
+  folderId?: string | null,
+  tags?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null,
+  defaultIdentity?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
     } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  sensitivityLabel?: {
+    id?: string | null
   } | null
 } | {
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="sensitivityLabel full type">
-
-```text
-{
-  id?: string | null
-} | null
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -1712,141 +1810,136 @@ await corsair.microsoftfabric.api.playbooks.updateContext({
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `summary` | `string \| null` | No | The stored summary. |
-| `reference` | `object \| null` | No | A polymorphic reference to an external knowledge source. |
-| `content` | `object \| null` | No | Uploaded or stored context content. |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="reference full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  sourceType?: string | null,
-  itemType?: string & string | null,
-  locator?: string | null,
-  identifiers?: {
-    workspaceId?: string | null,
-    itemId?: string | null
+  summary?: string | null,
+  reference?: {
+    sourceType?: string | null,
+    itemType?: string & string | null,
+    locator?: string | null,
+    identifiers?: {
+      workspaceId?: string | null,
+      itemId?: string | null
+    } | null
+  } | {
+    sourceType?: string | null,
+    itemType?: string & string | null,
+    locator?: string | null,
+    identifiers?: {
+      workspaceId?: string | null,
+      itemId?: string | null
+    } | null
+  } | {
+    sourceType?: string | null,
+    itemType?: string & string | null,
+    locator?: string | null,
+    identifiers?: {
+      workspaceId?: string | null,
+      itemId?: string | null
+    } | null
+  } | {
+    sourceType?: string | null,
+    itemType?: string & string | null,
+    locator?: string | null,
+    identifiers?: {
+      workspaceId?: string | null,
+      itemId?: string | null
+    } | null
+  } | {
+    sourceType?: string | null,
+    itemType?: string & string | null,
+    locator?: string | null,
+    identifiers?: {
+      personId?: string | null
+    } | null
+  } | {
+    sourceType?: string | null,
+    itemType?: string & string | null,
+    locator?: string | null,
+    identifiers?: {
+      itemId?: string | null
+    } | null
+  } | {
+    sourceType?: string | null,
+    itemType?: string & string | null,
+    locator?: string | null,
+    identifiers?: {
+      organizerAddress?: string | null,
+      iCalUId?: string | null,
+      isSeries?: boolean | null
+    } | null
+  } | {
+    sourceType?: string | null,
+    itemType?: string & string | null,
+    locator?: string | null,
+    identifiers?: {
+      chatId?: string | null
+    } | null
+  } | {
+    sourceType?: string | null,
+    itemType?: string & string | null,
+    locator?: string | null,
+    identifiers?: {
+      teamId?: string | null,
+      channelId?: string | null
+    } | null
+  } | {
+    sourceType?: string | null,
+    itemType?: string & string | null,
+    locator?: string | null,
+    identifiers?: {
+      itemId?: string | null,
+      fileExtension?: string | null
+    } | null
+  } | {
+    sourceType?: string | null,
+    itemType?: string & string | null,
+    locator?: string | null,
+    identifiers?: {
+      siteId?: string | null
+    } | null
+  } | {
+    sourceType?: string | null,
+    itemType?: string & string | null,
+    locator?: string | null,
+    identifiers?: {
+      foundryIQService?: string | null,
+      knowledgeBaseName?: string | null,
+      api-version?: string | null
+    } | null
+  } | {
+    sourceType?: string | null,
+    itemType?: string & string | null,
+    locator?: string | null,
+    identifiers?: {
+      pluginName?: string | null
+    } | null
+  } | {
+    sourceType?: string | null,
+    itemType?: string & string | null,
+    locator?: string | null,
+    identifiers?: {
+      url?: string | null
+    } | null
+  } | null,
+  content?: {
+    type?: string | null,
+    data?: string | null
   } | null
 } | {
-  sourceType?: string | null,
-  itemType?: string & string | null,
-  locator?: string | null,
-  identifiers?: {
-    workspaceId?: string | null,
-    itemId?: string | null
-  } | null
-} | {
-  sourceType?: string | null,
-  itemType?: string & string | null,
-  locator?: string | null,
-  identifiers?: {
-    workspaceId?: string | null,
-    itemId?: string | null
-  } | null
-} | {
-  sourceType?: string | null,
-  itemType?: string & string | null,
-  locator?: string | null,
-  identifiers?: {
-    workspaceId?: string | null,
-    itemId?: string | null
-  } | null
-} | {
-  sourceType?: string | null,
-  itemType?: string & string | null,
-  locator?: string | null,
-  identifiers?: {
-    personId?: string | null
-  } | null
-} | {
-  sourceType?: string | null,
-  itemType?: string & string | null,
-  locator?: string | null,
-  identifiers?: {
-    itemId?: string | null
-  } | null
-} | {
-  sourceType?: string | null,
-  itemType?: string & string | null,
-  locator?: string | null,
-  identifiers?: {
-    organizerAddress?: string | null,
-    iCalUId?: string | null,
-    isSeries?: boolean | null
-  } | null
-} | {
-  sourceType?: string | null,
-  itemType?: string & string | null,
-  locator?: string | null,
-  identifiers?: {
-    chatId?: string | null
-  } | null
-} | {
-  sourceType?: string | null,
-  itemType?: string & string | null,
-  locator?: string | null,
-  identifiers?: {
-    teamId?: string | null,
-    channelId?: string | null
-  } | null
-} | {
-  sourceType?: string | null,
-  itemType?: string & string | null,
-  locator?: string | null,
-  identifiers?: {
-    itemId?: string | null,
-    fileExtension?: string | null
-  } | null
-} | {
-  sourceType?: string | null,
-  itemType?: string & string | null,
-  locator?: string | null,
-  identifiers?: {
-    siteId?: string | null
-  } | null
-} | {
-  sourceType?: string | null,
-  itemType?: string & string | null,
-  locator?: string | null,
-  identifiers?: {
-    foundryIQService?: string | null,
-    knowledgeBaseName?: string | null,
-    api-version?: string | null
-  } | null
-} | {
-  sourceType?: string | null,
-  itemType?: string & string | null,
-  locator?: string | null,
-  identifiers?: {
-    pluginName?: string | null
-  } | null
-} | {
-  sourceType?: string | null,
-  itemType?: string & string | null,
-  locator?: string | null,
-  identifiers?: {
-    url?: string | null
-  } | null
-} | null
-```
-</Accordion>
-
-<Accordion title="content full type">
-
-```text
-{
-  type?: string | null,
-  data?: string | null
-} | null
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -1908,9 +2001,16 @@ await corsair.microsoftfabric.api.playbooks.updateDefinition({
   status: Running,
   operationId?: string,
   location?: string,
-  jobInstanceId?: string
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
 } | {
-  success: true
+  success: true,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
 }
 ```
 </Accordion>
@@ -1945,90 +2045,92 @@ await corsair.microsoftfabric.api.playbooks.updateSectionRoleAssignment({
 | `playbookId` | `string` | Yes | The Playbook identifier. |
 | `sectionPath` | `string` | Yes | The complete logical section path rooted at the Playbook display name. The value can contain slash-separated segments and matches to the end of the route. |
 | `principalId` | `string` | Yes | The principal identifier. |
-| `role` | `User \| Curator` | Yes | The role held on a section. Additional section roles may be added over time. |
+| `role` | `User \| Curator` | Yes | The role held on a section. Additional section roles may be added over time. User: Grants access to the section without curation rights; Curator: Grants access and the ability to configure the section and its descendants. |
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `principal` | `object \| null` | No | Represents an identity or a Microsoft Entra group. |
-| `role` | `string \| null` | No | The role held on a section. Additional section roles may be added over time. |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="principal full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null,
-  userDetails?: {
-    userPrincipalName?: string | null
-  } | null
-} | {
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null,
-  servicePrincipalDetails?: {
-    aadAppId?: string | null
-  } | null
-} | {
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null,
-  groupDetails?: {
-    groupType?: string | null
-  } | null
-} | {
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null,
-  servicePrincipalProfileDetails?: {
-    parentPrincipal?: {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null,
-      userDetails?: {
-        userPrincipalName?: string | null
-      } | null
-    } | {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null,
-      servicePrincipalDetails?: {
-        aadAppId?: string | null
-      } | null
-    } | {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null,
-      groupDetails?: {
-        groupType?: string | null
-      } | null
-    } | {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null,
-      servicePrincipalProfileDetails?: {
-        parentPrincipal?: (recursive) | null
-      } | null
-    } | {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null
+  principal?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
     } | null
-  } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  role?: string | null
 } | {
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null
-} | null
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -2055,13 +2157,24 @@ await corsair.microsoftfabric.api.playbooks.updateUserPreference({ workspaceId: 
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `active` | `boolean \| null` | No | Whether the Playbook participates in the caller's Microsoft IQ agent-query context after applying defaults and policy. |
-| `lockState` | `string \| null` | No | Whether and why the caller's preference is locked. Additional policy-driven lock reasons may be added over time. |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  active?: boolean | null,
+  lockState?: string | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---

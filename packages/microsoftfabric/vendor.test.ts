@@ -229,9 +229,13 @@ describe('service principal sign-in', () => {
 		expect(scopes).toContain(
 			'https://api.fabric.microsoft.com/Workspace.ReadWrite.All',
 		);
-		expect(scopes).toContain(
+		// The admin scope needs a Fabric administrator's consent: opt-in only.
+		expect(scopes).not.toContain(
 			'https://api.fabric.microsoft.com/Tenant.ReadWrite.All',
 		);
+		expect(
+			microsoftfabric({ adminScopes: true }).oauthConfig?.scopes,
+		).toContain('https://api.fabric.microsoft.com/Tenant.ReadWrite.All');
 	});
 });
 
@@ -418,6 +422,9 @@ describe('long-running operations (202)', () => {
 		).resolves.toEqual({
 			status: 'Running',
 			operationId: '431e8d7b-4a95-4c02-8ccd-6faef5ba1bd7',
+			location:
+				'https://api.fabric.microsoft.com/v1/operations/431e8d7b-4a95-4c02-8ccd-6faef5ba1bd7',
+			retryAfterSeconds: 30,
 		});
 		expect(sent[0]?.method).toBe('POST');
 		expect(sent[0]?.url).toBe(
@@ -469,6 +476,7 @@ describe('long-running operations (202)', () => {
 			}),
 		).resolves.toEqual({
 			status: 'Running',
+			retryAfterSeconds: 60,
 			location:
 				'https://api.fabric.microsoft.com/v1/workspaces/4b218778-e7a5-4d73-8187-f10824047715/items/431e8d7b-4a95-4c02-8ccd-6faef5ba1bd7/jobs/instances/f2d65699-dd22-4889-980c-15226deb0e1b',
 			jobInstanceId: 'f2d65699-dd22-4889-980c-15226deb0e1b',
@@ -489,7 +497,7 @@ describe('long-running operations (202)', () => {
 });
 
 describe('files, text and preview routes', () => {
-	it('downloads an Apache Airflow job file from a preview route (beta=true sent, the path kept as one value)', async () => {
+	it("downloads an Apache Airflow job file from a preview route (beta=true sent, the file path's slash kept as Microsoft's sample sends it, Y85)", async () => {
 		respond([
 			[
 				200,
@@ -503,7 +511,7 @@ describe('files, text and preview routes', () => {
 			filePath: 'dags/example_dag.py',
 		});
 		expect(sent[0]?.url).toBe(
-			`${API}/workspaces/cfafbeb1-8037-4d0c-896e-a46fb27ff229/apacheAirflowJobs/5b218778-e7a5-4d73-8187-f10824047715/files/dags%2Fexample_dag.py?beta=true`,
+			`${API}/workspaces/cfafbeb1-8037-4d0c-896e-a46fb27ff229/apacheAirflowJobs/5b218778-e7a5-4d73-8187-f10824047715/files/dags/example_dag.py?beta=true`,
 		);
 		expect(file).toMatchObject({ contentType: 'application/octet-stream' });
 	});
@@ -793,6 +801,22 @@ describe('risk levels', () => {
 			'workspaces.setFirewallRules',
 			'externalDataShares.create',
 			'adminTenantSettings.update',
+			// Review 5: overwrites, outside sharing, monitoring, credentials and access.
+			'shortcuts.create',
+			'shortcuts.createMany',
+			'shares.create',
+			'monitoring.disableDataCollection',
+			'semanticModels.bindConnection',
+			'workspaces.assignDomain',
+			'workspaces.unassignDomain',
+			'adminDomains.assignWorkspacesByIds',
+			'git.updateConnectionSettings',
+			'gateways.update',
+			'gateways.updateMember',
+			'adminDomains.update',
+			'managedPrivateEndpoints.create',
+			'sqlDatabases.resizeCompute',
+			'reflexes.create',
 		] as const) {
 			expect({ id, risk: microsoftfabricEndpointMeta[id].riskLevel }).toEqual({
 				id,
@@ -804,11 +828,356 @@ describe('risk levels', () => {
 			'catalog.search',
 			'workspaces.list',
 			'operations.getResult',
+			// Scoring is a metered read (R8).
+			'mlModels.scoreEndpoint',
+			'mlModels.scoreEndpointVersion',
 		] as const) {
 			expect({ id, risk: microsoftfabricEndpointMeta[id].riskLevel }).toEqual({
 				id,
 				risk: 'read',
 			});
 		}
+	});
+
+	it("flags the deletes Fabric says can't be undone as irreversible", () => {
+		const flagged = Object.entries(microsoftfabricEndpointMeta)
+			.filter(([, meta]) => (meta as { irreversible?: boolean }).irreversible)
+			.map(([id]) => id)
+			.sort();
+		expect(flagged).toEqual([
+			'adminExternalDataShares.revoke',
+			'adminSharingLinks.bulkRemove',
+			'adminSharingLinks.removeAll',
+			'externalDataShares.revoke',
+			'items.delete',
+			'ontologies.deleteVersion',
+			'postgreSqlDatabases.delete',
+			'recoverableItems.delete',
+		]);
+	});
+});
+
+describe('review 5', () => {
+	it("masks an eventstream connection's Event Hubs keys and connection strings (Microsoft's sample, Y84)", async () => {
+		respond([
+			[
+				200,
+				{
+					type: 'CustomEndpoint',
+					fullyQualifiedNamespace: 'namespace.servicebus.windows.net',
+					eventHubName: 'eventhub',
+					accessKeys: {
+						primaryKey: 'key1',
+						secondaryKey: 'key2',
+						primaryConnectionString: 'connectionString1',
+						secondaryConnectionString: 'connectionString2',
+					},
+				},
+			],
+		]);
+		await expect(
+			run('eventstreams.getTopologySourceConnection', {
+				workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+				eventstreamId: '8c500070-073f-4a88-b478-8fabe1941c52',
+				sourceId: 'b7d2a1c3-4e5f-6a7b-8c9d-0e1f2a3b4c5d',
+			}),
+		).resolves.toEqual({
+			type: 'CustomEndpoint',
+			fullyQualifiedNamespace: 'namespace.servicebus.windows.net',
+			eventHubName: 'eventhub',
+			accessKeys: {
+				primaryKey: '[REDACTED]',
+				secondaryKey: '[REDACTED]',
+				primaryConnectionString: '[REDACTED]',
+				secondaryConnectionString: '[REDACTED]',
+			},
+		});
+	});
+
+	it("masks a Cribl source's connection strings and saslJaasConfig, word for word from Microsoft's sample", async () => {
+		const jaas =
+			'org.apache.kafka.common.security.plain.PlainLoginModule required username="$ConnectionString" password="Endpoint=sb://namespace.servicebus.windows.net/;SharedAccessKeyName=key;SharedAccessKey=primary";';
+		respond([
+			[
+				200,
+				{
+					type: 'KafkaEndpoint',
+					bootstrapServer: 'namespace.servicebus.windows.net:9093',
+					topicName: 'eventhub',
+					securityProtocol: 'SASL_SSL',
+					authentications: [
+						{
+							saslMechanism: 'OAuthBearer',
+							scope: 'https://namespace.servicebus.windows.net/.default',
+						},
+						{
+							saslMechanism: 'Plain',
+							primaryConnectionString:
+								'Endpoint=sb://namespace.servicebus.windows.net/;SharedAccessKeyName=key;SharedAccessKey=primary',
+							secondaryConnectionString:
+								'Endpoint=sb://namespace.servicebus.windows.net/;SharedAccessKeyName=key;SharedAccessKey=secondary',
+							saslJaasConfig: jaas,
+						},
+					],
+				},
+			],
+		]);
+		const connection = await run('eventstreams.getTopologySourceConnection', {
+			workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+			eventstreamId: '8c500070-073f-4a88-b478-8fabe1941c52',
+			sourceId: 'b7d2a1c3-4e5f-6a7b-8c9d-0e1f2a3b4c5d',
+		});
+		expect(JSON.stringify(connection)).not.toContain('SharedAccessKey=');
+		expect(
+			(connection as { authentications: unknown[] }).authentications,
+		).toEqual([
+			{
+				saslMechanism: 'OAuthBearer',
+				scope: 'https://namespace.servicebus.windows.net/.default',
+			},
+			{
+				saslMechanism: 'Plain',
+				primaryConnectionString: '[REDACTED]',
+				secondaryConnectionString: '[REDACTED]',
+				saslJaasConfig: '[REDACTED]',
+			},
+		]);
+	});
+
+	it('masks a secret header of an HTTP source and keeps the others', async () => {
+		respond([
+			[
+				200,
+				{
+					sources: [
+						{
+							id: '0d61c91a-6b1d-4f4f-8e9a-1a7ef0f4d4f1',
+							name: 'HttpSource',
+							type: 'Http',
+							properties: {
+								dataConnectionId: '9dfcf6c1-0b38-4d53-9a2f-7b7f7d3f1a4b',
+								method: 'GET',
+								requestHeaders: [
+									{ key: 'Accept', value: 'application/json' },
+									{ key: 'Authorization', value: 'Bearer eyJhbGciOi.secret' },
+									{ key: 'x-api-key', value: 'k-123456' },
+								],
+							},
+						},
+					],
+					destinations: [],
+					streams: [],
+					operators: [],
+				},
+			],
+		]);
+		const topology = await run('eventstreams.getTopology', {
+			workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+			eventstreamId: '8c500070-073f-4a88-b478-8fabe1941c52',
+		});
+		expect(
+			(
+				topology as {
+					sources: Array<{ properties: { requestHeaders: unknown[] } }>;
+				}
+			).sources[0]?.properties.requestHeaders,
+		).toEqual([
+			{ key: 'Accept', value: 'application/json' },
+			{ key: 'Authorization', value: '[REDACTED]' },
+			{ key: 'x-api-key', value: '[REDACTED]' },
+		]);
+	});
+
+	it('returns the operation id a long-running definition update answers with, not a job instance (Y85)', async () => {
+		respond([
+			[
+				202,
+				undefined,
+				{
+					location:
+						'https://api.fabric.microsoft.com/v1/operations/0acd697c-1550-43cd-b998-91bfbfbd47c6',
+					'x-ms-operation-id': '0acd697c-1550-43cd-b998-91bfbfbd47c6',
+					'retry-after': '30',
+				},
+			],
+		]);
+		await expect(
+			run('postgreSqlDatabases.updateDefinition', {
+				workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+				postgreSQLDatabaseId: '5b218778-e7a5-4d73-8187-f10824047715',
+				definition: {
+					parts: [
+						{
+							path: 'PostgreSqlDatabase.json',
+							payload: 'e30=',
+							payloadType: 'InlineBase64',
+						},
+					],
+				},
+			}),
+		).resolves.toEqual({
+			status: 'Running',
+			operationId: '0acd697c-1550-43cd-b998-91bfbfbd47c6',
+			location:
+				'https://api.fabric.microsoft.com/v1/operations/0acd697c-1550-43cd-b998-91bfbfbd47c6',
+			retryAfterSeconds: 30,
+		});
+	});
+
+	it('keeps the body of a 200 from a long-running route even when it names an operation id', async () => {
+		respond([
+			[
+				200,
+				{ definition: { parts: [] } },
+				{ 'x-ms-operation-id': '0acd697c-1550-43cd-b998-91bfbfbd47c6' },
+			],
+		]);
+		await expect(
+			run('postgreSqlDatabases.getDefinition', {
+				workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+				postgreSQLDatabaseId: '5b218778-e7a5-4d73-8187-f10824047715',
+			}),
+		).resolves.toEqual({ definition: { parts: [] } });
+	});
+
+	it("sends a shortcut path's slashes as Microsoft's sample does, and refuses a segment that climbs (Y85)", async () => {
+		respond([
+			[200, { path: 'Files/blafolder/folder3', name: 'MyOneLakeShortcut' }],
+		]);
+		await run('shortcuts.get', {
+			workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff222',
+			itemId: '25bac802-080d-4f73-8a42-1b406eb1fceb',
+			shortcutPath: 'Files/blafolder/folder3',
+			shortcutName: 'MyOneLakeShortcut',
+		});
+		expect(sent[0]?.url).toBe(
+			`${API}/workspaces/cfafbeb1-8037-4d0c-896e-a46fb27ff222/items/25bac802-080d-4f73-8a42-1b406eb1fceb/shortcuts/Files/blafolder/folder3/MyOneLakeShortcut`,
+		);
+		await expect(
+			run('shortcuts.get', {
+				workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff222',
+				itemId: '25bac802-080d-4f73-8a42-1b406eb1fceb',
+				shortcutPath: 'Files/../../../admin',
+				shortcutName: 'x',
+			}),
+		).rejects.toThrow('Invalid Fabric path value');
+		expect(sent).toHaveLength(1);
+	});
+
+	it('returns the ETag a data access role answers with, for If-Match (Y85)', async () => {
+		respond([
+			[
+				200,
+				{ id: 'a1b2', name: 'DefaultReader', decisionRules: [] },
+				{ etag: '"0x8DC0A1B2C3D4E5F"' },
+			],
+		]);
+		await expect(
+			run('dataAccessRoles.get', {
+				workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff222',
+				itemId: '25bac802-080d-4f73-8a42-1b406eb1fceb',
+				roleName: 'DefaultReader',
+			}),
+		).resolves.toMatchObject({
+			name: 'DefaultReader',
+			etag: '"0x8DC0A1B2C3D4E5F"',
+		});
+	});
+
+	it('reports a write that landed with an unexpected answer as done, never as an error (Y90)', async () => {
+		respond([
+			[200, '<html><body>OK</body></html>', { 'content-type': 'text/html' }],
+		]);
+		await expect(
+			run('workspaces.create', { displayName: 'New workspace' }),
+		).resolves.toEqual({
+			success: true,
+			status: 200,
+			note: 'Fabric workspaces.create answered with an HTML page, not JSON',
+			body: '<html><body>OK</body></html>',
+		});
+	});
+
+	it("keeps Fabric's own vocabulary and support address in a reason (Y49, Y81, Y97)", async () => {
+		respond([
+			[
+				400,
+				{
+					errorCode: 'InvalidItemType',
+					message:
+						"Item type 'Lakehouse' is not supported here; definition format ipynb requires part notebook-content.ipynb; path must begin with Files or Tables. Contact support@microsoft.com",
+					requestId: '7f9e2c1a-0b3d-4e5f-8a6b-1c2d3e4f5a6b',
+				},
+			],
+		]);
+		const error = (await run('items.list', {
+			workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff222',
+			type: 'Lakehouse',
+		}).catch((caught: unknown) => caught)) as ApiError;
+		expect(error.message).toBe(
+			"Fabric 400: InvalidItemType Item type 'Lakehouse' is not supported here; definition format ipynb requires part notebook-content.ipynb; path must begin with Files or Tables. Contact support@microsoft.com (request id 7f9e2c1a-0b3d-4e5f-8a6b-1c2d3e4f5a6b)",
+		);
+	});
+
+	it("keeps the definition format and OneLake root a create sent, and Microsoft's address even when the call sent it (Y97)", async () => {
+		respond([
+			[
+				400,
+				{
+					errorCode: 'InvalidDefinition',
+					message:
+						"Notebook 'Sales notebook' definition format ipynb requires part notebook-content.ipynb; write to support@microsoft.com",
+				},
+			],
+		]);
+		const error = (await run('notebooks.create', {
+			workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff222',
+			displayName: 'Sales notebook',
+			description: 'microsoft.com',
+			definition: {
+				format: 'ipynb',
+				parts: [
+					{
+						path: 'notebook-content.py',
+						payload: 'e30=',
+						payloadType: 'InlineBase64',
+					},
+				],
+			},
+		}).catch((caught: unknown) => caught)) as ApiError;
+		expect(error.message).toBe(
+			"Fabric 400: InvalidDefinition Notebook '[REDACTED]' definition format ipynb requires part notebook-content.ipynb; write to support@microsoft.com",
+		);
+	});
+
+	it('finishes the scrub when the call sent empty strings, under secret-named and plain fields (Y91)', async () => {
+		respond([
+			[
+				400,
+				{
+					errorCode: 'InvalidInput',
+					message: "Connection 'ContosoCloudConnection' needs a password",
+				},
+			],
+		]);
+		const error = (await run('connections.create', {
+			connectivityType: 'ShareableCloud',
+			displayName: 'ContosoCloudConnection',
+			connectionDetails: {
+				type: 'SQL',
+				creationMethod: 'SQL',
+				parameters: [{ dataType: 'Text', name: 'server', value: '' }],
+			},
+			privacyLevel: 'Organizational',
+			credentialDetails: {
+				singleSignOnType: 'None',
+				connectionEncryption: 'NotEncrypted',
+				skipTestConnection: false,
+				credentials: { credentialType: 'Basic', username: '', password: '' },
+			},
+		}).catch((caught: unknown) => caught)) as ApiError;
+		expect(error.message).toBe(
+			"Fabric 400: InvalidInput Connection '[REDACTED]' needs a password",
+		);
 	});
 });

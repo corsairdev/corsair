@@ -12,7 +12,7 @@ Part of the [Microsoft Fabric API reference](/plugins/microsoftfabric/api), whic
 
 `operations.getResult`
 
-Returns the result of the long running operation. You get the operationId from x-ms-operation-id header return by the API that initiated the operation.
+Returns the result of the long running operation. Pass the `operationId` a long-running call answered with (`{ status: "Running", operationId }`), once operations.getState says Succeeded.
 
 **Risk:** `read`
 
@@ -54,7 +54,7 @@ await corsair.microsoftfabric.api.operations.getResult({ operationId: '431e8d7b-
 
 `operations.getState`
 
-Returns the current state of the long running operation. You get the operationId from x-ms-operation-id header return by the API that initiated the operation. Once the operation status is 'Succeeded' use the Get Operation Result API to retrieve the result.
+Returns the current state of the long running operation. Once the operation status is 'Succeeded' use the Get Operation Result API to retrieve the result. Pass the `operationId` a long-running call answered with (`{ status: "Running", operationId }`).
 
 **Risk:** `read`
 
@@ -74,7 +74,7 @@ await corsair.microsoftfabric.api.operations.getState({ operationId: 'cfafbeb1-8
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `status` | `string \| null` | No | The current status of the operation. Additional operation statuses may be added over time. |
+| `status` | `string \| null` | No | The current status of the operation. Additional operation statuses may be added over time. Undefined: The status of the operation is undefined; NotStarted: The operation didn't start; Running: The operation is running; Succeeded: The operation has finished successfully; Failed: The operation has failed. |
 | `createdTimeUtc` | `string \| null` | No | The start date and time of the operation |
 | `lastUpdatedTimeUtc` | `string \| null` | No | The date and time of the last change to the operation |
 | `percentComplete` | `number \| null` | No | Operation progress as a percentage |

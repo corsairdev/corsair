@@ -12,9 +12,9 @@ Part of the [Microsoft Fabric API reference](/plugins/microsoftfabric/api), whic
 
 `shortcuts.create`
 
-Creates a new shortcut or updates an existing shortcut.
+Creates a new shortcut or updates an existing shortcut. With `shortcutConflictPolicy` CreateOrOverwrite or OverwriteOnly it replaces an existing shortcut at that path, which changes what Tables and Files read.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.microsoftfabric.api.shortcuts.create({
@@ -34,7 +34,7 @@ await corsair.microsoftfabric.api.shortcuts.create({
 |------|------|----------|-------------|
 | `workspaceId` | `string` | Yes | The ID of the workspace. |
 | `itemId` | `string` | Yes | The ID of the data item. |
-| `shortcutConflictPolicy` | `Abort \| GenerateUniqueName \| CreateOrOverwrite \| OverwriteOnly` | No | When provided, it defines the action to take when a shortcut with the same name and path already exists. The default action is 'Abort'. Additional ShortcutConflictPolicy types may be added over time. |
+| `shortcutConflictPolicy` | `Abort \| GenerateUniqueName \| CreateOrOverwrite \| OverwriteOnly` | No | When provided, it defines the action to take when a shortcut with the same name and path already exists. The default action is 'Abort'. Additional ShortcutConflictPolicy types may be added over time. Abort: When a shortcut with the same name and path already exists the shortcut creation will be cancelled; GenerateUniqueName: When a shortcut with the same name and path already exists the shortcut creation will continue with a new unique shortcut name; CreateOrOverwrite: When a shortcut with the same name and path already exists the shortcut creation will overwrite the existing shortcut. Create shortcut if it does not exist; OverwriteOnly: When a shortcut with the same name and path already exists the shortcut creation will overwrite the existing shortcut. |
 | `path` | `string` | Yes | A string representing the full path where the shortcut is created, including either "Files" or "Tables". |
 | `name` | `string` | Yes | Name of the shortcut. |
 | `target` | `object` | Yes | An object that contains the target datasource, and must specify exactly one of the supported destinations as described in the table below. |
@@ -95,88 +95,83 @@ await corsair.microsoftfabric.api.shortcuts.create({
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `path` | `string \| null` | No | A string representing the full path where the shortcut is created, including either "Files" or "Tables". |
-| `name` | `string \| null` | No | Name of the shortcut. |
-| `target` | `object \| null` | No | An object that contains the target datasource, and must specify exactly one of the supported destinations as described in the table below. |
-| `transform` | `object \| null` | No | An object that contains the transform name and its corresponding properties to be applied to target data. |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="target full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  type?: string | null,
-  oneLake?: {
-    itemId?: string | null,
-    workspaceId?: string | null,
-    path?: string | null,
-    connectionId?: string | null
+  path?: string | null,
+  name?: string | null,
+  target?: {
+    type?: string | null,
+    oneLake?: {
+      itemId?: string | null,
+      workspaceId?: string | null,
+      path?: string | null,
+      connectionId?: string | null
+    } | null,
+    amazonS3?: {
+      location?: string | null,
+      subpath?: string | null,
+      connectionId?: string | null
+    } | null,
+    adlsGen2?: {
+      location?: string | null,
+      subpath?: string | null,
+      connectionId?: string | null
+    } | null,
+    googleCloudStorage?: {
+      location?: string | null,
+      subpath?: string | null,
+      connectionId?: string | null
+    } | null,
+    s3Compatible?: {
+      location?: string | null,
+      subpath?: string | null,
+      bucket?: string | null,
+      connectionId?: string | null
+    } | null,
+    dataverse?: {
+      environmentDomain?: string | null,
+      connectionId?: string | null,
+      deltaLakeFolder?: string | null,
+      tableName?: string | null
+    } | null,
+    externalDataShare?: {
+      connectionId?: string | null
+    } | null,
+    azureBlobStorage?: {
+      location?: string | null,
+      subpath?: string | null,
+      connectionId?: string | null
+    } | null,
+    oneDriveSharePoint?: {
+      location?: string | null,
+      subpath?: string | null,
+      connectionId?: string | null,
+      updateFabricItemSensitivity?: boolean | null
+    } | null
   } | null,
-  amazonS3?: {
-    location?: string | null,
-    subpath?: string | null,
-    connectionId?: string | null
-  } | null,
-  adlsGen2?: {
-    location?: string | null,
-    subpath?: string | null,
-    connectionId?: string | null
-  } | null,
-  googleCloudStorage?: {
-    location?: string | null,
-    subpath?: string | null,
-    connectionId?: string | null
-  } | null,
-  s3Compatible?: {
-    location?: string | null,
-    subpath?: string | null,
-    bucket?: string | null,
-    connectionId?: string | null
-  } | null,
-  dataverse?: {
-    environmentDomain?: string | null,
-    connectionId?: string | null,
-    deltaLakeFolder?: string | null,
-    tableName?: string | null
-  } | null,
-  externalDataShare?: {
-    connectionId?: string | null
-  } | null,
-  azureBlobStorage?: {
-    location?: string | null,
-    subpath?: string | null,
-    connectionId?: string | null
-  } | null,
-  oneDriveSharePoint?: {
-    location?: string | null,
-    subpath?: string | null,
-    connectionId?: string | null,
-    updateFabricItemSensitivity?: boolean | null
+  transform?: {
+    type?: string & string | null,
+    includeSubfolders?: boolean | null,
+    properties?: {
+      delimiter?: string | null,
+      useFirstRowAsHeader?: boolean | null,
+      skipFilesWithErrors?: boolean | null
+    } | null
   } | null
-} | null
-```
-</Accordion>
-
-<Accordion title="transform full type">
-
-```text
-{
-  type?: string & string | null,
-  includeSubfolders?: boolean | null,
-  properties?: {
-    delimiter?: string | null,
-    useFirstRowAsHeader?: boolean | null,
-    skipFilesWithErrors?: boolean | null
-  } | null
-} | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -185,9 +180,9 @@ await corsair.microsoftfabric.api.shortcuts.create({
 
 `shortcuts.createMany`
 
-Creates bulk shortcuts.
+Creates bulk shortcuts. With `shortcutConflictPolicy` CreateOrOverwrite or OverwriteOnly it replaces existing shortcuts at those paths.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.microsoftfabric.api.shortcuts.createMany({
@@ -241,7 +236,7 @@ await corsair.microsoftfabric.api.shortcuts.createMany({
 |------|------|----------|-------------|
 | `workspaceId` | `string` | Yes | The ID of the workspace. |
 | `itemId` | `string` | Yes | The ID of the data item. |
-| `shortcutConflictPolicy` | `Abort \| GenerateUniqueName \| CreateOrOverwrite \| OverwriteOnly` | No | When provided, it defines the action to take when a shortcut with the same name and path already exists. The default action is 'Abort'. Additional ShortcutConflictPolicy types may be added over time. |
+| `shortcutConflictPolicy` | `Abort \| GenerateUniqueName \| CreateOrOverwrite \| OverwriteOnly` | No | When provided, it defines the action to take when a shortcut with the same name and path already exists. The default action is 'Abort'. Additional ShortcutConflictPolicy types may be added over time. Abort: When a shortcut with the same name and path already exists the shortcut creation will be cancelled; GenerateUniqueName: When a shortcut with the same name and path already exists the shortcut creation will continue with a new unique shortcut name; CreateOrOverwrite: When a shortcut with the same name and path already exists the shortcut creation will overwrite the existing shortcut. Create shortcut if it does not exist; OverwriteOnly: When a shortcut with the same name and path already exists the shortcut creation will overwrite the existing shortcut. |
 | `createShortcutRequests` | `object[]` | Yes | A list of shortcut creation requests. |
 
 <AccordionGroup>
@@ -300,7 +295,7 @@ await corsair.microsoftfabric.api.shortcuts.createMany({
   transform?: {
     type: csvToDelta & csvToDelta,
     includeSubfolders?: boolean,
-    properties?: {
+    properties: {
       delimiter?: string,
       useFirstRowAsHeader?: boolean,
       skipFilesWithErrors?: boolean
@@ -323,7 +318,8 @@ await corsair.microsoftfabric.api.shortcuts.createMany({
   status: Running,
   operationId?: string,
   location?: string,
-  jobInstanceId?: string
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
 } | {
   value?: {
     request?: {
@@ -423,6 +419,11 @@ await corsair.microsoftfabric.api.shortcuts.createMany({
     } | null,
     status?: string | null
   }[] | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
 }
 ```
 </Accordion>
@@ -459,12 +460,24 @@ await corsair.microsoftfabric.api.shortcuts.delete({
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  success: true,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -720,9 +733,16 @@ await corsair.microsoftfabric.api.shortcuts.resetCache({ workspaceId: 'cfafbeb1-
   status: Running,
   operationId?: string,
   location?: string,
-  jobInstanceId?: string
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
 } | {
-  success: true
+  success: true,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
 }
 ```
 </Accordion>

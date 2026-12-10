@@ -1300,7 +1300,7 @@ export const microsoftfabricEndpointMeta = {
 			'Unassign workspaces from the specified domain by workspace ID.',
 	},
 	'adminDomains.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Updates the specified domain info.',
 	},
 	'adminExternalDataShares.list': {
@@ -1309,6 +1309,7 @@ export const microsoftfabricEndpointMeta = {
 	},
 	'adminExternalDataShares.revoke': {
 		riskLevel: 'destructive',
+		irreversible: true,
 		description:
 			'Revokes the specified external data share. This action cannot be undone.',
 	},
@@ -1350,11 +1351,13 @@ export const microsoftfabricEndpointMeta = {
 	},
 	'adminSharingLinks.bulkRemove': {
 		riskLevel: 'destructive',
+		irreversible: true,
 		description:
 			'Deletes all organization sharing links for the specified Fabric items. This action cannot be undone (preview). Use LinksSharedToWholeOrganization PowerBI Admin REST API to get Power BI Reports shared via organizational sharing links.',
 	},
 	'adminSharingLinks.removeAll': {
 		riskLevel: 'destructive',
+		irreversible: true,
 		description:
 			'Deletes all organization sharing links for all Fabric items in the tenant. This action cannot be undone (preview). Use LinksSharedToWholeOrganization PowerBI Admin REST API to get Power BI Reports shared via organizational sharing links.',
 	},
@@ -1747,7 +1750,7 @@ export const microsoftfabricEndpointMeta = {
 	'connections.test': {
 		riskLevel: 'read',
 		description:
-			'Tests the connection. Provides the status of the specified connection. [!NOTE].',
+			'Tests the connection. Provides the status of the specified connection.',
 	},
 	'connections.update': {
 		riskLevel: 'destructive',
@@ -2327,7 +2330,7 @@ export const microsoftfabricEndpointMeta = {
 	'deploymentPipelines.deployStageContent': {
 		riskLevel: 'destructive',
 		description:
-			'Deploys items from the specified stage of the specified deployment pipeline (preview). To use deployment plan support, callers must specify `true` as the value for the query parameter `beta`. To learn about items that are supported in deployment pipelines, see: Supported items.',
+			'Deploys items from the specified stage of the specified deployment pipeline (preview). To learn about items that are supported in deployment pipelines, see: Supported items.',
 	},
 	'deploymentPipelines.get': {
 		riskLevel: 'read',
@@ -2542,8 +2545,7 @@ export const microsoftfabricEndpointMeta = {
 	},
 	'environments.getPublishedSparkCompute': {
 		riskLevel: 'read',
-		description:
-			'Get environment spark compute. When calling this API - callers must set the query parameter `beta` to the value `false`.',
+		description: 'Get environment spark compute.',
 	},
 	'environments.getStagingPublishLog': {
 		riskLevel: 'read',
@@ -2552,13 +2554,12 @@ export const microsoftfabricEndpointMeta = {
 	},
 	'environments.getStagingSparkCompute': {
 		riskLevel: 'read',
-		description:
-			'Get environment staging spark compute. When calling this API - callers must set the query parameter `beta` to the value `false`.',
+		description: 'Get environment staging spark compute.',
 	},
 	'environments.importStagingExternalLibraries': {
 		riskLevel: 'write',
 		description:
-			'Upload spark external libraries as an `environment.yml` file into environment. It overrides the list of existing external libraries in environment. This API allows file upload at a time.',
+			'Upload spark external libraries as an `environment.yml` file into environment. It overrides the list of existing external libraries in environment. This API allows file upload at a time. It replaces the staging environment.yml; publish with environments.publish.',
 	},
 	'environments.list': {
 		riskLevel: 'read',
@@ -2577,17 +2578,15 @@ export const microsoftfabricEndpointMeta = {
 	'environments.listPublishedLibraries': {
 		riskLevel: 'read',
 		description:
-			'Get environment published libraries. When calling this API - callers must set the query parameter `beta` to the value `false` (`preview` query parameter has been replaced by `beta`. For backward compatibility, `preview` is still supported and behaves the same as `beta`) This API supports pagination.',
+			'Get environment published libraries. For backward compatibility, `preview` is still supported and behaves the same as `beta`) This API supports pagination.',
 	},
 	'environments.listStagingLibraries': {
 		riskLevel: 'read',
-		description:
-			'Get a list of libraries staged into environment. When calling this API - callers must set the query parameter `beta` to the value `false` This API supports pagination.',
+		description: 'Get a list of libraries staged into environment.',
 	},
 	'environments.publish': {
 		riskLevel: 'destructive',
-		description:
-			'Trigger an environment publish operation. When calling this API - callers must set the query parameter `beta` to the value `false` This API supports long running operations (LRO).',
+		description: 'Trigger an environment publish operation.',
 	},
 	'environments.removeStagingExternalLibrary': {
 		riskLevel: 'write',
@@ -2616,7 +2615,7 @@ export const microsoftfabricEndpointMeta = {
 	'environments.updateStagingSparkCompute': {
 		riskLevel: 'write',
 		description:
-			'Update environment staging spark compute. If you want to delete a spark property, set its value as null. When calling this API - callers must set the query parameter `beta` to the value `false`.',
+			'Update environment staging spark compute. If you want to delete a spark property, set its value as null.',
 	},
 	'environments.uploadStagingCustomLibrary': {
 		riskLevel: 'write',
@@ -2794,6 +2793,7 @@ export const microsoftfabricEndpointMeta = {
 	},
 	'externalDataShares.revoke': {
 		riskLevel: 'destructive',
+		irreversible: true,
 		description:
 			'Revokes the specified external data share. This action cannot be undone.',
 	},
@@ -2884,11 +2884,11 @@ export const microsoftfabricEndpointMeta = {
 		description: 'Shuts down the specified gateway.',
 	},
 	'gateways.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Updates gateway by ID.',
 	},
 	'gateways.updateMember': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Updates gateway member of an OnPremisesGateway by ID.',
 	},
 	'gateways.updateRoleAssignment': {
@@ -2951,14 +2951,14 @@ export const microsoftfabricEndpointMeta = {
 			'Returns a list of workspace relations for the specified workspace (preview).',
 	},
 	'git.updateConnectionSettings': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Updates the connection settings for a Git-connected workspace (preview). Only properties included in the request body are updated; omitted properties remain unchanged.',
 	},
 	'git.updateFromRemote': {
 		riskLevel: 'destructive',
 		description:
-			"Updates the workspace with commits pushed to the connected branch (preview). To use deployment plan support, callers must specify `true` as the value for the query parameter `beta`. To use this API, the caller's Git credentials must be configured using Update My Git Credentials API. You can use the Get My Git Credentials API to check the Git credentials configuration. The update only affects items in the workspace that were changed in those commits. If called after the Connect and Initialize Connection APIs, it will perform a full update of the entire workspace.",
+			"Updates the workspace with commits pushed to the connected branch (preview). To use this API, the caller's Git credentials must be configured using Update My Git Credentials API. You can use the Get My Git Credentials API to check the Git credentials configuration. The update only affects items in the workspace that were changed in those commits. If called after the Connect and Initialize Connection APIs, it will perform a full update of the entire workspace.",
 	},
 	'git.updateMyCredentials': {
 		riskLevel: 'destructive',
@@ -3089,7 +3089,7 @@ export const microsoftfabricEndpointMeta = {
 	'items.bulkImportDefinitions': {
 		riskLevel: 'destructive',
 		description:
-			'Bulk import item definitions into the workspace (preview). To use deployment plan support, callers must specify `true` as the value for the query parameter `beta`. Imports item definitions for multiple items into a workspace in a single operation. Each item definition in the request will be processed, creating new items or updating existing ones as determined by the system based on whether the item already exists. To see the supported item types, see Item definition overview.',
+			'Bulk import item definitions into the workspace (preview). Imports item definitions for multiple items into a workspace in a single operation. Each item definition in the request will be processed, creating new items or updating existing ones as determined by the system based on whether the item already exists. To see the supported item types, see Item definition overview.',
 	},
 	'items.bulkMove': {
 		riskLevel: 'write',
@@ -3103,6 +3103,7 @@ export const microsoftfabricEndpointMeta = {
 	},
 	'items.delete': {
 		riskLevel: 'destructive',
+		irreversible: true,
 		description:
 			'Deletes the specified item. This API is supported for a number of item types, find the supported item types and information about their definition structure in Item management overview. The default behavior is to soft delete the item for supported item types.',
 	},
@@ -3228,8 +3229,7 @@ export const microsoftfabricEndpointMeta = {
 	},
 	'kqlDatabases.createShortcut': {
 		riskLevel: 'write',
-		description:
-			'Creates a new table shortcut under a database. ## Permissions The caller must have read,write permissions for the KQL database.',
+		description: 'Creates a new table shortcut under a database.',
 	},
 	'kqlDatabases.delete': {
 		riskLevel: 'destructive',
@@ -3283,8 +3283,7 @@ export const microsoftfabricEndpointMeta = {
 	},
 	'kqlQuerysets.getDefinition': {
 		riskLevel: 'read',
-		description:
-			'Returns the specified KQL queryset public definition. ## Permissions The caller must have read and write permissions for the KQL queryset.',
+		description: 'Returns the specified KQL queryset public definition.',
 	},
 	'kqlQuerysets.list': {
 		riskLevel: 'read',
@@ -3411,7 +3410,7 @@ export const microsoftfabricEndpointMeta = {
 			'Update an existing Refresh MaterializedLakeViews schedule for a lakehouse.',
 	},
 	'managedPrivateEndpoints.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Creates a managed private endpoint in the specified workspace.',
 	},
@@ -3659,8 +3658,7 @@ export const microsoftfabricEndpointMeta = {
 	},
 	'mlModels.activateEndpointVersion': {
 		riskLevel: 'destructive',
-		description:
-			'Activates the specified model version endpoint. ## Permissions The caller must have write permission on the MLModel.',
+		description: 'Activates the specified model version endpoint.',
 	},
 	'mlModels.create': {
 		riskLevel: 'write',
@@ -3670,12 +3668,11 @@ export const microsoftfabricEndpointMeta = {
 	'mlModels.deactivateAllEndpointVersions': {
 		riskLevel: 'destructive',
 		description:
-			"Deactivates the specified machine learning model and its version's endpoints. ## Permissions The caller must have write permission on the MLModel.",
+			"Deactivates the specified machine learning model and its version's endpoints.",
 	},
 	'mlModels.deactivateEndpointVersion': {
 		riskLevel: 'destructive',
-		description:
-			'Deactivates the specified model version version. ## Permissions The caller must have write permission on the MLModel.',
+		description: 'Deactivates the specified model version version.',
 	},
 	'mlModels.delete': {
 		riskLevel: 'destructive',
@@ -3708,14 +3705,14 @@ export const microsoftfabricEndpointMeta = {
 			'Returns a list of all machine learning model endpoint versions.',
 	},
 	'mlModels.scoreEndpoint': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
-			'Scores input data using the default version of the endpoint and returns results. ## Permissions The caller must have write permission on the MLModel.',
+			'Scores input data using the default version of the endpoint and returns results. Each call is billed to the capacity.',
 	},
 	'mlModels.scoreEndpointVersion': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
-			'Scores input data for the specific version of the endpoint and returns results. ## Permissions The caller must have write permission on the MLModel.',
+			'Scores input data for the specific version of the endpoint and returns results. Each call is billed to the capacity.',
 	},
 	'mlModels.update': {
 		riskLevel: 'write',
@@ -3741,7 +3738,7 @@ export const microsoftfabricEndpointMeta = {
 		description: 'Deletes the specified Monitoring (preview).',
 	},
 	'monitoring.disableDataCollection': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			"Disables data collection for the specified Monitoring (preview). Turns off data collection for the specified Monitoring item and transitions the read-only data collection state to `Disabled`. This operation takes no request body. The item's data collection settings definition is left unchanged; disabling only stops collection. Disabling an item that already has data collection disabled succeeds without making changes.",
 	},
@@ -3842,8 +3839,7 @@ export const microsoftfabricEndpointMeta = {
 	},
 	'notebooks.runOnDemand': {
 		riskLevel: 'destructive',
-		description:
-			'Run on-demand notebook job instance. When calling this API - callers must set the query parameter `beta` to the value `false`.',
+		description: 'Run on-demand notebook job instance.',
 	},
 	'notebooks.update': {
 		riskLevel: 'write',
@@ -3908,6 +3904,7 @@ export const microsoftfabricEndpointMeta = {
 	},
 	'ontologies.deleteVersion': {
 		riskLevel: 'destructive',
+		irreversible: true,
 		description:
 			'Deletes the specified ontology version (preview). Permanently deletes the version.',
 	},
@@ -3958,12 +3955,12 @@ export const microsoftfabricEndpointMeta = {
 	'operations.getResult': {
 		riskLevel: 'read',
 		description:
-			'Returns the result of the long running operation. You get the operationId from x-ms-operation-id header return by the API that initiated the operation.',
+			'Returns the result of the long running operation. Pass the `operationId` a long-running call answered with (`{ status: \"Running\", operationId }`), once operations.getState says Succeeded.',
 	},
 	'operations.getState': {
 		riskLevel: 'read',
 		description:
-			"Returns the current state of the long running operation. You get the operationId from x-ms-operation-id header return by the API that initiated the operation. Once the operation status is 'Succeeded' use the Get Operation Result API to retrieve the result.",
+			'Returns the current state of the long running operation. Once the operation status is \'Succeeded\' use the Get Operation Result API to retrieve the result. Pass the `operationId` a long-running call answered with (`{ status: \"Running\", operationId }`).',
 	},
 	'operationsAgents.create': {
 		riskLevel: 'write',
@@ -4329,6 +4326,7 @@ export const microsoftfabricEndpointMeta = {
 	},
 	'postgreSqlDatabases.delete': {
 		riskLevel: 'destructive',
+		irreversible: true,
 		description:
 			'Deletes the specified PostgreSQL database (preview). Deletes the specified PostgreSQL database immediately and permanently. The `hardDelete` parameter does not change this behavior for this item type.',
 	},
@@ -4363,6 +4361,7 @@ export const microsoftfabricEndpointMeta = {
 	},
 	'recoverableItems.delete': {
 		riskLevel: 'destructive',
+		irreversible: true,
 		description: 'Permanently deletes a recoverable item.',
 	},
 	'recoverableItems.list': {
@@ -4375,9 +4374,9 @@ export const microsoftfabricEndpointMeta = {
 			'Recovers a soft-deleted item in the specified workspace. Recovers a soft-deleted Fabric item to the Active provision state in the specified workspace. If the item has child items, all of them are recovered as well.',
 	},
 	'reflexes.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Creates a Reflex in the specified workspace. To create reflex item with definition, refer to Reflex definition article.',
+			'Creates a Reflex in the specified workspace. To create reflex item with definition, refer to Reflex definition article. A `definition` can hold Activator rules that start acting (email, Teams, Fabric items) as soon as they are created.',
 	},
 	'reflexes.delete': {
 		riskLevel: 'destructive',
@@ -4442,7 +4441,7 @@ export const microsoftfabricEndpointMeta = {
 			"Overrides the definition for the specified report. Updating the report's definition, does not affect its sensitivity label.",
 	},
 	'semanticModels.bindConnection': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Binds a semantic model data source reference to a data connection. This API can also be used to unbind data source references.',
 	},
@@ -4546,8 +4545,9 @@ export const microsoftfabricEndpointMeta = {
 			'Removes recipients from the specified share (preview). Withdraws one or more recipients from the specified share by recipient identity.',
 	},
 	'shares.create': {
-		riskLevel: 'write',
-		description: 'Creates a share in the specified workspace (preview).',
+		riskLevel: 'destructive',
+		description:
+			'Creates a share in the specified workspace (preview). A `definition` can name assets, recipients and policies, so one create can share data outside the organization.',
 	},
 	'shares.delete': {
 		riskLevel: 'destructive',
@@ -4606,12 +4606,14 @@ export const microsoftfabricEndpointMeta = {
 			'Updates a policy for the specified share (preview). Updates the settings of a policy on the specified share. The request is a full explicit payload for the mutable policy fields.',
 	},
 	'shortcuts.create': {
-		riskLevel: 'write',
-		description: 'Creates a new shortcut or updates an existing shortcut.',
+		riskLevel: 'destructive',
+		description:
+			'Creates a new shortcut or updates an existing shortcut. With `shortcutConflictPolicy` CreateOrOverwrite or OverwriteOnly it replaces an existing shortcut at that path, which changes what Tables and Files read.',
 	},
 	'shortcuts.createMany': {
-		riskLevel: 'write',
-		description: 'Creates bulk shortcuts.',
+		riskLevel: 'destructive',
+		description:
+			'Creates bulk shortcuts. With `shortcutConflictPolicy` CreateOrOverwrite or OverwriteOnly it replaces existing shortcuts at those paths.',
 	},
 	'shortcuts.delete': {
 		riskLevel: 'destructive',
@@ -4808,7 +4810,7 @@ export const microsoftfabricEndpointMeta = {
 			'Gets the list of restorable deleted databases in the workspace (preview).',
 	},
 	'sqlDatabases.resizeCompute': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Resizes the compute for the specified SQL database (preview). Changes the maximum vCore ceiling for the specified SQL database to a supported target. The operation is idempotent by target and always runs asynchronously, including when the target is already fully in effect.',
 	},
@@ -5067,7 +5069,7 @@ export const microsoftfabricEndpointMeta = {
 	'warehouses.createRestorePoint': {
 		riskLevel: 'write',
 		description:
-			'Creates a restore point for a warehouse at the current timestamp. ## Permissions The caller must have write warehouse permission.',
+			'Creates a restore point for a warehouse at the current timestamp.',
 	},
 	'warehouses.delete': {
 		riskLevel: 'destructive',
@@ -5115,7 +5117,7 @@ export const microsoftfabricEndpointMeta = {
 	'warehouses.restoreToRestorePoint': {
 		riskLevel: 'destructive',
 		description:
-			'Restores a warehouse in-place to the restore point specified. ## Permissions The caller must have restore warehouse permission.',
+			'Restores a warehouse in-place to the restore point specified.',
 	},
 	'warehouses.setAuditActionsAndGroups': {
 		riskLevel: 'destructive',
@@ -5158,7 +5160,7 @@ export const microsoftfabricEndpointMeta = {
 		description: 'Assigns the specified workspace to the specified capacity.',
 	},
 	'workspaces.assignDomain': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Assigns the specified workspace to the specified domain.',
 	},
 	'workspaces.assignEncryption': {
@@ -5195,7 +5197,7 @@ export const microsoftfabricEndpointMeta = {
 	'workspaces.getFirewallRules': {
 		riskLevel: 'read',
 		description:
-			'Returns the IP firewall rules for the workspace. This API is designed to help workspace administrators view the effective IP firewall rules. This feature is currently in preview (preview).',
+			'Returns the IP firewall rules for the workspace. This API is designed to help workspace administrators view the effective IP firewall rules (preview).',
 	},
 	'workspaces.getGitOutboundPolicy': {
 		riskLevel: 'read',
@@ -5205,7 +5207,7 @@ export const microsoftfabricEndpointMeta = {
 	'workspaces.getInboundAzureResourceRules': {
 		riskLevel: 'read',
 		description:
-			'Returns the inbound Azure resource instance rules for a workspace. This API is designed to help workspace administrators view the effective inbound Azure resource instance rules in their workspace settings. This feature is currently in preview (preview).',
+			'Returns the inbound Azure resource instance rules for a workspace. This API is designed to help workspace administrators view the effective inbound Azure resource instance rules in their workspace settings (preview).',
 	},
 	'workspaces.getInboundExternalDataSharesPolicy': {
 		riskLevel: 'read',
@@ -5252,7 +5254,7 @@ export const microsoftfabricEndpointMeta = {
 	'workspaces.setFirewallRules': {
 		riskLevel: 'destructive',
 		description:
-			'Sets the IP firewall rules for the workspace. This API enables workspace administrators to set IP firewall rules that control which IP addresses are to be allowed to connect to the workspace. This feature is currently in preview (preview).',
+			'Sets the IP firewall rules for the workspace. This API enables workspace administrators to set IP firewall rules that control which IP addresses are to be allowed to connect to the workspace (preview).',
 	},
 	'workspaces.setGitOutboundPolicy': {
 		riskLevel: 'destructive',
@@ -5262,12 +5264,12 @@ export const microsoftfabricEndpointMeta = {
 	'workspaces.setInboundAzureResourceRules': {
 		riskLevel: 'destructive',
 		description:
-			'Sets the inbound Azure resource instance rules for a workspace. This API enables workspace administrators to set inbound Azure resource instance rules that control which Azure resource instances are in the allowed list for a workspace. This feature is currently in preview (preview).',
+			'Sets the inbound Azure resource instance rules for a workspace. This API enables workspace administrators to set inbound Azure resource instance rules that control which Azure resource instances are in the allowed list for a workspace (preview).',
 	},
 	'workspaces.setInboundExternalDataSharesPolicy': {
 		riskLevel: 'destructive',
 		description:
-			'Sets the inbound External Data Shares bypass policy for a workspace. This API enables workspace administrators to allow or deny External Data Shares traffic to bypass inbound networking restrictions. This feature is currently in preview.',
+			'Sets the inbound External Data Shares bypass policy for a workspace. This API enables workspace administrators to allow or deny External Data Shares traffic to bypass inbound networking restrictions.',
 	},
 	'workspaces.setNetworkCommunicationPolicy': {
 		riskLevel: 'destructive',
@@ -5293,7 +5295,7 @@ export const microsoftfabricEndpointMeta = {
 		description: 'Unassigns the specified workspace from capacity.',
 	},
 	'workspaces.unassignDomain': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Unassigns the specified workspace from domain.',
 	},
 	'workspaces.update': {

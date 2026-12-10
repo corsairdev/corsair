@@ -45,13 +45,13 @@ await corsair.microsoftfabric.api.sqlDatabases.create({ workspaceId: 'cfafbeb1-8
   restorePointInTime?: string,
   sourceDatabaseReference?: {
     referenceType: (ById | ByVariable)& ById,
-    itemId?: string,
-    workspaceId?: string
+    itemId: string,
+    workspaceId: string
   }
 } | {
   creationMode: (New | Restore | RestoreDeletedDatabase)& RestoreDeletedDatabase,
-  restorePointInTime?: string,
-  restorableDeletedDatabaseName?: string
+  restorePointInTime: string,
+  restorableDeletedDatabaseName: string
 }
 ```
 </Accordion>
@@ -93,7 +93,8 @@ await corsair.microsoftfabric.api.sqlDatabases.create({ workspaceId: 'cfafbeb1-8
   status: Running,
   operationId?: string,
   location?: string,
-  jobInstanceId?: string
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
 } | {
   id?: string | null,
   logicalId?: string | null,
@@ -183,6 +184,11 @@ await corsair.microsoftfabric.api.sqlDatabases.create({ workspaceId: 'cfafbeb1-8
     backupRetentionDays?: number | null,
     collation?: string | null
   } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
 }
 ```
 </Accordion>
@@ -213,12 +219,24 @@ await corsair.microsoftfabric.api.sqlDatabases.delete({ workspaceId: 'cfafbeb1-8
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  success: true,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -435,7 +453,8 @@ await corsair.microsoftfabric.api.sqlDatabases.getDefinition({ workspaceId: 'f08
   status: Running,
   operationId?: string,
   location?: string,
-  jobInstanceId?: string
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
 } | {
   definition?: {
     format?: string | null,
@@ -445,6 +464,11 @@ await corsair.microsoftfabric.api.sqlDatabases.getDefinition({ workspaceId: 'f08
       payloadType?: string | null
     }[] | null
   } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
 }
 ```
 </Accordion>
@@ -478,7 +502,7 @@ await corsair.microsoftfabric.api.sqlDatabases.getSqlAuditSettings({ workspaceId
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `state` | `string \| null` | No | Sql Audit settings state. When enabling the audit policy for the first time after database creation (by setting state to 'Enabled' without other properties), default values are applied. For all subsequent enable/disable operations, the previous policy settings are preserved. Additional SqlAuditSettingsState may be added over time. |
+| `state` | `string \| null` | No | Sql Audit settings state. When enabling the audit policy for the first time after database creation (by setting state to 'Enabled' without other properties), default values are applied. For all subsequent enable/disable operations, the previous policy settings are preserved. Additional SqlAuditSettingsState may be added over time. Enabled: Enable the SQL audit; Disabled: Disable the SQL audit. |
 | `retentionDays` | `number \| null` | No | Retention days. 0 indicates indefinite retention period. |
 | `auditActionsAndGroups` | `string[] \| null` | No | Audit actions and groups. |
 | `storageEndpoint` | `string \| null` | No | The storage endpoint where audit logs are stored. |
@@ -678,7 +702,7 @@ await corsair.microsoftfabric.api.sqlDatabases.listRestorableDeletedDatabases({ 
 
 Resizes the compute for the specified SQL database (preview). Changes the maximum vCore ceiling for the specified SQL database to a supported target. The operation is idempotent by target and always runs asynchronously, including when the target is already fully in effect.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.microsoftfabric.api.sqlDatabases.resizeCompute({ workspaceId: 'f089354e-8366-4e18-aea3-4cb4a3a50b48', sqlDatabaseId: '41ce06d1-d81b-4ea0-bc6d-2ce3dd2f8e87', maxVCores: 32 });
@@ -704,9 +728,16 @@ await corsair.microsoftfabric.api.sqlDatabases.resizeCompute({ workspaceId: 'f08
   status: Running,
   operationId?: string,
   location?: string,
-  jobInstanceId?: string
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
 } | {
-  success: true
+  success: true,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
 }
 ```
 </Accordion>
@@ -746,9 +777,16 @@ await corsair.microsoftfabric.api.sqlDatabases.revalidateCmk({ workspaceId: 'f08
   status: Running,
   operationId?: string,
   location?: string,
-  jobInstanceId?: string
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
 } | {
-  success: true
+  success: true,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
 }
 ```
 </Accordion>
@@ -778,12 +816,24 @@ await corsair.microsoftfabric.api.sqlDatabases.startMirroring({ workspaceId: 'f0
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  success: true,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -809,12 +859,24 @@ await corsair.microsoftfabric.api.sqlDatabases.stopMirroring({ workspaceId: 'f08
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  success: true,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -841,129 +903,110 @@ await corsair.microsoftfabric.api.sqlDatabases.update({ workspaceId: 'cfafbeb1-8
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | The item ID. |
-| `logicalId` | `string \| null` | No | The item's logical identifier. Corresponding item instances share the same logical ID. The value is null when no logical ID has been assigned. |
-| `displayName` | `string \| null` | No | The item display name. |
-| `description` | `string \| null` | No | The item description. |
-| `type` | `string \| null` | No | The type of the item. Additional item types may be added over time. |
-| `workspaceId` | `string \| null` | No | The workspace ID. |
-| `folderId` | `string \| null` | No | The folder ID. |
-| `tags` | `object[] \| null` | No | List of applied tags. |
-| `defaultIdentity` | `object \| null` | No | Represents an identity or a Microsoft Entra group. |
-| `sensitivityLabel` | `object \| null` | No | Represents a sensitivity label applied to an item. |
-| `properties` | `object \| null` | No | The SQL database properties. |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="tags full type">
+<Accordion title="Output full type">
 
 ```text
 {
   id?: string | null,
-  displayName?: string | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="defaultIdentity full type">
-
-```text
-{
-  id?: string | null,
+  logicalId?: string | null,
   displayName?: string | null,
-  type?: string & string | null,
-  userDetails?: {
-    userPrincipalName?: string | null
-  } | null
-} | {
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null,
-  servicePrincipalDetails?: {
-    aadAppId?: string | null
-  } | null
-} | {
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null,
-  groupDetails?: {
-    groupType?: string | null
-  } | null
-} | {
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null,
-  servicePrincipalProfileDetails?: {
-    parentPrincipal?: {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null,
-      userDetails?: {
-        userPrincipalName?: string | null
-      } | null
-    } | {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null,
-      servicePrincipalDetails?: {
-        aadAppId?: string | null
-      } | null
-    } | {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null,
-      groupDetails?: {
-        groupType?: string | null
-      } | null
-    } | {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null,
-      servicePrincipalProfileDetails?: {
-        parentPrincipal?: (recursive) | null
-      } | null
-    } | {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null
+  description?: string | null,
+  type?: string | null,
+  workspaceId?: string | null,
+  folderId?: string | null,
+  tags?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null,
+  defaultIdentity?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
     } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  sensitivityLabel?: {
+    id?: string | null
+  } | null,
+  properties?: {
+    connectionString?: string | null,
+    databaseName?: string | null,
+    serverFqdn?: string | null,
+    earliestRestorePoint?: string | null,
+    latestRestorePoint?: string | null,
+    backupRetentionDays?: number | null,
+    collation?: string | null
   } | null
 } | {
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="sensitivityLabel full type">
-
-```text
-{
-  id?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="properties full type">
-
-```text
-{
-  connectionString?: string | null,
-  databaseName?: string | null,
-  serverFqdn?: string | null,
-  earliestRestorePoint?: string | null,
-  latestRestorePoint?: string | null,
-  backupRetentionDays?: number | null,
-  collation?: string | null
-} | null
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -1024,9 +1067,16 @@ await corsair.microsoftfabric.api.sqlDatabases.updateDefinition({
   status: Running,
   operationId?: string,
   location?: string,
-  jobInstanceId?: string
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
 } | {
-  success: true
+  success: true,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
 }
 ```
 </Accordion>
@@ -1059,23 +1109,34 @@ await corsair.microsoftfabric.api.sqlDatabases.updateSqlAuditSettings({
 |------|------|----------|-------------|
 | `workspaceId` | `string` | Yes | The workspace identifier. |
 | `sqlDatabaseId` | `string` | Yes | The SQL database ID. |
-| `state` | `Enabled \| Disabled` | No | Sql Audit settings state. When enabling the audit policy for the first time after database creation (by setting state to 'Enabled' without other properties), default values are applied. For all subsequent enable/disable operations, the previous policy settings are preserved. Additional SqlAuditSettingsState may be added over time. |
+| `state` | `Enabled \| Disabled` | No | Sql Audit settings state. When enabling the audit policy for the first time after database creation (by setting state to 'Enabled' without other properties), default values are applied. For all subsequent enable/disable operations, the previous policy settings are preserved. Additional SqlAuditSettingsState may be added over time. Enabled: Enable the SQL audit; Disabled: Disable the SQL audit. |
 | `retentionDays` | `number` | No | Retention days. For the first time, when state is set to Enabled and this property is not provided, retentionDays will be set to 0 (indefinite retention period) by default. |
 | `auditActionsAndGroups` | `string[]` | No | Audit actions and groups. For the first time, when state is set to Enabled and this property is not provided, default audit actions and groups will be applied. |
 | `predicateExpression` | `string` | No | The predicate expression used to filter audit logs. For the first time, when state is set to Enabled and this property is not provided, no predicate expression will be applied by default. |
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `state` | `string \| null` | No | Sql Audit settings state. When enabling the audit policy for the first time after database creation (by setting state to 'Enabled' without other properties), default values are applied. For all subsequent enable/disable operations, the previous policy settings are preserved. Additional SqlAuditSettingsState may be added over time. |
-| `retentionDays` | `number \| null` | No | Retention days. 0 indicates indefinite retention period. |
-| `auditActionsAndGroups` | `string[] \| null` | No | Audit actions and groups. |
-| `storageEndpoint` | `string \| null` | No | The storage endpoint where audit logs are stored. |
-| `predicateExpression` | `string \| null` | No | The predicate expression used to filter audit logs. |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  state?: string | null,
+  retentionDays?: number | null,
+  auditActionsAndGroups?: string[] | null,
+  storageEndpoint?: string | null,
+  predicateExpression?: string | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---

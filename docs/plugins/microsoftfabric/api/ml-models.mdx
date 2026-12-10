@@ -12,7 +12,7 @@ Part of the [Microsoft Fabric API reference](/plugins/microsoftfabric/api), whic
 
 `mlModels.activateEndpointVersion`
 
-Activates the specified model version endpoint. ## Permissions The caller must have write permission on the MLModel.
+Activates the specified model version endpoint.
 
 **Risk:** `destructive`
 
@@ -40,9 +40,16 @@ await corsair.microsoftfabric.api.mlModels.activateEndpointVersion({ workspaceId
   status: Running,
   operationId?: string,
   location?: string,
-  jobInstanceId?: string
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
 } | {
-  success: true
+  success: true,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
 }
 ```
 </Accordion>
@@ -97,7 +104,8 @@ await corsair.microsoftfabric.api.mlModels.create({ workspaceId: 'cfafbeb1-8037-
   status: Running,
   operationId?: string,
   location?: string,
-  jobInstanceId?: string
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
 } | {
   id?: string | null,
   logicalId?: string | null,
@@ -178,6 +186,11 @@ await corsair.microsoftfabric.api.mlModels.create({ workspaceId: 'cfafbeb1-8037-
   sensitivityLabel?: {
     id?: string | null
   } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
 }
 ```
 </Accordion>
@@ -190,7 +203,7 @@ await corsair.microsoftfabric.api.mlModels.create({ workspaceId: 'cfafbeb1-8037-
 
 `mlModels.deactivateAllEndpointVersions`
 
-Deactivates the specified machine learning model and its version's endpoints. ## Permissions The caller must have write permission on the MLModel.
+Deactivates the specified machine learning model and its version's endpoints.
 
 **Risk:** `destructive`
 
@@ -217,9 +230,16 @@ await corsair.microsoftfabric.api.mlModels.deactivateAllEndpointVersions({ works
   status: Running,
   operationId?: string,
   location?: string,
-  jobInstanceId?: string
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
 } | {
-  success: true
+  success: true,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
 }
 ```
 </Accordion>
@@ -232,7 +252,7 @@ await corsair.microsoftfabric.api.mlModels.deactivateAllEndpointVersions({ works
 
 `mlModels.deactivateEndpointVersion`
 
-Deactivates the specified model version version. ## Permissions The caller must have write permission on the MLModel.
+Deactivates the specified model version version.
 
 **Risk:** `destructive`
 
@@ -260,9 +280,16 @@ await corsair.microsoftfabric.api.mlModels.deactivateEndpointVersion({ workspace
   status: Running,
   operationId?: string,
   location?: string,
-  jobInstanceId?: string
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
 } | {
-  success: true
+  success: true,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
 }
 ```
 </Accordion>
@@ -293,12 +320,24 @@ await corsair.microsoftfabric.api.mlModels.delete({ workspaceId: 'cfafbeb1-8037-
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  success: true,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -460,7 +499,7 @@ await corsair.microsoftfabric.api.mlModels.getEndpoint({ workspaceId: 'cf5fef71-
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `defaultVersionAssignmentBehavior` | `string \| null` | No | The default version assignment behavior of a given machine learning model endpoint. Additional EndpointDefaultVersionConfigurationPolicy types may be added over time. |
+| `defaultVersionAssignmentBehavior` | `string \| null` | No | The default version assignment behavior of a given machine learning model endpoint. Additional EndpointDefaultVersionConfigurationPolicy types may be added over time. StaticallyConfigured: The default version is statically configured; NotConfigured: No default version has been configured. |
 | `defaultVersionName` | `string \| null` | No | Default machine learning model endpoint version name. |
 | `defaultVersionInfo` | `object \| null` | No | Machine Learning Model Endpoint version information. |
 
@@ -531,10 +570,10 @@ await corsair.microsoftfabric.api.mlModels.getEndpointVersion({ workspaceId: 'cf
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `versionName` | `string \| null` | No | The machine learning model version name |
-| `status` | `string \| null` | No | The status of a given machine learning model endpoint version. Additional ModelEndpointVersionStatus types may be added over time. |
+| `status` | `string \| null` | No | The status of a given machine learning model endpoint version. Additional ModelEndpointVersionStatus types may be added over time. Deactivated: All resources are deactivated; Activating: Machine learning model endpoint activation is under progress; Deactivating: Machine learning model endpoint deactivation is in progress; Active: Machine learning model endpoint is available to serve score requests; Failed: Machine learning model endpoint is in failed state. |
 | `inputSignature` | `object[] \| null` | No | The input signature for this version of the machine learning model. |
 | `outputSignature` | `object[] \| null` | No | The output signature for this version of the machine learning model. |
-| `scaleRule` | `string \| null` | No | Machine learning model endpoint scale rule. Additional ScaleRule types may be added over time. |
+| `scaleRule` | `string \| null` | No | Machine learning model endpoint scale rule. Additional ScaleRule types may be added over time. AlwaysOn: Machine learning model endpoint should be AlwaysOn; AllowScaleToZero: Machine learning model endpoint can be scaled to zero after a period of inactivity. |
 | `failureDetails` | `object \| null` | No | Activation Failure details. |
 
 <AccordionGroup>
@@ -782,9 +821,9 @@ await corsair.microsoftfabric.api.mlModels.listEndpointVersions({ workspaceId: '
 
 `mlModels.scoreEndpoint`
 
-Scores input data using the default version of the endpoint and returns results. ## Permissions The caller must have write permission on the MLModel.
+Scores input data using the default version of the endpoint and returns results. Each call is billed to the capacity.
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
 await corsair.microsoftfabric.api.mlModels.scoreEndpoint({
@@ -802,8 +841,8 @@ await corsair.microsoftfabric.api.mlModels.scoreEndpoint({
 |------|------|----------|-------------|
 | `workspaceId` | `string` | Yes | The workspace ID. |
 | `modelId` | `string` | Yes | The machine learning model ID. |
-| `formatType` | `dataframe` | No | Format type of data. Additional Format types may be added over time. |
-| `orientation` | `split \| values \| record \| index \| table` | No | Orientation of data. Additional Orientation types may be added over time. |
+| `formatType` | `dataframe` | No | Format type of data. Additional Format types may be added over time. dataframe: Dataframe format type. |
+| `orientation` | `split \| values \| record \| index \| table` | No | Orientation of data. Additional Orientation types may be added over time. split: Split orientation; values: Values orientation; record: Record orientation; index: Index orientation; table: Table orientation. |
 | `inputs` | `any[][]` | Yes | Machine learning inputs to score in the form of Pandas dataset arrays that can include strings, numbers, integers and booleans. |
 
 
@@ -818,11 +857,17 @@ await corsair.microsoftfabric.api.mlModels.scoreEndpoint({
   status: Running,
   operationId?: string,
   location?: string,
-  jobInstanceId?: string
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
 } | {
   formatType?: string | null,
   orientation?: string | null,
   predictions?: any[][] | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
 }
 ```
 </Accordion>
@@ -835,9 +880,9 @@ await corsair.microsoftfabric.api.mlModels.scoreEndpoint({
 
 `mlModels.scoreEndpointVersion`
 
-Scores input data for the specific version of the endpoint and returns results. ## Permissions The caller must have write permission on the MLModel.
+Scores input data for the specific version of the endpoint and returns results. Each call is billed to the capacity.
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
 await corsair.microsoftfabric.api.mlModels.scoreEndpointVersion({
@@ -857,8 +902,8 @@ await corsair.microsoftfabric.api.mlModels.scoreEndpointVersion({
 | `workspaceId` | `string` | Yes | The workspace ID. |
 | `modelId` | `string` | Yes | The machine learning model ID. |
 | `name` | `string` | Yes | The MLModel version name. |
-| `formatType` | `dataframe` | No | Format type of data. Additional Format types may be added over time. |
-| `orientation` | `split \| values \| record \| index \| table` | No | Orientation of data. Additional Orientation types may be added over time. |
+| `formatType` | `dataframe` | No | Format type of data. Additional Format types may be added over time. dataframe: Dataframe format type. |
+| `orientation` | `split \| values \| record \| index \| table` | No | Orientation of data. Additional Orientation types may be added over time. split: Split orientation; values: Values orientation; record: Record orientation; index: Index orientation; table: Table orientation. |
 | `inputs` | `any[][]` | Yes | Machine learning inputs to score in the form of Pandas dataset arrays that can include strings, numbers, integers and booleans. |
 
 
@@ -873,11 +918,17 @@ await corsair.microsoftfabric.api.mlModels.scoreEndpointVersion({
   status: Running,
   operationId?: string,
   location?: string,
-  jobInstanceId?: string
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
 } | {
   formatType?: string | null,
   orientation?: string | null,
   predictions?: any[][] | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
 }
 ```
 </Accordion>
@@ -908,113 +959,101 @@ await corsair.microsoftfabric.api.mlModels.update({ workspaceId: 'cfafbeb1-8037-
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | The item ID. |
-| `logicalId` | `string \| null` | No | The item's logical identifier. Corresponding item instances share the same logical ID. The value is null when no logical ID has been assigned. |
-| `displayName` | `string \| null` | No | The item display name. |
-| `description` | `string \| null` | No | The item description. |
-| `type` | `string \| null` | No | The type of the item. Additional item types may be added over time. |
-| `workspaceId` | `string \| null` | No | The workspace ID. |
-| `folderId` | `string \| null` | No | The folder ID. |
-| `tags` | `object[] \| null` | No | List of applied tags. |
-| `defaultIdentity` | `object \| null` | No | Represents an identity or a Microsoft Entra group. |
-| `sensitivityLabel` | `object \| null` | No | Represents a sensitivity label applied to an item. |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="tags full type">
+<Accordion title="Output full type">
 
 ```text
 {
   id?: string | null,
-  displayName?: string | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="defaultIdentity full type">
-
-```text
-{
-  id?: string | null,
+  logicalId?: string | null,
   displayName?: string | null,
-  type?: string & string | null,
-  userDetails?: {
-    userPrincipalName?: string | null
-  } | null
-} | {
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null,
-  servicePrincipalDetails?: {
-    aadAppId?: string | null
-  } | null
-} | {
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null,
-  groupDetails?: {
-    groupType?: string | null
-  } | null
-} | {
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null,
-  servicePrincipalProfileDetails?: {
-    parentPrincipal?: {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null,
-      userDetails?: {
-        userPrincipalName?: string | null
-      } | null
-    } | {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null,
-      servicePrincipalDetails?: {
-        aadAppId?: string | null
-      } | null
-    } | {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null,
-      groupDetails?: {
-        groupType?: string | null
-      } | null
-    } | {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null,
-      servicePrincipalProfileDetails?: {
-        parentPrincipal?: (recursive) | null
-      } | null
-    } | {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null
+  description?: string | null,
+  type?: string | null,
+  workspaceId?: string | null,
+  folderId?: string | null,
+  tags?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null,
+  defaultIdentity?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
     } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  sensitivityLabel?: {
+    id?: string | null
   } | null
 } | {
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="sensitivityLabel full type">
-
-```text
-{
-  id?: string | null
-} | null
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -1043,20 +1082,92 @@ await corsair.microsoftfabric.api.mlModels.updateEndpoint({
 | `workspaceId` | `string` | Yes | The workspace ID. |
 | `modelId` | `string` | Yes | The machine learning model ID. |
 | `defaultVersionName` | `string` | No | Default machine learning model endpoint version name. |
-| `defaultVersionAssignmentBehavior` | `StaticallyConfigured \| NotConfigured` | No | The default version assignment behavior of a given machine learning model endpoint. Additional EndpointDefaultVersionConfigurationPolicy types may be added over time. |
+| `defaultVersionAssignmentBehavior` | `StaticallyConfigured \| NotConfigured` | No | The default version assignment behavior of a given machine learning model endpoint. Additional EndpointDefaultVersionConfigurationPolicy types may be added over time. StaticallyConfigured: The default version is statically configured; NotConfigured: No default version has been configured. |
 
 
 
-**Output**
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  defaultVersionAssignmentBehavior?: string | null,
+  defaultVersionName?: string | null,
+  defaultVersionInfo?: {
+    versionName?: string | null,
+    status?: string | null,
+    inputSignature?: {
+      type?: string | null,
+      name?: string | null,
+      required?: boolean | null
+    }[] | null,
+    outputSignature?: {
+      type?: string | null,
+      name?: string | null,
+      required?: boolean | null
+    }[] | null,
+    scaleRule?: string | null,
+    failureDetails?: {
+      errorCode?: string | null,
+      message?: string | null,
+      relatedResource?: {
+        resourceId?: string | null,
+        resourceType?: string | null
+      } | null,
+      parameters?: {
+        name?: string | null,
+        value?: string | null,
+        message?: string | null
+      }[] | null
+    } | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateEndpointVersion
+
+`mlModels.updateEndpointVersion`
+
+Update machine learning model endpoint version configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.mlModels.updateEndpointVersion({
+	workspaceId: 'cf5fef71-f7f3-43f3-ae7f-3c427922bef1',
+	modelId: '7e92a6fc-3ef5-40bf-96df-ddae3fcde313',
+	name: '1',
+	scaleRule: 'AllowScaleToZero',
+});
+```
+
+**Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `defaultVersionAssignmentBehavior` | `string \| null` | No | The default version assignment behavior of a given machine learning model endpoint. Additional EndpointDefaultVersionConfigurationPolicy types may be added over time. |
-| `defaultVersionName` | `string \| null` | No | Default machine learning model endpoint version name. |
-| `defaultVersionInfo` | `object \| null` | No | Machine Learning Model Endpoint version information. |
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `modelId` | `string` | Yes | The machine learning model ID. |
+| `name` | `string` | Yes | The MLModel version name. |
+| `scaleRule` | `AlwaysOn \| AllowScaleToZero` | No | Machine learning model endpoint scale rule. Additional ScaleRule types may be added over time. AlwaysOn: Machine learning model endpoint should be AlwaysOn; AllowScaleToZero: Machine learning model endpoint can be scaled to zero after a period of inactivity. |
+
+
+
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="defaultVersionInfo full type">
+<Accordion title="Output full type">
 
 ```text
 {
@@ -1086,97 +1197,15 @@ await corsair.microsoftfabric.api.mlModels.updateEndpoint({
       message?: string | null
     }[] | null
   } | null
-} | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
 ```
 </Accordion>
 </AccordionGroup>
-
-
-
----
-
-## updateEndpointVersion
-
-`mlModels.updateEndpointVersion`
-
-Update machine learning model endpoint version configuration.
-
-**Risk:** `write`
-
-```ts
-await corsair.microsoftfabric.api.mlModels.updateEndpointVersion({
-	workspaceId: 'cf5fef71-f7f3-43f3-ae7f-3c427922bef1',
-	modelId: '7e92a6fc-3ef5-40bf-96df-ddae3fcde313',
-	name: '1',
-	scaleRule: 'AllowScaleToZero',
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | Yes | The workspace ID. |
-| `modelId` | `string` | Yes | The machine learning model ID. |
-| `name` | `string` | Yes | The MLModel version name. |
-| `scaleRule` | `AlwaysOn \| AllowScaleToZero` | No | Machine learning model endpoint scale rule. Additional ScaleRule types may be added over time. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `versionName` | `string \| null` | No | The machine learning model version name |
-| `status` | `string \| null` | No | The status of a given machine learning model endpoint version. Additional ModelEndpointVersionStatus types may be added over time. |
-| `inputSignature` | `object[] \| null` | No | The input signature for this version of the machine learning model. |
-| `outputSignature` | `object[] \| null` | No | The output signature for this version of the machine learning model. |
-| `scaleRule` | `string \| null` | No | Machine learning model endpoint scale rule. Additional ScaleRule types may be added over time. |
-| `failureDetails` | `object \| null` | No | Activation Failure details. |
-
-<AccordionGroup>
-<Accordion title="inputSignature full type">
-
-```text
-{
-  type?: string | null,
-  name?: string | null,
-  required?: boolean | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="outputSignature full type">
-
-```text
-{
-  type?: string | null,
-  name?: string | null,
-  required?: boolean | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="failureDetails full type">
-
-```text
-{
-  errorCode?: string | null,
-  message?: string | null,
-  relatedResource?: {
-    resourceId?: string | null,
-    resourceType?: string | null
-  } | null,
-  parameters?: {
-    name?: string | null,
-    value?: string | null,
-    message?: string | null
-  }[] | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
 
 
 ---

@@ -21,9 +21,9 @@ const docs = require('./plugin-docs.yaml') as {
 
 const ids = microsoftfabricOperations.map((operation) => operation.id).sort();
 
-/** Actions that only read, whatever the method (a POST search, a definition export). */
+/** Actions that only read, whatever the method (a POST search, a definition export, ML scoring). */
 const READ_ACTION =
-	/^(get|list|search|retrieve|amIInScope|discover|preview|preflight|query|executeQuery|check|test|format|download|export|bulkExport|nlToKql)/;
+	/^(get|list|search|retrieve|amIInScope|discover|preview|preflight|query|executeQuery|check|test|format|download|export|bulkExport|nlToKql|score)/;
 
 describe('manifest and catalog', () => {
 	it('parses with the manifest schema', () => {

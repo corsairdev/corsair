@@ -13,6 +13,7 @@ import type {
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
 import {
 	createFabricTokenResolver,
+	FABRIC_ADMIN_SCOPE,
 	FABRIC_SCOPES,
 	MICROSOFT_AUTHORIZE_URL,
 	MICROSOFT_TOKEN_URL,
@@ -43,6 +44,12 @@ export type MicrosoftFabricPluginOptions = {
 	clientSecret?: string;
 	/** An access token for the Fabric API, sent as is. Default tenant only. */
 	key?: string;
+	/**
+	 * Delegated sign-in also asks for Tenant.ReadWrite.All, for the admin
+	 * operations. It needs a Fabric administrator's consent, so a tenant
+	 * without it can't sign in at all: off by default.
+	 */
+	adminScopes?: boolean;
 	hooks?: InternalMicrosoftFabricPlugin['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof microsoftfabricEndpointsNested>;
@@ -134,7 +141,11 @@ export function microsoftfabric<const T extends MicrosoftFabricPluginOptions>(
 			providerName: 'Microsoft',
 			authUrl: MICROSOFT_AUTHORIZE_URL,
 			tokenUrl: MICROSOFT_TOKEN_URL,
-			scopes: ['offline_access', ...FABRIC_SCOPES],
+			scopes: [
+				'offline_access',
+				...FABRIC_SCOPES,
+				...(options.adminScopes ? [FABRIC_ADMIN_SCOPE] : []),
+			],
 		},
 		endpointMeta: microsoftfabricEndpointMeta,
 		endpointSchemas: microsoftfabricEndpointSchemas,
@@ -188,7 +199,11 @@ export function microsoftfabric<const T extends MicrosoftFabricPluginOptions>(
 	} satisfies InternalMicrosoftFabricPlugin;
 }
 
-export { FABRIC_SCOPES, MICROSOFT_TOKEN_URL } from './auth';
+export {
+	FABRIC_ADMIN_SCOPE,
+	FABRIC_SCOPES,
+	MICROSOFT_TOKEN_URL,
+} from './auth';
 export {
 	createMicrosoftFabricOperation,
 	getMicrosoftFabricInputSchema,

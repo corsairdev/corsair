@@ -69,7 +69,8 @@ await corsair.microsoftfabric.api.apacheAirflowJobs.create({ workspaceId: 'cfafb
   status: Running,
   operationId?: string,
   location?: string,
-  jobInstanceId?: string
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
 } | {
   id?: string | null,
   logicalId?: string | null,
@@ -150,6 +151,11 @@ await corsair.microsoftfabric.api.apacheAirflowJobs.create({ workspaceId: 'cfafb
   sensitivityLabel?: {
     id?: string | null
   } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
 }
 ```
 </Accordion>
@@ -182,7 +188,7 @@ await corsair.microsoftfabric.api.apacheAirflowJobs.createAirflowPoolTemplate({
 |------|------|----------|-------------|
 | `workspaceId` | `string` | Yes | The workspace ID. |
 | `name` | `string` | Yes | The pool template name. |
-| `nodeSize` | `Small \| Large` | Yes | Node size. Additional `NodeSize` types may be added over time. |
+| `nodeSize` | `Small \| Large` | Yes | Node size. Additional `NodeSize` types may be added over time. Small: Small node size; Large: Large node size. |
 | `computeScalability` | `object` | Yes | Compute scalability properties. |
 | `apacheAirflowJobVersion` | `string` | Yes | The Apache Airflow job version (e.g., '1.0.0'). |
 
@@ -200,29 +206,31 @@ await corsair.microsoftfabric.api.apacheAirflowJobs.createAirflowPoolTemplate({
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | The pool template ID. |
-| `name` | `string \| null` | No | The pool template name. |
-| `nodeSize` | `string \| null` | No | Node size. Additional `NodeSize` types may be added over time. |
-| `shutdownPolicy` | `string \| null` | No | Shutdown policy. Additional `ShutdownPolicy` types may be added over time. |
-| `computeScalability` | `object \| null` | No | Compute scalability properties. |
-| `apacheAirflowJobVersion` | `string \| null` | No | The Apache Airflow job version. |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="computeScalability full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  minNodeCount?: number | null,
-  maxNodeCount?: number | null
-} | null
+  id?: string | null,
+  name?: string | null,
+  nodeSize?: string | null,
+  shutdownPolicy?: string | null,
+  computeScalability?: {
+    minNodeCount?: number | null,
+    maxNodeCount?: number | null
+  } | null,
+  apacheAirflowJobVersion?: string | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -272,12 +280,24 @@ string | {
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  success: true,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -304,12 +324,24 @@ await corsair.microsoftfabric.api.apacheAirflowJobs.delete({ workspaceId: 'cfafb
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  success: true,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -335,12 +367,24 @@ await corsair.microsoftfabric.api.apacheAirflowJobs.deleteAirflowPoolTemplate({ 
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  success: true,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -367,12 +411,24 @@ await corsair.microsoftfabric.api.apacheAirflowJobs.deleteFile({ workspaceId: 'c
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  success: true,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -410,9 +466,16 @@ await corsair.microsoftfabric.api.apacheAirflowJobs.deployRequirements({ workspa
   status: Running,
   operationId?: string,
   location?: string,
-  jobInstanceId?: string
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
 } | {
-  success: true
+  success: true,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
 }
 ```
 </Accordion>
@@ -580,8 +643,8 @@ await corsair.microsoftfabric.api.apacheAirflowJobs.getAirflowPoolTemplate({ wor
 |------|------|----------|-------------|
 | `id` | `string \| null` | No | The pool template ID. |
 | `name` | `string \| null` | No | The pool template name. |
-| `nodeSize` | `string \| null` | No | Node size. Additional `NodeSize` types may be added over time. |
-| `shutdownPolicy` | `string \| null` | No | Shutdown policy. Additional `ShutdownPolicy` types may be added over time. |
+| `nodeSize` | `string \| null` | No | Node size. Additional `NodeSize` types may be added over time. Small: Small node size; Large: Large node size. |
+| `shutdownPolicy` | `string \| null` | No | Shutdown policy. Additional `ShutdownPolicy` types may be added over time. AlwaysOn: Always on; OneHourInactivity: Shutdown after one hour of inactivity. |
 | `computeScalability` | `object \| null` | No | Compute scalability properties. |
 | `apacheAirflowJobVersion` | `string \| null` | No | The Apache Airflow job version. |
 
@@ -658,12 +721,12 @@ await corsair.microsoftfabric.api.apacheAirflowJobs.getCompute({ workspaceId: 'c
 |------|------|----------|-------------|
 | `poolTemplateId` | `string \| null` | No | The pool template ID. |
 | `poolTemplateName` | `string \| null` | No | The pool template name. |
-| `nodeSize` | `string \| null` | No | Node size. Additional `NodeSize` types may be added over time. |
+| `nodeSize` | `string \| null` | No | Node size. Additional `NodeSize` types may be added over time. Small: Small node size; Large: Large node size. |
 | `computeScalability` | `object \| null` | No | Compute scalability properties. |
 | `apacheAirflowJobVersion` | `string \| null` | No | The Apache Airflow job version. |
 | `apacheAirflowJobVersionDetails` | `object \| null` | No | Apache Airflow job version details. |
-| `availabilityZones` | `string \| null` | No | Availability zones status. Additional `AvailabilityZonesStatus` values may be added over time. |
-| `shutdownPolicy` | `string \| null` | No | Shutdown policy. Additional `ShutdownPolicy` types may be added over time. |
+| `availabilityZones` | `string \| null` | No | Availability zones status. Additional `AvailabilityZonesStatus` values may be added over time. Enabled: Availability zones are enabled; Disabled: Availability zones are disabled. |
+| `shutdownPolicy` | `string \| null` | No | Shutdown policy. Additional `ShutdownPolicy` types may be added over time. AlwaysOn: Always on; OneHourInactivity: Shutdown after one hour of inactivity. |
 
 <AccordionGroup>
 <Accordion title="computeScalability full type">
@@ -723,7 +786,8 @@ await corsair.microsoftfabric.api.apacheAirflowJobs.getDefinition({ workspaceId:
   status: Running,
   operationId?: string,
   location?: string,
-  jobInstanceId?: string
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
 } | {
   definition?: {
     format?: string | null,
@@ -733,6 +797,11 @@ await corsair.microsoftfabric.api.apacheAirflowJobs.getDefinition({ workspaceId:
       payloadType?: string | null
     }[] | null
   } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
 }
 ```
 </Accordion>
@@ -766,7 +835,7 @@ await corsair.microsoftfabric.api.apacheAirflowJobs.getEnvironment({ workspaceId
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `status` | `string \| null` | No | Apache Airflow environment status. Additional statuses may be added over time. |
+| `status` | `string \| null` | No | Apache Airflow environment status. Additional statuses may be added over time. Initial: The environment for the Airflow is initializing; Starting: The environment for the Airflow is starting; Started: The environment for the Airflow is running; Stopping: The environment for the Airflow is stopping; Stopped: The environment for the Airflow is stopped; Upgrading: The environment for the Airflow is upgrading; Failed: The environment for the Airflow encountered a failure. |
 
 
 
@@ -837,7 +906,7 @@ await corsair.microsoftfabric.api.apacheAirflowJobs.getSettings({ workspaceId: '
 |------|------|----------|-------------|
 | `environmentVariables` | `object[] \| null` | No | Environment variables configured for the Airflow environment. |
 | `airflowConfigurationOverrides` | `object[] \| null` | No | Airflow configuration overrides. |
-| `triggerers` | `string \| null` | No | Triggerers status. Additional `TriggerersStatus` values may be added over time. |
+| `triggerers` | `string \| null` | No | Triggerers status. Additional `TriggerersStatus` values may be added over time. Enabled: Triggerers are enabled; Disabled: Triggerers are disabled. |
 
 <AccordionGroup>
 <Accordion title="environmentVariables full type">
@@ -1167,9 +1236,16 @@ await corsair.microsoftfabric.api.apacheAirflowJobs.startEnvironment({ workspace
   status: Running,
   operationId?: string,
   location?: string,
-  jobInstanceId?: string
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
 } | {
-  success: true
+  success: true,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
 }
 ```
 </Accordion>
@@ -1209,9 +1285,16 @@ await corsair.microsoftfabric.api.apacheAirflowJobs.stopEnvironment({ workspaceI
   status: Running,
   operationId?: string,
   location?: string,
-  jobInstanceId?: string
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
 } | {
-  success: true
+  success: true,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
 }
 ```
 </Accordion>
@@ -1243,113 +1326,101 @@ await corsair.microsoftfabric.api.apacheAirflowJobs.update({ workspaceId: 'cfafb
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | The item ID. |
-| `logicalId` | `string \| null` | No | The item's logical identifier. Corresponding item instances share the same logical ID. The value is null when no logical ID has been assigned. |
-| `displayName` | `string \| null` | No | The item display name. |
-| `description` | `string \| null` | No | The item description. |
-| `type` | `string \| null` | No | The type of the item. Additional item types may be added over time. |
-| `workspaceId` | `string \| null` | No | The workspace ID. |
-| `folderId` | `string \| null` | No | The folder ID. |
-| `tags` | `object[] \| null` | No | List of applied tags. |
-| `defaultIdentity` | `object \| null` | No | Represents an identity or a Microsoft Entra group. |
-| `sensitivityLabel` | `object \| null` | No | Represents a sensitivity label applied to an item. |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="tags full type">
+<Accordion title="Output full type">
 
 ```text
 {
   id?: string | null,
-  displayName?: string | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="defaultIdentity full type">
-
-```text
-{
-  id?: string | null,
+  logicalId?: string | null,
   displayName?: string | null,
-  type?: string & string | null,
-  userDetails?: {
-    userPrincipalName?: string | null
-  } | null
-} | {
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null,
-  servicePrincipalDetails?: {
-    aadAppId?: string | null
-  } | null
-} | {
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null,
-  groupDetails?: {
-    groupType?: string | null
-  } | null
-} | {
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null,
-  servicePrincipalProfileDetails?: {
-    parentPrincipal?: {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null,
-      userDetails?: {
-        userPrincipalName?: string | null
-      } | null
-    } | {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null,
-      servicePrincipalDetails?: {
-        aadAppId?: string | null
-      } | null
-    } | {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null,
-      groupDetails?: {
-        groupType?: string | null
-      } | null
-    } | {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null,
-      servicePrincipalProfileDetails?: {
-        parentPrincipal?: (recursive) | null
-      } | null
-    } | {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null
+  description?: string | null,
+  type?: string | null,
+  workspaceId?: string | null,
+  folderId?: string | null,
+  tags?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null,
+  defaultIdentity?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
     } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  sensitivityLabel?: {
+    id?: string | null
   } | null
 } | {
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="sensitivityLabel full type">
-
-```text
-{
-  id?: string | null
-} | null
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -1375,12 +1446,23 @@ await corsair.microsoftfabric.api.apacheAirflowJobs.updateAirflowWorkspaceSettin
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `defaultPoolTemplateId` | `string \| null` | No | The default pool template ID for the workspace. |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  defaultPoolTemplateId?: string | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -1417,9 +1499,16 @@ await corsair.microsoftfabric.api.apacheAirflowJobs.updateCompute({ workspaceId:
   status: Running,
   operationId?: string,
   location?: string,
-  jobInstanceId?: string
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
 } | {
-  success: true
+  success: true,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
 }
 ```
 </Accordion>
@@ -1484,9 +1573,16 @@ await corsair.microsoftfabric.api.apacheAirflowJobs.updateDefinition({
   status: Running,
   operationId?: string,
   location?: string,
-  jobInstanceId?: string
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
 } | {
-  success: true
+  success: true,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
 }
 ```
 </Accordion>
@@ -1521,7 +1617,7 @@ await corsair.microsoftfabric.api.apacheAirflowJobs.updateSettings({
 | `apacheAirflowJobId` | `string` | Yes | The Apache Airflow job ID. |
 | `environmentVariables` | `object[]` | No | Environment variables to configure for the Airflow environment. When updating, users must submit the complete set of desired values; existing values will be replaced. |
 | `airflowConfigurationOverrides` | `object[]` | No | Airflow configuration overrides. When updating, users must submit the complete set of desired values; existing values will be replaced. |
-| `triggerers` | `Enabled \| Disabled` | No | Triggerers status. Additional `TriggerersStatus` values may be added over time. |
+| `triggerers` | `Enabled \| Disabled` | No | Triggerers status. Additional `TriggerersStatus` values may be added over time. Enabled: Triggerers are enabled; Disabled: Triggerers are disabled. |
 
 <AccordionGroup>
 <Accordion title="environmentVariables full type">
@@ -1557,9 +1653,16 @@ await corsair.microsoftfabric.api.apacheAirflowJobs.updateSettings({
   status: Running,
   operationId?: string,
   location?: string,
-  jobInstanceId?: string
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
 } | {
-  success: true
+  success: true,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
 }
 ```
 </Accordion>

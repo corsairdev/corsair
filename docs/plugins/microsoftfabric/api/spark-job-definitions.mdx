@@ -69,7 +69,8 @@ await corsair.microsoftfabric.api.sparkJobDefinitions.create({ workspaceId: 'cfa
   status: Running,
   operationId?: string,
   location?: string,
-  jobInstanceId?: string
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
 } | {
   id?: string | null,
   logicalId?: string | null,
@@ -153,6 +154,11 @@ await corsair.microsoftfabric.api.sparkJobDefinitions.create({ workspaceId: 'cfa
   properties?: {
     oneLakeRootPath?: string | null
   } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
 }
 ```
 </Accordion>
@@ -183,12 +189,24 @@ await corsair.microsoftfabric.api.sparkJobDefinitions.delete({ workspaceId: 'cfa
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  success: true,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -353,7 +371,7 @@ await corsair.microsoftfabric.api.sparkJobDefinitions.getDefinition({ workspaceI
 |------|------|----------|-------------|
 | `workspaceId` | `string` | Yes | The workspace ID. |
 | `sparkJobDefinitionId` | `string` | Yes | The spark job definition ID. |
-| `format` | `SparkJobDefinitionV1 \| SparkJobDefinitionV2` | No | The format of the request. Can be either `SparkJobDefinitionV1` or `SparkJobDefinitionV2`. Additional Format types may be added over time. |
+| `format` | `SparkJobDefinitionV1 \| SparkJobDefinitionV2` | No | The format of the request. Can be either `SparkJobDefinitionV1` or `SparkJobDefinitionV2`. Additional Format types may be added over time. SparkJobDefinitionV1: The default format for spark job definitions. Does not support Main/Libs file parts. Refer to SparkJobDefinitionV1 article for more details; SparkJobDefinitionV2: The new format for spark job definitions. Supports Main/Libs file parts. Refer to SparkJobDefinitionV2 article for more details. |
 
 
 
@@ -367,7 +385,8 @@ await corsair.microsoftfabric.api.sparkJobDefinitions.getDefinition({ workspaceI
   status: Running,
   operationId?: string,
   location?: string,
-  jobInstanceId?: string
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
 } | {
   definition?: {
     format?: string | null,
@@ -377,6 +396,11 @@ await corsair.microsoftfabric.api.sparkJobDefinitions.getDefinition({ workspaceI
       payloadType?: string | null
     }[] | null
   } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
 }
 ```
 </Accordion>
@@ -412,17 +436,17 @@ await corsair.microsoftfabric.api.sparkJobDefinitions.getLivySession({ workspace
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `sparkApplicationId` | `string \| null` | No | A Spark application ID is a unique identifier assigned to each Apache Spark application. It also appears in the Spark UI. |
-| `state` | `string \| null` | No | Current state of the job. Values are: `NotStarted`, `InProgress`, `Cancelled`, `Succeeded`, `Stopped`, `Failed`, `Unknown`. Additional `LivySessionState` types may be added over time. |
+| `state` | `string \| null` | No | Current state of the job. Values are: `NotStarted`, `InProgress`, `Cancelled`, `Succeeded`, `Stopped`, `Failed`, `Unknown`. Additional `LivySessionState` types may be added over time. InProgress: Job is in running or is cancelling state; Cancelled: Job got cancelled; NotStarted: Job is queued, is starting or in library packaging state; Succeeded: Job has stopped or is in success state; Failed: Job failed or its session timed out; Unknown: Job is in invalid state. |
 | `livyId` | `string \| null` | No | ID of the Livy session or Livy batch. |
-| `origin` | `string \| null` | No | Origin of the job. Values are: `SubmittedJob`, `PendingJob`. Additional `LivySessionOrigin` types may be added over time. |
+| `origin` | `string \| null` | No | Origin of the job. Values are: `SubmittedJob`, `PendingJob`. Additional `LivySessionOrigin` types may be added over time. SubmittedJob: Job is coming from submitted data source; PendingJob: Job is coming from pending data source. |
 | `attemptNumber` | `number \| null` | No | Current attempt number. |
 | `maxNumberOfAttempts` | `number \| null` | No | Maximum number of attempts. |
 | `livyName` | `string \| null` | No | Name of the Livy session or Livy batch. |
 | `submitter` | `object \| null` | No | Represents an identity or a Microsoft Entra group. |
 | `item` | `object \| null` | No | An item reference by ID object. |
-| `itemType` | `string \| null` | No | The item type. Values are: `Lakehouse`, `SparkJobDefinition`, `Notebook`. Additional `LivySessionItemType` types may be added over time. |
+| `itemType` | `string \| null` | No | The item type. Values are: `Lakehouse`, `SparkJobDefinition`, `Notebook`. Additional `LivySessionItemType` types may be added over time. Lakehouse: Item is a lakehouse item; SparkJobDefinition: Item is a spark job definition item; Notebook: Item is a notebook item. |
 | `itemName` | `string \| null` | No | Name of the item. |
-| `jobType` | `string \| null` | No | Type of the job. Values are: `Unknown`, `SparkSession`, `SparkBatch`, `JupyterSession`. Additional `LivySessionJobType` types may be added over time. |
+| `jobType` | `string \| null` | No | Type of the job. Values are: `Unknown`, `SparkSession`, `SparkBatch`, `JupyterSession`. Additional `LivySessionJobType` types may be added over time. Unknown: Job type is unknown; SparkSession: Job type is from a spark session; SparkBatch: Job type is from a spark batch; JupyterSession: Job type is from jupyter session. |
 | `submittedDateTime` | `string \| null` | No | Timestamp when the job was submitted in UTC, using the YYYY-MM-DDTHH:mm:ssZ format. |
 | `startDateTime` | `string \| null` | No | Timestamp when the job started in UTC, using the YYYY-MM-DDTHH:mm:ssZ format. |
 | `endDateTime` | `string \| null` | No | Timestamp when the job ended in UTC, using the YYYY-MM-DDTHH:mm:ssZ format. |
@@ -1027,13 +1051,13 @@ await corsair.microsoftfabric.api.sparkJobDefinitions.runOnDemand({ workspaceId:
   additionalLibraryUris?: string[],
   environmentId?: {
     referenceType: (ById | ByVariable)& ById,
-    itemId?: string,
-    workspaceId?: string
+    itemId: string,
+    workspaceId: string
   },
   defaultLakehouseId?: {
     referenceType: (ById | ByVariable)& ById,
-    itemId?: string,
-    workspaceId?: string
+    itemId: string,
+    workspaceId: string
   }
 }
 ```
@@ -1052,9 +1076,16 @@ await corsair.microsoftfabric.api.sparkJobDefinitions.runOnDemand({ workspaceId:
   status: Running,
   operationId?: string,
   location?: string,
-  jobInstanceId?: string
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
 } | {
-  success: true
+  success: true,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
 }
 ```
 </Accordion>
@@ -1091,123 +1122,104 @@ await corsair.microsoftfabric.api.sparkJobDefinitions.update({
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | The item ID. |
-| `logicalId` | `string \| null` | No | The item's logical identifier. Corresponding item instances share the same logical ID. The value is null when no logical ID has been assigned. |
-| `displayName` | `string \| null` | No | The item display name. |
-| `description` | `string \| null` | No | The item description. |
-| `type` | `string \| null` | No | The type of the item. Additional item types may be added over time. |
-| `workspaceId` | `string \| null` | No | The workspace ID. |
-| `folderId` | `string \| null` | No | The folder ID. |
-| `tags` | `object[] \| null` | No | List of applied tags. |
-| `defaultIdentity` | `object \| null` | No | Represents an identity or a Microsoft Entra group. |
-| `sensitivityLabel` | `object \| null` | No | Represents a sensitivity label applied to an item. |
-| `properties` | `object \| null` | No | The spark job definition properties. |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="tags full type">
+<Accordion title="Output full type">
 
 ```text
 {
   id?: string | null,
-  displayName?: string | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="defaultIdentity full type">
-
-```text
-{
-  id?: string | null,
+  logicalId?: string | null,
   displayName?: string | null,
-  type?: string & string | null,
-  userDetails?: {
-    userPrincipalName?: string | null
-  } | null
-} | {
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null,
-  servicePrincipalDetails?: {
-    aadAppId?: string | null
-  } | null
-} | {
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null,
-  groupDetails?: {
-    groupType?: string | null
-  } | null
-} | {
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null,
-  servicePrincipalProfileDetails?: {
-    parentPrincipal?: {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null,
-      userDetails?: {
-        userPrincipalName?: string | null
-      } | null
-    } | {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null,
-      servicePrincipalDetails?: {
-        aadAppId?: string | null
-      } | null
-    } | {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null,
-      groupDetails?: {
-        groupType?: string | null
-      } | null
-    } | {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null,
-      servicePrincipalProfileDetails?: {
-        parentPrincipal?: (recursive) | null
-      } | null
-    } | {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null
+  description?: string | null,
+  type?: string | null,
+  workspaceId?: string | null,
+  folderId?: string | null,
+  tags?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null,
+  defaultIdentity?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
     } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  sensitivityLabel?: {
+    id?: string | null
+  } | null,
+  properties?: {
+    oneLakeRootPath?: string | null
   } | null
 } | {
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="sensitivityLabel full type">
-
-```text
-{
-  id?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="properties full type">
-
-```text
-{
-  oneLakeRootPath?: string | null
-} | null
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -1268,9 +1280,16 @@ await corsair.microsoftfabric.api.sparkJobDefinitions.updateDefinition({
   status: Running,
   operationId?: string,
   location?: string,
-  jobInstanceId?: string
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
 } | {
-  success: true
+  success: true,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
 }
 ```
 </Accordion>

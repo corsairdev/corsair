@@ -69,7 +69,8 @@ await corsair.microsoftfabric.api.dataAgents.create({ workspaceId: 'cfafbeb1-803
   status: Running,
   operationId?: string,
   location?: string,
-  jobInstanceId?: string
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
 } | {
   id?: string | null,
   logicalId?: string | null,
@@ -153,6 +154,11 @@ await corsair.microsoftfabric.api.dataAgents.create({ workspaceId: 'cfafbeb1-803
   properties?: {
     publishedDescription?: string | null
   } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
 }
 ```
 </Accordion>
@@ -184,7 +190,7 @@ await corsair.microsoftfabric.api.dataAgents.createStagingDatasource({
 |------|------|----------|-------------|
 | `workspaceId` | `string` | Yes | The workspace ID. |
 | `dataAgentId` | `string` | Yes | The DataAgent ID. |
-| `type` | `FabricItem \| LakehouseTables` | Yes | The datasource type. Additional DatasourceType types may be added over time. |
+| `type` | `FabricItem \| LakehouseTables` | Yes | The datasource type. Additional DatasourceType types may be added over time. FabricItem: A datasource backed by a supported Fabric item; LakehouseTables: A datasource backed by a lakehouse in tables-only mode. |
 | `itemReference` | `object` | No | An item reference by ID object. |
 | `lakehouseReference` | `object` | No | An item reference by ID object. |
 
@@ -194,8 +200,8 @@ await corsair.microsoftfabric.api.dataAgents.createStagingDatasource({
 ```text
 {
   referenceType: (ById | ByVariable)& ById,
-  itemId?: string,
-  workspaceId?: string
+  itemId: string,
+  workspaceId: string
 }
 ```
 </Accordion>
@@ -205,8 +211,8 @@ await corsair.microsoftfabric.api.dataAgents.createStagingDatasource({
 ```text
 {
   referenceType: (ById | ByVariable)& ById,
-  itemId?: string,
-  workspaceId?: string
+  itemId: string,
+  workspaceId: string
 }
 ```
 </Accordion>
@@ -224,7 +230,8 @@ await corsair.microsoftfabric.api.dataAgents.createStagingDatasource({
   status: Running,
   operationId?: string,
   location?: string,
-  jobInstanceId?: string
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
 } | {
   id?: string | null,
   instructions?: string | null,
@@ -254,6 +261,11 @@ await corsair.microsoftfabric.api.dataAgents.createStagingDatasource({
     referenceType?: string & string | null,
     variableReference?: string | null
   } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
 }
 ```
 </Accordion>
@@ -292,27 +304,29 @@ await corsair.microsoftfabric.api.dataAgents.createStagingDatasourceFewshot({
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | The fewshot ID. |
-| `question` | `string \| null` | No | Natural language question. |
-| `query` | `string \| null` | No | The SQL/KQL query answer. |
-| `validationStatus` | `object \| null` | No | The validation status of a fewshot. |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="validationStatus full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  value?: string | null,
-  reason?: string | null
-} | null
+  id?: string | null,
+  question?: string | null,
+  query?: string | null,
+  validationStatus?: {
+    value?: string | null,
+    reason?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -339,12 +353,24 @@ await corsair.microsoftfabric.api.dataAgents.delete({ workspaceId: 'cfafbeb1-803
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  success: true,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -371,12 +397,24 @@ await corsair.microsoftfabric.api.dataAgents.deleteAllStagingDatasourceFewshots(
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  success: true,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -403,12 +441,24 @@ await corsair.microsoftfabric.api.dataAgents.deleteStagingDatasource({ workspace
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  success: true,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -441,12 +491,24 @@ await corsair.microsoftfabric.api.dataAgents.deleteStagingDatasourceElement({
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  success: true,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -479,12 +541,24 @@ await corsair.microsoftfabric.api.dataAgents.deleteStagingDatasourceFewshot({
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  success: true,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -518,12 +592,24 @@ await corsair.microsoftfabric.api.dataAgents.deleteStagingDatasourceTopic({
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  success: true,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -700,7 +786,8 @@ await corsair.microsoftfabric.api.dataAgents.formatStagingDatasourceTopic({
   status: Running,
   operationId?: string,
   location?: string,
-  jobInstanceId?: string
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
 } | {
   contentBase64?: string,
   text?: string,
@@ -709,6 +796,11 @@ await corsair.microsoftfabric.api.dataAgents.formatStagingDatasourceTopic({
   filename?: string,
   contentOmitted?: not_requested | over_limit,
   fileId?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
 }
 ```
 </Accordion>
@@ -891,7 +983,8 @@ await corsair.microsoftfabric.api.dataAgents.getDefinition({ workspaceId: '6e335
   status: Running,
   operationId?: string,
   location?: string,
-  jobInstanceId?: string
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
 } | {
   definition?: {
     format?: string | null,
@@ -901,6 +994,11 @@ await corsair.microsoftfabric.api.dataAgents.getDefinition({ workspaceId: '6e335
       payloadType?: string | null
     }[] | null
   } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
 }
 ```
 </Accordion>
@@ -1942,12 +2040,23 @@ await corsair.microsoftfabric.api.dataAgents.publish({ workspaceId: 'f089354e-83
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `publishedDescription` | `string \| null` | No | The publish description. |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  publishedDescription?: string | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -1973,12 +2082,24 @@ await corsair.microsoftfabric.api.dataAgents.resetStaging({ workspaceId: 'f08935
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  success: true,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -2022,8 +2143,8 @@ await corsair.microsoftfabric.api.dataAgents.searchFeedback({
 | `startSubmittedDateTime` | `string` | No | The inclusive lower bound for the feedback submission time. Provide an RFC 3339 timestamp with `Z` or a numeric UTC offset, for example, `2026-07-01T00:00:00-04:00`. |
 | `endSubmittedDateTime` | `string` | No | The inclusive upper bound for the feedback submission time. Provide an RFC 3339 timestamp with `Z` or a numeric UTC offset, for example, `2026-08-01T00:00:00Z`. |
 | `filter` | `object` | No | A typed allowlist of feedback filters. Values within a single property are combined with a logical OR, and different properties are combined with a logical AND. Unknown properties and control characters in filter values return `InvalidInput`. |
-| `sortBy` | `SubmittedDateTime` | No | The property used to sort feedback. Additional FeedbackSortBy types may be added over time. |
-| `sortOrder` | `Ascending \| Descending` | No | The sort order applied to feedback results. Additional FeedbackSortOrder types may be added over time. |
+| `sortBy` | `SubmittedDateTime` | No | The property used to sort feedback. Additional FeedbackSortBy types may be added over time. SubmittedDateTime: Sorts by the time the feedback was submitted. |
+| `sortOrder` | `Ascending \| Descending` | No | The sort order applied to feedback results. Additional FeedbackSortOrder types may be added over time. Ascending: Sorts from oldest to newest; Descending: Sorts from newest to oldest. |
 
 <AccordionGroup>
 <Accordion title="filter full type">
@@ -2041,26 +2162,156 @@ await corsair.microsoftfabric.api.dataAgents.searchFeedback({
 
 
 
-**Output**
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  value?: {
+    id?: string | null,
+    comment?: string | null,
+    app?: string | null,
+    submittedDateTime?: string | null,
+    feedbackType?: string | null,
+    feedbackSubType?: string | null,
+    submitter?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          userDetails?: {
+            userPrincipalName?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalDetails?: {
+            aadAppId?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          groupDetails?: {
+            groupType?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalProfileDetails?: {
+            parentPrincipal?: (recursive) | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null
+        } | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null,
+    channel?: string | null,
+    platform?: string | null,
+    product?: string | null,
+    aiContext?: {
+      prompt?: string | null,
+      responseMessage?: string | null
+    } | null,
+    hasAttachments?: boolean | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`dataAgents.update`
+
+Updates the properties of the specified DataAgent.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.dataAgents.update({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	dataAgentId: '5b218778-e7a5-4d73-8187-f10824047715',
+	displayName: 'DataAgent\'s New name',
+	description: 'DataAgent\'s New description',
+});
+```
+
+**Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
-| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
-| `value` | `object[] \| null` | No | The list of feedback summaries in the current page. |
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `dataAgentId` | `string` | Yes | The DataAgent ID. |
+| `displayName` | `string` | No | The DataAgent display name. The display name must follow naming rules according to item type. |
+| `description` | `string` | No | The DataAgent description. Maximum length is 256 characters. |
+
+
+
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="value full type">
+<Accordion title="Output full type">
 
 ```text
 {
   id?: string | null,
-  comment?: string | null,
-  app?: string | null,
-  submittedDateTime?: string | null,
-  feedbackType?: string | null,
-  feedbackSubType?: string | null,
-  submitter?: {
+  logicalId?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  type?: string | null,
+  workspaceId?: string | null,
+  folderId?: string | null,
+  tags?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null,
+  defaultIdentity?: {
     id?: string | null,
     displayName?: string | null,
     type?: string & string | null,
@@ -2125,168 +2376,21 @@ await corsair.microsoftfabric.api.dataAgents.searchFeedback({
     displayName?: string | null,
     type?: string & string | null
   } | null,
-  channel?: string | null,
-  platform?: string | null,
-  product?: string | null,
-  aiContext?: {
-    prompt?: string | null,
-    responseMessage?: string | null
+  sensitivityLabel?: {
+    id?: string | null
   } | null,
-  hasAttachments?: boolean | null
-}[] | null
+  properties?: {
+    publishedDescription?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
 ```
 </Accordion>
 </AccordionGroup>
-
-
-
----
-
-## update
-
-`dataAgents.update`
-
-Updates the properties of the specified DataAgent.
-
-**Risk:** `write`
-
-```ts
-await corsair.microsoftfabric.api.dataAgents.update({
-	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
-	dataAgentId: '5b218778-e7a5-4d73-8187-f10824047715',
-	displayName: 'DataAgent\'s New name',
-	description: 'DataAgent\'s New description',
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | Yes | The workspace ID. |
-| `dataAgentId` | `string` | Yes | The DataAgent ID. |
-| `displayName` | `string` | No | The DataAgent display name. The display name must follow naming rules according to item type. |
-| `description` | `string` | No | The DataAgent description. Maximum length is 256 characters. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | The item ID. |
-| `logicalId` | `string \| null` | No | The item's logical identifier. Corresponding item instances share the same logical ID. The value is null when no logical ID has been assigned. |
-| `displayName` | `string \| null` | No | The item display name. |
-| `description` | `string \| null` | No | The item description. |
-| `type` | `string \| null` | No | The type of the item. Additional item types may be added over time. |
-| `workspaceId` | `string \| null` | No | The workspace ID. |
-| `folderId` | `string \| null` | No | The folder ID. |
-| `tags` | `object[] \| null` | No | List of applied tags. |
-| `defaultIdentity` | `object \| null` | No | Represents an identity or a Microsoft Entra group. |
-| `sensitivityLabel` | `object \| null` | No | Represents a sensitivity label applied to an item. |
-| `properties` | `object \| null` | No | The DataAgent properties. |
-
-<AccordionGroup>
-<Accordion title="tags full type">
-
-```text
-{
-  id?: string | null,
-  displayName?: string | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="defaultIdentity full type">
-
-```text
-{
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null,
-  userDetails?: {
-    userPrincipalName?: string | null
-  } | null
-} | {
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null,
-  servicePrincipalDetails?: {
-    aadAppId?: string | null
-  } | null
-} | {
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null,
-  groupDetails?: {
-    groupType?: string | null
-  } | null
-} | {
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null,
-  servicePrincipalProfileDetails?: {
-    parentPrincipal?: {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null,
-      userDetails?: {
-        userPrincipalName?: string | null
-      } | null
-    } | {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null,
-      servicePrincipalDetails?: {
-        aadAppId?: string | null
-      } | null
-    } | {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null,
-      groupDetails?: {
-        groupType?: string | null
-      } | null
-    } | {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null,
-      servicePrincipalProfileDetails?: {
-        parentPrincipal?: (recursive) | null
-      } | null
-    } | {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null
-    } | null
-  } | null
-} | {
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="sensitivityLabel full type">
-
-```text
-{
-  id?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="properties full type">
-
-```text
-{
-  publishedDescription?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
 
 
 ---
@@ -2347,9 +2451,16 @@ await corsair.microsoftfabric.api.dataAgents.updateDefinition({
   status: Running,
   operationId?: string,
   location?: string,
-  jobInstanceId?: string
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
 } | {
-  success: true
+  success: true,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
 }
 ```
 </Accordion>
@@ -2423,6 +2534,11 @@ await corsair.microsoftfabric.api.dataAgents.updateStagingDatasource({
     referenceType?: string & string | null,
     variableReference?: string | null
   } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
 }
 ```
 </Accordion>
@@ -2462,21 +2578,32 @@ await corsair.microsoftfabric.api.dataAgents.updateStagingDatasourceElement({
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | The element identifier. Use as rootId to drill deeper into the schema tree. |
-| `isSelected` | `boolean \| null` | No | Whether this element is selected for use by the DataAgent. |
-| `displayName` | `string \| null` | No | Human-readable name of the element. |
-| `type` | `string \| null` | No | The public type of a datasource schema element. Additional ElementType types may be added over time. |
-| `dataType` | `string \| null` | No | Data type for columns (e.g., int, string). Present only for column elements. |
-| `description` | `string \| null` | No | User-set description of the element. |
-| `hasSubElements` | `boolean \| null` | No | Whether this element has children to drill into. |
-| `state` | `string \| null` | No | Indicates the current availability of the element in the datasource schema. Additional ElementState types may be added over time. |
-| `indexState` | `string \| null` | No | Index state for lakehouse file directories. Additional IndexState types may be added over time. |
-| `lastSyncDateTime` | `string \| null` | No | The last time this element was synchronized from the datasource schema, as an ISO 8601 timestamp (e.g., 2025-06-15T10:30:00Z). |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  id?: string | null,
+  isSelected?: boolean | null,
+  displayName?: string | null,
+  type?: string | null,
+  dataType?: string | null,
+  description?: string | null,
+  hasSubElements?: boolean | null,
+  state?: string | null,
+  indexState?: string | null,
+  lastSyncDateTime?: string | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -2512,27 +2639,29 @@ await corsair.microsoftfabric.api.dataAgents.updateStagingDatasourceFewshot({
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | The fewshot ID. |
-| `question` | `string \| null` | No | Natural language question. |
-| `query` | `string \| null` | No | The SQL/KQL query answer. |
-| `validationStatus` | `object \| null` | No | The validation status of a fewshot. |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="validationStatus full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  value?: string | null,
-  reason?: string | null
-} | null
+  id?: string | null,
+  question?: string | null,
+  query?: string | null,
+  validationStatus?: {
+    value?: string | null,
+    reason?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -2559,12 +2688,23 @@ await corsair.microsoftfabric.api.dataAgents.updateStagingSettings({ workspaceId
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `aiInstructions` | `string \| null` | No | Custom AI system prompt for the DataAgent. |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  aiInstructions?: string | null
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -2600,12 +2740,24 @@ await corsair.microsoftfabric.api.dataAgents.uploadStagingDatasourceTopic({
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | Fabric accepted the call; it answered with no body. |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  success: true,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---

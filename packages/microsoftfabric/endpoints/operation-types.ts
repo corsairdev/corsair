@@ -20,6 +20,19 @@ export type MicrosoftFabricAccepted = {
 	operationId?: string;
 	location?: string;
 	jobInstanceId?: string;
+	retryAfterSeconds?: number;
+};
+
+/**
+ * What a write returns when Fabric answered 2xx with a body the route does not
+ * document (none, HTML, another shape): the write landed, so it is reported
+ * as done with the status and the raw answer, never as an error (Y90).
+ */
+export type MicrosoftFabricLanded = {
+	success: true;
+	status: number;
+	note: string;
+	body?: unknown;
 };
 
 export const MICROSOFTFABRIC_OPERATION_IDS = [
@@ -959,7 +972,7 @@ export type MicrosoftFabricAccessKeys = {
 	secondaryConnectionString?: string | null;
 };
 
-/** The status of OneLake access time tracking. When enabled, Azure Storage updates the LastAccessTime property on file reads and writes. Additional status values may be added over time. */
+/** The status of OneLake access time tracking. When enabled, Azure Storage updates the LastAccessTime property on file reads and writes. Additional status values may be added over time. Enabled: Access time tracking is enabled. Azure Storage updates LastAccessTime on file reads and writes; Disabled: Access time tracking is disabled. LastAccessTime is not updated on file access. */
 export type MicrosoftFabricAccessTimeTrackingStatus = string;
 
 /** Describes a column in the activations query result table. */
@@ -1042,7 +1055,7 @@ export type MicrosoftFabricActorAutoDetectionRuleActorsSubjectToRule = {
 	type?: MicrosoftFabricActorAutoDetectionRuleActorsSubjectToRuleKind | null;
 };
 
-/** The kind of actors that are subject to an actor auto-detection rule. Additional actor auto-detection rule actors subject to rule kinds may be added over time. */
+/** The kind of actors that are subject to an actor auto-detection rule. Additional actor auto-detection rule actors subject to rule kinds may be added over time. AllWorkspaces: All workspaces on the capacity are subject to the rule. */
 export type MicrosoftFabricActorAutoDetectionRuleActorsSubjectToRuleKind =
 	string;
 
@@ -1062,7 +1075,7 @@ export type MicrosoftFabricActorAutoDetectionRuleBlockDuration = {
 	type?: MicrosoftFabricActorAutoDetectionRuleBlockDurationKind | null;
 };
 
-/** The kind of block duration for an actor auto-detection rule. Additional actor auto-detection rule block duration kinds may be added over time. */
+/** The kind of block duration for an actor auto-detection rule. Additional actor auto-detection rule block duration kinds may be added over time. Indefinite: The actor remains blocked until manually unblocked by an admin; Hours: The actor remains blocked for a specified number of hours. */
 export type MicrosoftFabricActorAutoDetectionRuleBlockDurationKind = string;
 
 /** The base type that describes how long an automatically blocked actor remains blocked. */
@@ -1160,7 +1173,7 @@ export type MicrosoftFabricAggregateOperatorProperties = {
 
 /** Represents an aggregation on a column. */
 export type MicrosoftFabricAggregation = {
-	/** The aggregation function. */
+	/** The aggregation function. Average: Average aggregation function; Count: Count aggregation function; Maximum: Maximum aggregation function; Minimum: Minimum aggregation function; PercentileContinuous: PercentileContinuous aggregation function; PercentileDiscrete: PercentileDiscrete aggregation function; StandardDeviation: StandardDeviation aggregation function; StandardDeviationPopulation: Stand... */
 	aggregationFunction?: string | null;
 	/** A list of the arguments for the aggregation. */
 	arguments?: Array<{ [key: string]: MicrosoftFabricJsonValue }> | null;
@@ -1199,7 +1212,7 @@ export type MicrosoftFabricAirflowEnvironmentSettingsResponse = {
 	triggerers?: MicrosoftFabricTriggerersStatus | null;
 };
 
-/** Apache Airflow environment status. Additional statuses may be added over time. */
+/** Apache Airflow environment status. Additional statuses may be added over time. Initial: The environment for the Airflow is initializing; Starting: The environment for the Airflow is starting; Started: The environment for the Airflow is running; Stopping: The environment for the Airflow is stopping; Stopped: The environment for the Airflow is stopped; Upgrading: The environment for the Airflow i... */
 export type MicrosoftFabricAirflowEnvironmentStatus = string;
 
 /** Apache Airflow environment status response. */
@@ -1272,7 +1285,7 @@ export type MicrosoftFabricAmazonKinesisSourceProperties = {
 	dataConnectionId?: string | null;
 	/** The Amazon Kinesis region name. Additional regions may be added over time. */
 	region?: string | null;
-	/** The start position in the stream. */
+	/** The start position in the stream. Latest: Start from the latest record; TrimHorizon: Start from the last untrimmed record; AtTimestamp: Start from a specific timestamp. */
 	startPosition?: string | null;
 	/** The start timestamp in ISO 8601 format (for example, '2024-01-15T10:30:00Z'). Required when `startPosition` is `AtTimestamp`. */
 	startTimestamp?: string | null;
@@ -1290,9 +1303,9 @@ export type MicrosoftFabricAmazonKinesisSourceResponse =
 /** Amazon MSK Kafka source properties. */
 export type MicrosoftFabricAmazonMSKKafkaSourceProperties =
 	MicrosoftFabricBaseKafkaSourceProperties & {
-		/** The SASL mechanism. Additional SASL mechanisms may be added over time. */
+		/** The SASL mechanism. Additional SASL mechanisms may be added over time. PLAIN: The SASL mechanism is PLAIN; SCRAM-SHA-256: The SASL mechanism is SCRAM-SHA-256; SCRAM-SHA-512: The SASL mechanism is SCRAM-SHA-512. */
 		saslMechanism?: string | null;
-		/** The security protocol. */
+		/** The security protocol. SASL_PLAINTEXT: The security protocol is SASL_PLAINTEXT; PLAINTEXT: The security protocol is PLAINTEXT; SASL_SSL: The security protocol is SASL_SSL; SSL: The security protocol is SSL. */
 		securityProtocol?: string | null;
 	};
 
@@ -1320,7 +1333,7 @@ export type MicrosoftFabricAnomalyDetector = MicrosoftFabricCommonItem;
 
 /** AnomalyDetector definition object. Refer to this article for more details on the structure of the AnomalyDetector definition. */
 export type MicrosoftFabricAnomalyDetectorDefinition = {
-	/** The format of the anomaly detector definition. Additional `format` types may be added over time. */
+	/** The format of the anomaly detector definition. Additional `format` types may be added over time. AnomalyDetectorV1: Custom format for the AnomalyDetector definition, specifically designed to support CI/CD scenarios in Fabric. See AnomalyDetector - AnomalyDetectorV1 specification for more details. */
 	format?: string | null;
 	/** A list of definition parts. */
 	parts?: Array<MicrosoftFabricAnomalyDetectorDefinitionPart> | null;
@@ -1420,9 +1433,9 @@ export type MicrosoftFabricApacheAirflowJobs =
 /** Apache Kafka source properties. */
 export type MicrosoftFabricApacheKafkaSourceProperties =
 	MicrosoftFabricBaseKafkaSourceProperties & {
-		/** The SASL mechanism. Additional SASL mechanisms may be added over time. */
+		/** The SASL mechanism. Additional SASL mechanisms may be added over time. PLAIN: The SASL mechanism is PLAIN; SCRAM-SHA-256: The SASL mechanism is SCRAM-SHA-256; SCRAM-SHA-512: The SASL mechanism is SCRAM-SHA-512. */
 		saslMechanism?: string | null;
-		/** The security protocol. */
+		/** The security protocol. SASL_PLAINTEXT: The security protocol is SASL_PLAINTEXT; PLAINTEXT: The security protocol is PLAINTEXT; SASL_SSL: The security protocol is SASL_SSL; SSL: The security protocol is SSL. */
 		securityProtocol?: string | null;
 	};
 
@@ -1452,13 +1465,13 @@ export type MicrosoftFabricAppliedTag = {
 	displayName?: string | null;
 };
 
-/** A connection role. Additional connection roles may be added over time. */
+/** A connection role. Additional connection roles may be added over time. Owner: Enables the principal to gain ownership of the connection. The principal is initially assigned the 'PendingOwner' role and to complete the transition to 'Owner', the principal must update the connection credentials using Update Connection API. */
 export type MicrosoftFabricAssignableAdminConnectionRole = string;
 
-/** A connection role that can be assigned to a principal. Additional connection roles may be added over time. */
+/** A connection role that can be assigned to a principal. Additional connection roles may be added over time. User: Enables user access for the connection; UserWithReshare: Enables user with resharing access for the connection; Owner: Enables ownership access for the connection. */
 export type MicrosoftFabricAssignableConnectionRole = string;
 
-/** Audit settings state. Additional AuditSettingsState may be added over time. */
+/** Audit settings state. Additional AuditSettingsState may be added over time. Enabled: Enable the SQL audit; Disabled: Disable the SQL audit. */
 export type MicrosoftFabricAuditSettingsState = string;
 
 /** Autoscale properties. */
@@ -1471,7 +1484,7 @@ export type MicrosoftFabricAutoScaleProperties = {
 	maxNodeCount?: number | null;
 };
 
-/** Enable or disable automatic synchronization for the catalog. When enabled, all metadata changes, including schemas and tables, are automatically synchronized every 15 minutes. When disabled, users must manually refresh the metadata. This setting can only be modified during an update request. Additional `autoSync` types may be added over time. */
+/** Enable or disable automatic synchronization for the catalog. When enabled, all metadata changes, including schemas and tables, are automatically synchronized every 15 minutes. When disabled, users must manually refresh the metadata. This setting can only be modified during an update request. Additional `autoSync` types may be added over time. Enabled: Automatic synchronization is enabled; Disab... */
 export type MicrosoftFabricAutoSync = string;
 
 /** Automatic Git credentials. */
@@ -1492,7 +1505,7 @@ export type MicrosoftFabricAutomaticLogProperties = {
 	enabled?: boolean | null;
 };
 
-/** Availability zones status. Additional `AvailabilityZonesStatus` values may be added over time. */
+/** Availability zones status. Additional `AvailabilityZonesStatus` values may be added over time. Enabled: Availability zones are enabled; Disabled: Availability zones are disabled. */
 export type MicrosoftFabricAvailabilityZonesStatus = string;
 
 /** Avro serialization information. */
@@ -1554,7 +1567,7 @@ export type MicrosoftFabricAzureCosmosDBCDCSourceProperties = {
 	containerName?: string | null;
 	/** The database name. */
 	databaseName?: string | null;
-	/** The offset policy. */
+	/** The offset policy. Earliest: The offset policy is Earliest; Latest: The offset policy is Latest. */
 	offsetPolicy?: string | null;
 };
 
@@ -1591,7 +1604,7 @@ export type MicrosoftFabricAzureDatabricksStorage = MicrosoftFabricCommonItem;
 
 /** AzureDatabricksStorage public definition object. Refer to this article for more details on the structure of the AzureDatabricksStorage definition. */
 export type MicrosoftFabricAzureDatabricksStorageDefinition = {
-	/** The format of the AzureDatabricksStorage definition. Additional AzureDatabricksStorageFormat types may be added over time. */
+	/** The format of the AzureDatabricksStorage definition. Additional AzureDatabricksStorageFormat types may be added over time. AzureDatabricksStorageV1: Custom format for the AzureDatabricksStorage definition. */
 	format?: string | null;
 	/** A list of definition parts. */
 	parts?: Array<MicrosoftFabricAzureDatabricksStorageDefinitionPart> | null;
@@ -1654,7 +1667,7 @@ export type MicrosoftFabricAzureEventHubExtendedSourceProperties = {
 	dataConnectionId?: string | null;
 	/** The consumer group name. */
 	consumerGroupName?: string | null;
-	/** The start position in the Azure Event Hub stream. */
+	/** The start position in the Azure Event Hub stream. Earliest: Start from the earliest event; Latest: Start from the latest event. */
 	startPosition?: string | null;
 };
 
@@ -1691,7 +1704,7 @@ export type MicrosoftFabricAzureIoTHubExtendedSourceProperties = {
 	dataConnectionId?: string | null;
 	/** The consumer group name. */
 	consumerGroupName?: string | null;
-	/** The start position in the Azure IoT Hub stream. */
+	/** The start position in the Azure IoT Hub stream. Earliest: Start from the earliest event; Latest: Start from the latest event. */
 	startPosition?: string | null;
 };
 
@@ -1814,7 +1827,7 @@ export type MicrosoftFabricBaseKafkaSourceProperties = {
 	topic?: string | null;
 	/** The consumer group name. */
 	consumerGroupName?: string | null;
-	/** The auto offset reset property. Default is None. */
+	/** The auto offset reset property. Default is None. None: The auto offset reset is None; Earliest: The auto offset reset is Earliest; Latest: The auto offset reset is Latest. */
 	autoOffsetReset?: string | null;
 	/** The TLS settings for the Kafka connection. */
 	tlsSettings?: MicrosoftFabricTLSSettings | null;
@@ -1826,9 +1839,9 @@ export type MicrosoftFabricBaseSQLCDCSourceProperties = {
 	dataConnectionId?: string | null;
 	/** The table name. */
 	tableName?: string | null;
-	/** Specifies how decimal values are represented by the connector (precise decimal, double, or string). */
+	/** Specifies how decimal values are represented by the connector (precise decimal, double, or string). Precise: The decimal handling mode is Precise; Double: The decimal handling mode is Double; String: The decimal handling mode is String. */
 	decimalHandlingMode?: string | null;
-	/** Specifies how the initial snapshot of data is taken (for example, initial load, initial only, or no data). */
+	/** Specifies how the initial snapshot of data is taken (for example, initial load, initial only, or no data). Initial: The snapshot mode is Initial; InitialOnly: The snapshot mode is InitialOnly; NoData: The snapshot mode is NoData. */
 	snapshotMode?: string | null;
 };
 
@@ -1837,7 +1850,7 @@ export type MicrosoftFabricBaseSQLServerCDCSourceProperties =
 	MicrosoftFabricBaseSQLCDCSourceProperties & {
 		/** The comma-separated list of columns to exclude from capture. */
 		excludedColumns?: string | null;
-		/** Specifies the application intent for the database connection. */
+		/** Specifies the application intent for the database connection. ReadWrite: The database application intent is ReadWrite; ReadOnly: The database application intent is ReadOnly. */
 		databaseApplicationIntent?: string | null;
 		/** The snapshot select statement overrides. Each entry specifies a table and a custom SELECT statement to use for the initial snapshot. */
 		snapshotSelectStatementOverrides?: Array<MicrosoftFabricSnapshotSelectStatementOverrideItem> | null;
@@ -1923,7 +1936,7 @@ export type MicrosoftFabricBlockedActorExpirationPolicy = {
 	policyType?: MicrosoftFabricBlockedActorExpirationPolicyType | null;
 };
 
-/** The type of expiration policy. Additional BlockedActorExpirationPolicyType values may be added over time. */
+/** The type of expiration policy. Additional BlockedActorExpirationPolicyType values may be added over time. NeverExpire: The block does not expire automatically; ExpireAfterDate: The block expires at the date and time specified in `expireAfterDateTime`. */
 export type MicrosoftFabricBlockedActorExpirationPolicyType = string;
 
 /** Defines when a blocked actor expires. */
@@ -1952,7 +1965,7 @@ export type MicrosoftFabricBulkCreateShortcutResponse = {
 	value?: Array<MicrosoftFabricCreateShortcutResponse> | null;
 };
 
-/** Modes for the bulk export item definitions operation. Additional modes may be added over time. */
+/** Modes for the bulk export item definitions operation. Additional modes may be added over time. All: Export all supported items. The caller is not required to specify the list of items; Selective: Export the specified items' definitions. */
 export type MicrosoftFabricBulkExportItemDefinitionsMode = string;
 
 /** Bulk export item definitions response by definitions' parts. */
@@ -2040,7 +2053,7 @@ export type MicrosoftFabricCapacity = {
 	azureResourceId?: string | null;
 };
 
-/** A Workspace assignment to capacity progress status. Additional capacity assignment progress values may be added over time. */
+/** A Workspace assignment to capacity progress status. Additional capacity assignment progress values may be added over time. Completed: Last capacity assignment operation was completed successfully; Failed: Capacity assignment operation has encountered an error or failure and was unable to complete; InProgress: Capacity assignment operation is currently running and has not yet completed. */
 export type MicrosoftFabricCapacityAssignmentProgress = string;
 
 /** The overage configuration for a capacity. */
@@ -2051,7 +2064,7 @@ export type MicrosoftFabricCapacityOverageConfiguration = {
 	thresholdCapacityUnitHours?: number | null;
 };
 
-/** The state of overage. Additional overage states may be added over time. */
+/** The state of overage. Additional overage states may be added over time. Disabled: Overage is disabled for the capacity; Enabled: Overage is enabled for the capacity. */
 export type MicrosoftFabricCapacityOverageState = string;
 
 /** The region of the capacity associated with this workspace. Additional capacity region values may be added over time. */
@@ -2067,7 +2080,7 @@ export type MicrosoftFabricCapacitySparkSettings = {
 	jobBurstSupport?: MicrosoftFabricEnablement | null;
 };
 
-/** A Capacity state. Additional capacity states may be added over time. */
+/** A Capacity state. Additional capacity states may be added over time. Active: The capacity is ready to use; Inactive: The capacity can't be used. */
 export type MicrosoftFabricCapacityState = string;
 
 /** Represents the surge protection configuration for a capacity. A capacity with no configured surge protection is represented by `state` set to `Disabled` with the threshold properties omitted. */
@@ -2127,7 +2140,7 @@ export type MicrosoftFabricCatalogEntry = {
 	description?: string | null;
 };
 
-/** The catalog entry type. Additional `CatalogEntryType` types may be added over time. */
+/** The catalog entry type. Additional `CatalogEntryType` types may be added over time. FabricItem: A Fabric item catalog entry type; Workspace: A workspace catalog entry type; Object: An object catalog entry type. Currently tables inside a Fabric item; may be extended to more object kinds in the future. */
 export type MicrosoftFabricCatalogEntryType = string;
 
 /** A catalog entry object. */
@@ -2162,7 +2175,7 @@ export type MicrosoftFabricCatalogQueryResponse = {
 	value?: Array<MicrosoftFabricCatalogEntryVariants> | null;
 };
 
-/** The type of the catalog. Additional CatalogType types may be added over time. */
+/** The type of the catalog. Additional CatalogType types may be added over time. MANAGED_CATALOG: Managed Catalog. */
 export type MicrosoftFabricCatalogType = string;
 
 /** The workspace for the catalog entry. */
@@ -2173,7 +2186,7 @@ export type MicrosoftFabricCatalogWorkspace = {
 	id?: string | null;
 };
 
-/** The category of the item type. Additional category types may be added over time. */
+/** The category of the item type. Additional category types may be added over time. Item: Fabric items such as Notebook, Synapse and KQL Database. */
 export type MicrosoftFabricCategory = string;
 
 /** Base type for certificate resources. Additional types may be added over time. */
@@ -2182,14 +2195,14 @@ export type MicrosoftFabricCertificateResource = {
 	type?: MicrosoftFabricCertificateResourceType | null;
 };
 
-/** The certificate resource type. Additional types may be added over time. */
+/** The certificate resource type. Additional types may be added over time. KeyVault: The certificate is stored in Azure Key Vault. */
 export type MicrosoftFabricCertificateResourceType = string;
 
 /** Base type for certificate resources. Additional types may be added over time. */
 export type MicrosoftFabricCertificateResourceVariants =
 	MicrosoftFabricKeyVaultCertificateResource;
 
-/** A change of an item. Additional changed types may be added over time. */
+/** A change of an item. Additional changed types may be added over time. Added: A newly created item; Deleted: Item has been deleted; Modified: Item content has been modified. */
 export type MicrosoftFabricChangeType = string;
 
 /** Identifiers for a referenced Microsoft Teams channel. */
@@ -2235,11 +2248,11 @@ export type MicrosoftFabricChatReference = MicrosoftFabricContextReference & {
 export type MicrosoftFabricClientCertificate = {
 	/** The client certificate resource. */
 	certificateResource?: MicrosoftFabricCertificateResourceVariants | null;
-	/** The TLS certificate revocation mode. Additional modes may be added over time. */
+	/** The TLS certificate revocation mode. Additional modes may be added over time. Off: Revocation checking is disabled; CRL: Revocation checking uses CRL (Certificate Revocation List); OCSP: Revocation checking uses OCSP (Online Certificate Status Protocol); CRLAndOCSP: Revocation checking uses both CRL and OCSP. */
 	revocationMode?: string | null;
 };
 
-/** Warehouse collation. Additional `collations` may be added over time. */
+/** Warehouse collation. Additional `collations` may be added over time. Latin1_General_100_BIN2_UTF8: The default - case-sensitive (CS) collation; Latin1_General_100_CI_AS_KS_WS_SC_UTF8: case-insensitive (CI) collation. */
 export type MicrosoftFabricCollationType = string;
 
 /** ColumnConstraint indicates a constraint that determines the permissions and visibility a user has on columns within a table. */
@@ -2248,7 +2261,7 @@ export type MicrosoftFabricColumnConstraint = {
 	tablePath?: string | null;
 	/** An array of case sensitive column names. Each value is a column name from the table specified in `tablePath`. Use these columns with `columnEffect` and `columnAction`. Columns that aren't listed get the default value null. Use `*` to indicate all columns in the table. */
 	columnNames?: Array<string> | null;
-	/** The effect given to the columnNames. The only allowed value is *Permit*. Additional columnEffect types may be added over time. */
+	/** The effect given to the columnNames. The only allowed value is *Permit*. Additional columnEffect types may be added over time. Permit: The ColumnEffect type Permit. */
 	columnEffect?: string | null;
 	/** The array of actions applied to the columnNames. This determines which actions a user will be able to perform on columns. The allowed values are: *Read*. Additional columnAction types may be added over time. */
 	columnAction?: Array<string> | null;
@@ -2276,7 +2289,7 @@ export type MicrosoftFabricColumnSchema = {
 	items?: MicrosoftFabricColumnSchema | null;
 };
 
-/** Modes for the commit operation. Additional modes may be added over time. */
+/** Modes for the commit operation. Additional modes may be added over time. All: Commit all uncommitted changes. The caller is not required to provide the list of items to commit; Selective: Commit a specified list of items that have uncommitted changes. Use the `items` property to specify items; FileLevelSelective: Commit specified files within specified items. Use the `itemsWithFileSelection` pr... */
 export type MicrosoftFabricCommitMode = string;
 
 /** An item object. */
@@ -2303,7 +2316,7 @@ export type MicrosoftFabricCommonItem = {
 	sensitivityLabel?: MicrosoftFabricSensitivityLabel | null;
 };
 
-/** Represents the compatibility level of the Eventstream topology. Additional compatibility levels may be added over time. */
+/** Represents the compatibility level of the Eventstream topology. Additional compatibility levels may be added over time. 1.0: The compatibility level of the Eventstream topology is 1.0. */
 export type MicrosoftFabricCompatibilityLevel = string;
 
 /** Publish info for each components in environment. */
@@ -2322,12 +2335,12 @@ export type MicrosoftFabricComputeScalability = {
 	maxNodeCount?: number | null;
 };
 
-/** Represents the type of the compute. Additional `ComputeType` types may be added over time. */
+/** Represents the type of the compute. Additional `ComputeType` types may be added over time. Spark: Spark compute type; Jupyter: Jupyter compute type; DataWarehouse: Data Warehouse compute type. */
 export type MicrosoftFabricComputeType = string;
 
 /** A policy rule condition object. */
 export type MicrosoftFabricCondition = {
-	/** Condition type. Additional types may be added over time. */
+	/** Condition type. Additional types may be added over time. Static: Static boolean condition; Dynamic: Dynamic condition that evaluates a target property against a list of values. */
 	type?: string | null;
 };
 
@@ -2352,13 +2365,13 @@ export type MicrosoftFabricConfiguredConnectionGitCredentialsResponse =
 		connectionId?: MicrosoftFabricConnectionId | null;
 	};
 
-/** Conflict resolution policy. Additional conflict resolution policies may be added over time. */
+/** Conflict resolution policy. Additional conflict resolution policies may be added over time. PreferRemote: Prefer remote Git side content; PreferWorkspace: Prefer workspace side content. */
 export type MicrosoftFabricConflictResolutionPolicy = string;
 
-/** Conflict resolution type. Additional conflict resolution types may be added over time. */
+/** Conflict resolution type. Additional conflict resolution types may be added over time. Workspace: Conflict resolution representing the workspace level. */
 export type MicrosoftFabricConflictResolutionType = string;
 
-/** A change of an item in both workspace and remote. Additional changed types may be added over time. */
+/** A change of an item in both workspace and remote. Additional changed types may be added over time. None: There are no changes to the item; Conflict: There are different changes to the item in the workspace and in remote Git; SameChanges: There are identical changes to the item in the workspace and in remote Git. */
 export type MicrosoftFabricConflictType = string;
 
 /** Confluent Cloud source response. */
@@ -2534,7 +2547,7 @@ export type MicrosoftFabricConnectionDetailsTimeParameter =
 		value?: string | null;
 	};
 
-/** The connection encryption type of the connection. Additional connection encryption values may be added over time. */
+/** The connection encryption type of the connection. Additional connection encryption values may be added over time. Encrypted: The connection attempt is made using an encrypted connection; Any: The connection attempt is first made using an encrypted connection, then falls back to unencrypted connection if unsuccessful; NotEncrypted: The connection attempt is made using an unencrypted connection. */
 export type MicrosoftFabricConnectionEncryption = string;
 
 /** The object ID of the connection. */
@@ -2554,7 +2567,7 @@ export type MicrosoftFabricConnectionRecency = {
 	myLastCredentialUsedDateTime?: string | null;
 };
 
-/** A connection role. Additional connection roles may be added over time. */
+/** A connection role. Additional connection roles may be added over time. User: Enables user access for the connection; UserWithReshare: Enables user with resharing access for the connection; Owner: Enables ownership access for the connection; PendingOwner: Ownership of the connection is not yet effective; the principal must update the connection credentials (using Update Connection API) to make i... */
 export type MicrosoftFabricConnectionRole = string;
 
 /** The connection role assignment for a principal. */
@@ -2585,7 +2598,7 @@ export type MicrosoftFabricConnectionRuleWorkspaceMetadata = {
 	workspaceId?: string | null;
 };
 
-/** Private endpoint connection status. Additional connection status may be added over time. */
+/** Private endpoint connection status. Additional connection status may be added over time. Pending: Pending approval; Approved: Endpoint approved; Rejected: Endpoint rejected; Disconnected: Endpoint disconnected. */
 export type MicrosoftFabricConnectionStatus = string;
 
 /** The error information when the connection is offline. */
@@ -2598,7 +2611,7 @@ export type MicrosoftFabricConnectionStatusError = {
 
 /** The connection status response returned when testing a connection. Includes the status and any errors encountered. */
 export type MicrosoftFabricConnectionStatusResponse = {
-	/** The status of the connection. Additional statuses may be added over time. */
+	/** The status of the connection. Additional statuses may be added over time. Online: The connection is online; Offline: The connection is offline. */
 	status?: string | null;
 	errors?: Array<MicrosoftFabricConnectionStatusError> | null;
 };
@@ -2618,7 +2631,7 @@ export type MicrosoftFabricConnectionVariants =
 	| MicrosoftFabricVirtualNetworkGatewayConnection
 	| MicrosoftFabricStreamingVirtualNetworkGatewayConnection;
 
-/** The connectivity type of the connection. Additional connectivity types may be added over time. */
+/** The connectivity type of the connection. Additional connectivity types may be added over time. ShareableCloud: The connection connects through the cloud and can be shared with others; PersonalCloud: The connection connects through the cloud and cannot be shared with others; OnPremisesGateway: The connection connects through an on-premises data gateway; OnPremisesGatewayPersonal: The connection ... */
 export type MicrosoftFabricConnectivityType = string;
 
 /** A reference to an item surfaced by a connector plugin. */
@@ -2662,7 +2675,7 @@ export type MicrosoftFabricContextContent = {
 	data?: string | null;
 };
 
-/** The media type of context content. Additional content types may be added over time. */
+/** The media type of context content. Additional content types may be added over time. application/zip: A ZIP package; text/markdown: A Markdown document; text/plain: A plain-text document. */
 export type MicrosoftFabricContextContentType = string;
 
 /** A polymorphic reference to an external knowledge source. */
@@ -2678,7 +2691,7 @@ export type MicrosoftFabricContextReference = {
 /** The context reference source kind and polymorphic discriminator. Additional source kinds may be added over time. */
 export type MicrosoftFabricContextReferenceItemType = string;
 
-/** The context reference source family. Additional source families may be added over time. */
+/** The context reference source family. Additional source families may be added over time. FabricIQ: A Fabric IQ source; WorkIQ: A Work IQ source; FoundryIQ: A Foundry IQ source; ConnectorIQ: A Connector IQ source; WebIQ: A Web IQ source. */
 export type MicrosoftFabricContextReferenceSourceType = string;
 
 /** A polymorphic reference to an external knowledge source. */
@@ -2893,7 +2906,7 @@ export type MicrosoftFabricCreateShortcutResponse = {
 	result?: MicrosoftFabricShortcut | null;
 	/** The error details in case the operation is in failed state */
 	error?: MicrosoftFabricErrorResponse | null;
-	/** The status of create shortcut. Additional status may be added over time. */
+	/** The status of create shortcut. Additional status may be added over time. Succeeded: The operation has completed successfully; Failed: The operation has failed. */
 	status?: string | null;
 };
 
@@ -2916,7 +2929,7 @@ export type MicrosoftFabricCreateTagsResponse = {
 	tags?: Array<MicrosoftFabricTag> | null;
 };
 
-/** The creation mode of the creation payload. Additional CreationMode types may be added over time. */
+/** The creation mode of the creation payload. Additional CreationMode types may be added over time. New: The default creation mode. The 'backupRetentionDays' and 'collation' properties are accepted in this mode; Restore: The creation mode for restoring from a source database. The 'sourceDatabaseReference' and 'restorePointInTime' properties are required. No other properties are accepted; RestoreDe... */
 export type MicrosoftFabricCreationMode = string;
 
 /** The base object of credential details. */
@@ -2929,7 +2942,7 @@ export type MicrosoftFabricCredentialDetails = {
 	skipTestConnection?: boolean | null;
 };
 
-/** The credential type of the connection. Additional credential types may be added over time. */
+/** The credential type of the connection. Additional credential types may be added over time. Windows: Connection uses Windows authentication to connect. Only supported for on-premises gateways; Anonymous: Connection uses anonymous authentication to connect; Basic: Connection uses basic authentication to connect; Key: Connection uses key authentication to connect; OAuth2: Connection uses OAuth 2.0... */
 export type MicrosoftFabricCredentialType = string;
 
 /** The base object of credentials. */
@@ -2993,11 +3006,11 @@ export type MicrosoftFabricCsvSerializationInfo =
 
 /** CSV serialization properties. */
 export type MicrosoftFabricCsvSerializationProperties = {
-	/** The encoding type. */
+	/** The encoding type. UTF8: The encoding type is UTF8. */
 	encoding?: string | null;
 	/** The field delimiter. */
 	fieldDelimiter?: string | null;
-	/** The format type. */
+	/** The format type. WithHeaders: The format includes headers; WithoutHeaders: The format does not include headers. */
 	format?: string | null;
 };
 
@@ -3121,7 +3134,7 @@ export type MicrosoftFabricCustomLivePoolSettings = {
 	customLivePoolLifespan?: string | null;
 };
 
-/** Flag controlling whether live pool support is active. Additional `CustomLivePoolSupport` values may be added over time. */
+/** Flag controlling whether live pool support is active. Additional `CustomLivePoolSupport` values may be added over time. Enabled: Live pool support is active; Disabled: Live pool support is inactive. Configuration is retained. */
 export type MicrosoftFabricCustomLivePoolSupport = string;
 
 /** Custom pool. */
@@ -3142,10 +3155,10 @@ export type MicrosoftFabricCustomPool = {
 	dynamicExecutorAllocation?: MicrosoftFabricSparkDynamicExecutorAllocationProperties | null;
 };
 
-/** Custom pool memory for Spark driver or Spark executor. Additional `CustomPoolMemory` types may be added over time. */
+/** Custom pool memory for Spark driver or Spark executor. Additional `CustomPoolMemory` types may be added over time. 28g: 28GB memory; 56g: 56G memory; 112g: 112G memory; 224g: 224G memory; 400g: 400G memory. */
 export type MicrosoftFabricCustomPoolMemory = string;
 
-/** Custom pool type. Additional `CustomPoolType` types may be added over time. */
+/** Custom pool type. Additional `CustomPoolType` types may be added over time. Workspace: Workspace level custom pool; Capacity: Capacity level custom pool. */
 export type MicrosoftFabricCustomPoolType = string;
 
 export type MicrosoftFabricCustomPools = MicrosoftFabricPaginatedResponse & {
@@ -3175,7 +3188,7 @@ export type MicrosoftFabricCustomSqlPoolClassifier = {
 	value?: Array<string> | null;
 };
 
-/** Classifier element type. Additional classifier element types may be added over time. */
+/** Classifier element type. Additional classifier element types may be added over time. Application Name: Refers to specific application names applied to the SQL pool; Application Name Regex: Refers to a regular expression pattern used to match the application names applied to the SQL pool; Statement Type: Refers to SQL statement types applied to the SQL pool. */
 export type MicrosoftFabricCustomSqlPoolClassifierType = string;
 
 /** A Custom Stream Connector object. */
@@ -3183,7 +3196,7 @@ export type MicrosoftFabricCustomStreamConnector = MicrosoftFabricCommonItem;
 
 /** Custom Stream Connector public definition object. Refer to this article for more details on the structure of the Custom Stream Connector definition. */
 export type MicrosoftFabricCustomStreamConnectorDefinition = {
-	/** The format of the Custom Stream Connector definition. Additional CustomStreamConnectorDefinitionFormat types may be added over time. */
+	/** The format of the Custom Stream Connector definition. Additional CustomStreamConnectorDefinitionFormat types may be added over time. CustomStreamConnectorDefinitionV1: The initial version of the Custom Stream Connector definition format. */
 	format?: string | null;
 	/** A list of definition parts. */
 	parts?: Array<MicrosoftFabricCustomStreamConnectorDefinitionPart> | null;
@@ -3260,7 +3273,7 @@ export type MicrosoftFabricDataAccessRole =
 export type MicrosoftFabricDataAccessRoleBase = {
 	/** The name of the Data access role. */
 	name?: string | null;
-	/** The kind of the Data access role. Currently, the only supported kind is `Policy`. Additional kind types may be added over time. */
+	/** The kind of the Data access role. Currently, the only supported kind is `Policy`. Additional kind types may be added over time. Policy: Policy-based data access role. */
 	kind?: string | null;
 	/** The array of permissions that make up the Data access role. */
 	decisionRules?: Array<MicrosoftFabricDecisionRule> | null;
@@ -3383,7 +3396,7 @@ export type MicrosoftFabricDataAgentSettingsResponse = {
 	aiInstructions?: string | null;
 };
 
-/** The supported Fabric item type for a `FabricItem` datasource. Values use published Fabric item names. Additional DataAgentSupportedItemType types may be added over time. */
+/** The supported Fabric item type for a `FabricItem` datasource. Values use published Fabric item names. Additional DataAgentSupportedItemType types may be added over time. Report: Power BI report; SemanticModel: Power BI semantic model; Lakehouse: A lakehouse; KQLDatabase: A KQL database; Warehouse: A warehouse; MirroredDatabase: A mirrored database; MirroredAzureDatabricksCatalog: A mirrored Azu... */
 export type MicrosoftFabricDataAgentSupportedItemType = string;
 
 /** The metadata for a DataAgent topic file. */
@@ -3428,7 +3441,7 @@ export type MicrosoftFabricDataBuildToolJobProperties = {
 
 /** The DataBuildToolJob public definition object. Refer to this article for more details on the structure of the DataBuildToolJob definition. */
 export type MicrosoftFabricDataBuildToolJobPublicDefinition = {
-	/** The format of the DataBuildToolJob definition. Additional formats may be added over time. */
+	/** The format of the DataBuildToolJob definition. Additional formats may be added over time. DataBuildToolJobV1: The format for DataBuildToolJob definitions, designed to support CI/CD scenarios in Fabric. See DataBuildToolJob - DataBuildToolJobV1 specification for more details. */
 	format?: string | null;
 	/** A list of definition parts. */
 	parts?: Array<MicrosoftFabricDataBuildToolJobPublicDefinitionPart> | null;
@@ -3536,13 +3549,13 @@ export type MicrosoftFabricDataSourceElements =
 		value?: Array<MicrosoftFabricDataSourceElement> | null;
 	};
 
-/** The data source format of the table. Additional DataSourceFormat types may be added over time. */
+/** The data source format of the table. Additional DataSourceFormat types may be added over time. DELTA: Delta format. */
 export type MicrosoftFabricDataSourceFormat = string;
 
-/** Represents the start type of the data source. Additional start types may be added over time. */
+/** Represents the start type of the data source. Additional start types may be added over time. Now: The data source starts now; WhenLastStopped: The data source starts when it was last stopped; CustomTime: The data source starts at a custom time. */
 export type MicrosoftFabricDataSourceStartType = string;
 
-/** Represents the data type. Additional data types may be added over time. */
+/** Represents the data type. Additional data types may be added over time. BigInt: BigInt data type; Float: Float data type; Nvarchar(max): Nvarchar(max) data type; DateTime: DateTime data type; Bit: Bit data type; Record: Record data type; Array: Array data type; Any: Unknown data type. */
 export type MicrosoftFabricDataType = string;
 
 /** Data warehouse notebook compute details. */
@@ -3704,7 +3717,7 @@ export type MicrosoftFabricDataflowDurationParameter =
 
 /** The execution data payload for Dataflow */
 export type MicrosoftFabricDataflowExecutionPayload = {
-	/** Options to run the execute operation. Additional executeOptions may be added over time. */
+	/** Options to run the execute operation. Additional executeOptions may be added over time. SkipApplyChanges: Default Value. Apply Changes operation is skipped; ApplyChangesIfNeeded: Appply Changes operation is done if needed. Can be used when the latest changes are required for Execute. */
 	executeOption?: string | null;
 	/** A list of parameters to override during execution. */
 	parameters?: Array<MicrosoftFabricItemJobParameter> | null;
@@ -3748,7 +3761,7 @@ export type MicrosoftFabricDataflowMigration = {
 		| null;
 };
 
-/** The outcome of a Gen1 dataflow migration. Additional DataflowMigrationStatus types may be added over time. */
+/** The outcome of a Gen1 dataflow migration. Additional DataflowMigrationStatus types may be added over time. Unknown: The migration outcome was not populated and indicates a service defect if returned; Succeeded: The dataflow was upgraded successfully; Failed: The dataflow failed to upgrade. */
 export type MicrosoftFabricDataflowMigrationStatus = string;
 
 /** A Dataflow parameter of type double. */
@@ -3768,7 +3781,7 @@ export type MicrosoftFabricDataflowParameter = {
 	description?: string | null;
 	/** Indicates whether the parameter is required. */
 	isRequired?: boolean | null;
-	/** The type of the parameter. Additional type types may be added over time. */
+	/** The type of the parameter. Additional type types may be added over time. String: The parameter value is of type string; Boolean: The parameter value is of type boolean; Integer: The parameter value is of type long; Number: The parameter value is of type double; DateTime: The parameter value is of type DateTime. The time is in UTC, using the YYYY-MM-DDTHH:mm:ssZ format; DateTimeZone: The paramet... */
 	type?: string | null;
 };
 
@@ -3841,10 +3854,10 @@ export type MicrosoftFabricDataflowUpgradeReadinessReason = {
 	message?: string | null;
 };
 
-/** The Gen1 dataflow upgrade readiness status. Additional DataflowUpgradeReadinessStatus types may be added over time. */
+/** The Gen1 dataflow upgrade readiness status. Additional DataflowUpgradeReadinessStatus types may be added over time. Unknown: The readiness assessment could not be completed and should be reported for investigation; ReadyToMigrate: The upgrade is expected to succeed without changes before or after the upgrade; NeedsAttention: The upgrade is expected to succeed, but follow-up changes may be neede... */
 export type MicrosoftFabricDataflowUpgradeReadinessStatus = string;
 
-/** The reason for a Gen1 dataflow upgrade readiness result. Additional DataflowUpgradeReasonCode types may be added over time. */
+/** The reason for a Gen1 dataflow upgrade readiness result. Additional DataflowUpgradeReasonCode types may be added over time. MightBeAccessedByDirectQuery: The dataflow might be accessed through DirectQuery; HasByolAsStorage: The dataflow uses bring-your-own-lake storage; HasIncrementalRefresh: The dataflow uses incremental refresh; HasLinkedEntities: The dataflow has linked entities; IsReference... */
 export type MicrosoftFabricDataflowUpgradeReasonCode = string;
 
 /** A change required before a Gen1 dataflow can be upgraded. */
@@ -3890,7 +3903,7 @@ export type MicrosoftFabricDatamarts = MicrosoftFabricPaginatedResponse & {
 	value?: Array<MicrosoftFabricDatamart> | null;
 };
 
-/** The datasource type. Additional DatasourceType types may be added over time. */
+/** The datasource type. Additional DatasourceType types may be added over time. FabricItem: A datasource backed by a supported Fabric item; LakehouseTables: A datasource backed by a lakehouse in tables-only mode. */
 export type MicrosoftFabricDatasourceType = string;
 
 /** An object containing the properties of the target Dataverse data source. */
@@ -3913,12 +3926,12 @@ export type MicrosoftFabricDayOfMonth = MicrosoftFabricMonthlyOccurrence & {
 	dayOfMonth?: number | null;
 };
 
-/** Days of the week */
+/** Days of the week Monday: Monday; Tuesday: Tuesday; Wednesday: Wednesday; Thursday: Thursday; Friday: Friday; Saturday: Saturday; Sunday: Sunday. */
 export type MicrosoftFabricDayOfWeek = string;
 
 /** Specifies a rule for matching the requested action. Contains effect (Permit) and Permission which determine whether a user or entity is authorized to perform a specific action (e.g., read) on a resource. Permission is a set of scopes, defined by attributes, that must match the requested action for the rule to apply. */
 export type MicrosoftFabricDecisionRule = {
-	/** The effect that a role has on access to the data resource. Currently, the only supported effect type is `Permit`, which grants access to the resource. Additional effect types may be added over time. */
+	/** The effect that a role has on access to the data resource. Currently, the only supported effect type is `Permit`, which grants access to the resource. Additional effect types may be added over time. Permit: the effect type Permit. */
 	effect?: string | null;
 	/** The `permission` property is an array that specifies the scope and level of access for a requested action. The array must contain exactly two PermissionScope objects: `Path` and `Action`. The `scope` is defined using the `PermissionScope` object, with `attributeValueIncludedIn` specifying either the location of the resource being accessed or the type of action being granted. The `access` refers... */
 	permission?: Array<MicrosoftFabricPermissionScope> | null;
@@ -3931,7 +3944,7 @@ export type MicrosoftFabricDecisionRule = {
 	} | null;
 };
 
-/** The default option for a network communications policy. Additional network connection defaults may be added over time. */
+/** The default option for a network communications policy. Additional network connection defaults may be added over time. Allow: Allow all connections; Deny: Deny all connections. */
 export type MicrosoftFabricDefaultAction = string;
 
 /** The default stream properties. */
@@ -3948,7 +3961,7 @@ export type MicrosoftFabricDefaultStreamResponse =
 		properties?: MicrosoftFabricDefaultStreamProperties | null;
 	};
 
-/** The Fabric component (workspace, capacity or domain) that the tenant setting was delegated from. Additional `DelegatedFrom` may be added over time. */
+/** The Fabric component (workspace, capacity or domain) that the tenant setting was delegated from. Additional `DelegatedFrom` may be added over time. Tenant: The setting is delegated from a tenant; Capacity: The setting is delegated from a capacity; Domain: The setting is delegated from a domain. */
 export type MicrosoftFabricDelegatedFrom = string;
 
 /** A deployment execution plan. */
@@ -3963,7 +3976,7 @@ export type MicrosoftFabricDeploymentExecutionStep = {
 	index?: number | null;
 	/** The deployment step description. */
 	description?: string | null;
-	/** The status of the deployment pipeline operation. Additional statuses may be added over time. */
+	/** The status of the deployment pipeline operation. Additional statuses may be added over time. NotStarted: The deployment pipeline operation didn't start; Running: The deployment pipeline operation is running; Succeeded: The deployment pipeline operation succeeded; Failed: The deployment pipeline operation failed. */
 	status?: string | null;
 	/** Is an item new, different or identical to items in the target stage before deployment. */
 	preDeploymentDiffState?: MicrosoftFabricItemPreDeploymentDiffState | null;
@@ -4002,7 +4015,7 @@ export type MicrosoftFabricDeploymentPipelineExtendedInfo =
 
 /** The configuration details for creating a new workspace. Required when deploying to a stage that has no assigned workspaces. */
 export type MicrosoftFabricDeploymentPipelineNewWorkspaceConfiguration = {
-	/** The name of the new workspace.<br>The display name cannot contain more than 256 characters. */
+	/** The name of the new workspace. The display name cannot contain more than 256 characters. */
 	name?: string | null;
 	/** The ID of the capacity that the new workspace will be assigned to. If unspecified and the API caller has permissions for the source stage workspace capacity, then that capacity will be used. Otherwise, Fabric will select a capacity that the API caller has permissions for. */
 	capacityId?: string | null;
@@ -4012,9 +4025,9 @@ export type MicrosoftFabricDeploymentPipelineNewWorkspaceConfiguration = {
 export type MicrosoftFabricDeploymentPipelineOperation = {
 	/** The operation ID. */
 	id?: string | null;
-	/** The operation type. Additional types may be added over time. */
+	/** The operation type. Additional types may be added over time. Deploy: Deploy content between stages. */
 	type?: string | null;
-	/** The deployment pipeline operation status. Additional statuses may be added over time. */
+	/** The deployment pipeline operation status. Additional statuses may be added over time. NotStarted: Operation not started; Running: Operation running; Succeeded: Operation succeeded; Failed: Operation failed. */
 	status?: string | null;
 	/** The date and time that the operation was last updated. */
 	lastUpdatedTime?: string | null;
@@ -4056,7 +4069,7 @@ export type MicrosoftFabricDeploymentPipelineOperations =
 		value?: Array<MicrosoftFabricDeploymentPipelineOperation> | null;
 	};
 
-/** A Deployment Pipeline role. Additional Deployment Pipeline roles may be added over time. */
+/** A Deployment Pipeline role. Additional Deployment Pipeline roles may be added over time. Admin: Enables administrative access to the deployment pipeline. */
 export type MicrosoftFabricDeploymentPipelineRole = string;
 
 /** A Fabric principal role assignment for a deployment pipeline. */
@@ -4117,9 +4130,9 @@ export type MicrosoftFabricDeploymentPipelineStageItems =
 
 /** A Fabric deployment pipeline stage. */
 export type MicrosoftFabricDeploymentPipelineStageRequest = {
-	/** The deployment pipeline stage display name.<br>The display name cannot contain more than 256 characters. */
+	/** The deployment pipeline stage display name. The display name cannot contain more than 256 characters. */
 	displayName?: string | null;
-	/** The deployment pipeline stage description.<br>The description cannot contain more than 1024 characters. */
+	/** The deployment pipeline stage description. The description cannot contain more than 1024 characters. */
 	description?: string | null;
 	/** Whether the deployment pipeline stage is public. */
 	isPublic?: boolean | null;
@@ -4149,7 +4162,7 @@ export type MicrosoftFabricDeploymentPlanDefinitionResponse = {
 
 /** The deployment plan public definition object. Refer to this article for more details on the structure of the deployment plan definition. */
 export type MicrosoftFabricDeploymentPlanPublicDefinition = {
-	/** The format of the deployment plan definition. Additional `format` types may be added over time. */
+	/** The format of the deployment plan definition. Additional `format` types may be added over time. DeploymentPlanFormat: The format for deployment plan definitions, designed to support CI/CD scenarios in Fabric. See Deployment plan - DeploymentPlanV1 specification for more details. */
 	format?: string | null;
 	/** A list of definition parts. */
 	parts?: Array<MicrosoftFabricDeploymentPlanPublicDefinitionPart> | null;
@@ -4189,7 +4202,7 @@ export type MicrosoftFabricDeploymentPlanReferenceByLogicalId =
 		logicalId?: string | null;
 	};
 
-/** The deployment plan reference type. Additional `DeploymentPlanReferenceType` types may be added over time. */
+/** The deployment plan reference type. Additional `DeploymentPlanReferenceType` types may be added over time. ByItemId: The deployment plan is referenced by its item ID; ByLogicalId: The deployment plan is referenced by its logical ID. */
 export type MicrosoftFabricDeploymentPlanReferenceType = string;
 
 /** A reference to a deployment plan item. */
@@ -4249,7 +4262,7 @@ export type MicrosoftFabricDestinationResponseVariants =
 	| MicrosoftFabricLakehouseDestinationResponse
 	| MicrosoftFabricNotebookDestinationResponse;
 
-/** Represents the type of the destination. Additional destination types may be added over time. */
+/** Represents the type of the destination. Additional destination types may be added over time. Activator: The Activator destination type; BusinessEvents: The Business Events destination type; CustomEndpoint: The CustomEndpoint destination type; Eventhouse: The Eventhouse destination type; Lakehouse: The Lakehouse destination type; Notebook: The Notebook destination type. */
 export type MicrosoftFabricDestinationType = string;
 
 /** An digitaltwinbuilder object. */
@@ -4357,7 +4370,7 @@ export type MicrosoftFabricDomainBase = {
 	parentDomainId?: string | null;
 };
 
-/** Represents the domain members by the principal's request type. Additional request types may be added over time. */
+/** Represents the domain members by the principal's request type. Additional request types may be added over time. Admin: Domain admin; Contributor: Domain contributor. */
 export type MicrosoftFabricDomainRole = string;
 
 /** Represents a domain role assignment. */
@@ -4438,7 +4451,7 @@ export type MicrosoftFabricDomainsResponse = {
 export type MicrosoftFabricDuration = {
 	/** The number of timeUnits in the duration. */
 	value?: number | null;
-	/** The unit of time for the duration. Additional duration types may be added over time. */
+	/** The unit of time for the duration. Additional duration types may be added over time. Seconds: Duration in seconds; Minutes: Duration in minutes; Hours: Duration in hours; Days: Duration in days. */
 	timeUnit?: string | null;
 };
 
@@ -4478,14 +4491,14 @@ export type MicrosoftFabricEdgeType = {
 
 /** A policy rule effect object. */
 export type MicrosoftFabricEffect = {
-	/** Effect type. Additional types may be added over time. */
+	/** Effect type. Additional types may be added over time. Allow: Allow effect. */
 	type?: string | null;
 };
 
 /** A policy rule effect object. */
 export type MicrosoftFabricEffectVariants = MicrosoftFabricAllowEffect;
 
-/** Indicates the current availability of the element in the datasource schema. Additional ElementState types may be added over time. */
+/** Indicates the current availability of the element in the datasource schema. Additional ElementState types may be added over time. Available: The element is available in the datasource schema; NotAvailable: The element was previously configured but is no longer available in the datasource schema; AccessDenied: The datasource schema could not be read because access was denied; AccessDeniedOap: Th... */
 export type MicrosoftFabricElementState = string;
 
 /** The public type of a datasource schema element. Additional ElementType types may be added over time. */
@@ -4500,7 +4513,7 @@ export type MicrosoftFabricEnabledOneLakeFileSoftDeleteSettings =
 		retentionPeriodInDays?: number | null;
 	};
 
-/** Feature enablement. Additional `Enablement` types may be added over time. */
+/** Feature enablement. Additional `Enablement` types may be added over time. Enabled: Feature is enabled; Disabled: Feature is disabled. */
 export type MicrosoftFabricEnablement = string;
 
 /** Workspace encryption details using a customer-managed key (CMK). */
@@ -4523,12 +4536,12 @@ export type MicrosoftFabricEncryptionDetail = {
 	encryptionStatus?: MicrosoftFabricEncryptionStatus | null;
 };
 
-/** Workspace encryption status. Additional encryption status may be added over time. */
+/** Workspace encryption status. Additional encryption status may be added over time. Disabled: Workspace encryption is not active; Active: Workspace encryption is active and the workspace is encrypted; EnableInProgress: Workspace encryption is enabling; DisableInProgress: Workspace encryption is disabling; Failed: Workspace encryption application failed. */
 export type MicrosoftFabricEncryptionStatus = string;
 
 /** The base authentication mechanism for an endpoint connection. The concrete type is indicated by the `saslMechanism` discriminator. */
 export type MicrosoftFabricEndpointAuthentication = {
-	/** The SASL authentication mechanism. Additional authentication mechanisms may be added over time. */
+	/** The SASL authentication mechanism. Additional authentication mechanisms may be added over time. OAuthBearer: The OAuthBearer SASL mechanism; Plain: The Plain SASL mechanism. */
 	saslMechanism?: string | null;
 };
 
@@ -4543,7 +4556,7 @@ export type MicrosoftFabricEndpointConnection = {
 	type?: MicrosoftFabricEndpointConnectionType | null;
 };
 
-/** The endpoint connection shape. Additional endpoint connection types may be added over time. */
+/** The endpoint connection shape. Additional endpoint connection types may be added over time. CustomEndpoint: The custom endpoint connection shape; KafkaEndpoint: The Kafka endpoint connection shape. */
 export type MicrosoftFabricEndpointConnectionType = string;
 
 /** Represents the connection information for an eventstream source or destination endpoint. */
@@ -4551,7 +4564,7 @@ export type MicrosoftFabricEndpointConnectionVariants =
 	| MicrosoftFabricCustomEndpointConnection
 	| MicrosoftFabricKafkaEndpointConnection;
 
-/** The default version assignment behavior of a given machine learning model endpoint. Additional EndpointDefaultVersionConfigurationPolicy types may be added over time. */
+/** The default version assignment behavior of a given machine learning model endpoint. Additional EndpointDefaultVersionConfigurationPolicy types may be added over time. StaticallyConfigured: The default version is statically configured; NotConfigured: No default version has been configured. */
 export type MicrosoftFabricEndpointDefaultVersionConfigurationPolicy = string;
 
 /** Represents a tenant principal */
@@ -4599,7 +4612,7 @@ export type MicrosoftFabricEnvironmentDefinitionResponse = {
 	definition?: MicrosoftFabricEnvironmentDefinition | null;
 };
 
-/** A library type. Additional types may be added over time. */
+/** A library type. Additional types may be added over time. Custom: Custom libraries; External: External libraries. */
 export type MicrosoftFabricEnvironmentLibraryType = string;
 
 /** Environment properties. */
@@ -4767,7 +4780,7 @@ export type MicrosoftFabricEventhouseDefinitionResponse = {
 
 /** Eventhouse destination properties. */
 export type MicrosoftFabricEventhouseDestinationProperties = {
-	/** The data ingestion mode. */
+	/** The data ingestion mode. DirectIngestion: Ingests your event data directly into the Eventhouse without any processing; ProcessedIngestion: Processes your event data before ingesting it into the Eventhouse. */
 	dataIngestionMode?: string | null;
 	/** The Eventhouse workspace identifier. */
 	workspaceId?: string | null;
@@ -4861,7 +4874,7 @@ export type MicrosoftFabricEventstreamDefinitionResponse = {
 export type MicrosoftFabricEventstreamOperator = {
 	/** The name of the operator. */
 	name?: string | null;
-	/** The type of the operator. Additional operator types may be added over time. */
+	/** The type of the operator. Additional operator types may be added over time. Filter: The operator filters the input data; Join: The operator joins the input data; ManageFields: The operator manages the fields of the input data; Aggregate: The operator aggregates the input data; GroupBy: The operator groups the input data; Union: The operator unions the input data; Expand: The operator expands th... */
 	type?: string | null;
 	/** A list of the references to the input nodes of the operator. */
 	inputNodes?: Array<MicrosoftFabricNodeReference> | null;
@@ -4899,7 +4912,7 @@ export type MicrosoftFabricEventstreams = MicrosoftFabricPaginatedResponse & {
 	value?: Array<MicrosoftFabricEventstream> | null;
 };
 
-/** The execution context mode. Additional `ExecutionContextMode` types may be added over time. */
+/** The execution context mode. Additional `ExecutionContextMode` types may be added over time. All: All items are included in the execution boundary; Selected: Only selected items are included in the execution boundary. */
 export type MicrosoftFabricExecutionContextMode = string;
 
 /** ExecutionData for spark job definition run if customer wants to override default values. */
@@ -5028,7 +5041,7 @@ export type MicrosoftFabricExternalDataShare = {
 
 /** Payload for the Accept External Data Share invitation request */
 export type MicrosoftFabricExternalDataShareAcceptRequestPayload = {
-	/** The external data share acceptance type. Additional types may be added over time. */
+	/** The external data share acceptance type. Additional types may be added over time. ShortcutCreation: A OneLake shortcut. */
 	payloadType?: string | null;
 };
 
@@ -5054,7 +5067,7 @@ export type MicrosoftFabricExternalDataSharePathDetails = {
 	name?: string | null;
 };
 
-/** The type of a path in an external data share. Additional `ExternalDataSharePathType` types may be added over time. */
+/** The type of a path in an external data share. Additional `ExternalDataSharePathType` types may be added over time. Folder: The external data share path is of type: Folder; Table: The external data share path is of type: Table. */
 export type MicrosoftFabricExternalDataSharePathType = string;
 
 /** External data share's provider tenant details. */
@@ -5067,7 +5080,7 @@ export type MicrosoftFabricExternalDataShareProviderTenantDetails = {
 	verifiedDomainName?: string | null;
 };
 
-/** The type of the external data share recipient. Defaults to 'User' if not provided. Additional recipient types may be added over time. */
+/** The type of the external data share recipient. Defaults to 'User' if not provided. Additional recipient types may be added over time. ServicePrincipal: The recipient is a service principal, identified by object ID and tenant ID; User: The recipient is a user, identified by user principal name (email address). */
 export type MicrosoftFabricExternalDataShareRecipientType = string;
 
 /** An external data share recipient that is a service principal, identified by principal ID and tenant ID. */
@@ -5095,7 +5108,7 @@ export type MicrosoftFabricExternalDataShareShortcutInfo = {
 	name?: string | null;
 };
 
-/** The status of a given external data share. Additional `ExternalDataShareStatus` types may be added over time. */
+/** The status of a given external data share. Additional `ExternalDataShareStatus` types may be added over time. Pending: An invitation was created and is now pending acceptance by the recipient; Active: The invitation has been accepted by the recipient and the external data share is active; Revoked: The external data share was revoked; InvitationExpired: The invitation expired and can no longer b... */
 export type MicrosoftFabricExternalDataShareStatus = string;
 
 /** An object containing the properties of the target external data share. */
@@ -5157,7 +5170,7 @@ export type MicrosoftFabricFabricAnomalyDetectionEventsSourceResponse =
 
 /** Fabric Capacity Operation Events source properties. */
 export type MicrosoftFabricFabricCapacityOperationEventsSourceProperties = {
-	/** The event scope. */
+	/** The event scope. Tenant: The event scope is Tenant; Capacity: The event scope is Capacity; Workspace: The event scope is Workspace; Item: The event scope is Item; SubItem: The event scope is SubItem. */
 	eventScope?: string | null;
 	/** The capacity identifier. */
 	capacityId?: string | null;
@@ -5178,6 +5191,7 @@ export type MicrosoftFabricFabricCapacityOperationEventsSourceResponse =
 
 /** Fabric Capacity Overview Events source properties. */
 export type MicrosoftFabricFabricCapacityOverviewEventsSourceProperties = {
+	/** Tenant: The event scope is Tenant; Capacity: The event scope is Capacity; Workspace: The event scope is Workspace; Item: The event scope is Item; SubItem: The event scope is SubItem. */
 	eventScope?: string | null;
 	/** The capacity identifier. */
 	capacityId?: string | null;
@@ -5266,6 +5280,7 @@ export type MicrosoftFabricFabricItemMember = {
 
 /** Fabric Job Events source properties. */
 export type MicrosoftFabricFabricJobEventsSourceProperties = {
+	/** Tenant: The event scope is Tenant; Capacity: The event scope is Capacity; Workspace: The event scope is Workspace; Item: The event scope is Item; SubItem: The event scope is SubItem. */
 	eventScope?: string | null;
 	/** The workspace identifier. */
 	workspaceId?: string | null;
@@ -5313,6 +5328,7 @@ export type MicrosoftFabricFabricOneLakeEventsSourceResponse =
 
 /** Fabric Workspace Item Events source properties. */
 export type MicrosoftFabricFabricWorkspaceItemEventsSourceProperties = {
+	/** Tenant: The event scope is Tenant; Capacity: The event scope is Capacity; Workspace: The event scope is Workspace; Item: The event scope is Item; SubItem: The event scope is SubItem. */
 	eventScope?: string | null;
 	/** The workspace identifier. */
 	workspaceId?: string | null;
@@ -5405,10 +5421,10 @@ export type MicrosoftFabricFeedbackPage = MicrosoftFabricPaginatedResponse & {
 	value?: Array<MicrosoftFabricFeedbackSummary> | null;
 };
 
-/** The property used to sort feedback. Additional FeedbackSortBy types may be added over time. */
+/** The property used to sort feedback. Additional FeedbackSortBy types may be added over time. SubmittedDateTime: Sorts by the time the feedback was submitted. */
 export type MicrosoftFabricFeedbackSortBy = string;
 
-/** The sort order applied to feedback results. Additional FeedbackSortOrder types may be added over time. */
+/** The sort order applied to feedback results. Additional FeedbackSortOrder types may be added over time. Ascending: Sorts from oldest to newest; Descending: Sorts from newest to oldest. */
 export type MicrosoftFabricFeedbackSortOrder = string;
 
 /** A summary projection of a single feedback record. All properties are read-only. The `id` and `hasAttachments` properties are always present in successful responses; other properties can be null because the provider model permits null values. */
@@ -5447,12 +5463,12 @@ export type MicrosoftFabricFewshotValidationStatus = {
 	reason?: string | null;
 };
 
-/** The validation result for a fewshot. Additional FewshotValidationStatusValue types may be added over time. */
+/** The validation result for a fewshot. Additional FewshotValidationStatusValue types may be added over time. Validating: Validation is currently in progress; Valid: Query has been validated successfully; Invalid: Query failed validation. */
 export type MicrosoftFabricFewshotValidationStatusValue = string;
 
 /** Abstract type of data file format options. */
 export type MicrosoftFabricFileFormatOptions = {
-	/** Data file format name. Additional file format types may be added over time. */
+	/** Data file format name. Additional file format types may be added over time. Csv: CSV format name; Parquet: Parquet format name. */
 	format?: string | null;
 };
 
@@ -5531,7 +5547,7 @@ export type MicrosoftFabricFolders = MicrosoftFabricPaginatedResponse & {
 	value?: Array<MicrosoftFabricFolder> | null;
 };
 
-/** Format type of data. Additional Format types may be added over time. */
+/** Format type of data. Additional Format types may be added over time. dataframe: Dataframe format type. */
 export type MicrosoftFabricFormatType = string;
 
 /** A reference to a Foundry IQ knowledge base. */
@@ -5572,7 +5588,7 @@ export type MicrosoftFabricGatewayAccessRuleMetadata = {
 	id?: string | null;
 };
 
-/** A Gateway role. Additional gateway roles may be added over time. */
+/** A Gateway role. Additional gateway roles may be added over time. Admin: Enables administrative access for the gateway; ConnectionCreatorWithResharing: Enables connection creator with resharing access for the gateway; ConnectionCreator: Enables connection creator access for the gateway. */
 export type MicrosoftFabricGatewayRole = string;
 
 /** The gateway role assignment for a principal. */
@@ -5591,7 +5607,7 @@ export type MicrosoftFabricGatewayRoleAssignments =
 		value?: Array<MicrosoftFabricGatewayRoleAssignment> | null;
 	};
 
-/** The status of the gateway. Additional statuses may be added over time. */
+/** The status of the gateway. Additional statuses may be added over time. Online: The gateway is online and available for use; Offline: The gateway is offline. Please check errorDetails property for more information. */
 export type MicrosoftFabricGatewayStatus = string;
 
 /** The gateway status response. */
@@ -5606,10 +5622,10 @@ export type MicrosoftFabricGatewayStatusResponse = {
 	errorDetails?: Array<MicrosoftFabricErrorResponseDetails> | null;
 };
 
-/** The type of the gateway. Additional gateway types may be added over time. */
+/** The type of the gateway. Additional gateway types may be added over time. OnPremises: The on-premises gateway; OnPremisesPersonal: The on-premises gateway (personal mode); VirtualNetwork: The virtual network gateway; StreamingVirtualNetwork: The streaming virtual network gateway. */
 export type MicrosoftFabricGatewayType = string;
 
-/** The gateway version upgrade state. Additional upgrade states may be added over time. */
+/** The gateway version upgrade state. Additional upgrade states may be added over time. UpToDate: The gateway is up to date; NewVersionAvailable: A new gateway version is available; UpgradeRequired: The gateway requires an upgrade; Unknown: The gateway upgrade state is unknown. */
 export type MicrosoftFabricGatewayUpgradeState = string;
 
 /** The base object of gateway. */
@@ -5650,7 +5666,7 @@ export type MicrosoftFabricGetSectionResourceResponse = {
 	children?: MicrosoftFabricSectionResourceChildren | null;
 };
 
-/** The additional workspace roles beyond admin that are allowed to change the connected Git branch. Additional values may be added over time. */
+/** The additional workspace roles beyond admin that are allowed to change the connected Git branch. Additional values may be added over time. None: No additional roles beyond admin can change branches. This is the default; MemberAndContributor: Members and contributors can also change branches in addition to admins. */
 export type MicrosoftFabricGitAdditionalBranchChangingRoles = string;
 
 /** Contains the Git connection details. */
@@ -5675,10 +5691,10 @@ export type MicrosoftFabricGitConnectionSettings = {
 	additionalRolesAuthorizedToChangeBranch?: MicrosoftFabricGitAdditionalBranchChangingRoles | null;
 };
 
-/** Git connection state. Additional connection state types may be added over time. */
+/** Git connection state. Additional connection state types may be added over time. NotConnected: Not connected state; Connected: Connected state; ConnectedAndInitialized: Connected and initialized state. */
 export type MicrosoftFabricGitConnectionState = string;
 
-/** The type of Git connection. Additional GitConnectionType types may be added over time. */
+/** The type of Git connection. Additional GitConnectionType types may be added over time. Full: All items in the branch are synced to the workspace; Selective: Only user-selected items are synced to the workspace. */
 export type MicrosoftFabricGitConnectionType = string;
 
 /** A response wrapper for a list of all the Git connections for a given tenant with a continuous token. */
@@ -5705,7 +5721,7 @@ export type MicrosoftFabricGitCredentialsConfigurationResponseVariants =
 	| MicrosoftFabricAutomaticGitCredentialsResponse
 	| MicrosoftFabricNoneGitCredentialsResponse;
 
-/** The Git credentials source. Additional Git credentials sources may be added over time. */
+/** The Git credentials source. Additional Git credentials sources may be added over time. ConfiguredConnection: The Git credentials are obtained through a configured connection; Automatic: The Git credentials are automatically obtained by the system, using default credentials if available; None: The Git credentials are not configured. */
 export type MicrosoftFabricGitCredentialsSource = string;
 
 /** The Git credentials. */
@@ -5751,7 +5767,7 @@ export type MicrosoftFabricGitProviderDetailsVariants =
 	| MicrosoftFabricAzureDevOpsDetails
 	| MicrosoftFabricGitHubDetails;
 
-/** A Git provider type. Additional provider types may be added over time. */
+/** A Git provider type. Additional provider types may be added over time. AzureDevOps: Azure DevOps provider; GitHub: GitHub provider. */
 export type MicrosoftFabricGitProviderType = string;
 
 /** Contains the status response. */
@@ -5806,7 +5822,7 @@ export type MicrosoftFabricGraphModelDefinitionResponse = {
 
 /** GraphModel public definition object. Refer to this article for more details on the structure of the GraphModel definition. */
 export type MicrosoftFabricGraphModelPublicDefinition = {
-	/** The format of the graph model definition. Additional `format` types may be added over time. */
+	/** The format of the graph model definition. Additional `format` types may be added over time. json: JSON format for the GraphModel public definition, specifically designed to support CI/CD scenarios in Fabric. */
 	format?: string | null;
 	/** A list of definition parts. */
 	parts?: Array<MicrosoftFabricGraphModelPublicDefinitionPart> | null;
@@ -5920,7 +5936,7 @@ export type MicrosoftFabricGroupByOperatorProperties = {
 
 /** Represents the window for the group by operator. */
 export type MicrosoftFabricGroupByWindow = {
-	/** The type of the window. */
+	/** The type of the window. Tumbling: Tumbling window type; Hopping: Hopping window type; Sliding: Sliding window type; Snapshot: Snapshot window type; Session: Session window type. */
 	type?: string | null;
 };
 
@@ -5938,7 +5954,7 @@ export type MicrosoftFabricGroupPrincipal = MicrosoftFabricPrincipal & {
 } & {
 	/** Group specific details. Applicable when the principal type is `Group`. */
 	groupDetails?: {
-		/** The type of the group. Additional group types may be added over time. */
+		/** The type of the group. Additional group types may be added over time. Unknown: Principal group type is unknown; SecurityGroup: Principal is a security group; DistributionList: Principal is a distribution list. */
 		groupType?: string | null;
 	} | null;
 };
@@ -5983,7 +5999,7 @@ export type MicrosoftFabricHoppingWindowProperties = {
 
 /** The base HTTP pagination configuration. The concrete pagination strategy is determined by the type field; see PagePagination and CursorPagination. */
 export type MicrosoftFabricHttpPagination = {
-	/** The pagination type. Additional pagination types may be added over time. */
+	/** The pagination type. Additional pagination types may be added over time. Cursor: Cursor-based pagination; Page: Page-based pagination. */
 	type?: string | null;
 };
 
@@ -5996,7 +6012,7 @@ export type MicrosoftFabricHttpPaginationVariants =
 export type MicrosoftFabricHttpSourceProperties = {
 	/** The HTTP data connection identifier. */
 	dataConnectionId?: string | null;
-	/** The HTTP method. Additional methods may be added over time. */
+	/** The HTTP method. Additional methods may be added over time. GET: The HTTP GET method; POST: The HTTP POST method. */
 	method?: string | null;
 	/** The HTTP request headers. */
 	requestHeaders?: Array<MicrosoftFabricKeyStringValuePair> | null;
@@ -6026,7 +6042,7 @@ export type MicrosoftFabricHttpSourceResponse =
 		properties?: MicrosoftFabricHttpSourceProperties | null;
 	};
 
-/** Specifies the type of identity for an associate identity request. Additional identity assignment types may be added over time. */
+/** Specifies the type of identity for an associate identity request. Additional identity assignment types may be added over time. Caller: User or service principal who makes the associate identity request. */
 export type MicrosoftFabricIdentityAssignmentType = string;
 
 /** Immutability policy object. */
@@ -6037,10 +6053,10 @@ export type MicrosoftFabricImmutabilityPolicy = {
 	retentionDays?: number | null;
 };
 
-/** The scope of immutability policy. Additional Immutability Scope types may be added over time. */
+/** The scope of immutability policy. Additional Immutability Scope types may be added over time. DiagnosticLogs: Immutability policy for diagnostic logs. */
 export type MicrosoftFabricImmutabilityScope = string;
 
-/** The status of the import item definition operation. Additional import item definition statuses may be added over time. */
+/** The status of the import item definition operation. Additional import item definition statuses may be added over time. Succeeded: The import item definition operation completed successfully; Failed: The import item definition operation failed; SucceededDespiteFailures: The import item definition operation completed with partial success. */
 export type MicrosoftFabricImportItemDefinitionOperationStatus = string;
 
 /** The item's definition operation details */
@@ -6078,10 +6094,10 @@ export type MicrosoftFabricInboundRules = {
 	publicAccessRules?: MicrosoftFabricNetworkRules | null;
 };
 
-/** Index state for lakehouse file directories. Additional IndexState types may be added over time. */
+/** Index state for lakehouse file directories. Additional IndexState types may be added over time. Indexed: Directory has been indexed for unstructured search; Indexing: Directory is currently being indexed; NotIndexed: Directory has not been indexed. */
 export type MicrosoftFabricIndexState = string;
 
-/** The strategy required for an initialization process when content exists on both the remote side and the workspace side. Additional strategies may be added over time. */
+/** The strategy required for an initialization process when content exists on both the remote side and the workspace side. Additional strategies may be added over time. None: No strategy defined; PreferRemote: Prefer remote Git side content; PreferWorkspace: Prefer workspace side content. */
 export type MicrosoftFabricInitializationStrategy = string;
 
 /** Contains the initialize Git connection response data. */
@@ -6112,7 +6128,7 @@ export type MicrosoftFabricInstancePool = {
 	maxClustersToHydrateLimit?: number | null;
 };
 
-/** The invitation acceptance status of a share recipient. Additional InvitationAcceptanceStatus values may be added over time. */
+/** The invitation acceptance status of a share recipient. Additional InvitationAcceptanceStatus values may be added over time. Pending: The invitation is awaiting acceptance; Active: The recipient accepted the invitation. */
 export type MicrosoftFabricInvitationAcceptanceStatus = string;
 
 /** An advanced filter that matches when the target key exists and is not null in the event. */
@@ -6127,7 +6143,7 @@ export type MicrosoftFabricIsNullOrUndefinedAdvancedFilter =
 		operatorType?: string | null;
 	};
 
-/** Indicates whether a namespace can be used as a mirroring scope. Only `Selectable` namespaces can be used when creating or updating a MirroredCatalog. Additional values may be added over time. */
+/** Indicates whether a namespace can be used as a mirroring scope. Only `Selectable` namespaces can be used when creating or updating a MirroredCatalog. Additional values may be added over time. Selectable: This namespace can be used as a mirroring scope. It is a parent of one or more leaf namespaces that contain tables. Leaf namespaces under it become schemas in the mirrored catalog; NotSelectabl... */
 export type MicrosoftFabricIsSelectable = string;
 
 /** Item details. */
@@ -6186,7 +6202,7 @@ export type MicrosoftFabricItemAccessDetailsResponse = {
 export type MicrosoftFabricItemAssignmentStatus = {
 	/** The ID of the item. */
 	itemId?: string | null;
-	/** The status of the identity assignment. Additional status may be added over time. */
+	/** The status of the identity assignment. Additional status may be added over time. Succeeded: The identity is successfully assigned to the item; Failed: The identity assignment failed. */
 	status?: string | null;
 	/** The ID of the parent item. */
 	parentItemId?: string | null;
@@ -6232,7 +6248,7 @@ export type MicrosoftFabricItemChangeLabelStatus = {
 	id?: string | null;
 	/** The Fabric item type. */
 	type?: MicrosoftFabricItemType | null;
-	/** The status of an information protection label change operation. Additional tenant setting property types may be added over time. */
+	/** The status of an information protection label change operation. Additional tenant setting property types may be added over time. Failed: Failed to set a new label. Please retry; FailedToGetUsageRights: Failed to set a new label. The Fabric item has a sensitivity label with protection settings, and Fabric was unable to verify that the user has sufficient usage rights to change the label; Insuffi... */
 	status?: string | null;
 };
 
@@ -6271,7 +6287,7 @@ export type MicrosoftFabricItemDefinitionIndexEntry = {
 	rootPath?: string | null;
 };
 
-/** An item definition operation type. Additional item definition operations may be added over time. */
+/** An item definition operation type. Additional item definition operations may be added over time. Create: The item was created; Update: The item was updated. */
 export type MicrosoftFabricItemDefinitionOperationType = string;
 
 /** An item definition part object. */
@@ -6328,9 +6344,9 @@ export type MicrosoftFabricItemJobInstance = {
 	itemId?: string | null;
 	/** Job type */
 	jobType?: string | null;
-	/** The item job invoke type. Additional invokeTypes may be added over time. */
+	/** The item job invoke type. Additional invokeTypes may be added over time. Scheduled: Job is scheduled; Manual: Job is invoked manually. */
 	invokeType?: string | null;
-	/** The item job status. Additional statuses may be added over time. */
+	/** The item job status. Additional statuses may be added over time. NotStarted: Job not started; InProgress: Job in progress; Completed: Job completed; Failed: Job failed; Cancelled: Job cancelled; Deduped: A job instance of the same job type is already running and this job instance is skipped. */
 	status?: string | null;
 	/** Root activity id to trace requests across services */
 	rootActivityId?: string | null;
@@ -6352,13 +6368,13 @@ export type MicrosoftFabricItemJobInstances =
 export type MicrosoftFabricItemJobParameter = {
 	/** Name of the parameter. */
 	parameterName?: string | null;
-	/** The parameter type. Additional parameter types may be added over time. */
+	/** The parameter type. Additional parameter types may be added over time. Automatic: Value must be Automatic. */
 	type?: string | null;
 	/** The value of the parameter to override during execution. */
 	value?: MicrosoftFabricJsonValue | null;
 };
 
-/** A string that represents the parameter's type. Additional types may be added over time. */
+/** A string that represents the parameter's type. Additional types may be added over time. VariableReference: The type of parameter is a variable reference; Integer: The type of parameter is an integer; Number: The type of parameter is a number, it accepts both integer and float values; Text: The type of parameter is a text; Boolean: The type of parameter is a boolean; DateTime: The type of parame... */
 export type MicrosoftFabricItemJobParameterType = string;
 
 /** Contains the item metadata. */
@@ -6371,13 +6387,13 @@ export type MicrosoftFabricItemMetadata = {
 	displayName?: string | null;
 };
 
-/** The direction of an active metadata sync migration. Additional ItemMigrationDirection types may be added over time. */
+/** The direction of an active metadata sync migration. Additional ItemMigrationDirection types may be added over time. MigratingToV2: A migration from the v1 regular-table architecture to the v2 external-table architecture is in progress; MigratingToV1: A migration from the v2 external-table architecture to the v1 regular-table architecture is in progress. */
 export type MicrosoftFabricItemMigrationDirection = string;
 
-/** The overall outcome of a metadata sync migration. Additional ItemMigrationStatus types may be added over time. */
+/** The overall outcome of a metadata sync migration. Additional ItemMigrationStatus types may be added over time. Succeeded: The migration completed with no table failing to convert; PartiallySucceeded: At least one table reached the target architecture and at least one table failed to convert; Failed: Every table that needed conversion failed, and the endpoint remains on its prior architecture. */
 export type MicrosoftFabricItemMigrationStatus = string;
 
-/** The mirroring state of the catalog. Additional `ItemMirroringState` types may be added over time. */
+/** The mirroring state of the catalog. Additional `ItemMirroringState` types may be added over time. Running: Catalog mirroring is running; Stopped: Catalog mirroring has stopped; Failed: Catalog mirroring failed. Check the `error` field for details. */
 export type MicrosoftFabricItemMirroringState = string;
 
 /** A per-item options entry that targets its item by logical ID. Each targeted item may appear at most once. */
@@ -6396,10 +6412,10 @@ export type MicrosoftFabricItemOptionsBySourceItemIdEntry = {
 	options?: { [key: string]: MicrosoftFabricJsonValue } | null;
 };
 
-/** Item permissions. Additional item permissions may be added over time. */
+/** Item permissions. Additional item permissions may be added over time. Read: User can read the metadata about an item; Write: User can perform write operations on an item; Reshare: User can share an item with other users; Explore: User can build items on other items; Execute: User can execute and cancel item jobs. */
 export type MicrosoftFabricItemPermissions = string;
 
-/** Specifies if an item is new, different or identical to items in the target stage before deployment. Additional states may be added over time. */
+/** Specifies if an item is new, different or identical to items in the target stage before deployment. Additional states may be added over time. New: A new deployed item that doesn't exist in the target stage; Different: Before deployment, the item in the source stage wasn't identical to the one in the target stage; NoDifference: Before deployment, the item in the source stage was identical to the... */
 export type MicrosoftFabricItemPreDeploymentDiffState = string;
 
 /** An item reference object. */
@@ -6426,7 +6442,7 @@ export type MicrosoftFabricItemReferenceByVariable =
 		variableReference?: MicrosoftFabricVariableReference | null;
 	};
 
-/** The item reference type. Additional `ItemReferenceType` types may be added over time. */
+/** The item reference type. Additional `ItemReferenceType` types may be added over time. ById: The item is referenced by its ID; ByVariable: The item is referenced by a variable. */
 export type MicrosoftFabricItemReferenceType = string;
 
 /** An item reference object. */
@@ -6453,7 +6469,7 @@ export type MicrosoftFabricItemSchedules = MicrosoftFabricPaginatedResponse & {
 	value?: Array<MicrosoftFabricItemSchedule> | null;
 };
 
-/** The item state. Additional item states may be added over time. */
+/** The item state. Additional item states may be added over time. Active: An active item. */
 export type MicrosoftFabricItemState = string;
 
 /** Represents a tag applied on an item. */
@@ -6478,7 +6494,7 @@ export type MicrosoftFabricItemVersion = {
 	creationSource?: MicrosoftFabricItemVersionCreationSource | null;
 };
 
-/** The source that created an item version. Additional item version creation source types may be added over time. */
+/** The source that created an item version. Additional item version creation source types may be added over time. Manual: The caller created the version as a manual action; Automatic: The caller created the version as part of an automated flow. */
 export type MicrosoftFabricItemVersionCreationSource = string;
 
 /** A list of item versions. */
@@ -6499,7 +6515,7 @@ export type MicrosoftFabricItemsChangeLabelResponse = {
 	itemsChangeLabelStatus?: Array<MicrosoftFabricItemChangeLabelStatus> | null;
 };
 
-/** The lifecycle state of a pool activation. Additional JobHistoryStatus types may be added over time. */
+/** The lifecycle state of a pool activation. Additional JobHistoryStatus types may be added over time. NotStarted: The activation has not yet started; InProgress: The activation is currently in progress; Succeeded: The activation completed successfully; Failed: The activation failed; Cancelled: The activation was cancelled; Unknown: The activation state is unknown. */
 export type MicrosoftFabricJobHistoryStatus = string;
 
 /** Represents a join condition. */
@@ -6518,7 +6534,7 @@ export type MicrosoftFabricJoinOperator = MicrosoftFabricEventstreamOperator & {
 
 /** Join operator properties. */
 export type MicrosoftFabricJoinOperatorProperties = {
-	/** The type of the join. */
+	/** The type of the join. Inner: Inner join; LeftOuter: Left outer join. */
 	joinType?: string | null;
 	/** A list of the join conditions. */
 	joinOn?: Array<MicrosoftFabricJoinOn> | null;
@@ -6536,7 +6552,7 @@ export type MicrosoftFabricJsonSerializationInfo =
 
 /** JSON serialization properties. */
 export type MicrosoftFabricJsonSerializationProperties = {
-	/** The encoding type. */
+	/** The encoding type. UTF8: The encoding type is UTF8. */
 	encoding?: string | null;
 };
 
@@ -6663,7 +6679,7 @@ export type MicrosoftFabricKQLDatabaseProperties = {
 	databaseType?: MicrosoftFabricKQLDatabaseType | null;
 };
 
-/** The KQL database type. Additional `KQLDatabaseType` types may be added over time. */
+/** The KQL database type. Additional `KQLDatabaseType` types may be added over time. ReadWrite: Allows read and write operations on the database; Shortcut: A shortcut is an embedded reference allowing read only operations on a source database. The source can be in the same or different tenants, either in an Azure Data Explorer cluster or a Fabric Eventhouse. */
 export type MicrosoftFabricKQLDatabaseType = string;
 
 /** A list of KQL databases. */
@@ -6713,7 +6729,7 @@ export type MicrosoftFabricKafkaEndpointConnection =
 		bootstrapServer?: string | null;
 		/** The Kafka topic name. */
 		topicName?: string | null;
-		/** The Kafka security protocol. */
+		/** The Kafka security protocol. SASL_PLAINTEXT: The security protocol is SASL_PLAINTEXT; PLAINTEXT: The security protocol is PLAINTEXT; SASL_SSL: The security protocol is SASL_SSL; SSL: The security protocol is SSL. */
 		securityProtocol?: string | null;
 		/** The available authentication mechanisms. */
 		authentications?: Array<MicrosoftFabricEndpointAuthenticationVariants> | null;
@@ -6788,7 +6804,7 @@ export type MicrosoftFabricKnowledgeBaseReference =
 		identifiers?: MicrosoftFabricKnowledgeBaseIdentifiers | null;
 	};
 
-/** The KQL scalar data type of a column in the activations query result table. Additional KustoScalarDataType values may be added over time. */
+/** The KQL scalar data type of a column in the activations query result table. Additional KustoScalarDataType values may be added over time. Bool: A boolean value (true or false); DateTime: A date and time value; Decimal: A 128-bit decimal number; Dynamic: A dynamic value (JSON-like structure); Guid: A globally unique identifier; Int: A 32-bit signed integer; Long: A 64-bit signed integer; Real: A... */
 export type MicrosoftFabricKustoScalarDataType = string;
 
 /** A lakehouse item. */
@@ -6926,10 +6942,10 @@ export type MicrosoftFabricLibrary = {
 	name?: string | null;
 };
 
-/** Library source. Additional `LibrarySource` values may be added over time. */
+/** Library source. Additional `LibrarySource` values may be added over time. PyPI: Library sourced from PyPI; Internal: Library sourced internally. */
 export type MicrosoftFabricLibrarySource = string;
 
-/** Library type. Additional `LibraryType` values may be added over time. */
+/** Library type. Additional `LibraryType` values may be added over time. Public: A public library; Private: A private library. */
 export type MicrosoftFabricLibraryType = string;
 
 /** Custom or external library. */
@@ -7062,16 +7078,16 @@ export type MicrosoftFabricLivySession = {
 	dynamicAllocationMaxExecutors?: number | null;
 };
 
-/** The item type. Values are: `Lakehouse`, `SparkJobDefinition`, `Notebook`. Additional `LivySessionItemType` types may be added over time. */
+/** The item type. Values are: `Lakehouse`, `SparkJobDefinition`, `Notebook`. Additional `LivySessionItemType` types may be added over time. Lakehouse: Item is a lakehouse item; SparkJobDefinition: Item is a spark job definition item; Notebook: Item is a notebook item. */
 export type MicrosoftFabricLivySessionItemType = string;
 
-/** Type of the job. Values are: `Unknown`, `SparkSession`, `SparkBatch`, `JupyterSession`. Additional `LivySessionJobType` types may be added over time. */
+/** Type of the job. Values are: `Unknown`, `SparkSession`, `SparkBatch`, `JupyterSession`. Additional `LivySessionJobType` types may be added over time. Unknown: Job type is unknown; SparkSession: Job type is from a spark session; SparkBatch: Job type is from a spark batch; JupyterSession: Job type is from jupyter session. */
 export type MicrosoftFabricLivySessionJobType = string;
 
-/** Origin of the job. Values are: `SubmittedJob`, `PendingJob`. Additional `LivySessionOrigin` types may be added over time. */
+/** Origin of the job. Values are: `SubmittedJob`, `PendingJob`. Additional `LivySessionOrigin` types may be added over time. SubmittedJob: Job is coming from submitted data source; PendingJob: Job is coming from pending data source. */
 export type MicrosoftFabricLivySessionOrigin = string;
 
-/** Current state of the job. Values are: `NotStarted`, `InProgress`, `Cancelled`, `Succeeded`, `Stopped`, `Failed`, `Unknown`. Additional `LivySessionState` types may be added over time. */
+/** Current state of the job. Values are: `NotStarted`, `InProgress`, `Cancelled`, `Succeeded`, `Stopped`, `Failed`, `Unknown`. Additional `LivySessionState` types may be added over time. InProgress: Job is in running or is cancelling state; Cancelled: Job got cancelled; NotStarted: Job is queued, is starting or in library packaging state; Succeeded: Job has stopped or is in success state; Failed: ... */
 export type MicrosoftFabricLivySessionState = string;
 
 /** A paginated list of livy sessions. */
@@ -7080,10 +7096,10 @@ export type MicrosoftFabricLivySessions = MicrosoftFabricPaginatedResponse & {
 	value?: Array<MicrosoftFabricLivySession> | null;
 };
 
-/** The load balancing setting of the gateway cluster. Additional load balancing settings may be added over time. */
+/** The load balancing setting of the gateway cluster. Additional load balancing settings may be added over time. Failover: Requests will be sent to the first available gateway cluster member; DistributeEvenly: Requests will be distributed evenly among all enabled gateway cluster members. */
 export type MicrosoftFabricLoadBalancingSetting = string;
 
-/** Whether and why the caller's preference is locked. Additional policy-driven lock reasons may be added over time. */
+/** Whether and why the caller's preference is locked. Additional policy-driven lock reasons may be added over time. Unlocked: The caller can change the preference; LockedByPolicy: The preference is locked by policy. */
 export type MicrosoftFabricLockState = string;
 
 /** Logical ID response. */
@@ -7145,7 +7161,7 @@ export type MicrosoftFabricMLModelEndpointVersionInfo = {
 	failureDetails?: MicrosoftFabricErrorResponseDetails | null;
 };
 
-/** The status of a given machine learning model endpoint version. Additional ModelEndpointVersionStatus types may be added over time. */
+/** The status of a given machine learning model endpoint version. Additional ModelEndpointVersionStatus types may be added over time. Deactivated: All resources are deactivated; Activating: Machine learning model endpoint activation is under progress; Deactivating: Machine learning model endpoint deactivation is in progress; Active: Machine learning model endpoint is available to serve score reque... */
 export type MicrosoftFabricMLModelEndpointVersionStatus = string;
 
 /** All MLModel Versions Endpoints info. */
@@ -7195,7 +7211,7 @@ export type MicrosoftFabricManageFieldsFunctionCallOperation =
 
 /** Represents an operation on a column. */
 export type MicrosoftFabricManageFieldsOperation = {
-	/** The operation type. */
+	/** The operation type. FunctionCall: Function call operation; Cast: Cast operation; Rename: Rename operation. */
 	type?: string | null;
 	/** The alias of the operation. */
 	alias?: string | null;
@@ -7447,7 +7463,7 @@ export type MicrosoftFabricMicrosoftIqSkillUri = MicrosoftFabricReferenceUri & {
 	url?: string | null;
 };
 
-/** Status of mirroring. Additional status may be added over time. */
+/** Status of mirroring. Additional status may be added over time. Mirrored: Indicates that the entire catalog has been successfully mirrored, ensuring that all schemas and tables from the source are fully synchronized with the MirroredAzureDatabricksCatalog item; NotMirrored: Indicates that the catalog has not been mirrored yet. No schemas or tables are synchronized by default unless explicitly co... */
 export type MicrosoftFabricMirrorStatus = string;
 
 /** A MirroredAzureDatabricksCatalog item. */
@@ -7534,7 +7550,7 @@ export type MicrosoftFabricMirroredAzureDatabricksCatalogSqlEndpointProperties =
 		connectionString?: string | null;
 	};
 
-/** The type of the table. Additional TableType types may be added over time. */
+/** The type of the table. Additional TableType types may be added over time. MANAGED: Managed Table; EXTERNAL: External Table. */
 export type MicrosoftFabricMirroredAzureDatabricksCatalogTableType = string;
 
 /** MirroredAzureDatabricksCatalog update item payload. */
@@ -7603,7 +7619,7 @@ export type MicrosoftFabricMirroredCatalogSqlEndpointProperties = {
 	id?: string | null;
 	/** SQL endpoint connection string. */
 	connectionString?: string | null;
-	/** SQL endpoint provisioning status. Additional statuses may be added over time. */
+	/** SQL endpoint provisioning status. Additional statuses may be added over time. NotStarted: The SQL endpoint provisioning is not started yet; InProgress: The SQL endpoint provisioning is currently in progress; Success: The SQL endpoint has been successfully provisioned; Failed: The SQL endpoint provisioning has failed. */
 	provisioningStatus?: string | null;
 };
 
@@ -7680,7 +7696,7 @@ export type MicrosoftFabricMirroredDatabaseProperties = {
 	defaultSchema?: string | null;
 };
 
-/** The table mirroring status type. Additional `TableMirroringStatus` types may be added over time. */
+/** The table mirroring status type. Additional `TableMirroringStatus` types may be added over time. Initialized: Mirroing of the table is initialized; Snapshotting: The table is snapshotting; Replicating: The table is replicating; Reseeding: The table is reseeding; Stopped: Mirroring of the table is stopped; Failed: Mirroing of the table failed with error. */
 export type MicrosoftFabricMirroredDatabaseTableMirroringStatus = string;
 
 /** A paginated list of table mirroring statuses. */
@@ -7707,10 +7723,10 @@ export type MicrosoftFabricMirroredWarehouses =
 		value?: Array<MicrosoftFabricMirroredWarehouse> | null;
 	};
 
-/** Mode for mirroring. Additional mirroringMode may be added over time. */
+/** Mode for mirroring. Additional mirroringMode may be added over time. Full: Mirror everything inside a catalog except specifically excluded schemas and tables. Everything is synced by default if no exclusion is provided; Partial: Only selected schemas and tables are mirrored. Nothing is synced by default. */
 export type MicrosoftFabricMirroringModes = string;
 
-/** The mirroring status type. Additional `MirroringStatus` types may be added over time. */
+/** The mirroring status type. Additional `MirroringStatus` types may be added over time. Initializing: The associated SQL endpoint provisioning is in progress; Initialized: The associated SQL endpoint provisioning is succeeded and the mirrored database is ready for start; Starting: The mirroring instance for the mirrored database is starting; Running: The mirroring instance for the mirrored databa... */
 export type MicrosoftFabricMirroringStatus = string;
 
 /** Response containing the overall mirroring status of the mirrored catalog. */
@@ -7752,7 +7768,7 @@ export type MicrosoftFabricMongoDBCDCSourceProperties = {
 	includedDatabases?: string | null;
 	/** The comma-separated list of regular expressions that match collection names to include. */
 	includedCollections?: string | null;
-	/** The snapshot mode. */
+	/** The snapshot mode. Initial: The snapshot mode is Initial; InitialOnly: The snapshot mode is InitialOnly; NoData: The snapshot mode is NoData. */
 	snapshotMode?: string | null;
 };
 
@@ -7785,13 +7801,13 @@ export type MicrosoftFabricMonitoringItems =
 
 /** The Monitoring properties. */
 export type MicrosoftFabricMonitoringProperties = {
-	/** The data collection state of the Monitoring item. This property is read-only and is transitioned only through the enable and disable data collection operations. Additional data collection states may be added over time. */
+	/** The data collection state of the Monitoring item. This property is read-only and is transitioned only through the enable and disable data collection operations. Additional data collection states may be added over time. Enabled: Data collection is active for the Monitoring item; Disabled: Data collection is not active for the Monitoring item. */
 	dataCollectionState?: string | null;
 };
 
 /** The Monitoring public definition object. Refer to this article for more details on the structure of the Monitoring definition. */
 export type MicrosoftFabricMonitoringPublicDefinition = {
-	/** The format of the Monitoring definition. Additional `format` types may be added over time. */
+	/** The format of the Monitoring definition. Additional `format` types may be added over time. MonitoringV1: The format for Monitoring definitions, designed to support CI/CD scenarios in Fabric. See Monitoring - MonitoringV1 specification for more details. */
 	format?: string | null;
 	/** A list of definition parts. */
 	parts?: Array<MicrosoftFabricMonitoringPublicDefinitionPart> | null;
@@ -7809,7 +7825,7 @@ export type MicrosoftFabricMonitoringPublicDefinitionPart = {
 
 /** Specifies the day for triggering jobs */
 export type MicrosoftFabricMonthlyOccurrence = {
-	/** An enumerator that lists the day for triggering jobs. Additional types may be added over time. */
+	/** An enumerator that lists the day for triggering jobs. Additional types may be added over time. DayOfMonth: A date; OrdinalWeekday: A day. */
 	occurrenceType?: string | null;
 };
 
@@ -7880,7 +7896,7 @@ export type MicrosoftFabricMovedItems = {
 export type MicrosoftFabricMqttSourceProperties = {
 	/** The MQTT data connection identifier. */
 	dataConnectionId?: string | null;
-	/** The MQTT server version. */
+	/** The MQTT server version. V3: The MQTT server version is V3; V5: The MQTT server version is V5. */
 	serverVersion?: string | null;
 	/** The MQTT topic. */
 	topic?: string | null;
@@ -7904,7 +7920,7 @@ export type MicrosoftFabricMySQLCDCSourceProperties =
 		serverId?: number | null;
 		/** The port number. Default is 3306. */
 		port?: number | null;
-		/** Specifies the locking strategy used when taking the initial snapshot (for example, minimal locks vs extended locking for stronger consistency). */
+		/** Specifies the locking strategy used when taking the initial snapshot (for example, minimal locks vs extended locking for stronger consistency). Minimal: The snapshot locking mode is Minimal; Extended: The snapshot locking mode is Extended; None: The snapshot locking mode is None. */
 		snapshotLockingMode?: string | null;
 		/** Indicates whether schema history stores data definition language statements only for captured tables. */
 		storeOnlyCapturedTablesDdl?: boolean | null;
@@ -8001,7 +8017,7 @@ export type MicrosoftFabricNlToKqlResponse = {
 	error?: string | null;
 };
 
-/** Node family. Additional `NodeFamily` types may be added over time. */
+/** Node family. Additional `NodeFamily` types may be added over time. MemoryOptimized: Memory optimized. */
 export type MicrosoftFabricNodeFamily = string;
 
 /** Represents a reference to a node using its unique name. */
@@ -8010,7 +8026,7 @@ export type MicrosoftFabricNodeReference = {
 	name?: string | null;
 };
 
-/** Node size. Additional `NodeSize` types may be added over time. */
+/** Node size. Additional `NodeSize` types may be added over time. Small: Small node size; Large: Large node size. */
 export type MicrosoftFabricNodeSize = string;
 
 /** A graph node type. */
@@ -8218,7 +8234,7 @@ export type MicrosoftFabricObjectCatalogEntryHierarchy = {
 	object?: MicrosoftFabricCatalogObject | null;
 };
 
-/** The object kind reported on an object catalog entry. Additional `ObjectCatalogEntryType` types may be added over time. */
+/** The object kind reported on an object catalog entry. Additional `ObjectCatalogEntryType` types may be added over time. Table: A table inside a Fabric item. */
 export type MicrosoftFabricObjectCatalogEntryType = string;
 
 /** A gateway ID and its encrypted serialized credentials. */
@@ -8324,7 +8340,7 @@ export type MicrosoftFabricOneLake = {
 	connectionId?: string | null;
 };
 
-/** The OneLake access tier. Additional access tier values may be added over time. */
+/** The OneLake access tier. Additional access tier values may be added over time. Hot: Hot access tier. Highest storage costs and lowest transaction costs; Cool: Cool access tier. Lower storage costs and higher transaction costs. Minimum 30 days storage; Cold: Cold access tier. Lowest storage costs and highest transaction costs. Minimum 60 days storage. */
 export type MicrosoftFabricOneLakeAccessTier = string;
 
 /** OneLake diagnostic settings object. */
@@ -8364,10 +8380,10 @@ export type MicrosoftFabricOneLakeFileSoftDeleteSettingsVariants =
 	| MicrosoftFabricEnabledOneLakeFileSoftDeleteSettings
 	| MicrosoftFabricDisabledOneLakeFileSoftDeleteSettings;
 
-/** The status of file soft-delete for a workspace. Additional status values may be added over time. */
+/** The status of file soft-delete for a workspace. Additional status values may be added over time. Enabled: File soft-delete is enabled. Deleted files are retained for the configured retention period before permanent deletion; Disabled: File soft-delete is disabled. Files deleted after disabling bypass retention and are permanently removed immediately. Files already in a soft-deleted state retain... */
 export type MicrosoftFabricOneLakeFileSoftDeleteStatus = string;
 
-/** The status of the OneLake lifecycle policy. Additional status values may be added over time. */
+/** The status of the OneLake lifecycle policy. Additional status values may be added over time. Inactive: No lifecycle policy rules are configured; Active: Lifecycle policy rules are configured and active. */
 export type MicrosoftFabricOneLakeLifecyclePolicyStatus = string;
 
 /** OneLake lifecycle management settings. */
@@ -8382,13 +8398,13 @@ export type MicrosoftFabricOneLakeLifecycleSettings = {
 
 /** Base object describing a path that a principal has access to, with the level of access. The concrete subtype is determined by the `type` discriminator: `Folder` or `Table` or `ExpandedTable`. Additional subtypes may be added over time. */
 export type MicrosoftFabricOneLakePrincipalAccessBaseMetadata = {
-	/** The kind of path entry. Additional kinds may be added over time. */
+	/** The kind of path entry. Additional kinds may be added over time. Folder: A folder path entry; Table: A table path entry (possibly covering multiple tables), which may carry column and row constraints grouped by table path; ExpandedTable: An individual table path entry that may carry row or column constraints. */
 	type?: string | null;
 	/** The relative path the principal has access to (for example `/Files/MyFolder` or `/Tables/MyTable`). */
 	path?: string | null;
 	/** The set of actions the principal is permitted to perform on this path (for example `Read`). */
 	access?: Array<string> | null;
-	/** The effect given to the item. Allowed values are `Permit` and `Deny`. Additional OneLake principal access effect types may be added over time. */
+	/** The effect given to the item. Allowed values are `Permit` and `Deny`. Additional OneLake principal access effect types may be added over time. Permit: The effect type is Permit; Deny: The effect type is Deny. */
 	effect?: string | null;
 };
 
@@ -8446,7 +8462,7 @@ export type MicrosoftFabricOneLakePrincipalAccessTableMetadata =
 export type MicrosoftFabricOneLakePrincipalRolesMetadataColumn = {
 	/** The case sensitive name of the column from the associated table. Use `*` to indicate all columns in the table. */
 	name?: string | null;
-	/** The effect given to the column. The only allowed value is *Permit*. Additional columnEffect types may be added over time. */
+	/** The effect given to the column. The only allowed value is *Permit*. Additional columnEffect types may be added over time. Permit: The ColumnEffect type Permit. */
 	columnEffect?: string | null;
 	/** The array of actions applied to the column. This determines which actions a principal will be able to perform on the column. The allowed values are: *Read*. Additional columnAction types may be added over time. */
 	columnAction?: Array<string> | null;
@@ -8512,7 +8528,7 @@ export type MicrosoftFabricOntologyReference =
 
 /** An object describing the details and current state of a long running operation */
 export type MicrosoftFabricOperationState = {
-	/** The current status of the operation. Additional operation statuses may be added over time. */
+	/** The current status of the operation. Additional operation statuses may be added over time. Undefined: The status of the operation is undefined; NotStarted: The operation didn't start; Running: The operation is running; Succeeded: The operation has finished successfully; Failed: The operation has failed. */
 	status?: string | null;
 	/** The start date and time of the operation */
 	createdTimeUtc?: string | null;
@@ -8537,13 +8553,13 @@ export type MicrosoftFabricOperationsAgentDefinitionResponse = {
 
 /** The OperationsAgent properties. */
 export type MicrosoftFabricOperationsAgentProperties = {
-	/** The current state of the OperationsAgent. Additional AgentState values may be added over time. */
+	/** The current state of the OperationsAgent. Additional AgentState values may be added over time. Active: The OperationsAgent is active and running; Inactive: The OperationsAgent is inactive and not running. */
 	state?: string | null;
 };
 
 /** OperationsAgent public definition object. Refer to this article for more details on the structure of the OperationsAgent definition. */
 export type MicrosoftFabricOperationsAgentPublicDefinition = {
-	/** The format of the operations agent definition. Additional `format` types may be added over time. */
+	/** The format of the operations agent definition. Additional `format` types may be added over time. OperationsAgentV1: The V1 JSON format for the OperationsAgent public definition, specifically designed to support CI/CD scenarios in Fabric. See OperationsAgent - OperationsAgentV1 specification for more details. */
 	format?: string | null;
 	/** A list of definition parts. */
 	parts?: Array<MicrosoftFabricOperationsAgentPublicDefinitionPart> | null;
@@ -8566,14 +8582,14 @@ export type MicrosoftFabricOperationsAgents =
 		value?: Array<MicrosoftFabricOperationsAgent> | null;
 	};
 
-/** Operator type. Additional types may be added over time. */
+/** Operator type. Additional types may be added over time. AnyOf: AnyOf operator; NoneOf: NoneOf operator. */
 export type MicrosoftFabricOperator = string;
 
 /** Represents the duration. */
 export type MicrosoftFabricOperatorCommonDuration = {
 	/** The value of the duration. */
 	value?: number | null;
-	/** The unit of the duration. */
+	/** The unit of the duration. Microsecond: Microsecond unit; Millisecond: Millisecond unit; Second: Second unit; Minute: Minute unit; Hour: Hour unit; Day: Day unit; Weekday: Weekday unit; Week: Week unit; DayOfYear: DayOfYear unit; Month: Month unit; Quarter: Quarter unit; Year: Year unit. */
 	unit?: string | null;
 };
 
@@ -8591,11 +8607,11 @@ export type MicrosoftFabricOracleDBCDCSourceProperties = {
 	dataConnectionId?: string | null;
 	/** The list of fully qualified table names to capture changes from. When not specified, all tables in the database are captured. */
 	tableNames?: Array<string> | null;
-	/** Specifies how decimal values are represented by the connector (precise decimal, double, or string). */
+	/** Specifies how decimal values are represented by the connector (precise decimal, double, or string). Precise: The decimal handling mode is Precise; Double: The decimal handling mode is Double; String: The decimal handling mode is String. */
 	decimalHandlingMode?: string | null;
-	/** Specifies the criteria for performing a snapshot when the connector starts. */
+	/** Specifies the criteria for performing a snapshot when the connector starts. Initial: The snapshot mode is Initial; InitialOnly: The snapshot mode is InitialOnly; NoData: The snapshot mode is NoData. */
 	snapshotMode?: string | null;
-	/** Specifies the locking strategy used when taking the initial snapshot of Oracle tables. */
+	/** Specifies the locking strategy used when taking the initial snapshot of Oracle tables. Shared: The snapshot locking mode is Shared; None: The snapshot locking mode is None. */
 	snapshotLockingMode?: string | null;
 	/** Indicates whether schema history stores data definition language statements only for captured tables. */
 	storeOnlyCapturedTablesDdl?: boolean | null;
@@ -8614,7 +8630,7 @@ export type MicrosoftFabricOracleDBCDCSourceResponse =
 export type MicrosoftFabricOrdinalWeekday = MicrosoftFabricMonthlyOccurrence & {
 	occurrenceType?: string | null;
 } & {
-	/** The week of the month. */
+	/** The week of the month. First: First; Second: Second; Third: Third; Fourth: Fourth; Fifth: Fifth. */
 	weekIndex?: string | null;
 	/** Week day for triggering jobs. */
 	weekday?: MicrosoftFabricDayOfWeek | null;
@@ -8703,7 +8719,7 @@ export type MicrosoftFabricOrgApps = MicrosoftFabricPaginatedResponse & {
 	value?: Array<MicrosoftFabricOrgApp> | null;
 };
 
-/** Orientation of data. Additional Orientation types may be added over time. */
+/** Orientation of data. Additional Orientation types may be added over time. split: Split orientation; values: Values orientation; record: Record orientation; index: Index orientation; table: Table orientation. */
 export type MicrosoftFabricOrientation = string;
 
 /** Defines an outbound access rule for a specific cloud connection. */
@@ -8745,7 +8761,7 @@ export type MicrosoftFabricPaginatedReportDefinition = {
 	parts?: Array<MicrosoftFabricPaginatedReportDefinitionPart> | null;
 };
 
-/** The format of the paginated report definition. Additional format types may be added over time. */
+/** The format of the paginated report definition. Additional format types may be added over time. PaginatedReportDefinition: The default format for paginated report definitions. The definition contains an RDL file encoded as Base64. */
 export type MicrosoftFabricPaginatedReportDefinitionFormat = string;
 
 /** Paginated report definition part object. */
@@ -8792,12 +8808,12 @@ export type MicrosoftFabricParquet = MicrosoftFabricFileFormatOptions & {
 	format?: string | null;
 };
 
-/** The type of the definition part payload. Additional payload types may be added over time. */
+/** The type of the definition part payload. Additional payload types may be added over time. InlineBase64: Inline Base 64. */
 export type MicrosoftFabricPayloadType = string;
 
 /** Defines a set of attributes (properties) that determine the scope and level of access to a resource. When `attributeName` property is set to `Path`, the `attributeValueIncludedIn` property must specify the location of the resource being accessed, such as "Tables/Table1". When the `attributeName` property is set to `Action`, the `attributeValueIncludedIn` property must specify the type of access... */
 export type MicrosoftFabricPermissionScope = {
-	/** Specifies the name of the attribute that is being evaluated for access permissions. AttributeName can be `Path` or `Action`. Additional attributeName types may be added over time. */
+	/** Specifies the name of the attribute that is being evaluated for access permissions. AttributeName can be `Path` or `Action`. Additional attributeName types may be added over time. Path: Attribute name Path; Action: Attribute name Action. */
 	attributeName?: string | null;
 	/** Specifies a list of values for the `attributeName` to define the scope and the level of access to a resource. When `attributeName` is `Path`, `attributeValueIncludedIn` must specify the location of the resource being accessed, such as "Tables/Table1". When `attributeName` is `Action`, the `attributeValueIncludedIn` must specify the type of access being granted, such as `Read`. */
 	attributeValueIncludedIn?: Array<string> | null;
@@ -8844,7 +8860,7 @@ export type MicrosoftFabricPlan = MicrosoftFabricCommonItem;
 
 /** The plan public definition object. Refer to this article for more details on the structure of the plan definition. */
 export type MicrosoftFabricPlanDefinition = {
-	/** The format of the plan definition. Additional formats may be added over time. */
+	/** The format of the plan definition. Additional formats may be added over time. PlanV1: The format for plan definitions, designed to support CI/CD scenarios in Fabric. See Plan - PlanV1 specification for more details. */
 	format?: string | null;
 	/** A list of definition parts. */
 	parts?: Array<MicrosoftFabricPlanDefinitionPart> | null;
@@ -8897,7 +8913,7 @@ export type MicrosoftFabricPlatformCreatableShortcutTarget = {
 	oneDriveSharePoint?: MicrosoftFabricOneDriveSharePoint | null;
 };
 
-/** The data type of the connection creation parameter value. Additional data type values may be added over time. */
+/** The data type of the connection creation parameter value. Additional data type values may be added over time. Text: Use text as the parameter input value; Number: Use number as the parameter input value (integer or floating point); Boolean: Use boolean as the parameter input value. False - the value is false, True - the value is true; Duration: Use duration as the parameter input value, using [... */
 export type MicrosoftFabricPlatformDataType = string;
 
 /** Represents a domain. */
@@ -8933,7 +8949,7 @@ export type MicrosoftFabricPlatformListConnectionsResponse =
 
 /** An object that contains the target datasource, and must specify exactly one of the supported destinations as described in the table below. */
 export type MicrosoftFabricPlatformTarget = {
-	/** The type object contains properties like target shortcut account type. Additional types may be added over time. */
+	/** The type object contains properties like target shortcut account type. Additional types may be added over time. OneLake: OneLake; AmazonS3: AmazonS3; AdlsGen2: AdlsGen2; GoogleCloudStorage: GoogleCloudStorage; S3Compatible: S3Compatible; Dataverse: Dataverse; ExternalDataShare: ExternalDataShare; AzureBlobStorage: AzureBlobStorage; OneDriveSharePoint: OneDriveSharePoint. */
 	type?: string | null;
 	/** An object containing the properties of the target OneLake data source. */
 	oneLake?: MicrosoftFabricOneLake | null;
@@ -8988,7 +9004,7 @@ export type MicrosoftFabricPlaybook = MicrosoftFabricCommonItem;
 
 /** The Playbook public definition object. Refer to this article for more details on the structure of the Playbook definition. */
 export type MicrosoftFabricPlaybookDefinition = {
-	/** The format of the Playbook definition. The only supported value is `PlaybookV1`. Additional Playbook definition formats may be added over time. */
+	/** The format of the Playbook definition. The only supported value is `PlaybookV1`. Additional Playbook definition formats may be added over time. PlaybookV1: The Playbook definition format for the complete section hierarchy. */
 	format?: string | null;
 	/** A list of definition parts. Exactly one `PlaybookV1.json` part is required, and an optional `.platform` part can also be included. */
 	parts?: Array<MicrosoftFabricPlaybookDefinitionPart> | null;
@@ -9016,7 +9032,7 @@ export type MicrosoftFabricPlaybooks = MicrosoftFabricPaginatedResponse & {
 	value?: Array<MicrosoftFabricPlaybook> | null;
 };
 
-/** Policy. Additional types may be added over time. */
+/** Policy. Additional types may be added over time. ItemCreation: ItemCreation policy. Refer to this article for more details; WorkspaceSettingsEditing: WorkspaceSettingsEditing policy. Refer to this article for more details. */
 export type MicrosoftFabricPolicy = string;
 
 /** Policy rule object. */
@@ -9069,7 +9085,7 @@ export type MicrosoftFabricPolicySetCreationPayload = {
 
 /** Policy set public definition object. Refer to this article for more details on the structure of the policy set definition. */
 export type MicrosoftFabricPolicySetDefinition = {
-	/** The format of the policy set definition. Additional `format` types may be added over time. */
+	/** The format of the policy set definition. Additional `format` types may be added over time. Beta: The beta format for the PolicySet public definition, provided for evaluation and development purposes only. It may change based on feedback and is not recommended for production use. */
 	format?: string | null;
 	/** A list of definition parts. */
 	parts?: Array<MicrosoftFabricPolicySetDefinitionPart> | null;
@@ -9095,11 +9111,11 @@ export type MicrosoftFabricPolicySetDefinitionResponse = {
 export type MicrosoftFabricPolicySetProperties = {
 	/** Policy set scope object. */
 	scope?: MicrosoftFabricPolicyScope | null;
-	/** Policy status type. Additional types may be added over time. */
+	/** Policy status type. Additional types may be added over time. Active: Active policy status; Inactive: Inactive policy status. */
 	status?: string | null;
 };
 
-/** Policy scope type. Additional types may be added over time. */
+/** Policy scope type. Additional types may be added over time. Tenant: Tenant policy scope; Capacity: Capacity policy scope. */
 export type MicrosoftFabricPolicySetScope = string;
 
 /** A list of policy sets. */
@@ -9174,7 +9190,7 @@ export type MicrosoftFabricPostgreSQLCDCSourceProperties =
 		port?: number | null;
 		/** The publication name for the CDC connector. */
 		publicationName?: string | null;
-		/** The publication auto-create mode. */
+		/** The publication auto-create mode. Filtered: The publication auto-create mode is Filtered; AllTables: The publication auto-create mode is AllTables; Disabled: The publication auto-create mode is Disabled. */
 		publicationAutoCreateMode?: string | null;
 		/** The heartbeat action query. A SQL statement executed periodically to keep the replication slot active. */
 		heartbeatActionQuery?: string | null;
@@ -9207,7 +9223,7 @@ export type MicrosoftFabricPostgreSQLDatabaseCreationPayload = {
 
 /** The PostgreSQL database public definition object in the `pgschema` format. Refer to this article for more details on the structure of the PostgreSQL database definition. */
 export type MicrosoftFabricPostgreSQLDatabaseDefinition = {
-	/** The format of the PostgreSQL database definition. Additional `format` types may be added over time. */
+	/** The format of the PostgreSQL database definition. Additional `format` types may be added over time. pgschema: The `pgschema` format for PostgreSQL database definitions. */
 	format?: string | null;
 	/** A list containing exactly one required `definition.pgschema` workload part and an optional `.platform` metadata part. */
 	parts?: Array<MicrosoftFabricPostgreSQLDatabaseDefinitionPart> | null;
@@ -9281,7 +9297,7 @@ export type MicrosoftFabricPrincipal = {
 	type?: MicrosoftFabricPrincipalType | null;
 };
 
-/** The type of the principal. Additional principal types may be added over time. */
+/** The type of the principal. Additional principal types may be added over time. User: Principal is a Microsoft Entra user principal; ServicePrincipal: Principal is a Microsoft Entra service principal; Group: Principal is a security group; ServicePrincipalProfile: Principal is a service principal profile; EntireTenant: Principal represents all tenant users. */
 export type MicrosoftFabricPrincipalType = string;
 
 /** Represents an identity or a Microsoft Entra group. */
@@ -9292,7 +9308,7 @@ export type MicrosoftFabricPrincipalVariants =
 	| MicrosoftFabricServicePrincipalProfilePrincipal
 	| MicrosoftFabricEntireTenantPrincipal;
 
-/** The privacy level setting of the connection. Additional privacy levels may be added over time. */
+/** The privacy level setting of the connection. Additional privacy levels may be added over time. None: No privacy level setting is configured; Private: Connections set to private contain sensitive or confidential information. Visibility can be restricted to authorized users. Data from a private connection won't fold in to other connections, including other private connections; Organizational: Con... */
 export type MicrosoftFabricPrivacyLevel = string;
 
 /** Private endpoint connection state */
@@ -9349,7 +9365,7 @@ export type MicrosoftFabricProvisionedSharePolicies =
 		value?: Array<MicrosoftFabricShareSubscriptionPolicyVariants> | null;
 	};
 
-/** PrivateEndpointProvisioningState type. Additional Provisioning state may be added over time. */
+/** PrivateEndpointProvisioningState type. Additional Provisioning state may be added over time. Provisioning: Private endpoint in provisioning is in-progress; Succeeded: Private endpoint provisioning Succeeded; Updating: Private endpoint updating; Deleting: Private endpoint deleting; Failed: Private endpoint provisioning failed. */
 export type MicrosoftFabricProvisioningState = string;
 
 /** The public key of the on-premises gateway. */
@@ -9368,7 +9384,7 @@ export type MicrosoftFabricPublishDataAgentResponse = {
 
 /** Details of publish operation. */
 export type MicrosoftFabricPublishDetails = {
-	/** Publish state. Additional state types may be added over time. */
+	/** Publish state. Additional state types may be added over time. Waiting: Environment publish is in waiting state; Running: Environment publish is in running state; Cancelling: Environment publish is in cancelling state; Cancelled: Environment publish is in cancelled state; Failed: Environment publish is in failed state; Success: Environment publish is in success state. */
 	state?: string | null;
 	/** Target verion to be published. */
 	targetVersion?: string | null;
@@ -9528,7 +9544,7 @@ export type MicrosoftFabricRefreshMaterializedLakeViewsExecutionData = {
 	mlvExecutionDefinitionId?: string | null;
 };
 
-/** The refresh mode for the execution definition. Additional `RefreshMode` types may be added over time. */
+/** The refresh mode for the execution definition. Additional `RefreshMode` types may be added over time. Optimal: This mode chooses the best strategy to maximize performance from among incremental, full, or no recompute while refreshing each materialized lake view; Full: This mode enforces the full recompute for materialized lake views being refreshed. */
 export type MicrosoftFabricRefreshMode = string;
 
 /** A relation edge between two items. */
@@ -9537,7 +9553,7 @@ export type MicrosoftFabricRelationsEdge = {
 	itemId?: string | null;
 	/** The identifier of the item that the source item depends on. */
 	dependentOnItemId?: string | null;
-	/** The type of relation between the two items. Additional relation types may be added over time. */
+	/** The type of relation between the two items. Additional relation types may be added over time. CascadeDelete: A CascadeDelete relationship indicates that the item is the Parent of the dependentOnItemId and deleting the item will cause the Dependent item to also be deleted; WeakAssociation: A WeakAssociation relationship indicates that there is a soft dependency on the item identified by the depe... */
 	relationType?: string | null;
 };
 
@@ -9622,7 +9638,7 @@ export type MicrosoftFabricReports = MicrosoftFabricPaginatedResponse & {
 	value?: Array<MicrosoftFabricReport> | null;
 };
 
-/** Required action after the initialization process has finished. Additional actions may be added over time. */
+/** Required action after the initialization process has finished. Additional actions may be added over time. None: No action is required; UpdateFromGit: Update from Git is required; CommitToGit: Commit to Git is required. */
 export type MicrosoftFabricRequiredAction = string;
 
 /** The summary of custom live pool activation resources grouped by user-facing lifecycle status. */
@@ -9672,7 +9688,7 @@ export type MicrosoftFabricRestorableDeletedSQLDatabases =
 		value?: Array<MicrosoftFabricRestorableDeletedSQLDatabase> | null;
 	};
 
-/** > [!NOTE] > PITR from deleted databases is currently in Preview (learn more). Creates a SQL database item by restoring from a restorable deleted database. */
+/** > > PITR from deleted databases is currently in Preview (learn more). Creates a SQL database item by restoring from a restorable deleted database. */
 export type MicrosoftFabricRestoreDeletedDatabaseCreationPayload =
 	MicrosoftFabricSQLDatabaseCreationPayload & {
 		creationMode?: string | null;
@@ -9691,7 +9707,7 @@ export type MicrosoftFabricRestorePoint = {
 	displayName?: string | null;
 	/** The restore point description. */
 	description?: string | null;
-	/** The creation mode of the restore point. Additional creation mode types may be added over time. */
+	/** The creation mode of the restore point. Additional creation mode types may be added over time. UserDefined: User defined restore point; SystemCreated: System created restore point. */
 	creationMode?: string | null;
 	/** The creation metadata of the restore point. */
 	creationDetails?: MicrosoftFabricRestorePointEventDetails | null;
@@ -9760,7 +9776,7 @@ export type MicrosoftFabricRetrieveResultData = {
 	uri?: MicrosoftFabricReferenceUriVariants | null;
 };
 
-/** The chat message role type. Additional Role types may be added over time. */
+/** The chat message role type. Additional Role types may be added over time. System: System role; User: User role; Assistant: Assistant role. */
 export type MicrosoftFabricRole = string;
 
 /** RowConstraint indicates a constraint that determines the rows in a table that users can see. Roles defined with RowConstraints use T-SQL to define a predicate that filters data in a table. Rows that do not meet the predicate’s conditions are filtered out, leaving a subset of the original rows. RowConstraints can also be used to specify dynamic and multi-table flavors of RLS using T-SQL. */
@@ -9809,7 +9825,7 @@ export type MicrosoftFabricRunSparkNotebookExecutionData =
 
 /** Represents the runtime information of a node. */
 export type MicrosoftFabricRuntimeInformation = {
-	/** The status of the node. Additional node status may be added over time. */
+	/** The status of the node. Additional node status may be added over time. Unknown: The status of the node is unknown; Creating: The node is being created; Created: The node has been created; Updating: The node is being updated; Running: The node is running; Paused: The node is paused; Failed: The node has failed; Warning: The node has a warning; Deleting: The node is being deleted; Pausing: The no... */
 	status?: string | null;
 	/** The error information. */
 	error?: MicrosoftFabricErrorInfo | null;
@@ -9942,7 +9958,7 @@ export type MicrosoftFabricSQLServerOnVMDBCDCSourceResponse =
 
 /** Sample data source properties. */
 export type MicrosoftFabricSampleDataSourceProperties = {
-	/** The sample data type. Additional sample data types may be added over time. */
+	/** The sample data type. Additional sample data types may be added over time. YellowTaxi: Yellow Taxi sample data; StockMarket: Stock Market sample data; Bicycles: Bicycles sample data; Buses: Buses sample data; SP500Stocks: S&P 500 Stocks sample data; SemanticModelLogs: Semantic Model Logs sample data. */
 	type?: string | null;
 };
 
@@ -9955,12 +9971,12 @@ export type MicrosoftFabricSampleDataSourceResponse =
 		properties?: MicrosoftFabricSampleDataSourceProperties | null;
 	};
 
-/** Machine learning model endpoint scale rule. Additional ScaleRule types may be added over time. */
+/** Machine learning model endpoint scale rule. Additional ScaleRule types may be added over time. AlwaysOn: Machine learning model endpoint should be AlwaysOn; AllowScaleToZero: Machine learning model endpoint can be scaled to zero after a period of inactivity. */
 export type MicrosoftFabricScaleRule = string;
 
 /** Item schedule plan detail settings. */
 export type MicrosoftFabricScheduleConfig = {
-	/** The type of schedule configuration. Additional types may be added over time. */
+	/** The type of schedule configuration. Additional types may be added over time. Cron: Triggers a job periodically; Daily: Triggers a job daily; Weekly: Triggers a job weekly; Monthly: Triggers a job monthly. */
 	type?: string | null;
 	/** The schedule's start date and time in `localTimeZoneId`. Use `YYYY-MM-DDTHH:mm:ss` format without converting to UTC. A `Z` suffix does not override the specified time zone. Avoid nonzero UTC offsets, which can shift the clock time before the time zone is applied. A past start time triggers a job immediately. */
 	startDateTime?: string | null;
@@ -10017,7 +10033,7 @@ export type MicrosoftFabricSectionResourceChild = {
 	path?: string | null;
 };
 
-/** The kind of section resource child. Additional kinds may be added over time. */
+/** The kind of section resource child. Additional kinds may be added over time. section: A child section; contextRoot: The context root that holds a section's groups; group: A group within a section's context root; context: A context held by a group. */
 export type MicrosoftFabricSectionResourceChildType = string;
 
 /** A list of immediate section resources. */
@@ -10027,7 +10043,7 @@ export type MicrosoftFabricSectionResourceChildren =
 		value?: Array<MicrosoftFabricSectionResourceChild> | null;
 	};
 
-/** The role held on a section. Additional section roles may be added over time. */
+/** The role held on a section. Additional section roles may be added over time. User: Grants access to the section without curation rights; Curator: Grants access and the ability to configure the section and its descendants. */
 export type MicrosoftFabricSectionRole = string;
 
 /** A direct role assignment on a section. */
@@ -10130,7 +10146,7 @@ export type MicrosoftFabricSensitivityLabel = {
 	id?: string | null;
 };
 
-/** The strategy for applying the sensitivity label. The default value is ApplyOrFail. Additional types may be added over time. */
+/** The strategy for applying the sensitivity label. The default value is ApplyOrFail. Additional types may be added over time. ApplyOrFail: Apply the sensitivity label or fail the operation if it cannot be applied; Ignore: Ignore the sensitivity label if it cannot be applied and proceed with the operation without applying the label. */
 export type MicrosoftFabricSensitivityLabelApplyStrategy = string;
 
 /** The sensitivity label settings. */
@@ -10153,7 +10169,7 @@ export type MicrosoftFabricSerializationInfoVariants =
 	| MicrosoftFabricCsvSerializationInfo
 	| MicrosoftFabricAvroSerializationInfo;
 
-/** The serialization type. Additional serialization types may be added over time. */
+/** The serialization type. Additional serialization types may be added over time. Avro: The serialization type is Avro; Json: The serialization type is JSON; Csv: The serialization type is CSV. */
 export type MicrosoftFabricSerializationType = string;
 
 /** Credentials for ServicePrincipal CredentialType. */
@@ -10195,7 +10211,7 @@ export type MicrosoftFabricServicePrincipalProfilePrincipal =
 		} | null;
 	};
 
-/** Represents the session source. Additional source types may be added over time. */
+/** Represents the session source. Additional source types may be added over time. Created: The session is created by the current notebook job instance; Attached: The current notebook job instance is attached to an existing session. */
 export type MicrosoftFabricSessionSource = string;
 
 export type MicrosoftFabricSessionWindow = MicrosoftFabricGroupByWindow & {
@@ -10218,7 +10234,7 @@ export type MicrosoftFabricShare = MicrosoftFabricCommonItem & {
 	properties?: MicrosoftFabricShareProperties | null;
 };
 
-/** The representation in which an asset is shared. Additional ShareAsType values may be added over time. */
+/** The representation in which an asset is shared. Additional ShareAsType values may be added over time. MirroredOneLake: The asset is shared as a OneLake mirrored item; Self: The asset is shared as its own native Fabric item type. */
 export type MicrosoftFabricShareAsType = string;
 
 /** An asset included in a share. */
@@ -10319,7 +10335,7 @@ export type MicrosoftFabricSharePolicyForCreation = {
 export type MicrosoftFabricSharePolicyForCreationVariants =
 	MicrosoftFabricShareExpirationPolicyForCreation;
 
-/** The type of a share policy. Additional SharePolicyType values may be added over time. */
+/** The type of a share policy. Additional SharePolicyType values may be added over time. ShareExpiration: The policy sets an expiration date and time for the share. */
 export type MicrosoftFabricSharePolicyType = string;
 
 /** A policy governing a share. */
@@ -10358,7 +10374,7 @@ export type MicrosoftFabricSharePreviewItem = {
 export type MicrosoftFabricShareProperties = {
 	/** The service-generated invitation URL. This property is available once the share has content and may be omitted for a newly created empty share. */
 	invitationUrl?: string | null;
-	/** The current status of the share. Additional ShareStatus values may be added over time. */
+	/** The current status of the share. Additional ShareStatus values may be added over time. Active: The share is in its normal, non-expired lifecycle state. A share is active from creation, including when it is empty and doesn't have an invitation URL; Expired: The share's expiration policy elapsed and the share no longer grants access. */
 	shareStatus?: string | null;
 	/** The sequential, monotonically increasing share revision. The revision starts as the four-digit, zero-padded value `0001`, may grow beyond four digits, and increments whenever assets, recipients, or policies change. */
 	shareVersion?: string | null;
@@ -10387,7 +10403,7 @@ export type MicrosoftFabricShareRecipientIdentityVariants =
 	| MicrosoftFabricShareUserRecipient
 	| MicrosoftFabricShareServicePrincipalRecipient;
 
-/** The type of a share recipient. Additional ShareRecipientType values may be added over time. */
+/** The type of a share recipient. Additional ShareRecipientType values may be added over time. User: The recipient is a Microsoft Entra user; ServicePrincipal: The recipient is a Microsoft Entra service principal. */
 export type MicrosoftFabricShareRecipientType = string;
 
 /** A list of share recipients. */
@@ -10437,7 +10453,7 @@ export type MicrosoftFabricShareSubscriptionPolicy = {
 	type?: MicrosoftFabricShareSubscriptionPolicyType | null;
 };
 
-/** The Share Subscription policy type. Additional ShareSubscriptionPolicyType types may be added over time. */
+/** The Share Subscription policy type. Additional ShareSubscriptionPolicyType types may be added over time. Expiration: The subscription's access to the shared content ends at a specific UTC point in time. */
 export type MicrosoftFabricShareSubscriptionPolicyType = string;
 
 /** A governance policy for a Share Subscription. */
@@ -10456,7 +10472,7 @@ export type MicrosoftFabricShareSubscriptionProducerTenantDetails = {
 
 /** The Share Subscription properties. */
 export type MicrosoftFabricShareSubscriptionProperties = {
-	/** The consumer-side lifecycle status of the Share Subscription. Additional ShareSubscriptionStatus types may be added over time. */
+	/** The consumer-side lifecycle status of the Share Subscription. Additional ShareSubscriptionStatus types may be added over time. Pending: The subscription is bound to the producer offer, but its shared content is not yet provisioned; Active: The shared content is provisioned and accessible; Revoked: The producer withdrew the share; Expired: The invitation or share is no longer valid. */
 	status?: string | null;
 	/** The identity details of the producer tenant offering the shared content. This property is returned only when getting a Share Subscription and is excluded when listing Share Subscriptions. */
 	producerTenantDetails?: MicrosoftFabricShareSubscriptionProducerTenantDetails | null;
@@ -10512,10 +10528,10 @@ export type MicrosoftFabricShares = MicrosoftFabricPaginatedResponse & {
 	value?: Array<MicrosoftFabricShare> | null;
 };
 
-/** Specifies the type of sharing link that is required to be deleted for each Fabric item. Additional sharing link types may be added over time. */
+/** Specifies the type of sharing link that is required to be deleted for each Fabric item. Additional sharing link types may be added over time. OrgLink: The sharing link grants access to entire organization (default value). */
 export type MicrosoftFabricSharingLinkType = string;
 
-/** The status of removal of sharing links. Additional `SharingLinksRemovalStatus` types may be added over time. */
+/** The status of removal of sharing links. Additional `SharingLinksRemovalStatus` types may be added over time. NotFound: The Fabric item ID, label or type wasn't found; Succeeded: All sharing links were removed. */
 export type MicrosoftFabricSharingLinksRemovalStatus = string;
 
 /** An object representing a reference that points to other storage locations which can be internal or external to OneLake. Shortcut is defined by name, path where the shortcut is created and target specifying the target storage location. */
@@ -10561,7 +10577,7 @@ export type MicrosoftFabricShortcutTransformFlagged =
 		isShortcutTransform?: boolean | null;
 	};
 
-/** Target type of the shortcut. String value representing one of the supported datasources. Additional `ShortcutType` types may be added over time. */
+/** Target type of the shortcut. String value representing one of the supported datasources. Additional `ShortcutType` types may be added over time. OneLake: Specifies target properties for OneLake datasource; AmazonS3: Specifies target properties for Amazon S3 datasource; AdlsGen2: Specifies target properties for AdlsGen2 datasource; GoogleCloudStorage: Specifies target properties for GoogleCloudS... */
 export type MicrosoftFabricShortcutType = string;
 
 export type MicrosoftFabricShortcuts = MicrosoftFabricPaginatedResponse & {
@@ -10569,10 +10585,10 @@ export type MicrosoftFabricShortcuts = MicrosoftFabricPaginatedResponse & {
 	value?: Array<MicrosoftFabricShortcutTransformFlagged> | null;
 };
 
-/** Shutdown policy. Additional `ShutdownPolicy` types may be added over time. */
+/** Shutdown policy. Additional `ShutdownPolicy` types may be added over time. AlwaysOn: Always on; OneHourInactivity: Shutdown after one hour of inactivity. */
 export type MicrosoftFabricShutdownPolicy = string;
 
-/** The single sign-on type of the connection. Additional single sign on types may be added over time. */
+/** The single sign-on type of the connection. Additional single sign on types may be added over time. None: Connection does not use single sign-on to connect; Kerberos: Connection uses Kerberos single sign-on to connect; MicrosoftEntraID: Connection uses Microsoft Entra ID single sign-on to connect; SecurityAssertionMarkupLanguage: Connection uses Security Assertion Markup Language (SAML) single s... */
 export type MicrosoftFabricSingleSignOnType = string;
 
 /** Identifiers for a referenced SharePoint site. */
@@ -10682,7 +10698,7 @@ export type MicrosoftFabricSnowflakeDatabaseSqlEndpointProperties = {
 	id?: string | null;
 	/** SQL endpoint connection string. */
 	connectionString?: string | null;
-	/** SQL endpoint provisioning status. Additional statuses may be added over time. */
+	/** SQL endpoint provisioning status. Additional statuses may be added over time. NotStarted: The SQL endpoint provisioning is not started yet; InProgress: The SQL endpoint provisioning is currently in progress; Success: The SQL endpoint has been successfully provisioned; Failed: The SQL endpoint provisioning has failed. */
 	provisioningStatus?: string | null;
 };
 
@@ -10706,7 +10722,7 @@ export type MicrosoftFabricSolacePubSubQueueSourceProperties =
 export type MicrosoftFabricSolacePubSubSourceProperties = {
 	/** The Solace PubSub data connection identifier. */
 	dataConnectionId?: string | null;
-	/** The Solace PubSub type. */
+	/** The Solace PubSub type. Topics: The Solace PubSub topics type; Queue: The Solace PubSub queue type. */
 	pubSubType?: string | null;
 	/** The Solace PubSub message VPN name. */
 	messageVpnName?: string | null;
@@ -10844,7 +10860,7 @@ export type MicrosoftFabricSparkJobDefinitionDefinitionResponse = {
 	definition?: MicrosoftFabricSparkJobDefinitionPublicDefinition | null;
 };
 
-/** The format of the request. Can be either `SparkJobDefinitionV1` or `SparkJobDefinitionV2`. Additional Format types may be added over time. */
+/** The format of the request. Can be either `SparkJobDefinitionV1` or `SparkJobDefinitionV2`. Additional Format types may be added over time. SparkJobDefinitionV1: The default format for spark job definitions. Does not support Main/Libs file parts. Refer to SparkJobDefinitionV1 article for more details; SparkJobDefinitionV2: The new format for spark job definitions. Supports Main/Libs file parts. ... */
 export type MicrosoftFabricSparkJobDefinitionFormat = string;
 
 /** The spark job definition properties. */
@@ -10887,11 +10903,11 @@ export type MicrosoftFabricSparkJobsProperties = {
 
 /** Spark libraries. */
 export type MicrosoftFabricSparkLibraries = {
-	/** Publish state. Additional state types may be added over time. */
+	/** Publish state. Additional state types may be added over time. Waiting: Environment publish is in waiting state; Running: Environment publish is in running state; Cancelling: Environment publish is in cancelling state; Cancelled: Environment publish is in cancelled state; Failed: Environment publish is in failed state; Success: Environment publish is in success state. */
 	state?: string | null;
 };
 
-/** Node size. Additional `NodeSize` types may be added over time. */
+/** Node size. Additional `NodeSize` types may be added over time. Small: Small node size; Medium: Medium node size; Large: Large node size; XLarge: XLarge node size; XXLarge: XXLarge node size. */
 export type MicrosoftFabricSparkNodeSize = string;
 
 /** Spark notebook livy session details. */
@@ -11003,13 +11019,13 @@ export type MicrosoftFabricSparkProperty = {
 
 /** Spark settings. */
 export type MicrosoftFabricSparkSettings = {
-	/** Publish state. Additional state types may be added over time. */
+	/** Publish state. Additional state types may be added over time. Waiting: Environment publish is in waiting state; Running: Environment publish is in running state; Cancelling: Environment publish is in cancelling state; Cancelled: Environment publish is in cancelled state; Failed: Environment publish is in failed state; Success: Environment publish is in success state. */
 	state?: string | null;
 };
 
 /** Advanced settings for the SQL operator. */
 export type MicrosoftFabricSqlAdvancedSettings = {
-	/** The policy for handling events that arrive out of order. Additional policies may be added over time. */
+	/** The policy for handling events that arrive out of order. Additional policies may be added over time. Adjust: Adjust the timestamp of out-of-order events; Drop: Drop out-of-order events. */
 	eventsOutOfOrderPolicy?: string | null;
 	/** The maximum delay in seconds for out-of-order events. The value must be between 0 and 3600. */
 	eventsOutOfOrderMaxDelayInSeconds?: number | null;
@@ -11029,7 +11045,7 @@ export type MicrosoftFabricSqlAuditSettings = {
 	predicateExpression?: string | null;
 };
 
-/** Sql Audit settings state. When enabling the audit policy for the first time after database creation (by setting state to 'Enabled' without other properties), default values are applied. For all subsequent enable/disable operations, the previous policy settings are preserved. Additional SqlAuditSettingsState may be added over time. */
+/** Sql Audit settings state. When enabling the audit policy for the first time after database creation (by setting state to 'Enabled' without other properties), default values are applied. For all subsequent enable/disable operations, the previous policy settings are preserved. Additional SqlAuditSettingsState may be added over time. Enabled: Enable the SQL audit; Disabled: Disable the SQL audit. */
 export type MicrosoftFabricSqlAuditSettingsState = string;
 
 /** The current state of audit settings for a database. */
@@ -11056,7 +11072,7 @@ export type MicrosoftFabricSqlEndpointProperties = {
 	provisioningStatus?: MicrosoftFabricSqlEndpointProvisioningStatus | null;
 };
 
-/** The SQL endpoint provisioning status type. Additional `SqlEndpointProvisioningStatus` types may be added over time. */
+/** The SQL endpoint provisioning status type. Additional `SqlEndpointProvisioningStatus` types may be added over time. InProgress: SQL endpoint provisioning is in progress; Success: SQL endpoint provisioning succeeded; Failed: SQL endpoint provisioning failed. */
 export type MicrosoftFabricSqlEndpointProvisioningStatus = string;
 
 /** SQL operator. */
@@ -11108,7 +11124,7 @@ export type MicrosoftFabricStreamResponseVariants =
 	| MicrosoftFabricDefaultStreamResponse
 	| MicrosoftFabricDerivedStreamResponse;
 
-/** Represents the type of the stream. Additional stream types may be added over time. */
+/** Represents the type of the stream. Additional stream types may be added over time. DefaultStream: The stream is a default stream; DerivedStream: The stream is derived from another stream. */
 export type MicrosoftFabricStreamType = string;
 
 /** A streaming virtual network gateway. */
@@ -11213,18 +11229,18 @@ export type MicrosoftFabricSurgeProtectionActorDetails = {
 export type MicrosoftFabricSurgeProtectionActorDetailsVariants =
 	MicrosoftFabricWorkspaceActorDetails;
 
-/** The type of the actor. Additional SurgeProtectionActorType values may be added over time. */
+/** The type of the actor. Additional SurgeProtectionActorType values may be added over time. Workspace: The actor is a workspace. */
 export type MicrosoftFabricSurgeProtectionActorType = string;
 
-/** The state of surge protection on a capacity. Additional `SurgeProtectionState` values may be added over time. */
+/** The state of surge protection on a capacity. Additional `SurgeProtectionState` values may be added over time. Enabled: Surge protection is enabled and the configured thresholds are enforced; Disabled: Surge protection is disabled and no thresholds are enforced. */
 export type MicrosoftFabricSurgeProtectionState = string;
 
-/** The synchronization architecture version. Additional SyncArchitectureVersion types may be added over time. */
+/** The synchronization architecture version. Additional SyncArchitectureVersion types may be added over time. V1: The v1 regular-table synchronization architecture; V2: The v2 external-table synchronization architecture. */
 export type MicrosoftFabricSyncArchitectureVersion = string;
 
 /** The MirroredAzureDatabricksCatalog mirroring status. */
 export type MicrosoftFabricSyncDetails = {
-	/** The sync status. Additional status may be added over time. */
+	/** The sync status. Additional status may be added over time. NotStarted: The catalog mirroring is not started yet; InProgress: The mirroring process is currently in progress; Success: The catalog has been successfully mirrored; Failed: The mirroring process has failed. */
 	status?: string | null;
 	/** The last sync date time in UTC, using the YYYY-MM-DDTHH:mm:ssZ format. */
 	lastSyncDateTime?: string | null;
@@ -11232,7 +11248,7 @@ export type MicrosoftFabricSyncDetails = {
 	errorInfo?: MicrosoftFabricMirroredAzureDatabricksCatalogErrorInfo | null;
 };
 
-/** The status of the synchronization operation. Additional SyncStatus types may be added over time. */
+/** The status of the synchronization operation. Additional SyncStatus types may be added over time. Success: Indicates a success; Failure: Indicates a failure; NotRun: Indicates that the operation did not run. */
 export type MicrosoftFabricSyncStatus = string;
 
 /** Represents the TLS settings for a source connection. */
@@ -11297,7 +11313,7 @@ export type MicrosoftFabricTableMirroringMetrics = {
 	lastSyncLatencyInSeconds?: number | null;
 };
 
-/** The table mirroring state. Additional `TableMirroringState` types may be added over time. */
+/** The table mirroring state. Additional `TableMirroringState` types may be added over time. Running: Table is actively being mirrored and ready for use; Failed: Table mirroring failed. Check the `error` field for details; Stopped: Table is not being mirrored. */
 export type MicrosoftFabricTableMirroringState = string;
 
 /** The mirroring status for a single table. */
@@ -11347,7 +11363,7 @@ export type MicrosoftFabricTableShortcuts = MicrosoftFabricPaginatedResponse & {
 	value?: Array<MicrosoftFabricTableShortcut> | null;
 };
 
-/** The table source object type. Additional `TableSourceObjectType` types may be added over time. */
+/** The table source object type. Additional `TableSourceObjectType` types may be added over time. Table: Table type; View: View type. */
 export type MicrosoftFabricTableSourceObjectType = string;
 
 /** A table synchronization status object. */
@@ -11364,7 +11380,7 @@ export type MicrosoftFabricTableSyncStatus = {
 	status?: MicrosoftFabricSyncStatus | null;
 	/** The date and time when the table synchronization was successful in UTC, using the YYYY-MM-DDTHH:mm:ssZ format. */
 	lastSuccessfulSyncDateTime?: string | null;
-	/** > [!NOTE] > Metadata sync architecture version reporting is currently in Preview (learn more). The synchronization architecture version used to synchronize this table. */
+	/** > > Metadata sync architecture version reporting is currently in Preview (learn more). The synchronization architecture version used to synchronize this table. */
 	syncArchitectureVersion?: MicrosoftFabricSyncArchitectureVersion | null;
 };
 
@@ -11374,7 +11390,7 @@ export type MicrosoftFabricTableSyncStatuses = {
 	value?: Array<MicrosoftFabricTableSyncStatus> | null;
 };
 
-/** The table type. Additional `TableType` types may be added over time. */
+/** The table type. Additional `TableType` types may be added over time. Managed: Managed table; External: External table. */
 export type MicrosoftFabricTableType = string;
 
 /** A paginated list of tables. */
@@ -11412,7 +11428,7 @@ export type MicrosoftFabricTag = {
 
 /** Represents a tag scope */
 export type MicrosoftFabricTagScope = {
-	/** Denotes tag scope. Additional tag scopes may be added over time. */
+	/** Denotes tag scope. Additional tag scopes may be added over time. Tenant: Tag is a tenant level tag; Domain: Tag is a domain level tag. */
 	type?: string | null;
 };
 
@@ -11465,7 +11481,7 @@ export type MicrosoftFabricTenantSettingProperty = {
 	type?: MicrosoftFabricTenantSettingPropertyType | null;
 };
 
-/** Tenant setting property type. Additional tenant setting property types may be added over time. */
+/** Tenant setting property type. Additional tenant setting property types may be added over time. FreeText: UI accepts any string for the text box; Url: UI accepts only URLs for the text box; Boolean: A checkbox in the UI; MailEnabledSecurityGroup: UI accepts only email enabled security groups for the text box; Integer: UI accepts only integers for the text box. */
 export type MicrosoftFabricTenantSettingPropertyType = string;
 
 /** Tenant setting security group. */
@@ -11489,7 +11505,7 @@ export type MicrosoftFabricTenantTagScope = MicrosoftFabricTagScope & {
 
 /** An object that contains the transform name and its corresponding properties to be applied to target data. */
 export type MicrosoftFabricTransform = {
-	/** The type of transform. Additional transform types may be added over time. */
+	/** The type of transform. Additional transform types may be added over time. csvToDelta: Transform CSV files to Delta format. */
 	type?: string | null;
 	/** Determines whether subfolders within the target path are included in the transform operation. True - Include subfolders, False - Do not include subfolders. Default value is False. */
 	includeSubfolders?: boolean | null;
@@ -11499,7 +11515,7 @@ export type MicrosoftFabricTransform = {
 export type MicrosoftFabricTransformVariants =
 	MicrosoftFabricCsvToDeltaTransform;
 
-/** Triggerers status. Additional `TriggerersStatus` values may be added over time. */
+/** Triggerers status. Additional `TriggerersStatus` values may be added over time. Enabled: Triggerers are enabled; Disabled: Triggerers are disabled. */
 export type MicrosoftFabricTriggerersStatus = string;
 
 /** Represents the trust CA certificate settings. */
@@ -11961,7 +11977,7 @@ export type MicrosoftFabricWorkloadAssignmentInfos =
 		value?: Array<MicrosoftFabricWorkloadAssignmentInfo> | null;
 	};
 
-/** The type of workload assignment. Specifies whether a workload is assigned to a capacity, workspace, or tenant. Additional assignment types may be added over time. */
+/** The type of workload assignment. Specifies whether a workload is assigned to a capacity, workspace, or tenant. Additional assignment types may be added over time. Capacity: Capacity assignment type. The workload is assigned to a specific capacity; Workspace: Workspace assignment type. The workload is assigned to a specific workspace; Tenant: Tenant assignment type. The workload is assigned to t... */
 export type MicrosoftFabricWorkloadAssignmentType = string;
 
 /** A paginated list of workload assignments. Contains assignments for workloads to capacities, workspaces, or tenant. */
@@ -12072,7 +12088,7 @@ export type MicrosoftFabricWorkspaceCatalogEntry =
 		type?: MicrosoftFabricWorkspaceCatalogEntryType | null;
 	};
 
-/** The type reported on a workspace catalog entry. Additional `WorkspaceCatalogEntryType` types may be added over time. */
+/** The type reported on a workspace catalog entry. Additional `WorkspaceCatalogEntryType` types may be added over time. Workspace: A workspace. */
 export type MicrosoftFabricWorkspaceCatalogEntryType = string;
 
 /** The basic conflict resolution data. */
@@ -12191,7 +12207,7 @@ export type MicrosoftFabricWorkspaceRelation = {
 	relationType?: MicrosoftFabricWorkspaceRelationType | null;
 };
 
-/** The type of the related workspace in the relation. Additional related workspace types may be added over time. */
+/** The type of the related workspace in the relation. Additional related workspace types may be added over time. Base: The related workspace is the base (source) workspace; Branch: The related workspace is a branch workspace; RelatedWorkspace: The related workspace has a general relation. */
 export type MicrosoftFabricWorkspaceRelationType = string;
 
 /** A list of workspace relations. */
@@ -12201,7 +12217,7 @@ export type MicrosoftFabricWorkspaceRelations =
 		value?: Array<MicrosoftFabricWorkspaceRelation> | null;
 	};
 
-/** A Workspace role. Additional workspace roles may be added over time. */
+/** A Workspace role. Additional workspace roles may be added over time. Admin: Enables administrative access to the workspace; Member: Enables membership access to the workspace; Contributor: Enables contribution to the workspace; Viewer: Enables viewing of the workspace. */
 export type MicrosoftFabricWorkspaceRole = string;
 
 /** A workspace role assignment object. */
@@ -12233,7 +12249,7 @@ export type MicrosoftFabricWorkspaceSparkSettings = {
 	job?: MicrosoftFabricSparkJobsProperties | null;
 };
 
-/** The workspace state. Additional workspace states may be added over time. */
+/** The workspace state. Additional workspace states may be added over time. Active: The workspace is active. Orphaned workspaces are displayed as active; Deleted: The workspace is deleted. */
 export type MicrosoftFabricWorkspaceState = string;
 
 /** Workspace tenant setting details. */
@@ -12258,7 +12274,7 @@ export type MicrosoftFabricWorkspaceTenantSettingOverrides =
 		value?: Array<MicrosoftFabricWorkspaceTenantSettingOverride> | null;
 	};
 
-/** A workspace type. Additional workspace types may be added over time. */
+/** A workspace type. Additional workspace types may be added over time. Personal: My folder or My workspace used to manage user items; Workspace: Workspace used to manage the Fabric items; AdminWorkspace: Admin monitoring workspace. Contains admin reports such as the audit report and the usage and adoption report. */
 export type MicrosoftFabricWorkspaceType = string;
 
 /** A list of workspaces. */
@@ -12462,7 +12478,7 @@ export type MicrosoftFabricOperationInputs = {
 		labelId: string;
 		/** Delegated user details. A delegated user is a user within an organization whose admin sets a label on behalf of the user. Although the admin sets the label, the delegated user is marked as the label issuer. Only principals of type 'User' are supported. */
 		delegatedPrincipal?: MicrosoftFabricPrincipalVariants;
-		/** Specifies whether the assigned label was set by an automated process or manually. Additional tenant setting property types may be added over time. */
+		/** Specifies whether the assigned label was set by an automated process or manually. Additional tenant setting property types may be added over time. Standard: The label was set by an automated process (default value); Priviledged: The label was set manually. */
 		assignmentMethod?: 'Standard' | 'Priviledged';
 	};
 	'adminPolicySets.activate': {
@@ -12592,7 +12608,7 @@ export type MicrosoftFabricOperationInputs = {
 		assignmentId: string;
 	};
 	'adminWorkloads.list': {
-		/** Assignment status of workloads. Additional assignment statuses may be added over time. */
+		/** Assignment status of workloads. Additional assignment statuses may be added over time. Any: Workloads that are assigned or unassigned; Assigned: Workloads that are assigned to the tenant or to at least one workspace or capacity in the tenant; Unassigned: Workloads that are not assigned to the tenant, any workspace, or any capacity in the tenant. */
 		assignmentStatus?: 'Any' | 'Assigned' | 'Unassigned';
 		/** Continuation token. Used to get the next items in the list. */
 		continuationToken?: string;
@@ -12600,7 +12616,7 @@ export type MicrosoftFabricOperationInputs = {
 	'adminWorkloads.listAssignments': {
 		/** Continuation token. Used to get the next items in the list. */
 		continuationToken?: string;
-		/** Assignment type. Additional assignment types may be added over time. */
+		/** Assignment type. Additional assignment types may be added over time. Capacity: Capacity assignment type; Workspace: Workspace assignment type; Tenant: Tenant assignment type. */
 		Type?: 'Capacity' | 'Workspace' | 'Tenant';
 		/** WorkloadID filter. */
 		workloadId?: string;
@@ -12688,7 +12704,7 @@ export type MicrosoftFabricOperationInputs = {
 		workspaceId: string;
 		/** The AnomalyDetector ID. */
 		anomalyDetectorId: string;
-		/** The format of the AnomalyDetector definition. Additional `format` types may be added over time. */
+		/** The format of the AnomalyDetector definition. Additional `format` types may be added over time. AnomalyDetectorV1: Format for the AnomalyDetector definition, specifically designed to support CI/CD scenarios in Fabric. see AnomalyDetector - AnomalyDetectorV1 specification for more details. */
 		format?: 'AnomalyDetectorV1';
 	};
 	'anomalyDetectors.list': {
@@ -13006,7 +13022,7 @@ export type MicrosoftFabricOperationInputs = {
 		workspaceId: string;
 		/** The AzureDatabricksStorage ID. */
 		azureDatabricksStorageId: string;
-		/** The format of the AzureDatabricksStorage public definition. Additional formats may be added over time. */
+		/** The format of the AzureDatabricksStorage public definition. Additional formats may be added over time. AzureDatabricksStorageV1: AzureDatabricksStorage version 1 definition format. */
 		format?: 'AzureDatabricksStorageV1';
 	};
 	'azureDatabricksStorages.list': {
@@ -13466,7 +13482,7 @@ export type MicrosoftFabricOperationInputs = {
 		workspaceId: string;
 		/** The ID of the Fabric item to create or update the role on. */
 		itemId: string;
-		/** Determines the behavior when there are conflicting data access role assignments. Overwrite means new assignments replace existing ones. Abort means the operation fails if there are conflicts. Additional dataAccessRoleConflictPolicy types may be added over time. */
+		/** Determines the behavior when there are conflicting data access role assignments. Overwrite means new assignments replace existing ones. Abort means the operation fails if there are conflicts. Additional dataAccessRoleConflictPolicy types may be added over time. Overwrite: Create a new role or overwrite existing role with the provided definition; Abort: Abort the operation when there is a confli... */
 		dataAccessRoleConflictPolicy?: 'Overwrite' | 'Abort';
 		/** An ETag value. The ETag must be specified in quotes. If provided, the call will succeed only if the resource's ETag matches the provided ETag. */
 		'If-Match'?: string;
@@ -13474,7 +13490,7 @@ export type MicrosoftFabricOperationInputs = {
 		'If-None-Match'?: string;
 		/** The name of the Data access role. */
 		name: string;
-		/** The kind of the Data access role. Currently, the only supported kind is `Policy`. Additional kind types may be added over time. */
+		/** The kind of the Data access role. Currently, the only supported kind is `Policy`. Additional kind types may be added over time. Policy: Policy-based data access role. */
 		kind?: 'Policy';
 		/** The array of permissions that make up the Data access role. */
 		decisionRules: Array<MicrosoftFabricDecisionRule>;
@@ -14314,9 +14330,9 @@ export type MicrosoftFabricOperationInputs = {
 		workspaceId: string;
 	};
 	'deploymentPipelines.create': {
-		/** The display name for the deployment pipeline.<br>The display name cannot contain more than 256 characters. */
+		/** The display name for the deployment pipeline. The display name cannot contain more than 256 characters. */
 		displayName: string;
-		/** The description for the deployment pipeline.<br>The description cannot contain more than 1024 characters. */
+		/** The description for the deployment pipeline. The description cannot contain more than 1024 characters. */
 		description?: string;
 		/** The collection of deployment pipeline stages. */
 		stages: Array<MicrosoftFabricDeploymentPipelineStageRequest>;
@@ -14404,9 +14420,9 @@ export type MicrosoftFabricOperationInputs = {
 	'deploymentPipelines.update': {
 		/** The deployment pipeline ID. */
 		deploymentPipelineId: string;
-		/** The display name for the deployment pipeline.<br>The display name cannot contain more than 256 characters. */
+		/** The display name for the deployment pipeline. The display name cannot contain more than 256 characters. */
 		displayName?: string;
-		/** The description for the deployment pipeline.<br>The description cannot contain more than 1024 characters. */
+		/** The description for the deployment pipeline. The description cannot contain more than 1024 characters. */
 		description?: string;
 	};
 	'deploymentPipelines.updateStage': {
@@ -14414,9 +14430,9 @@ export type MicrosoftFabricOperationInputs = {
 		deploymentPipelineId: string;
 		/** The deployment pipeline stage ID. */
 		stageId: string;
-		/** The deployment pipeline stage display name.<br>The display name cannot contain more than 256 characters. */
+		/** The deployment pipeline stage display name. The display name cannot contain more than 256 characters. */
 		displayName: string;
-		/** The deployment pipeline stage description.<br>The description cannot contain more than 1024 characters. */
+		/** The deployment pipeline stage description. The description cannot contain more than 1024 characters. */
 		description?: string;
 		/** Whether the deployment pipeline stage is public. */
 		isPublic?: boolean;
@@ -16350,11 +16366,11 @@ export type MicrosoftFabricOperationInputs = {
 		tableName: string;
 		/** The relative path of the data file or folder. */
 		relativePath: string;
-		/** The type of `relativePath`, either file or folder. Additional `PathType` types may be added over time. */
+		/** The type of `relativePath`, either file or folder. Additional `PathType` types may be added over time. File: load table from file; Folder: load table from folder. */
 		pathType: 'File' | 'Folder';
 		/** The file extension of the data file. */
 		fileExtension?: string;
-		/** The load table operation mode, overwrite or append. Additional mode types may be added over time. */
+		/** The load table operation mode, overwrite or append. Additional mode types may be added over time. Overwrite: load table in overwrite mode; Append: load table in append mode. */
 		mode?: 'Overwrite' | 'Append';
 		/** Indicates whether to search data files recursively or not, when loading a table from a folder. */
 		recursive?: boolean;
@@ -16369,11 +16385,11 @@ export type MicrosoftFabricOperationInputs = {
 		tableName: string;
 		/** The relative path of the data file or folder. */
 		relativePath: string;
-		/** The type of `relativePath`, either file or folder. Additional `PathType` types may be added over time. */
+		/** The type of `relativePath`, either file or folder. Additional `PathType` types may be added over time. File: load table from file; Folder: load table from folder. */
 		pathType: 'File' | 'Folder';
 		/** The file extension of the data file. */
 		fileExtension?: string;
-		/** The load table operation mode, overwrite or append. Additional mode types may be added over time. */
+		/** The load table operation mode, overwrite or append. Additional mode types may be added over time. Overwrite: load table in overwrite mode; Append: load table in append mode. */
 		mode?: 'Overwrite' | 'Append';
 		/** Indicates whether to search data files recursively or not, when loading a table from a folder. */
 		recursive?: boolean;
@@ -17301,7 +17317,7 @@ export type MicrosoftFabricOperationInputs = {
 	'oneLakeSettings.modifyDefaultTier': {
 		/** The workspace ID. */
 		workspaceId: string;
-		/** The new default access tier for the workspace. Additional access tier values may be added over time. */
+		/** The new default access tier for the workspace. Additional access tier values may be added over time. Hot: Hot access tier; Cool: Cool access tier; Cold: Cold access tier. */
 		defaultTier: 'Hot' | 'Cool' | 'Cold';
 	};
 	'oneLakeSettings.modifyDiagnostics': {
@@ -17490,7 +17506,7 @@ export type MicrosoftFabricOperationInputs = {
 		workspaceId: string;
 		/** The OperationsAgent ID. */
 		operationsAgentId: string;
-		/** The format of the OperationsAgent public definition. Additional `format` types may be added over time. */
+		/** The format of the OperationsAgent public definition. Additional `format` types may be added over time. OperationsAgentV1: Custom format for the OperationsAgent public definition, specifically designed to support CI/CD scenarios in Fabric. see OperationsAgent - OperationsAgentV1 specification for more details. */
 		format?: 'OperationsAgentV1';
 	};
 	'operationsAgents.list': {
@@ -17904,7 +17920,7 @@ export type MicrosoftFabricOperationInputs = {
 		workspaceId: string;
 		/** The Playbook identifier. */
 		playbookId: string;
-		/** The requested definition format. The only supported value is `PlaybookV1`; if omitted, `PlaybookV1` is returned. Additional formats may be added over time. */
+		/** The requested definition format. The only supported value is `PlaybookV1`; if omitted, `PlaybookV1` is returned. Additional formats may be added over time. PlaybookV1: Playbook version 1 definition format. */
 		format?: 'PlaybookV1';
 	};
 	'playbooks.getGroup': {
@@ -18084,7 +18100,7 @@ export type MicrosoftFabricOperationInputs = {
 		workspaceId: string;
 		/** The policy set ID. */
 		policySetId: string;
-		/** The format of the policy set public definition. Supported format: `Beta`. Additional `format` types may be added over time. */
+		/** The format of the policy set public definition. Supported format: `Beta`. Additional `format` types may be added over time. Beta: The beta format for the PolicySet public definition, provided for evaluation and development purposes only. It may change based on feedback and is not recommended for production use. */
 		format?: 'Beta';
 	};
 	'policySets.getPolicyRule': {
@@ -18723,7 +18739,7 @@ export type MicrosoftFabricOperationInputs = {
 		workspaceId: string;
 		/** The ID of the data item. */
 		itemId: string;
-		/** When provided, it defines the action to take when a shortcut with the same name and path already exists. The default action is 'Abort'. Additional ShortcutConflictPolicy types may be added over time. */
+		/** When provided, it defines the action to take when a shortcut with the same name and path already exists. The default action is 'Abort'. Additional ShortcutConflictPolicy types may be added over time. Abort: When a shortcut with the same name and path already exists the shortcut creation will be cancelled; GenerateUniqueName: When a shortcut with the same name and path already exists the shortcu... */
 		shortcutConflictPolicy?:
 			| 'Abort'
 			| 'GenerateUniqueName'
@@ -18741,7 +18757,7 @@ export type MicrosoftFabricOperationInputs = {
 		workspaceId: string;
 		/** The ID of the data item. */
 		itemId: string;
-		/** When provided, it defines the action to take when a shortcut with the same name and path already exists. The default action is 'Abort'. Additional ShortcutConflictPolicy types may be added over time. */
+		/** When provided, it defines the action to take when a shortcut with the same name and path already exists. The default action is 'Abort'. Additional ShortcutConflictPolicy types may be added over time. Abort: When a shortcut with the same name and path already exists the shortcut creation will be cancelled; GenerateUniqueName: When a shortcut with the same name and path already exists the shortcu... */
 		shortcutConflictPolicy?:
 			| 'Abort'
 			| 'GenerateUniqueName'
@@ -18850,7 +18866,7 @@ export type MicrosoftFabricOperationInputs = {
 	'spark.createCapacityCustomPool': {
 		/** The capacity ID. */
 		capacityId: string;
-		/** Custom pool name.<br>The name must be between 1 and 64 characters long and must contain only letters, numbers, dashes, underscores and spaces.<br>Custom pool names must be unique within the workspace.<br>"Starter Pool" is a reserved custom pool name. */
+		/** Custom pool name. The name must be between 1 and 64 characters long and must contain only letters, numbers, dashes, underscores and spaces. Custom pool names must be unique within the workspace. "Starter Pool" is a reserved custom pool name. */
 		name: string;
 		/** Node family. */
 		nodeFamily: MicrosoftFabricNodeFamily;
@@ -18864,7 +18880,7 @@ export type MicrosoftFabricOperationInputs = {
 	'spark.createWorkspaceCustomPool': {
 		/** The workspace ID. */
 		workspaceId: string;
-		/** Custom pool name.<br>The name must be between 1 and 64 characters long and must contain only letters, numbers, dashes, underscores and spaces.<br>Custom pool names must be unique within the workspace.<br>"Starter Pool" is a reserved custom pool name. */
+		/** Custom pool name. The name must be between 1 and 64 characters long and must contain only letters, numbers, dashes, underscores and spaces. Custom pool names must be unique within the workspace. "Starter Pool" is a reserved custom pool name. */
 		name: string;
 		/** Node family. */
 		nodeFamily: MicrosoftFabricNodeFamily;
@@ -18930,7 +18946,7 @@ export type MicrosoftFabricOperationInputs = {
 		capacityId: string;
 		/** The custom pool ID. */
 		poolId: string;
-		/** Custom pool name.<br>The name must be between 1 and 64 characters long and must contain only letters, numbers, dashes, underscores and spaces.<br>Custom pool names must be unique within the workspace.<br>"Starter Pool" is a reserved custom pool name. */
+		/** Custom pool name. The name must be between 1 and 64 characters long and must contain only letters, numbers, dashes, underscores and spaces. Custom pool names must be unique within the workspace. "Starter Pool" is a reserved custom pool name. */
 		name?: string;
 		/** Node family. */
 		nodeFamily?: MicrosoftFabricNodeFamily;
@@ -18956,7 +18972,7 @@ export type MicrosoftFabricOperationInputs = {
 		workspaceId: string;
 		/** The custom pool ID. */
 		poolId: string;
-		/** Custom pool name.<br>The name must be between 1 and 64 characters long and must contain only letters, numbers, dashes, underscores and spaces.<br>Custom pool names must be unique within the workspace.<br>"Starter Pool" is a reserved custom pool name. */
+		/** Custom pool name. The name must be between 1 and 64 characters long and must contain only letters, numbers, dashes, underscores and spaces. Custom pool names must be unique within the workspace. "Starter Pool" is a reserved custom pool name. */
 		name?: string;
 		/** Node family. */
 		nodeFamily?: MicrosoftFabricNodeFamily;
@@ -19014,7 +19030,7 @@ export type MicrosoftFabricOperationInputs = {
 		workspaceId: string;
 		/** The spark job definition ID. */
 		sparkJobDefinitionId: string;
-		/** The format of the request. Can be either `SparkJobDefinitionV1` or `SparkJobDefinitionV2`. Additional Format types may be added over time. */
+		/** The format of the request. Can be either `SparkJobDefinitionV1` or `SparkJobDefinitionV2`. Additional Format types may be added over time. SparkJobDefinitionV1: The default format for spark job definitions. Does not support Main/Libs file parts. Refer to SparkJobDefinitionV1 article for more details; SparkJobDefinitionV2: The new format for spark job definitions. Supports Main/Libs file parts. ... */
 		format?: 'SparkJobDefinitionV1' | 'SparkJobDefinitionV2';
 	};
 	'sparkJobDefinitions.getLivySession': {
@@ -19202,7 +19218,7 @@ export type MicrosoftFabricOperationInputs = {
 		sqlEndpointId: string;
 		/** The guest tenant ID if the end user's tenant is different from the SQL endpoint's tenant. */
 		guestTenantId?: string;
-		/** Indicates the type of private link this connection string uses. Additional `privateLinkType` types may be added over time. */
+		/** Indicates the type of private link this connection string uses. Additional `privateLinkType` types may be added over time. None: No private link (default); Workspace: Workspace private Link. */
 		privateLinkType?: 'None' | 'Workspace';
 	};
 	'sqlEndpoints.getMetadataSyncMigrationStatus': {
@@ -19635,7 +19651,7 @@ export type MicrosoftFabricOperationInputs = {
 		warehouseId: string;
 		/** The guest tenant ID if the end user's tenant is different from the warehouse tenant. */
 		guestTenantId?: string;
-		/** Indicates the type of private link this connection string uses. Additional `privateLinkType` types may be added over time. */
+		/** Indicates the type of private link this connection string uses. Additional `privateLinkType` types may be added over time. None: No private link (default); Workspace: Workspace private Link. */
 		privateLinkType?: 'None' | 'Workspace';
 	};
 	'warehouses.getDefinition': {
@@ -19643,7 +19659,7 @@ export type MicrosoftFabricOperationInputs = {
 		workspaceId: string;
 		/** The warehouse ID. */
 		warehouseId: string;
-		/** The format of the warehouse public definition. Supported formats: `dacpac` and `sqlproj`. If no format is provided, `sqlproj` is used. Additional warehouse definition formats may be added over time. */
+		/** The format of the warehouse public definition. Supported formats: `dacpac` and `sqlproj`. If no format is provided, `sqlproj` is used. Additional warehouse definition formats may be added over time. dacpac: The warehouse definition in DACPAC format; sqlproj: The warehouse definition in SQL project format. */
 		format?: 'dacpac' | 'sqlproj';
 	};
 	'warehouses.getRestorePoint': {
@@ -19781,9 +19797,9 @@ export type MicrosoftFabricOperationInputs = {
 		keyIdentifier: string;
 	};
 	'workspaces.create': {
-		/** The workspace display name.<br>The display name cannot contain more than 256 characters.<br>Only unused workspace names are allowed.<br>"Admin monitoring" is a reserved workspace name. */
+		/** The workspace display name. The display name cannot contain more than 256 characters. Only unused workspace names are allowed. "Admin monitoring" is a reserved workspace name. */
 		displayName: string;
-		/** The workspace description.<br>The description cannot contain more than 4000 characters. */
+		/** The workspace description. The description cannot contain more than 4000 characters. */
 		description?: string;
 		/** The ID of the capacity to assign the workspace to. */
 		capacityId?: string;
@@ -19941,9 +19957,9 @@ export type MicrosoftFabricOperationInputs = {
 	'workspaces.update': {
 		/** The workspace ID. */
 		workspaceId: string;
-		/** The workspace display name.<br>The display name cannot contain more than 256 characters.<br>Workspace names must be unique within the tenant.<br>"Admin monitoring" is a reserved workspace name. */
+		/** The workspace display name. The display name cannot contain more than 256 characters. Workspace names must be unique within the tenant. "Admin monitoring" is a reserved workspace name. */
 		displayName?: string;
-		/** The workspace description.<br>The description cannot contain more than 4000 characters. */
+		/** The workspace description. The description cannot contain more than 4000 characters. */
 		description?: string;
 	};
 	'workspaces.updateRoleAssignment': {
@@ -19957,189 +19973,265 @@ export type MicrosoftFabricOperationInputs = {
 };
 
 export type MicrosoftFabricOperationOutputs = {
-	'adminConnections.addRoleAssignment': MicrosoftFabricConnectionRoleAssignment;
-	'adminConnections.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'adminConnections.deleteRoleAssignment': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+	'adminConnections.addRoleAssignment':
+		| MicrosoftFabricConnectionRoleAssignment
+		| MicrosoftFabricLanded;
+	'adminConnections.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'adminConnections.deleteRoleAssignment':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'adminConnections.get': MicrosoftFabricConnectionVariants;
 	'adminConnections.getRoleAssignment': MicrosoftFabricConnectionRoleAssignment;
 	'adminConnections.list': MicrosoftFabricListConnectionsResponse;
 	'adminConnections.listRoleAssignments': MicrosoftFabricConnectionRoleAssignments;
-	'adminConnections.updateRoleAssignment': MicrosoftFabricConnectionRoleAssignment;
+	'adminConnections.updateRoleAssignment':
+		| MicrosoftFabricConnectionRoleAssignment
+		| MicrosoftFabricLanded;
 	'adminDomains.assignWorkspacesByCapacities':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
-	'adminDomains.assignWorkspacesByIds': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		  }
+		| MicrosoftFabricLanded;
+	'adminDomains.assignWorkspacesByIds':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'adminDomains.assignWorkspacesByPrincipals':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
-	'adminDomains.create': MicrosoftFabricDomain;
-	'adminDomains.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		  }
+		| MicrosoftFabricLanded;
+	'adminDomains.create': MicrosoftFabricDomain | MicrosoftFabricLanded;
+	'adminDomains.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'adminDomains.get': MicrosoftFabricDomain;
 	'adminDomains.list': MicrosoftFabricDomainsResponse;
 	'adminDomains.listRoleAssignments': MicrosoftFabricDomainRoleAssignments;
 	'adminDomains.listWorkspaces': MicrosoftFabricDomainWorkspaces;
-	'adminDomains.roleAssignmentsBulkAssign': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'adminDomains.roleAssignmentsBulkUnassign': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'adminDomains.syncRoleAssignmentsToSubdomains': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'adminDomains.unassignAllWorkspaces': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'adminDomains.unassignWorkspacesByIds': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'adminDomains.update': MicrosoftFabricDomain;
+	'adminDomains.roleAssignmentsBulkAssign':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'adminDomains.roleAssignmentsBulkUnassign':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'adminDomains.syncRoleAssignmentsToSubdomains':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'adminDomains.unassignAllWorkspaces':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'adminDomains.unassignWorkspacesByIds':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'adminDomains.update': MicrosoftFabricDomain | MicrosoftFabricLanded;
 	'adminExternalDataShares.list': MicrosoftFabricExternalDataShares;
-	'adminExternalDataShares.revoke': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+	'adminExternalDataShares.revoke':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'adminItems.get': MicrosoftFabricItem;
 	'adminItems.list': MicrosoftFabricItems;
 	'adminItems.listAccessDetails': MicrosoftFabricItemAccessDetailsResponse;
-	'adminLabels.bulkRemove': MicrosoftFabricItemsChangeLabelResponse;
-	'adminLabels.bulkSet': MicrosoftFabricItemsChangeLabelResponse;
-	'adminPolicySets.activate': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'adminPolicySets.deactivate': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+	'adminLabels.bulkRemove':
+		| MicrosoftFabricItemsChangeLabelResponse
+		| MicrosoftFabricLanded;
+	'adminLabels.bulkSet':
+		| MicrosoftFabricItemsChangeLabelResponse
+		| MicrosoftFabricLanded;
+	'adminPolicySets.activate':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'adminPolicySets.deactivate':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'adminPolicySets.getActive': MicrosoftFabricActivePolicySetWithRulesResponse;
 	'adminSharingLinks.bulkRemove':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricBulkRemoveSharingLinksResponse;
+		| MicrosoftFabricBulkRemoveSharingLinksResponse
+		| MicrosoftFabricLanded;
 	'adminSharingLinks.removeAll':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
-	'adminTags.bulkCreate': MicrosoftFabricCreateTagsResponse;
-	'adminTags.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		  }
+		| MicrosoftFabricLanded;
+	'adminTags.bulkCreate':
+		| MicrosoftFabricCreateTagsResponse
+		| MicrosoftFabricLanded;
+	'adminTags.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'adminTags.list': MicrosoftFabricAdminTagsInfo;
-	'adminTags.update': MicrosoftFabricTag;
-	'adminTenantSettings.deleteCapacityOverride': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+	'adminTags.update': MicrosoftFabricTag | MicrosoftFabricLanded;
+	'adminTenantSettings.deleteCapacityOverride':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'adminTenantSettings.list': MicrosoftFabricTenantSettings;
 	'adminTenantSettings.listCapacitiesOverrides': MicrosoftFabricCapacityTenantSettingOverrides;
 	'adminTenantSettings.listCapacityOverridesByCapacityId': MicrosoftFabricCapacityTenantSettingsByCapacityIdResponse;
 	'adminTenantSettings.listDomainsOverrides': MicrosoftFabricDomainTenantSettingOverrides;
 	'adminTenantSettings.listWorkspacesOverrides': MicrosoftFabricWorkspaceTenantSettingOverrides;
-	'adminTenantSettings.update': MicrosoftFabricUpdateTenantSettingResponse;
-	'adminTenantSettings.updateCapacityOverride': MicrosoftFabricUpdateCapacityTenantSettingOverrideResponse;
+	'adminTenantSettings.update':
+		| MicrosoftFabricUpdateTenantSettingResponse
+		| MicrosoftFabricLanded;
+	'adminTenantSettings.updateCapacityOverride':
+		| MicrosoftFabricUpdateCapacityTenantSettingOverrideResponse
+		| MicrosoftFabricLanded;
 	'adminUsers.listAccessEntities': MicrosoftFabricAccessEntityResponse;
-	'adminWorkloads.createAssignment': MicrosoftFabricBaseWorkloadAssignmentVariants;
-	'adminWorkloads.deleteAssignment': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+	'adminWorkloads.createAssignment':
+		| MicrosoftFabricBaseWorkloadAssignmentVariants
+		| MicrosoftFabricLanded;
+	'adminWorkloads.deleteAssignment':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'adminWorkloads.list': MicrosoftFabricWorkloadAssignmentInfos;
 	'adminWorkloads.listAssignments': MicrosoftFabricWorkloadAssignments;
 	'adminWorkspaces.get': MicrosoftFabricWorkspace;
-	'adminWorkspaces.grantAdminTemporaryAccess': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+	'adminWorkspaces.grantAdminTemporaryAccess':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'adminWorkspaces.list': MicrosoftFabricWorkspaces;
 	'adminWorkspaces.listAccessDetails': MicrosoftFabricWorkspaceAccessDetailsResponse;
 	'adminWorkspaces.listGitConnections': MicrosoftFabricGitConnections;
 	'adminWorkspaces.listNetworkingCommunicationPolicies': MicrosoftFabricNetworkCommunicationPolicies;
-	'adminWorkspaces.removeAdminTemporaryAccess': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'adminWorkspaces.restore': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+	'adminWorkspaces.removeAdminTemporaryAccess':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'adminWorkspaces.restore':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'anomalyDetectors.create':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricAnomalyDetector;
-	'anomalyDetectors.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		| MicrosoftFabricAnomalyDetector
+		| MicrosoftFabricLanded;
+	'anomalyDetectors.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'anomalyDetectors.get': MicrosoftFabricAnomalyDetector;
 	'anomalyDetectors.getDefinition':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricAnomalyDetectorDefinitionResponse;
+		| MicrosoftFabricAnomalyDetectorDefinitionResponse
+		| MicrosoftFabricLanded;
 	'anomalyDetectors.list': MicrosoftFabricAnomalyDetectors;
-	'anomalyDetectors.update': MicrosoftFabricAnomalyDetector;
+	'anomalyDetectors.update':
+		| MicrosoftFabricAnomalyDetector
+		| MicrosoftFabricLanded;
 	'anomalyDetectors.updateDefinition':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
+		  }
+		| MicrosoftFabricLanded;
 	'apacheAirflowJobs.create':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricApacheAirflowJob;
-	'apacheAirflowJobs.createAirflowPoolTemplate': MicrosoftFabricAirflowPoolTemplate;
-	'apacheAirflowJobs.createOrUpdateFile': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'apacheAirflowJobs.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'apacheAirflowJobs.deleteAirflowPoolTemplate': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'apacheAirflowJobs.deleteFile': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		| MicrosoftFabricApacheAirflowJob
+		| MicrosoftFabricLanded;
+	'apacheAirflowJobs.createAirflowPoolTemplate':
+		| MicrosoftFabricAirflowPoolTemplate
+		| MicrosoftFabricLanded;
+	'apacheAirflowJobs.createOrUpdateFile':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'apacheAirflowJobs.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'apacheAirflowJobs.deleteAirflowPoolTemplate':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'apacheAirflowJobs.deleteFile':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'apacheAirflowJobs.deployRequirements':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
+		  }
+		| MicrosoftFabricLanded;
 	'apacheAirflowJobs.get': MicrosoftFabricApacheAirflowJob;
 	'apacheAirflowJobs.getAirflowPoolTemplate': MicrosoftFabricAirflowPoolTemplate;
 	'apacheAirflowJobs.getAirflowWorkspaceSettings': MicrosoftFabricAirflowWorkspaceSettings;
 	'apacheAirflowJobs.getCompute': MicrosoftFabricAirflowComputeResponse;
 	'apacheAirflowJobs.getDefinition':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricApacheAirflowJobDefinitionResponse;
+		| MicrosoftFabricApacheAirflowJobDefinitionResponse
+		| MicrosoftFabricLanded;
 	'apacheAirflowJobs.getEnvironment': MicrosoftFabricAirflowEnvironmentStatusResponse;
 	'apacheAirflowJobs.getFile': FileOutput;
 	'apacheAirflowJobs.getSettings': MicrosoftFabricAirflowEnvironmentSettingsResponse;
@@ -20152,75 +20244,106 @@ export type MicrosoftFabricOperationOutputs = {
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
+		  }
+		| MicrosoftFabricLanded;
 	'apacheAirflowJobs.stopEnvironment':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
-	'apacheAirflowJobs.update': MicrosoftFabricApacheAirflowJob;
-	'apacheAirflowJobs.updateAirflowWorkspaceSettings': MicrosoftFabricAirflowWorkspaceSettings;
+		  }
+		| MicrosoftFabricLanded;
+	'apacheAirflowJobs.update':
+		| MicrosoftFabricApacheAirflowJob
+		| MicrosoftFabricLanded;
+	'apacheAirflowJobs.updateAirflowWorkspaceSettings':
+		| MicrosoftFabricAirflowWorkspaceSettings
+		| MicrosoftFabricLanded;
 	'apacheAirflowJobs.updateCompute':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
+		  }
+		| MicrosoftFabricLanded;
 	'apacheAirflowJobs.updateDefinition':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
+		  }
+		| MicrosoftFabricLanded;
 	'apacheAirflowJobs.updateSettings':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
-	'appBackends.create': MicrosoftFabricAccepted | MicrosoftFabricAppBackend;
-	'appBackends.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		  }
+		| MicrosoftFabricLanded;
+	'appBackends.create':
+		| MicrosoftFabricAccepted
+		| MicrosoftFabricAppBackend
+		| MicrosoftFabricLanded;
+	'appBackends.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'appBackends.get': MicrosoftFabricAppBackend;
 	'appBackends.list': MicrosoftFabricAppBackends;
-	'appBackends.update': MicrosoftFabricAppBackend;
+	'appBackends.update': MicrosoftFabricAppBackend | MicrosoftFabricLanded;
 	'azureDatabricksStorages.create':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricAzureDatabricksStorage;
-	'azureDatabricksStorages.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		| MicrosoftFabricAzureDatabricksStorage
+		| MicrosoftFabricLanded;
+	'azureDatabricksStorages.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'azureDatabricksStorages.get': MicrosoftFabricAzureDatabricksStorage;
 	'azureDatabricksStorages.getDefinition':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricAzureDatabricksStorageDefinitionResponse;
+		| MicrosoftFabricAzureDatabricksStorageDefinitionResponse
+		| MicrosoftFabricLanded;
 	'azureDatabricksStorages.list': MicrosoftFabricAzureDatabricksStorages;
-	'azureDatabricksStorages.update': MicrosoftFabricAzureDatabricksStorage;
+	'azureDatabricksStorages.update':
+		| MicrosoftFabricAzureDatabricksStorage
+		| MicrosoftFabricLanded;
 	'azureDatabricksStorages.updateDefinition':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
+		  }
+		| MicrosoftFabricLanded;
 	'capacities.get': MicrosoftFabricCapacity;
 	'capacities.getOverageConfiguration': MicrosoftFabricCapacityOverageConfiguration;
 	'capacities.list': MicrosoftFabricCapacities;
-	'capacities.updateOverageConfiguration': MicrosoftFabricCapacityOverageConfiguration;
-	'catalog.search': MicrosoftFabricCatalogQueryResponse;
-	'connections.addRoleAssignment': MicrosoftFabricConnectionRoleAssignment;
-	'connections.create': MicrosoftFabricConnectionVariants;
-	'connections.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'connections.deleteRoleAssignment': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+	'capacities.updateOverageConfiguration':
+		| MicrosoftFabricCapacityOverageConfiguration
+		| MicrosoftFabricLanded;
+	'catalog.search': MicrosoftFabricCatalogQueryResponse | MicrosoftFabricLanded;
+	'connections.addRoleAssignment':
+		| MicrosoftFabricConnectionRoleAssignment
+		| MicrosoftFabricLanded;
+	'connections.create':
+		| MicrosoftFabricConnectionVariants
+		| MicrosoftFabricLanded;
+	'connections.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'connections.deleteRoleAssignment':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'connections.get': MicrosoftFabricConnectionVariants;
 	'connections.getRoleAssignment': MicrosoftFabricConnectionRoleAssignment;
 	'connections.list': MicrosoftFabricPlatformListConnectionsResponse;
@@ -20228,139 +20351,206 @@ export type MicrosoftFabricOperationOutputs = {
 	'connections.listSupportedTypes': MicrosoftFabricListSupportedConnectionTypesResponse;
 	'connections.test':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricConnectionStatusResponse;
-	'connections.update': MicrosoftFabricConnectionVariants;
-	'connections.updateRoleAssignment': MicrosoftFabricConnectionRoleAssignment;
-	'copyJobs.create': MicrosoftFabricAccepted | MicrosoftFabricCopyJob;
-	'copyJobs.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'copyJobs.deleteExecuteSchedule': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		| MicrosoftFabricConnectionStatusResponse
+		| MicrosoftFabricLanded;
+	'connections.update':
+		| MicrosoftFabricConnectionVariants
+		| MicrosoftFabricLanded;
+	'connections.updateRoleAssignment':
+		| MicrosoftFabricConnectionRoleAssignment
+		| MicrosoftFabricLanded;
+	'copyJobs.create':
+		| MicrosoftFabricAccepted
+		| MicrosoftFabricCopyJob
+		| MicrosoftFabricLanded;
+	'copyJobs.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'copyJobs.deleteExecuteSchedule':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'copyJobs.get': MicrosoftFabricCopyJob;
 	'copyJobs.getDefinition':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricCopyJobDefinitionResponse;
+		| MicrosoftFabricCopyJobDefinitionResponse
+		| MicrosoftFabricLanded;
 	'copyJobs.getExecuteJobInstance': MicrosoftFabricCopyJobExecuteJobInstance;
 	'copyJobs.getExecuteSchedule': MicrosoftFabricCopyJobExecuteSchedule;
 	'copyJobs.list': MicrosoftFabricCopyJobs;
 	'copyJobs.listExecuteJobInstances': MicrosoftFabricCopyJobExecuteJobInstances;
 	'copyJobs.listExecuteSchedules': MicrosoftFabricCopyJobExecuteSchedules;
-	'copyJobs.reset': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+	'copyJobs.reset':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'copyJobs.runOnDemandExecute':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
-	'copyJobs.scheduleExecute': MicrosoftFabricCopyJobExecuteSchedule;
-	'copyJobs.update': MicrosoftFabricCopyJob;
+		  }
+		| MicrosoftFabricLanded;
+	'copyJobs.scheduleExecute':
+		| MicrosoftFabricCopyJobExecuteSchedule
+		| MicrosoftFabricLanded;
+	'copyJobs.update': MicrosoftFabricCopyJob | MicrosoftFabricLanded;
 	'copyJobs.updateDefinition':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
-	'copyJobs.updateExecuteSchedule': MicrosoftFabricCopyJobExecuteSchedule;
+		  }
+		| MicrosoftFabricLanded;
+	'copyJobs.updateExecuteSchedule':
+		| MicrosoftFabricCopyJobExecuteSchedule
+		| MicrosoftFabricLanded;
 	'cosmosDbDatabases.create':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricCosmosDBDatabase;
-	'cosmosDbDatabases.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		| MicrosoftFabricCosmosDBDatabase
+		| MicrosoftFabricLanded;
+	'cosmosDbDatabases.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'cosmosDbDatabases.get': MicrosoftFabricCosmosDBDatabase;
 	'cosmosDbDatabases.getDefinition':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricCosmosDBDatabaseDefinitionResponse;
+		| MicrosoftFabricCosmosDBDatabaseDefinitionResponse
+		| MicrosoftFabricLanded;
 	'cosmosDbDatabases.list': MicrosoftFabricCosmosDBDatabases;
-	'cosmosDbDatabases.update': MicrosoftFabricCosmosDBDatabase;
+	'cosmosDbDatabases.update':
+		| MicrosoftFabricCosmosDBDatabase
+		| MicrosoftFabricLanded;
 	'cosmosDbDatabases.updateDefinition':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
+		  }
+		| MicrosoftFabricLanded;
 	'customStreamConnectors.create':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricCustomStreamConnector;
-	'customStreamConnectors.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		| MicrosoftFabricCustomStreamConnector
+		| MicrosoftFabricLanded;
+	'customStreamConnectors.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'customStreamConnectors.get': MicrosoftFabricCustomStreamConnector;
 	'customStreamConnectors.getDefinition':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricCustomStreamConnectorDefinitionResponse;
+		| MicrosoftFabricCustomStreamConnectorDefinitionResponse
+		| MicrosoftFabricLanded;
 	'customStreamConnectors.list': MicrosoftFabricCustomStreamConnectors;
-	'customStreamConnectors.update': MicrosoftFabricCustomStreamConnector;
+	'customStreamConnectors.update':
+		| MicrosoftFabricCustomStreamConnector
+		| MicrosoftFabricLanded;
 	'customStreamConnectors.updateDefinition':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
+		  }
+		| MicrosoftFabricLanded;
 	'dashboards.list': MicrosoftFabricDashboards;
-	'dataAccessRoles.createOrUpdate': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
+	'dataAccessRoles.createOrUpdate':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+				/** The `ETag` the matching `If-Match` input takes. */
+				etag?: string;
+		  }
+		| MicrosoftFabricLanded;
+	'dataAccessRoles.createOrUpdateSingle':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+				/** The `ETag` the matching `If-Match` input takes. */
+				etag?: string;
+		  }
+		| MicrosoftFabricLanded;
+	'dataAccessRoles.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'dataAccessRoles.get': MicrosoftFabricDataAccessRoleBase & { etag?: string };
+	'dataAccessRoles.list': MicrosoftFabricDataAccessRoles & { etag?: string };
+	'dataAccessRoles.listPrincipalAccess': MicrosoftFabricDataAccessRolePrincipalAccess & {
+		etag?: string;
 	};
-	'dataAccessRoles.createOrUpdateSingle': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'dataAccessRoles.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'dataAccessRoles.get': MicrosoftFabricDataAccessRoleBase;
-	'dataAccessRoles.list': MicrosoftFabricDataAccessRoles;
-	'dataAccessRoles.listPrincipalAccess': MicrosoftFabricDataAccessRolePrincipalAccess;
-	'dataAgents.create': MicrosoftFabricAccepted | MicrosoftFabricDataAgent;
+	'dataAgents.create':
+		| MicrosoftFabricAccepted
+		| MicrosoftFabricDataAgent
+		| MicrosoftFabricLanded;
 	'dataAgents.createStagingDatasource':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricDataAgentDatasourceResponseVariants;
-	'dataAgents.createStagingDatasourceFewshot': MicrosoftFabricDataAgentFewshot;
-	'dataAgents.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'dataAgents.deleteAllStagingDatasourceFewshots': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'dataAgents.deleteStagingDatasource': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'dataAgents.deleteStagingDatasourceElement': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'dataAgents.deleteStagingDatasourceFewshot': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'dataAgents.deleteStagingDatasourceTopic': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		| MicrosoftFabricDataAgentDatasourceResponseVariants
+		| MicrosoftFabricLanded;
+	'dataAgents.createStagingDatasourceFewshot':
+		| MicrosoftFabricDataAgentFewshot
+		| MicrosoftFabricLanded;
+	'dataAgents.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'dataAgents.deleteAllStagingDatasourceFewshots':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'dataAgents.deleteStagingDatasource':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'dataAgents.deleteStagingDatasourceElement':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'dataAgents.deleteStagingDatasourceFewshot':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'dataAgents.deleteStagingDatasourceTopic':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'dataAgents.downloadFeedbackAttachments': FileOutput;
 	'dataAgents.downloadPublishedDatasourceTopic': FileOutput;
 	'dataAgents.downloadStagingDatasourceTopic': FileOutput;
 	'dataAgents.formatStagingDatasourceTopic':
 		| MicrosoftFabricAccepted
-		| FileOutput;
+		| FileOutput
+		| MicrosoftFabricLanded;
 	'dataAgents.get': MicrosoftFabricDataAgent;
 	'dataAgents.getDefinition':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricDataAgentDefinitionResponse;
+		| MicrosoftFabricDataAgentDefinitionResponse
+		| MicrosoftFabricLanded;
 	'dataAgents.getFeedback': MicrosoftFabricFeedback;
 	'dataAgents.getPublishedDatasource': MicrosoftFabricDataAgentDatasourceResponseVariants;
 	'dataAgents.getPublishedDatasourceFewshot': MicrosoftFabricDataAgentFewshot;
@@ -20377,66 +20567,103 @@ export type MicrosoftFabricOperationOutputs = {
 	'dataAgents.listStagingDatasourceFewshots': MicrosoftFabricDataAgentFewshots;
 	'dataAgents.listStagingDatasourceTopics': MicrosoftFabricDataAgentTopics;
 	'dataAgents.listStagingDatasources': MicrosoftFabricDataAgentDatasources;
-	'dataAgents.publish': MicrosoftFabricPublishDataAgentResponse;
-	'dataAgents.resetStaging': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'dataAgents.searchFeedback': MicrosoftFabricFeedbackPage;
-	'dataAgents.update': MicrosoftFabricDataAgent;
+	'dataAgents.publish':
+		| MicrosoftFabricPublishDataAgentResponse
+		| MicrosoftFabricLanded;
+	'dataAgents.resetStaging':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'dataAgents.searchFeedback':
+		| MicrosoftFabricFeedbackPage
+		| MicrosoftFabricLanded;
+	'dataAgents.update': MicrosoftFabricDataAgent | MicrosoftFabricLanded;
 	'dataAgents.updateDefinition':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
-	'dataAgents.updateStagingDatasource': MicrosoftFabricDataAgentDatasourceResponseVariants;
-	'dataAgents.updateStagingDatasourceElement': MicrosoftFabricDataSourceElement;
-	'dataAgents.updateStagingDatasourceFewshot': MicrosoftFabricDataAgentFewshot;
-	'dataAgents.updateStagingSettings': MicrosoftFabricDataAgentSettingsResponse;
-	'dataAgents.uploadStagingDatasourceTopic': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		  }
+		| MicrosoftFabricLanded;
+	'dataAgents.updateStagingDatasource':
+		| MicrosoftFabricDataAgentDatasourceResponseVariants
+		| MicrosoftFabricLanded;
+	'dataAgents.updateStagingDatasourceElement':
+		| MicrosoftFabricDataSourceElement
+		| MicrosoftFabricLanded;
+	'dataAgents.updateStagingDatasourceFewshot':
+		| MicrosoftFabricDataAgentFewshot
+		| MicrosoftFabricLanded;
+	'dataAgents.updateStagingSettings':
+		| MicrosoftFabricDataAgentSettingsResponse
+		| MicrosoftFabricLanded;
+	'dataAgents.uploadStagingDatasourceTopic':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+				/** The `ETag` the matching `If-Match` input takes. */
+				etag?: string;
+		  }
+		| MicrosoftFabricLanded;
 	'dataBuildToolJobs.create':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricDataBuildToolJob;
-	'dataBuildToolJobs.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		| MicrosoftFabricDataBuildToolJob
+		| MicrosoftFabricLanded;
+	'dataBuildToolJobs.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'dataBuildToolJobs.get': MicrosoftFabricDataBuildToolJob;
 	'dataBuildToolJobs.getDefinition':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricDataBuildToolJobDefinitionResponse;
+		| MicrosoftFabricDataBuildToolJobDefinitionResponse
+		| MicrosoftFabricLanded;
 	'dataBuildToolJobs.list': MicrosoftFabricDataBuildToolJobs;
 	'dataBuildToolJobs.runOnDemandExecute':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
-	'dataBuildToolJobs.schedule': MicrosoftFabricDataBuildToolJobExecuteSchedule;
-	'dataBuildToolJobs.update': MicrosoftFabricDataBuildToolJob;
+		  }
+		| MicrosoftFabricLanded;
+	'dataBuildToolJobs.schedule':
+		| MicrosoftFabricDataBuildToolJobExecuteSchedule
+		| MicrosoftFabricLanded;
+	'dataBuildToolJobs.update':
+		| MicrosoftFabricDataBuildToolJob
+		| MicrosoftFabricLanded;
 	'dataBuildToolJobs.updateDefinition':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
-	'dataPipelines.create': MicrosoftFabricAccepted | MicrosoftFabricDataPipeline;
-	'dataPipelines.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'dataPipelines.deleteExecuteSchedule': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		  }
+		| MicrosoftFabricLanded;
+	'dataPipelines.create':
+		| MicrosoftFabricAccepted
+		| MicrosoftFabricDataPipeline
+		| MicrosoftFabricLanded;
+	'dataPipelines.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'dataPipelines.deleteExecuteSchedule':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'dataPipelines.get': MicrosoftFabricDataPipeline;
 	'dataPipelines.getDefinition':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricDataPipelineDefinitionResponse;
+		| MicrosoftFabricDataPipelineDefinitionResponse
+		| MicrosoftFabricLanded;
 	'dataPipelines.getExecuteJobInstance': MicrosoftFabricDataPipelineExecuteJobInstance;
 	'dataPipelines.getExecuteSchedule': MicrosoftFabricDataPipelineExecuteSchedule;
 	'dataPipelines.list': MicrosoftFabricDataPipelines;
@@ -20447,27 +20674,42 @@ export type MicrosoftFabricOperationOutputs = {
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
-	'dataPipelines.scheduleExecute': MicrosoftFabricDataPipelineExecuteSchedule;
-	'dataPipelines.update': MicrosoftFabricDataPipeline;
+		  }
+		| MicrosoftFabricLanded;
+	'dataPipelines.scheduleExecute':
+		| MicrosoftFabricDataPipelineExecuteSchedule
+		| MicrosoftFabricLanded;
+	'dataPipelines.update': MicrosoftFabricDataPipeline | MicrosoftFabricLanded;
 	'dataPipelines.updateDefinition':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
-	'dataPipelines.updateExecuteSchedule': MicrosoftFabricDataPipelineExecuteSchedule;
-	'dataflows.create': MicrosoftFabricAccepted | MicrosoftFabricDataflow;
-	'dataflows.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		  }
+		| MicrosoftFabricLanded;
+	'dataPipelines.updateExecuteSchedule':
+		| MicrosoftFabricDataPipelineExecuteSchedule
+		| MicrosoftFabricLanded;
+	'dataflows.create':
+		| MicrosoftFabricAccepted
+		| MicrosoftFabricDataflow
+		| MicrosoftFabricLanded;
+	'dataflows.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'dataflows.discoverParameters': MicrosoftFabricDataflowParameters;
-	'dataflows.executeQuery': MicrosoftFabricAccepted | FileOutput;
+	'dataflows.executeQuery':
+		| MicrosoftFabricAccepted
+		| FileOutput
+		| MicrosoftFabricLanded;
 	'dataflows.get': MicrosoftFabricDataflow;
 	'dataflows.getDefinition':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricDataflowDefinitionResponse;
+		| MicrosoftFabricDataflowDefinitionResponse
+		| MicrosoftFabricLanded;
 	'dataflows.list': MicrosoftFabricDataflows;
 	'dataflows.listUpgradeReadiness': MicrosoftFabricDataflowUpgradeReadinessList;
 	'dataflows.runOnDemandApplyChanges':
@@ -20475,43 +20717,62 @@ export type MicrosoftFabricOperationOutputs = {
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
+		  }
+		| MicrosoftFabricLanded;
 	'dataflows.runOnDemandExecute':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
-	'dataflows.scheduleApplyChanges': MicrosoftFabricDataflowSchedule;
-	'dataflows.scheduleExecute': MicrosoftFabricDataflowSchedule;
-	'dataflows.update': MicrosoftFabricDataflow;
+		  }
+		| MicrosoftFabricLanded;
+	'dataflows.scheduleApplyChanges':
+		| MicrosoftFabricDataflowSchedule
+		| MicrosoftFabricLanded;
+	'dataflows.scheduleExecute':
+		| MicrosoftFabricDataflowSchedule
+		| MicrosoftFabricLanded;
+	'dataflows.update': MicrosoftFabricDataflow | MicrosoftFabricLanded;
 	'dataflows.updateDefinition':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
+		  }
+		| MicrosoftFabricLanded;
 	'dataflows.upgrade':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricDataflowUpgradeResult;
+		| MicrosoftFabricDataflowUpgradeResult
+		| MicrosoftFabricLanded;
 	'datamarts.list': MicrosoftFabricDatamarts;
-	'deploymentPipelines.addRoleAssignment': MicrosoftFabricDeploymentPipelineRoleAssignment;
-	'deploymentPipelines.assignWorkspaceToStage': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'deploymentPipelines.create': MicrosoftFabricDeploymentPipelineExtendedInfo;
-	'deploymentPipelines.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'deploymentPipelines.deleteRoleAssignment': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+	'deploymentPipelines.addRoleAssignment':
+		| MicrosoftFabricDeploymentPipelineRoleAssignment
+		| MicrosoftFabricLanded;
+	'deploymentPipelines.assignWorkspaceToStage':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'deploymentPipelines.create':
+		| MicrosoftFabricDeploymentPipelineExtendedInfo
+		| MicrosoftFabricLanded;
+	'deploymentPipelines.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'deploymentPipelines.deleteRoleAssignment':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'deploymentPipelines.deployStageContent':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricDeploymentPipelineOperationExtendedInfo;
+		| MicrosoftFabricDeploymentPipelineOperationExtendedInfo
+		| MicrosoftFabricLanded;
 	'deploymentPipelines.get': MicrosoftFabricDeploymentPipelineExtendedInfo;
 	'deploymentPipelines.getOperation': MicrosoftFabricDeploymentPipelineOperationExtendedInfo;
 	'deploymentPipelines.getStage': MicrosoftFabricDeploymentPipelineStage;
@@ -20520,86 +20781,126 @@ export type MicrosoftFabricOperationOutputs = {
 	'deploymentPipelines.listRoleAssignments': MicrosoftFabricDeploymentPipelineRoleAssignments;
 	'deploymentPipelines.listStageItems': MicrosoftFabricDeploymentPipelineStageItems;
 	'deploymentPipelines.listStages': MicrosoftFabricDeploymentPipelineStages;
-	'deploymentPipelines.unassignWorkspaceFromStage': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'deploymentPipelines.update': MicrosoftFabricDeploymentPipelineExtendedInfo;
-	'deploymentPipelines.updateStage': MicrosoftFabricDeploymentPipelineStage;
+	'deploymentPipelines.unassignWorkspaceFromStage':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'deploymentPipelines.update':
+		| MicrosoftFabricDeploymentPipelineExtendedInfo
+		| MicrosoftFabricLanded;
+	'deploymentPipelines.updateStage':
+		| MicrosoftFabricDeploymentPipelineStage
+		| MicrosoftFabricLanded;
 	'deploymentPlans.create':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricDeploymentPlan;
-	'deploymentPlans.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		| MicrosoftFabricDeploymentPlan
+		| MicrosoftFabricLanded;
+	'deploymentPlans.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'deploymentPlans.get': MicrosoftFabricDeploymentPlan;
 	'deploymentPlans.getDefinition':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricDeploymentPlanDefinitionResponse;
+		| MicrosoftFabricDeploymentPlanDefinitionResponse
+		| MicrosoftFabricLanded;
 	'deploymentPlans.list': MicrosoftFabricDeploymentPlans;
-	'deploymentPlans.update': MicrosoftFabricDeploymentPlan;
+	'deploymentPlans.update':
+		| MicrosoftFabricDeploymentPlan
+		| MicrosoftFabricLanded;
 	'deploymentPlans.updateDefinition':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
+		  }
+		| MicrosoftFabricLanded;
 	'digitalTwinBuilderFlows.create':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricDigitalTwinBuilderFlow;
-	'digitalTwinBuilderFlows.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		| MicrosoftFabricDigitalTwinBuilderFlow
+		| MicrosoftFabricLanded;
+	'digitalTwinBuilderFlows.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'digitalTwinBuilderFlows.get': MicrosoftFabricDigitalTwinBuilderFlow;
 	'digitalTwinBuilderFlows.getDefinition':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricDigitalTwinBuilderFlowDefinitionResponse;
+		| MicrosoftFabricDigitalTwinBuilderFlowDefinitionResponse
+		| MicrosoftFabricLanded;
 	'digitalTwinBuilderFlows.list': MicrosoftFabricDigitalTwinBuilderFlows;
-	'digitalTwinBuilderFlows.update': MicrosoftFabricDigitalTwinBuilderFlow;
+	'digitalTwinBuilderFlows.update':
+		| MicrosoftFabricDigitalTwinBuilderFlow
+		| MicrosoftFabricLanded;
 	'digitalTwinBuilderFlows.updateDefinition':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
+		  }
+		| MicrosoftFabricLanded;
 	'digitalTwinBuilders.create':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricDigitalTwinBuilder;
-	'digitalTwinBuilders.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		| MicrosoftFabricDigitalTwinBuilder
+		| MicrosoftFabricLanded;
+	'digitalTwinBuilders.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'digitalTwinBuilders.get': MicrosoftFabricDigitalTwinBuilder;
 	'digitalTwinBuilders.getDefinition':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricDigitalTwinBuilderDefinitionResponse;
+		| MicrosoftFabricDigitalTwinBuilderDefinitionResponse
+		| MicrosoftFabricLanded;
 	'digitalTwinBuilders.list': MicrosoftFabricDigitalTwinBuilders;
-	'digitalTwinBuilders.update': MicrosoftFabricDigitalTwinBuilder;
+	'digitalTwinBuilders.update':
+		| MicrosoftFabricDigitalTwinBuilder
+		| MicrosoftFabricLanded;
 	'digitalTwinBuilders.updateDefinition':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
+		  }
+		| MicrosoftFabricLanded;
 	'domains.get': MicrosoftFabricPlatformDomain;
 	'domains.list': MicrosoftFabricDomains;
-	'environments.cancelPublish': MicrosoftFabricEnvironmentProperties;
-	'environments.create': MicrosoftFabricAccepted | MicrosoftFabricEnvironment;
-	'environments.createCustomLivePoolSchedule': MicrosoftFabricEnvironmentCustomLivePoolSchedule;
-	'environments.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'environments.deleteCustomLivePoolSchedule': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'environments.deleteStagingCustomLibrary': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+	'environments.cancelPublish':
+		| MicrosoftFabricEnvironmentProperties
+		| MicrosoftFabricLanded;
+	'environments.create':
+		| MicrosoftFabricAccepted
+		| MicrosoftFabricEnvironment
+		| MicrosoftFabricLanded;
+	'environments.createCustomLivePoolSchedule':
+		| MicrosoftFabricEnvironmentCustomLivePoolSchedule
+		| MicrosoftFabricLanded;
+	'environments.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'environments.deleteCustomLivePoolSchedule':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'environments.deleteStagingCustomLibrary':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'environments.exportPublishedExternalLibraries': {
 		/** The call was accepted; it answered with no body. */
 		success: true;
@@ -20612,15 +20913,18 @@ export type MicrosoftFabricOperationOutputs = {
 	'environments.getCustomLivePoolSchedule': MicrosoftFabricEnvironmentCustomLivePoolSchedule;
 	'environments.getDefinition':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricEnvironmentDefinitionResponse;
+		| MicrosoftFabricEnvironmentDefinitionResponse
+		| MicrosoftFabricLanded;
 	'environments.getPoolActivation': MicrosoftFabricPoolActivationDetails;
 	'environments.getPublishedSparkCompute': MicrosoftFabricEnvironmentSparkCompute;
 	'environments.getStagingPublishLog': FileOutput;
 	'environments.getStagingSparkCompute': MicrosoftFabricEnvironmentSparkCompute;
-	'environments.importStagingExternalLibraries': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+	'environments.importStagingExternalLibraries':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'environments.list': MicrosoftFabricEnvironments;
 	'environments.listCustomLivePoolSchedules': MicrosoftFabricEnvironmentCustomLivePoolSchedules;
 	'environments.listPoolActivations': MicrosoftFabricPoolActivations;
@@ -20628,154 +20932,218 @@ export type MicrosoftFabricOperationOutputs = {
 	'environments.listStagingLibraries': MicrosoftFabricLibraries;
 	'environments.publish':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricEnvironmentProperties;
-	'environments.removeStagingExternalLibrary': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		| MicrosoftFabricEnvironmentProperties
+		| MicrosoftFabricLanded;
+	'environments.removeStagingExternalLibrary':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'environments.runOnDemandCustomLivePool':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
-	'environments.update': MicrosoftFabricEnvironment;
-	'environments.updateCustomLivePoolSchedule': MicrosoftFabricEnvironmentCustomLivePoolSchedule;
+		  }
+		| MicrosoftFabricLanded;
+	'environments.update': MicrosoftFabricEnvironment | MicrosoftFabricLanded;
+	'environments.updateCustomLivePoolSchedule':
+		| MicrosoftFabricEnvironmentCustomLivePoolSchedule
+		| MicrosoftFabricLanded;
 	'environments.updateDefinition':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
-	'environments.updateStagingSparkCompute': MicrosoftFabricEnvironmentSparkCompute;
-	'environments.uploadStagingCustomLibrary': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		  }
+		| MicrosoftFabricLanded;
+	'environments.updateStagingSparkCompute':
+		| MicrosoftFabricEnvironmentSparkCompute
+		| MicrosoftFabricLanded;
+	'environments.uploadStagingCustomLibrary':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'eventSchemaSets.create':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricEventSchemaSet;
-	'eventSchemaSets.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		| MicrosoftFabricEventSchemaSet
+		| MicrosoftFabricLanded;
+	'eventSchemaSets.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'eventSchemaSets.get': MicrosoftFabricEventSchemaSet;
 	'eventSchemaSets.getDefinition':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricEventSchemaSetDefinitionResponse;
+		| MicrosoftFabricEventSchemaSetDefinitionResponse
+		| MicrosoftFabricLanded;
 	'eventSchemaSets.list': MicrosoftFabricEventSchemaSets;
-	'eventSchemaSets.update': MicrosoftFabricEventSchemaSet;
+	'eventSchemaSets.update':
+		| MicrosoftFabricEventSchemaSet
+		| MicrosoftFabricLanded;
 	'eventSchemaSets.updateDefinition':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
-	'eventhouses.create': MicrosoftFabricAccepted | MicrosoftFabricEventhouse;
-	'eventhouses.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		  }
+		| MicrosoftFabricLanded;
+	'eventhouses.create':
+		| MicrosoftFabricAccepted
+		| MicrosoftFabricEventhouse
+		| MicrosoftFabricLanded;
+	'eventhouses.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'eventhouses.get': MicrosoftFabricEventhouse;
 	'eventhouses.getDefinition':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricEventhouseDefinitionResponse;
+		| MicrosoftFabricEventhouseDefinitionResponse
+		| MicrosoftFabricLanded;
 	'eventhouses.list': MicrosoftFabricEventhouses;
-	'eventhouses.update': MicrosoftFabricEventhouse;
+	'eventhouses.update': MicrosoftFabricEventhouse | MicrosoftFabricLanded;
 	'eventhouses.updateDefinition':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
-	'eventstreams.create': MicrosoftFabricAccepted | MicrosoftFabricEventstream;
-	'eventstreams.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		  }
+		| MicrosoftFabricLanded;
+	'eventstreams.create':
+		| MicrosoftFabricAccepted
+		| MicrosoftFabricEventstream
+		| MicrosoftFabricLanded;
+	'eventstreams.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'eventstreams.get': MicrosoftFabricEventstream;
 	'eventstreams.getDefinition':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricEventstreamDefinitionResponse;
+		| MicrosoftFabricEventstreamDefinitionResponse
+		| MicrosoftFabricLanded;
 	'eventstreams.getTopology': MicrosoftFabricEventstreamTopologyResponse;
 	'eventstreams.getTopologyDestination': MicrosoftFabricDestinationResponseVariants;
 	'eventstreams.getTopologyDestinationConnection': MicrosoftFabricEndpointConnectionVariants;
 	'eventstreams.getTopologySource': MicrosoftFabricSourceResponseVariants;
 	'eventstreams.getTopologySourceConnection': MicrosoftFabricEndpointConnectionVariants;
 	'eventstreams.list': MicrosoftFabricEventstreams;
-	'eventstreams.pauseTopology': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'eventstreams.pauseTopologyDestination': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'eventstreams.pauseTopologySource': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'eventstreams.resumeTopology': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'eventstreams.resumeTopologyDestination': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'eventstreams.resumeTopologySource': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'eventstreams.update': MicrosoftFabricEventstream;
+	'eventstreams.pauseTopology':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'eventstreams.pauseTopologyDestination':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'eventstreams.pauseTopologySource':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'eventstreams.resumeTopology':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'eventstreams.resumeTopologyDestination':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'eventstreams.resumeTopologySource':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'eventstreams.update': MicrosoftFabricEventstream | MicrosoftFabricLanded;
 	'eventstreams.updateDefinition':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
-	'externalDataShareInvitations.accept': MicrosoftFabricAcceptExternalDataShareInvitationResponse;
+		  }
+		| MicrosoftFabricLanded;
+	'externalDataShareInvitations.accept':
+		| MicrosoftFabricAcceptExternalDataShareInvitationResponse
+		| MicrosoftFabricLanded;
 	'externalDataShareInvitations.get': MicrosoftFabricExternalDataShareInvitationDetails;
-	'externalDataShares.create': MicrosoftFabricExternalDataShare;
-	'externalDataShares.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+	'externalDataShares.create':
+		| MicrosoftFabricExternalDataShare
+		| MicrosoftFabricLanded;
+	'externalDataShares.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'externalDataShares.get': MicrosoftFabricExternalDataShare;
 	'externalDataShares.list': MicrosoftFabricExternalDataShares;
-	'externalDataShares.revoke': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'folders.create': MicrosoftFabricFolder;
-	'folders.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+	'externalDataShares.revoke':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'folders.create': MicrosoftFabricFolder | MicrosoftFabricLanded;
+	'folders.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'folders.get': MicrosoftFabricFolder;
 	'folders.list': MicrosoftFabricFolders;
-	'folders.move': MicrosoftFabricFolder;
-	'folders.update': MicrosoftFabricFolder;
-	'gateways.addRoleAssignment': MicrosoftFabricGatewayRoleAssignment;
+	'folders.move': MicrosoftFabricFolder | MicrosoftFabricLanded;
+	'folders.update': MicrosoftFabricFolder | MicrosoftFabricLanded;
+	'gateways.addRoleAssignment':
+		| MicrosoftFabricGatewayRoleAssignment
+		| MicrosoftFabricLanded;
 	'gateways.checkMemberStatus':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricGatewayStatusResponse;
+		| MicrosoftFabricGatewayStatusResponse
+		| MicrosoftFabricLanded;
 	'gateways.checkStatus':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricGatewayStatusResponse;
-	'gateways.create': MicrosoftFabricGatewayVariants;
-	'gateways.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'gateways.deleteMember': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'gateways.deleteRoleAssignment': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		| MicrosoftFabricGatewayStatusResponse
+		| MicrosoftFabricLanded;
+	'gateways.create': MicrosoftFabricGatewayVariants | MicrosoftFabricLanded;
+	'gateways.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'gateways.deleteMember':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'gateways.deleteRoleAssignment':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'gateways.get': MicrosoftFabricGatewayVariants;
 	'gateways.getRoleAssignment': MicrosoftFabricGatewayRoleAssignment;
 	'gateways.list': MicrosoftFabricListGatewaysResponse;
@@ -20786,61 +21154,91 @@ export type MicrosoftFabricOperationOutputs = {
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
+		  }
+		| MicrosoftFabricLanded;
 	'gateways.shutdown':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
-	'gateways.update': MicrosoftFabricGatewayVariants;
-	'gateways.updateMember': MicrosoftFabricOnPremisesGatewayMember;
-	'gateways.updateRoleAssignment': MicrosoftFabricGatewayRoleAssignment;
+		  }
+		| MicrosoftFabricLanded;
+	'gateways.update': MicrosoftFabricGatewayVariants | MicrosoftFabricLanded;
+	'gateways.updateMember':
+		| MicrosoftFabricOnPremisesGatewayMember
+		| MicrosoftFabricLanded;
+	'gateways.updateRoleAssignment':
+		| MicrosoftFabricGatewayRoleAssignment
+		| MicrosoftFabricLanded;
 	'git.commit':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
-	'git.connect': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'git.createWorkspaceRelation': MicrosoftFabricWorkspaceRelation;
-	'git.deleteWorkspaceRelation': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'git.disconnect': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		  }
+		| MicrosoftFabricLanded;
+	'git.connect':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'git.createWorkspaceRelation':
+		| MicrosoftFabricWorkspaceRelation
+		| MicrosoftFabricLanded;
+	'git.deleteWorkspaceRelation':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'git.disconnect':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'git.getConnection': MicrosoftFabricGitConnection;
 	'git.getConnectionSettings': MicrosoftFabricGitConnectionSettings;
 	'git.getMyCredentials': MicrosoftFabricGitCredentialsConfigurationResponseVariants;
 	'git.getStatus': MicrosoftFabricAccepted | MicrosoftFabricGitStatusResponse;
 	'git.initializeConnection':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricInitializeGitConnectionResponse;
+		| MicrosoftFabricInitializeGitConnectionResponse
+		| MicrosoftFabricLanded;
 	'git.listWorkspaceRelations': MicrosoftFabricWorkspaceRelations;
-	'git.updateConnectionSettings': MicrosoftFabricGitConnectionSettings;
+	'git.updateConnectionSettings':
+		| MicrosoftFabricGitConnectionSettings
+		| MicrosoftFabricLanded;
 	'git.updateFromRemote':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
-	'git.updateMyCredentials': MicrosoftFabricGitCredentialsConfigurationResponseVariants;
-	'graphModels.create': MicrosoftFabricAccepted | MicrosoftFabricGraphModel;
-	'graphModels.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'graphModels.executeQuery': FileOutput | MicrosoftFabricJsonValue;
+		  }
+		| MicrosoftFabricLanded;
+	'git.updateMyCredentials':
+		| MicrosoftFabricGitCredentialsConfigurationResponseVariants
+		| MicrosoftFabricLanded;
+	'graphModels.create':
+		| MicrosoftFabricAccepted
+		| MicrosoftFabricGraphModel
+		| MicrosoftFabricLanded;
+	'graphModels.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'graphModels.executeQuery':
+		| FileOutput
+		| MicrosoftFabricJsonValue
+		| MicrosoftFabricLanded;
 	'graphModels.get': MicrosoftFabricGraphModel;
 	'graphModels.getDefinition':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricGraphModelDefinitionResponse;
+		| MicrosoftFabricGraphModelDefinitionResponse
+		| MicrosoftFabricLanded;
 	'graphModels.getQueryableGraphType': MicrosoftFabricGraphType;
 	'graphModels.list': MicrosoftFabricGraphModels;
 	'graphModels.runOnDemandRefreshGraph':
@@ -20848,93 +21246,122 @@ export type MicrosoftFabricOperationOutputs = {
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
-	'graphModels.update': MicrosoftFabricGraphModel;
+		  }
+		| MicrosoftFabricLanded;
+	'graphModels.update': MicrosoftFabricGraphModel | MicrosoftFabricLanded;
 	'graphModels.updateDefinition':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
-	'graphQLApis.create': MicrosoftFabricAccepted | MicrosoftFabricGraphQLApi;
-	'graphQLApis.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		  }
+		| MicrosoftFabricLanded;
+	'graphQLApis.create':
+		| MicrosoftFabricAccepted
+		| MicrosoftFabricGraphQLApi
+		| MicrosoftFabricLanded;
+	'graphQLApis.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'graphQLApis.get': MicrosoftFabricGraphQLApi;
 	'graphQLApis.getDefinition':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricGraphQLApiDefinitionResponse;
+		| MicrosoftFabricGraphQLApiDefinitionResponse
+		| MicrosoftFabricLanded;
 	'graphQLApis.list': MicrosoftFabricGraphQLApis;
-	'graphQLApis.update': MicrosoftFabricGraphQLApi;
+	'graphQLApis.update': MicrosoftFabricGraphQLApi | MicrosoftFabricLanded;
 	'graphQLApis.updateDefinition':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
+		  }
+		| MicrosoftFabricLanded;
 	'graphQuerySets.create':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricGraphQuerySet;
-	'graphQuerySets.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		| MicrosoftFabricGraphQuerySet
+		| MicrosoftFabricLanded;
+	'graphQuerySets.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'graphQuerySets.get': MicrosoftFabricGraphQuerySet;
 	'graphQuerySets.getDefinition':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricGraphQuerySetDefinitionResponse;
+		| MicrosoftFabricGraphQuerySetDefinitionResponse
+		| MicrosoftFabricLanded;
 	'graphQuerySets.list': MicrosoftFabricGraphQuerySets;
-	'graphQuerySets.update': MicrosoftFabricGraphQuerySet;
+	'graphQuerySets.update': MicrosoftFabricGraphQuerySet | MicrosoftFabricLanded;
 	'graphQuerySets.updateDefinition':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
+		  }
+		| MicrosoftFabricLanded;
 	'items.assignIdentity':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricUpdateItemIdentityResponse;
+		| MicrosoftFabricUpdateItemIdentityResponse
+		| MicrosoftFabricLanded;
 	'items.bulkExportDefinitions':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricBulkExportItemDefinitionsResponse;
+		| MicrosoftFabricBulkExportItemDefinitionsResponse
+		| MicrosoftFabricLanded;
 	'items.bulkImportDefinitions':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricBulkImportItemDefinitionsResponse;
-	'items.bulkMove': MicrosoftFabricMovedItems;
-	'items.create': MicrosoftFabricAccepted | MicrosoftFabricCommonItem;
-	'items.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		| MicrosoftFabricBulkImportItemDefinitionsResponse
+		| MicrosoftFabricLanded;
+	'items.bulkMove': MicrosoftFabricMovedItems | MicrosoftFabricLanded;
+	'items.create':
+		| MicrosoftFabricAccepted
+		| MicrosoftFabricCommonItem
+		| MicrosoftFabricLanded;
+	'items.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'items.get': MicrosoftFabricCommonItem;
 	'items.getDefinition':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricItemDefinitionResponse;
+		| MicrosoftFabricItemDefinitionResponse
+		| MicrosoftFabricLanded;
 	'items.getDownstreamRelations': MicrosoftFabricRelationsResponse;
 	'items.getUpstreamRelations': MicrosoftFabricRelationsResponse;
 	'items.list': MicrosoftFabricPlatformItems;
 	'items.listConnections': MicrosoftFabricItemConnections;
-	'items.move': MicrosoftFabricMovedItems;
-	'items.update': MicrosoftFabricCommonItem;
+	'items.move': MicrosoftFabricMovedItems | MicrosoftFabricLanded;
+	'items.update': MicrosoftFabricCommonItem | MicrosoftFabricLanded;
 	'items.updateDefinition':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
-	'items.updateLogicalId': MicrosoftFabricLogicalIdResponse;
+		  }
+		| MicrosoftFabricLanded;
+	'items.updateLogicalId':
+		| MicrosoftFabricLogicalIdResponse
+		| MicrosoftFabricLanded;
 	'jobs.cancelInstance':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
-	'jobs.createSchedule': MicrosoftFabricItemSchedule;
-	'jobs.deleteSchedule': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		  }
+		| MicrosoftFabricLanded;
+	'jobs.createSchedule': MicrosoftFabricItemSchedule | MicrosoftFabricLanded;
+	'jobs.deleteSchedule':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'jobs.getInstance': MicrosoftFabricItemJobInstance;
 	'jobs.getSchedule': MicrosoftFabricItemSchedule;
 	'jobs.listInstances': MicrosoftFabricItemJobInstances;
@@ -20944,87 +21371,126 @@ export type MicrosoftFabricOperationOutputs = {
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
-	'jobs.updateSchedule': MicrosoftFabricItemSchedule;
-	'kqlDashboards.create': MicrosoftFabricAccepted | MicrosoftFabricKQLDashboard;
-	'kqlDashboards.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		  }
+		| MicrosoftFabricLanded;
+	'jobs.updateSchedule': MicrosoftFabricItemSchedule | MicrosoftFabricLanded;
+	'kqlDashboards.create':
+		| MicrosoftFabricAccepted
+		| MicrosoftFabricKQLDashboard
+		| MicrosoftFabricLanded;
+	'kqlDashboards.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'kqlDashboards.get': MicrosoftFabricKQLDashboard;
 	'kqlDashboards.getDefinition':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricKQLDashboardDefinitionResponse;
+		| MicrosoftFabricKQLDashboardDefinitionResponse
+		| MicrosoftFabricLanded;
 	'kqlDashboards.list': MicrosoftFabricKQLDashboards;
-	'kqlDashboards.update': MicrosoftFabricKQLDashboard;
+	'kqlDashboards.update': MicrosoftFabricKQLDashboard | MicrosoftFabricLanded;
 	'kqlDashboards.updateDefinition':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
-	'kqlDatabases.create': MicrosoftFabricAccepted | MicrosoftFabricKQLDatabase;
+		  }
+		| MicrosoftFabricLanded;
+	'kqlDatabases.create':
+		| MicrosoftFabricAccepted
+		| MicrosoftFabricKQLDatabase
+		| MicrosoftFabricLanded;
 	'kqlDatabases.createShortcut':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricTableShortcut;
-	'kqlDatabases.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'kqlDatabases.deleteShortcut': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		| MicrosoftFabricTableShortcut
+		| MicrosoftFabricLanded;
+	'kqlDatabases.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'kqlDatabases.deleteShortcut':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'kqlDatabases.get': MicrosoftFabricKQLDatabase;
 	'kqlDatabases.getDefinition':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricKQLDatabaseDefinitionResponse;
+		| MicrosoftFabricKQLDatabaseDefinitionResponse
+		| MicrosoftFabricLanded;
 	'kqlDatabases.getShortcut': MicrosoftFabricTableShortcut;
 	'kqlDatabases.list': MicrosoftFabricKQLDatabases;
 	'kqlDatabases.listShortcuts': MicrosoftFabricTableShortcuts;
-	'kqlDatabases.update': MicrosoftFabricKQLDatabase;
+	'kqlDatabases.update': MicrosoftFabricKQLDatabase | MicrosoftFabricLanded;
 	'kqlDatabases.updateDefinition':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
-	'kqlQuerysets.create': MicrosoftFabricAccepted | MicrosoftFabricKQLQueryset;
-	'kqlQuerysets.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		  }
+		| MicrosoftFabricLanded;
+	'kqlQuerysets.create':
+		| MicrosoftFabricAccepted
+		| MicrosoftFabricKQLQueryset
+		| MicrosoftFabricLanded;
+	'kqlQuerysets.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'kqlQuerysets.get': MicrosoftFabricKQLQueryset;
 	'kqlQuerysets.getDefinition':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricKQLQuerysetDefinitionResponse;
+		| MicrosoftFabricKQLQuerysetDefinitionResponse
+		| MicrosoftFabricLanded;
 	'kqlQuerysets.list': MicrosoftFabricKQLQuerysets;
-	'kqlQuerysets.update': MicrosoftFabricKQLQueryset;
+	'kqlQuerysets.update': MicrosoftFabricKQLQueryset | MicrosoftFabricLanded;
 	'kqlQuerysets.updateDefinition':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
-	'lakehouses.create': MicrosoftFabricAccepted | MicrosoftFabricLakehouse;
-	'lakehouses.createMlvExecutionDefinition': MicrosoftFabricMaterializedLakeViewExecutionDefinition;
-	'lakehouses.createRefreshMaterializedLakeViewsSchedule': MicrosoftFabricLakehouseRefreshMaterializedLakeViewsSchedule;
-	'lakehouses.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'lakehouses.deleteMlvExecutionDefinition': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'lakehouses.deleteRefreshMaterializedLakeViewsSchedule': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		  }
+		| MicrosoftFabricLanded;
+	'lakehouses.create':
+		| MicrosoftFabricAccepted
+		| MicrosoftFabricLakehouse
+		| MicrosoftFabricLanded;
+	'lakehouses.createMlvExecutionDefinition':
+		| MicrosoftFabricMaterializedLakeViewExecutionDefinition
+		| MicrosoftFabricLanded;
+	'lakehouses.createRefreshMaterializedLakeViewsSchedule':
+		| MicrosoftFabricLakehouseRefreshMaterializedLakeViewsSchedule
+		| MicrosoftFabricLanded;
+	'lakehouses.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'lakehouses.deleteMlvExecutionDefinition':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'lakehouses.deleteRefreshMaterializedLakeViewsSchedule':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'lakehouses.get': MicrosoftFabricLakehouse;
 	'lakehouses.getDefinition':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricLakehouseDefinitionResponse;
+		| MicrosoftFabricLakehouseDefinitionResponse
+		| MicrosoftFabricLanded;
 	'lakehouses.getLivySession': MicrosoftFabricLivySession;
 	'lakehouses.getMlvExecutionDefinition': MicrosoftFabricMaterializedLakeViewExecutionDefinition;
 	'lakehouses.list': MicrosoftFabricLakehouses;
@@ -21037,99 +21503,136 @@ export type MicrosoftFabricOperationOutputs = {
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
+		  }
+		| MicrosoftFabricLanded;
 	'lakehouses.loadTable':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
+		  }
+		| MicrosoftFabricLanded;
 	'lakehouses.publishSemanticViews':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricPublishSemanticViewResponse;
+		| MicrosoftFabricPublishSemanticViewResponse
+		| MicrosoftFabricLanded;
 	'lakehouses.runOnDemandRefreshMaterializedLakeViews':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
+		  }
+		| MicrosoftFabricLanded;
 	'lakehouses.runOnDemandTableMaintenance':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
-	'lakehouses.update': MicrosoftFabricLakehouse;
+		  }
+		| MicrosoftFabricLanded;
+	'lakehouses.update': MicrosoftFabricLakehouse | MicrosoftFabricLanded;
 	'lakehouses.updateDefinition':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricLakehouse;
-	'lakehouses.updateMlvExecutionDefinition': MicrosoftFabricMaterializedLakeViewExecutionDefinition;
-	'lakehouses.updateRefreshMaterializedLakeViewsSchedule': MicrosoftFabricLakehouseRefreshMaterializedLakeViewsSchedule;
-	'managedPrivateEndpoints.create': MicrosoftFabricManagedPrivateEndpoint;
-	'managedPrivateEndpoints.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		| MicrosoftFabricLakehouse
+		| MicrosoftFabricLanded;
+	'lakehouses.updateMlvExecutionDefinition':
+		| MicrosoftFabricMaterializedLakeViewExecutionDefinition
+		| MicrosoftFabricLanded;
+	'lakehouses.updateRefreshMaterializedLakeViewsSchedule':
+		| MicrosoftFabricLakehouseRefreshMaterializedLakeViewsSchedule
+		| MicrosoftFabricLanded;
+	'managedPrivateEndpoints.create':
+		| MicrosoftFabricManagedPrivateEndpoint
+		| MicrosoftFabricLanded;
+	'managedPrivateEndpoints.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'managedPrivateEndpoints.get': MicrosoftFabricManagedPrivateEndpoint;
 	'managedPrivateEndpoints.list': MicrosoftFabricManagedPrivateEndpoints;
-	'maps.create': MicrosoftFabricAccepted | MicrosoftFabricMap;
-	'maps.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+	'maps.create':
+		| MicrosoftFabricAccepted
+		| MicrosoftFabricMap
+		| MicrosoftFabricLanded;
+	'maps.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'maps.get': MicrosoftFabricMap;
 	'maps.getDefinition':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricMapDefinitionResponse;
+		| MicrosoftFabricMapDefinitionResponse
+		| MicrosoftFabricLanded;
 	'maps.list': MicrosoftFabricMaps;
-	'maps.update': MicrosoftFabricMap;
+	'maps.update': MicrosoftFabricMap | MicrosoftFabricLanded;
 	'maps.updateDefinition':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
-	'microsoftIq.amIInScope': MicrosoftFabricAmIInScopeResponse;
-	'microsoftIq.retrieve': MicrosoftFabricRetrieveResponse;
+		  }
+		| MicrosoftFabricLanded;
+	'microsoftIq.amIInScope':
+		| MicrosoftFabricAmIInScopeResponse
+		| MicrosoftFabricLanded;
+	'microsoftIq.retrieve':
+		| MicrosoftFabricRetrieveResponse
+		| MicrosoftFabricLanded;
 	'mirroredAzureDatabricksCatalogs.create':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricMirroredAzureDatabricksCatalog;
-	'mirroredAzureDatabricksCatalogs.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		| MicrosoftFabricMirroredAzureDatabricksCatalog
+		| MicrosoftFabricLanded;
+	'mirroredAzureDatabricksCatalogs.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'mirroredAzureDatabricksCatalogs.discoverCatalogs': MicrosoftFabricDatabricksCatalogs;
 	'mirroredAzureDatabricksCatalogs.discoverSchemas': MicrosoftFabricDatabricksSchemas;
 	'mirroredAzureDatabricksCatalogs.discoverTables': MicrosoftFabricDatabricksTables;
 	'mirroredAzureDatabricksCatalogs.get': MicrosoftFabricMirroredAzureDatabricksCatalog;
 	'mirroredAzureDatabricksCatalogs.getDefinition':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricMirroredAzureDatabricksCatalogDefinitionResponse;
+		| MicrosoftFabricMirroredAzureDatabricksCatalogDefinitionResponse
+		| MicrosoftFabricLanded;
 	'mirroredAzureDatabricksCatalogs.list': MicrosoftFabricMirroredAzureDatabricksCatalogs;
 	'mirroredAzureDatabricksCatalogs.refreshCatalogMetadata':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
-	'mirroredAzureDatabricksCatalogs.update': MicrosoftFabricMirroredAzureDatabricksCatalog;
+		  }
+		| MicrosoftFabricLanded;
+	'mirroredAzureDatabricksCatalogs.update':
+		| MicrosoftFabricMirroredAzureDatabricksCatalog
+		| MicrosoftFabricLanded;
 	'mirroredAzureDatabricksCatalogs.updateDefinition':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
+		  }
+		| MicrosoftFabricLanded;
 	'mirroredCatalogs.create':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricMirroredCatalog;
-	'mirroredCatalogs.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		| MicrosoftFabricMirroredCatalog
+		| MicrosoftFabricLanded;
+	'mirroredCatalogs.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'mirroredCatalogs.get': MicrosoftFabricMirroredCatalog;
 	'mirroredCatalogs.getDefinition':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricMirroredCatalogDefinitionResponse;
+		| MicrosoftFabricMirroredCatalogDefinitionResponse
+		| MicrosoftFabricLanded;
 	'mirroredCatalogs.getMirroringStatus': MicrosoftFabricMirroringStatusResponse;
 	'mirroredCatalogs.list': MicrosoftFabricMirroredCatalogs;
 	'mirroredCatalogs.listScopes': MicrosoftFabricScopesResponse;
@@ -21140,73 +21643,106 @@ export type MicrosoftFabricOperationOutputs = {
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
-	'mirroredCatalogs.update': MicrosoftFabricMirroredCatalog;
+		  }
+		| MicrosoftFabricLanded;
+	'mirroredCatalogs.update':
+		| MicrosoftFabricMirroredCatalog
+		| MicrosoftFabricLanded;
 	'mirroredCatalogs.updateDefinition':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
-	'mirroredDatabases.create': MicrosoftFabricMirroredDatabase;
-	'mirroredDatabases.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		  }
+		| MicrosoftFabricLanded;
+	'mirroredDatabases.create':
+		| MicrosoftFabricMirroredDatabase
+		| MicrosoftFabricLanded;
+	'mirroredDatabases.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'mirroredDatabases.get': MicrosoftFabricMirroredDatabase;
 	'mirroredDatabases.getDefinition':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricMirroredDatabaseDefinitionResponse;
-	'mirroredDatabases.getMirroringStatus': MicrosoftFabricMirroredDatabaseMirroringStatusResponse;
-	'mirroredDatabases.getTablesMirroringStatus': MicrosoftFabricMirroredDatabaseTablesMirroringStatusResponse;
+		| MicrosoftFabricMirroredDatabaseDefinitionResponse
+		| MicrosoftFabricLanded;
+	'mirroredDatabases.getMirroringStatus':
+		| MicrosoftFabricMirroredDatabaseMirroringStatusResponse
+		| MicrosoftFabricLanded;
+	'mirroredDatabases.getTablesMirroringStatus':
+		| MicrosoftFabricMirroredDatabaseTablesMirroringStatusResponse
+		| MicrosoftFabricLanded;
 	'mirroredDatabases.list': MicrosoftFabricMirroredDatabases;
-	'mirroredDatabases.startMirroring': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'mirroredDatabases.stopMirroring': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'mirroredDatabases.update': MicrosoftFabricMirroredDatabase;
+	'mirroredDatabases.startMirroring':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'mirroredDatabases.stopMirroring':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'mirroredDatabases.update':
+		| MicrosoftFabricMirroredDatabase
+		| MicrosoftFabricLanded;
 	'mirroredDatabases.updateDefinition':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
+		  }
+		| MicrosoftFabricLanded;
 	'mirroredWarehouses.list': MicrosoftFabricMirroredWarehouses;
-	'mlExperiments.create': MicrosoftFabricAccepted | MicrosoftFabricMLExperiment;
-	'mlExperiments.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+	'mlExperiments.create':
+		| MicrosoftFabricAccepted
+		| MicrosoftFabricMLExperiment
+		| MicrosoftFabricLanded;
+	'mlExperiments.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'mlExperiments.get': MicrosoftFabricMLExperiment;
 	'mlExperiments.list': MicrosoftFabricMLExperiments;
-	'mlExperiments.update': MicrosoftFabricMLExperiment;
+	'mlExperiments.update': MicrosoftFabricMLExperiment | MicrosoftFabricLanded;
 	'mlModels.activateEndpointVersion':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
-	'mlModels.create': MicrosoftFabricAccepted | MicrosoftFabricMLModel;
+		  }
+		| MicrosoftFabricLanded;
+	'mlModels.create':
+		| MicrosoftFabricAccepted
+		| MicrosoftFabricMLModel
+		| MicrosoftFabricLanded;
 	'mlModels.deactivateAllEndpointVersions':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
+		  }
+		| MicrosoftFabricLanded;
 	'mlModels.deactivateEndpointVersion':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
-	'mlModels.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		  }
+		| MicrosoftFabricLanded;
+	'mlModels.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'mlModels.get': MicrosoftFabricMLModel;
 	'mlModels.getEndpoint': MicrosoftFabricMLModelEndpoint;
 	'mlModels.getEndpointVersion': MicrosoftFabricMLModelEndpointVersionInfo;
@@ -21214,66 +21750,96 @@ export type MicrosoftFabricOperationOutputs = {
 	'mlModels.listEndpointVersions': MicrosoftFabricMLModelEndpointVersions;
 	'mlModels.scoreEndpoint':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricScoreDataResponse;
+		| MicrosoftFabricScoreDataResponse
+		| MicrosoftFabricLanded;
 	'mlModels.scoreEndpointVersion':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricScoreDataResponse;
-	'mlModels.update': MicrosoftFabricMLModel;
-	'mlModels.updateEndpoint': MicrosoftFabricMLModelEndpoint;
-	'mlModels.updateEndpointVersion': MicrosoftFabricMLModelEndpointVersionInfo;
-	'monitoring.create': MicrosoftFabricAccepted | MicrosoftFabricMonitoring;
-	'monitoring.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'monitoring.disableDataCollection': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'monitoring.enableDataCollection': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		| MicrosoftFabricScoreDataResponse
+		| MicrosoftFabricLanded;
+	'mlModels.update': MicrosoftFabricMLModel | MicrosoftFabricLanded;
+	'mlModels.updateEndpoint':
+		| MicrosoftFabricMLModelEndpoint
+		| MicrosoftFabricLanded;
+	'mlModels.updateEndpointVersion':
+		| MicrosoftFabricMLModelEndpointVersionInfo
+		| MicrosoftFabricLanded;
+	'monitoring.create':
+		| MicrosoftFabricAccepted
+		| MicrosoftFabricMonitoring
+		| MicrosoftFabricLanded;
+	'monitoring.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'monitoring.disableDataCollection':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'monitoring.enableDataCollection':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'monitoring.get': MicrosoftFabricMonitoring;
 	'monitoring.getDefinition':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricMonitoringDefinitionResponse;
+		| MicrosoftFabricMonitoringDefinitionResponse
+		| MicrosoftFabricLanded;
 	'monitoring.listItems': MicrosoftFabricMonitoringItems;
-	'monitoring.update': MicrosoftFabricMonitoring;
+	'monitoring.update': MicrosoftFabricMonitoring | MicrosoftFabricLanded;
 	'monitoring.updateDefinition':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
+		  }
+		| MicrosoftFabricLanded;
 	'mountedDataFactories.create':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricMountedDataFactory;
-	'mountedDataFactories.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		| MicrosoftFabricMountedDataFactory
+		| MicrosoftFabricLanded;
+	'mountedDataFactories.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'mountedDataFactories.get': MicrosoftFabricMountedDataFactory;
 	'mountedDataFactories.getDefinition':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricMountedDataFactoryDefinitionResponse;
+		| MicrosoftFabricMountedDataFactoryDefinitionResponse
+		| MicrosoftFabricLanded;
 	'mountedDataFactories.list': MicrosoftFabricMountedDataFactories;
-	'mountedDataFactories.update': MicrosoftFabricMountedDataFactory;
+	'mountedDataFactories.update':
+		| MicrosoftFabricMountedDataFactory
+		| MicrosoftFabricLanded;
 	'mountedDataFactories.updateDefinition':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
-	'notebooks.create': MicrosoftFabricAccepted | MicrosoftFabricNotebook;
-	'notebooks.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		  }
+		| MicrosoftFabricLanded;
+	'notebooks.create':
+		| MicrosoftFabricAccepted
+		| MicrosoftFabricNotebook
+		| MicrosoftFabricLanded;
+	'notebooks.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'notebooks.get': MicrosoftFabricNotebook;
 	'notebooks.getDefinition':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricNotebookDefinitionResponse;
+		| MicrosoftFabricNotebookDefinitionResponse
+		| MicrosoftFabricLanded;
 	'notebooks.getJobInstance': MicrosoftFabricNotebookJobInstance;
 	'notebooks.getLivySession': MicrosoftFabricLivySession;
 	'notebooks.list': MicrosoftFabricNotebooks;
@@ -21283,52 +21849,76 @@ export type MicrosoftFabricOperationOutputs = {
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
-	'notebooks.update': MicrosoftFabricNotebook;
+		  }
+		| MicrosoftFabricLanded;
+	'notebooks.update': MicrosoftFabricNotebook | MicrosoftFabricLanded;
 	'notebooks.updateDefinition':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
-	'oneLakeLifecyclePolicy.export': MicrosoftFabricOneLakeWorkspaceLifecyclePolicyResponse;
-	'oneLakeLifecyclePolicy.import': MicrosoftFabricOneLakeWorkspaceLifecyclePolicyResponse;
+		  }
+		| MicrosoftFabricLanded;
+	'oneLakeLifecyclePolicy.export':
+		| MicrosoftFabricOneLakeWorkspaceLifecyclePolicyResponse
+		| MicrosoftFabricLanded;
+	'oneLakeLifecyclePolicy.import':
+		| MicrosoftFabricOneLakeWorkspaceLifecyclePolicyResponse
+		| MicrosoftFabricLanded;
 	'oneLakeSettings.get': MicrosoftFabricGetOneLakeSettingsResponse;
-	'oneLakeSettings.modifyAccessTimeTracking': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'oneLakeSettings.modifyDefaultTier': MicrosoftFabricModifyOneLakeWorkspaceDefaultTierResponse;
+	'oneLakeSettings.modifyAccessTimeTracking':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'oneLakeSettings.modifyDefaultTier':
+		| MicrosoftFabricModifyOneLakeWorkspaceDefaultTierResponse
+		| MicrosoftFabricLanded;
 	'oneLakeSettings.modifyDiagnostics':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
-	'oneLakeSettings.modifyFileSoftDelete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'oneLakeSettings.modifyImmutabilityPolicy': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'ontologies.create': MicrosoftFabricAccepted | MicrosoftFabricOntology;
+		  }
+		| MicrosoftFabricLanded;
+	'oneLakeSettings.modifyFileSoftDelete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'oneLakeSettings.modifyImmutabilityPolicy':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'ontologies.create':
+		| MicrosoftFabricAccepted
+		| MicrosoftFabricOntology
+		| MicrosoftFabricLanded;
 	'ontologies.createVersion':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricItemVersion;
-	'ontologies.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'ontologies.deleteVersion': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		| MicrosoftFabricItemVersion
+		| MicrosoftFabricLanded;
+	'ontologies.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'ontologies.deleteVersion':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'ontologies.get': MicrosoftFabricOntology;
 	'ontologies.getDefinition':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricOntologyDefinitionResponse;
+		| MicrosoftFabricOntologyDefinitionResponse
+		| MicrosoftFabricLanded;
 	'ontologies.getVersion': MicrosoftFabricItemVersion;
 	'ontologies.list': MicrosoftFabricOntologies;
 	'ontologies.listVersions': MicrosoftFabricItemVersions;
@@ -21337,296 +21927,417 @@ export type MicrosoftFabricOperationOutputs = {
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
-	'ontologies.update': MicrosoftFabricOntology;
+		  }
+		| MicrosoftFabricLanded;
+	'ontologies.update': MicrosoftFabricOntology | MicrosoftFabricLanded;
 	'ontologies.updateDefinition':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
-	'ontologies.updateVersion': MicrosoftFabricItemVersion;
+		  }
+		| MicrosoftFabricLanded;
+	'ontologies.updateVersion':
+		| MicrosoftFabricItemVersion
+		| MicrosoftFabricLanded;
 	'operations.getResult': FileOutput | MicrosoftFabricJsonValue;
 	'operations.getState': MicrosoftFabricOperationState;
 	'operationsAgents.create':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricOperationsAgent;
-	'operationsAgents.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		| MicrosoftFabricOperationsAgent
+		| MicrosoftFabricLanded;
+	'operationsAgents.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'operationsAgents.get': MicrosoftFabricOperationsAgent;
 	'operationsAgents.getDefinition':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricOperationsAgentDefinitionResponse;
+		| MicrosoftFabricOperationsAgentDefinitionResponse
+		| MicrosoftFabricLanded;
 	'operationsAgents.list': MicrosoftFabricOperationsAgents;
-	'operationsAgents.update': MicrosoftFabricOperationsAgent;
+	'operationsAgents.update':
+		| MicrosoftFabricOperationsAgent
+		| MicrosoftFabricLanded;
 	'operationsAgents.updateDefinition':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
+		  }
+		| MicrosoftFabricLanded;
 	'orgAppAudiences.create':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricOrgAppAudience;
-	'orgAppAudiences.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		| MicrosoftFabricOrgAppAudience
+		| MicrosoftFabricLanded;
+	'orgAppAudiences.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'orgAppAudiences.get': MicrosoftFabricOrgAppAudience;
 	'orgAppAudiences.getDefinition':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricOrgAppAudienceDefinitionResponse;
+		| MicrosoftFabricOrgAppAudienceDefinitionResponse
+		| MicrosoftFabricLanded;
 	'orgAppAudiences.list': MicrosoftFabricOrgAppAudiences;
-	'orgAppAudiences.update': MicrosoftFabricOrgAppAudience;
+	'orgAppAudiences.update':
+		| MicrosoftFabricOrgAppAudience
+		| MicrosoftFabricLanded;
 	'orgAppAudiences.updateDefinition':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
-	'orgApps.create': MicrosoftFabricAccepted | MicrosoftFabricOrgApp;
-	'orgApps.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		  }
+		| MicrosoftFabricLanded;
+	'orgApps.create':
+		| MicrosoftFabricAccepted
+		| MicrosoftFabricOrgApp
+		| MicrosoftFabricLanded;
+	'orgApps.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'orgApps.get': MicrosoftFabricOrgApp;
 	'orgApps.getDefinition':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricOrgAppDefinitionResponse;
+		| MicrosoftFabricOrgAppDefinitionResponse
+		| MicrosoftFabricLanded;
 	'orgApps.list': MicrosoftFabricOrgApps;
-	'orgApps.update': MicrosoftFabricOrgApp;
+	'orgApps.update': MicrosoftFabricOrgApp | MicrosoftFabricLanded;
 	'orgApps.updateDefinition':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
+		  }
+		| MicrosoftFabricLanded;
 	'paginatedReports.create':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricPaginatedReport;
-	'paginatedReports.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		| MicrosoftFabricPaginatedReport
+		| MicrosoftFabricLanded;
+	'paginatedReports.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'paginatedReports.get': MicrosoftFabricPaginatedReport;
 	'paginatedReports.getDefinition':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricPaginatedReportDefinitionResponse;
+		| MicrosoftFabricPaginatedReportDefinitionResponse
+		| MicrosoftFabricLanded;
 	'paginatedReports.list': MicrosoftFabricPaginatedReports;
-	'paginatedReports.update': MicrosoftFabricPaginatedReport;
+	'paginatedReports.update':
+		| MicrosoftFabricPaginatedReport
+		| MicrosoftFabricLanded;
 	'paginatedReports.updateDefinition':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
-	'plans.create': MicrosoftFabricAccepted | MicrosoftFabricPlan;
-	'plans.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		  }
+		| MicrosoftFabricLanded;
+	'plans.create':
+		| MicrosoftFabricAccepted
+		| MicrosoftFabricPlan
+		| MicrosoftFabricLanded;
+	'plans.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'plans.get': MicrosoftFabricPlan;
 	'plans.getDefinition':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricPlanDefinitionResponse;
+		| MicrosoftFabricPlanDefinitionResponse
+		| MicrosoftFabricLanded;
 	'plans.list': MicrosoftFabricPlans;
-	'plans.update': MicrosoftFabricPlan;
+	'plans.update': MicrosoftFabricPlan | MicrosoftFabricLanded;
 	'plans.updateDefinition':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
-	'playbooks.addSectionRoleAssignment': MicrosoftFabricSectionRoleAssignment;
-	'playbooks.create': MicrosoftFabricAccepted | MicrosoftFabricPlaybook;
-	'playbooks.createOrUpdateContext': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'playbooks.createOrUpdateGroup': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'playbooks.createOrUpdateSection': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'playbooks.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'playbooks.deleteContext': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'playbooks.deleteGroup': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'playbooks.deleteSection': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'playbooks.deleteSectionRoleAssignment': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		  }
+		| MicrosoftFabricLanded;
+	'playbooks.addSectionRoleAssignment':
+		| MicrosoftFabricSectionRoleAssignment
+		| MicrosoftFabricLanded;
+	'playbooks.create':
+		| MicrosoftFabricAccepted
+		| MicrosoftFabricPlaybook
+		| MicrosoftFabricLanded;
+	'playbooks.createOrUpdateContext':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'playbooks.createOrUpdateGroup':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'playbooks.createOrUpdateSection':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'playbooks.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'playbooks.deleteContext':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'playbooks.deleteGroup':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'playbooks.deleteSection':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'playbooks.deleteSectionRoleAssignment':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'playbooks.get': MicrosoftFabricPlaybook;
 	'playbooks.getContext': MicrosoftFabricContext;
 	'playbooks.getContextContent': FileOutput;
 	'playbooks.getDefinition':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricPlaybookDefinitionResponse;
+		| MicrosoftFabricPlaybookDefinitionResponse
+		| MicrosoftFabricLanded;
 	'playbooks.getGroup': MicrosoftFabricGetSectionResourceResponse;
 	'playbooks.getSection': MicrosoftFabricGetSectionResourceResponse;
 	'playbooks.getUserPreference': MicrosoftFabricUserPreference;
 	'playbooks.list': MicrosoftFabricPlaybooks;
 	'playbooks.listGroups': MicrosoftFabricGetContextRootResponse;
 	'playbooks.listSectionRoleAssignments': MicrosoftFabricSectionRoleAssignmentList;
-	'playbooks.update': MicrosoftFabricPlaybook;
-	'playbooks.updateContext': MicrosoftFabricContext;
+	'playbooks.update': MicrosoftFabricPlaybook | MicrosoftFabricLanded;
+	'playbooks.updateContext': MicrosoftFabricContext | MicrosoftFabricLanded;
 	'playbooks.updateDefinition':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
-	'playbooks.updateSectionRoleAssignment': MicrosoftFabricSectionRoleAssignment;
-	'playbooks.updateUserPreference': MicrosoftFabricUserPreference;
-	'policySets.activate': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'policySets.create': MicrosoftFabricAccepted | MicrosoftFabricPolicySet;
+		  }
+		| MicrosoftFabricLanded;
+	'playbooks.updateSectionRoleAssignment':
+		| MicrosoftFabricSectionRoleAssignment
+		| MicrosoftFabricLanded;
+	'playbooks.updateUserPreference':
+		| MicrosoftFabricUserPreference
+		| MicrosoftFabricLanded;
+	'policySets.activate':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'policySets.create':
+		| MicrosoftFabricAccepted
+		| MicrosoftFabricPolicySet
+		| MicrosoftFabricLanded;
 	'policySets.createPolicyRule':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricPolicyRule;
-	'policySets.deactivate': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'policySets.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'policySets.deletePolicyRule': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		| MicrosoftFabricPolicyRule
+		| MicrosoftFabricLanded;
+	'policySets.deactivate':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'policySets.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'policySets.deletePolicyRule':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'policySets.get': MicrosoftFabricPolicySet;
 	'policySets.getActiveForCapacity': MicrosoftFabricActivePolicySetResponse;
 	'policySets.getDefinition':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricPolicySetDefinitionResponse;
+		| MicrosoftFabricPolicySetDefinitionResponse
+		| MicrosoftFabricLanded;
 	'policySets.getPolicyRule': MicrosoftFabricPolicyRule;
 	'policySets.list': MicrosoftFabricPolicySets;
 	'policySets.listPolicyRules': MicrosoftFabricPolicyRules;
 	'policySets.replacePolicyRulesByPolicy':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricPolicyRules;
-	'policySets.update': MicrosoftFabricPolicySet;
+		| MicrosoftFabricPolicyRules
+		| MicrosoftFabricLanded;
+	'policySets.update': MicrosoftFabricPolicySet | MicrosoftFabricLanded;
 	'policySets.updateDefinition':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
-	'policySets.updatePolicyRule': MicrosoftFabricPolicyRule;
+		  }
+		| MicrosoftFabricLanded;
+	'policySets.updatePolicyRule':
+		| MicrosoftFabricPolicyRule
+		| MicrosoftFabricLanded;
 	'postgreSqlDatabases.create':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricPostgreSQLDatabase;
-	'postgreSqlDatabases.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		| MicrosoftFabricPostgreSQLDatabase
+		| MicrosoftFabricLanded;
+	'postgreSqlDatabases.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'postgreSqlDatabases.get': MicrosoftFabricPostgreSQLDatabase;
 	'postgreSqlDatabases.getDefinition':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricPostgreSQLDatabaseDefinitionResponse;
+		| MicrosoftFabricPostgreSQLDatabaseDefinitionResponse
+		| MicrosoftFabricLanded;
 	'postgreSqlDatabases.list': MicrosoftFabricPostgreSQLDatabases;
-	'postgreSqlDatabases.update': MicrosoftFabricPostgreSQLDatabase;
+	'postgreSqlDatabases.update':
+		| MicrosoftFabricPostgreSQLDatabase
+		| MicrosoftFabricLanded;
 	'postgreSqlDatabases.updateDefinition':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
-	'realTimeIntelligence.nlToKql': MicrosoftFabricNlToKqlResponse;
-	'recoverableItems.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		  }
+		| MicrosoftFabricLanded;
+	'realTimeIntelligence.nlToKql':
+		| MicrosoftFabricNlToKqlResponse
+		| MicrosoftFabricLanded;
+	'recoverableItems.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'recoverableItems.list': MicrosoftFabricRecoverableItems;
 	'recoverableItems.recover':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricPlatformItems;
-	'reflexes.create': MicrosoftFabricAccepted | MicrosoftFabricReflex;
-	'reflexes.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		| MicrosoftFabricPlatformItems
+		| MicrosoftFabricLanded;
+	'reflexes.create':
+		| MicrosoftFabricAccepted
+		| MicrosoftFabricReflex
+		| MicrosoftFabricLanded;
+	'reflexes.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'reflexes.get': MicrosoftFabricReflex;
 	'reflexes.getDefinition':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricReflexDefinitionResponse;
+		| MicrosoftFabricReflexDefinitionResponse
+		| MicrosoftFabricLanded;
 	'reflexes.list': MicrosoftFabricReflexes;
-	'reflexes.queryActivations': MicrosoftFabricQueryActivationsResponse;
-	'reflexes.update': MicrosoftFabricReflex;
+	'reflexes.queryActivations':
+		| MicrosoftFabricQueryActivationsResponse
+		| MicrosoftFabricLanded;
+	'reflexes.update': MicrosoftFabricReflex | MicrosoftFabricLanded;
 	'reflexes.updateDefinition':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
-	'reports.create': MicrosoftFabricAccepted | MicrosoftFabricReport;
-	'reports.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		  }
+		| MicrosoftFabricLanded;
+	'reports.create':
+		| MicrosoftFabricAccepted
+		| MicrosoftFabricReport
+		| MicrosoftFabricLanded;
+	'reports.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'reports.get': MicrosoftFabricReport;
 	'reports.getDefinition':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricReportDefinitionResponse;
+		| MicrosoftFabricReportDefinitionResponse
+		| MicrosoftFabricLanded;
 	'reports.list': MicrosoftFabricReports;
-	'reports.update': MicrosoftFabricReport;
+	'reports.update': MicrosoftFabricReport | MicrosoftFabricLanded;
 	'reports.updateDefinition':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
-	'semanticModels.bindConnection': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		  }
+		| MicrosoftFabricLanded;
+	'semanticModels.bindConnection':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'semanticModels.create':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricSemanticModel;
-	'semanticModels.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		| MicrosoftFabricSemanticModel
+		| MicrosoftFabricLanded;
+	'semanticModels.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'semanticModels.get': MicrosoftFabricSemanticModel;
 	'semanticModels.getDefinition':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricSemanticModelDefinitionResponse;
+		| MicrosoftFabricSemanticModelDefinitionResponse
+		| MicrosoftFabricLanded;
 	'semanticModels.list': MicrosoftFabricSemanticModels;
-	'semanticModels.update': MicrosoftFabricSemanticModel;
+	'semanticModels.update': MicrosoftFabricSemanticModel | MicrosoftFabricLanded;
 	'semanticModels.updateDefinition':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
+		  }
+		| MicrosoftFabricLanded;
 	'shareSubscriptions.create':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricShareSubscription;
-	'shareSubscriptions.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		| MicrosoftFabricShareSubscription
+		| MicrosoftFabricLanded;
+	'shareSubscriptions.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'shareSubscriptions.get': MicrosoftFabricShareSubscription;
 	'shareSubscriptions.list': MicrosoftFabricShareSubscriptions;
 	'shareSubscriptions.listAssets': MicrosoftFabricProvisionedShareAssets;
@@ -21636,66 +22347,91 @@ export type MicrosoftFabricOperationOutputs = {
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
-	'shareSubscriptions.update': MicrosoftFabricShareSubscription;
-	'shares.bulkAddAssets': MicrosoftFabricAccepted | MicrosoftFabricShareAssets;
+		  }
+		| MicrosoftFabricLanded;
+	'shareSubscriptions.update':
+		| MicrosoftFabricShareSubscription
+		| MicrosoftFabricLanded;
+	'shares.bulkAddAssets':
+		| MicrosoftFabricAccepted
+		| MicrosoftFabricShareAssets
+		| MicrosoftFabricLanded;
 	'shares.bulkAddPolicies':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricSharePolicies;
+		| MicrosoftFabricSharePolicies
+		| MicrosoftFabricLanded;
 	'shares.bulkAddRecipients':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricShareRecipients;
+		| MicrosoftFabricShareRecipients
+		| MicrosoftFabricLanded;
 	'shares.bulkRemoveAssets':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
+		  }
+		| MicrosoftFabricLanded;
 	'shares.bulkRemovePolicies':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
+		  }
+		| MicrosoftFabricLanded;
 	'shares.bulkRemoveRecipients':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
-	'shares.create': MicrosoftFabricAccepted | MicrosoftFabricShare;
-	'shares.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		  }
+		| MicrosoftFabricLanded;
+	'shares.create':
+		| MicrosoftFabricAccepted
+		| MicrosoftFabricShare
+		| MicrosoftFabricLanded;
+	'shares.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'shares.get': MicrosoftFabricShare;
 	'shares.getDefinition':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricShareDefinitionResponse;
-	'shares.initialize': MicrosoftFabricAccepted | MicrosoftFabricShare;
+		| MicrosoftFabricShareDefinitionResponse
+		| MicrosoftFabricLanded;
+	'shares.initialize':
+		| MicrosoftFabricAccepted
+		| MicrosoftFabricShare
+		| MicrosoftFabricLanded;
 	'shares.list': MicrosoftFabricShares;
 	'shares.listAssets': MicrosoftFabricShareAssets;
 	'shares.listPolicies': MicrosoftFabricSharePolicies;
 	'shares.listRecipients': MicrosoftFabricShareRecipients;
 	'shares.preview': MicrosoftFabricSharePreview;
-	'shares.update': MicrosoftFabricShare;
+	'shares.update': MicrosoftFabricShare | MicrosoftFabricLanded;
 	'shares.updateDefinition':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
+		  }
+		| MicrosoftFabricLanded;
 	'shares.updatePolicies':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricSharePolicyVariants;
-	'shortcuts.create': MicrosoftFabricShortcut;
+		| MicrosoftFabricSharePolicyVariants
+		| MicrosoftFabricLanded;
+	'shortcuts.create': MicrosoftFabricShortcut | MicrosoftFabricLanded;
 	'shortcuts.createMany':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricBulkCreateShortcutResponse;
-	'shortcuts.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		| MicrosoftFabricBulkCreateShortcutResponse
+		| MicrosoftFabricLanded;
+	'shortcuts.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'shortcuts.get': MicrosoftFabricShortcut;
 	'shortcuts.list': MicrosoftFabricShortcuts;
 	'shortcuts.resetCache':
@@ -21703,36 +22439,52 @@ export type MicrosoftFabricOperationOutputs = {
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
+		  }
+		| MicrosoftFabricLanded;
 	'snowflakeDatabases.create':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricSnowflakeDatabase;
-	'snowflakeDatabases.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		| MicrosoftFabricSnowflakeDatabase
+		| MicrosoftFabricLanded;
+	'snowflakeDatabases.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'snowflakeDatabases.get': MicrosoftFabricSnowflakeDatabase;
 	'snowflakeDatabases.getDefinition':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricSnowflakeDatabaseDefinitionResponse;
+		| MicrosoftFabricSnowflakeDatabaseDefinitionResponse
+		| MicrosoftFabricLanded;
 	'snowflakeDatabases.list': MicrosoftFabricSnowflakeDatabases;
-	'snowflakeDatabases.update': MicrosoftFabricSnowflakeDatabase;
+	'snowflakeDatabases.update':
+		| MicrosoftFabricSnowflakeDatabase
+		| MicrosoftFabricLanded;
 	'snowflakeDatabases.updateDefinition':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
-	'spark.createCapacityCustomPool': MicrosoftFabricCustomPool;
-	'spark.createWorkspaceCustomPool': MicrosoftFabricCustomPool;
-	'spark.deleteCapacityCustomPool': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'spark.deleteWorkspaceCustomPool': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		  }
+		| MicrosoftFabricLanded;
+	'spark.createCapacityCustomPool':
+		| MicrosoftFabricCustomPool
+		| MicrosoftFabricLanded;
+	'spark.createWorkspaceCustomPool':
+		| MicrosoftFabricCustomPool
+		| MicrosoftFabricLanded;
+	'spark.deleteCapacityCustomPool':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'spark.deleteWorkspaceCustomPool':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'spark.getCapacityCustomPool': MicrosoftFabricCustomPool;
 	'spark.getCapacitySettings': MicrosoftFabricCapacitySparkSettings;
 	'spark.getWorkspaceCustomPool': MicrosoftFabricCustomPool;
@@ -21740,21 +22492,33 @@ export type MicrosoftFabricOperationOutputs = {
 	'spark.listCapacityCustomPools': MicrosoftFabricCustomPools;
 	'spark.listLivySessions': MicrosoftFabricLivySessions;
 	'spark.listWorkspaceCustomPools': MicrosoftFabricCustomPools;
-	'spark.updateCapacityCustomPool': MicrosoftFabricCustomPool;
-	'spark.updateCapacitySettings': MicrosoftFabricCapacitySparkSettings;
-	'spark.updateWorkspaceCustomPool': MicrosoftFabricCustomPool;
-	'spark.updateWorkspaceSettings': MicrosoftFabricWorkspaceSparkSettings;
+	'spark.updateCapacityCustomPool':
+		| MicrosoftFabricCustomPool
+		| MicrosoftFabricLanded;
+	'spark.updateCapacitySettings':
+		| MicrosoftFabricCapacitySparkSettings
+		| MicrosoftFabricLanded;
+	'spark.updateWorkspaceCustomPool':
+		| MicrosoftFabricCustomPool
+		| MicrosoftFabricLanded;
+	'spark.updateWorkspaceSettings':
+		| MicrosoftFabricWorkspaceSparkSettings
+		| MicrosoftFabricLanded;
 	'sparkJobDefinitions.create':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricSparkJobDefinition;
-	'sparkJobDefinitions.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		| MicrosoftFabricSparkJobDefinition
+		| MicrosoftFabricLanded;
+	'sparkJobDefinitions.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'sparkJobDefinitions.get': MicrosoftFabricSparkJobDefinition;
 	'sparkJobDefinitions.getDefinition':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricSparkJobDefinitionDefinitionResponse;
+		| MicrosoftFabricSparkJobDefinitionDefinitionResponse
+		| MicrosoftFabricLanded;
 	'sparkJobDefinitions.getLivySession': MicrosoftFabricLivySession;
 	'sparkJobDefinitions.list': MicrosoftFabricSparkJobDefinitions;
 	'sparkJobDefinitions.listLivySessions': MicrosoftFabricLivySessions;
@@ -21763,24 +22527,34 @@ export type MicrosoftFabricOperationOutputs = {
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
-	'sparkJobDefinitions.update': MicrosoftFabricSparkJobDefinition;
+		  }
+		| MicrosoftFabricLanded;
+	'sparkJobDefinitions.update':
+		| MicrosoftFabricSparkJobDefinition
+		| MicrosoftFabricLanded;
 	'sparkJobDefinitions.updateDefinition':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
-	'sqlDatabases.create': MicrosoftFabricAccepted | MicrosoftFabricSQLDatabase;
-	'sqlDatabases.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		  }
+		| MicrosoftFabricLanded;
+	'sqlDatabases.create':
+		| MicrosoftFabricAccepted
+		| MicrosoftFabricSQLDatabase
+		| MicrosoftFabricLanded;
+	'sqlDatabases.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'sqlDatabases.get': MicrosoftFabricSQLDatabase;
 	'sqlDatabases.getComputeSettings': MicrosoftFabricSQLDatabaseComputeSettings;
 	'sqlDatabases.getDefinition':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricSQLDatabaseDefinitionResponse;
+		| MicrosoftFabricSQLDatabaseDefinitionResponse
+		| MicrosoftFabricLanded;
 	'sqlDatabases.getSqlAuditSettings': MicrosoftFabricSqlDatabaseAuditSettings;
 	'sqlDatabases.list': MicrosoftFabricSQLDatabases;
 	'sqlDatabases.listRestorableDeletedDatabases': MicrosoftFabricRestorableDeletedSQLDatabases;
@@ -21789,62 +22563,90 @@ export type MicrosoftFabricOperationOutputs = {
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
+		  }
+		| MicrosoftFabricLanded;
 	'sqlDatabases.revalidateCmk':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
-	'sqlDatabases.startMirroring': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'sqlDatabases.stopMirroring': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'sqlDatabases.update': MicrosoftFabricSQLDatabase;
+		  }
+		| MicrosoftFabricLanded;
+	'sqlDatabases.startMirroring':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'sqlDatabases.stopMirroring':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'sqlDatabases.update': MicrosoftFabricSQLDatabase | MicrosoftFabricLanded;
 	'sqlDatabases.updateDefinition':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
-	'sqlDatabases.updateSqlAuditSettings': MicrosoftFabricSqlDatabaseAuditSettings;
+		  }
+		| MicrosoftFabricLanded;
+	'sqlDatabases.updateSqlAuditSettings':
+		| MicrosoftFabricSqlDatabaseAuditSettings
+		| MicrosoftFabricLanded;
 	'sqlEndpoints.getConnectionString': MicrosoftFabricConnectionStringResponse;
 	'sqlEndpoints.getMetadataSyncMigrationStatus': MicrosoftFabricMetadataSyncMigrationStatus;
 	'sqlEndpoints.getSqlAuditSettings': MicrosoftFabricSqlAuditSettings;
 	'sqlEndpoints.list': MicrosoftFabricSQLEndpoints;
 	'sqlEndpoints.preflightMetadataSyncUpgrade':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricMetadataSyncMigrationPreflightResult;
+		| MicrosoftFabricMetadataSyncMigrationPreflightResult
+		| MicrosoftFabricLanded;
 	'sqlEndpoints.refreshMetadata':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricTableSyncStatuses;
-	'sqlEndpoints.setAuditActionsAndGroups': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'sqlEndpoints.updateSqlAuditSettings': MicrosoftFabricSqlAuditSettings;
+		| MicrosoftFabricTableSyncStatuses
+		| MicrosoftFabricLanded;
+	'sqlEndpoints.setAuditActionsAndGroups':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'sqlEndpoints.updateSqlAuditSettings':
+		| MicrosoftFabricSqlAuditSettings
+		| MicrosoftFabricLanded;
 	'sqlEndpoints.upgradeMetadataSync':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricMetadataSyncMigrationResult;
-	'surgeProtection.createActorAutoDetectionRule': MicrosoftFabricActorAutoDetectionRule;
-	'surgeProtection.createBlockedActor': MicrosoftFabricBlockedActor;
-	'surgeProtection.createMissionCriticalActor': MicrosoftFabricMissionCriticalActor;
-	'surgeProtection.deleteActorAutoDetectionRule': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'surgeProtection.deleteBlockedActor': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'surgeProtection.deleteMissionCriticalActor': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		| MicrosoftFabricMetadataSyncMigrationResult
+		| MicrosoftFabricLanded;
+	'surgeProtection.createActorAutoDetectionRule':
+		| MicrosoftFabricActorAutoDetectionRule
+		| MicrosoftFabricLanded;
+	'surgeProtection.createBlockedActor':
+		| MicrosoftFabricBlockedActor
+		| MicrosoftFabricLanded;
+	'surgeProtection.createMissionCriticalActor':
+		| MicrosoftFabricMissionCriticalActor
+		| MicrosoftFabricLanded;
+	'surgeProtection.deleteActorAutoDetectionRule':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'surgeProtection.deleteBlockedActor':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'surgeProtection.deleteMissionCriticalActor':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'surgeProtection.get': MicrosoftFabricCapacitySurgeProtection;
 	'surgeProtection.getActorAutoDetectionRule': MicrosoftFabricActorAutoDetectionRule;
 	'surgeProtection.getBlockedActor': MicrosoftFabricBlockedActor;
@@ -21852,83 +22654,121 @@ export type MicrosoftFabricOperationOutputs = {
 	'surgeProtection.listActorAutoDetectionRules': MicrosoftFabricListActorAutoDetectionRulesResponse;
 	'surgeProtection.listBlockedActors': MicrosoftFabricBlockedActors;
 	'surgeProtection.listMissionCriticalActors': MicrosoftFabricMissionCriticalActors;
-	'surgeProtection.update': MicrosoftFabricCapacitySurgeProtection;
-	'surgeProtection.updateActorAutoDetectionRule': MicrosoftFabricActorAutoDetectionRule;
-	'surgeProtection.updateBlockedActor': MicrosoftFabricBlockedActor;
-	'tags.apply': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+	'surgeProtection.update':
+		| MicrosoftFabricCapacitySurgeProtection
+		| MicrosoftFabricLanded;
+	'surgeProtection.updateActorAutoDetectionRule':
+		| MicrosoftFabricActorAutoDetectionRule
+		| MicrosoftFabricLanded;
+	'surgeProtection.updateBlockedActor':
+		| MicrosoftFabricBlockedActor
+		| MicrosoftFabricLanded;
+	'tags.apply':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'tags.list': MicrosoftFabricTags;
-	'tags.unapply': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+	'tags.unapply':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'userDataFunctions.create':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricUserDataFunction;
-	'userDataFunctions.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		| MicrosoftFabricUserDataFunction
+		| MicrosoftFabricLanded;
+	'userDataFunctions.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'userDataFunctions.get': MicrosoftFabricUserDataFunction;
 	'userDataFunctions.getDefinition':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricUserDataFunctionDefinitionResponse;
+		| MicrosoftFabricUserDataFunctionDefinitionResponse
+		| MicrosoftFabricLanded;
 	'userDataFunctions.list': MicrosoftFabricUserDataFunctions;
-	'userDataFunctions.update': MicrosoftFabricUserDataFunction;
+	'userDataFunctions.update':
+		| MicrosoftFabricUserDataFunction
+		| MicrosoftFabricLanded;
 	'userDataFunctions.updateDefinition':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
+		  }
+		| MicrosoftFabricLanded;
 	'variableLibraries.create':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricVariableLibrary;
-	'variableLibraries.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		| MicrosoftFabricVariableLibrary
+		| MicrosoftFabricLanded;
+	'variableLibraries.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'variableLibraries.get': MicrosoftFabricVariableLibrary;
 	'variableLibraries.getDefinition':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricVariableLibraryDefinitionResponse;
+		| MicrosoftFabricVariableLibraryDefinitionResponse
+		| MicrosoftFabricLanded;
 	'variableLibraries.list': MicrosoftFabricVariableLibraries;
-	'variableLibraries.update': MicrosoftFabricVariableLibrary;
+	'variableLibraries.update':
+		| MicrosoftFabricVariableLibrary
+		| MicrosoftFabricLanded;
 	'variableLibraries.updateDefinition':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
+		  }
+		| MicrosoftFabricLanded;
 	'warehouseSnapshots.create':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricWarehouseSnapshot;
-	'warehouseSnapshots.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		| MicrosoftFabricWarehouseSnapshot
+		| MicrosoftFabricLanded;
+	'warehouseSnapshots.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'warehouseSnapshots.get': MicrosoftFabricWarehouseSnapshot;
 	'warehouseSnapshots.list': MicrosoftFabricWarehouseSnapshots;
-	'warehouseSnapshots.update': MicrosoftFabricWarehouseSnapshot;
-	'warehouses.create': MicrosoftFabricAccepted | MicrosoftFabricWarehouse;
+	'warehouseSnapshots.update':
+		| MicrosoftFabricWarehouseSnapshot
+		| MicrosoftFabricLanded;
+	'warehouses.create':
+		| MicrosoftFabricAccepted
+		| MicrosoftFabricWarehouse
+		| MicrosoftFabricLanded;
 	'warehouses.createRestorePoint':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricRestorePoint;
-	'warehouses.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'warehouses.deleteRestorePoint': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		| MicrosoftFabricRestorePoint
+		| MicrosoftFabricLanded;
+	'warehouses.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'warehouses.deleteRestorePoint':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'warehouses.get': MicrosoftFabricWarehouse;
 	'warehouses.getConnectionString': MicrosoftFabricWarehouseConnectionStringResponse;
 	'warehouses.getDefinition':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricWarehouseDefinitionResponse;
+		| MicrosoftFabricWarehouseDefinitionResponse
+		| MicrosoftFabricLanded;
 	'warehouses.getRestorePoint': MicrosoftFabricRestorePoint;
 	'warehouses.getSqlAuditSettings': MicrosoftFabricSqlAuditSettings;
 	'warehouses.getSqlPoolsConfiguration': MicrosoftFabricSQLPoolsConfigurationResponse;
@@ -21939,119 +22779,191 @@ export type MicrosoftFabricOperationOutputs = {
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
-	'warehouses.setAuditActionsAndGroups': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'warehouses.update': MicrosoftFabricWarehouse;
+		  }
+		| MicrosoftFabricLanded;
+	'warehouses.setAuditActionsAndGroups':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'warehouses.update': MicrosoftFabricWarehouse | MicrosoftFabricLanded;
 	'warehouses.updateDefinition':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
-	'warehouses.updateRestorePoint': MicrosoftFabricRestorePoint;
-	'warehouses.updateSqlAuditSettings': MicrosoftFabricSqlAuditSettings;
-	'warehouses.updateSqlPoolsConfiguration': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'workspaces.addRoleAssignment': MicrosoftFabricWorkspaceRoleAssignment;
-	'workspaces.applyTags': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		  }
+		| MicrosoftFabricLanded;
+	'warehouses.updateRestorePoint':
+		| MicrosoftFabricRestorePoint
+		| MicrosoftFabricLanded;
+	'warehouses.updateSqlAuditSettings':
+		| MicrosoftFabricSqlAuditSettings
+		| MicrosoftFabricLanded;
+	'warehouses.updateSqlPoolsConfiguration':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'workspaces.addRoleAssignment':
+		| MicrosoftFabricWorkspaceRoleAssignment
+		| MicrosoftFabricLanded;
+	'workspaces.applyTags':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'workspaces.assignCapacity':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
-	'workspaces.assignDomain': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'workspaces.assignEncryption': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'workspaces.create': MicrosoftFabricPlatformWorkspace;
-	'workspaces.delete': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'workspaces.deleteRoleAssignment': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		  }
+		| MicrosoftFabricLanded;
+	'workspaces.assignDomain':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'workspaces.assignEncryption':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'workspaces.create': MicrosoftFabricPlatformWorkspace | MicrosoftFabricLanded;
+	'workspaces.delete':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'workspaces.deleteRoleAssignment':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'workspaces.deprovisionIdentity':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
+		  }
+		| MicrosoftFabricLanded;
 	'workspaces.get': MicrosoftFabricWorkspaceInfo;
 	'workspaces.getEncryption': MicrosoftFabricWorkspaceEncryptionDetail;
-	'workspaces.getFirewallRules': MicrosoftFabricInboundFirewallConfiguration;
-	'workspaces.getGitOutboundPolicy': MicrosoftFabricNetworkRules;
+	'workspaces.getFirewallRules': MicrosoftFabricInboundFirewallConfiguration & {
+		etag?: string;
+	};
+	'workspaces.getGitOutboundPolicy': MicrosoftFabricNetworkRules & {
+		etag?: string;
+	};
 	'workspaces.getInboundAzureResourceRules': MicrosoftFabricWorkspaceInboundAzureResourceRules;
-	'workspaces.getInboundExternalDataSharesPolicy': MicrosoftFabricWorkspaceInboundExternalDataSharesPolicy;
-	'workspaces.getNetworkCommunicationPolicy': MicrosoftFabricWorkspaceNetworkingCommunicationPolicy;
-	'workspaces.getOutboundCloudConnectionRules': MicrosoftFabricWorkspaceOutboundConnections;
-	'workspaces.getOutboundGatewayRules': MicrosoftFabricWorkspaceOutboundGateways;
+	'workspaces.getInboundExternalDataSharesPolicy': MicrosoftFabricWorkspaceInboundExternalDataSharesPolicy & {
+		etag?: string;
+	};
+	'workspaces.getNetworkCommunicationPolicy': MicrosoftFabricWorkspaceNetworkingCommunicationPolicy & {
+		etag?: string;
+	};
+	'workspaces.getOutboundCloudConnectionRules': MicrosoftFabricWorkspaceOutboundConnections & {
+		etag?: string;
+	};
+	'workspaces.getOutboundGatewayRules': MicrosoftFabricWorkspaceOutboundGateways & {
+		etag?: string;
+	};
 	'workspaces.getRoleAssignment': MicrosoftFabricWorkspaceRoleAssignment;
 	'workspaces.list': MicrosoftFabricPlatformWorkspaces;
 	'workspaces.listRoleAssignments': MicrosoftFabricWorkspaceRoleAssignments;
 	'workspaces.provisionIdentity':
 		| MicrosoftFabricAccepted
-		| MicrosoftFabricWorkspaceIdentity;
-	'workspaces.resetEncryption': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'workspaces.setFirewallRules': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'workspaces.setGitOutboundPolicy': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'workspaces.setInboundAzureResourceRules': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'workspaces.setInboundExternalDataSharesPolicy': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'workspaces.setNetworkCommunicationPolicy': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'workspaces.setOutboundCloudConnectionRules': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'workspaces.setOutboundGatewayRules': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'workspaces.unapplyTags': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
+		| MicrosoftFabricWorkspaceIdentity
+		| MicrosoftFabricLanded;
+	'workspaces.resetEncryption':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'workspaces.setFirewallRules':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+				/** The `ETag` the matching `If-Match` input takes. */
+				etag?: string;
+		  }
+		| MicrosoftFabricLanded;
+	'workspaces.setGitOutboundPolicy':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+				/** The `ETag` the matching `If-Match` input takes. */
+				etag?: string;
+		  }
+		| MicrosoftFabricLanded;
+	'workspaces.setInboundAzureResourceRules':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'workspaces.setInboundExternalDataSharesPolicy':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+				/** The `ETag` the matching `If-Match` input takes. */
+				etag?: string;
+		  }
+		| MicrosoftFabricLanded;
+	'workspaces.setNetworkCommunicationPolicy':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+				/** The `ETag` the matching `If-Match` input takes. */
+				etag?: string;
+		  }
+		| MicrosoftFabricLanded;
+	'workspaces.setOutboundCloudConnectionRules':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+				/** The `ETag` the matching `If-Match` input takes. */
+				etag?: string;
+		  }
+		| MicrosoftFabricLanded;
+	'workspaces.setOutboundGatewayRules':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+				/** The `ETag` the matching `If-Match` input takes. */
+				etag?: string;
+		  }
+		| MicrosoftFabricLanded;
+	'workspaces.unapplyTags':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
 	'workspaces.unassignCapacity':
 		| MicrosoftFabricAccepted
 		| {
 				/** The call was accepted; it answered with no body. */
 				success: true;
-		  };
-	'workspaces.unassignDomain': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	};
-	'workspaces.update': MicrosoftFabricPlatformWorkspace;
-	'workspaces.updateRoleAssignment': MicrosoftFabricWorkspaceRoleAssignment;
+		  }
+		| MicrosoftFabricLanded;
+	'workspaces.unassignDomain':
+		| {
+				/** The call was accepted; it answered with no body. */
+				success: true;
+		  }
+		| MicrosoftFabricLanded;
+	'workspaces.update': MicrosoftFabricPlatformWorkspace | MicrosoftFabricLanded;
+	'workspaces.updateRoleAssignment':
+		| MicrosoftFabricWorkspaceRoleAssignment
+		| MicrosoftFabricLanded;
 };
