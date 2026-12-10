@@ -4,7 +4,10 @@ import { CLAIM_HREF, ENTERPRISE_CAL_URL } from './site-links';
  * Plans for an MCP URL (the gateway), moved here from lug.dev/pricing.
  * They match the products in Stripe: Pro monthly and yearly, Enterprise and
  * credit packs; no subscription is Free. Pro became 10,000 credits a month and
- * $5 per 1,000 extra on the 11-20 call. The SDK's own plans are on /developers.
+ * $5 per 1,000 extra on the 11-20 call. On 12-10 the redesign priced plans in
+ * connections and tool calls (Free 30, Pro unlimited; Hub enforces it from
+ * hub#1478) and moved governance to Pro. Keep these in step with the home
+ * page's cards (components/site/pricing.tsx). The SDK's own plans are on /developers.
  */
 
 export type Billing = 'month' | 'year';
@@ -36,9 +39,9 @@ export const GATEWAY_PLANS: readonly GatewayPlan[] = [
 		price: '$0',
 		blurb: 'For trying it with your own apps.',
 		features: [
-			'10 connections',
+			'30 connections',
+			'10,000 tool calls a month',
 			'100 credits a month',
-			'Limited AI usage',
 			'5 GB of files',
 		],
 		cta: { label: 'Claim your URL', href: CLAIM_HREF },
@@ -52,10 +55,12 @@ export const GATEWAY_PLANS: readonly GatewayPlan[] = [
 		yearNote: 'Billed $192 a year',
 		blurb: 'For agents that work every day.',
 		features: [
-			'30 connections',
+			'Unlimited connections',
+			'100,000 tool calls a month',
 			'10,000 credits a month',
 			'More credits at $5 per 1,000',
-			'More AI usage',
+			'Share integrations with your team',
+			"Governance: see which apps and tools your team's agents use",
 			'Dedicated Slack support',
 			'Everything in Free',
 		],
@@ -67,8 +72,7 @@ export const GATEWAY_PLANS: readonly GatewayPlan[] = [
 		price: 'Custom',
 		blurb: 'For teams that need more seats and control.',
 		features: [
-			'Custom seats and connections',
-			"AI governance: see which apps and tools your team's agents use",
+			'Custom seats',
 			'Priority support with an SLA',
 			'Everything in Pro',
 		],
