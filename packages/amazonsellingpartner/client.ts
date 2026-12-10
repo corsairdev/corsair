@@ -1592,6 +1592,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		if (depth > 64 || value === undefined || value === null) return;
 		if (typeof value === 'string') {
 			if (
+				value.length > 0 &&
 				(value.length >= SHORT_BELOW || secret) &&
 				!found.has(value) &&
 				!vocabulary().has(value)
@@ -1685,6 +1686,8 @@ function scrubText(text: string, sent: SentString[]): string {
 		}
 	}
 	for (const item of sent) {
+		// indexOf('') finds the same place forever, so an empty value would never end the loop (Y91).
+		if (!item.text) continue;
 		if (item.wholeWord) {
 			const pattern = new RegExp(
 				`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,

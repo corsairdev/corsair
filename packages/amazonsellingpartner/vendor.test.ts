@@ -438,6 +438,44 @@ describe('Amazon SP-API calls', () => {
 		);
 	});
 
+	it('returns when a sent value is empty, under a secret-named field and a normal one (Y91)', async () => {
+		// An empty phone (under destinationAddress, a contact detail) was kept as
+		// a sent value: it matched between any two non-letters, so the message
+		// gained a [REDACTED] after its full stop, and a loop over indexOf('')
+		// never ends.
+		respond([
+			400,
+			{
+				errors: [
+					{
+						code: 'InvalidInput',
+						message: 'Priority is not available for this address.',
+					},
+				],
+			},
+		]);
+		const error = await call('fulfillmentOutbound.createFulfillmentOrder', {
+			marketplaceId: 'ATVPDKIKX0DER',
+			sellerFulfillmentOrderId: 'NW-MCF-20261208-003',
+			displayableOrderId: 'NW-1044',
+			displayableOrderDate: '2026-12-08T15:04:05Z',
+			displayableOrderComment: '',
+			shippingSpeedCategory: 'Priority',
+			destinationAddress: {
+				name: 'Dana Reyes',
+				addressLine1: '410 Terry Ave N',
+				postalCode: '98109',
+				countryCode: 'US',
+				phone: '',
+			},
+			items: [],
+		}).catch((caught: unknown) => caught);
+		expect(error).toBeInstanceOf(ApiError);
+		expect((error as ApiError).message).toBe(
+			'Amazon SP-API 400: Priority is not available for this address. (InvalidInput)',
+		);
+	});
+
 	it('refuses a 2xx that is not JSON on a JSON route', async () => {
 		jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
 			new Response('Service unavailable', {
