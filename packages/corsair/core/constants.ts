@@ -304,6 +304,7 @@ export const BaseProviders = [
 	'docsbotai',
 	'docsumo',
 	'documenso',
+	'docupilot',
 	'docupost',
 	'docuseal',
 	'docusign',
@@ -1418,6 +1419,7 @@ export const ProviderDisplayNames = {
 	docsbotai: 'DocsBot AI',
 	docsumo: 'Docsumo',
 	documenso: 'Documenso',
+	docupilot: 'Docupilot',
 	docupost: 'Docupost',
 	docuseal: 'DocuSeal',
 	docusign: 'DocuSign',
@@ -2539,6 +2541,7 @@ export type AllProviders =
 	| 'docsbotai'
 	| 'docsumo'
 	| 'documenso'
+	| 'docupilot'
 	| 'docupost'
 	| 'docuseal'
 	| 'docusign'
