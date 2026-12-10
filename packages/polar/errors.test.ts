@@ -100,7 +100,7 @@ describe("Polar's documented errors", () => {
 			},
 		],
 	])(
-		'%s keeps the error type and detail of its %i',
+		'%s keeps the error type and detail of its documented error',
 		async (id, input, status, body) => {
 			answer(status, body);
 			const error = await failure(id, input);
