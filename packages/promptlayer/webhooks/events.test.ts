@@ -1,9 +1,6 @@
-import { processWebhook } from 'corsair';
+import { processWebhook, setupCorsair } from 'corsair';
 import { createCorsair } from 'corsair/core';
-import type {
-	PromptLayerKeyBuilderContext,
-	PromptLayerPluginOptions,
-} from '../index';
+import { createTestDatabase } from 'corsair/tests';
 import { promptlayer } from '../index';
 import fixtures from './events-fixture.json';
 import { matchPromptLayerTenant } from './index';
@@ -63,62 +60,65 @@ it('routes different workspaces by their own account ids', () => {
 	});
 });
 
-it('verifies Python-signed non-ASCII text with each tenant’s stored key', async () => {
-	const plugin = promptlayer<PromptLayerPluginOptions>({
-		webhookSecret: secret,
-	});
-	const corsair = createCorsair({
-		multiTenancy: true,
-		plugins: [
-			{
-				...plugin,
-				keyBuilder: (
-					ctx: PromptLayerKeyBuilderContext,
-					source: 'endpoint' | 'webhook',
-				) =>
-					plugin.keyBuilder!(
-						{
-							...ctx,
-							keys: {
-								...ctx.keys!,
-								get_webhook_signature: async () => `workspace-${ctx.tenantId}`,
-							},
-						},
-						source,
-					),
-			},
-		],
-	});
-	const [, payload] = cases[0]!;
-	const body = JSON.stringify({
-		...payload,
-		details: {
-			...(payload.details as object),
-			prompt_template_name: 'Résumé café',
-		},
-	});
-	// Independently computed with Python json.dumps(payload, sort_keys=True).
-	const a = {
-		'x-promptlayer-signature':
-			'1ebb7c9600daccc9870e9768557cdcacefdb39724f8930c2be9ba2524307d1ff',
-	};
-	const b = {
-		'x-promptlayer-signature':
-			'3e50d64c2776bac098b4d95b719a9950a9e8396e46839db842311b212ffdba11',
-	};
-	expect(
-		await processWebhook(corsair, a, body, { tenantId: 'a' }),
-	).toMatchObject({
-		response: { success: true },
-	});
-	expect(
-		await processWebhook(corsair, b, body, { tenantId: 'b' }),
-	).toMatchObject({
-		response: { success: true },
-	});
-	expect(
-		await processWebhook(corsair, a, body, { tenantId: 'b' }),
-	).toMatchObject({
-		response: { success: false, statusCode: 401 },
-	});
+it('routes signed deliveries to two accounts using their stored keys', async () => {
+	const database = createTestDatabase();
+	try {
+		const instance = createCorsair({
+			plugins: [promptlayer()],
+			database: database.db,
+			kek: 'webhook-integration-test-kek-with-32-bytes',
+			multiTenancy: true,
+		});
+		for (const tenant of ['a', 'b']) {
+			await setupCorsair(instance, { tenantId: tenant, silent: true });
+			const keys = instance.withTenant(tenant).promptlayer.keys;
+			await keys.set_workspace_id(tenant === 'a' ? '123' : '456');
+			await keys.set_webhook_signature(`workspace-${tenant}`);
+		}
+
+		const [, payload] = cases[0]!;
+		const body = (workspace_id: number) =>
+			JSON.stringify({
+				...payload,
+				workspace_id,
+				details: {
+					...(payload.details as object),
+					prompt_template_name: 'Résumé café',
+				},
+			});
+		// Independently computed with Python json.dumps(payload, sort_keys=True).
+		const deliver = (workspace: number, signature: string) =>
+			processWebhook(
+				instance,
+				{ 'x-promptlayer-signature': signature },
+				body(workspace),
+			);
+		for (const delivery of [
+			() =>
+				deliver(
+					123,
+					'1ebb7c9600daccc9870e9768557cdcacefdb39724f8930c2be9ba2524307d1ff',
+				),
+			() =>
+				deliver(
+					456,
+					'57a6a730c4b9784c831bf0dbc2bfc04395ecd7f3f362c565eee3e3afd77bb725',
+				),
+		]) {
+			expect(await delivery()).toMatchObject({
+				plugin: 'promptlayer',
+				response: { success: true },
+			});
+		}
+		expect(
+			await deliver(
+				456,
+				'a9451210e18f3915606c1f4dbf2286c12b3fd785def48ac17dd0b9c1f354d703',
+			),
+		).toMatchObject({
+			response: { success: false, statusCode: 401 },
+		});
+	} finally {
+		database.cleanup();
+	}
 });
