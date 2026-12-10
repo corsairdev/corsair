@@ -204,17 +204,61 @@ describe('two tenants (Y23)', () => {
 	it("doesn't lend the default tenant's account ID to another tenant (rule 13)", async () => {
 		const keyBuilder = avalara({ accountId: ACCOUNT_ID })
 			.keyBuilder as unknown as KeyBuilder;
+		// The key builder asks harbor to connect, where core records the request.
+		await expect(
+			keyBuilder(
+				{ tenantId: 'harbor', keys: stored({ api_key: 'B7C9D1E3F5A70819' }) },
+				'endpoint',
+			),
+		).rejects.toThrow(AuthMissingError);
+	});
+
+	it("uses the default tenant's account ID option for a key stored without one", async () => {
+		const keyBuilder = avalara({ accountId: ACCOUNT_ID })
+			.keyBuilder as unknown as KeyBuilder;
 		const key = await keyBuilder(
-			{ tenantId: 'harbor', keys: stored({ api_key: 'B7C9D1E3F5A70819' }) },
+			{ tenantId: 'default', keys: stored({ api_key: 'B7C9D1E3F5A70819' }) },
 			'endpoint',
 		);
-		expect(() =>
-			avalaraCredentialOf({
-				key,
-				tenantId: 'harbor',
-				options: { accountId: ACCOUNT_ID },
-			}),
-		).toThrow(AuthMissingError);
+		expect(
+			avalaraCredentialOf({ key, options: { accountId: ACCOUNT_ID } }),
+		).toMatchObject({ key: 'B7C9D1E3F5A70819', accountId: ACCOUNT_ID });
+	});
+});
+
+describe('items.aiSearch filters', () => {
+	it("accepts AvaTax's documented string and list filter values", async () => {
+		const answer = {
+			intent: 'GET',
+			filters: {
+				createdDate: { value: 'from: 2025-09-12 to: 2025-09-19' },
+				itemStatus: { value: ['Complete'] },
+				itemCode: { value: { equals: 'CERMUG' } },
+			},
+		};
+		respond([[200, answer]]);
+		await expect(
+			createAvalaraOperation('items.aiSearch')(
+				context(KEY, { accountId: ACCOUNT_ID }),
+				{ companyId: 1, query: 'items created last week with status complete' },
+			),
+		).resolves.toEqual(answer);
+	});
+});
+
+describe('the Basic credential in errors', () => {
+	it('scrubs the encoded credential when a proxy echoes it', async () => {
+		const encoded = basic(ACCOUNT_ID, KEY).replace(/^Basic /, '');
+		respond([
+			[502, { message: `Upstream refused Authorization: Basic ${encoded}` }],
+		]);
+		const error = await createAvalaraOperation('utilities.ping')(
+			context(KEY, { accountId: ACCOUNT_ID }),
+			{},
+		).catch((caught: unknown) => caught);
+		expect(error).toBeInstanceOf(ApiError);
+		const { message, body } = error as ApiError;
+		expect(`${message} ${JSON.stringify(body)}`).not.toContain(encoded);
 	});
 });
 

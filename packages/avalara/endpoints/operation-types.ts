@@ -5844,7 +5844,9 @@ export type AvalaraFilingFrequencyModelFetchResult = {
 /** Represents a filter value that can be a string, array, or object */
 export type AvalaraFilterValue = {
 	/** The filter value - can be string, array, or object */
-	value?: Record<string, AvalaraJsonValue> | null;
+	value?:
+		| (string | Array<AvalaraJsonValue> | Record<string, AvalaraJsonValue>)
+		| null;
 };
 
 /** Account Linkage output model */

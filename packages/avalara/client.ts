@@ -273,6 +273,13 @@ export function baseUrlOf(
 	return configured.replace(/\/+$/, '');
 }
 
+/** The Basic credential AvaTax signs in with: base64 of `accountId:licenseKey`. */
+export function avalaraBasicCredential(credential: AvalaraCredential): string {
+	return Buffer.from(`${credential.accountId}:${credential.key}`).toString(
+		'base64',
+	);
+}
+
 function configFor(
 	base: string,
 	credential: AvalaraCredential,
@@ -287,7 +294,7 @@ function configFor(
 		TIMEOUT: timeoutMs,
 		HEADERS: {
 			Accept: 'application/json',
-			Authorization: `Basic ${Buffer.from(`${credential.accountId}:${credential.key}`).toString('base64')}`,
+			Authorization: `Basic ${avalaraBasicCredential(credential)}`,
 			'X-Avalara-Client': AVALARA_CLIENT_HEADER,
 		},
 	} satisfies OpenAPIConfig;
@@ -398,7 +405,12 @@ export async function makeAvalaraRequest(
 					error,
 					credential.key,
 					base,
-					[...(options.sensitive ?? []), credential.accountId],
+					[
+						...(options.sensitive ?? []),
+						credential.accountId,
+						// A proxy can echo the Authorization header it was sent.
+						avalaraBasicCredential(credential),
+					],
 					options.plain,
 				);
 			}

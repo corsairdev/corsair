@@ -152,6 +152,12 @@ export function avalara<const T extends AvalaraPluginOptions>(
 				tryGetStoredKey(() => ctx.keys?.get_account_id?.()),
 				tryGetStoredKey(() => ctx.keys?.get_environment?.()),
 			]);
+			// AvaTax signs in with accountId:licenseKey, so a key stored without
+			// its account ID can't be used. Thrown here, core asks the tenant to
+			// connect again; thrown later by the transport, it would not.
+			if (!accountId && !local?.accountId) {
+				throw new AuthMissingError('avalara', 'api_key');
+			}
 			if (!accountId && !environment) return storedKey;
 			return JSON.stringify({
 				key: storedKey,
