@@ -12,16 +12,16 @@ Part of the [RingCentral API reference](/plugins/ringcentral/api), which lists e
 
 `calls.bringIn`
 
-Bring-In Call Party. Adds a new party to the call session by bringing in an established SIP call connection. The maximum number of parties to bring in is 10; only 1 call party can be added per request. Currently, the method is supported for sessions of the `Conference` origin only. RingCentral calls the party into the live conference. Pass `~` as `accountId` for the account the token belongs to. App permission: CallControl. Rate limit group: Light.
+Bring-In Call Party. Adds a new party to the call session by bringing in an established SIP call connection. The maximum number of parties to bring in is 10; only 1 call party can be added per request. Currently, the method is supported for sessions of the `Conference` origin only. RingCentral calls the party into the live conference. App permission: CallControl. Rate limit group: Light.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.ringcentral.api.calls.bringIn({
 	accountId: '~',
-	telephonySessionId: 's-a0d7f8e1c2b3d4e5f6a7b8c9',
-	partyId: 'p-a0d7f8e1c2b3d4e5f6a7b8c9-1',
-	sessionId: '6r5bq2y4wf4k',
+	telephonySessionId: 's-a0d17e6f0ed2fz18d6b28c7a2bd7cc000',
+	sessionId: '4503991004',
+	partyId: 'p-a0d17e6f0ed2fz18d6b28c7a2bd7cc000-3',
 });
 ```
 
@@ -133,15 +133,16 @@ await corsair.ringcentral.api.calls.bringIn({
 
 `calls.callOut`
 
-Make CallOut. Creates a new outbound call out session. Currently this method is supported for Softphone/Hardphone only, since device IDs for WebRTC/Mobile apps cannot be obtained. RingCentral places a real outbound call from the device to the number. Pass `~` as `accountId` for the account the token belongs to. App permission: CallControl. Rate limit group: Heavy.
+Make CallOut. Creates a new outbound call out session. Currently this method is supported for Softphone/Hardphone only, since device IDs for WebRTC/Mobile apps cannot be obtained. RingCentral places a real outbound call from the device to the number. App permission: CallControl. Rate limit group: Heavy.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.ringcentral.api.calls.callOut({
 	accountId: '~',
-	from: {},
-	to: {},
+	from: { deviceId: '65462346462' },
+	to: { phoneNumber: '+14155550123' },
+	countryId: 1,
 });
 ```
 
@@ -177,69 +178,66 @@ await corsair.ringcentral.api.calls.callOut({
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `session` | `object \| null` | No | Call session information |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="session full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  id?: string | null,
-  origin?: {
-    type?: string | null
-  } | null,
-  parties?: {
+  session?: {
     id?: string | null,
-    status?: {
-      code?: string | null,
-      peerId?: {
-        sessionId?: string | null,
-        telephonySessionId?: string | null,
-        partyId?: string | null
-      } | null,
-      reason?: string | null,
-      description?: string | null
+    origin?: {
+      type?: string | null
     } | null,
-    muted?: boolean | null,
-    standAlone?: boolean | null,
-    park?: {
-      id?: string | null
-    } | null,
-    from?: {
-      phoneNumber?: string | null,
-      name?: string | null,
-      deviceId?: string | null,
-      extensionId?: string | null
-    } | null,
-    to?: {
-      phoneNumber?: string | null,
-      name?: string | null,
-      deviceId?: string | null,
-      extensionId?: string | null
-    } | null,
-    owner?: {
-      accountId?: string | null,
-      extensionId?: string | null
-    } | null,
-    direction?: string | null,
-    conferenceRole?: string | null,
-    ringOutRole?: string | null,
-    ringMeRole?: string | null,
-    recordings?: {
+    parties?: {
       id?: string | null,
-      active?: boolean | null
-    }[] | null
-  }[] | null,
-  creationTime?: string | null
-} | null
+      status?: {
+        code?: string | null,
+        peerId?: {
+          sessionId?: string | null,
+          telephonySessionId?: string | null,
+          partyId?: string | null
+        } | null,
+        reason?: string | null,
+        description?: string | null
+      } | null,
+      muted?: boolean | null,
+      standAlone?: boolean | null,
+      park?: {
+        id?: string | null
+      } | null,
+      from?: {
+        phoneNumber?: string | null,
+        name?: string | null,
+        deviceId?: string | null,
+        extensionId?: string | null
+      } | null,
+      to?: {
+        phoneNumber?: string | null,
+        name?: string | null,
+        deviceId?: string | null,
+        extensionId?: string | null
+      } | null,
+      owner?: {
+        accountId?: string | null,
+        extensionId?: string | null
+      } | null,
+      direction?: string | null,
+      conferenceRole?: string | null,
+      ringOutRole?: string | null,
+      ringMeRole?: string | null,
+      recordings?: {
+        id?: string | null,
+        active?: boolean | null
+      }[] | null
+    }[] | null,
+    creationTime?: string | null
+  } | null
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -248,12 +246,12 @@ await corsair.ringcentral.api.calls.callOut({
 
 `calls.drop`
 
-Drop Call Session. Drops a call session. It ends the live call for everyone on it. Pass `~` as `accountId` for the account the token belongs to. App permission: CallControl. Rate limit group: Light.
+Drop Call Session. Drops a call session. It ends the live call for everyone on it. App permission: CallControl. Rate limit group: Light.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.ringcentral.api.calls.drop({ accountId: '~', telephonySessionId: 's-a0d7f8e1c2b3d4e5f6a7b8c9' });
+await corsair.ringcentral.api.calls.drop({ accountId: '~', telephonySessionId: 's-a0d17e6f0ed2fz18d6b28c7a2bd7cc000' });
 ```
 
 **Input**
@@ -279,12 +277,12 @@ await corsair.ringcentral.api.calls.drop({ accountId: '~', telephonySessionId: '
 
 `calls.get`
 
-Get Call Session Status. Returns the status of a call session by ID. Pass `~` as `accountId` for the account the token belongs to. App permission: CallControl. Rate limit group: Light.
+Get Call Session Status. Returns the status of a call session by ID. App permission: CallControl. Rate limit group: Light.
 
 **Risk:** `read`
 
 ```ts
-await corsair.ringcentral.api.calls.get({ accountId: '~', telephonySessionId: 's-a0d7f8e1c2b3d4e5f6a7b8c9' });
+await corsair.ringcentral.api.calls.get({ accountId: '~', telephonySessionId: 's-a0d17e6f0ed2fz18d6b28c7a2bd7cc000' });
 ```
 
 **Input**
@@ -298,106 +296,10 @@ await corsair.ringcentral.api.calls.get({ accountId: '~', telephonySessionId: 's
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | Internal identifier of a call session |
-| `origin` | `object \| null` | No | Session origin details |
-| `parties` | `object[] \| null` | No | — |
-| `creationTime` | `string \| null` | No | Date and time of the latest session update represented in Unix time format |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="origin full type">
-
-```text
-{
-  type?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="parties full type">
-
-```text
-{
-  id?: string | null,
-  status?: {
-    code?: string | null,
-    peerId?: {
-      sessionId?: string | null,
-      telephonySessionId?: string | null,
-      partyId?: string | null
-    } | null,
-    reason?: string | null,
-    description?: string | null
-  } | null,
-  muted?: boolean | null,
-  standAlone?: boolean | null,
-  park?: {
-    id?: string | null
-  } | null,
-  from?: {
-    phoneNumber?: string | null,
-    name?: string | null,
-    deviceId?: string | null,
-    extensionId?: string | null
-  } | null,
-  to?: {
-    phoneNumber?: string | null,
-    name?: string | null,
-    deviceId?: string | null,
-    extensionId?: string | null
-  } | null,
-  owner?: {
-    accountId?: string | null,
-    extensionId?: string | null
-  } | null,
-  direction?: string | null,
-  conferenceRole?: string | null,
-  ringOutRole?: string | null,
-  ringMeRole?: string | null,
-  recordings?: {
-    id?: string | null,
-    active?: boolean | null
-  }[] | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## startConference
-
-`calls.startConference`
-
-Start Conference Call Session. Initiates a conference call session. It starts a conference call session that people can be brought into. Pass `~` as `accountId` for the account the token belongs to. App permission: CallControl. Rate limit group: Heavy.
-
-**Risk:** `destructive`
-
-```ts
-await corsair.ringcentral.api.calls.startConference({ accountId: '~' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `session` | `object \| null` | No | Call session information |
-
-<AccordionGroup>
-<Accordion title="session full type">
+<Accordion title="Output full type">
 
 ```text
 {
@@ -448,11 +350,94 @@ await corsair.ringcentral.api.calls.startConference({ accountId: '~' });
     }[] | null
   }[] | null,
   creationTime?: string | null
-} | null
+}
 ```
 </Accordion>
 </AccordionGroup>
 
+
+---
+
+## startConference
+
+`calls.startConference`
+
+Start Conference Call Session. Initiates a conference call session. It starts a conference call session that people can be brought into. App permission: CallControl. Rate limit group: Heavy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.calls.startConference({ accountId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  session?: {
+    id?: string | null,
+    origin?: {
+      type?: string | null
+    } | null,
+    parties?: {
+      id?: string | null,
+      status?: {
+        code?: string | null,
+        peerId?: {
+          sessionId?: string | null,
+          telephonySessionId?: string | null,
+          partyId?: string | null
+        } | null,
+        reason?: string | null,
+        description?: string | null
+      } | null,
+      muted?: boolean | null,
+      standAlone?: boolean | null,
+      park?: {
+        id?: string | null
+      } | null,
+      from?: {
+        phoneNumber?: string | null,
+        name?: string | null,
+        deviceId?: string | null,
+        extensionId?: string | null
+      } | null,
+      to?: {
+        phoneNumber?: string | null,
+        name?: string | null,
+        deviceId?: string | null,
+        extensionId?: string | null
+      } | null,
+      owner?: {
+        accountId?: string | null,
+        extensionId?: string | null
+      } | null,
+      direction?: string | null,
+      conferenceRole?: string | null,
+      ringOutRole?: string | null,
+      ringMeRole?: string | null,
+      recordings?: {
+        id?: string | null,
+        active?: boolean | null
+      }[] | null
+    }[] | null,
+    creationTime?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -461,16 +446,17 @@ await corsair.ringcentral.api.calls.startConference({ accountId: '~' });
 
 `calls.supervise`
 
-Supervise Call Session. Allows monitoring a call session in 'Listen' mode. Input parameters should contain internal identifiers of a monitored user and a supervisor's device. Call session should be specified in path. Please note that this method supports single channel audio flow, which means that audio of both call participants is mixed and delivered to the supervisor in single audio channel. Currently this method is supported for Softphone/Hardphone only, since device IDs for WebRTC/Mobile apps cannot be obtained. A supervisor device starts listening to (or joining) a live call. Pass `~` as `accountId` for the account the token belongs to. App permission: CallControl. Rate limit group: Light.
+Supervise Call Session. Allows monitoring a call session in 'Listen' mode. Input parameters should contain internal identifiers of a monitored user and a supervisor's device. Call session should be specified in path. Please note that this method supports single channel audio flow, which means that audio of both call participants is mixed and delivered to the supervisor in single audio channel. Currently this method is supported for Softphone/Hardphone only, since device IDs for WebRTC/Mobile apps cannot be obtained. A supervisor device starts listening to (or joining) a live call. App permission: CallControl. Rate limit group: Light.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.ringcentral.api.calls.supervise({
 	accountId: '~',
-	telephonySessionId: 's-a0d7f8e1c2b3d4e5f6a7b8c9',
+	telephonySessionId: 's-a0d17e6f0ed2fz18d6b28c7a2bd7cc000',
 	mode: 'Listen',
 	supervisorDeviceId: '191888004',
+	agentExtensionId: '400378008008',
 });
 ```
 

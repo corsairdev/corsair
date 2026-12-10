@@ -12,7 +12,6 @@ import {
 	ringcentralDefinitions,
 	ringcentralOperations,
 } from './endpoints/manifest';
-import { customerMapKeys } from './endpoints/openapi-schema';
 import { queryValue } from './endpoints/operations';
 import type { RingCentralContext } from './index';
 
@@ -154,14 +153,8 @@ describe('every operation', () => {
 				// `unknown` because property schemas are raw JSON Schema documents.
 				Record<string, unknown>
 			>;
-			const byWire = new Map(
-				Object.entries(properties).map(([name, schema]) => [
-					(schema['x-corsair-name'] as string | undefined) ?? name,
-					name,
-				]),
-			);
-			const route = operation.path.replace(/\{(\w+)\}/g, (_, wire: string) =>
-				encodeURIComponent(String(args[byWire.get(wire) ?? wire])),
+			const route = operation.path.replace(/\{(\w+)\}/g, (_, name: string) =>
+				encodeURIComponent(String(args[name])),
 			);
 			expect(url.host).toBe(base.host);
 			expect(decodeURIComponent(url.pathname)).toBe(
@@ -169,42 +162,48 @@ describe('every operation', () => {
 			);
 			expect(calls[0]?.method).toBe(operation.method);
 			expect(calls[0]?.headers['authorization']).toBe(`Bearer ${KEY}`);
+			const where = (name: string) =>
+				properties[name]?.['x-corsair-in'] ?? 'body';
+			const isFile = (name: string) => {
+				const schema = properties[name] ?? {};
+				const items = schema.items as Record<string, unknown> | undefined;
+				return schema.format === 'binary' || items?.format === 'binary';
+			};
+			// Every body field of the example goes out as sent: the JSON body, or
+			// an upload's request.json part (files are their own parts).
+			const bodyArgs = Object.fromEntries(
+				Object.entries(args).filter(
+					([name]) => where(name) === 'body' && !isFile(name),
+				),
+			);
 			if (operation.request === 'json') {
-				const body = JSON.parse(String(calls[0]?.body ?? '{}'));
-				for (const [name, value] of Object.entries(args)) {
-					const where = properties[name]?.['x-corsair-in'] ?? 'body';
-					const wire =
-						(properties[name]?.['x-corsair-name'] as string | undefined) ??
-						name;
-					if (where === 'body') {
-						// Every body field of the example goes out as sent.
-						expect([wire, body[wire]]).toEqual([wire, value]);
-					} else {
-						expect(body).not.toHaveProperty(name);
-					}
-				}
+				expect(JSON.parse(String(calls[0]?.body ?? '{}'))).toEqual(bodyArgs);
 			}
 			if (operation.request === 'multipart') {
-				expect(calls[0]?.body).toBeInstanceOf(FormData);
+				const form = calls[0]?.body as FormData;
+				expect(form).toBeInstanceOf(FormData);
+				const json = form.get('request.json');
+				expect(
+					json instanceof Blob ? JSON.parse(await json.text()) : {},
+				).toEqual(bodyArgs);
 			}
-			// Every query field of the example reaches the URL.
 			for (const [name, value] of Object.entries(args)) {
-				if (properties[name]?.['x-corsair-in'] !== 'query') continue;
-				// Maps go out as name[key]=value; vendor tests check those.
-				if (
-					typeof value === 'object' &&
-					value !== null &&
-					!Array.isArray(value)
-				)
-					continue;
-				const wire =
-					(properties[name]?.['x-corsair-name'] as string | undefined) ?? name;
-				const join = properties[name]?.['x-corsair-join'] as string | undefined;
-				const sent = queryValue(value, join);
-				expect([wire, url.searchParams.getAll(wire)]).toEqual([
-					wire,
-					(Array.isArray(sent) ? sent : [sent]).map(String),
-				]);
+				// Every query field of the example reaches the URL.
+				if (where(name) === 'query') {
+					const join = properties[name]?.['x-corsair-join'] as
+						| string
+						| undefined;
+					const sent = queryValue(value, join);
+					expect([name, url.searchParams.getAll(name)]).toEqual([
+						name,
+						(Array.isArray(sent) ? sent : [sent]).map(String),
+					]);
+				}
+				// A header field goes out as its documented header.
+				if (where(name) === 'header') {
+					const header = String(properties[name]?.['x-corsair-header'] ?? name);
+					expect(calls[0]?.headers[header.toLowerCase()]).toBe(String(value));
+				}
 			}
 		},
 	);
@@ -289,142 +288,207 @@ describe('responses', () => {
 	});
 });
 
+// Error bodies are RingCentral's, word for word: the "Errors" guide
+// (developers.ringcentral.com/guide/basics/errors: the body structure and the
+// code tables, with the guide's `${...}` placeholders filled in) and the spec's
+// EDI-* examples for Social Messaging (`components.examples`).
 describe('errors', () => {
-	it('keeps the status and reason and drops the request data', async () => {
-		const operation = ringcentralOperations.find((o) => o.request === 'json');
-		assert.ok(operation);
-		reply(400, { message: 'bad thing', input: 'echoed secret' });
-		const error = await endpointFor(operation.id)(
-			ctx(),
-			docs.apiExamples[operation.id]?.args ?? {},
-		).catch((e: unknown) => e);
+	it('keeps the errorCode, message and details of a documented error (EDI-031) and drops the request data', async () => {
+		reply(400, {
+			errors: [
+				{
+					errorCode: 'EDI-031',
+					message: 'Invalid value',
+					details:
+						'Value of type Array cannot be written to a field of type Hash',
+				},
+			],
+		});
+		const error = await endpointFor('socialContents.create')(ctx(), {
+			inReplyToContentId: '541014e17aa58d8ccf000093',
+			body: 'This is a sample content body for a content with contextData',
+			contextData: { additionalContextData1: 'context data 1' },
+		}).catch((e: unknown) => e);
 		expect(error).toBeInstanceOf(ApiError);
 		const api = error as ApiError;
 		expect(api.status).toBe(400);
-		expect(api.message).toBe('RingCentral 400: bad thing');
-		expect(JSON.stringify(api.body)).not.toContain('echoed secret');
+		expect(api.message).toBe(
+			'RingCentral 400: EDI-031 Invalid value: Value of type Array cannot be written to a field of type Hash',
+		);
 		expect(api.request.headers).toBeUndefined();
 		expect(JSON.stringify(api.request)).not.toContain(KEY);
+		expect(JSON.stringify(api.request)).not.toContain('context data 1');
 	});
 
-	it('scrubs sent strings and the key from the error body', () => {
-		const error = new ApiError(
-			{
-				method: 'POST',
-				url: '/restapi/v2/accounts/{accountId}/send-activation-email',
-				path: { accountId: 'rec-4821' },
-				body: { note: 'renewal call with Dana Whitfield' },
-			},
-			{
-				url: `${RINGCENTRAL_API_BASE}/restapi/v2/accounts/rec-4821/send-activation-email`,
-				ok: false,
-				status: 422,
-				statusText: 'Unprocessable',
-				body: {
-					detail: `bad note renewal call with Dana Whitfield for rec-4821 with ${KEY}`,
-				},
-			},
-			'x',
+	it('names the missing resource of a 404 (EDI-029) without the id sent', async () => {
+		reply(404, {
+			errors: [{ errorCode: 'EDI-029', message: 'Resource not found' }],
+		});
+		const error = (await endpointFor('socialContents.get')(ctx(), {
+			contentId: '541014e17aa58d8ccf000023',
+		}).catch((e: unknown) => e)) as ApiError;
+		expect(error.message).toBe('RingCentral 404: EDI-029 Resource not found');
+		expect(error.url).toBe(
+			`${RINGCENTRAL_API_BASE}/cx/social-messaging/v1/contents/{contentId}`,
 		);
-		const clean = withoutRequestData(error, KEY);
-		const text = JSON.stringify(clean.body);
-		expect(text).not.toContain('Dana Whitfield');
-		expect(text).not.toContain('rec-4821');
-		expect(text).not.toContain(KEY);
-		expect(clean.url).toBe(
-			`${RINGCENTRAL_API_BASE}/restapi/v2/accounts/{accountId}/send-activation-email`,
-		);
-		expect(clean.status).toBe(422);
+		expect(JSON.stringify(error)).not.toContain('541014e17aa58d8ccf000023');
 	});
 
-	it('redacts an email that holds a sent value, and scans long text quickly', () => {
+	it('scrubs a recipient number RingCentral quotes back (MSG-240)', async () => {
+		const message =
+			"Specified recipient [+442071838750] isn't an US phone number";
+		reply(403, {
+			errorCode: 'MSG-240',
+			message,
+			errors: [{ errorCode: 'MSG-240', message, parameterName: 'to' }],
+		});
+		const error = (await endpointFor('sms.send')(ctx(), {
+			accountId: '~',
+			extensionId: '~',
+			from: { phoneNumber: '+16505550100' },
+			to: [{ phoneNumber: '+442071838750' }],
+			text: 'Your table for four is booked for 7 PM.',
+		}).catch((e: unknown) => e)) as ApiError;
+		expect(error.status).toBe(403);
+		expect(error.message).toMatch(
+			/^RingCentral 403: MSG-240 Specified recipient \[/,
+		);
+		expect(error.message).toContain("isn't an US phone number");
+		expect(JSON.stringify(error.body)).not.toContain('442071838750');
+		expect(error.message).not.toContain('442071838750');
+	});
+
+	it("scrubs an upload's request.json values RingCentral quotes back (CMN-406 on fax.send)", async () => {
+		reply(400, {
+			errorCode: 'CMN-406',
+			message:
+				'Duplicate value for parameter to: +16505550199 found in request',
+		});
+		const error = (await endpointFor('fax.send')(ctx(), {
+			accountId: '~',
+			extensionId: '~',
+			to: [{ phoneNumber: '+16505550199' }, { phoneNumber: '+16505550199' }],
+			coverPageText: 'Signed lease for unit 4B',
+			attachment: {
+				base64: 'JVBERi0xLjQK',
+				filename: 'lease-unit-4b.pdf',
+				contentType: 'application/pdf',
+			},
+		}).catch((e: unknown) => e)) as ApiError;
+		expect(error.message).toMatch(
+			/^RingCentral 400: CMN-406 Duplicate value for parameter to: .+ found in request$/,
+		);
+		expect(error.message).not.toContain('16505550199');
+		expect(JSON.stringify(error)).not.toContain('Signed lease');
+		expect(JSON.stringify(error)).not.toContain('lease-unit-4b.pdf');
+	});
+
+	it('keeps parameter names: only values are scrubbed (CMN-101)', async () => {
+		reply(400, {
+			errorCode: 'CMN-101',
+			message: 'Parameter [faxResolution] value is invalid.',
+			errors: [
+				{
+					errorCode: 'CMN-101',
+					message: 'Parameter [faxResolution] value is invalid.',
+					parameterName: 'faxResolution',
+				},
+			],
+		});
+		const error = (await endpointFor('fax.send')(ctx(), {
+			accountId: '~',
+			extensionId: '~',
+			to: [{ phoneNumber: '+16505550199' }],
+			faxResolution: 'High',
+			attachment: { base64: 'JVBERi0xLjQK', filename: 'lease.pdf' },
+		}).catch((e: unknown) => e)) as ApiError;
+		expect(error.message).toBe(
+			'RingCentral 400: CMN-101 Parameter [faxResolution] value is invalid.',
+		);
+	});
+
+	it('scrubs path values and the key, and scans a long body quickly', () => {
 		const error = new ApiError(
-			{ method: 'POST', url: '/v1/records', body: { company: 'Northwind' } },
 			{
-				url: `${RINGCENTRAL_API_BASE}/v1/records`,
+				method: 'GET',
+				url: '/restapi/v1.0/account/{accountId}/extension/{extensionId}',
+				path: { accountId: '~', extensionId: '256440016' },
+			},
+			{
+				url: `${RINGCENTRAL_API_BASE}/restapi/v1.0/account/~/extension/256440016`,
 				ok: false,
-				status: 400,
-				statusText: 'Bad Request',
+				status: 404,
+				statusText: 'Not Found',
 				body: {
-					detail: 'jane.doe@Northwind.example is already a member',
-					trace: 'a'.repeat(40_000),
+					errorCode: 'CMN-102',
+					message: `Resource for parameter [extensionId] is not found`,
+					errors: [
+						{
+							errorCode: 'CMN-102',
+							message: 'Resource for parameter [extensionId] is not found',
+							parameterName: 'extensionId',
+							parameterValue: '256440016',
+						},
+					],
+					trace: `${KEY} ${'a'.repeat(40_000)}`,
 				},
 			},
-			'x',
+			'Not Found',
 		);
 		const started = Date.now();
 		const clean = withoutRequestData(error, KEY);
 		expect(Date.now() - started).toBeLessThan(500);
-		const text = JSON.stringify(clean.body);
-		expect(text).not.toContain('jane.doe');
-		expect(text).toContain('[email] is already a member');
+		const text = JSON.stringify(clean);
+		expect(text).not.toContain('256440016');
+		expect(text).not.toContain(KEY);
+		expect(clean.message).toBe(
+			'RingCentral 404: CMN-102 Resource for parameter [extensionId] is not found',
+		);
+		expect(clean.url).toBe(
+			`${RINGCENTRAL_API_BASE}/restapi/v1.0/account/{accountId}/extension/{extensionId}`,
+		);
 	});
 
-	it('scrubs file names and map keys the caller chose', () => {
-		const form = new FormData();
-		form.append('note', 'quarterly plan');
-		form.append(
-			'file',
-			new File([new Uint8Array([1])], 'alice@northwindlabs.co.pdf'),
-		);
-		const error = new ApiError(
-			{
-				method: 'POST',
-				url: '/restapi/v1.0/account/{accountId}/greeting',
-				formData: undefined,
-				body: form,
-			},
-			{
-				url: `${RINGCENTRAL_API_BASE}/restapi/v1.0/account/{accountId}/greeting`,
-				ok: false,
-				status: 400,
-				statusText: 'Bad',
-				body: {
-					message:
-						'alice@northwindlabs.co.pdf rejected; key bob@northwindlabs.co unknown; quarterly plan',
-				},
-			},
-			'x',
-		);
-		const clean = withoutRequestData(error, KEY, RINGCENTRAL_API_BASE, [
-			'bob@northwindlabs.co',
-		]);
-		expect(clean.message).not.toContain('alice@northwindlabs.co');
-		expect(clean.message).not.toContain('bob@northwindlabs.co');
-		expect(clean.message).not.toContain('quarterly plan');
-	});
-
-	it('finds the keys a caller chose inside map fields', () => {
-		const schema = {
-			type: 'object',
-			properties: {
-				name: { type: 'string' },
-				metadata: { type: 'object', additionalProperties: { type: 'string' } },
-			},
-		};
+	it("reads RingCentral's error shapes", () => {
+		// The "Errors" guide's body structure: several errors in one body.
 		expect(
-			customerMapKeys(schema, {
-				name: 'x',
-				metadata: { 'carol@northwindlabs.co': 'y' },
+			ringcentralErrorMessage(400, 'Bad Request', {
+				errors: [
+					{
+						errorCode: 'ABC-123',
+						message: 'Error message',
+						parameterName: 'extensionId',
+					},
+					{ errorCode: 'XYZ-321', message: 'Second error message' },
+				],
 			}),
-		).toEqual(['carol@northwindlabs.co']);
-	});
-
-	it('reads the common error body shapes', () => {
-		expect(ringcentralErrorMessage(404, 'Not Found', { message: 'gone' })).toBe(
-			'RingCentral 404: gone',
+		).toBe(
+			'RingCentral 400: ABC-123 Error message (parameter: extensionId); XYZ-321 Second error message',
 		);
-		expect(ringcentralErrorMessage(400, 'Bad', { error: 'nope' })).toBe(
-			'RingCentral 400: nope',
-		);
+		// OAuth token errors (RFC 6749 fields, as the guide says).
 		expect(
-			ringcentralErrorMessage(400, 'Bad', { error: { message: 'nested' } }),
-		).toBe('RingCentral 400: nested');
-		expect(
-			ringcentralErrorMessage(422, 'Bad', {
-				detail: [{ loc: ['body', 'name'], msg: 'field required' }],
+			ringcentralErrorMessage(400, 'Bad Request', {
+				error: 'invalid_grant',
+				errors: [
+					{
+						errorCode: 'OAU-140',
+						message: 'Invalid resource owner credentials.',
+					},
+				],
+				error_description: 'Invalid resource owner credentials.',
 			}),
-		).toBe('RingCentral 422: name: field required');
+		).toBe(
+			'RingCentral 400: OAU-140 Invalid resource owner credentials. (invalid_grant)',
+		);
+		// A 429 from the rate-limit table.
+		expect(
+			ringcentralErrorMessage(429, 'Too Many Requests', {
+				errorCode: 'CMN-301',
+				message: 'Request rate exceeded',
+				errors: [{ errorCode: 'CMN-301', message: 'Request rate exceeded' }],
+			}),
+		).toBe('RingCentral 429: CMN-301 Request rate exceeded');
+		// A gateway's HTML page is not a reason.
 		expect(ringcentralErrorMessage(502, 'Bad Gateway', '<html></html>')).toBe(
 			'RingCentral 502: Bad Gateway',
 		);

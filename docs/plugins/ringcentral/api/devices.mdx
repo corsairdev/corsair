@@ -129,7 +129,7 @@ Remove phone line. Disassociates a phone line (DL & Device) from an extension: i
 **Risk:** `destructive`
 
 ```ts
-await corsair.ringcentral.api.devices.delete({ accountId: '~', deviceId: '802636826016', keepAssetsInInventory: true });
+await corsair.ringcentral.api.devices.delete({ accountId: '~', deviceId: '65462346462', keepAssetsInInventory: true });
 ```
 
 **Input**
@@ -167,12 +167,12 @@ await corsair.ringcentral.api.devices.delete({ accountId: '~', deviceId: '802636
 
 `devices.get`
 
-Get Device. Returns account device(s) by their ID(s). Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Light.
+Get Device. Returns account device(s) by their ID(s). App permission: ReadAccounts. Rate limit group: Light.
 
 **Risk:** `read`
 
 ```ts
-await corsair.ringcentral.api.devices.get({ accountId: '~', deviceId: '802636826016' });
+await corsair.ringcentral.api.devices.get({ accountId: '~', deviceId: '65462346462' });
 ```
 
 **Input**
@@ -422,12 +422,12 @@ await corsair.ringcentral.api.devices.get({ accountId: '~', deviceId: '802636826
 
 `devices.getSipInfo`
 
-Get Device SIP Info. Returns device SIP information. The result has the device's SIP credentials (user name and password). Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Light.
+Get Device SIP Info. Returns device SIP information. The result has the device's SIP credentials (user name and password). App permission: ReadAccounts. Rate limit group: Light.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.ringcentral.api.devices.getSipInfo({ accountId: '~', deviceId: '802636826016' });
+await corsair.ringcentral.api.devices.getSipInfo({ accountId: '~', deviceId: '65462346462' });
 ```
 
 **Input**
@@ -470,7 +470,7 @@ await corsair.ringcentral.api.devices.getSipInfo({ accountId: '~', deviceId: '80
 
 `devices.listForExtension`
 
-List Extension Devices. Returns devices of an extension or multiple extensions by their ID(s). Batch request is supported. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadAccounts. Rate limit group: Light.
+List Extension Devices. Returns devices of an extension or multiple extensions by their ID(s). Batch request is supported. App permission: ReadAccounts. Rate limit group: Light.
 
 **Risk:** `read`
 
@@ -725,7 +725,10 @@ Register Device. Creates SIP registration of a device/application (WebPhone, Mob
 **Risk:** `destructive`
 
 ```ts
-await corsair.ringcentral.api.devices.registerSip({});
+await corsair.ringcentral.api.devices.registerSip({
+	device: { computerName: 'FRONTDESK-PC' },
+	sipInfo: [{ transport: 'UDP' }],
+});
 ```
 
 **Input**
@@ -1010,12 +1013,17 @@ await corsair.ringcentral.api.devices.registerSip({});
 
 `devices.replace`
 
-Swap Devices. Replaces the user device with another device, which is assigned to an extension or is stored in the inventory of the same account. Currently, the following device types can be swapped - `HardPhone` and `OtherPhone`. Please note: This method allows replacing a device itself, while a phone number, a digital Line and an emergency address associated with this device remain unchanged and will still work together in a chain with the replacement device. If a target device is from the inventory, then a source device will be moved to the inventory, and a target device will be assigned to the current extension. It moves the user's line to another device. Pass `~` as `extensionId` for the signed-in user. App permission: EditAccounts. Rate limit group: Medium.
+Swap Devices. Replaces the user device with another device, which is assigned to an extension or is stored in the inventory of the same account. Currently, the following device types can be swapped - `HardPhone` and `OtherPhone`. Please note: This method allows replacing a device itself, while a phone number, a digital Line and an emergency address associated with this device remain unchanged and will still work together in a chain with the replacement device. If a target device is from the inventory, then a source device will be moved to the inventory, and a target device will be assigned to the current extension. It moves the user's line to another device. App permission: EditAccounts. Rate limit group: Medium.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.ringcentral.api.devices.replace({ accountId: '~', extensionId: '~', deviceId: '802636826016' });
+await corsair.ringcentral.api.devices.replace({
+	accountId: '~',
+	extensionId: '~',
+	deviceId: '65462346462',
+	targetDeviceId: '8459879873',
+});
 ```
 
 **Input**
@@ -1043,12 +1051,20 @@ await corsair.ringcentral.api.devices.replace({ accountId: '~', extensionId: '~'
 
 `devices.update`
 
-Update Device. Updates account device(s) by their ID(s). It can change the phone's lines and emergency address. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Medium.
+Update Device. Updates account device(s) by their ID(s). It can change the phone's lines and emergency address. App permission: EditAccounts. Rate limit group: Medium.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.ringcentral.api.devices.update({ accountId: '~', deviceId: '802636826016' });
+await corsair.ringcentral.api.devices.update({
+	accountId: '~',
+	deviceId: '65462346462',
+	emergencyServiceAddress: { stateId: '16', countryId: '1' },
+	emergency: {
+		address: { countryId: '1', stateId: '16' },
+	},
+	name: 'Reception desk phone',
+});
 ```
 
 **Input**
@@ -1376,12 +1392,19 @@ await corsair.ringcentral.api.devices.update({ accountId: '~', deviceId: '802636
 
 `devices.updateEmergency`
 
-Update Device Emergency Info. Updates account device emergency information. The emergency address is where 911 dispatches help for calls from the device. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Medium.
+Update Device Emergency Info. Updates account device emergency information. The emergency address is where 911 dispatches help for calls from the device. App permission: EditAccounts. Rate limit group: Medium.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.ringcentral.api.devices.updateEmergency({ accountId: '~', deviceId: '802636826016' });
+await corsair.ringcentral.api.devices.updateEmergency({
+	accountId: '~',
+	deviceId: '65462346462',
+	emergencyServiceAddress: { stateId: '16', countryId: '1' },
+	emergency: {
+		location: { id: '1263451004' },
+	},
+});
 ```
 
 **Input**

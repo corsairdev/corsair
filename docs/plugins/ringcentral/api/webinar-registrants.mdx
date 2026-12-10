@@ -12,16 +12,17 @@ Part of the [RingCentral API reference](/plugins/ringcentral/api), which lists e
 
 `webinarRegistrants.create`
 
-Create Registrant. Creates a new Registrant for a given session. Registration MUST be open for the session for this call to succeed (otherwise it should return HTTP 403). A caller must be an authorized user: either a host of the webinar or an IT Admin: a user from host's account with "WebinarSettings" permission. RingCentral registers the person and emails them the join details. App permission: EditWebinars. Rate limit group: Heavy.
+Create Registrant. Creates a new Registrant for a given session. Registration MUST be open for the session for this call to succeed (otherwise it should return HTTP 403). A caller must be an authorized user: either a host of the webinar or an IT Admin: a user from host's account with "WebinarSettings" permission. RingCentral registers the person and emails them the join details. Each registrant's personal join and cancel links are left out of the answer. App permission: EditWebinars. Rate limit group: Heavy.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.ringcentral.api.webinarRegistrants.create({
-	sessionId: '6r5bq2y4wf4k',
-	firstName: 'Maria',
-	lastName: 'Lopez',
+	sessionId: '353535353',
+	firstName: 'John',
+	lastName: 'Doe',
 	email: 'john.doe@acme.com',
+	questionnaire: [{ questionId: '123456789', answerText: 'Office manager' }],
 });
 ```
 
@@ -59,45 +60,40 @@ await corsair.ringcentral.api.webinarRegistrants.create({
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | Internal object ID |
-| `creationTime` | `string \| null` | No | Object creation time |
-| `lastModifiedTime` | `string \| null` | No | Object last modification time |
-| `firstName` | `string \| null` | No | First (given) name |
-| `lastName` | `string \| null` | No | Last (family) name |
-| `email` | `string \| null` | No | User's contact email |
-| `joinUri` | `string \| null` | No | The personalized URI for this registrant to join the Webinar |
-| `cancellationUri` | `string \| null` | No | The personalized URI for this registrant to cancel the registration |
-| `registeredPostWebinar` | `boolean \| null \| null` | No | Indicates if the registrant was registered to on-demand webinar |
-| `visitorId` | `string \| null` | No | Visitor ID passed from registration page |
-| `externalId` | `string \| null` | No | ID of a registrant passed from external system |
-| `registrationTime` | `string \| null` | No | Registration time (can be earlier than "creationTime" due to indirect persistence) |
-| `ipAddress` | `string \| null` | No | IP address of the registrant's user agent |
-| `source` | `string \| null` | No | Registration channel source (coming from registration URI) |
-| `participantId` | `string \| null` | No | ID of session participant (from Runtime Service - if this registrant attended the webinar) |
-| `questionnaire` | `object[] \| null` | No | Answers on custom registration questions |
-| `icalendarSequence` | `number \| null` | No | Sequence number for iCalendar email attachments |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="questionnaire full type">
+<Accordion title="Output full type">
 
 ```text
-(
-  {
-    questionId?: string | null,
-    answerIds?: string[] | null
-  } | {
-    questionId?: string | null,
-    answerText?: string | null
-  }
-)[] | null
+{
+  id?: string | null,
+  creationTime?: string | null,
+  lastModifiedTime?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  email?: string | null,
+  registeredPostWebinar?: boolean | null | null,
+  visitorId?: string | null,
+  externalId?: string | null,
+  registrationTime?: string | null,
+  ipAddress?: string | null,
+  source?: string | null,
+  participantId?: string | null,
+  questionnaire?: (
+    {
+      questionId?: string | null,
+      answerIds?: string[] | null
+    } | {
+      questionId?: string | null,
+      answerText?: string | null
+    }
+  )[] | null,
+  icalendarSequence?: number | null
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -111,7 +107,7 @@ Delete Registrant. Deletes a Registrant by ID. Session must not be in finished s
 **Risk:** `destructive`
 
 ```ts
-await corsair.ringcentral.api.webinarRegistrants.delete({ sessionId: '6r5bq2y4wf4k', registrantId: '77777777' });
+await corsair.ringcentral.api.webinarRegistrants.delete({ sessionId: '353535353', registrantId: '77777777' });
 ```
 
 **Input**
@@ -137,12 +133,12 @@ await corsair.ringcentral.api.webinarRegistrants.delete({ sessionId: '6r5bq2y4wf
 
 `webinarRegistrants.get`
 
-Get Registrant. Returns a Registrant by ID. A caller must be an authorized user: either a host of the webinar or an IT Admin: a user from host's account with "WebinarSettings" permission. App permission: ReadWebinars. Rate limit group: Heavy.
+Get Registrant. Returns a Registrant by ID. A caller must be an authorized user: either a host of the webinar or an IT Admin: a user from host's account with "WebinarSettings" permission. Each registrant's personal join and cancel links are left out of the answer. App permission: ReadWebinars. Rate limit group: Heavy.
 
 **Risk:** `read`
 
 ```ts
-await corsair.ringcentral.api.webinarRegistrants.get({ sessionId: '6r5bq2y4wf4k', registrantId: '77777777' });
+await corsair.ringcentral.api.webinarRegistrants.get({ sessionId: '353535353', registrantId: '77777777' });
 ```
 
 **Input**
@@ -155,44 +151,39 @@ await corsair.ringcentral.api.webinarRegistrants.get({ sessionId: '6r5bq2y4wf4k'
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | Internal object ID |
-| `creationTime` | `string \| null` | No | Object creation time |
-| `lastModifiedTime` | `string \| null` | No | Object last modification time |
-| `firstName` | `string \| null` | No | First (given) name |
-| `lastName` | `string \| null` | No | Last (family) name |
-| `email` | `string \| null` | No | User's contact email |
-| `joinUri` | `string \| null` | No | The personalized URI for this registrant to join the Webinar |
-| `cancellationUri` | `string \| null` | No | The personalized URI for this registrant to cancel the registration |
-| `registeredPostWebinar` | `boolean \| null \| null` | No | Indicates if the registrant was registered to on-demand webinar |
-| `visitorId` | `string \| null` | No | Visitor ID passed from registration page |
-| `externalId` | `string \| null` | No | ID of a registrant passed from external system |
-| `registrationTime` | `string \| null` | No | Registration time (can be earlier than "creationTime" due to indirect persistence) |
-| `ipAddress` | `string \| null` | No | IP address of the registrant's user agent |
-| `source` | `string \| null` | No | Registration channel source (coming from registration URI) |
-| `participantId` | `string \| null` | No | ID of session participant (from Runtime Service - if this registrant attended the webinar) |
-| `questionnaire` | `object[] \| null` | No | Answers on custom registration questions |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="questionnaire full type">
+<Accordion title="Output full type">
 
 ```text
-(
-  {
-    questionId?: string | null,
-    answerIds?: string[] | null
-  } | {
-    questionId?: string | null,
-    answerText?: string | null
-  }
-)[] | null
+{
+  id?: string | null,
+  creationTime?: string | null,
+  lastModifiedTime?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  email?: string | null,
+  registeredPostWebinar?: boolean | null | null,
+  visitorId?: string | null,
+  externalId?: string | null,
+  registrationTime?: string | null,
+  ipAddress?: string | null,
+  source?: string | null,
+  participantId?: string | null,
+  questionnaire?: (
+    {
+      questionId?: string | null,
+      answerIds?: string[] | null
+    } | {
+      questionId?: string | null,
+      answerText?: string | null
+    }
+  )[] | null
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -201,12 +192,12 @@ await corsair.ringcentral.api.webinarRegistrants.get({ sessionId: '6r5bq2y4wf4k'
 
 `webinarRegistrants.list`
 
-List Session Registrants. Returns the list of Registrants ordered by "id" ascending. A caller must be an authorized user: either a host of the webinar or an IT Admin: a user from host's account with "WebinarSettings" permission. App permission: ReadWebinars. Rate limit group: Heavy.
+List Session Registrants. Returns the list of Registrants ordered by "id" ascending. A caller must be an authorized user: either a host of the webinar or an IT Admin: a user from host's account with "WebinarSettings" permission. Each registrant's personal join and cancel links are left out of the answer. App permission: ReadWebinars. Rate limit group: Heavy.
 
 **Risk:** `read`
 
 ```ts
-await corsair.ringcentral.api.webinarRegistrants.list({ sessionId: '6r5bq2y4wf4k' });
+await corsair.ringcentral.api.webinarRegistrants.list({ sessionId: '353535353' });
 ```
 
 **Input**
@@ -238,8 +229,6 @@ await corsair.ringcentral.api.webinarRegistrants.list({ sessionId: '6r5bq2y4wf4k
   firstName?: string | null,
   lastName?: string | null,
   email?: string | null,
-  joinUri?: string | null,
-  cancellationUri?: string | null,
   registeredPostWebinar?: boolean | null | null,
   visitorId?: string | null,
   externalId?: string | null,

@@ -454,6 +454,326 @@ describe('RingCentral requests', () => {
 	});
 });
 
+// RingCentral's SDK (ringcentral-extensible c579ea7, packages/core/src/Utils.ts:48-88,
+// `getFormData`) sends every non-file field as JSON in one leading part named
+// `request.json` (filename request.json, application/json) and each file as its own
+// part named after its field. The fax guides ("Sending faxes", "Fax multipart
+// formats") describe the same layout: a JSON root part, then the documents.
+type Part = { name: string; filename: string; type: string; text: string };
+
+async function partsOf(body: unknown): Promise<Part[]> {
+	expect(body).toBeInstanceOf(FormData);
+	const parts: Part[] = [];
+	for (const [name, value] of (body as FormData).entries()) {
+		if (typeof value === 'string') {
+			parts.push({ name, filename: '', type: 'text/plain', text: value });
+		} else {
+			parts.push({
+				name,
+				filename: (value as File).name,
+				type: value.type,
+				text: await value.text(),
+			});
+		}
+	}
+	return parts;
+}
+
+function base64(text: string): string {
+	return Buffer.from(text).toString('base64');
+}
+
+describe('RingCentral uploads (multipart, as the SDK builds them)', () => {
+	it('sends a fax as a request.json part, then the document', async () => {
+		// The JSON root and the attachment are the "Send a Fax Using multipart/mixed" example
+		// of the "Fax multipart formats" guide. The spec has no response example; the body uses
+		// FaxResponse fields with the values the "Sending faxes" guide reads (id, "Queued").
+		respond([
+			[
+				200,
+				{
+					id: 1724099032040,
+					uri: 'https://platform.ringcentral.com/restapi/v1.0/account/11112222/extension/22223333/message-store/1724099032040',
+					type: 'Fax',
+					direction: 'Outbound',
+					messageStatus: 'Queued',
+					faxResolution: 'High',
+					to: [{ phoneNumber: '18005554567' }],
+				},
+			],
+		]);
+		const result = await createRingCentralOperation('fax.send')(
+			context(ACCESS_TOKEN),
+			{
+				accountId: '11112222',
+				extensionId: '22223333',
+				to: [{ phoneNumber: '18005554567' }],
+				faxResolution: 'High',
+				sendTime: '2013-02-26T09:31:20.882Z',
+				attachment: {
+					base64: base64('Hello, World!'),
+					filename: 'fax.txt',
+					contentType: 'text/plain',
+				},
+			},
+		);
+		expect(sent[0]?.method).toBe('POST');
+		expect(sent[0]?.url).toBe(
+			'https://platform.ringcentral.com/restapi/v1.0/account/11112222/extension/22223333/fax',
+		);
+		const parts = await partsOf(sent[0]?.body);
+		expect(parts.map((part) => [part.name, part.filename, part.type])).toEqual([
+			['request.json', 'request.json', 'application/json'],
+			['attachment', 'fax.txt', 'text/plain'],
+		]);
+		expect(JSON.parse(parts[0]?.text ?? '')).toEqual({
+			to: [{ phoneNumber: '18005554567' }],
+			faxResolution: 'High',
+			sendTime: '2013-02-26T09:31:20.882Z',
+		});
+		expect(parts[1]?.text).toBe('Hello, World!');
+		expect(result?.messageStatus).toBe('Queued');
+	});
+
+	it('sends an MMS with the message fields as JSON and one part per image', async () => {
+		respond([
+			[
+				200,
+				{
+					id: 1724099032050,
+					type: 'SMS',
+					direction: 'Outbound',
+					messageStatus: 'Queued',
+					from: { phoneNumber: '+16505550100' },
+					to: [{ phoneNumber: '+14155550123' }],
+				},
+			],
+		]);
+		await createRingCentralOperation('sms.sendMms')(context(ACCESS_TOKEN), {
+			accountId: '~',
+			extensionId: '~',
+			from: { phoneNumber: '+16505550100' },
+			to: [{ phoneNumber: '+14155550123' }],
+			text: 'Here is the floor plan.',
+			attachments: [
+				{
+					base64: base64('first'),
+					filename: 'floor-1.png',
+					contentType: 'image/png',
+				},
+				{
+					base64: base64('second'),
+					filename: 'floor-2.png',
+					contentType: 'image/png',
+				},
+			],
+		});
+		expect(sent[0]?.url).toBe(
+			'https://platform.ringcentral.com/restapi/v1.0/account/~/extension/~/mms',
+		);
+		const parts = await partsOf(sent[0]?.body);
+		expect(parts.map((part) => [part.name, part.filename])).toEqual([
+			['request.json', 'request.json'],
+			['attachments', 'floor-1.png'],
+			['attachments', 'floor-2.png'],
+		]);
+		expect(JSON.parse(parts[0]?.text ?? '')).toEqual({
+			from: { phoneNumber: '+16505550100' },
+			to: [{ phoneNumber: '+14155550123' }],
+			text: 'Here is the floor plan.',
+		});
+		expect(parts.slice(1).map((part) => part.text)).toEqual([
+			'first',
+			'second',
+		]);
+	});
+
+	it('uploads a company greeting: type as JSON, the audio as `binary`', async () => {
+		respond([
+			[
+				200,
+				{
+					uri: 'https://platform.ringcentral.com/restapi/v1.0/account/37439510/greeting/1306488004',
+					id: '1306488004',
+					type: 'Company',
+					contentType: 'audio/wav',
+					contentUri:
+						'https://media.ringcentral.com/restapi/v1.0/account/37439510/greeting/1306488004/content',
+				},
+			],
+		]);
+		const result = await createRingCentralOperation('companyGreetings.upload')(
+			context(ACCESS_TOKEN),
+			{
+				accountId: '~',
+				type: 'Company',
+				binary: {
+					base64: base64('RIFF'),
+					filename: 'main-menu.wav',
+					contentType: 'audio/wav',
+				},
+			},
+		);
+		expect(sent[0]?.url).toBe(
+			'https://platform.ringcentral.com/restapi/v1.0/account/~/greeting',
+		);
+		const parts = await partsOf(sent[0]?.body);
+		expect(parts.map((part) => [part.name, part.filename, part.type])).toEqual([
+			['request.json', 'request.json', 'application/json'],
+			['binary', 'main-menu.wav', 'audio/wav'],
+		]);
+		expect(JSON.parse(parts[0]?.text ?? '')).toEqual({ type: 'Company' });
+		expect(result?.id).toBe('1306488004');
+	});
+
+	it('uploads a user greeting for an answering rule, `apply` in the query', async () => {
+		respond([
+			[
+				200,
+				{
+					uri: 'https://platform.ringcentral.com/restapi/v1.0/account/37439510/extension/256440016/greeting/1306488010',
+					id: '1306488010',
+					type: 'Voicemail',
+					contentType: 'audio/wav',
+				},
+			],
+		]);
+		await createRingCentralOperation('userGreetings.upload')(
+			context(ACCESS_TOKEN),
+			{
+				accountId: '~',
+				extensionId: '~',
+				apply: true,
+				type: 'Voicemail',
+				answeringRuleId: 'business-hours-rule',
+				binary: {
+					base64: base64('RIFF'),
+					filename: 'voicemail.wav',
+					contentType: 'audio/wav',
+				},
+			},
+		);
+		expect(sent[0]?.url).toBe(
+			'https://platform.ringcentral.com/restapi/v1.0/account/~/extension/~/greeting?apply=true',
+		);
+		const parts = await partsOf(sent[0]?.body);
+		expect(parts.map((part) => part.name)).toEqual(['request.json', 'binary']);
+		expect(JSON.parse(parts[0]?.text ?? '')).toEqual({
+			type: 'Voicemail',
+			answeringRuleId: 'business-hours-rule',
+		});
+	});
+
+	it('uploads an IVR prompt: name as JSON, the audio as `attachment`', async () => {
+		respond([
+			[
+				200,
+				{
+					uri: 'https://platform.ringcentral.com/restapi/v1.0/account/37439510/ivr-prompts/1306489012',
+					id: '1306489012',
+					contentType: 'audio/mpeg',
+					filename: 'welcome.mp3',
+				},
+			],
+		]);
+		await createRingCentralOperation('ivrPrompts.upload')(
+			context(ACCESS_TOKEN),
+			{
+				accountId: '~',
+				name: 'Welcome prompt',
+				attachment: {
+					base64: base64('ID3'),
+					filename: 'welcome.mp3',
+					contentType: 'audio/mpeg',
+				},
+			},
+		);
+		const parts = await partsOf(sent[0]?.body);
+		expect(parts.map((part) => [part.name, part.filename])).toEqual([
+			['request.json', 'request.json'],
+			['attachment', 'welcome.mp3'],
+		]);
+		expect(JSON.parse(parts[0]?.text ?? '')).toEqual({
+			name: 'Welcome prompt',
+		});
+	});
+
+	it.each([
+		['profileImage.upload', 'POST'],
+		['profileImage.update', 'PUT'],
+	] as const)(
+		'%s sends the image as its only part and reads the 204',
+		async (id, method) => {
+			respond([[204, undefined]]);
+			const result = await createRingCentralOperation(id)(
+				context(ACCESS_TOKEN),
+				{
+					accountId: '~',
+					extensionId: '~',
+					image: {
+						base64: base64('PNG'),
+						filename: 'avatar.png',
+						contentType: 'image/png',
+					},
+				},
+			);
+			expect(sent[0]?.method).toBe(method);
+			expect(sent[0]?.url).toBe(
+				'https://platform.ringcentral.com/restapi/v1.0/account/~/extension/~/profile-image',
+			);
+			const parts = await partsOf(sent[0]?.body);
+			expect(
+				parts.map((part) => [part.name, part.filename, part.type]),
+			).toEqual([['image', 'avatar.png', 'image/png']]);
+			expect(result).toEqual({ success: true });
+		},
+	);
+
+	it('uploads a Team Messaging file with name and chat in the query and reads the list answer', async () => {
+		// Query values and the answer are the "Posting a file to a chat" guide's sample
+		// (developers.ringcentral.com/guide/team-messaging/posting/file-uploads): RingCentral
+		// answers with a list, as the SDK's TMAddFile[] says, not the one object the spec shows.
+		respond([
+			[
+				200,
+				[
+					{
+						id: '100500',
+						contentUri: 'http://somestorage.com/somefile.wav',
+						name: 'My_music',
+					},
+				],
+			],
+		]);
+		const result = await createRingCentralOperation('files.upload')(
+			context(ACCESS_TOKEN),
+			{
+				name: 'cats.png',
+				groupId: 367050754,
+				body: {
+					base64: base64('PNG'),
+					filename: 'cats.png',
+					contentType: 'image/png',
+				},
+			},
+		);
+		expect(sent[0]?.url).toBe(
+			'https://platform.ringcentral.com/team-messaging/v1/files?groupId=367050754&name=cats.png',
+		);
+		const parts = await partsOf(sent[0]?.body);
+		expect(parts.map((part) => [part.name, part.filename])).toEqual([
+			['body', 'cats.png'],
+		]);
+		expect(result).toEqual([
+			{
+				id: '100500',
+				contentUri: 'http://somestorage.com/somefile.wav',
+				name: 'My_music',
+			},
+		]);
+	});
+});
+
 describe('RingCentral errors', () => {
 	it('keeps the error code and reason of a 404 (CMN-102) and drops the id sent', async () => {
 		respond([

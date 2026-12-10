@@ -1388,27 +1388,27 @@ export const ringcentralEndpointMeta = {
 	'account.get': {
 		riskLevel: 'read',
 		description:
-			'Get Account Info. Returns basic information about a particular RingCentral customer account. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Light.',
+			'Get Account Info. Returns basic information about a particular RingCentral customer account. App permission: ReadAccounts. Rate limit group: Light.',
 	},
 	'account.getBusinessAddress': {
 		riskLevel: 'read',
 		description:
-			'Get Account Business Address. Returns business address of a company. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Light.',
+			'Get Account Business Address. Returns business address of a company. App permission: ReadAccounts. Rate limit group: Light.',
 	},
 	'account.getBusinessHours': {
 		riskLevel: 'read',
 		description:
-			'Get Company Business Hours. Returns the company business hours schedule. Business hours (and After hours - all the remaining time) schedules are commonly used for setting call handling rules - `business-hours-rule` and `after-hours-rule` correspondingly. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Light.',
+			'Get Company Business Hours. Returns the company business hours schedule. Business hours (and After hours - all the remaining time) schedules are commonly used for setting call handling rules - `business-hours-rule` and `after-hours-rule` correspondingly. App permission: ReadAccounts. Rate limit group: Light.',
 	},
 	'account.getForwardAllCalls': {
 		riskLevel: 'read',
 		description:
-			'Get Forward All Company Calls. Returns information about *Forward All Company Calls* feature setting. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Light.',
+			'Get Forward All Company Calls. Returns information about *Forward All Company Calls* feature setting. App permission: ReadAccounts. Rate limit group: Light.',
 	},
 	'account.getPhoneNumber': {
 		riskLevel: 'read',
 		description:
-			'Get Phone Number. Returns phone number(s) belonging to a certain account or extension by phoneNumberId(s). Batch request syntax is supported. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Light.',
+			'Get Phone Number. Returns phone number(s) belonging to a certain account or extension by phoneNumberId(s). Batch request syntax is supported. App permission: ReadAccounts. Rate limit group: Light.',
 	},
 	'account.getProvisioningInfo': {
 		riskLevel: 'read',
@@ -1418,12 +1418,12 @@ export const ringcentralEndpointMeta = {
 	'account.getServiceInfo': {
 		riskLevel: 'read',
 		description:
-			'Get Account Service Info. Returns the information about service plan, available features and limitations for a particular RingCentral customer account. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Light.',
+			'Get Account Service Info. Returns the information about service plan, available features and limitations for a particular RingCentral customer account. App permission: ReadAccounts. Rate limit group: Light.',
 	},
 	'account.listPhoneNumbers': {
 		riskLevel: 'read',
 		description:
-			'List Company Phone Numbers. Returns the list of phone numbers assigned to RingCentral customer account. Both company-level and extension-level numbers are returned. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Heavy.',
+			'List Company Phone Numbers. Returns the list of phone numbers assigned to RingCentral customer account. Both company-level and extension-level numbers are returned. App permission: ReadAccounts. Rate limit group: Heavy.',
 	},
 	'account.sendActivationEmail': {
 		riskLevel: 'destructive',
@@ -1438,17 +1438,17 @@ export const ringcentralEndpointMeta = {
 	'account.updateBusinessAddress': {
 		riskLevel: 'write',
 		description:
-			'Update Company Business Address. Updates the business address of a company that account is linked to. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Medium.',
+			'Update Company Business Address. Updates the business address of a company that account is linked to. App permission: EditAccounts. Rate limit group: Medium.',
 	},
 	'account.updateBusinessHours': {
 		riskLevel: 'destructive',
 		description:
-			"Update Company Business Hours. Updates the company business hours schedule. It changes when the company's after-hours call rules apply. Pass `~` as `accountId` for the account the token belongs to. App permission: EditExtensions. Rate limit group: Medium.",
+			"Update Company Business Hours. Updates the company business hours schedule. It changes when the company's after-hours call rules apply. App permission: EditExtensions. Rate limit group: Medium.",
 	},
 	'account.updateForwardAllCalls': {
 		riskLevel: 'destructive',
 		description:
-			'Update Forward All Company Calls. Updates *Forward All Company Calls* feature setting. It forwards every call to the company number to another destination. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Medium.',
+			'Update Forward All Company Calls. Updates *Forward All Company Calls* feature setting. It forwards every call to the company number to another destination. App permission: EditAccounts. Rate limit group: Medium.',
 	},
 	'adaptiveCards.create': {
 		riskLevel: 'destructive',
@@ -1518,27 +1518,27 @@ export const ringcentralEndpointMeta = {
 	'answeringRules.create': {
 		riskLevel: 'destructive',
 		description:
-			"Create Call Handling Rule. Creates a custom call handling rule for a particular caller ID. Call handling rules can forward the user's calls to any number. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditExtensions. Rate limit group: Medium.",
+			"Create Call Handling Rule. Creates a custom call handling rule for a particular caller ID. Call handling rules can forward the user's calls to any number. App permission: EditExtensions. Rate limit group: Medium.",
 	},
 	'answeringRules.delete': {
 		riskLevel: 'destructive',
 		description:
-			'Delete Call Handling Rule. Deletes a custom call handling rule by a particular ID. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditExtensions. Rate limit group: Medium.',
+			'Delete Call Handling Rule. Deletes a custom call handling rule by a particular ID. App permission: EditExtensions. Rate limit group: Medium.',
 	},
 	'answeringRules.get': {
 		riskLevel: 'read',
 		description:
-			'Get Call Handling Rule. Returns a call handling rule by ID. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadAccounts. Rate limit group: Light.',
+			'Get Call Handling Rule. Returns a call handling rule by ID. App permission: ReadAccounts. Rate limit group: Light.',
 	},
 	'answeringRules.list': {
 		riskLevel: 'read',
 		description:
-			'List Call Handling Rules. Returns call handling rules of an extension. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadAccounts. Rate limit group: Medium.',
+			'List Call Handling Rules. Returns call handling rules of an extension. App permission: ReadAccounts. Rate limit group: Medium.',
 	},
 	'answeringRules.update': {
 		riskLevel: 'destructive',
 		description:
-			"Update Call Handling Rule. Updates a custom call handling rule for a particular caller ID. Call handling rules can forward the user's calls to any number. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditExtensions. Rate limit group: Medium.",
+			"Update Call Handling Rule. Updates a custom call handling rule for a particular caller ID. Call handling rules can forward the user's calls to any number. App permission: EditExtensions. Rate limit group: Medium.",
 	},
 	'apiInfo.getVersion': {
 		riskLevel: 'read',
@@ -1553,319 +1553,319 @@ export const ringcentralEndpointMeta = {
 	'auditTrail.search': {
 		riskLevel: 'read',
 		description:
-			'Search Audit Trail Data. Returns the audit trail data with specific filters applied. Audit trail searching is limited to the last 10,000 records or last 180 days, whichever comes first. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAuditTrail. Rate limit group: Heavy.',
+			'Search Audit Trail Data. Returns the audit trail data with specific filters applied. Audit trail searching is limited to the last 10,000 records or last 180 days, whichever comes first. App permission: ReadAuditTrail. Rate limit group: Heavy.',
 	},
 	'callLog.deleteMany': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Delete User Call Records. Deletes filtered call log records. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditCallLog. Rate limit group: Heavy.',
+			'Delete User Call Records. Deletes filtered call log records. App permission: EditCallLog. Rate limit group: Heavy.',
 	},
 	'callLog.get': {
 		riskLevel: 'read',
 		description:
-			'Get User Call Record(s). Returns call log records by ID. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadCallLog. Rate limit group: Heavy.',
+			'Get User Call Record(s). Returns call log records by ID. App permission: ReadCallLog. Rate limit group: Heavy.',
 	},
 	'callLog.list': {
 		riskLevel: 'read',
 		description:
-			'List User Call Records. Returns call log records filtered by parameters specified. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadCallLog. Rate limit group: Heavy.',
+			'List User Call Records. Returns call log records filtered by parameters specified. App permission: ReadCallLog. Rate limit group: Heavy.',
 	},
 	'callLog.listActive': {
 		riskLevel: 'read',
 		description:
-			'List User Active Calls. Returns records of all extension calls that are in progress, ordered by start time in descending order. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadCallLog. Rate limit group: Heavy.',
+			'List User Active Calls. Returns records of all extension calls that are in progress, ordered by start time in descending order. App permission: ReadCallLog. Rate limit group: Heavy.',
 	},
 	'callLog.sync': {
 		riskLevel: 'read',
 		description:
-			'Sync User Call Log. Synchronizes the user call log records. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadCallLog. Rate limit group: Heavy.',
+			'Sync User Call Log. Synchronizes the user call log records. App permission: ReadCallLog. Rate limit group: Heavy.',
 	},
 	'callMonitoringGroups.assignMembers': {
 		riskLevel: 'destructive',
 		description:
-			'Update Call Monitoring Group List. Updates a list of call monitoring groups. It sets who can listen to whose live calls. Pass `~` as `accountId` for the account the token belongs to. App permission: EditExtensions. Rate limit group: Heavy.',
+			'Update Call Monitoring Group List. Updates a list of call monitoring groups. It sets who can listen to whose live calls. App permission: EditExtensions. Rate limit group: Heavy.',
 	},
 	'callMonitoringGroups.create': {
 		riskLevel: 'destructive',
 		description:
-			"Create Call Monitoring Group. Creates a new call monitoring group. Monitoring groups let supervisors listen to members' live calls. Pass `~` as `accountId` for the account the token belongs to. App permission: EditExtensions. Rate limit group: Medium.",
+			"Create Call Monitoring Group. Creates a new call monitoring group. Monitoring groups let supervisors listen to members' live calls. App permission: EditExtensions. Rate limit group: Medium.",
 	},
 	'callMonitoringGroups.delete': {
 		riskLevel: 'destructive',
 		description:
-			'Delete Call Monitoring Group. Removes information about a call monitoring group specified in path. Pass `~` as `accountId` for the account the token belongs to. App permission: EditExtensions. Rate limit group: Medium.',
+			'Delete Call Monitoring Group. Removes information about a call monitoring group specified in path. App permission: EditExtensions. Rate limit group: Medium.',
 	},
 	'callMonitoringGroups.list': {
 		riskLevel: 'read',
 		description:
-			'List Call Monitoring Groups. Returns a list of call monitoring groups filtered by an extension. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Medium.',
+			'List Call Monitoring Groups. Returns a list of call monitoring groups filtered by an extension. App permission: ReadAccounts. Rate limit group: Medium.',
 	},
 	'callMonitoringGroups.listMembers': {
 		riskLevel: 'read',
 		description:
-			'List Call Monitoring Group Members. Returns a list of members for a call monitoring group specified in path. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Medium.',
+			'List Call Monitoring Group Members. Returns a list of members for a call monitoring group specified in path. App permission: ReadAccounts. Rate limit group: Medium.',
 	},
 	'callMonitoringGroups.update': {
 		riskLevel: 'destructive',
 		description:
-			"Update Call Monitoring Group. Updates a call monitoring group name. Monitoring groups let supervisors listen to members' live calls. Pass `~` as `accountId` for the account the token belongs to. App permission: EditExtensions. Rate limit group: Medium.",
+			"Update Call Monitoring Group. Updates a call monitoring group name. Monitoring groups let supervisors listen to members' live calls. App permission: EditExtensions. Rate limit group: Medium.",
 	},
 	'callParties.answer': {
 		riskLevel: 'destructive',
 		description:
-			'Answer Call Party. Answers a call on a certain device by passing the corresponding device ID in request body. Supported for call forwarding, call transfer, call flip and call queues. It answers the incoming call on the device. Pass `~` as `accountId` for the account the token belongs to. App permission: CallControl. Rate limit group: Light.',
+			'Answer Call Party. Answers a call on a certain device by passing the corresponding device ID in request body. Supported for call forwarding, call transfer, call flip and call queues. It answers the incoming call on the device. App permission: CallControl. Rate limit group: Light.',
 	},
 	'callParties.bridge': {
 		riskLevel: 'destructive',
 		description:
-			'Bridge Call Party. Allows the user to connect multiple call session participants over a conference call bridge. The current active call session ID and party ID of the user within this session should be specified in path; the bridged call session ID and party ID of the user within that session should be specified in request body. Thus, the user connects participants of two sessions into the one conference call using his/her own party IDs from both sessions.". It joins two live calls together. Pass `~` as `accountId` for the account the token belongs to. App permission: CallControl. Rate limit group: Light.',
+			'Bridge Call Party. Allows the user to connect multiple call session participants over a conference call bridge. The current active call session ID and party ID of the user within this session should be specified in path; the bridged call session ID and party ID of the user within that session should be specified in request body. Thus, the user connects participants of two sessions into the one conference call using his/her own party IDs from both sessions.". It joins two live calls together. App permission: CallControl. Rate limit group: Light.',
 	},
 	'callParties.delete': {
 		riskLevel: 'destructive',
 		description:
-			'Delete Call Party. Deletes a party from a call session by ID. A party can be deleted only if supervised or parked. It is possible to delete only one conference participant per request. It drops the party from the live call. Pass `~` as `accountId` for the account the token belongs to. App permission: CallControl. Rate limit group: Light.',
+			'Delete Call Party. Deletes a party from a call session by ID. A party can be deleted only if supervised or parked. It is possible to delete only one conference participant per request. It drops the party from the live call. App permission: CallControl. Rate limit group: Light.',
 	},
 	'callParties.flip': {
 		riskLevel: 'destructive',
 		description:
-			"Call Flip on Party. Performs call flip procedure by holding opposite party and calling to the specified target. It moves the live call to another of the user's numbers. Pass `~` as `accountId` for the account the token belongs to. App permission: CallControl. Rate limit group: Light.",
+			"Call Flip on Party. Performs call flip procedure by holding opposite party and calling to the specified target. It moves the live call to another of the user's numbers. App permission: CallControl. Rate limit group: Light.",
 	},
 	'callParties.forward': {
 		riskLevel: 'destructive',
 		description:
-			'Forward Call Party. Forwards a non-answered incoming call to the specified call party. Applicable for a call session in "Setup" or "Proceeding" state. It forwards the ringing call to another number, extension or voicemail. Pass `~` as `accountId` for the account the token belongs to. App permission: CallControl. Rate limit group: Light.',
+			'Forward Call Party. Forwards a non-answered incoming call to the specified call party. Applicable for a call session in "Setup" or "Proceeding" state. It forwards the ringing call to another number, extension or voicemail. App permission: CallControl. Rate limit group: Light.',
 	},
 	'callParties.get': {
 		riskLevel: 'read',
 		description:
-			'Get Call Party Status. Returns a call party status by ID. Pass `~` as `accountId` for the account the token belongs to. App permission: CallControl. Rate limit group: Light.',
+			'Get Call Party Status. Returns a call party status by ID. App permission: CallControl. Rate limit group: Light.',
 	},
 	'callParties.hold': {
 		riskLevel: 'destructive',
 		description:
-			"Hold Call Party. Puts the party to stand-alone mode and starts to play Hold Music according to configuration & state to peers. There is a known limitation for Hold API - hold via REST API doesn't work with hold placed via RingCentral apps or HardPhone. It means that if you muted participant via Call Control API and RingCentral Desktop app, then you need to un-hold both endpoints to remove Hold Music and bring media back. It acts on a live phone call with real people on the line. Pass `~` as `accountId` for the account the token belongs to. App permission: CallControl. Rate limit group: Light.",
+			"Hold Call Party. Puts the party to stand-alone mode and starts to play Hold Music according to configuration & state to peers. There is a known limitation for Hold API - hold via REST API doesn't work with hold placed via RingCentral apps or HardPhone. It means that if you muted participant via Call Control API and RingCentral Desktop app, then you need to un-hold both endpoints to remove Hold Music and bring media back. It acts on a live phone call with real people on the line. App permission: CallControl. Rate limit group: Light.",
 	},
 	'callParties.ignore': {
 		riskLevel: 'destructive',
 		description:
-			'Ignore Call in Queue. Ignores a call to a call queue agent in `Setup` or `Proceeding` state. It passes the queue call on to the next agent. Pass `~` as `accountId` for the account the token belongs to. App permission: CallControl. Rate limit group: Light.',
+			'Ignore Call in Queue. Ignores a call to a call queue agent in `Setup` or `Proceeding` state. It passes the queue call on to the next agent. App permission: CallControl. Rate limit group: Light.',
 	},
 	'callParties.park': {
 		riskLevel: 'destructive',
 		description:
-			'Call Park. Parks a call to a virtual location from where it can further be retrieved by any user from any phone of the system. The call session and call party identifiers should be specified in path. Currently, the users can park only their own incoming calls. Up to 50 calls can be parked simultaneously. Park location starts with asterisk (*) and ranges 801-899. It parks the live call on a park location anyone in the company can pick up. Pass `~` as `accountId` for the account the token belongs to. App permission: CallControl. Rate limit group: Light.',
+			'Call Park. Parks a call to a virtual location from where it can further be retrieved by any user from any phone of the system. The call session and call party identifiers should be specified in path. Currently, the users can park only their own incoming calls. Up to 50 calls can be parked simultaneously. Park location starts with asterisk (*) and ranges 801-899. It parks the live call on a park location anyone in the company can pick up. App permission: CallControl. Rate limit group: Light.',
 	},
 	'callParties.pickup': {
 		riskLevel: 'destructive',
 		description:
-			'Pickup Call. Picks up a call parked to the specified park location. It picks up a call ringing on another extension. Pass `~` as `accountId` for the account the token belongs to. App permission: CallControl. Rate limit group: Light.',
+			'Pickup Call. Picks up a call parked to the specified park location. It picks up a call ringing on another extension. App permission: CallControl. Rate limit group: Light.',
 	},
 	'callParties.reject': {
 		riskLevel: 'destructive',
 		description:
-			'Reject Call Party. Rejects an inbound call in a "Setup" or "Proceeding" state. It rejects the incoming call (it goes to voicemail). Pass `~` as `accountId` for the account the token belongs to. App permission: CallControl. Rate limit group: Light.',
+			'Reject Call Party. Rejects an inbound call in a "Setup" or "Proceeding" state. It rejects the incoming call (it goes to voicemail). App permission: CallControl. Rate limit group: Light.',
 	},
 	'callParties.reply': {
 		riskLevel: 'destructive',
 		description:
-			'Reply with Text. Replies with text/pattern without picking up a call. It answers the caller with a text message. Pass `~` as `accountId` for the account the token belongs to. App permission: CallControl. Rate limit group: Light.',
+			'Reply with Text. Replies with text/pattern without picking up a call. It answers the caller with a text message. App permission: CallControl. Rate limit group: Light.',
 	},
 	'callParties.startRecording': {
 		riskLevel: 'destructive',
 		description:
-			'Create Recording. Starts a new call recording for the party. It starts recording the live call. Pass `~` as `accountId` for the account the token belongs to. App permission: CallControl. Rate limit group: Light.',
+			'Create Recording. Starts a new call recording for the party. It starts recording the live call. App permission: CallControl. Rate limit group: Light.',
 	},
 	'callParties.supervise': {
 		riskLevel: 'destructive',
 		description:
-			"Supervise Call Party. Allows to monitor a call party in 'Listen' mode. Input parameters are extension number of a monitored user and internal identifier of a supervisor's device. Call session and party identifiers should be specified in path. Please note that for this method dual channel audio flow is supported, which means that you need to make one more request for monitoring the second participant of a call. And as a result of each monitoring request the client receives SIP invite with the following header `p-rc-api-monitoring-ids` containing IDs of the monitored party and session. The flow is supported for calls with no more than 2 participants. A supervisor device starts listening to (or joining) the live call. Pass `~` as `accountId` for the account the token belongs to. App permission: CallControl. Rate limit group: Light.",
+			"Supervise Call Party. Allows to monitor a call party in 'Listen' mode. Input parameters are extension number of a monitored user and internal identifier of a supervisor's device. Call session and party identifiers should be specified in path. Please note that for this method dual channel audio flow is supported, which means that you need to make one more request for monitoring the second participant of a call. And as a result of each monitoring request the client receives SIP invite with the following header `p-rc-api-monitoring-ids` containing IDs of the monitored party and session. The flow is supported for calls with no more than 2 participants. A supervisor device starts listening to (or joining) the live call. App permission: CallControl. Rate limit group: Light.",
 	},
 	'callParties.transfer': {
 		riskLevel: 'destructive',
 		description:
-			'Transfer Call Party. Transfers an answered call to the specified call party. Applicable for a call session in "Answered" or "Hold" state. It transfers the live call to another number, extension or voicemail. Pass `~` as `accountId` for the account the token belongs to. App permission: CallControl. Rate limit group: Light.',
+			'Transfer Call Party. Transfers an answered call to the specified call party. Applicable for a call session in "Answered" or "Hold" state. It transfers the live call to another number, extension or voicemail. App permission: CallControl. Rate limit group: Light.',
 	},
 	'callParties.unhold': {
 		riskLevel: 'destructive',
 		description:
-			"Un-hold Call Party. Brings a party back into a call and stops to play Hold Music. There is a known limitation for Hold API - hold via REST API doesn't work with hold placed via RingCentral apps or HardPhone. It means that if you muted participant via Call Control API and RingCentral Desktop app, then you need to un-hold both endpoints to remove Hold Music and bring media back. It acts on a live phone call with real people on the line. Pass `~` as `accountId` for the account the token belongs to. App permission: CallControl. Rate limit group: Light.",
+			"Un-hold Call Party. Brings a party back into a call and stops to play Hold Music. There is a known limitation for Hold API - hold via REST API doesn't work with hold placed via RingCentral apps or HardPhone. It means that if you muted participant via Call Control API and RingCentral Desktop app, then you need to un-hold both endpoints to remove Hold Music and bring media back. It acts on a live phone call with real people on the line. App permission: CallControl. Rate limit group: Light.",
 	},
 	'callParties.update': {
 		riskLevel: 'destructive',
 		description:
-			"Update Call Party. Modifies a call party by ID. There is a known limitation for Mute scenario - mute via REST API doesn't work with mute placed via RingCentral apps or HardPhone. It means that if you muted participant via Call Control API and RingCentral Desktop app you need to unmute both endpoints to bring the media back. It mutes or unmutes the party on the live call. Pass `~` as `accountId` for the account the token belongs to. App permission: CallControl. Rate limit group: Light.",
+			"Update Call Party. Modifies a call party by ID. There is a known limitation for Mute scenario - mute via REST API doesn't work with mute placed via RingCentral apps or HardPhone. It means that if you muted participant via Call Control API and RingCentral Desktop app you need to unmute both endpoints to bring the media back. It mutes or unmutes the party on the live call. App permission: CallControl. Rate limit group: Light.",
 	},
 	'callParties.updateRecording': {
 		riskLevel: 'destructive',
 		description:
-			'Pause/Resume Recording. It pauses or resumes recording the live call. Pass `~` as `accountId` for the account the token belongs to. App permission: CallControl. Rate limit group: Light.',
+			'Pause/Resume Recording. It pauses or resumes recording the live call. App permission: CallControl. Rate limit group: Light.',
 	},
 	'callQueues.assignMembers': {
 		riskLevel: 'destructive',
 		description:
-			"Assign Multiple Call Queue Members. Assigns multiple call queue members to call queue group. It changes who receives the queue's calls. Pass `~` as `accountId` for the account the token belongs to. App permission: EditExtensions. Rate limit group: Heavy.",
+			"Assign Multiple Call Queue Members. Assigns multiple call queue members to call queue group. It changes who receives the queue's calls. App permission: EditExtensions. Rate limit group: Heavy.",
 	},
 	'callQueues.get': {
 		riskLevel: 'read',
 		description:
-			'Get Call Queue. Returns basic information on a call queue group extension. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Light.',
+			'Get Call Queue. Returns basic information on a call queue group extension. App permission: ReadAccounts. Rate limit group: Light.',
 	},
 	'callQueues.getOverflowSettings': {
 		riskLevel: 'read',
 		description:
-			'Get Call Queue Overflow Settings. Returns overflow settings for a call queue specified in path. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Heavy.',
+			'Get Call Queue Overflow Settings. Returns overflow settings for a call queue specified in path. App permission: ReadAccounts. Rate limit group: Heavy.',
 	},
 	'callQueues.getPresence': {
 		riskLevel: 'read',
 		description:
-			'Get Call Queue Presence. Returns presence status of the call queue members. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadPresence. Rate limit group: Light.',
+			'Get Call Queue Presence. Returns presence status of the call queue members. App permission: ReadPresence. Rate limit group: Light.',
 	},
 	'callQueues.list': {
 		riskLevel: 'read',
 		description:
-			'List Call Queues. Returns a call queue list. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Medium.',
+			'List Call Queues. Returns a call queue list. App permission: ReadAccounts. Rate limit group: Medium.',
 	},
 	'callQueues.listMembers': {
 		riskLevel: 'read',
 		description:
-			'List Call Queue Members. Returns a list of call queue group members. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Light.',
+			'List Call Queue Members. Returns a list of call queue group members. App permission: ReadAccounts. Rate limit group: Light.',
 	},
 	'callQueues.update': {
 		riskLevel: 'destructive',
 		description:
-			"Update Call Queue. Updates information on a call queue group extension. It can change the queue's routing and hours. Pass `~` as `accountId` for the account the token belongs to. App permission: EditExtensions. Rate limit group: Light.",
+			"Update Call Queue. Updates information on a call queue group extension. It can change the queue's routing and hours. App permission: EditExtensions. Rate limit group: Light.",
 	},
 	'callQueues.updateForUser': {
 		riskLevel: 'destructive',
 		description:
-			'Update User Call Queues. Updates a list of call queues where the user is an agent. This is a full update request, which means that if any call queue where the user is an agent is not mentioned in request, then the user is automatically removed from this queue. It changes which queues ring the user. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditAccounts. Rate limit group: Medium.',
+			'Update User Call Queues. Updates a list of call queues where the user is an agent. This is a full update request, which means that if any call queue where the user is an agent is not mentioned in request, then the user is automatically removed from this queue. It changes which queues ring the user. App permission: EditAccounts. Rate limit group: Medium.',
 	},
 	'callQueues.updateOverflowSettings': {
 		riskLevel: 'destructive',
 		description:
-			"Update Call Queue Overflow Settings. Updates overflow settings for a call queue specified in path. It changes where the queue's calls go when it is full. Pass `~` as `accountId` for the account the token belongs to. App permission: EditExtensions. Rate limit group: Heavy.",
+			"Update Call Queue Overflow Settings. Updates overflow settings for a call queue specified in path. It changes where the queue's calls go when it is full. App permission: EditExtensions. Rate limit group: Heavy.",
 	},
 	'callQueues.updatePresence': {
 		riskLevel: 'destructive',
 		description:
-			'Update Call Queue Presence. Updates presence status of the call queue members in the specified queue. It changes which agents the queue rings. Pass `~` as `accountId` for the account the token belongs to. App permission: EditPresence. Rate limit group: Medium.',
+			'Update Call Queue Presence. Updates presence status of the call queue members in the specified queue. It changes which agents the queue rings. App permission: EditPresence. Rate limit group: Medium.',
 	},
 	'callRecordingSettings.deleteAllCustomGreetings': {
 		riskLevel: 'destructive',
 		description:
-			'Delete Call Recording Custom Greeting List. Deletes call recording custom greetings. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Medium.',
+			'Delete Call Recording Custom Greeting List. Deletes call recording custom greetings. App permission: EditAccounts. Rate limit group: Medium.',
 	},
 	'callRecordingSettings.deleteCustomGreeting': {
 		riskLevel: 'destructive',
 		description:
-			'Delete Call Recording Custom Greeting. Deletes call recording custom greeting(s). Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Medium.',
+			'Delete Call Recording Custom Greeting. Deletes call recording custom greeting(s). App permission: EditAccounts. Rate limit group: Medium.',
 	},
 	'callRecordingSettings.get': {
 		riskLevel: 'read',
 		description:
-			'Get Call Recording Settings. Returns call recording settings. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Light.',
+			'Get Call Recording Settings. Returns call recording settings. App permission: ReadAccounts. Rate limit group: Light.',
 	},
 	'callRecordingSettings.listCustomGreetings': {
 		riskLevel: 'read',
 		description:
-			'Get Call Recording Custom Greeting List. Returns call recording custom greetings. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Medium.',
+			'Get Call Recording Custom Greeting List. Returns call recording custom greetings. App permission: ReadAccounts. Rate limit group: Medium.',
 	},
 	'callRecordingSettings.listExtensions': {
 		riskLevel: 'read',
 		description:
-			'Get Call Recording Extension List. Returns the list of extensions to be recorded. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Medium.',
+			'Get Call Recording Extension List. Returns the list of extensions to be recorded. App permission: ReadAccounts. Rate limit group: Medium.',
 	},
 	'callRecordingSettings.update': {
 		riskLevel: 'destructive',
 		description:
-			'Update Call Recording Settings. Updates current call recording settings. It turns automatic or on-demand call recording on or off for the account. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Medium.',
+			'Update Call Recording Settings. Updates current call recording settings. It turns automatic or on-demand call recording on or off for the account. App permission: EditAccounts. Rate limit group: Medium.',
 	},
 	'callRecordingSettings.updateExtensions': {
 		riskLevel: 'destructive',
 		description:
-			'Update Call Recording Extension List. Creates or updates the list of extensions to be recorded. It turns call recording on or off for the extensions. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Medium.',
+			'Update Call Recording Extension List. Creates or updates the list of extensions to be recorded. It turns call recording on or off for the extensions. App permission: ReadAccounts. Rate limit group: Medium.',
 	},
 	'callRecordings.deleteMany': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Delete Company Call Recordings. Deletes company call recordings by their IDs. *Please note:* This method deletes the recording file itself, not the record of it in the call log. Pass `~` as `accountId` for the account the token belongs to. App permission: EditCallLog. Rate limit group: Heavy.',
+			'Delete Company Call Recordings. Deletes company call recordings by their IDs. *Please note:* This method deletes the recording file itself, not the record of it in the call log. App permission: EditCallLog. Rate limit group: Heavy.',
 	},
 	'callRecordings.download': {
 		riskLevel: 'read',
 		description:
-			'Get Call Recording Content. Returns media content of a call recording (`audio/mpeg` or `audio/wav`) This API must be called via media API entry point, e.g. https://media.ringcentral.com. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadCallRecording. Rate limit group: Heavy.',
+			'Get Call Recording Content. Returns media content of a call recording (`audio/mpeg` or `audio/wav`) This API must be called via media API entry point, e.g. https://media.ringcentral.com. App permission: ReadCallRecording. Rate limit group: Heavy.',
 	},
 	'callRecordings.get': {
 		riskLevel: 'read',
 		description:
-			'Get Call Recording. Returns call recordings by ID(s). Pass `~` as `accountId` for the account the token belongs to. App permission: ReadCallRecording. Rate limit group: Heavy.',
+			'Get Call Recording. Returns call recordings by ID(s). App permission: ReadCallRecording. Rate limit group: Heavy.',
 	},
 	'callerBlocking.addNumber': {
 		riskLevel: 'destructive',
 		description:
-			'Add Blocked/Allowed Number. Updates either blocked or allowed phone number list with a new phone number. It changes which callers are blocked or allowed. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditExtensions. Rate limit group: Medium.',
+			'Add Blocked/Allowed Number. Updates either blocked or allowed phone number list with a new phone number. It changes which callers are blocked or allowed. App permission: EditExtensions. Rate limit group: Medium.',
 	},
 	'callerBlocking.deleteNumber': {
 		riskLevel: 'destructive',
 		description:
-			'Delete Blocked/Allowed Number. Deletes blocked or allowed phone number(s) by their ID(s). Batch request is supported. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditExtensions. Rate limit group: Medium.',
+			'Delete Blocked/Allowed Number. Deletes blocked or allowed phone number(s) by their ID(s). Batch request is supported. App permission: EditExtensions. Rate limit group: Medium.',
 	},
 	'callerBlocking.get': {
 		riskLevel: 'read',
 		description:
-			'Get Caller Blocking Settings. Returns the current caller blocking settings of a user. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadAccounts. Rate limit group: Light.',
+			'Get Caller Blocking Settings. Returns the current caller blocking settings of a user. App permission: ReadAccounts. Rate limit group: Light.',
 	},
 	'callerBlocking.getNumber': {
 		riskLevel: 'read',
 		description:
-			'Get Blocked/Allowed Number. Returns blocked or allowed phone number(s) by their ID(s). Batch request syntax is supported. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadAccounts. Rate limit group: Light.',
+			'Get Blocked/Allowed Number. Returns blocked or allowed phone number(s) by their ID(s). Batch request syntax is supported. App permission: ReadAccounts. Rate limit group: Light.',
 	},
 	'callerBlocking.listNumbers': {
 		riskLevel: 'read',
 		description:
-			'List Blocked/Allowed Phone Numbers. Returns the lists of blocked and allowed phone numbers. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadAccounts. Rate limit group: Light.',
+			'List Blocked/Allowed Phone Numbers. Returns the lists of blocked and allowed phone numbers. App permission: ReadAccounts. Rate limit group: Light.',
 	},
 	'callerBlocking.update': {
 		riskLevel: 'destructive',
 		description:
-			'Update Caller Blocking Settings. Updates the current caller blocking settings of a user. It changes which callers are blocked. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditExtensions. Rate limit group: Light.',
+			'Update Caller Blocking Settings. Updates the current caller blocking settings of a user. It changes which callers are blocked. App permission: EditExtensions. Rate limit group: Light.',
 	},
 	'callerBlocking.updateNumber': {
 		riskLevel: 'destructive',
 		description:
-			'Update Blocked/Allowed Number. Updates blocked or allowed phone number(s) by their ID(s). Batch request syntax is supported. It changes whether the number is blocked. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditExtensions. Rate limit group: Medium.',
+			'Update Blocked/Allowed Number. Updates blocked or allowed phone number(s) by their ID(s). Batch request syntax is supported. It changes whether the number is blocked. App permission: EditExtensions. Rate limit group: Medium.',
 	},
 	'calls.bringIn': {
 		riskLevel: 'destructive',
 		description:
-			'Bring-In Call Party. Adds a new party to the call session by bringing in an established SIP call connection. The maximum number of parties to bring in is 10; only 1 call party can be added per request. Currently, the method is supported for sessions of the `Conference` origin only. RingCentral calls the party into the live conference. Pass `~` as `accountId` for the account the token belongs to. App permission: CallControl. Rate limit group: Light.',
+			'Bring-In Call Party. Adds a new party to the call session by bringing in an established SIP call connection. The maximum number of parties to bring in is 10; only 1 call party can be added per request. Currently, the method is supported for sessions of the `Conference` origin only. RingCentral calls the party into the live conference. App permission: CallControl. Rate limit group: Light.',
 	},
 	'calls.callOut': {
 		riskLevel: 'destructive',
 		description:
-			'Make CallOut. Creates a new outbound call out session. Currently this method is supported for Softphone/Hardphone only, since device IDs for WebRTC/Mobile apps cannot be obtained. RingCentral places a real outbound call from the device to the number. Pass `~` as `accountId` for the account the token belongs to. App permission: CallControl. Rate limit group: Heavy.',
+			'Make CallOut. Creates a new outbound call out session. Currently this method is supported for Softphone/Hardphone only, since device IDs for WebRTC/Mobile apps cannot be obtained. RingCentral places a real outbound call from the device to the number. App permission: CallControl. Rate limit group: Heavy.',
 	},
 	'calls.drop': {
 		riskLevel: 'destructive',
 		description:
-			'Drop Call Session. Drops a call session. It ends the live call for everyone on it. Pass `~` as `accountId` for the account the token belongs to. App permission: CallControl. Rate limit group: Light.',
+			'Drop Call Session. Drops a call session. It ends the live call for everyone on it. App permission: CallControl. Rate limit group: Light.',
 	},
 	'calls.get': {
 		riskLevel: 'read',
 		description:
-			'Get Call Session Status. Returns the status of a call session by ID. Pass `~` as `accountId` for the account the token belongs to. App permission: CallControl. Rate limit group: Light.',
+			'Get Call Session Status. Returns the status of a call session by ID. App permission: CallControl. Rate limit group: Light.',
 	},
 	'calls.startConference': {
 		riskLevel: 'destructive',
 		description:
-			'Start Conference Call Session. Initiates a conference call session. It starts a conference call session that people can be brought into. Pass `~` as `accountId` for the account the token belongs to. App permission: CallControl. Rate limit group: Heavy.',
+			'Start Conference Call Session. Initiates a conference call session. It starts a conference call session that people can be brought into. App permission: CallControl. Rate limit group: Heavy.',
 	},
 	'calls.supervise': {
 		riskLevel: 'destructive',
 		description:
-			"Supervise Call Session. Allows monitoring a call session in 'Listen' mode. Input parameters should contain internal identifiers of a monitored user and a supervisor's device. Call session should be specified in path. Please note that this method supports single channel audio flow, which means that audio of both call participants is mixed and delivered to the supervisor in single audio channel. Currently this method is supported for Softphone/Hardphone only, since device IDs for WebRTC/Mobile apps cannot be obtained. A supervisor device starts listening to (or joining) a live call. Pass `~` as `accountId` for the account the token belongs to. App permission: CallControl. Rate limit group: Light.",
+			"Supervise Call Session. Allows monitoring a call session in 'Listen' mode. Input parameters should contain internal identifiers of a monitored user and a supervisor's device. Call session should be specified in path. Please note that this method supports single channel audio flow, which means that audio of both call participants is mixed and delivered to the supervisor in single audio channel. Currently this method is supported for Softphone/Hardphone only, since device IDs for WebRTC/Mobile apps cannot be obtained. A supervisor device starts listening to (or joining) a live call. App permission: CallControl. Rate limit group: Light.",
 	},
 	'chats.favorite': {
 		riskLevel: 'write',
@@ -1900,82 +1900,82 @@ export const ringcentralEndpointMeta = {
 	'companyAnsweringRules.create': {
 		riskLevel: 'destructive',
 		description:
-			'Create Company Call Handling Rule. Creates call handling rule on account level. Company call handling rules can send every company call elsewhere. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Medium.',
+			'Create Company Call Handling Rule. Creates call handling rule on account level. Company call handling rules can send every company call elsewhere. App permission: EditAccounts. Rate limit group: Medium.',
 	},
 	'companyAnsweringRules.delete': {
 		riskLevel: 'destructive',
 		description:
-			'Delete Company Call Handling Rule. Deletes a company custom call handling rule by a particular ID. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Medium.',
+			'Delete Company Call Handling Rule. Deletes a company custom call handling rule by a particular ID. App permission: EditAccounts. Rate limit group: Medium.',
 	},
 	'companyAnsweringRules.get': {
 		riskLevel: 'read',
 		description:
-			'Get Company Call Handling Rule. Returns a company call handling rule by ID. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Light.',
+			'Get Company Call Handling Rule. Returns a company call handling rule by ID. App permission: ReadAccounts. Rate limit group: Light.',
 	},
 	'companyAnsweringRules.list': {
 		riskLevel: 'read',
 		description:
-			'List Company Call Handling Rules. Returns a list of company call handling rules. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Medium.',
+			'List Company Call Handling Rules. Returns a list of company call handling rules. App permission: ReadAccounts. Rate limit group: Medium.',
 	},
 	'companyAnsweringRules.update': {
 		riskLevel: 'destructive',
 		description:
-			'Update Company Call Handling Rule. Updates a company call handling rule. Company call handling rules can send every company call elsewhere. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Medium.',
+			'Update Company Call Handling Rule. Updates a company call handling rule. Company call handling rules can send every company call elsewhere. App permission: EditAccounts. Rate limit group: Medium.',
 	},
 	'companyCallLog.get': {
 		riskLevel: 'read',
 		description:
-			'Get Company Call Record(s). Returns individual call log record(s) by ID. Batch syntax is supported. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadCallLog. Rate limit group: Heavy.',
+			'Get Company Call Record(s). Returns individual call log record(s) by ID. Batch syntax is supported. App permission: ReadCallLog. Rate limit group: Heavy.',
 	},
 	'companyCallLog.list': {
 		riskLevel: 'read',
 		description:
-			'List Company Call Records. Returns call log records filtered by parameters specified. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadCallLog. Rate limit group: Heavy.',
+			'List Company Call Records. Returns call log records filtered by parameters specified. App permission: ReadCallLog. Rate limit group: Heavy.',
 	},
 	'companyCallLog.listActive': {
 		riskLevel: 'read',
 		description:
-			'List Company Active Calls. Returns records of all calls that are in progress, ordered by start time in descending order. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadCallLog. Rate limit group: Heavy.',
+			'List Company Active Calls. Returns records of all calls that are in progress, ordered by start time in descending order. App permission: ReadCallLog. Rate limit group: Heavy.',
 	},
 	'companyCallLog.sync': {
 		riskLevel: 'read',
 		description:
-			'Sync Company Call Log. Synchronizes company call log records. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadCallLog. Rate limit group: Heavy.',
+			'Sync Company Call Log. Synchronizes company call log records. App permission: ReadCallLog. Rate limit group: Heavy.',
 	},
 	'companyGreetings.download': {
 		riskLevel: 'read',
 		description:
-			'Get Account Greeting Media Content. Returns account-level greeting media contents. This API must be called via media API entry point, e.g. https://media.ringcentral.com. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Heavy.',
+			'Get Account Greeting Media Content. Returns account-level greeting media contents. This API must be called via media API entry point, e.g. https://media.ringcentral.com. App permission: ReadAccounts. Rate limit group: Heavy.',
 	},
 	'companyGreetings.upload': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create Company Greeting. Creates a custom company greeting. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Medium.',
+			'Create Company Greeting. Creates a custom company greeting. A `Company` greeting, or one given an `answeringRuleId`, plays to callers right away. App permission: EditAccounts. Rate limit group: Medium.',
 	},
 	'companySmsTemplates.create': {
 		riskLevel: 'write',
 		description:
-			'Create Company Message Template. Creates a new text message template on a company level. Maximum number of company templates is 50. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Medium.',
+			'Create Company Message Template. Creates a new text message template on a company level. Maximum number of company templates is 50. App permission: EditAccounts. Rate limit group: Medium.',
 	},
 	'companySmsTemplates.delete': {
 		riskLevel: 'destructive',
 		description:
-			'Delete Company Message Template. Deletes a company text message template. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Medium.',
+			'Delete Company Message Template. Deletes a company text message template. App permission: EditAccounts. Rate limit group: Medium.',
 	},
 	'companySmsTemplates.get': {
 		riskLevel: 'read',
 		description:
-			'Get Company Message Template. Returns a company text message template by ID. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Light.',
+			'Get Company Message Template. Returns a company text message template by ID. App permission: ReadAccounts. Rate limit group: Light.',
 	},
 	'companySmsTemplates.list': {
 		riskLevel: 'read',
 		description:
-			'List Company Message Templates. Returns a list of company text message templates. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Light.',
+			'List Company Message Templates. Returns a list of company text message templates. App permission: ReadAccounts. Rate limit group: Light.',
 	},
 	'companySmsTemplates.update': {
 		riskLevel: 'write',
 		description:
-			'Update Company Message Template. Updates a company text message template. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Medium.',
+			'Update Company Message Template. Updates a company text message template. App permission: EditAccounts. Rate limit group: Medium.',
 	},
 	'complianceExports.create': {
 		riskLevel: 'destructive',
@@ -1995,47 +1995,47 @@ export const ringcentralEndpointMeta = {
 	'contacts.create': {
 		riskLevel: 'write',
 		description:
-			'Create User Contact. Creates the user personal contact. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: Contacts. Rate limit group: Heavy.',
+			'Create User Contact. Creates the user personal contact. App permission: Contacts. Rate limit group: Heavy.',
 	},
 	'contacts.delete': {
 		riskLevel: 'destructive',
 		description:
-			'Delete User Contact(s). Deletes the user personal contact(s). Batch request syntax is supported. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: Contacts. Rate limit group: Heavy.',
+			'Delete User Contact(s). Deletes the user personal contact(s). Batch request syntax is supported. App permission: Contacts. Rate limit group: Heavy.',
 	},
 	'contacts.get': {
 		riskLevel: 'read',
 		description:
-			'Get User Contact(s). Returns the user personal contact(s). Batch request syntax is supported. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadContacts. Rate limit group: Heavy.',
+			'Get User Contact(s). Returns the user personal contact(s). Batch request syntax is supported. App permission: ReadContacts. Rate limit group: Heavy.',
 	},
 	'contacts.getUploadTask': {
 		riskLevel: 'read',
 		description:
-			'Get Contacts Upload Task. Returns the status of a task on adding multiple contacts to multiple extensions. Pass `~` as `accountId` for the account the token belongs to. App permission: Contacts. Rate limit group: Light.',
+			'Get Contacts Upload Task. Returns the status of a task on adding multiple contacts to multiple extensions. App permission: Contacts. Rate limit group: Light.',
 	},
 	'contacts.list': {
 		riskLevel: 'read',
 		description:
-			'List Contacts. Returns the user personal contacts. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadContacts. Rate limit group: Heavy.',
+			'List Contacts. Returns the user personal contacts. App permission: ReadContacts. Rate limit group: Heavy.',
 	},
 	'contacts.patch': {
 		riskLevel: 'write',
 		description:
-			'Update Contact Attributes. Updates particular values of a personal contact attributes specified in request (partial resource update). Omitted attributes will remain unchanged. If any attribute is passed in request body with the null value, then this attribute value will be removed. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: Contacts. Rate limit group: Heavy.',
+			'Update Contact Attributes. Updates particular values of a personal contact attributes specified in request (partial resource update). Omitted attributes will remain unchanged. If any attribute is passed in request body with the null value, then this attribute value will be removed. App permission: Contacts. Rate limit group: Heavy.',
 	},
 	'contacts.sync': {
 		riskLevel: 'read',
 		description:
-			'Address Book Synchronization. Synchronizes user contacts. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadContacts. Rate limit group: Heavy.',
+			'Address Book Synchronization. Synchronizes user contacts. App permission: ReadContacts. Rate limit group: Heavy.',
 	},
 	'contacts.update': {
 		riskLevel: 'write',
 		description:
-			'Update User Contact(s). Updates the user personal contact(s) (full resource update). Batch request syntax is supported. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: Contacts. Rate limit group: Heavy.',
+			'Update User Contact(s). Updates the user personal contact(s) (full resource update). Batch request syntax is supported. App permission: Contacts. Rate limit group: Heavy.',
 	},
 	'contacts.uploadMany': {
 		riskLevel: 'write',
 		description:
-			'Upload Multiple User Contacts. Uploads multiple contacts for multiple extensions at once. Maximum 500 extensions can be uploaded per request. Max amount of contacts that can be uploaded per extension is 10,000. Each contact uploaded for a certain extension is not visible to other extensions. Pass `~` as `accountId` for the account the token belongs to. App permission: Contacts. Rate limit group: Heavy.',
+			'Upload Multiple User Contacts. Uploads multiple contacts for multiple extensions at once. Maximum 500 extensions can be uploaded per request. Max amount of contacts that can be uploaded per extension is 10,000. Each contact uploaded for a certain extension is not visible to other extensions. App permission: Contacts. Rate limit group: Heavy.',
 	},
 	'conversations.create': {
 		riskLevel: 'destructive',
@@ -2055,22 +2055,22 @@ export const ringcentralEndpointMeta = {
 	'customFields.create': {
 		riskLevel: 'write',
 		description:
-			'Create Custom Field. Creates custom field attached to the object. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Medium.',
+			'Create Custom Field. Creates custom field attached to the object. App permission: EditAccounts. Rate limit group: Medium.',
 	},
 	'customFields.delete': {
 		riskLevel: 'destructive',
 		description:
-			'Delete Custom Field. Deletes custom field(s) by ID(s) with the corresponding values. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Medium.',
+			'Delete Custom Field. Deletes custom field(s) by ID(s) with the corresponding values. App permission: EditAccounts. Rate limit group: Medium.',
 	},
 	'customFields.list': {
 		riskLevel: 'read',
 		description:
-			'Get Custom Field List. Returns the list of created custom fields. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Light.',
+			'Get Custom Field List. Returns the list of created custom fields. App permission: ReadAccounts. Rate limit group: Light.',
 	},
 	'customFields.update': {
 		riskLevel: 'write',
 		description:
-			'Update Custom Field. Updates custom field by ID specified in path. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Medium.',
+			'Update Custom Field. Updates custom field by ID specified in path. App permission: EditAccounts. Rate limit group: Medium.',
 	},
 	'deviceInventory.add': {
 		riskLevel: 'destructive',
@@ -2095,17 +2095,17 @@ export const ringcentralEndpointMeta = {
 	'devices.get': {
 		riskLevel: 'read',
 		description:
-			'Get Device. Returns account device(s) by their ID(s). Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Light.',
+			'Get Device. Returns account device(s) by their ID(s). App permission: ReadAccounts. Rate limit group: Light.',
 	},
 	'devices.getSipInfo': {
 		riskLevel: 'destructive',
 		description:
-			"Get Device SIP Info. Returns device SIP information. The result has the device's SIP credentials (user name and password). Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Light.",
+			"Get Device SIP Info. Returns device SIP information. The result has the device's SIP credentials (user name and password). App permission: ReadAccounts. Rate limit group: Light.",
 	},
 	'devices.listForExtension': {
 		riskLevel: 'read',
 		description:
-			'List Extension Devices. Returns devices of an extension or multiple extensions by their ID(s). Batch request is supported. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadAccounts. Rate limit group: Light.',
+			'List Extension Devices. Returns devices of an extension or multiple extensions by their ID(s). Batch request is supported. App permission: ReadAccounts. Rate limit group: Light.',
 	},
 	'devices.registerSip': {
 		riskLevel: 'destructive',
@@ -2115,17 +2115,17 @@ export const ringcentralEndpointMeta = {
 	'devices.replace': {
 		riskLevel: 'destructive',
 		description:
-			"Swap Devices. Replaces the user device with another device, which is assigned to an extension or is stored in the inventory of the same account. Currently, the following device types can be swapped - `HardPhone` and `OtherPhone`. Please note: This method allows replacing a device itself, while a phone number, a digital Line and an emergency address associated with this device remain unchanged and will still work together in a chain with the replacement device. If a target device is from the inventory, then a source device will be moved to the inventory, and a target device will be assigned to the current extension. It moves the user's line to another device. Pass `~` as `extensionId` for the signed-in user. App permission: EditAccounts. Rate limit group: Medium.",
+			"Swap Devices. Replaces the user device with another device, which is assigned to an extension or is stored in the inventory of the same account. Currently, the following device types can be swapped - `HardPhone` and `OtherPhone`. Please note: This method allows replacing a device itself, while a phone number, a digital Line and an emergency address associated with this device remain unchanged and will still work together in a chain with the replacement device. If a target device is from the inventory, then a source device will be moved to the inventory, and a target device will be assigned to the current extension. It moves the user's line to another device. App permission: EditAccounts. Rate limit group: Medium.",
 	},
 	'devices.update': {
 		riskLevel: 'destructive',
 		description:
-			"Update Device. Updates account device(s) by their ID(s). It can change the phone's lines and emergency address. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Medium.",
+			"Update Device. Updates account device(s) by their ID(s). It can change the phone's lines and emergency address. App permission: EditAccounts. Rate limit group: Medium.",
 	},
 	'devices.updateEmergency': {
 		riskLevel: 'destructive',
 		description:
-			'Update Device Emergency Info. Updates account device emergency information. The emergency address is where 911 dispatches help for calls from the device. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Medium.',
+			'Update Device Emergency Info. Updates account device emergency information. The emergency address is where 911 dispatches help for calls from the device. App permission: EditAccounts. Rate limit group: Medium.',
 	},
 	'dictionary.getCountry': {
 		riskLevel: 'read',
@@ -2185,47 +2185,47 @@ export const ringcentralEndpointMeta = {
 	'directory.get': {
 		riskLevel: 'read',
 		description:
-			'Get Corporate Directory Entry. Returns contact information on a particular corporate user of a federated account. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Medium.',
+			'Get Corporate Directory Entry. Returns contact information on a particular corporate user of a federated account. App permission: ReadAccounts. Rate limit group: Medium.',
 	},
 	'directory.getFederation': {
 		riskLevel: 'read',
 		description:
-			'Get Account Federation. Returns information on a federation and associated accounts. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Medium.',
+			'Get Account Federation. Returns information on a federation and associated accounts. App permission: ReadAccounts. Rate limit group: Medium.',
 	},
 	'directory.list': {
 		riskLevel: 'read',
 		description:
-			'Get Company Directory Entries. Returns contact information on corporate users of federated accounts. Please note: 1. `User`, `DigitalUser`, `VirtualUser` and `FaxUser` types are returned as `User` type. 2. `ApplicationExtension` type is not returned. 3. Only extensions in `Enabled`, `Disabled` and `NotActivated` state are returned. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Medium.',
+			'Get Company Directory Entries. Returns contact information on corporate users of federated accounts. Please note: 1. `User`, `DigitalUser`, `VirtualUser` and `FaxUser` types are returned as `User` type. 2. `ApplicationExtension` type is not returned. 3. Only extensions in `Enabled`, `Disabled` and `NotActivated` state are returned. App permission: ReadAccounts. Rate limit group: Medium.',
 	},
 	'directory.search': {
 		riskLevel: 'read',
 		description:
-			'Search Company Directory Entries. Returns contact information on corporate users of federated accounts according to the specified filtering and ordering. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Heavy.',
+			'Search Company Directory Entries. Returns contact information on corporate users of federated accounts according to the specified filtering and ordering. App permission: ReadAccounts. Rate limit group: Heavy.',
 	},
 	'emergencyLocations.create': {
 		riskLevel: 'destructive',
 		description:
-			'Add Emergency Location. Creates a new emergency response location for a company. Emergency addresses decide where 911 dispatches help. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Medium.',
+			'Add Emergency Location. Creates a new emergency response location for a company. Emergency addresses decide where 911 dispatches help. App permission: EditAccounts. Rate limit group: Medium.',
 	},
 	'emergencyLocations.delete': {
 		riskLevel: 'destructive',
 		description:
-			'Delete Emergency Location. Deletes the specified emergency response location. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Heavy.',
+			'Delete Emergency Location. Deletes the specified emergency response location. App permission: EditAccounts. Rate limit group: Heavy.',
 	},
 	'emergencyLocations.get': {
 		riskLevel: 'read',
 		description:
-			'Get Emergency Location. Returns emergency response location by ID. Available for Admin users only. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Light.',
+			'Get Emergency Location. Returns emergency response location by ID. Available for Admin users only. App permission: EditAccounts. Rate limit group: Light.',
 	},
 	'emergencyLocations.list': {
 		riskLevel: 'read',
 		description:
-			'List Emergency Locations. Returns emergency response locations for the current account. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Light.',
+			'List Emergency Locations. Returns emergency response locations for the current account. App permission: ReadAccounts. Rate limit group: Light.',
 	},
 	'emergencyLocations.update': {
 		riskLevel: 'destructive',
 		description:
-			'Update Emergency Location. Updates the specified emergency response location. Emergency addresses decide where 911 dispatches help. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Heavy.',
+			'Update Emergency Location. Updates the specified emergency response location. Emergency addresses decide where 911 dispatches help. App permission: EditAccounts. Rate limit group: Heavy.',
 	},
 	'events.create': {
 		riskLevel: 'write',
@@ -2266,7 +2266,7 @@ export const ringcentralEndpointMeta = {
 	'extensions.create': {
 		riskLevel: 'destructive',
 		description:
-			'Create Extension. Creates an extension. It creates a user; `password`/`ivrPin` set credentials and the welcome email can go out. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Medium.',
+			'Create Extension. Creates an extension. It creates a user; `password`/`ivrPin` set credentials and the welcome email can go out. App permission: EditAccounts. Rate limit group: Medium.',
 	},
 	'extensions.deleteMany': {
 		riskLevel: 'destructive',
@@ -2277,57 +2277,57 @@ export const ringcentralEndpointMeta = {
 	'extensions.get': {
 		riskLevel: 'read',
 		description:
-			'Get Extension. Returns basic information about a particular extension of an account. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadAccounts. Rate limit group: Light.',
+			'Get Extension. Returns basic information about a particular extension of an account. App permission: ReadAccounts. Rate limit group: Light.',
 	},
 	'extensions.getBusinessHours': {
 		riskLevel: 'read',
 		description:
-			"Get User Business Hours. Returns the user business hours schedule. Business hours (and After hours - all the remaining time) schedules are commonly used for setting call handling rules - `business-hours-rule` and `after-hours-rule` correspondingly. Please note: If the user business hours are set to 'Custom hours' then a particular schedule is returned; however if set to '24 hours/7 days a week' the schedule will be empty. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadAccounts. Rate limit group: Light.",
+			"Get User Business Hours. Returns the user business hours schedule. Business hours (and After hours - all the remaining time) schedules are commonly used for setting call handling rules - `business-hours-rule` and `after-hours-rule` correspondingly. Please note: If the user business hours are set to 'Custom hours' then a particular schedule is returned; however if set to '24 hours/7 days a week' the schedule will be empty. App permission: ReadAccounts. Rate limit group: Light.",
 	},
 	'extensions.getCallerId': {
 		riskLevel: 'read',
 		description:
-			'Get Extension Caller ID. Returns information on an outbound caller ID of an extension. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadAccounts. Rate limit group: Light.',
+			'Get Extension Caller ID. Returns information on an outbound caller ID of an extension. App permission: ReadAccounts. Rate limit group: Light.',
 	},
 	'extensions.getConferencing': {
 		riskLevel: 'read',
 		description:
-			'Get User Conferencing Settings. Returns information on Free Conference Calling (FCC) feature for a given extension. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadAccounts. Rate limit group: Light.',
+			'Get User Conferencing Settings. Returns information on Free Conference Calling (FCC) feature for a given extension. The host access code (`hostCode`) is left out of the answer. App permission: ReadAccounts. Rate limit group: Light.',
 	},
 	'extensions.getNotificationSettings': {
 		riskLevel: 'read',
 		description:
-			'Get Notification Settings. Returns notification settings for the current extension. Knowledge Article: User Settings - Set Up Message Notifications. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadAccounts. Rate limit group: Light.',
+			'Get Notification Settings. Returns notification settings for the current extension. Knowledge Article: User Settings - Set Up Message Notifications. App permission: ReadAccounts. Rate limit group: Light.',
 	},
 	'extensions.getUpdateTask': {
 		riskLevel: 'read',
 		description:
-			'Get Extension Update Task Status. Returns a status of a task to update multiple extensions. Pass `~` as `accountId` for the account the token belongs to. App permission: EditExtensions. Rate limit group: Light.',
+			'Get Extension Update Task Status. Returns a status of a task to update multiple extensions. App permission: EditExtensions. Rate limit group: Light.',
 	},
 	'extensions.getVideoConfiguration': {
 		riskLevel: 'read',
 		description:
-			'Get User Video Configuration. Returns information about video configuration settings of the current user. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadAccounts. Rate limit group: Light.',
+			'Get User Video Configuration. Returns information about video configuration settings of the current user. App permission: ReadAccounts. Rate limit group: Light.',
 	},
 	'extensions.list': {
 		riskLevel: 'read',
 		description:
-			'List Extensions. Returns the list of extensions created for a particular account. All types of extensions are included in this list. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Medium.',
+			'List Extensions. Returns the list of extensions created for a particular account. All types of extensions are included in this list. App permission: ReadAccounts. Rate limit group: Medium.',
 	},
 	'extensions.listFeatures': {
 		riskLevel: 'read',
 		description:
-			'Get User Features. Returns a list of supported features and the information on their availability for the current extension. Particular feature(s) can be checked by providing `featureId` query parameter. Multiple values are supported in the format: `?featureId=Feature1&featureId=Feature2`. To get only available features in order to decrease response size, `availableOnly=true` query param can be specified. If a feature is available for the current user, `"available": true` is returned in response for the record with the corresponding feature ID. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadAccounts. Rate limit group: Medium.',
+			'Get User Features. Returns a list of supported features and the information on their availability for the current extension. Particular feature(s) can be checked by providing `featureId` query parameter. Multiple values are supported in the format: `?featureId=Feature1&featureId=Feature2`. To get only available features in order to decrease response size, `availableOnly=true` query param can be specified. If a feature is available for the current user, `"available": true` is returned in response for the record with the corresponding feature ID. App permission: ReadAccounts. Rate limit group: Medium.',
 	},
 	'extensions.listGrants': {
 		riskLevel: 'read',
 		description:
-			'List Extension Grants. Returns the list of extensions with information on grants given to the current extension regarding them. Currently the list of grants include: picking up a call, monitoring, calling or receiving a call on behalf of somebody, call delegation and calling paging groups. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadAccounts. Rate limit group: Light.',
+			'List Extension Grants. Returns the list of extensions with information on grants given to the current extension regarding them. Currently the list of grants include: picking up a call, monitoring, calling or receiving a call on behalf of somebody, call delegation and calling paging groups. App permission: ReadAccounts. Rate limit group: Light.',
 	},
 	'extensions.listPhoneNumbers': {
 		riskLevel: 'read',
 		description:
-			'Get Extension Phone Number List. Returns the list of phone numbers that are used by a particular extension, can be filtered by the phone number type. The returned list contains all numbers which are directly mapped to the given extension. Plus the features and company-level numbers that may be used when performing different operations on behalf of this extension. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadAccounts. Rate limit group: Light.',
+			'Get Extension Phone Number List. Returns the list of phone numbers that are used by a particular extension, can be filtered by the phone number type. The returned list contains all numbers which are directly mapped to the given extension. Plus the features and company-level numbers that may be used when performing different operations on behalf of this extension. App permission: ReadAccounts. Rate limit group: Light.',
 	},
 	'extensions.provisionUsers': {
 		riskLevel: 'destructive',
@@ -2337,42 +2337,42 @@ export const ringcentralEndpointMeta = {
 	'extensions.update': {
 		riskLevel: 'destructive',
 		description:
-			'Update Extension. Updates the user settings. `status`, `password`, `ivrPin` and `transition.sendWelcomeEmail` change access and send email. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditExtensions. Rate limit group: Medium.',
+			'Update Extension. Updates the user settings. `status`, `password`, `ivrPin` and `transition.sendWelcomeEmail` change access and send email. App permission: EditExtensions. Rate limit group: Medium.',
 	},
 	'extensions.updateBusinessHours': {
 		riskLevel: 'destructive',
 		description:
-			"Update User Business Hours. Updates the user business hours schedule. It changes when the user's after-hours call rules apply. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditExtensions. Rate limit group: Medium.",
+			"Update User Business Hours. Updates the user business hours schedule. It changes when the user's after-hours call rules apply. App permission: EditExtensions. Rate limit group: Medium.",
 	},
 	'extensions.updateCallerId': {
 		riskLevel: 'destructive',
 		description:
-			'Update Extension Caller ID. Updates outbound caller ID information of an extension. It changes the number people see when the user calls or texts. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditExtensions. Rate limit group: Medium.',
+			'Update Extension Caller ID. Updates outbound caller ID information of an extension. It changes the number people see when the user calls or texts. App permission: EditExtensions. Rate limit group: Medium.',
 	},
 	'extensions.updateConferencing': {
 		riskLevel: 'write',
 		description:
-			'Update User Conferencing Settings. Updates the default conferencing number for the current extension. The number can be selected from conferencing numbers of the current extension. Updates the setting, allowing participants join the conference before host. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditExtensions. Rate limit group: Medium.',
+			'Update User Conferencing Settings. Updates the default conferencing number for the current extension. The number can be selected from conferencing numbers of the current extension. Updates the setting, allowing participants join the conference before host. The host access code (`hostCode`) is left out of the answer. App permission: EditExtensions. Rate limit group: Medium.',
 	},
 	'extensions.updateMany': {
 		riskLevel: 'destructive',
 		description:
-			'Update Multiple Extensions. Updates multiple extensions at once. Maximum 500 extensions can be updated per request. It changes status, credentials and contact data of many users at once. Pass `~` as `accountId` for the account the token belongs to. App permission: EditExtensions. Rate limit group: Heavy.',
+			'Update Multiple Extensions. Updates multiple extensions at once. Maximum 500 extensions can be updated per request. It changes status, credentials and contact data of many users at once. App permission: EditExtensions. Rate limit group: Heavy.',
 	},
 	'extensions.updateNotificationSettings': {
 		riskLevel: 'destructive',
 		description:
-			'Update Notification Settings. Updates notification settings for the current extension. Knowledge Article: User Settings - Set Up Message Notifications. It sets the email addresses and phones that get voicemails, faxes and texts. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditExtensions. Rate limit group: Medium.',
+			'Update Notification Settings. Updates notification settings for the current extension. Knowledge Article: User Settings - Set Up Message Notifications. It sets the email addresses and phones that get voicemails, faxes and texts. App permission: EditExtensions. Rate limit group: Medium.',
 	},
 	'favoriteContacts.list': {
 		riskLevel: 'read',
 		description:
-			'List Favorite Contacts. Returns the list of favorite contacts of the current extension. Favorite contacts include both company contacts (extensions) and personal contacts (address book records). Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadContacts. Rate limit group: Light.',
+			'List Favorite Contacts. Returns the list of favorite contacts of the current extension. Favorite contacts include both company contacts (extensions) and personal contacts (address book records). App permission: ReadContacts. Rate limit group: Light.',
 	},
 	'favoriteContacts.replace': {
 		riskLevel: 'write',
 		description:
-			'Update Favorite Contact List. Updates the list of favorite contacts of the current extension. Favorite contacts include both company contacts (extensions) and personal contacts (address book records).Please note: Currently personal address book size is limited to 10 000 contacts. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: Contacts. Rate limit group: Medium.',
+			'Update Favorite Contact List. Updates the list of favorite contacts of the current extension. Favorite contacts include both company contacts (extensions) and personal contacts (address book records).Please note: Currently personal address book size is limited to 10 000 contacts. App permission: Contacts. Rate limit group: Medium.',
 	},
 	'fax.listCoverPages': {
 		riskLevel: 'read',
@@ -2382,7 +2382,7 @@ export const ringcentralEndpointMeta = {
 	'fax.send': {
 		riskLevel: 'destructive',
 		description:
-			'Create Fax Message. Creates and sends/re-sends a fax message. Re-send can be implemented if sending has failed. Fax attachment size (both single and total) is limited to 50Mb. RingCentral dials the recipients and sends the fax, billed to the account. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: Faxes. Rate limit group: Heavy.',
+			'Create Fax Message. Creates and sends/re-sends a fax message. Re-send can be implemented if sending has failed. Fax attachment size (both single and total) is limited to 50Mb. RingCentral dials the recipients and sends the fax, billed to the account. App permission: Faxes. Rate limit group: Heavy.',
 	},
 	'files.upload': {
 		riskLevel: 'destructive',
@@ -2392,72 +2392,72 @@ export const ringcentralEndpointMeta = {
 	'forwardingNumbers.create': {
 		riskLevel: 'destructive',
 		description:
-			'Create Forwarding Number. Adds a new forwarding number to the forwarding number list. Calls can ring the new number. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditExtensions. Rate limit group: Medium.',
+			'Create Forwarding Number. Adds a new forwarding number to the forwarding number list. Calls can ring the new number. App permission: EditExtensions. Rate limit group: Medium.',
 	},
 	'forwardingNumbers.delete': {
 		riskLevel: 'destructive',
 		description:
-			'Delete Forwarding Number. Deletes a forwarding number from the forwarding number list by its ID. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditExtensions. Rate limit group: Medium.',
+			'Delete Forwarding Number. Deletes a forwarding number from the forwarding number list by its ID. App permission: EditExtensions. Rate limit group: Medium.',
 	},
 	'forwardingNumbers.deleteMany': {
 		riskLevel: 'destructive',
 		description:
-			'Delete Forwarding Numbers. Deletes multiple forwarding numbers from the forwarding number list by IDs. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditExtensions. Rate limit group: Medium.',
+			'Delete Forwarding Numbers. Deletes multiple forwarding numbers from the forwarding number list by IDs. App permission: EditExtensions. Rate limit group: Medium.',
 	},
 	'forwardingNumbers.get': {
 		riskLevel: 'read',
 		description:
-			'Get Forwarding Number. Returns a specific forwarding number. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadAccounts. Rate limit group: Light.',
+			'Get Forwarding Number. Returns a specific forwarding number. App permission: ReadAccounts. Rate limit group: Light.',
 	},
 	'forwardingNumbers.list': {
 		riskLevel: 'read',
 		description:
-			'List Forwarding Numbers. Returns the list of extension phone numbers used for call forwarding and call flip. The returned list contains all the extension phone numbers used for call forwarding and call flip. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadAccounts. Rate limit group: Light.',
+			'List Forwarding Numbers. Returns the list of extension phone numbers used for call forwarding and call flip. The returned list contains all the extension phone numbers used for call forwarding and call flip. App permission: ReadAccounts. Rate limit group: Light.',
 	},
 	'forwardingNumbers.update': {
 		riskLevel: 'destructive',
 		description:
-			'Update Forwarding Number. Updates the existing forwarding number from the forwarding number list. It changes a number calls ring. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditExtensions. Rate limit group: Medium.',
+			'Update Forwarding Number. Updates the existing forwarding number from the forwarding number list. It changes a number calls ring. App permission: EditExtensions. Rate limit group: Medium.',
 	},
 	'highVolumeSms.getBatch': {
 		riskLevel: 'read',
 		description:
-			'Get A2P SMS Batch. Returns information on a message batch. Pass `~` as `accountId` for the account the token belongs to. App permission: A2PSMS. Rate limit group: Light.',
+			'Get A2P SMS Batch. Returns information on a message batch. App permission: A2PSMS. Rate limit group: Light.',
 	},
 	'highVolumeSms.getMessage': {
 		riskLevel: 'read',
 		description:
-			'Get A2P SMS. Returns the details of an A2P SMS message by ID. Pass `~` as `accountId` for the account the token belongs to. App permission: A2PSMS. Rate limit group: Light.',
+			'Get A2P SMS. Returns the details of an A2P SMS message by ID. App permission: A2PSMS. Rate limit group: Light.',
 	},
 	'highVolumeSms.getStatuses': {
 		riskLevel: 'read',
 		description:
-			'List A2P SMS Statuses. Retrieves a set of message counts by message status and error codes filtered by dates, batchId and message direction. Pass `~` as `accountId` for the account the token belongs to. App permission: A2PSMS. Rate limit group: Light.',
+			'List A2P SMS Statuses. Retrieves a set of message counts by message status and error codes filtered by dates, batchId and message direction. App permission: A2PSMS. Rate limit group: Light.',
 	},
 	'highVolumeSms.listBatches': {
 		riskLevel: 'read',
 		description:
-			'List A2P SMS Batches. Returns the list of A2P batches sent from the current account. The list can be filtered by message batch ID and/or from phone number. Pass `~` as `accountId` for the account the token belongs to. App permission: A2PSMS. Rate limit group: Light.',
+			'List A2P SMS Batches. Returns the list of A2P batches sent from the current account. The list can be filtered by message batch ID and/or from phone number. App permission: A2PSMS. Rate limit group: Light.',
 	},
 	'highVolumeSms.listMessages': {
 		riskLevel: 'read',
 		description:
-			'List A2P SMS Messages. Returns the list of outbound/inbound A2P messages sent from/to A2P phone numbers of the current account. The list can be filtered by message batch ID and/or phone number. Pass `~` as `accountId` for the account the token belongs to. App permission: A2PSMS. Rate limit group: Light.',
+			'List A2P SMS Messages. Returns the list of outbound/inbound A2P messages sent from/to A2P phone numbers of the current account. The list can be filtered by message batch ID and/or phone number. App permission: A2PSMS. Rate limit group: Light.',
 	},
 	'highVolumeSms.listOptOuts': {
 		riskLevel: 'read',
 		description:
-			'List Opted Out Numbers. Returns the list of numbers opted out from the account. The list can be filtered by `to`/`from` phone number query parameters. Specifying `text/csv` in the `Accept` header lets download the data in the CSV format. Pass `~` as `accountId` for the account the token belongs to. App permission: A2PSMS. Rate limit group: Light.',
+			'List Opted Out Numbers. Returns the list of numbers opted out from the account. The list can be filtered by `to`/`from` phone number query parameters. Specifying `text/csv` in the `Accept` header lets download the data in the CSV format. App permission: A2PSMS. Rate limit group: Light.',
 	},
 	'highVolumeSms.sendBatch': {
 		riskLevel: 'destructive',
 		description:
-			'Send A2P SMS. Allows to send high volume of A2P (Application-to-Person) SMS messages (in message batches). Only phone number with the `A2PSmsSender` feature can be used as a sender. RingCentral sends every message in the batch (High Volume SMS, billed per message). Pass `~` as `accountId` for the account the token belongs to. App permission: A2PSMS. Rate limit group: Light.',
+			'Send A2P SMS. Allows to send high volume of A2P (Application-to-Person) SMS messages (in message batches). Only phone number with the `A2PSmsSender` feature can be used as a sender. RingCentral sends every message in the batch (High Volume SMS, billed per message). App permission: A2PSMS. Rate limit group: Light.',
 	},
 	'highVolumeSms.updateOptOuts': {
 		riskLevel: 'destructive',
 		description:
-			'Add Opt-In/Out Numbers. Adds multiple opt-outs and/or opt-ins for the specified sender number and a set of recipient numbers. Changing opt-outs decides whether numbers receive High Volume SMS again. Pass `~` as `accountId` for the account the token belongs to. App permission: A2PSMS. Rate limit group: Light.',
+			'Add Opt-In/Out Numbers. Adds multiple opt-outs and/or opt-ins for the specified sender number and a set of recipient numbers. Changing opt-outs decides whether numbers receive High Volume SMS again. App permission: A2PSMS. Rate limit group: Light.',
 	},
 	'incomingWebhooks.activate': {
 		riskLevel: 'destructive',
@@ -2475,19 +2475,19 @@ export const ringcentralEndpointMeta = {
 			'Delete Webhook. Deletes a webhook by ID. App permission: TeamMessaging. Rate limit group: Medium.',
 	},
 	'incomingWebhooks.get': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
-			'Get Webhook. Returns webhooks(s) with the specified id(s). The result has the public link that posts into the group without signing in. App permission: TeamMessaging. Rate limit group: Medium.',
+			'Get Webhook. Returns the webhooks with the given ids, without their public post links (only `incomingWebhooks.create` returns the link). App permission: TeamMessaging. Rate limit group: Medium.',
 	},
 	'incomingWebhooks.list': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
-			'List Webhooks. Returns the list of all webhooks associated with the current account. The results have the public links that post into the groups without signing in. App permission: TeamMessaging. Rate limit group: Medium.',
+			'List Webhooks. Returns all webhooks of the current account, without their public post links (only `incomingWebhooks.create` returns the link). App permission: TeamMessaging. Rate limit group: Medium.',
 	},
 	'incomingWebhooks.listForGroup': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
-			'List Webhooks in Group. Returns webhooks which are available for the current user by group ID. The results have the public links that post into the group without signing in. App permission: TeamMessaging. Rate limit group: Medium.',
+			'List Webhooks in Group. Returns the webhooks of a group that the current user can see, without their public post links (only `incomingWebhooks.create` returns the link). App permission: TeamMessaging. Rate limit group: Medium.',
 	},
 	'incomingWebhooks.suspend': {
 		riskLevel: 'write',
@@ -2497,169 +2497,169 @@ export const ringcentralEndpointMeta = {
 	'ivrMenus.create': {
 		riskLevel: 'destructive',
 		description:
-			'Create IVR Menu. Creates a company IVR menu. IVR menus decide where callers to the number are sent. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Heavy.',
+			'Create IVR Menu. Creates a company IVR menu. IVR menus decide where callers to the number are sent. App permission: EditAccounts. Rate limit group: Heavy.',
 	},
 	'ivrMenus.get': {
 		riskLevel: 'read',
 		description:
-			'Get IVR Menu. Returns a company IVR menu by ID. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Medium.',
+			'Get IVR Menu. Returns a company IVR menu by ID. App permission: ReadAccounts. Rate limit group: Medium.',
 	},
 	'ivrMenus.list': {
 		riskLevel: 'read',
 		description:
-			'Get IVR Menu list. Returns a company IVR menus. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Medium.',
+			'Get IVR Menu list. Returns a company IVR menus. App permission: ReadAccounts. Rate limit group: Medium.',
 	},
 	'ivrMenus.update': {
 		riskLevel: 'destructive',
 		description:
-			'Update IVR Menu. Updates a company IVR menu by ID. IVR menus decide where callers to the number are sent. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Medium.',
+			'Update IVR Menu. Updates a company IVR menu by ID. IVR menus decide where callers to the number are sent. App permission: ReadAccounts. Rate limit group: Medium.',
 	},
 	'ivrPrompts.delete': {
 		riskLevel: 'destructive',
 		description:
-			'Delete IVR Prompt. Deletes an IVR prompt by ID. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Heavy.',
+			'Delete IVR Prompt. Deletes an IVR prompt by ID. App permission: EditAccounts. Rate limit group: Heavy.',
 	},
 	'ivrPrompts.download': {
 		riskLevel: 'read',
 		description:
-			'Get IVR Prompt Content. Returns media content of an IVR prompt by ID. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Heavy.',
+			'Get IVR Prompt Content. Returns media content of an IVR prompt by ID. App permission: ReadAccounts. Rate limit group: Heavy.',
 	},
 	'ivrPrompts.get': {
 		riskLevel: 'read',
 		description:
-			'Get IVR Prompt. Returns an IVR prompt by ID. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Medium.',
+			'Get IVR Prompt. Returns an IVR prompt by ID. App permission: ReadAccounts. Rate limit group: Medium.',
 	},
 	'ivrPrompts.list': {
 		riskLevel: 'read',
 		description:
-			'List IVR Prompts. Returns the list of IVR prompts. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Medium.',
+			'List IVR Prompts. Returns the list of IVR prompts. App permission: ReadAccounts. Rate limit group: Medium.',
 	},
 	'ivrPrompts.update': {
 		riskLevel: 'write',
 		description:
-			'Update IVR Prompt. Updates an IVR prompt by ID. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Medium.',
+			'Update IVR Prompt. Updates an IVR prompt by ID. App permission: EditAccounts. Rate limit group: Medium.',
 	},
 	'ivrPrompts.upload': {
 		riskLevel: 'write',
 		description:
-			'Create IVR Prompts. Creates an IVR prompt. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Heavy.',
+			'Create IVR Prompts. Creates an IVR prompt. App permission: EditAccounts. Rate limit group: Heavy.',
 	},
 	'locationUpdates.assignDevices': {
 		riskLevel: 'destructive',
 		description:
-			'Enable Automatic Location Updates Feature. Enables or disables Automatic Location Updates feature for the specified common phones. Automatic location updates decide the emergency address 911 receives. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Heavy.',
+			'Enable Automatic Location Updates Feature. Enables or disables Automatic Location Updates feature for the specified common phones. Automatic location updates decide the emergency address 911 receives. App permission: EditAccounts. Rate limit group: Heavy.',
 	},
 	'locationUpdates.assignUsers': {
 		riskLevel: 'destructive',
 		description:
-			'Enable Automatic Location Updates for Users. Enables or disables Automatic Location Updates feature for multiple account users. Automatic location updates decide the emergency address 911 receives. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Heavy.',
+			'Enable Automatic Location Updates for Users. Enables or disables Automatic Location Updates feature for multiple account users. Automatic location updates decide the emergency address 911 receives. App permission: EditAccounts. Rate limit group: Heavy.',
 	},
 	'locationUpdates.getTask': {
 		riskLevel: 'read',
 		description:
-			"Get Emergency Map Configuration Task. Returns results of the task created within the frame of Automatic Location Updates feature. Currently four task types are supported: 'Wireless Points Bulk Create', 'Wireless Points Bulk Update', 'Switches Bulk Create', 'Switches Bulk Update'. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Light.",
+			"Get Emergency Map Configuration Task. Returns results of the task created within the frame of Automatic Location Updates feature. Currently four task types are supported: 'Wireless Points Bulk Create', 'Wireless Points Bulk Update', 'Switches Bulk Create', 'Switches Bulk Update'. App permission: EditAccounts. Rate limit group: Light.",
 	},
 	'locationUpdates.listDevices': {
 		riskLevel: 'read',
 		description:
-			'List Devices. Returns a list of common devices with their status of Automatic Location Updates feature. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Medium.',
+			'List Devices. Returns a list of common devices with their status of Automatic Location Updates feature. App permission: EditAccounts. Rate limit group: Medium.',
 	},
 	'locationUpdates.listUsers': {
 		riskLevel: 'read',
 		description:
-			'List Users. Returns a list of users with their status of Automatic Location Updates feature. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Medium.',
+			'List Users. Returns a list of users with their status of Automatic Location Updates feature. App permission: EditAccounts. Rate limit group: Medium.',
 	},
 	'messageExports.create': {
 		riskLevel: 'write',
 		description:
-			'Create Message Store Report. Creates a task to collect all account messages within the specified time interval. Maximum number of simultaneous tasks per account is 2. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadMessages. Rate limit group: Heavy.',
+			'Create Message Store Report. Creates a task to collect all account messages within the specified time interval. Maximum number of simultaneous tasks per account is 2. App permission: ReadMessages. Rate limit group: Heavy.',
 	},
 	'messageExports.get': {
 		riskLevel: 'read',
 		description:
-			'Get Message Store Report Task. Returns the current status of a task on report creation. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadMessages. Rate limit group: Heavy.',
+			'Get Message Store Report Task. Returns the current status of a task on report creation. App permission: ReadMessages. Rate limit group: Heavy.',
 	},
 	'messageExports.getArchive': {
 		riskLevel: 'read',
 		description:
-			'Get Message Store Report Archive. Returns the created report with message data not including attachments. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadMessages. Rate limit group: Heavy.',
+			'Get Message Store Report Archive. Returns the created report with message data not including attachments. App permission: ReadMessages. Rate limit group: Heavy.',
 	},
 	'messageStoreSettings.get': {
 		riskLevel: 'read',
 		description:
-			'Get Message Store Configuration. Returns message store settings. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Light.',
+			'Get Message Store Configuration. Returns message store settings. App permission: EditAccounts. Rate limit group: Light.',
 	},
 	'messageStoreSettings.update': {
 		riskLevel: 'destructive',
 		description:
-			'Update Message Store Configuration. Updates message store settings. A shorter `retentionPeriod` deletes older messages for the whole account. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Light.',
+			'Update Message Store Configuration. Updates message store settings. A shorter `retentionPeriod` deletes older messages for the whole account. App permission: EditAccounts. Rate limit group: Light.',
 	},
 	'messages.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			"Delete Message. Deletes message(s) by the given message ID(s). The first call of this method transfers the message to the 'Delete' status. The second call transfers the deleted message to the 'Purged' status. If it is required to make the message 'Purged' immediately (from the first call), then set the query parameter purge to `true`. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditMessages. Rate limit group: Medium.",
+			"Delete Message. Deletes message(s) by the given message ID(s). The first call of this method transfers the message to the 'Delete' status. The second call transfers the deleted message to the 'Purged' status. If it is required to make the message 'Purged' immediately (from the first call), then set the query parameter purge to `true`. App permission: EditMessages. Rate limit group: Medium.",
 	},
 	'messages.deleteMany': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Delete Conversation. Deletes conversation(s) by conversation ID(s). Batch request is supported, max number of IDs passed as query/path parameters is 50. Alternative syntax is supported - user conversations can be deleted by passing multiple IDs in request body as an array of string, max number of conversation IDs passed in request body is 100. In this case asterisk is used in the path instead of IDs. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditMessages. Rate limit group: Medium.',
+			'Delete Conversation. Deletes conversation(s) by conversation ID(s). Batch request is supported, max number of IDs passed as query/path parameters is 50. Alternative syntax is supported - user conversations can be deleted by passing multiple IDs in request body as an array of string, max number of conversation IDs passed in request body is 100. In this case asterisk is used in the path instead of IDs. App permission: EditMessages. Rate limit group: Medium.',
 	},
 	'messages.downloadAttachment': {
 		riskLevel: 'read',
 		description:
-			'Get Message Attachment Content. Returns media content of a message attachment. The content is typically an audio file (`audio/mpeg` or `audio/wav`) for voicemails, TIFF or PDF for faxes and image/audio/video for MMS. This API must be called via media API entry point, e.g. https://media.ringcentral.com. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadMessages. Rate limit group: Medium.',
+			'Get Message Attachment Content. Returns media content of a message attachment. The content is typically an audio file (`audio/mpeg` or `audio/wav`) for voicemails, TIFF or PDF for faxes and image/audio/video for MMS. This API must be called via media API entry point, e.g. https://media.ringcentral.com. App permission: ReadMessages. Rate limit group: Medium.',
 	},
 	'messages.get': {
 		riskLevel: 'read',
 		description:
-			'Get Message(s). Returns an individual message record or multiple records by the given message ID(s). The length of inbound messages is unlimited. Bulk syntax is supported. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadMessages. Rate limit group: Light.',
+			'Get Message(s). Returns an individual message record or multiple records by the given message ID(s). The length of inbound messages is unlimited. Bulk syntax is supported. App permission: ReadMessages. Rate limit group: Light.',
 	},
 	'messages.list': {
 		riskLevel: 'read',
 		description:
-			'List Messages. Returns a list of messages from an extension mailbox. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadMessages. Rate limit group: Light.',
+			'List Messages. Returns a list of messages from an extension mailbox. App permission: ReadMessages. Rate limit group: Light.',
 	},
 	'messages.patch': {
 		riskLevel: 'write',
 		description:
-			"Patch Message(s). Patches message(s) by ID(s). Currently, only updating the `readStatus` and restoring deleted messages are supported through this method. For changing status of a message send `readStatus` set to either 'Read' or 'Unread' in request. It is possible to restore a message and its attachments (if message status is 'Deleted') by sending `availability` attribute set to 'Alive' in request body. If a message is already in 'Purged' state then its attachments cannot be restored and the message itself is about to be physically deleted. Bulk syntax (both traditional and alternative one) is supported. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditMessages. Rate limit group: Medium.",
+			"Patch Message(s). Patches message(s) by ID(s). Currently, only updating the `readStatus` and restoring deleted messages are supported through this method. For changing status of a message send `readStatus` set to either 'Read' or 'Unread' in request. It is possible to restore a message and its attachments (if message status is 'Deleted') by sending `availability` attribute set to 'Alive' in request body. If a message is already in 'Purged' state then its attachments cannot be restored and the message itself is about to be physically deleted. Bulk syntax (both traditional and alternative one) is supported. App permission: EditMessages. Rate limit group: Medium.",
 	},
 	'messages.sync': {
 		riskLevel: 'read',
 		description:
-			'Sync Messages. Synchronizes messages. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadMessages. Rate limit group: Light.',
+			'Sync Messages. Synchronizes messages. App permission: ReadMessages. Rate limit group: Light.',
 	},
 	'messages.update': {
 		riskLevel: 'write',
 		description:
-			'Update Message(s). Updates message(s) by their ID(s). Currently, only the `readStatus` can be updated using this method. Bulk syntax is supported, max number of IDs passed as query/path parameters is 50. Alternative bulk syntax is also supported - user messages can be updated by passing multiple IDs in request body as an array of string, max number of IDs passed in the body is 1000. In this case asterisk is used in the path instead of IDs. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditMessages. Rate limit group: Medium.',
+			'Update Message(s). Updates message(s) by their ID(s). Currently, only the `readStatus` can be updated using this method. Bulk syntax is supported, max number of IDs passed as query/path parameters is 50. Alternative bulk syntax is also supported - user messages can be updated by passing multiple IDs in request body as an array of string, max number of IDs passed in the body is 1000. In this case asterisk is used in the path instead of IDs. App permission: EditMessages. Rate limit group: Medium.',
 	},
 	'networks.create': {
 		riskLevel: 'destructive',
 		description:
-			'Create Network. Creates a new network in a corporate ethernet map for assignment of emergency addresses to network access points. Network maps decide the emergency address 911 receives for calls from it. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Heavy.',
+			'Create Network. Creates a new network in a corporate ethernet map for assignment of emergency addresses to network access points. Network maps decide the emergency address 911 receives for calls from it. App permission: EditAccounts. Rate limit group: Heavy.',
 	},
 	'networks.delete': {
 		riskLevel: 'destructive',
 		description:
-			'Delete Network. Deletes network(s) in a corporate ethernet map for Automatic Location Updates feature. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Heavy.',
+			'Delete Network. Deletes network(s) in a corporate ethernet map for Automatic Location Updates feature. App permission: EditAccounts. Rate limit group: Heavy.',
 	},
 	'networks.get': {
 		riskLevel: 'read',
 		description:
-			'Get Network. Returns the specified network with emergency addresses assigned to the current account. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Medium.',
+			'Get Network. Returns the specified network with emergency addresses assigned to the current account. App permission: EditAccounts. Rate limit group: Medium.',
 	},
 	'networks.list': {
 		riskLevel: 'read',
 		description:
-			'Get Network Map. Returns a corporate network map with emergency addresses assigned to the current account. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Heavy.',
+			'Get Network Map. Returns a corporate network map with emergency addresses assigned to the current account. App permission: EditAccounts. Rate limit group: Heavy.',
 	},
 	'networks.update': {
 		riskLevel: 'destructive',
 		description:
-			'Update Network. Updates a network in a corporate ethernet map for assignment of emergency addresses to network access points. Network maps decide the emergency address 911 receives for calls from it. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Heavy.',
+			'Update Network. Updates a network in a corporate ethernet map for assignment of emergency addresses to network access points. Network maps decide the emergency address 911 receives for calls from it. App permission: EditAccounts. Rate limit group: Heavy.',
 	},
 	'notes.create': {
 		riskLevel: 'write',
@@ -2698,34 +2698,34 @@ export const ringcentralEndpointMeta = {
 			'Unlock Note. Unlocks a note letting other users edit this note. Once the note is locked (by another user) it cannot be unlocked during 5 hours since the lock datetime. App permission: TeamMessaging. Rate limit group: Light.',
 	},
 	'notes.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update Note. Edits a note. Notes can be edited by any user if posted to a chat. the user belongs to. App permission: TeamMessaging. Rate limit group: Medium.',
+			'Update Note. Edits a note. Once posted to a chat, a note can be edited by anyone in that chat. Editing a published note changes what everyone in the chat sees. App permission: TeamMessaging. Rate limit group: Medium.',
 	},
 	'pagerMessages.send': {
 		riskLevel: 'destructive',
 		description:
-			'Create Internal Text Message. Creates and sends an internal text message (company pager message). RingCentral delivers the pager message to the other extensions. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: InternalMessages. Rate limit group: Medium.',
+			'Create Internal Text Message. Creates and sends an internal text message (company pager message). RingCentral delivers the pager message to the other extensions. App permission: InternalMessages. Rate limit group: Medium.',
 	},
 	'pagingGroups.assignMembers': {
 		riskLevel: 'destructive',
 		description:
-			'Assign Paging Group Users and Devices. Adds and/or removes paging group users and devices. It changes who can page and who is paged. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Heavy.',
+			'Assign Paging Group Users and Devices. Adds and/or removes paging group users and devices. It changes who can page and who is paged. App permission: EditAccounts. Rate limit group: Heavy.',
 	},
 	'pagingGroups.listDevices': {
 		riskLevel: 'read',
 		description:
-			'Get Paging Group Devices. Returns a list of paging devices assigned to this group. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Light.',
+			'Get Paging Group Devices. Returns a list of paging devices assigned to this group. App permission: ReadAccounts. Rate limit group: Light.',
 	},
 	'pagingGroups.listUsers': {
 		riskLevel: 'read',
 		description:
-			'Get Paging Group Users. Returns a list of users allowed to page this group. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Light.',
+			'Get Paging Group Users. Returns a list of users allowed to page this group. App permission: ReadAccounts. Rate limit group: Light.',
 	},
 	'permissions.check': {
 		riskLevel: 'read',
 		description:
-			'Check User Permission. Checks if a certain user permission is activated for a particular extension. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. Rate limit group: Light.',
+			'Check User Permission. Checks if a certain user permission is activated for a particular extension. Rate limit group: Light.',
 	},
 	'permissions.get': {
 		riskLevel: 'read',
@@ -2740,7 +2740,7 @@ export const ringcentralEndpointMeta = {
 	'permissions.getProfile': {
 		riskLevel: 'read',
 		description:
-			'Get Authorization Profile. Returns a list of user permissions granted at authorization procedure. Please note: Some permissions may be restricted by extension type. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. Rate limit group: Medium.',
+			'Get Authorization Profile. Returns a list of user permissions granted at authorization procedure. Please note: Some permissions may be restricted by extension type. Rate limit group: Medium.',
 	},
 	'permissions.list': {
 		riskLevel: 'read',
@@ -2755,7 +2755,7 @@ export const ringcentralEndpointMeta = {
 	'phoneNumbers.addMany': {
 		riskLevel: 'destructive',
 		description:
-			'Add Numbers to Inventory. Adds phone numbers to the account Inventory as unassigned. Currently, we support the following values: `Inventory`, `InventoryPartnerBusinessMobileNumber` and `PartnerBusinessMobileNumber`. Later we may support some other values like `ForwardedNumber`, etc. It adds numbers to the account inventory, which RingCentral bills. App permission: EditAccounts. Rate limit group: Heavy.',
+			"Add Numbers to Inventory. Adds phone numbers to the account Inventory as unassigned. Each record's `usageType` is `Inventory`, `InventoryPartnerBusinessMobileNumber` or `PartnerBusinessMobileNumber`. It adds numbers to the account inventory, which RingCentral bills. App permission: EditAccounts. Rate limit group: Heavy.",
 	},
 	'phoneNumbers.assign': {
 		riskLevel: 'destructive',
@@ -2816,107 +2816,107 @@ export const ringcentralEndpointMeta = {
 	'presence.get': {
 		riskLevel: 'read',
 		description:
-			'Get User Presence Status. Returns the presence status of an extension or several extensions by their ID(s). The `presenceStatus` is returned as Offline (the parameters `telephonyStatus`, `message`, `userStatus` and `dndStatus` are not returned at all) for the following extension types: Department/Announcement Only/Take Messages Only (Voicemail)/Fax User/Paging Only Group/Shared Lines Group/IVR Menu/Application Extension/Park Location. If the user requests his/her own presence status, the response contains actual presence status even if the status publication is turned off. Batch request syntax is supported. For batch requests the number of extensions in one request is limited to 30. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadPresence. Rate limit group: Light.',
+			'Get User Presence Status. Returns the presence status of an extension or several extensions by their ID(s). The `presenceStatus` is returned as Offline (the parameters `telephonyStatus`, `message`, `userStatus` and `dndStatus` are not returned at all) for the following extension types: Department/Announcement Only/Take Messages Only (Voicemail)/Fax User/Paging Only Group/Shared Lines Group/IVR Menu/Application Extension/Park Location. If the user requests his/her own presence status, the response contains actual presence status even if the status publication is turned off. Batch request syntax is supported. For batch requests the number of extensions in one request is limited to 30. App permission: ReadPresence. Rate limit group: Light.',
 	},
 	'presence.getUnified': {
 		riskLevel: 'read',
 		description:
-			"Get Unified Presence. Returns the unified presence status of the requested user(s). The set of parameters returned by this method differs whether you return the requester's presence or any other user presence. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadPresence. Rate limit group: Medium.",
+			"Get Unified Presence. Returns the unified presence status of the requested user(s). The set of parameters returned by this method differs whether you return the requester's presence or any other user presence. App permission: ReadPresence. Rate limit group: Medium.",
 	},
 	'presence.listCallQueues': {
 		riskLevel: 'read',
 		description:
-			"Get Agent’s Call Queue Presence. Returns a list of agent's call queues with the agent presence status (per queue). Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadPresence. Rate limit group: Light.",
+			"Get Agent’s Call Queue Presence. Returns a list of agent's call queues with the agent presence status (per queue). App permission: ReadPresence. Rate limit group: Light.",
 	},
 	'presence.listCompany': {
 		riskLevel: 'read',
 		description:
-			'Get User Presence Status List. Returns presence status of all extensions of an account. Please note: The presenceStatus is returned as Offline (the parameters telephonyStatus, message, userStatus and dndStatus are not returned at all) for the following extension types: Department, Announcement Only, Voicemail (Take Messages Only), Fax User, Paging Only Group, Shared Lines Group, IVR Menu, Application Extension. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadPresence. Rate limit group: Heavy.',
+			'Get User Presence Status List. Returns presence status of all extensions of an account. Please note: The presenceStatus is returned as Offline (the parameters telephonyStatus, message, userStatus and dndStatus are not returned at all) for the following extension types: Department, Announcement Only, Voicemail (Take Messages Only), Fax User, Paging Only Group, Shared Lines Group, IVR Menu, Application Extension. App permission: ReadPresence. Rate limit group: Heavy.',
 	},
 	'presence.update': {
 		riskLevel: 'destructive',
 		description:
-			'Update User Presence Status. Updates user-defined extension presence status, status message and DnD status by extension ID. Supported for regular User extensions only. The extension types listed do not support presence status: Department, Announcement Only, Take Messages Only (Voicemail), Fax User, Paging Only Group, Shared Lines Group, IVR Menu, Application Extension. It can turn on Do Not Disturb, which stops calls reaching the user. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditPresence. Rate limit group: Medium.',
+			'Update User Presence Status. Updates user-defined extension presence status, status message and DnD status by extension ID. Supported for regular User extensions only. The extension types listed do not support presence status: Department, Announcement Only, Take Messages Only (Voicemail), Fax User, Paging Only Group, Shared Lines Group, IVR Menu, Application Extension. It can turn on Do Not Disturb, which stops calls reaching the user. App permission: EditPresence. Rate limit group: Medium.',
 	},
 	'presence.updateCallQueues': {
 		riskLevel: 'destructive',
 		description:
-			'Update Call Queue Presence. Updates availability of the agent for the call queues. It changes which queues ring the user. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditPresence. Rate limit group: Medium.',
+			'Update Call Queue Presence. Updates availability of the agent for the call queues. It changes which queues ring the user. App permission: EditPresence. Rate limit group: Medium.',
 	},
 	'presence.updateUnified': {
 		riskLevel: 'destructive',
 		description:
-			'Update Unified Presence. Updates the unified presence for the current user specified in path. It can turn on Do Not Disturb, which stops calls reaching the user. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditPresence. Rate limit group: Medium.',
+			'Update Unified Presence. Updates the unified presence for the current user specified in path. It can turn on Do Not Disturb, which stops calls reaching the user. App permission: EditPresence. Rate limit group: Medium.',
 	},
 	'profileImage.delete': {
 		riskLevel: 'destructive',
 		description:
-			'Delete User Profile Image. Deletes the user profile image. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditExtensions. Rate limit group: Medium.',
+			'Delete User Profile Image. Deletes the user profile image. App permission: EditExtensions. Rate limit group: Medium.',
 	},
 	'profileImage.download': {
 		riskLevel: 'read',
 		description:
-			'Get User Profile Image. Returns a profile image of an extension. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadAccounts. Rate limit group: Medium.',
+			'Get User Profile Image. Returns a profile image of an extension. App permission: ReadAccounts. Rate limit group: Medium.',
 	},
 	'profileImage.downloadScaled': {
 		riskLevel: 'read',
 		description:
-			'Get Scaled Profile Image. Returns the scaled profile image of an extension. This API must be called via media API entry point, e.g. https://media.ringcentral.com. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadAccounts. Rate limit group: Medium.',
+			'Get Scaled Profile Image. Returns the scaled profile image of an extension. This API must be called via media API entry point, e.g. https://media.ringcentral.com. App permission: ReadAccounts. Rate limit group: Medium.',
 	},
 	'profileImage.update': {
 		riskLevel: 'write',
 		description:
-			'Update User Profile Image. Updates the extension profile image. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditExtensions. Rate limit group: Heavy.',
+			'Update User Profile Image. Updates the extension profile image. App permission: EditExtensions. Rate limit group: Heavy.',
 	},
 	'profileImage.upload': {
 		riskLevel: 'write',
 		description:
-			'Upload User Profile Image. Uploads the extension profile image. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditExtensions. Rate limit group: Heavy.',
+			'Upload User Profile Image. Uploads the extension profile image. App permission: EditExtensions. Rate limit group: Heavy.',
 	},
 	'ringOut.call': {
 		riskLevel: 'destructive',
 		description:
-			'Make RingOut Call. Makes a 2-legged RingOut call. RingCentral calls the `from` number, then connects it to the `to` number (a real, billed call). Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: RingOut. Rate limit group: Heavy.',
+			'Make RingOut Call. Makes a 2-legged RingOut call. RingCentral calls the `from` number, then connects it to the `to` number (a real, billed call). App permission: RingOut. Rate limit group: Heavy.',
 	},
 	'ringOut.cancel': {
 		riskLevel: 'destructive',
 		description:
-			'Cancel RingOut Call. Cancels a 2-legged RingOut call. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: RingOut. Rate limit group: Heavy.',
+			'Cancel RingOut Call. Cancels a 2-legged RingOut call. App permission: RingOut. Rate limit group: Heavy.',
 	},
 	'ringOut.get': {
 		riskLevel: 'read',
 		description:
-			'Get RingOut Call Status. Returns a status of a 2-legged RingOut call. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: RingOut. Rate limit group: Light.',
+			'Get RingOut Call Status. Returns a status of a 2-legged RingOut call. App permission: RingOut. Rate limit group: Light.',
 	},
 	'roles.assignDefaultToUser': {
 		riskLevel: 'destructive',
 		description:
-			"Assign Default Role. Assigns the default role to the currently logged-in user extension. It replaces the user's roles with the default role. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: RoleManagement. Rate limit group: Medium.",
+			"Assign Default Role. Assigns the default role to the currently logged-in user extension. It replaces the user's roles with the default role. App permission: RoleManagement. Rate limit group: Medium.",
 	},
 	'roles.assignMany': {
 		riskLevel: 'destructive',
 		description:
-			"Assign Multiple User Roles. Assigns multiple user roles. It grants or removes the role's permissions for the users. Pass `~` as `accountId` for the account the token belongs to. App permission: RoleManagement. Rate limit group: Heavy.",
+			"Assign Multiple User Roles. Assigns multiple user roles. It grants or removes the role's permissions for the users. App permission: RoleManagement. Rate limit group: Heavy.",
 	},
 	'roles.create': {
 		riskLevel: 'destructive',
 		description:
-			'Create Custom Role. Creates a custom user role. Roles grant permissions to the users they are assigned to. Pass `~` as `accountId` for the account the token belongs to. App permission: RoleManagement. Rate limit group: Medium.',
+			'Create Custom Role. Creates a custom user role. Roles grant permissions to the users they are assigned to. App permission: RoleManagement. Rate limit group: Medium.',
 	},
 	'roles.delete': {
 		riskLevel: 'destructive',
 		description:
-			'Delete Custom Role. Deletes a custom user role by ID. Pass `~` as `accountId` for the account the token belongs to. App permission: RoleManagement. Rate limit group: Medium.',
+			'Delete Custom Role. Deletes a custom user role by ID. App permission: RoleManagement. Rate limit group: Medium.',
 	},
 	'roles.get': {
 		riskLevel: 'read',
 		description:
-			'Get User Role. Returns a user role assigned to the current account. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Light.',
+			'Get User Role. Returns a user role assigned to the current account. App permission: ReadAccounts. Rate limit group: Light.',
 	},
 	'roles.getDefault': {
 		riskLevel: 'read',
 		description:
-			'Get Default User Role. Returns the default user role of the current account. Pass `~` as `accountId` for the account the token belongs to. App permission: RoleManagement. Rate limit group: Light.',
+			'Get Default User Role. Returns the default user role of the current account. App permission: RoleManagement. Rate limit group: Light.',
 	},
 	'roles.getStandard': {
 		riskLevel: 'read',
@@ -2926,22 +2926,22 @@ export const ringcentralEndpointMeta = {
 	'roles.list': {
 		riskLevel: 'read',
 		description:
-			'List Company User Roles. Returns a list of account user roles. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Medium.',
+			'List Company User Roles. Returns a list of account user roles. App permission: ReadAccounts. Rate limit group: Medium.',
 	},
 	'roles.listAssignable': {
 		riskLevel: 'read',
 		description:
-			'List Assignable Roles. Returns a list of roles which can be assigned to a given extension. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: RoleManagement. Rate limit group: Medium.',
+			'List Assignable Roles. Returns a list of roles which can be assigned to a given extension. App permission: RoleManagement. Rate limit group: Medium.',
 	},
 	'roles.listAssigned': {
 		riskLevel: 'read',
 		description:
-			'List Company Assigned Roles. Returns a list of roles assigned to the current account. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Medium.',
+			'List Company Assigned Roles. Returns a list of roles assigned to the current account. App permission: ReadAccounts. Rate limit group: Medium.',
 	},
 	'roles.listForUser': {
 		riskLevel: 'read',
 		description:
-			'List User Assigned Roles. Returns a list of roles assigned to the current extension. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadAccounts. Rate limit group: Light.',
+			'List User Assigned Roles. Returns a list of roles assigned to the current extension. App permission: ReadAccounts. Rate limit group: Light.',
 	},
 	'roles.listStandard': {
 		riskLevel: 'read',
@@ -2951,17 +2951,17 @@ export const ringcentralEndpointMeta = {
 	'roles.setDefault': {
 		riskLevel: 'destructive',
 		description:
-			"Set Default User Role. Updates the account default user role. New users get the default role's permissions. Pass `~` as `accountId` for the account the token belongs to. App permission: RoleManagement. Rate limit group: Medium.",
+			"Set Default User Role. Updates the account default user role. New users get the default role's permissions. App permission: RoleManagement. Rate limit group: Medium.",
 	},
 	'roles.update': {
 		riskLevel: 'destructive',
 		description:
-			'Update User Role. Updates a user role assigned to the current account by ID. It changes the permissions of every user with the role. Pass `~` as `accountId` for the account the token belongs to. App permission: RoleManagement. Rate limit group: Medium.',
+			'Update User Role. Updates a user role assigned to the current account by ID. It changes the permissions of every user with the role. App permission: RoleManagement. Rate limit group: Medium.',
 	},
 	'roles.updateForUser': {
 		riskLevel: 'destructive',
 		description:
-			'Update User Assigned Roles. Updates a list of roles assigned to the current user. It changes which roles (permissions) the user has. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: RoleManagement. Rate limit group: Medium.',
+			'Update User Assigned Roles. Updates a list of roles assigned to the current user. It changes which roles (permissions) the user has. App permission: RoleManagement. Rate limit group: Medium.',
 	},
 	'scim.getProviderConfig': {
 		riskLevel: 'read',
@@ -3027,92 +3027,92 @@ export const ringcentralEndpointMeta = {
 	'sites.assignMembers': {
 		riskLevel: 'destructive',
 		description:
-			'Edit Sites. Assigns multiple sites to an account specified in path. It moves users and devices between sites (their site settings apply). Pass `~` as `accountId` for the account the token belongs to. App permission: EditExtensions. Rate limit group: Medium.',
+			'Edit Sites. Assigns multiple sites to an account specified in path. It moves users and devices between sites (their site settings apply). App permission: EditExtensions. Rate limit group: Medium.',
 	},
 	'sites.create': {
 		riskLevel: 'write',
 		description:
-			'Create Site. Creates a site for the specified account. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Medium.',
+			'Create Site. Creates a site for the specified account. App permission: EditAccounts. Rate limit group: Medium.',
 	},
 	'sites.delete': {
 		riskLevel: 'destructive',
 		description:
-			'Delete Site. Deletes a site specified in path. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Light.',
+			'Delete Site. Deletes a site specified in path. App permission: EditAccounts. Rate limit group: Light.',
 	},
 	'sites.get': {
 		riskLevel: 'read',
 		description:
-			'Get Site. Returns a site by ID. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Light.',
+			'Get Site. Returns a site by ID. App permission: ReadAccounts. Rate limit group: Light.',
 	},
 	'sites.getIvrSettings': {
 		riskLevel: 'read',
 		description:
-			'Get Site IVR Settings. Returns IVR settings for a site specified in path. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Medium.',
+			'Get Site IVR Settings. Returns IVR settings for a site specified in path. App permission: ReadAccounts. Rate limit group: Medium.',
 	},
 	'sites.list': {
 		riskLevel: 'read',
 		description:
-			'List Sites. Returns a list of sites for the specified account. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Light.',
+			'List Sites. Returns a list of sites for the specified account. App permission: ReadAccounts. Rate limit group: Light.',
 	},
 	'sites.listAdministered': {
 		riskLevel: 'read',
 		description:
-			'List User Administered Sites. Returns a list of sites administered by the current user. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadAccounts. Rate limit group: Medium.',
+			'List User Administered Sites. Returns a list of sites administered by the current user. App permission: ReadAccounts. Rate limit group: Medium.',
 	},
 	'sites.listMembers': {
 		riskLevel: 'read',
 		description:
-			'List Site Members. Returns members of a site specified in path. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Medium.',
+			'List Site Members. Returns members of a site specified in path. App permission: ReadAccounts. Rate limit group: Medium.',
 	},
 	'sites.update': {
 		riskLevel: 'destructive',
 		description:
-			"Update Site. Updates a site specified in path. It can change the site's caller ID, hours and routing. Pass `~` as `accountId` for the account the token belongs to. App permission: EditExtensions. Rate limit group: Light.",
+			"Update Site. Updates a site specified in path. It can change the site's caller ID, hours and routing. App permission: EditExtensions. Rate limit group: Light.",
 	},
 	'sites.updateAdministered': {
 		riskLevel: 'destructive',
 		description:
-			'Update User Administered Sites. Updates the sites administered by the current user. Please note: Only IDs of records are used for update. It changes which sites the user can administer. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditAccounts. Rate limit group: Medium.',
+			'Update User Administered Sites. Updates the sites administered by the current user. Please note: Only IDs of records are used for update. It changes which sites the user can administer. App permission: EditAccounts. Rate limit group: Medium.',
 	},
 	'sites.updateIvrSettings': {
 		riskLevel: 'destructive',
 		description:
-			"Update Site IVR Settings. Updates IVR settings for a site specified in path. It changes where the site's calls go. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Medium.",
+			"Update Site IVR Settings. Updates IVR settings for a site specified in path. It changes where the site's calls go. App permission: EditAccounts. Rate limit group: Medium.",
 	},
 	'sms.send': {
 		riskLevel: 'destructive',
 		description:
-			'Send SMS. Creates and sends a new text message or multiple messages. You can send SMS messages simultaneously to different recipients up to 40 requests per minute; this limitation is relevant for all client applications. Sending and receiving SMS is available for Toll-Free Numbers within the USA. You can send up to 10 attachments in a single MMS message; the size of all attachments linked is limited up to 1500000 bytes. RingCentral sends the SMS to the recipients and bills it to the account. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: SMS. Rate limit group: Medium.',
+			'Send SMS. Creates and sends a new text message or multiple messages. You can send SMS messages simultaneously to different recipients up to 40 requests per minute; this limitation is relevant for all client applications. Sending and receiving SMS is available for Toll-Free Numbers within the USA. You can send up to 10 attachments in a single MMS message; the size of all attachments linked is limited up to 1500000 bytes. RingCentral sends the SMS to the recipients and bills it to the account. App permission: SMS. Rate limit group: Medium.',
 	},
 	'sms.sendMms': {
 		riskLevel: 'destructive',
 		description:
-			'Send MMS. Creates and sends a new media message or multiple messages. Sending MMS messages simultaneously to different recipients is limited up to 50 requests per minute; relevant for all client applications. RingCentral sends the MMS (with attachments) to the recipients and bills it to the account. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: SMS. Rate limit group: Medium.',
+			'Send MMS. Creates and sends a new media message or multiple messages. Sending MMS messages simultaneously to different recipients is limited up to 50 requests per minute; relevant for all client applications. RingCentral sends the MMS (with attachments) to the recipients and bills it to the account. App permission: SMS. Rate limit group: Medium.',
 	},
 	'smsTemplates.create': {
 		riskLevel: 'write',
 		description:
-			'Create User Message Template. Creates a user personal text message template. Maximum number of personal templates is 25 per user. Max length of the `body` property is 1000 symbols (2-byte UTF-16 encoded). Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditExtensions. Rate limit group: Medium.',
+			'Create User Message Template. Creates a user personal text message template. Maximum number of personal templates is 25 per user. Max length of the `body` property is 1000 symbols (2-byte UTF-16 encoded). App permission: EditExtensions. Rate limit group: Medium.',
 	},
 	'smsTemplates.delete': {
 		riskLevel: 'destructive',
 		description:
-			'Delete User Message Template. Deletes a user personal text message template. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditExtensions. Rate limit group: Medium.',
+			'Delete User Message Template. Deletes a user personal text message template. App permission: EditExtensions. Rate limit group: Medium.',
 	},
 	'smsTemplates.get': {
 		riskLevel: 'read',
 		description:
-			'Get User Message Template. Returns a user personal text message template by ID. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadAccounts. Rate limit group: Light.',
+			'Get User Message Template. Returns a user personal text message template by ID. App permission: ReadAccounts. Rate limit group: Light.',
 	},
 	'smsTemplates.list': {
 		riskLevel: 'read',
 		description:
-			"List User Message Templates. Returns a list of user's personal text message templates. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadAccounts. Rate limit group: Light.",
+			"List User Message Templates. Returns a list of user's personal text message templates. App permission: ReadAccounts. Rate limit group: Light.",
 	},
 	'smsTemplates.update': {
 		riskLevel: 'write',
 		description:
-			'Update User Message Template. Updates a user personal text message template. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditExtensions. Rate limit group: Medium.',
+			'Update User Message Template. Updates a user personal text message template. App permission: EditExtensions. Rate limit group: Medium.',
 	},
 	'socialContents.create': {
 		riskLevel: 'destructive',
@@ -3208,42 +3208,42 @@ export const ringcentralEndpointMeta = {
 	'switches.create': {
 		riskLevel: 'destructive',
 		description:
-			'Create Switch. Creates a new switch in corporate map based on chassis ID and used for Automatic Locations Update feature. Switch maps decide the emergency address 911 receives for calls through it. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Heavy.',
+			'Create Switch. Creates a new switch in corporate map based on chassis ID and used for Automatic Locations Update feature. Switch maps decide the emergency address 911 receives for calls through it. App permission: EditAccounts. Rate limit group: Heavy.',
 	},
 	'switches.createMany': {
 		riskLevel: 'destructive',
 		description:
-			'Create Multiple Switches. Creates multiple switches in corporate map. The maximum number of switches per request is 10 000; limitation for account is 10 000. Switch maps decide the emergency address 911 receives for calls through them. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Heavy.',
+			'Create Multiple Switches. Creates multiple switches in corporate map. The maximum number of switches per request is 10 000; limitation for account is 10 000. Switch maps decide the emergency address 911 receives for calls through them. App permission: EditAccounts. Rate limit group: Heavy.',
 	},
 	'switches.delete': {
 		riskLevel: 'destructive',
 		description:
-			'Delete Switch. Deletes wireless switch(es) in a network configuration for Automatic Location Updates feature. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Heavy.',
+			'Delete Switch. Deletes wireless switch(es) in a network configuration for Automatic Location Updates feature. App permission: EditAccounts. Rate limit group: Heavy.',
 	},
 	'switches.get': {
 		riskLevel: 'read',
 		description:
-			'Get Switch. Returns the specified switch with the assigned emergency address. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Medium.',
+			'Get Switch. Returns the specified switch with the assigned emergency address. App permission: EditAccounts. Rate limit group: Medium.',
 	},
 	'switches.list': {
 		riskLevel: 'read',
 		description:
-			'List Account Switches. Returns a corporate map of configured network switches with the assigned emergency addresses for the logged-in account. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Heavy.',
+			'List Account Switches. Returns a corporate map of configured network switches with the assigned emergency addresses for the logged-in account. App permission: EditAccounts. Rate limit group: Heavy.',
 	},
 	'switches.update': {
 		riskLevel: 'destructive',
 		description:
-			'Update Switch. Updates switch. Partial update is not supported, all switch parameters should be specified. If null value is received or parameter is missing, its value is removed. Switch maps decide the emergency address 911 receives for calls through it. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Heavy.',
+			'Update Switch. Updates switch. Partial update is not supported, all switch parameters should be specified. If null value is received or parameter is missing, its value is removed. Switch maps decide the emergency address 911 receives for calls through it. App permission: EditAccounts. Rate limit group: Heavy.',
 	},
 	'switches.updateMany': {
 		riskLevel: 'destructive',
 		description:
-			'Update Multiple Switches. Updates multiple switches in corporate map. The maximum number of switches per request is 10 000; limitation for account is 10 000. Switch maps decide the emergency address 911 receives for calls through them. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Heavy.',
+			'Update Multiple Switches. Updates multiple switches in corporate map. The maximum number of switches per request is 10 000; limitation for account is 10 000. Switch maps decide the emergency address 911 receives for calls through them. App permission: EditAccounts. Rate limit group: Heavy.',
 	},
 	'switches.validateMany': {
 		riskLevel: 'read',
 		description:
-			'Validate Multiple Switches. Validates switches before creation or update. The maximum number of switches per request is 10 000. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Heavy.',
+			'Validate Multiple Switches. Validates switches before creation or update. The maximum number of switches per request is 10 000. App permission: EditAccounts. Rate limit group: Heavy.',
 	},
 	'tasks.complete': {
 		riskLevel: 'write',
@@ -3355,57 +3355,57 @@ export const ringcentralEndpointMeta = {
 	'userEmergencyLocations.create': {
 		riskLevel: 'destructive',
 		description:
-			'Create User Emergency Location. Creates a personal emergency response location for the current user. Emergency addresses decide where 911 dispatches help. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditAccounts. Rate limit group: Heavy.',
+			'Create User Emergency Location. Creates a personal emergency response location for the current user. Emergency addresses decide where 911 dispatches help. App permission: EditAccounts. Rate limit group: Heavy.',
 	},
 	'userEmergencyLocations.delete': {
 		riskLevel: 'destructive',
 		description:
-			'Delete User Emergency Location. Deletes a personal emergency response location by ID by the current user or admin. Multiple personal emergency response locations can be deleted by single API call. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditAccounts. Rate limit group: Heavy.',
+			'Delete User Emergency Location. Deletes a personal emergency response location by ID by the current user or admin. Multiple personal emergency response locations can be deleted by single API call. App permission: EditAccounts. Rate limit group: Heavy.',
 	},
 	'userEmergencyLocations.get': {
 		riskLevel: 'read',
 		description:
-			'Get User Emergency Location. Returns a personal emergency response location for the current user. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadAccounts. Rate limit group: Light.',
+			'Get User Emergency Location. Returns a personal emergency response location for the current user. App permission: ReadAccounts. Rate limit group: Light.',
 	},
 	'userEmergencyLocations.list': {
 		riskLevel: 'read',
 		description:
-			'List User Emergency Locations. Returns a list of emergency response locations available for the particular extension. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadAccounts. Rate limit group: Light.',
+			'List User Emergency Locations. Returns a list of emergency response locations available for the particular extension. App permission: ReadAccounts. Rate limit group: Light.',
 	},
 	'userEmergencyLocations.update': {
 		riskLevel: 'destructive',
 		description:
-			'Update User Emergency Location. Updates a personal emergency response location by the current user or admin. Emergency addresses decide where 911 dispatches help. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditAccounts. Rate limit group: Light.',
+			'Update User Emergency Location. Updates a personal emergency response location by the current user or admin. Emergency addresses decide where 911 dispatches help. App permission: EditAccounts. Rate limit group: Light.',
 	},
 	'userGreetings.download': {
 		riskLevel: 'read',
 		description:
-			'Get Extension Greeting Media Content. Returns extension-level greeting media contents. This API must be called via media API entry point, e.g. https://media.ringcentral.com. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadAccounts. Rate limit group: Heavy.',
+			'Get Extension Greeting Media Content. Returns extension-level greeting media contents. This API must be called via media API entry point, e.g. https://media.ringcentral.com. App permission: ReadAccounts. Rate limit group: Heavy.',
 	},
 	'userGreetings.get': {
 		riskLevel: 'read',
 		description:
-			'Get Custom Greeting. Returns a custom user greeting by ID. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadAccounts. Rate limit group: Medium.',
+			'Get Custom Greeting. Returns a custom user greeting by ID. App permission: ReadAccounts. Rate limit group: Medium.',
 	},
 	'userGreetings.upload': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create Custom User Greeting. Creates custom greeting for an extension user. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditExtensions. Rate limit group: Heavy.',
+			'Create Custom User Greeting. Creates custom greeting for an extension user. With `apply` (the default, together with `answeringRuleId`) callers on that answering rule hear the new greeting right away. App permission: EditExtensions. Rate limit group: Heavy.',
 	},
 	'userTemplates.get': {
 		riskLevel: 'read',
 		description:
-			'Get User Template. Returns the user template by ID. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Light.',
+			'Get User Template. Returns the user template by ID. App permission: ReadAccounts. Rate limit group: Light.',
 	},
 	'userTemplates.list': {
 		riskLevel: 'read',
 		description:
-			'List User Templates. Returns the list of user templates for the current account. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Medium.',
+			'List User Templates. Returns the list of user templates for the current account. App permission: ReadAccounts. Rate limit group: Medium.',
 	},
 	'videoBridges.create': {
 		riskLevel: 'write',
 		description:
-			'Create Bridge. Creates a new bridge for the user specified by accountId and extensionId identifiers. The request body should contain JSON object which describes properties of the new bridge. The bridge can be created by a user himself, his delegate or any user who has the Super Admin privilege. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: Video. Rate limit group: Heavy.',
+			'Create Bridge. Creates a new bridge for the user specified by accountId and extensionId identifiers. The request body should contain JSON object which describes properties of the new bridge. The bridge can be created by a user himself, his delegate or any user who has the Super Admin privilege. The bridge password, the host PSTN PIN and the join link (`discovery.web`, which carries the password as `pw`) are left out of the answer; participants join with the web PIN or the participant PIN. App permission: Video. Rate limit group: Heavy.',
 	},
 	'videoBridges.delete': {
 		riskLevel: 'destructive',
@@ -3415,52 +3415,52 @@ export const ringcentralEndpointMeta = {
 	'videoBridges.get': {
 		riskLevel: 'read',
 		description:
-			'Get Bridge. Returns a bridge by bridgeId identifier. App permission: Video. Rate limit group: Medium.',
+			'Get Bridge. Returns a bridge by bridgeId identifier. The bridge password, the host PSTN PIN and the join link (`discovery.web`, which carries the password as `pw`) are left out of the answer; participants join with the web PIN or the participant PIN. App permission: Video. Rate limit group: Medium.',
 	},
 	'videoBridges.getByPstnPin': {
 		riskLevel: 'read',
 		description:
-			'Search Bridge by PSTN PIN. Finds a bridge by Host or Participant PSTN PIN. App permission: Video. Rate limit group: Medium.',
+			'Search Bridge by PSTN PIN. Finds a bridge by Host or Participant PSTN PIN. The bridge password, the host PSTN PIN and the join link (`discovery.web`, which carries the password as `pw`) are left out of the answer; participants join with the web PIN or the participant PIN. App permission: Video. Rate limit group: Medium.',
 	},
 	'videoBridges.getByWebPin': {
 		riskLevel: 'read',
 		description:
-			'Search Bridge by Web PIN. Finds a bridge by short identifier (Web PIN). Also it can be used to find a default bridge by the alias (personal meeting name). App permission: Video. Rate limit group: Medium.',
+			'Search Bridge by Web PIN. Finds a bridge by short identifier (Web PIN). Also it can be used to find a default bridge by the alias (personal meeting name). The bridge password, the host PSTN PIN and the join link (`discovery.web`, which carries the password as `pw`) are left out of the answer; participants join with the web PIN or the participant PIN. App permission: Video. Rate limit group: Medium.',
 	},
 	'videoBridges.getDefault': {
 		riskLevel: 'read',
 		description:
-			"Get User's Default Bridge. Returns a default bridge (PMI) for the user specified by accountId and extensionId identifiers. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: Video. Rate limit group: Medium.",
+			"Get User's Default Bridge. Returns a default bridge (PMI) for the user specified by accountId and extensionId identifiers. The bridge password, the host PSTN PIN and the join link (`discovery.web`, which carries the password as `pw`) are left out of the answer; participants join with the web PIN or the participant PIN. App permission: Video. Rate limit group: Medium.",
 	},
 	'videoBridges.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update Bridge. Updates a bridge by bridgeId identifier. The request body should contain JSON object with updating properties. Update can only be done by bridge owner, his delegate or any user who has the Super Admin privilege. App permission: Video. Rate limit group: Medium.',
+			"Update Bridge. Updates a bridge by bridgeId identifier. The request body should contain JSON object with updating properties. Update can only be done by bridge owner, his delegate or any user who has the Super Admin privilege. The bridge password, the host PSTN PIN and the join link (`discovery.web`, which carries the password as `pw`) are left out of the answer; participants join with the web PIN or the participant PIN. It can turn off the password of an existing bridge (a user's personal meeting room included), let guests or other accounts join (`security.noGuests`, `security.sameAccount`) and auto-share its recordings. App permission: Video. Rate limit group: Medium.",
 	},
 	'videoDelegators.list': {
 		riskLevel: 'read',
 		description:
-			'Get Delegators. Returns the list of users who can delegate bridge/meeting creation to the given user. Pass `~` as `extensionId` for the signed-in user. App permission: Video. Rate limit group: Medium.',
+			'Get Delegators. Returns the list of users who can delegate bridge/meeting creation to the given user. App permission: Video. Rate limit group: Medium.',
 	},
 	'videoMeetings.get': {
 		riskLevel: 'read',
 		description:
-			'Get Video Meeting. Returns a user meeting by ID. App permission: Video. Rate limit group: Light.',
+			'Get Video Meeting. Returns a user meeting by ID. Recording links and the chat link are left out of the answer. App permission: Video. Rate limit group: Light.',
 	},
 	'videoMeetings.list': {
 		riskLevel: 'read',
 		description:
-			'List Video Meetings. Returns the list of user meetings. App permission: Video. Rate limit group: Light.',
+			'List Video Meetings. Returns the list of user meetings. Recording links and the chat link are left out of the answer. App permission: Video. Rate limit group: Light.',
 	},
 	'videoRecordings.list': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
-			'List User Recordings. Returns all recordings available for specific extension. This endpoint is used in admin recording service, not regular web. The result holds links to the recording files of your video meetings. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: Video. Rate limit group: Light.',
+			'List User Recordings. Returns the video meeting recordings of an extension: ids, names, hosts, times and durations. The links that open the files (`url`, `mediaLink`) are left out. App permission: Video. Rate limit group: Light.',
 	},
 	'videoRecordings.listCompany': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
-			'List Account Recordings. Returns all account recordings. This endpoint is used in Admin recording service, not regular web. The result holds links to the recording files of every video meeting in the account. Pass `~` as `accountId` for the account the token belongs to. App permission: Video. Rate limit group: Light.',
+			'List Account Recordings. Returns every video meeting recording in the account: ids, names, hosts, times and durations. The links that open the files (`url`, `mediaLink`) are left out. App permission: Video. Rate limit group: Light.',
 	},
 	'webinarHistory.getInvitee': {
 		riskLevel: 'read',
@@ -3475,7 +3475,7 @@ export const ringcentralEndpointMeta = {
 	'webinarHistory.getSession': {
 		riskLevel: 'read',
 		description:
-			'Get Historical Webinar Session. Returns a historical webinar Session by ID. Access allowed to participants with original role as Host or CoHost. App permission: ReadWebinars. Rate limit group: Heavy.',
+			"Get Historical Webinar Session. Returns a historical webinar Session by ID. Access allowed to participants with original role as Host or CoHost. The recording's shared link (`recordingSharedUri`, which carries the webinar password) is left out of the answer. App permission: ReadWebinars. Rate limit group: Heavy.",
 	},
 	'webinarHistory.getWebinar': {
 		riskLevel: 'read',
@@ -3510,32 +3510,32 @@ export const ringcentralEndpointMeta = {
 	'webinarInvitees.get': {
 		riskLevel: 'read',
 		description:
-			'Get Session Invitee. Returns a Session Invitee information by ID. App permission: ReadWebinars. Rate limit group: Heavy.',
+			"Get Session Invitee. Returns a Session Invitee information by ID. Each invitee's personal join link and phone participant code are left out of the answer. App permission: ReadWebinars. Rate limit group: Heavy.",
 	},
 	'webinarInvitees.list': {
 		riskLevel: 'read',
 		description:
-			"List Session Invitees. Returns the list of Invitees (co-hosts and panelists in phase 1 and also invited attendees in subsequent phases) of a given Webinar Session. An implicit record created for a Webinar 'Host' is always returned. App permission: ReadWebinars. Rate limit group: Heavy.",
+			"List Session Invitees. Returns the list of Invitees (co-hosts and panelists in phase 1 and also invited attendees in subsequent phases) of a given Webinar Session. An implicit record created for a Webinar 'Host' is always returned. Each invitee's personal join link and phone participant code are left out of the answer. App permission: ReadWebinars. Rate limit group: Heavy.",
 	},
 	'webinarInvitees.update': {
 		riskLevel: 'destructive',
 		description:
-			"Update Session Invitee. Updates a Session Invitee. 'role' is required (it can be changed from 'Panelist' to 'CoHost' or vise versa). It is disallowed to update 'linkedUser': it should be done by deleting then adding an invitee. For non-authenticated users 'firstName'/'lastName'/'email' can be specified, but not both. Implicit record created for a Webinar 'Host' cannot be modified. Also it is disallowed to change any other role to 'Host'. With `sendInvite` RingCentral emails the invitee. App permission: EditWebinars. Rate limit group: Heavy.",
+			"Update Session Invitee. Updates a Session Invitee. 'role' is required (it can be changed from 'Panelist' to 'CoHost' or vise versa). It is disallowed to update 'linkedUser': it should be done by deleting then adding an invitee. For non-authenticated users 'firstName'/'lastName'/'email' can be specified, but not both. Implicit record created for a Webinar 'Host' cannot be modified. Also it is disallowed to change any other role to 'Host'. With `sendInvite` RingCentral emails the invitee. Each invitee's personal join link and phone participant code are left out of the answer. App permission: EditWebinars. Rate limit group: Heavy.",
 	},
 	'webinarInvitees.updateMany': {
 		riskLevel: 'destructive',
 		description:
-			"Bulk Add/Delete Session Invitees. Adds, updates and deletes Webinar Session invitees in bulk (co-hosts and panelists in phase 1 and also invited attendees in subsequent phases). The payload may contain multiple added, updated or deleted invitees. For each added record 'role' and either 'firstName'/'lastName'/'email' (for non-authenticated users) or 'linkedUser.*' (for authenticated users) must be specified, but not both. For updated invitees 'id' and 'role' must be specified, 'linkedUser' change is not supported. For deleted invitees only there ids should be specified. The response contains added/updated records (full) and deleted records (ids only). With `sendInvite` RingCentral emails the invitees; added panelists get access. App permission: EditWebinars. Rate limit group: Heavy.",
+			"Bulk Add/Delete Session Invitees. Adds, updates and deletes Webinar Session invitees in bulk (co-hosts and panelists in phase 1 and also invited attendees in subsequent phases). The payload may contain multiple added, updated or deleted invitees. For each added record 'role' and either 'firstName'/'lastName'/'email' (for non-authenticated users) or 'linkedUser.*' (for authenticated users) must be specified, but not both. For updated invitees 'id' and 'role' must be specified, 'linkedUser' change is not supported. For deleted invitees only there ids should be specified. The response contains added/updated records (full) and deleted records (ids only). With `sendInvite` RingCentral emails the invitees; added panelists get access. Each invitee's personal join link and phone participant code are left out of the answer. App permission: EditWebinars. Rate limit group: Heavy.",
 	},
 	'webinarRecordings.get': {
 		riskLevel: 'read',
 		description:
-			"Get Webinar Recording. Returns the webinar recording by ID (Webinar host's interface). This API also returns sharing link if sharing is enabled. App permission: ReadWebinars. Rate limit group: Heavy.",
+			"Get Webinar Recording. Returns the webinar recording by ID (Webinar host's interface). The recording's shared link (`recordingSharedUri`, which carries the webinar password) is left out of the answer. App permission: ReadWebinars. Rate limit group: Heavy.",
 	},
 	'webinarRecordings.getCompany': {
 		riskLevel: 'read',
 		description:
-			'Get Webinar Recording (Admin). Returns the webinar recording by ID (Administrator\'s interface). The user must have "WebinarSettings" permission granted otherwise the API returns HTTP 403. App permission: ReadWebinars. Rate limit group: Heavy.',
+			'Get Webinar Recording (Admin). Returns the webinar recording by ID (Administrator\'s interface). The user must have "WebinarSettings" permission granted otherwise the API returns HTTP 403. The recording\'s shared link (`recordingSharedUri`, which carries the webinar password) is left out of the answer. App permission: ReadWebinars. Rate limit group: Heavy.',
 	},
 	'webinarRecordings.getDownloadLink': {
 		riskLevel: 'destructive',
@@ -3555,7 +3555,7 @@ export const ringcentralEndpointMeta = {
 	'webinarRegistrants.create': {
 		riskLevel: 'destructive',
 		description:
-			'Create Registrant. Creates a new Registrant for a given session. Registration MUST be open for the session for this call to succeed (otherwise it should return HTTP 403). A caller must be an authorized user: either a host of the webinar or an IT Admin: a user from host\'s account with "WebinarSettings" permission. RingCentral registers the person and emails them the join details. App permission: EditWebinars. Rate limit group: Heavy.',
+			'Create Registrant. Creates a new Registrant for a given session. Registration MUST be open for the session for this call to succeed (otherwise it should return HTTP 403). A caller must be an authorized user: either a host of the webinar or an IT Admin: a user from host\'s account with "WebinarSettings" permission. RingCentral registers the person and emails them the join details. Each registrant\'s personal join and cancel links are left out of the answer. App permission: EditWebinars. Rate limit group: Heavy.',
 	},
 	'webinarRegistrants.delete': {
 		riskLevel: 'destructive',
@@ -3565,12 +3565,12 @@ export const ringcentralEndpointMeta = {
 	'webinarRegistrants.get': {
 		riskLevel: 'read',
 		description:
-			'Get Registrant. Returns a Registrant by ID. A caller must be an authorized user: either a host of the webinar or an IT Admin: a user from host\'s account with "WebinarSettings" permission. App permission: ReadWebinars. Rate limit group: Heavy.',
+			'Get Registrant. Returns a Registrant by ID. A caller must be an authorized user: either a host of the webinar or an IT Admin: a user from host\'s account with "WebinarSettings" permission. Each registrant\'s personal join and cancel links are left out of the answer. App permission: ReadWebinars. Rate limit group: Heavy.',
 	},
 	'webinarRegistrants.list': {
 		riskLevel: 'read',
 		description:
-			'List Session Registrants. Returns the list of Registrants ordered by "id" ascending. A caller must be an authorized user: either a host of the webinar or an IT Admin: a user from host\'s account with "WebinarSettings" permission. App permission: ReadWebinars. Rate limit group: Heavy.',
+			'List Session Registrants. Returns the list of Registrants ordered by "id" ascending. A caller must be an authorized user: either a host of the webinar or an IT Admin: a user from host\'s account with "WebinarSettings" permission. Each registrant\'s personal join and cancel links are left out of the answer. App permission: ReadWebinars. Rate limit group: Heavy.',
 	},
 	'webinarRegistration.getSession': {
 		riskLevel: 'read',
@@ -3583,9 +3583,9 @@ export const ringcentralEndpointMeta = {
 			'Update Registration Session. Updates a Session by ID. This is a PARTIAL update (PATCH), client may call it providing only attributes which are to be changed. A caller must be an authorized user: either a host of the webinar or an IT Admin: a user from host\'s account with "WebinarSettings" permission. If a session record with given ID doesn\'t exist on Registration Service side the API should return HTTP 404. It opens or closes public registration for the session and its emails. App permission: EditWebinars. Rate limit group: Heavy.',
 	},
 	'webinarSessions.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create Webinar Session. Creates a new Session for a given Webinar. App permission: EditWebinars. Rate limit group: Heavy.',
+			"Create Webinar Session. Creates a new Session for a given Webinar. The host join link (`hostJoinUri`) and the session's video bridge passwords are left out of the answer. A `status` of `Active` starts the session live for its invitees. App permission: EditWebinars. Rate limit group: Heavy.",
 	},
 	'webinarSessions.delete': {
 		riskLevel: 'destructive',
@@ -3595,22 +3595,22 @@ export const ringcentralEndpointMeta = {
 	'webinarSessions.get': {
 		riskLevel: 'read',
 		description:
-			'Get Webinar Session. Returns a Webinar Session by ID. App permission: ReadWebinars. Rate limit group: Heavy.',
+			"Get Webinar Session. Returns a Webinar Session by ID. The host join link (`hostJoinUri`) and the session's video bridge passwords are left out of the answer. App permission: ReadWebinars. Rate limit group: Heavy.",
 	},
 	'webinarSessions.list': {
 		riskLevel: 'read',
 		description:
-			"List Sessions across Multiple Webinars. Returns the list of Webinar Sessions hosted by a current authorized user sorted by 'scheduledStartTime' or 'creationTime' (if 'scheduledStartTime' is not set) in the ascending order. App permission: ReadWebinars. Rate limit group: Heavy.",
+			"List Sessions across Multiple Webinars. Returns the list of Webinar Sessions hosted by a current authorized user sorted by 'scheduledStartTime' or 'creationTime' (if 'scheduledStartTime' is not set) in the ascending order. The host join link (`hostJoinUri`) and the session's video bridge passwords are left out of the answer. App permission: ReadWebinars. Rate limit group: Heavy.",
 	},
 	'webinarSessions.listCompany': {
 		riskLevel: 'read',
 		description:
-			"List Sessions across Multiple Webinars/Hosts. Returns the list of Webinar Sessions hosted by all company users or particular user(s) sorted by 'scheduledStartTime' or 'creationTime' (if 'scheduledStartTime' is not set) in the ascending ordered. The user must have \"WebinarSettings\" permission granted otherwise the API returns HTTP 403. App permission: ReadWebinars. Rate limit group: Heavy.",
+			"List Sessions across Multiple Webinars/Hosts. Returns the list of Webinar Sessions hosted by all company users or particular user(s) sorted by 'scheduledStartTime' or 'creationTime' (if 'scheduledStartTime' is not set) in the ascending ordered. The user must have \"WebinarSettings\" permission granted otherwise the API returns HTTP 403. The host join link (`hostJoinUri`) and the session's video bridge passwords are left out of the answer. App permission: ReadWebinars. Rate limit group: Heavy.",
 	},
 	'webinarSessions.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			"Update Webinar Session. Updates a Webinar Session. The payload may contain certain attributes from the Session resource (it is a partial update). Changing the 'status' field usually invokes certain workflow actions. Updating a Session in 'Active' or 'Finished' status is prohibited. Some status transitions (for example, to 'Active\" or 'Finished') may be prohibited. App permission: EditWebinars. Rate limit group: Heavy.",
+			"Update Webinar Session. Updates a Webinar Session. The payload may contain certain attributes from the Session resource (it is a partial update). Changing the 'status' field usually invokes certain workflow actions. Updating a Session in 'Active' or 'Finished' status is prohibited. Some status transitions (for example, to 'Active\" or 'Finished') may be prohibited. The host join link (`hostJoinUri`) and the session's video bridge passwords are left out of the answer. Setting `status` to `Active` or `Finished` starts or ends the live session for everyone in it. App permission: EditWebinars. Rate limit group: Heavy.",
 	},
 	'webinarSubscriptions.create': {
 		riskLevel: 'destructive',
@@ -3663,49 +3663,49 @@ export const ringcentralEndpointMeta = {
 			"List User's Webinars. Returns the list of Webinars hosted by a current authorized user sorted by 'scheduledStartTime' or 'creationTime' in the ascending order. App permission: ReadWebinars. Rate limit group: Heavy.",
 	},
 	'webinars.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update Webinar. Updates a Webinar. The payload may contain just changed fields of a Webinar resource (it is a partial update): host cannot be changed, and host user information cannot be updated; only the settings which are not mandated at account level or are unlocked can be changed; in order to reset a webinar password it should be passed as an empty string; "registrationStatus" cannot be changed. App permission: EditWebinars. Rate limit group: Heavy.',
+			'Update Webinar. Updates a Webinar. The payload may contain just changed fields of a Webinar resource (it is a partial update): host cannot be changed, and host user information cannot be updated; only the settings which are not mandated at account level or are unlocked can be changed; in order to reset a webinar password it should be passed as an empty string; "registrationStatus" cannot be changed. It can remove the webinar password and open attendance (`attendeeAuthentication`) and recordings (`artifactsAccessAuthentication`) to people outside the account. App permission: EditWebinars. Rate limit group: Heavy.',
 	},
 	'wirelessPoints.create': {
 		riskLevel: 'destructive',
 		description:
-			'Create Wireless Point. Creates a new wireless point in network configuration with the emergency address assigned. Access point maps decide the emergency address 911 receives. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Heavy.',
+			'Create Wireless Point. Creates a new wireless point in network configuration with the emergency address assigned. Access point maps decide the emergency address 911 receives. App permission: EditAccounts. Rate limit group: Heavy.',
 	},
 	'wirelessPoints.createMany': {
 		riskLevel: 'destructive',
 		description:
-			'Create Multiple Wireless Points. Creates multiple wireless points in a corporate map. The maximum number of wireless points per request is 10 000; limitation for account is 70 000. Access point maps decide the emergency address 911 receives. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Heavy.',
+			'Create Multiple Wireless Points. Creates multiple wireless points in a corporate map. The maximum number of wireless points per request is 10 000; limitation for account is 70 000. Access point maps decide the emergency address 911 receives. App permission: EditAccounts. Rate limit group: Heavy.',
 	},
 	'wirelessPoints.delete': {
 		riskLevel: 'destructive',
 		description:
-			'Delete Wireless Point. Deletes wireless point(s) of a corporate map by ID(s). Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Heavy.',
+			'Delete Wireless Point. Deletes wireless point(s) of a corporate map by ID(s). App permission: EditAccounts. Rate limit group: Heavy.',
 	},
 	'wirelessPoints.get': {
 		riskLevel: 'read',
 		description:
-			'Get Wireless Point. Returns the specified wireless access point of a corporate map with the emergency address assigned. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Medium.',
+			'Get Wireless Point. Returns the specified wireless access point of a corporate map with the emergency address assigned. App permission: EditAccounts. Rate limit group: Medium.',
 	},
 	'wirelessPoints.list': {
 		riskLevel: 'read',
 		description:
-			'List Wireless Points. Returns account wireless points configured and used for Automatic Location Updates feature. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Medium.',
+			'List Wireless Points. Returns account wireless points configured and used for Automatic Location Updates feature. App permission: EditAccounts. Rate limit group: Medium.',
 	},
 	'wirelessPoints.update': {
 		riskLevel: 'destructive',
 		description:
-			'Update Wireless Point. Updates the specified wireless access point of a corporate map by ID. Access point maps decide the emergency address 911 receives. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Heavy.',
+			'Update Wireless Point. Updates the specified wireless access point of a corporate map by ID. Access point maps decide the emergency address 911 receives. App permission: EditAccounts. Rate limit group: Heavy.',
 	},
 	'wirelessPoints.updateMany': {
 		riskLevel: 'destructive',
 		description:
-			'Update Multiple Wireless Points. Updates wireless points in corporate map. The maximum number of wireless points per request is 10 000; limitation for account is 70 000. Access point maps decide the emergency address 911 receives. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Heavy.',
+			'Update Multiple Wireless Points. Updates wireless points in corporate map. The maximum number of wireless points per request is 10 000; limitation for account is 70 000. Access point maps decide the emergency address 911 receives. App permission: EditAccounts. Rate limit group: Heavy.',
 	},
 	'wirelessPoints.validateMany': {
 		riskLevel: 'read',
 		description:
-			'Validate Multiple Wireless Points. Validates wireless points before creation or update. The maximum number of wireless points per request is 10 000. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Heavy.',
+			'Validate Multiple Wireless Points. Validates wireless points before creation or update. The maximum number of wireless points per request is 10 000. App permission: EditAccounts. Rate limit group: Heavy.',
 	},
 } as const satisfies RequiredPluginEndpointMeta<
 	typeof ringcentralEndpointsNested

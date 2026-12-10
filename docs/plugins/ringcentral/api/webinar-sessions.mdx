@@ -12,16 +12,17 @@ Part of the [RingCentral API reference](/plugins/ringcentral/api), which lists e
 
 `webinarSessions.create`
 
-Create Webinar Session. Creates a new Session for a given Webinar. App permission: EditWebinars. Rate limit group: Heavy.
+Create Webinar Session. Creates a new Session for a given Webinar. The host join link (`hostJoinUri`) and the session's video bridge passwords are left out of the answer. A `status` of `Active` starts the session live for its invitees. App permission: EditWebinars. Rate limit group: Heavy.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.ringcentral.api.webinarSessions.create({
 	webinarId: '98989898',
-	scheduledStartTime: '2026-04-09T10:00:00Z',
-	scheduledDuration: 1800,
+	scheduledStartTime: '2027-01-14T18:00:00Z',
+	scheduledDuration: 3600,
 	timeZone: 'America/Los_Angeles',
+	title: 'Product update, January',
 });
 ```
 
@@ -42,27 +43,32 @@ await corsair.ringcentral.api.webinarSessions.create({
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | Internal object ID |
-| `creationTime` | `string \| null` | No | Object creation time |
-| `lastModifiedTime` | `string \| null` | No | Object last modification time |
-| `scheduledStartTime` | `string \| null` | No | Session scheduled start time. |
-| `scheduledDuration` | `number \| null` | No | The duration of the Session in seconds. |
-| `timeZone` | `string \| null` | No | IANA-compatible time zone name (see https://www.iana.org/time-zones). |
-| `localizedTimeZoneDescription` | `string \| null` | No | Localized time zone description. |
-| `panelJoinTimeOffset` | `number \| null` | No | The time offset (positive, in seconds) indicating how much in advance (comparing to "scheduledStartTime") panel members should join for the pre-webinar team sync |
-| `title` | `string \| null` | No | Session title. Can be left blank - then Webinar title should be used for presentation. |
-| `description` | `string \| null` | No | User-friendly description of the Session. Can be left blank - then Webinar title should be used for presentation. |
-| `status` | `string \| null` | No | Session status (for the purposes of Configuration service) |
-| `hostJoinUri` | `string \| null` | No | The URI to join the webinar as a host |
-| `localeCode` | `string \| null` | No | Session locale code. Can't be blank or null |
-| `videoBridgeId` | `string \| null` | No | The RCV bridge id |
-| `attendeeJoinUri` | `string \| null` | No | The URI for attendees to join the Webinar (if it is a public webinar) |
-| `hasUnsentInvites` | `boolean \| null` | No | Calculated attribute indicating if there are any unsent/deferred invites to session participants |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  id?: string | null,
+  creationTime?: string | null,
+  lastModifiedTime?: string | null,
+  scheduledStartTime?: string | null,
+  scheduledDuration?: number | null,
+  timeZone?: string | null,
+  localizedTimeZoneDescription?: string | null,
+  panelJoinTimeOffset?: number | null,
+  title?: string | null,
+  description?: string | null,
+  status?: string | null,
+  localeCode?: string | null,
+  videoBridgeId?: string | null,
+  attendeeJoinUri?: string | null,
+  hasUnsentInvites?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -76,7 +82,7 @@ Delete Webinar Session. Deletes a Webinar Session. All child objects (Invitees) 
 **Risk:** `destructive`
 
 ```ts
-await corsair.ringcentral.api.webinarSessions.delete({ webinarId: '98989898', sessionId: '6r5bq2y4wf4k' });
+await corsair.ringcentral.api.webinarSessions.delete({ webinarId: '98989898', sessionId: '353535353' });
 ```
 
 **Input**
@@ -102,12 +108,12 @@ await corsair.ringcentral.api.webinarSessions.delete({ webinarId: '98989898', se
 
 `webinarSessions.get`
 
-Get Webinar Session. Returns a Webinar Session by ID. App permission: ReadWebinars. Rate limit group: Heavy.
+Get Webinar Session. Returns a Webinar Session by ID. The host join link (`hostJoinUri`) and the session's video bridge passwords are left out of the answer. App permission: ReadWebinars. Rate limit group: Heavy.
 
 **Risk:** `read`
 
 ```ts
-await corsair.ringcentral.api.webinarSessions.get({ webinarId: '98989898', sessionId: '6r5bq2y4wf4k' });
+await corsair.ringcentral.api.webinarSessions.get({ webinarId: '98989898', sessionId: '353535353' });
 ```
 
 **Input**
@@ -119,27 +125,32 @@ await corsair.ringcentral.api.webinarSessions.get({ webinarId: '98989898', sessi
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | Internal object ID |
-| `creationTime` | `string \| null` | No | Object creation time |
-| `lastModifiedTime` | `string \| null` | No | Object last modification time |
-| `scheduledStartTime` | `string \| null` | No | Session scheduled start time. |
-| `scheduledDuration` | `number \| null` | No | The duration of the Session in seconds. |
-| `timeZone` | `string \| null` | No | IANA-compatible time zone name (see https://www.iana.org/time-zones). |
-| `localizedTimeZoneDescription` | `string \| null` | No | Localized time zone description. |
-| `panelJoinTimeOffset` | `number \| null` | No | The time offset (positive, in seconds) indicating how much in advance (comparing to "scheduledStartTime") panel members should join for the pre-webinar team sync |
-| `title` | `string \| null` | No | Session title. Can be left blank - then Webinar title should be used for presentation. |
-| `description` | `string \| null` | No | User-friendly description of the Session. Can be left blank - then Webinar title should be used for presentation. |
-| `status` | `string \| null` | No | Session status (for the purposes of Configuration service) |
-| `hostJoinUri` | `string \| null` | No | The URI to join the webinar as a host |
-| `localeCode` | `string \| null` | No | Session locale code. Can't be blank or null |
-| `videoBridgeId` | `string \| null` | No | The RCV bridge id |
-| `attendeeJoinUri` | `string \| null` | No | The URI for attendees to join the Webinar (if it is a public webinar) |
-| `hasUnsentInvites` | `boolean \| null` | No | Calculated attribute indicating if there are any unsent/deferred invites to session participants |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  id?: string | null,
+  creationTime?: string | null,
+  lastModifiedTime?: string | null,
+  scheduledStartTime?: string | null,
+  scheduledDuration?: number | null,
+  timeZone?: string | null,
+  localizedTimeZoneDescription?: string | null,
+  panelJoinTimeOffset?: number | null,
+  title?: string | null,
+  description?: string | null,
+  status?: string | null,
+  localeCode?: string | null,
+  videoBridgeId?: string | null,
+  attendeeJoinUri?: string | null,
+  hasUnsentInvites?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -148,12 +159,12 @@ await corsair.ringcentral.api.webinarSessions.get({ webinarId: '98989898', sessi
 
 `webinarSessions.list`
 
-List Sessions across Multiple Webinars. Returns the list of Webinar Sessions hosted by a current authorized user sorted by 'scheduledStartTime' or 'creationTime' (if 'scheduledStartTime' is not set) in the ascending order. App permission: ReadWebinars. Rate limit group: Heavy.
+List Sessions across Multiple Webinars. Returns the list of Webinar Sessions hosted by a current authorized user sorted by 'scheduledStartTime' or 'creationTime' (if 'scheduledStartTime' is not set) in the ascending order. The host join link (`hostJoinUri`) and the session's video bridge passwords are left out of the answer. App permission: ReadWebinars. Rate limit group: Heavy.
 
 **Risk:** `read`
 
 ```ts
-await corsair.ringcentral.api.webinarSessions.list({ endTimeFrom: '2026-04-09T10:00:00Z' });
+await corsair.ringcentral.api.webinarSessions.list({ endTimeFrom: '2026-12-01T00:00:00Z' });
 ```
 
 **Input**
@@ -207,7 +218,6 @@ await corsair.ringcentral.api.webinarSessions.list({ endTimeFrom: '2026-04-09T10
   title?: string | null,
   description?: string | null,
   status?: string | null,
-  hostJoinUri?: string | null,
   localeCode?: string | null
 }[] | null
 ```
@@ -234,12 +244,12 @@ await corsair.ringcentral.api.webinarSessions.list({ endTimeFrom: '2026-04-09T10
 
 `webinarSessions.listCompany`
 
-List Sessions across Multiple Webinars/Hosts. Returns the list of Webinar Sessions hosted by all company users or particular user(s) sorted by 'scheduledStartTime' or 'creationTime' (if 'scheduledStartTime' is not set) in the ascending ordered. The user must have "WebinarSettings" permission granted otherwise the API returns HTTP 403. App permission: ReadWebinars. Rate limit group: Heavy.
+List Sessions across Multiple Webinars/Hosts. Returns the list of Webinar Sessions hosted by all company users or particular user(s) sorted by 'scheduledStartTime' or 'creationTime' (if 'scheduledStartTime' is not set) in the ascending ordered. The user must have "WebinarSettings" permission granted otherwise the API returns HTTP 403. The host join link (`hostJoinUri`) and the session's video bridge passwords are left out of the answer. App permission: ReadWebinars. Rate limit group: Heavy.
 
 **Risk:** `read`
 
 ```ts
-await corsair.ringcentral.api.webinarSessions.listCompany({ endTimeFrom: '2026-04-09T10:00:00Z' });
+await corsair.ringcentral.api.webinarSessions.listCompany({ endTimeFrom: '2026-12-01T00:00:00Z' });
 ```
 
 **Input**
@@ -293,7 +303,6 @@ await corsair.ringcentral.api.webinarSessions.listCompany({ endTimeFrom: '2026-0
   title?: string | null,
   description?: string | null,
   status?: string | null,
-  hostJoinUri?: string | null,
   localeCode?: string | null
 }[] | null
 ```
@@ -320,16 +329,16 @@ await corsair.ringcentral.api.webinarSessions.listCompany({ endTimeFrom: '2026-0
 
 `webinarSessions.update`
 
-Update Webinar Session. Updates a Webinar Session. The payload may contain certain attributes from the Session resource (it is a partial update). Changing the 'status' field usually invokes certain workflow actions. Updating a Session in 'Active' or 'Finished' status is prohibited. Some status transitions (for example, to 'Active" or 'Finished') may be prohibited. App permission: EditWebinars. Rate limit group: Heavy.
+Update Webinar Session. Updates a Webinar Session. The payload may contain certain attributes from the Session resource (it is a partial update). Changing the 'status' field usually invokes certain workflow actions. Updating a Session in 'Active' or 'Finished' status is prohibited. Some status transitions (for example, to 'Active" or 'Finished') may be prohibited. The host join link (`hostJoinUri`) and the session's video bridge passwords are left out of the answer. Setting `status` to `Active` or `Finished` starts or ends the live session for everyone in it. App permission: EditWebinars. Rate limit group: Heavy.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.ringcentral.api.webinarSessions.update({
 	webinarId: '98989898',
-	sessionId: '6r5bq2y4wf4k',
-	scheduledStartTime: '2026-04-09T10:00:00Z',
-	scheduledDuration: 1800,
+	sessionId: '353535353',
+	scheduledStartTime: '2027-01-14T19:00:00Z',
+	scheduledDuration: 3600,
 	timeZone: 'America/Los_Angeles',
 });
 ```
@@ -352,27 +361,32 @@ await corsair.ringcentral.api.webinarSessions.update({
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | Internal object ID |
-| `creationTime` | `string \| null` | No | Object creation time |
-| `lastModifiedTime` | `string \| null` | No | Object last modification time |
-| `scheduledStartTime` | `string \| null` | No | Session scheduled start time. |
-| `scheduledDuration` | `number \| null` | No | The duration of the Session in seconds. |
-| `timeZone` | `string \| null` | No | IANA-compatible time zone name (see https://www.iana.org/time-zones). |
-| `localizedTimeZoneDescription` | `string \| null` | No | Localized time zone description. |
-| `panelJoinTimeOffset` | `number \| null` | No | The time offset (positive, in seconds) indicating how much in advance (comparing to "scheduledStartTime") panel members should join for the pre-webinar team sync |
-| `title` | `string \| null` | No | Session title. Can be left blank - then Webinar title should be used for presentation. |
-| `description` | `string \| null` | No | User-friendly description of the Session. Can be left blank - then Webinar title should be used for presentation. |
-| `status` | `string \| null` | No | Session status (for the purposes of Configuration service) |
-| `hostJoinUri` | `string \| null` | No | The URI to join the webinar as a host |
-| `localeCode` | `string \| null` | No | Session locale code. Can't be blank or null |
-| `videoBridgeId` | `string \| null` | No | The RCV bridge id |
-| `attendeeJoinUri` | `string \| null` | No | The URI for attendees to join the Webinar (if it is a public webinar) |
-| `hasUnsentInvites` | `boolean \| null` | No | Calculated attribute indicating if there are any unsent/deferred invites to session participants |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  id?: string | null,
+  creationTime?: string | null,
+  lastModifiedTime?: string | null,
+  scheduledStartTime?: string | null,
+  scheduledDuration?: number | null,
+  timeZone?: string | null,
+  localizedTimeZoneDescription?: string | null,
+  panelJoinTimeOffset?: number | null,
+  title?: string | null,
+  description?: string | null,
+  status?: string | null,
+  localeCode?: string | null,
+  videoBridgeId?: string | null,
+  attendeeJoinUri?: string | null,
+  hasUnsentInvites?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---

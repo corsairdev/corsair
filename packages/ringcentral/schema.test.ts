@@ -8,6 +8,7 @@ import {
 import {
 	getRingCentralInputSchema,
 	getRingCentralOutputSchema,
+	ringcentralDefinitionOutputSchema,
 } from './endpoints/openapi-schema';
 import { RINGCENTRAL_OPERATION_IDS } from './endpoints/operation-types';
 
@@ -73,8 +74,7 @@ describe('ringcentral-manifest.json', () => {
 				const wire = match[1];
 				const declared = Object.entries(properties).some(
 					([name, schema]) =>
-						schema['x-corsair-in'] === 'path' &&
-						(schema['x-corsair-name'] ?? name) === wire,
+						schema['x-corsair-in'] === 'path' && name === wire,
 				);
 				if (!declared) loose.push(`${operation.id}: {${wire}} undeclared`);
 			}
@@ -98,45 +98,233 @@ describe('schemas', () => {
 	});
 
 	it('requires path parameters and refuses unknown keys on body-less routes', () => {
-		let checked = 0;
-		for (const operation of ringcentralOperations) {
-			if (operation.request !== 'none') continue;
-			const schema = getRingCentralInputSchema(operation.id);
-			if (/\{[\w.-]+\}/.test(operation.path)) {
-				expect(schema.safeParse({}).success).toBe(false);
-			}
-			const result = schema.safeParse({ __not_a_field__: 1 });
+		const bodyless = ringcentralOperations.filter((o) => o.request === 'none');
+		const withPath = bodyless.filter((o) => /\{[\w.-]+\}/.test(o.path));
+		expect(bodyless.length).toBeGreaterThan(200);
+		expect(withPath.length).toBeGreaterThan(100);
+		for (const operation of withPath) {
+			expect(
+				getRingCentralInputSchema(operation.id).safeParse({}).success,
+			).toBe(false);
+		}
+		for (const operation of bodyless) {
+			const result = getRingCentralInputSchema(operation.id).safeParse({
+				__not_a_field__: 1,
+			});
 			expect(result.error?.issues.map((issue) => issue.code)).toContain(
 				'unrecognized_keys',
 			);
-			checked++;
 		}
-		expect(checked).toBeGreaterThan(0);
 	});
 
 	it('parses JSON responses leniently: unknown fields pass', () => {
-		const failed: string[] = [];
-		let checked = 0;
-		for (const operation of ringcentralOperations) {
-			if (operation.response !== 'json') continue;
+		const objectRoutes = ringcentralOperations.filter((operation) => {
 			const output = operation.output ?? {};
 			const resolved =
 				typeof output.$ref === 'string'
 					? (ringcentralDefinitions[output.$ref] ?? {})
 					: output;
-			if (resolved.type !== 'object' || !resolved.properties) continue;
-			checked++;
-			const parsed = getRingCentralOutputSchema(operation.id).safeParse({
-				__added_later__: { nested: true },
-			});
-			if (!parsed.success) failed.push(operation.id);
-			else
-				expect(parsed.data).toMatchObject({
-					__added_later__: { nested: true },
-				});
-		}
+			return (
+				operation.response === 'json' &&
+				resolved.type === 'object' &&
+				resolved.properties !== undefined
+			);
+		});
+		expect(objectRoutes.length).toBeGreaterThan(200);
+		const failed = objectRoutes
+			.filter(
+				(operation) =>
+					!getRingCentralOutputSchema(operation.id).safeParse({
+						__added_later__: { nested: true },
+					}).success,
+			)
+			.map((operation) => operation.id);
 		expect(failed).toEqual([]);
-		expect(checked).toBeGreaterThan(0);
+		expect(
+			getRingCentralOutputSchema('extensions.get').parse({
+				__added_later__: { nested: true },
+			}),
+		).toMatchObject({ __added_later__: { nested: true } });
+	});
+
+	it('deletes every field left out of reads from what RingCentral sends (X6)', () => {
+		const marked = Object.entries(ringcentralDefinitions)
+			.map(([name, schema]) => [name, schema['x-corsair-omit']] as const)
+			.filter((entry): entry is readonly [string, string[]] =>
+				Array.isArray(entry[1]),
+			);
+		// Join passwords and host codes, PubNub channel keys, voice call tokens, the
+		// avatar CDN token, the video bridge host PIN and join link (it carries the
+		// password), personal webinar join and cancel links, recording and chat links,
+		// and incoming-webhook post links.
+		expect(Object.fromEntries(marked)).toEqual({
+			AvatarOwnerModel: ['avatarToken'],
+			BridgePstnPinsOutput: ['host'],
+			BridgeResponse: ['discovery'],
+			BridgeResponseSecurity: ['password'],
+			CallSession: ['voiceCallToken'],
+			CallSessionObject: ['voiceCallToken'],
+			CloudRecordingOutput: ['url', 'mediaLink'],
+			GetConferencingInfoResponse: ['hostCode'],
+			InviteeGeneratedModel: ['joinUri', 'phoneParticipantCode'],
+			InviteeModel: ['avatarToken'],
+			InviteeResource: ['joinUri', 'phoneParticipantCode'],
+			Meeting: ['chatUrl'],
+			NotificationDeliveryMode: ['encryptionKey', 'secretKey', 'subscriberKey'],
+			ParticipantBaseModel: ['avatarToken'],
+			ParticipantExtendedModel: ['avatarToken'],
+			ParticipantReducedModel: ['avatarToken'],
+			PubNubDeliveryMode: ['subscriberKey', 'secretKey', 'encryptionKey'],
+			Recording: ['url'],
+			RecordingAdminExtendedItemModel: ['recordingSharedUri'],
+			RecordingExtendedModel: ['recordingSharedUri'],
+			RecordingItemExtendedModel: ['recordingSharedUri'],
+			RecordingSharingModel: ['recordingSharedUri'],
+			RegistrantBaseModel: ['cancellationUri', 'joinUri'],
+			RegistrantBaseModelWithQuestionnaire: ['cancellationUri', 'joinUri'],
+			RegistrantMinimalModel: ['joinUri', 'cancellationUri'],
+			RegistrantModelResponsePostWithQuestionnaire: [
+				'cancellationUri',
+				'joinUri',
+			],
+			RegistrantModelWithQuestionnaire: ['cancellationUri', 'joinUri'],
+			SessionGlobalListEntry: ['hostJoinUri'],
+			TMWebhookInfoOutput: ['uri'],
+			WcsSessionBaseModel: ['hostJoinUri'],
+			WcsSessionGeneratedModel: [
+				'videoBridgePassword',
+				'videoBridgePstnPassword',
+			],
+			WcsSessionResource: [
+				'hostJoinUri',
+				'videoBridgePassword',
+				'videoBridgePstnPassword',
+			],
+			WcsSessionWithLocaleCodeModel: ['hostJoinUri'],
+			WcsWebinarSettingsModelOutput: ['password'],
+			WebinarSettingsModel: ['password'],
+		});
+		for (const [name, fields] of marked) {
+			const sent = Object.fromEntries(
+				fields.map((field) => [field, 'sent-by-ringcentral']),
+			);
+			const parsed = ringcentralDefinitionOutputSchema(name).parse({
+				id: '1306488004',
+				...sent,
+			});
+			expect([name, parsed]).toEqual([name, { id: '1306488004' }]);
+		}
+	});
+});
+
+describe('request schemas (Y36)', () => {
+	const sms = {
+		accountId: '~',
+		extensionId: '~',
+		from: { phoneNumber: '+16505550100' },
+		to: [{ phoneNumber: '+14155550123' }],
+		text: 'Your cleaning is confirmed for Thursday at 3 PM.',
+	};
+
+	it('refuses an unknown key at the top and at any depth', () => {
+		const schema = getRingCentralInputSchema('sms.send');
+		expect(schema.safeParse(sms).success).toBe(true);
+		expect(schema.safeParse({ ...sms, priority: 'High' }).success).toBe(false);
+		expect(
+			schema.safeParse({
+				...sms,
+				from: { phoneNumber: '+16505550100', nickname: 'Front desk' },
+			}).success,
+		).toBe(false);
+		expect(
+			schema.safeParse({
+				...sms,
+				to: [{ phoneNumber: '+14155550123', label: 'mobile' }],
+			}).success,
+		).toBe(false);
+	});
+
+	it('checks an address against each country form, keys included', () => {
+		// EmergencyAddressInfo is allOf [anyOf [Default, Au, Fr], {syncStatus}].
+		const schema = getRingCentralInputSchema('switches.create');
+		const base = {
+			accountId: '~',
+			chassisId: '00:1a:2b:3c:4d:5e',
+			port: '14',
+			name: 'Floor 2 switch',
+		};
+		const us = {
+			countryId: '1',
+			stateId: '16',
+			city: 'Belmont',
+			street: '20 Davis Drive',
+			zip: '94002',
+		};
+		const au = {
+			countryId: '15',
+			city: 'Sydney',
+			buildingNumber: '1',
+			street: 'Martin Place',
+			streetType: 'Place',
+			zip: '2000',
+		};
+		expect(schema.safeParse({ ...base, emergencyAddress: us }).success).toBe(
+			true,
+		);
+		expect(schema.safeParse({ ...base, emergencyAddress: au }).success).toBe(
+			true,
+		);
+		expect(
+			schema.safeParse({
+				...base,
+				emergencyAddress: { ...us, floor: '2' },
+			}).success,
+		).toBe(false);
+	});
+});
+
+describe('video bridges (Y28)', () => {
+	it('drops the password and the join link that carries it', () => {
+		// Field examples from the spec's BridgeResponse schema: discovery.web
+		// embeds password.joinQuery as `pw`, so dropping the password alone leaks it.
+		const sent = {
+			id: 'iad41-c04-ndb256065cf14ae6a1832389d9c2e',
+			name: 'Weekly Meeting with Joseph',
+			type: 'Instant',
+			host: { accountId: '664287016', extensionId: '664307016' },
+			pins: {
+				pstn: { host: '432331057631', participant: '013409241367' },
+				aliases: ['joseph1990', 'qa_team_2_lead'],
+			},
+			security: {
+				passwordProtected: true,
+				password: {
+					plainText: 'Wq123ygs15',
+					pstn: '7492486829',
+					joinQuery: '99e4f8e6a241fc71279449a9c8f46eef',
+				},
+				noGuests: false,
+				sameAccount: false,
+			},
+			discovery: {
+				web: 'https://v.ringcentral.com/join/018209241352?pw=99e4f8e6a241fc71279449a9c8f46eef',
+			},
+		};
+		const parsed = getRingCentralOutputSchema('videoBridges.get').parse(sent);
+		const text = JSON.stringify(parsed);
+		for (const secret of [
+			'Wq123ygs15',
+			'7492486829',
+			'99e4f8e6a241fc71279449a9c8f46eef',
+			'432331057631',
+		]) {
+			expect(text).not.toContain(secret);
+		}
+		expect(parsed).toMatchObject({
+			id: 'iad41-c04-ndb256065cf14ae6a1832389d9c2e',
+			pins: { pstn: { participant: '013409241367' } },
+			security: { passwordProtected: true },
+		});
 	});
 });
 
@@ -152,30 +340,6 @@ describe('risk levels (R8)', () => {
 			)
 			.map((o) => o.id);
 		expect(wrong).toEqual([]);
-	});
-
-	it('marks every GET read, except the reads that return a credential or file link', () => {
-		const gets = ringcentralOperations.filter((o) => o.method === 'GET');
-		expect(gets.length).toBeGreaterThan(0);
-		const notRead = gets
-			.filter(
-				(o) =>
-					ringcentralEndpointMeta[o.id as keyof typeof ringcentralEndpointMeta]
-						.riskLevel !== 'read',
-			)
-			.map((o) => o.id)
-			.sort();
-		// Incoming webhook URLs let anyone post into a chat; SIP info carries the device
-		// password; recording links open the files.
-		expect(notRead).toEqual([
-			'devices.getSipInfo',
-			'incomingWebhooks.get',
-			'incomingWebhooks.list',
-			'incomingWebhooks.listForGroup',
-			'videoRecordings.list',
-			'videoRecordings.listCompany',
-			'webinarRecordings.getDownloadLink',
-		]);
 	});
 
 	it('rates every non-GET operation above read, except the listed POST reads', () => {

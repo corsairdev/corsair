@@ -94,9 +94,9 @@ export type RingCentralRequest = {
 	/** Sends the call to the media host instead of the API host. */
 	media?: boolean;
 	/**
-	 * Caller strings that aren't values the transport can see: map keys
-	 * (metadata keys) and file names. Scrubbed from error bodies like the
-	 * values sent.
+	 * Values the transport can't see: the fields of an upload's `request.json`
+	 * part (core reads text parts and file names, not file bytes). Scrubbed
+	 * from error bodies like the values sent.
 	 */
 	sensitive?: string[];
 };
@@ -117,16 +117,20 @@ function configFor(base: string, key: string) {
 }
 
 /**
- * Core sleeps any `Retry-After` in full, however long (an hourly or daily
- * reset), so it sends each request once (`maxRetries: 0`) and
- * `makeRingCentralRequest` retries a 429 itself: up to three times, after
- * `Retry-After` (seconds) or 1, 2 and 4 seconds, and never when the wait would
- * pass a minute. That 429 reaches the caller at once with its `retryAfter`.
+ * Core sleeps any `Retry-After` in full, however long, so it sends each
+ * request once (`maxRetries: 0`) and `makeRingCentralRequest` retries a 429
+ * itself, as RingCentral's "Errors" guide asks: after `Retry-After` (seconds;
+ * RingCentral's penalty for the CMN-301 rate limits is 60 seconds) or, with no
+ * header, with exponential backoff from the guide's 2-second first interval
+ * (2, 4 and 8 seconds), three times at most. A wait past the guide's
+ * 60-second maximum interval fails at once, so that 429 reaches the caller
+ * with its `retryAfter`. Other statuses (5xx too) are not retried: a write
+ * such as an SMS or fax may already have gone out.
  */
 export const RINGCENTRAL_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	enabled: true,
 	maxRetries: 0,
-	initialRetryDelay: 1000,
+	initialRetryDelay: 2000,
 	backoffMultiplier: 2,
 	headerNames: {
 		retryAfter: 'retry-after',
@@ -151,7 +155,7 @@ export function ringCentralRetryWaitMs(
 ): number | undefined {
 	if (error.status !== 429 || attempt > RINGCENTRAL_MAX_RETRIES)
 		return undefined;
-	const wait = error.retryAfter ?? 1000 * 2 ** (attempt - 1);
+	const wait = error.retryAfter ?? 2000 * 2 ** (attempt - 1);
 	return wait > RINGCENTRAL_MAX_RETRY_WAIT_MS ? undefined : wait;
 }
 
@@ -340,13 +344,40 @@ function textOf(value: unknown): string | undefined {
 }
 
 /**
- * The reason in a RingCentral error body (guide/basics/errors): the top-level
- * `errorCode` and `message`, or the `errors` list of `{ errorCode, message,
- * parameterName }`; the token endpoint adds OAuth's `error` and
- * `error_description`. The first error code leads the reason, since
- * RingCentral asks clients to act on the code. A bare text body counts unless
- * it is an HTML page.
+ * Each listed error (guide/basics/errors: `{ errorCode, message, parameterName }`,
+ * Engage Digital adds `details`) as `CODE message: details (parameter: name)`,
+ * so a body with several errors keeps every code and the field each one names.
  */
+// `unknown` because the list is untrusted provider JSON.
+function listedErrors(value: unknown): string | undefined {
+	if (!Array.isArray(value)) return undefined;
+	const parts = value
+		.map((item) => {
+			if (typeof item === 'string') return item.trim() || undefined;
+			if (typeof item !== 'object' || item === null) return undefined;
+			// `unknown` because a listed error's fields are narrowed one by one.
+			const entry = item as Record<string, unknown>;
+			const code =
+				typeof entry.errorCode === 'string' ? entry.errorCode : undefined;
+			const message = textOf(entry.message) ?? textOf(entry.msg);
+			if (!code && !message) return undefined;
+			let text = [code, message].filter(Boolean).join(' ');
+			const details = textOf(entry.details);
+			if (details && details !== message) text += `: ${details}`;
+			const parameter =
+				typeof entry.parameterName === 'string'
+					? entry.parameterName
+					: undefined;
+			if (parameter && !text.includes(parameter)) {
+				text += ` (parameter: ${parameter})`;
+			}
+			return text;
+		})
+		.filter((part): part is string => typeof part === 'string')
+		.slice(0, 5);
+	return parts.length > 0 ? parts.join('; ') : undefined;
+}
+
 /** RingCentral's error code (`CMN-102`): top level, else the first listed error's. */
 // `unknown` because an error body's fields are untrusted provider JSON.
 function errorCodeOf(fields: Record<string, unknown>): string | undefined {
@@ -363,6 +394,14 @@ function errorCodeOf(fields: Record<string, unknown>): string | undefined {
 	return undefined;
 }
 
+/**
+ * The reason in a RingCentral error body (guide/basics/errors): the `errors`
+ * list of `{ errorCode, message, parameterName }` (every entry), else the
+ * top-level `message`; the token endpoint adds OAuth's `error` and
+ * `error_description`, and the OAuth `error` code is kept in brackets. The
+ * first error code leads the reason, since RingCentral asks clients to act on
+ * the code. A bare text body counts unless it is an HTML page.
+ */
 // `unknown` because the body is untrusted provider JSON or text.
 export function ringcentralErrorMessage(
 	status: number,
@@ -375,15 +414,19 @@ export function ringcentralErrorMessage(
 				(body as Record<string, unknown>)
 			: {};
 	let reason =
+		listedErrors(fields.errors) ??
 		textOf(fields.message) ??
 		textOf(fields.error_description) ??
-		textOf(fields.errors) ??
 		textOf(fields.error) ??
 		textOf(fields.detail) ??
 		textOf(fields.details);
 	if (!reason && typeof body === 'string') {
 		const text = body.trim();
 		if (text.length > 0 && !text.startsWith('<')) reason = text;
+	}
+	const oauth = typeof fields.error === 'string' ? fields.error.trim() : '';
+	if (reason && /^[a-z_]+$/.test(oauth) && !reason.includes(oauth)) {
+		reason = `${reason} (${oauth})`;
 	}
 	const code = errorCodeOf(fields);
 	const detail = reason || statusText || 'request failed';

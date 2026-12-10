@@ -34,15 +34,6 @@ const OperationSchema = z
 		fileTypes: z.array(z.string()).optional(),
 		/** Body fields the vendor sets itself (readOnly): dropped before sending. */
 		serverSetFields: z.array(z.string()).optional(),
-		/**
-		 * A JSON list route that sends its next-page token only in a response
-		 * header: the output is `{ <items>: [...], nextCursor }`, and the
-		 * token goes back in the `input` field.
-		 */
-		headerCursor: z
-			.object({ header: z.string(), items: z.string(), input: z.string() })
-			.strict()
-			.optional(),
 		input: OpenApiSchemaDocument,
 		output: OpenApiSchemaDocument.optional(),
 	})

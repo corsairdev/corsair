@@ -17,7 +17,7 @@ Delete Session Invitee. Deletes a Session Invitee. Implicit record created for a
 **Risk:** `destructive`
 
 ```ts
-await corsair.ringcentral.api.webinarInvitees.delete({ webinarId: '98989898', sessionId: '6r5bq2y4wf4k', inviteeId: '77777777' });
+await corsair.ringcentral.api.webinarInvitees.delete({ webinarId: '98989898', sessionId: '353535353', inviteeId: '77777777' });
 ```
 
 **Input**
@@ -44,12 +44,12 @@ await corsair.ringcentral.api.webinarInvitees.delete({ webinarId: '98989898', se
 
 `webinarInvitees.get`
 
-Get Session Invitee. Returns a Session Invitee information by ID. App permission: ReadWebinars. Rate limit group: Heavy.
+Get Session Invitee. Returns a Session Invitee information by ID. Each invitee's personal join link and phone participant code are left out of the answer. App permission: ReadWebinars. Rate limit group: Heavy.
 
 **Risk:** `read`
 
 ```ts
-await corsair.ringcentral.api.webinarInvitees.get({ webinarId: '98989898', sessionId: '6r5bq2y4wf4k', inviteeId: '77777777' });
+await corsair.ringcentral.api.webinarInvitees.get({ webinarId: '98989898', sessionId: '353535353', inviteeId: '77777777' });
 ```
 
 **Input**
@@ -62,37 +62,32 @@ await corsair.ringcentral.api.webinarInvitees.get({ webinarId: '98989898', sessi
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | Internal object ID |
-| `creationTime` | `string \| null` | No | Object creation time |
-| `lastModifiedTime` | `string \| null` | No | Object last modification time |
-| `firstName` | `string \| null` | No | First (given) name |
-| `lastName` | `string \| null` | No | Last (family) name |
-| `email` | `string \| null` | No | User's contact email |
-| `jobTitle` | `string \| null` | No | Job title |
-| `linkedUser` | `object \| null` | No | — |
-| `role` | `string \| null` | No | The role of the webinar session participant/invitee. See also: [Understanding Webinar Roles](https://support.ringcentral.com/webinar/getting-started/understanding-ringcentral-webinar-roles.html) |
-| `type` | `string \| null` | No | The type of the webinar invitee |
-| `sendInvite` | `boolean \| null` | No | Indicates if invite/cancellation emails have to be sent to this invitee. For "Host" it cannot be set to false. If it is true it can't be changed back to false. |
-| `joinUri` | `string \| null` | No | Personalized join link for the Invitee |
-| `phoneParticipantCode` | `string \| null` | No | Phone (PSTN) participant code |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="linkedUser full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  userId?: string | null,
-  accountId?: string | null,
-  domain?: string | null
-} | null
+  id?: string | null,
+  creationTime?: string | null,
+  lastModifiedTime?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  email?: string | null,
+  jobTitle?: string | null,
+  linkedUser?: {
+    userId?: string | null,
+    accountId?: string | null,
+    domain?: string | null
+  } | null,
+  role?: string | null,
+  type?: string | null,
+  sendInvite?: boolean | null
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -101,12 +96,12 @@ await corsair.ringcentral.api.webinarInvitees.get({ webinarId: '98989898', sessi
 
 `webinarInvitees.list`
 
-List Session Invitees. Returns the list of Invitees (co-hosts and panelists in phase 1 and also invited attendees in subsequent phases) of a given Webinar Session. An implicit record created for a Webinar 'Host' is always returned. App permission: ReadWebinars. Rate limit group: Heavy.
+List Session Invitees. Returns the list of Invitees (co-hosts and panelists in phase 1 and also invited attendees in subsequent phases) of a given Webinar Session. An implicit record created for a Webinar 'Host' is always returned. Each invitee's personal join link and phone participant code are left out of the answer. App permission: ReadWebinars. Rate limit group: Heavy.
 
 **Risk:** `read`
 
 ```ts
-await corsair.ringcentral.api.webinarInvitees.list({ webinarId: '98989898', sessionId: '6r5bq2y4wf4k' });
+await corsair.ringcentral.api.webinarInvitees.list({ webinarId: '98989898', sessionId: '353535353' });
 ```
 
 **Input**
@@ -146,9 +141,7 @@ await corsair.ringcentral.api.webinarInvitees.list({ webinarId: '98989898', sess
   } | null,
   role?: string | null,
   type?: string | null,
-  sendInvite?: boolean | null,
-  joinUri?: string | null,
-  phoneParticipantCode?: string | null
+  sendInvite?: boolean | null
 }[] | null
 ```
 </Accordion>
@@ -174,7 +167,7 @@ await corsair.ringcentral.api.webinarInvitees.list({ webinarId: '98989898', sess
 
 `webinarInvitees.update`
 
-Update Session Invitee. Updates a Session Invitee. 'role' is required (it can be changed from 'Panelist' to 'CoHost' or vise versa). It is disallowed to update 'linkedUser': it should be done by deleting then adding an invitee. For non-authenticated users 'firstName'/'lastName'/'email' can be specified, but not both. Implicit record created for a Webinar 'Host' cannot be modified. Also it is disallowed to change any other role to 'Host'. With `sendInvite` RingCentral emails the invitee. App permission: EditWebinars. Rate limit group: Heavy.
+Update Session Invitee. Updates a Session Invitee. 'role' is required (it can be changed from 'Panelist' to 'CoHost' or vise versa). It is disallowed to update 'linkedUser': it should be done by deleting then adding an invitee. For non-authenticated users 'firstName'/'lastName'/'email' can be specified, but not both. Implicit record created for a Webinar 'Host' cannot be modified. Also it is disallowed to change any other role to 'Host'. With `sendInvite` RingCentral emails the invitee. Each invitee's personal join link and phone participant code are left out of the answer. App permission: EditWebinars. Rate limit group: Heavy.
 
 **Risk:** `destructive`
 
@@ -207,37 +200,32 @@ await corsair.ringcentral.api.webinarInvitees.update({
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | Internal object ID |
-| `creationTime` | `string \| null` | No | Object creation time |
-| `lastModifiedTime` | `string \| null` | No | Object last modification time |
-| `firstName` | `string \| null` | No | First (given) name |
-| `lastName` | `string \| null` | No | Last (family) name |
-| `email` | `string \| null` | No | User's contact email |
-| `jobTitle` | `string \| null` | No | Job title |
-| `linkedUser` | `object \| null` | No | — |
-| `role` | `string \| null` | No | The role of the webinar session participant/invitee. See also: [Understanding Webinar Roles](https://support.ringcentral.com/webinar/getting-started/understanding-ringcentral-webinar-roles.html) |
-| `type` | `string \| null` | No | The type of the webinar invitee |
-| `sendInvite` | `boolean \| null` | No | Indicates if invite/cancellation emails have to be sent to this invitee. For "Host" it cannot be set to false. If it is true it can't be changed back to false. |
-| `joinUri` | `string \| null` | No | Personalized join link for the Invitee |
-| `phoneParticipantCode` | `string \| null` | No | Phone (PSTN) participant code |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="linkedUser full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  userId?: string | null,
-  accountId?: string | null,
-  domain?: string | null
-} | null
+  id?: string | null,
+  creationTime?: string | null,
+  lastModifiedTime?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  email?: string | null,
+  jobTitle?: string | null,
+  linkedUser?: {
+    userId?: string | null,
+    accountId?: string | null,
+    domain?: string | null
+  } | null,
+  role?: string | null,
+  type?: string | null,
+  sendInvite?: boolean | null
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -246,12 +234,31 @@ await corsair.ringcentral.api.webinarInvitees.update({
 
 `webinarInvitees.updateMany`
 
-Bulk Add/Delete Session Invitees. Adds, updates and deletes Webinar Session invitees in bulk (co-hosts and panelists in phase 1 and also invited attendees in subsequent phases). The payload may contain multiple added, updated or deleted invitees. For each added record 'role' and either 'firstName'/'lastName'/'email' (for non-authenticated users) or 'linkedUser.*' (for authenticated users) must be specified, but not both. For updated invitees 'id' and 'role' must be specified, 'linkedUser' change is not supported. For deleted invitees only there ids should be specified. The response contains added/updated records (full) and deleted records (ids only). With `sendInvite` RingCentral emails the invitees; added panelists get access. App permission: EditWebinars. Rate limit group: Heavy.
+Bulk Add/Delete Session Invitees. Adds, updates and deletes Webinar Session invitees in bulk (co-hosts and panelists in phase 1 and also invited attendees in subsequent phases). The payload may contain multiple added, updated or deleted invitees. For each added record 'role' and either 'firstName'/'lastName'/'email' (for non-authenticated users) or 'linkedUser.*' (for authenticated users) must be specified, but not both. For updated invitees 'id' and 'role' must be specified, 'linkedUser' change is not supported. For deleted invitees only there ids should be specified. The response contains added/updated records (full) and deleted records (ids only). With `sendInvite` RingCentral emails the invitees; added panelists get access. Each invitee's personal join link and phone participant code are left out of the answer. App permission: EditWebinars. Rate limit group: Heavy.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.ringcentral.api.webinarInvitees.updateMany({ webinarId: '98989898', sessionId: '6r5bq2y4wf4k' });
+await corsair.ringcentral.api.webinarInvitees.updateMany({
+	webinarId: '98989898',
+	sessionId: '353535353',
+	addedInvitees: [{
+		firstName: 'John',
+		lastName: 'Doe',
+		email: 'john.doe@acme.com',
+		jobTitle: 'Product Manager',
+		role: 'Panelist',
+	}],
+	updatedInvitees: [{
+		id: '78654321',
+		firstName: 'John',
+		lastName: 'Doe',
+		email: 'john.doe@acme.com',
+		jobTitle: 'Product Manager',
+		role: 'Panelist',
+	}],
+	deletedInvitees: [{ id: '78654321' }],
+});
 ```
 
 **Input**
@@ -340,9 +347,7 @@ await corsair.ringcentral.api.webinarInvitees.updateMany({ webinarId: '98989898'
   } | null,
   role?: string | null,
   type?: string | null,
-  sendInvite?: boolean | null,
-  joinUri?: string | null,
-  phoneParticipantCode?: string | null
+  sendInvite?: boolean | null
 }[] | null
 ```
 </Accordion>
@@ -365,9 +370,7 @@ await corsair.ringcentral.api.webinarInvitees.updateMany({ webinarId: '98989898'
   } | null,
   role?: string | null,
   type?: string | null,
-  sendInvite?: boolean | null,
-  joinUri?: string | null,
-  phoneParticipantCode?: string | null
+  sendInvite?: boolean | null
 }[] | null
 ```
 </Accordion>

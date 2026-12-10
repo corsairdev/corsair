@@ -41,7 +41,7 @@ function unionOf(options: z.ZodType[]): z.ZodType {
 }
 
 /**
- * The spec's `pattern` as a RegExp (an E.164 number, a hex hash, a handle).
+ * The spec's `pattern` as a RegExp (a phone number, a two-letter country code).
  * A pattern JavaScript can't compile is skipped rather than failing the whole
  * schema: RingCentral still checks it.
  */
@@ -178,6 +178,30 @@ function mergeAllOf(members: unknown[]): OpenApiDocument | undefined {
 	return { type: 'object', properties, required };
 }
 
+/**
+ * `allOf: [anyOf: [A, B], D]` as `anyOf: [allOf: [A, D], allOf: [B, D]]`, so a
+ * request can be checked strictly (an intersection of strict objects rejects
+ * every key the other side declares). Undefined unless exactly one member is a
+ * union.
+ */
+// `unknown` is necessary because allOf members are provider JSON Schema values.
+function distributeAllOf(members: unknown[]): OpenApiDocument | undefined {
+	const unions = members.filter((member) => {
+		const part = resolve(member);
+		return (
+			isRecord(part) && (Array.isArray(part.anyOf) || Array.isArray(part.oneOf))
+		);
+	});
+	const union = unions.length === 1 ? resolve(unions[0]) : undefined;
+	if (!isRecord(union)) return undefined;
+	const options = Array.isArray(union.anyOf) ? union.anyOf : union.oneOf;
+	if (!Array.isArray(options)) return undefined;
+	const rest = members.filter((member) => member !== unions[0]);
+	return {
+		anyOf: options.map((option: unknown) => ({ allOf: [option, ...rest] })),
+	};
+}
+
 // `unknown` because a property schema is raw provider JSON Schema.
 function constantsOf(value: unknown): unknown[] | undefined {
 	if (!isRecord(value)) return undefined;
@@ -241,6 +265,24 @@ function taggedUnion(members: unknown[], built: z.ZodType[]): z.ZodType {
 const building = new Set<string>();
 
 // `unknown` is necessary because schema conversion starts with untrusted provider JSON.
+/**
+ * Response objects pass unknown keys through, so a field left out of a read
+ * (`x-corsair-omit`: a join password, a PubNub key, a public post link, a
+ * recording link) is also deleted from what RingCentral sends.
+ */
+function withoutFields(
+	schema: z.ZodType,
+	fields: readonly string[],
+): z.ZodType {
+	// `unknown` because the parsed value is any response object.
+	return schema.transform((value: unknown) => {
+		if (!isRecord(value)) return value;
+		const copy = { ...value };
+		for (const field of fields) delete copy[field];
+		return copy;
+	});
+}
+
 function schemaFromOpenApi(
 	value: unknown,
 	mode: SchemaMode,
@@ -266,11 +308,12 @@ function schemaFromOpenApi(
 			// fields) would show as a disabled field.
 			building.add(cacheKey);
 			try {
-				schema = schemaFromOpenApi(
-					ringcentralDefinitions[reference],
-					mode,
-					cache,
-				);
+				const definition = ringcentralDefinitions[reference];
+				schema = schemaFromOpenApi(definition, mode, cache);
+				const omitted = definition?.['x-corsair-omit'];
+				if (mode === 'response' && Array.isArray(omitted)) {
+					schema = withoutFields(schema, omitted.map(String));
+				}
 			} finally {
 				building.delete(cacheKey);
 			}
@@ -317,6 +360,12 @@ function schemaFromOpenApi(
 
 	if (Array.isArray(value.allOf)) {
 		const merged = mergeAllOf(value.allOf);
+		const distributed =
+			strict && !merged ? distributeAllOf(value.allOf) : undefined;
+		if (distributed) {
+			const schema = schemaFromOpenApi(distributed, mode, cache);
+			return withDescription(nullable ? schema.nullable() : schema, value);
+		}
 		const schema = merged
 			? schemaFromOpenApi(
 					{
@@ -453,10 +502,11 @@ function schemaFromOpenApi(
 							? propertySchema.optional()
 							: propertySchema.nullish();
 			}
-			// Unknown keys are kept (see SchemaMode), except in a request object the
-			// spec closes with `additionalProperties: false`.
+			// A request object is strict at every depth: an unknown key is a
+			// mistake RingCentral would ignore or reject. A response keeps unknown
+			// keys (see SchemaMode).
 			let objectSchema =
-				strict && value.additionalProperties === false
+				strict && value.additionalProperties !== true
 					? z.object(shape).strict()
 					: z.object(shape).passthrough();
 			// `anyOf: [{required: [a]}, {required: [b]}]` on a request: at least one
@@ -519,12 +569,9 @@ export function ringcentralOperationFor(
 function buildInputSchema(
 	operation: RingCentralOperationDefinition,
 ): z.ZodType {
-	const schema = schemaFromOpenApi(operation.input, 'request', new Map());
-	// With no body every field is a path, query or header parameter, so an
-	// unknown key can only be a mistake (it would be dropped silently).
-	return operation.request === 'none' && schema instanceof z.ZodObject
-		? schema.strict()
-		: schema;
+	// Strict at every depth (request mode), so an unknown key fails here
+	// instead of being dropped or sent on.
+	return schemaFromOpenApi(operation.input, 'request', new Map());
 }
 
 // `unknown` is necessary because each operation's input has its own fields.
@@ -555,18 +602,6 @@ function buildOutputSchema(
 		'response',
 		definitionCache,
 	);
-	const paging = operation.headerCursor;
-	if (paging) {
-		return z.object({
-			[paging.items]: schema.describe('This page of results.'),
-			nextCursor: z
-				.string()
-				.nullable()
-				.describe(
-					`Pass as ${paging.input} to read the next page; null on the last page.`,
-				),
-		});
-	}
 	if (!operation.emptyOk) return schema;
 	if (!bodyOnly) return z.union([schema, RingCentralEmptyResponseSchema]);
 	// A body that came back is never the marker that stands for no body.
@@ -574,6 +609,11 @@ function buildOutputSchema(
 		(value) => !RingCentralEmptyResponseSchema.safeParse(value).success,
 		'the body is the empty-answer marker { success: true }, not the documented response',
 	);
+}
+
+/** The response schema of one manifest definition (what a read of that shape returns). */
+export function ringcentralDefinitionOutputSchema(name: string): z.ZodType {
+	return schemaFromOpenApi({ $ref: name }, 'response', definitionCache);
 }
 
 export function getRingCentralOutputSchema(id: string): z.ZodType {
@@ -635,27 +675,25 @@ export const ringcentralOutputSchemas = lazyRecord(getRingCentralOutputSchema);
 
 /**
  * - `path`, `query`, `header`: the named parameter.
- * - `body`: one field of the JSON body (the default).
- * - `rawBody`: the whole body (a JSON array or a file the route takes as-is).
+ * - `body`: one field of the JSON body or form (the default).
  */
-export type RingCentralFieldLocation =
-	| 'path'
-	| 'query'
-	| 'header'
-	| 'body'
-	| 'rawBody';
+export type RingCentralFieldLocation = 'path' | 'query' | 'header' | 'body';
+
+/** The locations `createRingCentralOperation` sends; any other fails at load. */
+const FIELD_LOCATIONS: ReadonlySet<string> = new Set<RingCentralFieldLocation>([
+	'path',
+	'query',
+	'header',
+	'body',
+]);
 
 export type RingCentralInputField = {
 	name: string;
 	in: RingCentralFieldLocation;
-	/** The name on the wire when the input renames it (a body field that clashes with a path id). */
-	wire: string;
-	/** The HTTP header a header field is sent as. */
+	/** The HTTP header a header field is sent as (`RCExtensionId`). */
 	header?: string;
-	/** A query list sent as one joined value (`include=chunks,memories`). */
+	/** A query list sent as one joined value (`status=Pending,Completed`). */
 	join?: string;
-	/** A path value that may hold slashes (a file path): each segment is encoded on its own. */
-	slashes?: boolean;
 };
 
 const fieldCache = new Map<string, readonly RingCentralInputField[]>();
@@ -672,70 +710,26 @@ export function ringcentralInputFields(
 		: {};
 	fields = Object.entries(properties).map(([name, property]) => {
 		const record = isRecord(property) ? property : {};
-		const location =
-			typeof record['x-corsair-in'] === 'string'
-				? (record['x-corsair-in'] as RingCentralFieldLocation)
-				: 'body';
+		const location = record['x-corsair-in'] ?? 'body';
+		// A location the request builder doesn't send would drop the value silently.
+		if (typeof location !== 'string' || !FIELD_LOCATIONS.has(location)) {
+			throw new Error(
+				`ringcentral ${id}: input ${name} goes to ${String(location)}, which the plugin does not send`,
+			);
+		}
 		return {
 			name,
-			in: location,
-			wire:
-				typeof record['x-corsair-name'] === 'string'
-					? record['x-corsair-name']
-					: name,
+			in: location as RingCentralFieldLocation,
 			...(typeof record['x-corsair-header'] === 'string'
 				? { header: record['x-corsair-header'] }
 				: {}),
 			...(typeof record['x-corsair-join'] === 'string'
 				? { join: record['x-corsair-join'] }
 				: {}),
-			...(record['x-corsair-slashes'] === true ? { slashes: true } : {}),
 		};
 	});
 	fieldCache.set(id, fields);
 	return fields;
-}
-
-/**
- * The keys a caller chose inside map-shaped fields (metadata, filters by
- * key): customer data the transport can't tell from field names, so the
- * client scrubs them from error bodies too. Declared field names are not
- * collected.
- */
-// `unknown` because the walk pairs a validated value with its raw JSON Schema.
-export function customerMapKeys(
-	schema: unknown,
-	value: unknown,
-	depth = 0,
-): string[] {
-	if (depth > 10 || value === null || typeof value !== 'object') return [];
-	const options = alternatives(schema);
-	if (Array.isArray(value)) {
-		const items = options.find((option) => option.items !== undefined)?.items;
-		return value.flatMap((item) => customerMapKeys(items, item, depth + 1));
-	}
-	const keys: string[] = [];
-	for (const [key, inner] of Object.entries(value)) {
-		const declared = options.find(
-			(option) => isRecord(option.properties) && key in option.properties,
-		);
-		if (declared && isRecord(declared.properties)) {
-			for (const found of customerMapKeys(
-				declared.properties[key],
-				inner,
-				depth + 1,
-			))
-				keys.push(found);
-			continue;
-		}
-		keys.push(key);
-		const map = options.find((option) =>
-			isRecord(option.additionalProperties),
-		)?.additionalProperties;
-		for (const found of customerMapKeys(map, inner, depth + 1))
-			keys.push(found);
-	}
-	return keys;
 }
 
 /** Shown in place of a map key (a metadata key, a header name) in an issue path. */
@@ -770,15 +764,7 @@ export function maskedIssuePath(
 	// `unknown` is necessary because the walk covers raw JSON Schema documents.
 	let current: unknown = mode === 'input' ? operation.input : operation.output;
 	const parts: string[] = [];
-	let rest = path;
-	// A header-paged output wraps the documented list in `{ <items>, nextCursor }`.
-	const paging = mode === 'output' ? operation.headerCursor : undefined;
-	if (paging && (path[0] === paging.items || path[0] === 'nextCursor')) {
-		parts.push(String(path[0]));
-		if (path[0] === 'nextCursor') return parts.join('.');
-		rest = path.slice(1);
-	}
-	for (const segment of rest) {
+	for (const segment of path) {
 		const options = alternatives(current);
 		if (typeof segment === 'number') {
 			parts.push(String(segment));

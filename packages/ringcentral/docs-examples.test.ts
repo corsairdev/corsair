@@ -36,4 +36,37 @@ describe('plugin-docs.yaml', () => {
 		}
 		expect(failed).toEqual([]);
 	});
+
+	// Y15: a write example carries its main input, and no value is an empty `{}` or `[]`.
+	it('gives every write a body field and no empty values', () => {
+		const empty = (value: unknown): boolean =>
+			Array.isArray(value)
+				? value.length === 0 || value.some(empty)
+				: typeof value === 'object' && value !== null
+					? Object.keys(value).length === 0 || Object.values(value).some(empty)
+					: false;
+		const bodyless = ringcentralOperations
+			.filter((operation) => {
+				const properties = (operation.input.properties ?? {}) as Record<
+					string,
+					// `unknown` because property schemas are raw JSON Schema documents.
+					Record<string, unknown>
+				>;
+				const body = Object.keys(properties).filter(
+					(name) => (properties[name]?.['x-corsair-in'] ?? 'body') === 'body',
+				);
+				const args = docs.apiExamples[operation.id]?.args ?? {};
+				return (
+					operation.method !== 'GET' &&
+					body.length > 0 &&
+					!body.some((name) => name in args)
+				);
+			})
+			.map((operation) => operation.id);
+		expect(bodyless).toEqual([]);
+		const withEmpty = Object.entries(docs.apiExamples)
+			.filter(([, example]) => Object.values(example.args).some(empty))
+			.map(([id]) => id);
+		expect(withEmpty).toEqual([]);
+	});
 });

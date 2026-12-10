@@ -12,12 +12,22 @@ Part of the [RingCentral API reference](/plugins/ringcentral/api), which lists e
 
 `ivrMenus.create`
 
-Create IVR Menu. Creates a company IVR menu. IVR menus decide where callers to the number are sent. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Heavy.
+Create IVR Menu. Creates a company IVR menu. IVR menus decide where callers to the number are sent. App permission: EditAccounts. Rate limit group: Heavy.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.ringcentral.api.ivrMenus.create({ accountId: '~' });
+await corsair.ringcentral.api.ivrMenus.create({
+	accountId: '~',
+	name: 'Main menu',
+	extensionNumber: '500',
+	prompt: { mode: 'TextToSpeech', text: 'For billing press 1, for scheduling press 2.' },
+	actions: [{
+		input: '1',
+		action: 'Connect',
+		extension: { id: '1394784004' },
+	}],
+});
 ```
 
 **Input**
@@ -68,7 +78,7 @@ await corsair.ringcentral.api.ivrMenus.create({ accountId: '~' });
 
 ```text
 {
-  input?: string,
+  input?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | Star | Hash | NoInput,
   action?: Connect | Voicemail | DialByName | Transfer | Repeat | ReturnToRoot | ReturnToPrevious | Disconnect | ReturnToTopLevelMenu | DoNothing | ConnectToOperator,
   extension?: {
     uri?: string,
@@ -151,12 +161,12 @@ await corsair.ringcentral.api.ivrMenus.create({ accountId: '~' });
 
 `ivrMenus.get`
 
-Get IVR Menu. Returns a company IVR menu by ID. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Medium.
+Get IVR Menu. Returns a company IVR menu by ID. App permission: ReadAccounts. Rate limit group: Medium.
 
 **Risk:** `read`
 
 ```ts
-await corsair.ringcentral.api.ivrMenus.get({ accountId: '~', ivrMenuId: '1724279440' });
+await corsair.ringcentral.api.ivrMenus.get({ accountId: '~', ivrMenuId: '1394806004' });
 ```
 
 **Input**
@@ -236,7 +246,7 @@ await corsair.ringcentral.api.ivrMenus.get({ accountId: '~', ivrMenuId: '1724279
 
 `ivrMenus.list`
 
-Get IVR Menu list. Returns a company IVR menus. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Medium.
+Get IVR Menu list. Returns a company IVR menus. App permission: ReadAccounts. Rate limit group: Medium.
 
 **Risk:** `read`
 
@@ -281,12 +291,16 @@ await corsair.ringcentral.api.ivrMenus.list({ accountId: '~' });
 
 `ivrMenus.update`
 
-Update IVR Menu. Updates a company IVR menu by ID. IVR menus decide where callers to the number are sent. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Medium.
+Update IVR Menu. Updates a company IVR menu by ID. IVR menus decide where callers to the number are sent. App permission: ReadAccounts. Rate limit group: Medium.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.ringcentral.api.ivrMenus.update({ accountId: '~', ivrMenuId: '1724279440' });
+await corsair.ringcentral.api.ivrMenus.update({
+	accountId: '~',
+	ivrMenuId: '1394806004',
+	prompt: { mode: 'TextToSpeech', text: 'For billing press 1, for scheduling press 2, for the operator press 0.' },
+});
 ```
 
 **Input**
@@ -338,7 +352,7 @@ await corsair.ringcentral.api.ivrMenus.update({ accountId: '~', ivrMenuId: '1724
 
 ```text
 {
-  input?: string,
+  input?: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | Star | Hash | NoInput,
   action?: Connect | Voicemail | DialByName | Transfer | Repeat | ReturnToRoot | ReturnToPrevious | Disconnect | ReturnToTopLevelMenu | DoNothing | ConnectToOperator,
   extension?: {
     uri?: string,

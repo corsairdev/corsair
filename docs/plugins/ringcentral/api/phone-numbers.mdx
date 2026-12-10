@@ -12,14 +12,14 @@ Part of the [RingCentral API reference](/plugins/ringcentral/api), which lists e
 
 `phoneNumbers.addMany`
 
-Add Numbers to Inventory. Adds phone numbers to the account Inventory as unassigned. Currently, we support the following values: `Inventory`, `InventoryPartnerBusinessMobileNumber` and `PartnerBusinessMobileNumber`. Later we may support some other values like `ForwardedNumber`, etc. It adds numbers to the account inventory, which RingCentral bills. App permission: EditAccounts. Rate limit group: Heavy.
+Add Numbers to Inventory. Adds phone numbers to the account Inventory as unassigned. Each record's `usageType` is `Inventory`, `InventoryPartnerBusinessMobileNumber` or `PartnerBusinessMobileNumber`. It adds numbers to the account inventory, which RingCentral bills. App permission: EditAccounts. Rate limit group: Heavy.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.ringcentral.api.phoneNumbers.addMany({
 	accountId: '~',
-	records: [{ phoneNumber: '+16505550100', usageType: 'Inventory' }],
+	records: [{ phoneNumber: '+16505550142', usageType: 'Inventory' }],
 });
 ```
 
@@ -81,7 +81,12 @@ Assign Phone Number. Assigns or reassigns a phone number as a company or extensi
 **Risk:** `destructive`
 
 ```ts
-await corsair.ringcentral.api.phoneNumbers.assign({ accountId: '~', phoneNumberId: '1162820004', usageType: 'MainCompanyNumber' });
+await corsair.ringcentral.api.phoneNumbers.assign({
+	accountId: '~',
+	phoneNumberId: '1162822004',
+	usageType: 'DirectNumber',
+	extension: { id: '62264425016' },
+});
 ```
 
 **Input**
@@ -209,7 +214,7 @@ Get Add Numbers Task Results. Returns the result of asynchronous operation which
 **Risk:** `read`
 
 ```ts
-await corsair.ringcentral.api.phoneNumbers.getAddTask({ accountId: '~', taskId: '1474118103' });
+await corsair.ringcentral.api.phoneNumbers.getAddTask({ accountId: '~', taskId: '814874726402' });
 ```
 
 **Input**
@@ -333,7 +338,9 @@ Parse Phone Number(s). Returns one or more parsed and/or formatted phone numbers
 **Risk:** `read`
 
 ```ts
-await corsair.ringcentral.api.phoneNumbers.parse({});
+await corsair.ringcentral.api.phoneNumbers.parse({
+	originalStrings: ['(650) 722-1621'],
+});
 ```
 
 **Input**
@@ -409,7 +416,7 @@ Replace Phone Number. Replaces (swaps) phone numbers from Inventory with the mai
 **Risk:** `destructive`
 
 ```ts
-await corsair.ringcentral.api.phoneNumbers.replace({ accountId: '~', phoneNumberId: '1162820004' });
+await corsair.ringcentral.api.phoneNumbers.replace({ accountId: '~', phoneNumberId: '1162820004', targetPhoneNumberId: '1162820004' });
 ```
 
 **Input**

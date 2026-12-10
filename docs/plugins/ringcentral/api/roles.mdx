@@ -12,7 +12,7 @@ Part of the [RingCentral API reference](/plugins/ringcentral/api), which lists e
 
 `roles.assignDefaultToUser`
 
-Assign Default Role. Assigns the default role to the currently logged-in user extension. It replaces the user's roles with the default role. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: RoleManagement. Rate limit group: Medium.
+Assign Default Role. Assigns the default role to the currently logged-in user extension. It replaces the user's roles with the default role. App permission: RoleManagement. Rate limit group: Medium.
 
 **Risk:** `destructive`
 
@@ -60,12 +60,17 @@ await corsair.ringcentral.api.roles.assignDefaultToUser({ accountId: '~', extens
 
 `roles.assignMany`
 
-Assign Multiple User Roles. Assigns multiple user roles. It grants or removes the role's permissions for the users. Pass `~` as `accountId` for the account the token belongs to. App permission: RoleManagement. Rate limit group: Heavy.
+Assign Multiple User Roles. Assigns multiple user roles. It grants or removes the role's permissions for the users. App permission: RoleManagement. Rate limit group: Heavy.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.ringcentral.api.roles.assignMany({ accountId: '~', roleId: '1' });
+await corsair.ringcentral.api.roles.assignMany({
+	accountId: '~',
+	roleId: '1500',
+	siteRestricted: true,
+	addedExtensionIds: ['62264425016'],
+});
 ```
 
 **Input**
@@ -96,12 +101,12 @@ await corsair.ringcentral.api.roles.assignMany({ accountId: '~', roleId: '1' });
 
 `roles.create`
 
-Create Custom Role. Creates a custom user role. Roles grant permissions to the users they are assigned to. Pass `~` as `accountId` for the account the token belongs to. App permission: RoleManagement. Rate limit group: Medium.
+Create Custom Role. Creates a custom user role. Roles grant permissions to the users they are assigned to. App permission: RoleManagement. Rate limit group: Medium.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.ringcentral.api.roles.create({ accountId: '~' });
+await corsair.ringcentral.api.roles.create({ accountId: '~', displayName: 'Billing reviewer', description: 'Reads call logs and invoices' });
 ```
 
 **Input**
@@ -155,12 +160,12 @@ await corsair.ringcentral.api.roles.create({ accountId: '~' });
 
 `roles.delete`
 
-Delete Custom Role. Deletes a custom user role by ID. Pass `~` as `accountId` for the account the token belongs to. App permission: RoleManagement. Rate limit group: Medium.
+Delete Custom Role. Deletes a custom user role by ID. App permission: RoleManagement. Rate limit group: Medium.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.ringcentral.api.roles.delete({ roleId: '1', accountId: '~' });
+await corsair.ringcentral.api.roles.delete({ roleId: '1500', accountId: '~' });
 ```
 
 **Input**
@@ -187,12 +192,12 @@ await corsair.ringcentral.api.roles.delete({ roleId: '1', accountId: '~' });
 
 `roles.get`
 
-Get User Role. Returns a user role assigned to the current account. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Light.
+Get User Role. Returns a user role assigned to the current account. App permission: ReadAccounts. Rate limit group: Light.
 
 **Risk:** `read`
 
 ```ts
-await corsair.ringcentral.api.roles.get({ roleId: '1', accountId: '~' });
+await corsair.ringcentral.api.roles.get({ roleId: '1500', accountId: '~' });
 ```
 
 **Input**
@@ -248,7 +253,7 @@ await corsair.ringcentral.api.roles.get({ roleId: '1', accountId: '~' });
 
 `roles.getDefault`
 
-Get Default User Role. Returns the default user role of the current account. Pass `~` as `accountId` for the account the token belongs to. App permission: RoleManagement. Rate limit group: Light.
+Get Default User Role. Returns the default user role of the current account. App permission: RoleManagement. Rate limit group: Light.
 
 **Risk:** `read`
 
@@ -285,7 +290,7 @@ Get Standard User Role. Returns a standard user role by ID. Rate limit group: Li
 **Risk:** `read`
 
 ```ts
-await corsair.ringcentral.api.roles.getStandard({ roleId: '1' });
+await corsair.ringcentral.api.roles.getStandard({ roleId: '1500' });
 ```
 
 **Input**
@@ -339,7 +344,7 @@ await corsair.ringcentral.api.roles.getStandard({ roleId: '1' });
 
 `roles.list`
 
-List Company User Roles. Returns a list of account user roles. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Medium.
+List Company User Roles. Returns a list of account user roles. App permission: ReadAccounts. Rate limit group: Medium.
 
 **Risk:** `read`
 
@@ -440,7 +445,7 @@ await corsair.ringcentral.api.roles.list({ accountId: '~' });
 
 `roles.listAssignable`
 
-List Assignable Roles. Returns a list of roles which can be assigned to a given extension. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: RoleManagement. Rate limit group: Medium.
+List Assignable Roles. Returns a list of roles which can be assigned to a given extension. App permission: RoleManagement. Rate limit group: Medium.
 
 **Risk:** `read`
 
@@ -541,7 +546,7 @@ await corsair.ringcentral.api.roles.listAssignable({ accountId: '~', extensionId
 
 `roles.listAssigned`
 
-List Company Assigned Roles. Returns a list of roles assigned to the current account. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Medium.
+List Company Assigned Roles. Returns a list of roles assigned to the current account. App permission: ReadAccounts. Rate limit group: Medium.
 
 **Risk:** `read`
 
@@ -629,7 +634,7 @@ await corsair.ringcentral.api.roles.listAssigned({ accountId: '~' });
 
 `roles.listForUser`
 
-List User Assigned Roles. Returns a list of roles assigned to the current extension. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadAccounts. Rate limit group: Light.
+List User Assigned Roles. Returns a list of roles assigned to the current extension. App permission: ReadAccounts. Rate limit group: Light.
 
 **Risk:** `read`
 
@@ -779,12 +784,12 @@ await corsair.ringcentral.api.roles.listStandard({});
 
 `roles.setDefault`
 
-Set Default User Role. Updates the account default user role. New users get the default role's permissions. Pass `~` as `accountId` for the account the token belongs to. App permission: RoleManagement. Rate limit group: Medium.
+Set Default User Role. Updates the account default user role. New users get the default role's permissions. App permission: RoleManagement. Rate limit group: Medium.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.ringcentral.api.roles.setDefault({ accountId: '~' });
+await corsair.ringcentral.api.roles.setDefault({ accountId: '~', id: '1500' });
 ```
 
 **Input**
@@ -812,12 +817,17 @@ await corsair.ringcentral.api.roles.setDefault({ accountId: '~' });
 
 `roles.update`
 
-Update User Role. Updates a user role assigned to the current account by ID. It changes the permissions of every user with the role. Pass `~` as `accountId` for the account the token belongs to. App permission: RoleManagement. Rate limit group: Medium.
+Update User Role. Updates a user role assigned to the current account by ID. It changes the permissions of every user with the role. App permission: RoleManagement. Rate limit group: Medium.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.ringcentral.api.roles.update({ roleId: '1', accountId: '~' });
+await corsair.ringcentral.api.roles.update({
+	roleId: '1500',
+	accountId: '~',
+	displayName: 'Billing reviewer',
+	description: 'Reads call logs, invoices and usage',
+});
 ```
 
 **Input**
@@ -901,12 +911,16 @@ await corsair.ringcentral.api.roles.update({ roleId: '1', accountId: '~' });
 
 `roles.updateForUser`
 
-Update User Assigned Roles. Updates a list of roles assigned to the current user. It changes which roles (permissions) the user has. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: RoleManagement. Rate limit group: Medium.
+Update User Assigned Roles. Updates a list of roles assigned to the current user. It changes which roles (permissions) the user has. App permission: RoleManagement. Rate limit group: Medium.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.ringcentral.api.roles.updateForUser({ accountId: '~', extensionId: '~' });
+await corsair.ringcentral.api.roles.updateForUser({
+	accountId: '~',
+	extensionId: '~',
+	records: [{ id: '1500' }],
+});
 ```
 
 **Input**

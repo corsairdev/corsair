@@ -12,12 +12,18 @@ Part of the [RingCentral API reference](/plugins/ringcentral/api), which lists e
 
 `extensions.create`
 
-Create Extension. Creates an extension. It creates a user; `password`/`ivrPin` set credentials and the welcome email can go out. Pass `~` as `accountId` for the account the token belongs to. App permission: EditAccounts. Rate limit group: Medium.
+Create Extension. Creates an extension. It creates a user; `password`/`ivrPin` set credentials and the welcome email can go out. App permission: EditAccounts. Rate limit group: Medium.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.ringcentral.api.extensions.create({ accountId: '~' });
+await corsair.ringcentral.api.extensions.create({
+	accountId: '~',
+	contact: { firstName: 'Priya', lastName: 'Natarajan', email: 'priya.natarajan@acme.com' },
+	extensionNumber: '214',
+	type: 'User',
+	status: 'NotActivated',
+});
 ```
 
 **Input**
@@ -495,7 +501,7 @@ await corsair.ringcentral.api.extensions.deleteMany({
 
 `extensions.get`
 
-Get Extension. Returns basic information about a particular extension of an account. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadAccounts. Rate limit group: Light.
+Get Extension. Returns basic information about a particular extension of an account. App permission: ReadAccounts. Rate limit group: Light.
 
 **Risk:** `read`
 
@@ -779,7 +785,7 @@ await corsair.ringcentral.api.extensions.get({ accountId: '~', extensionId: '~' 
 
 `extensions.getBusinessHours`
 
-Get User Business Hours. Returns the user business hours schedule. Business hours (and After hours - all the remaining time) schedules are commonly used for setting call handling rules - `business-hours-rule` and `after-hours-rule` correspondingly. Please note: If the user business hours are set to 'Custom hours' then a particular schedule is returned; however if set to '24 hours/7 days a week' the schedule will be empty. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadAccounts. Rate limit group: Light.
+Get User Business Hours. Returns the user business hours schedule. Business hours (and After hours - all the remaining time) schedules are commonly used for setting call handling rules - `business-hours-rule` and `after-hours-rule` correspondingly. Please note: If the user business hours are set to 'Custom hours' then a particular schedule is returned; however if set to '24 hours/7 days a week' the schedule will be empty. App permission: ReadAccounts. Rate limit group: Light.
 
 **Risk:** `read`
 
@@ -851,7 +857,7 @@ await corsair.ringcentral.api.extensions.getBusinessHours({ accountId: '~', exte
 
 `extensions.getCallerId`
 
-Get Extension Caller ID. Returns information on an outbound caller ID of an extension. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadAccounts. Rate limit group: Light.
+Get Extension Caller ID. Returns information on an outbound caller ID of an extension. App permission: ReadAccounts. Rate limit group: Light.
 
 **Risk:** `read`
 
@@ -926,7 +932,7 @@ await corsair.ringcentral.api.extensions.getCallerId({ accountId: '~', extension
 
 `extensions.getConferencing`
 
-Get User Conferencing Settings. Returns information on Free Conference Calling (FCC) feature for a given extension. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadAccounts. Rate limit group: Light.
+Get User Conferencing Settings. Returns information on Free Conference Calling (FCC) feature for a given extension. The host access code (`hostCode`) is left out of the answer. App permission: ReadAccounts. Rate limit group: Light.
 
 **Risk:** `read`
 
@@ -944,42 +950,38 @@ await corsair.ringcentral.api.extensions.getConferencing({ accountId: '~', exten
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `uri` | `string \| null` | No | Canonical URI of a conferencing |
-| `allowJoinBeforeHost` | `boolean \| null` | No | Determines if host user allows conference participants to join before the host |
-| `hostCode` | `string \| null` | No | Access code for a host user |
-| `mode` | `string \| null` | No | Internal parameter specifying a conferencing engine |
-| `participantCode` | `string \| null` | No | Access code for any participant |
-| `phoneNumber` | `string \| null` | No | Primary conference phone number for user's home country returned in [E.164](https://www.itu.int/rec/T-REC-E.164-201011-I) format |
-| `supportUri` | `string \| null` | No | Link to a branded support page |
-| `tapToJoinUri` | `string \| null` | No | Short URL leading to the service web page Tap to Join for audio conference bridge |
-| `phoneNumbers` | `object[] \| null` | No | List of multiple dial-in phone numbers to connect to audio conference service, relevant for the user's brand. Each number is given with the country and location information, in order to let the user choose less expensive way to connect to a conference. The first number in the list is a primary conference number, that is default and domestic |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="phoneNumbers full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  country?: {
-    id?: string | null,
-    uri?: string | null,
-    name?: string | null,
-    isoCode?: string | null,
-    callingCode?: string | null
-  } | null,
-  default?: boolean | null,
-  hasGreeting?: boolean | null,
-  location?: string | null,
+  uri?: string | null,
+  allowJoinBeforeHost?: boolean | null,
+  mode?: string | null,
+  participantCode?: string | null,
   phoneNumber?: string | null,
-  premium?: boolean | null
-}[] | null
+  supportUri?: string | null,
+  tapToJoinUri?: string | null,
+  phoneNumbers?: {
+    country?: {
+      id?: string | null,
+      uri?: string | null,
+      name?: string | null,
+      isoCode?: string | null,
+      callingCode?: string | null
+    } | null,
+    default?: boolean | null,
+    hasGreeting?: boolean | null,
+    location?: string | null,
+    phoneNumber?: string | null,
+    premium?: boolean | null
+  }[] | null
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -988,7 +990,7 @@ await corsair.ringcentral.api.extensions.getConferencing({ accountId: '~', exten
 
 `extensions.getNotificationSettings`
 
-Get Notification Settings. Returns notification settings for the current extension. Knowledge Article: User Settings - Set Up Message Notifications. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadAccounts. Rate limit group: Light.
+Get Notification Settings. Returns notification settings for the current extension. Knowledge Article: User Settings - Set Up Message Notifications. App permission: ReadAccounts. Rate limit group: Light.
 
 **Risk:** `read`
 
@@ -1110,12 +1112,12 @@ await corsair.ringcentral.api.extensions.getNotificationSettings({ accountId: '~
 
 `extensions.getUpdateTask`
 
-Get Extension Update Task Status. Returns a status of a task to update multiple extensions. Pass `~` as `accountId` for the account the token belongs to. App permission: EditExtensions. Rate limit group: Light.
+Get Extension Update Task Status. Returns a status of a task to update multiple extensions. App permission: EditExtensions. Rate limit group: Light.
 
 **Risk:** `read`
 
 ```ts
-await corsair.ringcentral.api.extensions.getUpdateTask({ accountId: '~', taskId: '1474118103' });
+await corsair.ringcentral.api.extensions.getUpdateTask({ accountId: '~', taskId: '814874726402' });
 ```
 
 **Input**
@@ -1172,7 +1174,7 @@ await corsair.ringcentral.api.extensions.getUpdateTask({ accountId: '~', taskId:
 
 `extensions.getVideoConfiguration`
 
-Get User Video Configuration. Returns information about video configuration settings of the current user. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadAccounts. Rate limit group: Light.
+Get User Video Configuration. Returns information about video configuration settings of the current user. App permission: ReadAccounts. Rate limit group: Light.
 
 **Risk:** `read`
 
@@ -1204,7 +1206,7 @@ await corsair.ringcentral.api.extensions.getVideoConfiguration({ accountId: '~',
 
 `extensions.list`
 
-List Extensions. Returns the list of extensions created for a particular account. All types of extensions are included in this list. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadAccounts. Rate limit group: Medium.
+List Extensions. Returns the list of extensions created for a particular account. All types of extensions are included in this list. App permission: ReadAccounts. Rate limit group: Medium.
 
 **Risk:** `read`
 
@@ -1362,7 +1364,7 @@ await corsair.ringcentral.api.extensions.list({ accountId: '~' });
 
 `extensions.listFeatures`
 
-Get User Features. Returns a list of supported features and the information on their availability for the current extension. Particular feature(s) can be checked by providing `featureId` query parameter. Multiple values are supported in the format: `?featureId=Feature1&featureId=Feature2`. To get only available features in order to decrease response size, `availableOnly=true` query param can be specified. If a feature is available for the current user, `"available": true` is returned in response for the record with the corresponding feature ID. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadAccounts. Rate limit group: Medium.
+Get User Features. Returns a list of supported features and the information on their availability for the current extension. Particular feature(s) can be checked by providing `featureId` query parameter. Multiple values are supported in the format: `?featureId=Feature1&featureId=Feature2`. To get only available features in order to decrease response size, `availableOnly=true` query param can be specified. If a feature is available for the current user, `"available": true` is returned in response for the record with the corresponding feature ID. App permission: ReadAccounts. Rate limit group: Medium.
 
 **Risk:** `read`
 
@@ -1416,7 +1418,7 @@ await corsair.ringcentral.api.extensions.listFeatures({ accountId: '~', extensio
 
 `extensions.listGrants`
 
-List Extension Grants. Returns the list of extensions with information on grants given to the current extension regarding them. Currently the list of grants include: picking up a call, monitoring, calling or receiving a call on behalf of somebody, call delegation and calling paging groups. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadAccounts. Rate limit group: Light.
+List Extension Grants. Returns the list of extensions with information on grants given to the current extension regarding them. Currently the list of grants include: picking up a call, monitoring, calling or receiving a call on behalf of somebody, call delegation and calling paging groups. App permission: ReadAccounts. Rate limit group: Light.
 
 **Risk:** `read`
 
@@ -1515,7 +1517,7 @@ await corsair.ringcentral.api.extensions.listGrants({ accountId: '~', extensionI
 
 `extensions.listPhoneNumbers`
 
-Get Extension Phone Number List. Returns the list of phone numbers that are used by a particular extension, can be filtered by the phone number type. The returned list contains all numbers which are directly mapped to the given extension. Plus the features and company-level numbers that may be used when performing different operations on behalf of this extension. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadAccounts. Rate limit group: Light.
+Get Extension Phone Number List. Returns the list of phone numbers that are used by a particular extension, can be filtered by the phone number type. The returned list contains all numbers which are directly mapped to the given extension. Plus the features and company-level numbers that may be used when performing different operations on behalf of this extension. App permission: ReadAccounts. Rate limit group: Light.
 
 **Risk:** `read`
 
@@ -1750,12 +1752,16 @@ await corsair.ringcentral.api.extensions.provisionUsers({
 
 `extensions.update`
 
-Update Extension. Updates the user settings. `status`, `password`, `ivrPin` and `transition.sendWelcomeEmail` change access and send email. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditExtensions. Rate limit group: Medium.
+Update Extension. Updates the user settings. `status`, `password`, `ivrPin` and `transition.sendWelcomeEmail` change access and send email. App permission: EditExtensions. Rate limit group: Medium.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.ringcentral.api.extensions.update({ accountId: '~', extensionId: '~' });
+await corsair.ringcentral.api.extensions.update({
+	accountId: '~',
+	extensionId: '62264425016',
+	contact: { jobTitle: 'Office manager' },
+});
 ```
 
 **Input**
@@ -2176,7 +2182,7 @@ await corsair.ringcentral.api.extensions.update({ accountId: '~', extensionId: '
 
 `extensions.updateBusinessHours`
 
-Update User Business Hours. Updates the user business hours schedule. It changes when the user's after-hours call rules apply. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditExtensions. Rate limit group: Medium.
+Update User Business Hours. Updates the user business hours schedule. It changes when the user's after-hours call rules apply. App permission: EditExtensions. Rate limit group: Medium.
 
 **Risk:** `destructive`
 
@@ -2184,7 +2190,15 @@ Update User Business Hours. Updates the user business hours schedule. It changes
 await corsair.ringcentral.api.extensions.updateBusinessHours({
 	accountId: '~',
 	extensionId: '~',
-	schedule: {},
+	schedule: {
+		weeklyRanges: {
+			monday: [{ from: '09:00', to: '18:00' }],
+			tuesday: [{ from: '09:00', to: '18:00' }],
+			wednesday: [{ from: '09:00', to: '18:00' }],
+			thursday: [{ from: '09:00', to: '18:00' }],
+			friday: [{ from: '09:00', to: '18:00' }],
+		},
+	},
 });
 ```
 
@@ -2293,12 +2307,22 @@ await corsair.ringcentral.api.extensions.updateBusinessHours({
 
 `extensions.updateCallerId`
 
-Update Extension Caller ID. Updates outbound caller ID information of an extension. It changes the number people see when the user calls or texts. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditExtensions. Rate limit group: Medium.
+Update Extension Caller ID. Updates outbound caller ID information of an extension. It changes the number people see when the user calls or texts. App permission: EditExtensions. Rate limit group: Medium.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.ringcentral.api.extensions.updateCallerId({ accountId: '~', extensionId: '~' });
+await corsair.ringcentral.api.extensions.updateCallerId({
+	accountId: '~',
+	extensionId: '~',
+	byFeature: [{
+		feature: 'RingOut',
+		callerId: {
+			type: 'PhoneNumber',
+			phoneInfo: { id: '1162820004' },
+		},
+	}],
+});
 ```
 
 **Input**
@@ -2407,12 +2431,12 @@ await corsair.ringcentral.api.extensions.updateCallerId({ accountId: '~', extens
 
 `extensions.updateConferencing`
 
-Update User Conferencing Settings. Updates the default conferencing number for the current extension. The number can be selected from conferencing numbers of the current extension. Updates the setting, allowing participants join the conference before host. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditExtensions. Rate limit group: Medium.
+Update User Conferencing Settings. Updates the default conferencing number for the current extension. The number can be selected from conferencing numbers of the current extension. Updates the setting, allowing participants join the conference before host. The host access code (`hostCode`) is left out of the answer. App permission: EditExtensions. Rate limit group: Medium.
 
 **Risk:** `write`
 
 ```ts
-await corsair.ringcentral.api.extensions.updateConferencing({ accountId: '~', extensionId: '~' });
+await corsair.ringcentral.api.extensions.updateConferencing({ accountId: '~', extensionId: '~', allowJoinBeforeHost: true });
 ```
 
 **Input**
@@ -2438,42 +2462,38 @@ await corsair.ringcentral.api.extensions.updateConferencing({ accountId: '~', ex
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `uri` | `string \| null` | No | Canonical URI of a conferencing |
-| `allowJoinBeforeHost` | `boolean \| null` | No | Determines if host user allows conference participants to join before the host |
-| `hostCode` | `string \| null` | No | Access code for a host user |
-| `mode` | `string \| null` | No | Internal parameter specifying a conferencing engine |
-| `participantCode` | `string \| null` | No | Access code for any participant |
-| `phoneNumber` | `string \| null` | No | Primary conference phone number for user's home country returned in [E.164](https://www.itu.int/rec/T-REC-E.164-201011-I) format |
-| `supportUri` | `string \| null` | No | Link to a branded support page |
-| `tapToJoinUri` | `string \| null` | No | Short URL leading to the service web page Tap to Join for audio conference bridge |
-| `phoneNumbers` | `object[] \| null` | No | List of multiple dial-in phone numbers to connect to audio conference service, relevant for the user's brand. Each number is given with the country and location information, in order to let the user choose less expensive way to connect to a conference. The first number in the list is a primary conference number, that is default and domestic |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="phoneNumbers full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  country?: {
-    id?: string | null,
-    uri?: string | null,
-    name?: string | null,
-    isoCode?: string | null,
-    callingCode?: string | null
-  } | null,
-  default?: boolean | null,
-  hasGreeting?: boolean | null,
-  location?: string | null,
+  uri?: string | null,
+  allowJoinBeforeHost?: boolean | null,
+  mode?: string | null,
+  participantCode?: string | null,
   phoneNumber?: string | null,
-  premium?: boolean | null
-}[] | null
+  supportUri?: string | null,
+  tapToJoinUri?: string | null,
+  phoneNumbers?: {
+    country?: {
+      id?: string | null,
+      uri?: string | null,
+      name?: string | null,
+      isoCode?: string | null,
+      callingCode?: string | null
+    } | null,
+    default?: boolean | null,
+    hasGreeting?: boolean | null,
+    location?: string | null,
+    phoneNumber?: string | null,
+    premium?: boolean | null
+  }[] | null
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -2482,14 +2502,14 @@ await corsair.ringcentral.api.extensions.updateConferencing({ accountId: '~', ex
 
 `extensions.updateMany`
 
-Update Multiple Extensions. Updates multiple extensions at once. Maximum 500 extensions can be updated per request. It changes status, credentials and contact data of many users at once. Pass `~` as `accountId` for the account the token belongs to. App permission: EditExtensions. Rate limit group: Heavy.
+Update Multiple Extensions. Updates multiple extensions at once. Maximum 500 extensions can be updated per request. It changes status, credentials and contact data of many users at once. App permission: EditExtensions. Rate limit group: Heavy.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.ringcentral.api.extensions.updateMany({
 	accountId: '~',
-	records: [{}],
+	records: [{ id: '62264425016', extensionNumber: '215' }],
 });
 ```
 
@@ -2651,12 +2671,17 @@ await corsair.ringcentral.api.extensions.updateMany({
 
 `extensions.updateNotificationSettings`
 
-Update Notification Settings. Updates notification settings for the current extension. Knowledge Article: User Settings - Set Up Message Notifications. It sets the email addresses and phones that get voicemails, faxes and texts. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditExtensions. Rate limit group: Medium.
+Update Notification Settings. Updates notification settings for the current extension. Knowledge Article: User Settings - Set Up Message Notifications. It sets the email addresses and phones that get voicemails, faxes and texts. App permission: EditExtensions. Rate limit group: Medium.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.ringcentral.api.extensions.updateNotificationSettings({ accountId: '~', extensionId: '~' });
+await corsair.ringcentral.api.extensions.updateNotificationSettings({
+	accountId: '~',
+	extensionId: '~',
+	emailAddresses: ['frontdesk@acme-dental.com'],
+	voicemails: { notifyByEmail: true, includeAttachment: true },
+});
 ```
 
 **Input**

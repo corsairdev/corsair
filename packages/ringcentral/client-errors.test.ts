@@ -1,108 +1,148 @@
+// Error bodies follow RingCentral's "Errors" guide (developers.ringcentral.com/guide/basics/errors):
+// `errorCode` + `message`, an `errors` list, and the code tables' messages with their
+// `${...}` placeholders filled in. Retry waits follow the same guide's "Exponential backoff"
+// section and the Retry-After RingCentral sends with its CMN-301 rate limits.
 import { ApiError } from 'corsair/http';
 import {
+	RINGCENTRAL_API_BASE,
 	RINGCENTRAL_RATE_LIMIT_CONFIG,
 	ringCentralRetryWaitMs,
 	withoutRequestData,
 } from './client';
 
+const KEY = 'U1BCMDFUMDRKV1MwMXxzLFSvXdw5PHMsVLEn_MrtcyxUsw';
+
 function failed(
 	request: ConstructorParameters<typeof ApiError>[0],
+	status: number,
 	body: unknown,
 ) {
 	return new ApiError(
 		request,
 		{
-			url: 'https://api.example/contacts',
+			url: `${RINGCENTRAL_API_BASE}${request.url}`,
 			ok: false,
-			status: 422,
-			statusText: 'Unprocessable Entity',
+			status,
+			statusText: 'Bad Request',
 			body,
 		},
-		'Unprocessable Entity',
+		'Bad Request',
 	);
 }
 
 describe('rebuilt errors', () => {
-	it('drops phone numbers the call never sent', () => {
+	it('drops phone numbers whether or not the call sent them (MSG-290)', () => {
 		const error = withoutRequestData(
 			failed(
-				{ method: 'GET', url: '/contacts' },
 				{
-					message:
-						'Duplicate of Maya Okafor (+1 415-555-0142, (415) 555-0199, 415.555.0123, 415 555 0177); retry in 30 seconds on 2026-12-08',
+					method: 'POST',
+					url: '/restapi/v1.0/account/~/extension/~/sms',
+					body: { text: 'Pickup is ready' },
+				},
+				503,
+				{
+					errorCode: 'MSG-290',
+					message: 'Sending SMS to +1 415-555-0142 failed. Please try later.',
 				},
 			),
-			'key-7d1e9c',
-			'https://api.example',
+			KEY,
 		);
 		expect(error.message).not.toMatch(/555/);
-		expect(error.message).toContain('[phone]');
-		expect(error.message).toContain('retry in 30 seconds on 2026-12-08');
-	});
-
-	it('drops a sent value whole when it holds an email', () => {
-		const note = 'Call jane@northwind.example about Dana Whitfield';
-		const error = withoutRequestData(
-			failed(
-				{ method: 'POST', url: '/contacts', body: { note } },
-				{ message: `note "${note}" is too long` },
-			),
-			'key-7d1e9c',
-			'https://api.example',
+		expect(error.message).toBe(
+			'RingCentral 503: MSG-290 Sending SMS to [phone] failed. Please try later.',
 		);
-		expect(error.message).not.toContain('Dana Whitfield');
-		expect(error.message).not.toContain('jane@northwind.example');
-		expect(error.message).toContain('is too long');
 	});
 
-	it('drops an email the call never sent whole when it holds a sent value', () => {
+	it('drops a sent value whole when it holds an email (CMN-406)', () => {
+		const email = 'dana.whitfield@acme-dental.example';
 		const error = withoutRequestData(
 			failed(
-				{ method: 'POST', url: '/contacts', body: { company: 'Northwind' } },
-				{ message: 'jane.doe@Northwind.example is already a member' },
-			),
-			'key-7d1e9c',
-			'https://api.example',
-		);
-		expect(error.message).not.toContain('jane.doe');
-		expect(error.message).not.toContain('Northwind');
-		expect(error.message).toContain('[email] is already a member');
-	});
-
-	it('treats every field and file name of an upload as sent', () => {
-		const form = new FormData();
-		form.append('note', 'Knee rehab intake for Maya');
-		form.append('file', new Blob(['%PDF-1.7']), 'maya-okafor-intake.pdf');
-		const error = withoutRequestData(
-			failed(
-				{ method: 'POST', url: '/contacts', body: form },
 				{
-					message:
-						'maya-okafor-intake.pdf is too large; note "Knee rehab intake for Maya" kept',
+					method: 'PUT',
+					url: '/restapi/v1.0/account/~/extension/~',
+					body: { contact: { email } },
+				},
+				400,
+				{
+					errorCode: 'CMN-406',
+					message: `Duplicate value for parameter contact.email: ${email} found in request`,
 				},
 			),
-			'key-7d1e9c',
-			'https://api.example',
+			KEY,
 		);
-		expect(error.message).not.toContain('maya-okafor-intake.pdf');
-		expect(error.message).not.toContain('Knee rehab intake for Maya');
-		expect(error.message).toContain('is too large');
+		expect(error.message).not.toContain('dana.whitfield');
+		expect(error.message).toContain(
+			'Duplicate value for parameter contact.email:',
+		);
+		expect(error.message).toContain('found in request');
+	});
+
+	it("treats an upload's file names and request.json values as sent", () => {
+		const form = new FormData();
+		form.append(
+			'request.json',
+			new Blob([JSON.stringify({ coverPageText: 'Lease for unit 4B' })], {
+				type: 'application/json',
+			}),
+			'request.json',
+		);
+		form.append('attachment', new Blob(['%PDF-1.7']), 'lease-unit-4b.pdf');
+		const error = withoutRequestData(
+			failed(
+				{
+					method: 'POST',
+					url: '/restapi/v1.0/account/~/extension/~/fax',
+					body: form,
+				},
+				400,
+				{
+					errorCode: 'CMN-406',
+					message:
+						'Duplicate value for parameter attachment: lease-unit-4b.pdf found in request',
+					errors: [
+						{
+							errorCode: 'CMN-406',
+							message:
+								'Duplicate value for parameter attachment: lease-unit-4b.pdf found in request',
+							parameterName: 'attachment',
+						},
+						{
+							errorCode: 'CMN-406',
+							message:
+								'Duplicate value for parameter coverPageText: Lease for unit 4B found in request',
+							parameterName: 'coverPageText',
+						},
+					],
+				},
+			),
+			KEY,
+			RINGCENTRAL_API_BASE,
+			// What operations.ts passes for the request.json part.
+			['Lease for unit 4B'],
+		);
+		expect(error.message).not.toContain('lease-unit-4b.pdf');
+		expect(error.message).not.toContain('Lease for unit 4B');
+		expect(JSON.stringify(error.body)).not.toContain('Lease for unit 4B');
+		expect(error.message).toMatch(
+			/^RingCentral 400: CMN-406 Duplicate value for parameter attachment: .+ found in request; CMN-406 Duplicate value for parameter coverPageText: .+ found in request$/,
+		);
 	});
 });
 
 describe('429 retries (core would sleep any Retry-After in full)', () => {
-	function limited(
-		retryAfter?: number,
-		body: unknown = { message: 'Too Many Requests' },
-	) {
+	function limited(retryAfter?: number) {
 		return new ApiError(
-			{ method: 'GET', url: '/ping' },
+			{ method: 'GET', url: '/restapi/v1.0/account/~/extension/~/call-log' },
 			{
-				url: 'https://api.example/ping',
+				url: `${RINGCENTRAL_API_BASE}/restapi/v1.0/account/~/extension/~/call-log`,
 				ok: false,
 				status: 429,
 				statusText: 'Too Many Requests',
-				body,
+				body: {
+					errorCode: 'CMN-301',
+					message: 'Request rate exceeded',
+					errors: [{ errorCode: 'CMN-301', message: 'Request rate exceeded' }],
+				},
 			},
 			'Too Many Requests',
 			retryAfter === undefined ? undefined : { retryAfter },
@@ -113,32 +153,36 @@ describe('429 retries (core would sleep any Retry-After in full)', () => {
 		expect(RINGCENTRAL_RATE_LIMIT_CONFIG.maxRetries).toBe(0);
 	});
 
-	it('waits a short Retry-After, else 1, 2 and 4 seconds, three times at most', () => {
-		expect(ringCentralRetryWaitMs(limited(12_000), 1)).toBe(12_000);
-		expect(ringCentralRetryWaitMs(limited(), 1)).toBe(1000);
-		expect(ringCentralRetryWaitMs(limited(), 2)).toBe(2000);
-		expect(ringCentralRetryWaitMs(limited(), 3)).toBe(4000);
+	it("waits the Retry-After, else the guide's 2 seconds doubling, three times at most", () => {
+		expect(ringCentralRetryWaitMs(limited(60_000), 1)).toBe(60_000);
+		expect(ringCentralRetryWaitMs(limited(), 1)).toBe(2000);
+		expect(ringCentralRetryWaitMs(limited(), 2)).toBe(4000);
+		expect(ringCentralRetryWaitMs(limited(), 3)).toBe(8000);
 		expect(ringCentralRetryWaitMs(limited(), 4)).toBeUndefined();
 	});
 
-	it('fails at once when the reset is more than a minute away', () => {
-		expect(ringCentralRetryWaitMs(limited(60_000), 1)).toBe(60_000);
+	it("fails at once past the guide's 60-second maximum interval", () => {
 		expect(ringCentralRetryWaitMs(limited(60_001), 1)).toBeUndefined();
 		expect(ringCentralRetryWaitMs(limited(3_600_000), 1)).toBeUndefined();
 	});
 
-	it('never retries another status', () => {
-		const notFound = new ApiError(
-			{ method: 'GET', url: '/ping' },
-			{
-				url: 'https://api.example/ping',
-				ok: false,
-				status: 404,
-				statusText: 'Not Found',
-				body: {},
-			},
-			'Not Found',
-		);
-		expect(ringCentralRetryWaitMs(notFound, 1)).toBeUndefined();
+	it('never retries another status, a 503 included (a send may have gone out)', () => {
+		for (const status of [404, 500, 503]) {
+			const error = new ApiError(
+				{ method: 'POST', url: '/restapi/v1.0/account/~/extension/~/sms' },
+				{
+					url: `${RINGCENTRAL_API_BASE}/restapi/v1.0/account/~/extension/~/sms`,
+					ok: false,
+					status,
+					statusText: 'Server Error',
+					body: {
+						errorCode: 'CMN-201',
+						message: 'Service Temporary Unavailable',
+					},
+				},
+				'Server Error',
+			);
+			expect(ringCentralRetryWaitMs(error, 1)).toBeUndefined();
+		}
 	});
 });

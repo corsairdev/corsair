@@ -17,11 +17,15 @@ function keyBuilderOf(plugin: ReturnType<typeof ringcentral>): KeyBuilder {
 	return plugin.keyBuilder as unknown as KeyBuilder;
 }
 
-function apiError(status: number, method = 'GET', url = '/x'): ApiError {
+function apiError(
+	status: number,
+	method = 'GET',
+	url = '/restapi/v1.0/account/~',
+): ApiError {
 	return new ApiError(
 		{ method: method as 'GET', url },
 		{
-			url: `https://api.northwindlabs.co${url}`,
+			url: `https://platform.ringcentral.com${url}`,
 			ok: false,
 			status,
 			statusText: 'x',

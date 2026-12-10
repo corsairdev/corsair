@@ -12,20 +12,39 @@ Part of the [RingCentral API reference](/plugins/ringcentral/api), which lists e
 
 `videoBridges.create`
 
-Create Bridge. Creates a new bridge for the user specified by accountId and extensionId identifiers. The request body should contain JSON object which describes properties of the new bridge. The bridge can be created by a user himself, his delegate or any user who has the Super Admin privilege. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: Video. Rate limit group: Heavy.
+Create Bridge. Creates a new bridge for the user specified by accountId and extensionId identifiers. The request body should contain JSON object which describes properties of the new bridge. The bridge can be created by a user himself, his delegate or any user who has the Super Admin privilege. The bridge password, the host PSTN PIN and the join link (`discovery.web`, which carries the password as `pw`) are left out of the answer; participants join with the web PIN or the participant PIN. App permission: Video. Rate limit group: Heavy.
 
 **Risk:** `write`
 
 ```ts
-await corsair.ringcentral.api.videoBridges.create({ accountId: '~', extensionId: '~' });
+await corsair.ringcentral.api.videoBridges.create({
+	accountId: '~',
+	extensionId: '~',
+	name: 'Weekly Meeting with Joseph',
+	pins: {
+		pstn: { host: '432331057631', participant: '013409241367' },
+		web: '018209241352',
+	},
+	security: { passwordProtected: true, password: 'Wq123ygs15' },
+	preferences: {
+		join: { waitingRoomRequired: 'Nobody' },
+		joinBeforeHost: true,
+		recordingsMode: 'User',
+		transcriptionsMode: 'User',
+		recordings: {
+			everyoneCanControl: { enabled: true, locked: false },
+			autoShared: { enabled: true, locked: false },
+		},
+	},
+});
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `accountId` | `string` | Yes | Account identifier |
-| `extensionId` | `string` | Yes | Extension identifier |
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account, or `~` for the account the token belongs to |
+| `extensionId` | `string` | Yes | Internal identifier of the extension (user), or `~` for the signed-in user |
 | `name` | `string` | No | Custom name of a bridge |
 | `type` | `Instant \| Scheduled \| PMI` | No | Type of bridge. It specifies bridge life cycle. 1) Instant - The bridge will be used for a meeting only once immediately after creation. Then it will be deleted. 2) Scheduled - The bridge will be used for scheduled one or more meetings. If the bridge is not used for a long time after the last meeting, then it will be deleted. 3) PMI - The bridge will contain Personal Meeting Identifier owned by a user. It is the default user bridge. Each user may have only one default (PMI) bridge. Such bridge will be deleted only in case the user is deleted from the system. |
 | `pins` | `object` | No | — |
@@ -96,99 +115,65 @@ await corsair.ringcentral.api.videoBridges.create({ accountId: '~', extensionId:
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | Unique bridge identifier |
-| `name` | `string \| null` | No | Custom name of a bridge |
-| `type` | `string \| null` | No | Type of bridge. It specifies bridge life cycle. 1) Instant - The bridge will be used for a meeting only once immediately after creation. Then it will be deleted. 2) Scheduled - The bridge will be used for scheduled one or more meetings. If the bridge is not used for a long time after the last meeting, then it will be deleted. 3) PMI - The bridge will contain Personal Meeting Identifier owned by a user. It is the default user bridge. Each user may have only one default (PMI) bridge. Such bridge will be deleted only in case the user is deleted from the system. |
-| `host` | `object \| null` | No | — |
-| `pins` | `object \| null` | No | — |
-| `security` | `object \| null` | No | — |
-| `preferences` | `object \| null` | No | — |
-| `discovery` | `object \| null` | No | — |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="host full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  accountId?: string | null,
-  extensionId?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="pins full type">
-
-```text
-{
-  pstn?: {
-    participant?: string | null
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  host?: {
+    accountId?: string | null,
+    extensionId?: string | null
   } | null,
-  web?: string | null,
-  aliases?: string[] | null
-} | null
-```
-</Accordion>
-
-<Accordion title="security full type">
-
-```text
-{
-  passwordProtected?: boolean | null,
-  noGuests?: boolean | null,
-  sameAccount?: boolean | null,
-  e2ee?: boolean | null
-} | null
-```
-</Accordion>
-
-<Accordion title="preferences full type">
-
-```text
-{
-  join?: {
-    audioMuted?: boolean | null,
-    videoMuted?: boolean | null,
-    waitingRoomRequired?: string | null,
+  pins?: {
     pstn?: {
-      promptAnnouncement?: boolean | null,
-      promptParticipants?: boolean | null
-    } | null
-  } | null,
-  playTones?: string | null,
-  musicOnHold?: boolean | null,
-  joinBeforeHost?: boolean | null,
-  screenSharing?: boolean | null,
-  recordingsMode?: string | null,
-  transcriptionsMode?: string | null,
-  recordings?: {
-    everyoneCanControl?: {
-      enabled?: boolean | null,
-      locked?: boolean | null
+      participant?: string | null
     } | null,
-    autoShared?: {
-      enabled?: boolean | null,
-      locked?: boolean | null
-    } | null
+    web?: string | null,
+    aliases?: string[] | null
   } | null,
-  allowEveryoneTranscribeMeetings?: boolean | null
-} | null
-```
-</Accordion>
-
-<Accordion title="discovery full type">
-
-```text
-{
-  web?: string | null
-} | null
+  security?: {
+    passwordProtected?: boolean | null,
+    noGuests?: boolean | null,
+    sameAccount?: boolean | null,
+    e2ee?: boolean | null
+  } | null,
+  preferences?: {
+    join?: {
+      audioMuted?: boolean | null,
+      videoMuted?: boolean | null,
+      waitingRoomRequired?: string | null,
+      pstn?: {
+        promptAnnouncement?: boolean | null,
+        promptParticipants?: boolean | null
+      } | null
+    } | null,
+    playTones?: string | null,
+    musicOnHold?: boolean | null,
+    joinBeforeHost?: boolean | null,
+    screenSharing?: boolean | null,
+    recordingsMode?: string | null,
+    transcriptionsMode?: string | null,
+    recordings?: {
+      everyoneCanControl?: {
+        enabled?: boolean | null,
+        locked?: boolean | null
+      } | null,
+      autoShared?: {
+        enabled?: boolean | null,
+        locked?: boolean | null
+      } | null
+    } | null,
+    allowEveryoneTranscribeMeetings?: boolean | null
+  } | null
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -227,7 +212,7 @@ await corsair.ringcentral.api.videoBridges.delete({ bridgeId: '8u4bdy9dyv' });
 
 `videoBridges.get`
 
-Get Bridge. Returns a bridge by bridgeId identifier. App permission: Video. Rate limit group: Medium.
+Get Bridge. Returns a bridge by bridgeId identifier. The bridge password, the host PSTN PIN and the join link (`discovery.web`, which carries the password as `pw`) are left out of the answer; participants join with the web PIN or the participant PIN. App permission: Video. Rate limit group: Medium.
 
 **Risk:** `read`
 
@@ -244,99 +229,65 @@ await corsair.ringcentral.api.videoBridges.get({ bridgeId: '8u4bdy9dyv' });
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | Unique bridge identifier |
-| `name` | `string \| null` | No | Custom name of a bridge |
-| `type` | `string \| null` | No | Type of bridge. It specifies bridge life cycle. 1) Instant - The bridge will be used for a meeting only once immediately after creation. Then it will be deleted. 2) Scheduled - The bridge will be used for scheduled one or more meetings. If the bridge is not used for a long time after the last meeting, then it will be deleted. 3) PMI - The bridge will contain Personal Meeting Identifier owned by a user. It is the default user bridge. Each user may have only one default (PMI) bridge. Such bridge will be deleted only in case the user is deleted from the system. |
-| `host` | `object \| null` | No | — |
-| `pins` | `object \| null` | No | — |
-| `security` | `object \| null` | No | — |
-| `preferences` | `object \| null` | No | — |
-| `discovery` | `object \| null` | No | — |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="host full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  accountId?: string | null,
-  extensionId?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="pins full type">
-
-```text
-{
-  pstn?: {
-    participant?: string | null
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  host?: {
+    accountId?: string | null,
+    extensionId?: string | null
   } | null,
-  web?: string | null,
-  aliases?: string[] | null
-} | null
-```
-</Accordion>
-
-<Accordion title="security full type">
-
-```text
-{
-  passwordProtected?: boolean | null,
-  noGuests?: boolean | null,
-  sameAccount?: boolean | null,
-  e2ee?: boolean | null
-} | null
-```
-</Accordion>
-
-<Accordion title="preferences full type">
-
-```text
-{
-  join?: {
-    audioMuted?: boolean | null,
-    videoMuted?: boolean | null,
-    waitingRoomRequired?: string | null,
+  pins?: {
     pstn?: {
-      promptAnnouncement?: boolean | null,
-      promptParticipants?: boolean | null
-    } | null
-  } | null,
-  playTones?: string | null,
-  musicOnHold?: boolean | null,
-  joinBeforeHost?: boolean | null,
-  screenSharing?: boolean | null,
-  recordingsMode?: string | null,
-  transcriptionsMode?: string | null,
-  recordings?: {
-    everyoneCanControl?: {
-      enabled?: boolean | null,
-      locked?: boolean | null
+      participant?: string | null
     } | null,
-    autoShared?: {
-      enabled?: boolean | null,
-      locked?: boolean | null
-    } | null
+    web?: string | null,
+    aliases?: string[] | null
   } | null,
-  allowEveryoneTranscribeMeetings?: boolean | null
-} | null
-```
-</Accordion>
-
-<Accordion title="discovery full type">
-
-```text
-{
-  web?: string | null
-} | null
+  security?: {
+    passwordProtected?: boolean | null,
+    noGuests?: boolean | null,
+    sameAccount?: boolean | null,
+    e2ee?: boolean | null
+  } | null,
+  preferences?: {
+    join?: {
+      audioMuted?: boolean | null,
+      videoMuted?: boolean | null,
+      waitingRoomRequired?: string | null,
+      pstn?: {
+        promptAnnouncement?: boolean | null,
+        promptParticipants?: boolean | null
+      } | null
+    } | null,
+    playTones?: string | null,
+    musicOnHold?: boolean | null,
+    joinBeforeHost?: boolean | null,
+    screenSharing?: boolean | null,
+    recordingsMode?: string | null,
+    transcriptionsMode?: string | null,
+    recordings?: {
+      everyoneCanControl?: {
+        enabled?: boolean | null,
+        locked?: boolean | null
+      } | null,
+      autoShared?: {
+        enabled?: boolean | null,
+        locked?: boolean | null
+      } | null
+    } | null,
+    allowEveryoneTranscribeMeetings?: boolean | null
+  } | null
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -345,12 +296,12 @@ await corsair.ringcentral.api.videoBridges.get({ bridgeId: '8u4bdy9dyv' });
 
 `videoBridges.getByPstnPin`
 
-Search Bridge by PSTN PIN. Finds a bridge by Host or Participant PSTN PIN. App permission: Video. Rate limit group: Medium.
+Search Bridge by PSTN PIN. Finds a bridge by Host or Participant PSTN PIN. The bridge password, the host PSTN PIN and the join link (`discovery.web`, which carries the password as `pw`) are left out of the answer; participants join with the web PIN or the participant PIN. App permission: Video. Rate limit group: Medium.
 
 **Risk:** `read`
 
 ```ts
-await corsair.ringcentral.api.videoBridges.getByPstnPin({ pin: '123456789' });
+await corsair.ringcentral.api.videoBridges.getByPstnPin({ pin: '018209241352' });
 ```
 
 **Input**
@@ -363,99 +314,65 @@ await corsair.ringcentral.api.videoBridges.getByPstnPin({ pin: '123456789' });
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | Unique bridge identifier |
-| `name` | `string \| null` | No | Custom name of a bridge |
-| `type` | `string \| null` | No | Type of bridge. It specifies bridge life cycle. 1) Instant - The bridge will be used for a meeting only once immediately after creation. Then it will be deleted. 2) Scheduled - The bridge will be used for scheduled one or more meetings. If the bridge is not used for a long time after the last meeting, then it will be deleted. 3) PMI - The bridge will contain Personal Meeting Identifier owned by a user. It is the default user bridge. Each user may have only one default (PMI) bridge. Such bridge will be deleted only in case the user is deleted from the system. |
-| `host` | `object \| null` | No | — |
-| `pins` | `object \| null` | No | — |
-| `security` | `object \| null` | No | — |
-| `preferences` | `object \| null` | No | — |
-| `discovery` | `object \| null` | No | — |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="host full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  accountId?: string | null,
-  extensionId?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="pins full type">
-
-```text
-{
-  pstn?: {
-    participant?: string | null
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  host?: {
+    accountId?: string | null,
+    extensionId?: string | null
   } | null,
-  web?: string | null,
-  aliases?: string[] | null
-} | null
-```
-</Accordion>
-
-<Accordion title="security full type">
-
-```text
-{
-  passwordProtected?: boolean | null,
-  noGuests?: boolean | null,
-  sameAccount?: boolean | null,
-  e2ee?: boolean | null
-} | null
-```
-</Accordion>
-
-<Accordion title="preferences full type">
-
-```text
-{
-  join?: {
-    audioMuted?: boolean | null,
-    videoMuted?: boolean | null,
-    waitingRoomRequired?: string | null,
+  pins?: {
     pstn?: {
-      promptAnnouncement?: boolean | null,
-      promptParticipants?: boolean | null
-    } | null
-  } | null,
-  playTones?: string | null,
-  musicOnHold?: boolean | null,
-  joinBeforeHost?: boolean | null,
-  screenSharing?: boolean | null,
-  recordingsMode?: string | null,
-  transcriptionsMode?: string | null,
-  recordings?: {
-    everyoneCanControl?: {
-      enabled?: boolean | null,
-      locked?: boolean | null
+      participant?: string | null
     } | null,
-    autoShared?: {
-      enabled?: boolean | null,
-      locked?: boolean | null
-    } | null
+    web?: string | null,
+    aliases?: string[] | null
   } | null,
-  allowEveryoneTranscribeMeetings?: boolean | null
-} | null
-```
-</Accordion>
-
-<Accordion title="discovery full type">
-
-```text
-{
-  web?: string | null
-} | null
+  security?: {
+    passwordProtected?: boolean | null,
+    noGuests?: boolean | null,
+    sameAccount?: boolean | null,
+    e2ee?: boolean | null
+  } | null,
+  preferences?: {
+    join?: {
+      audioMuted?: boolean | null,
+      videoMuted?: boolean | null,
+      waitingRoomRequired?: string | null,
+      pstn?: {
+        promptAnnouncement?: boolean | null,
+        promptParticipants?: boolean | null
+      } | null
+    } | null,
+    playTones?: string | null,
+    musicOnHold?: boolean | null,
+    joinBeforeHost?: boolean | null,
+    screenSharing?: boolean | null,
+    recordingsMode?: string | null,
+    transcriptionsMode?: string | null,
+    recordings?: {
+      everyoneCanControl?: {
+        enabled?: boolean | null,
+        locked?: boolean | null
+      } | null,
+      autoShared?: {
+        enabled?: boolean | null,
+        locked?: boolean | null
+      } | null
+    } | null,
+    allowEveryoneTranscribeMeetings?: boolean | null
+  } | null
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -464,12 +381,12 @@ await corsair.ringcentral.api.videoBridges.getByPstnPin({ pin: '123456789' });
 
 `videoBridges.getByWebPin`
 
-Search Bridge by Web PIN. Finds a bridge by short identifier (Web PIN). Also it can be used to find a default bridge by the alias (personal meeting name). App permission: Video. Rate limit group: Medium.
+Search Bridge by Web PIN. Finds a bridge by short identifier (Web PIN). Also it can be used to find a default bridge by the alias (personal meeting name). The bridge password, the host PSTN PIN and the join link (`discovery.web`, which carries the password as `pw`) are left out of the answer; participants join with the web PIN or the participant PIN. App permission: Video. Rate limit group: Medium.
 
 **Risk:** `read`
 
 ```ts
-await corsair.ringcentral.api.videoBridges.getByWebPin({ pin: '123456789' });
+await corsair.ringcentral.api.videoBridges.getByWebPin({ pin: '018209241352' });
 ```
 
 **Input**
@@ -481,99 +398,65 @@ await corsair.ringcentral.api.videoBridges.getByWebPin({ pin: '123456789' });
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | Unique bridge identifier |
-| `name` | `string \| null` | No | Custom name of a bridge |
-| `type` | `string \| null` | No | Type of bridge. It specifies bridge life cycle. 1) Instant - The bridge will be used for a meeting only once immediately after creation. Then it will be deleted. 2) Scheduled - The bridge will be used for scheduled one or more meetings. If the bridge is not used for a long time after the last meeting, then it will be deleted. 3) PMI - The bridge will contain Personal Meeting Identifier owned by a user. It is the default user bridge. Each user may have only one default (PMI) bridge. Such bridge will be deleted only in case the user is deleted from the system. |
-| `host` | `object \| null` | No | — |
-| `pins` | `object \| null` | No | — |
-| `security` | `object \| null` | No | — |
-| `preferences` | `object \| null` | No | — |
-| `discovery` | `object \| null` | No | — |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="host full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  accountId?: string | null,
-  extensionId?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="pins full type">
-
-```text
-{
-  pstn?: {
-    participant?: string | null
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  host?: {
+    accountId?: string | null,
+    extensionId?: string | null
   } | null,
-  web?: string | null,
-  aliases?: string[] | null
-} | null
-```
-</Accordion>
-
-<Accordion title="security full type">
-
-```text
-{
-  passwordProtected?: boolean | null,
-  noGuests?: boolean | null,
-  sameAccount?: boolean | null,
-  e2ee?: boolean | null
-} | null
-```
-</Accordion>
-
-<Accordion title="preferences full type">
-
-```text
-{
-  join?: {
-    audioMuted?: boolean | null,
-    videoMuted?: boolean | null,
-    waitingRoomRequired?: string | null,
+  pins?: {
     pstn?: {
-      promptAnnouncement?: boolean | null,
-      promptParticipants?: boolean | null
-    } | null
-  } | null,
-  playTones?: string | null,
-  musicOnHold?: boolean | null,
-  joinBeforeHost?: boolean | null,
-  screenSharing?: boolean | null,
-  recordingsMode?: string | null,
-  transcriptionsMode?: string | null,
-  recordings?: {
-    everyoneCanControl?: {
-      enabled?: boolean | null,
-      locked?: boolean | null
+      participant?: string | null
     } | null,
-    autoShared?: {
-      enabled?: boolean | null,
-      locked?: boolean | null
-    } | null
+    web?: string | null,
+    aliases?: string[] | null
   } | null,
-  allowEveryoneTranscribeMeetings?: boolean | null
-} | null
-```
-</Accordion>
-
-<Accordion title="discovery full type">
-
-```text
-{
-  web?: string | null
-} | null
+  security?: {
+    passwordProtected?: boolean | null,
+    noGuests?: boolean | null,
+    sameAccount?: boolean | null,
+    e2ee?: boolean | null
+  } | null,
+  preferences?: {
+    join?: {
+      audioMuted?: boolean | null,
+      videoMuted?: boolean | null,
+      waitingRoomRequired?: string | null,
+      pstn?: {
+        promptAnnouncement?: boolean | null,
+        promptParticipants?: boolean | null
+      } | null
+    } | null,
+    playTones?: string | null,
+    musicOnHold?: boolean | null,
+    joinBeforeHost?: boolean | null,
+    screenSharing?: boolean | null,
+    recordingsMode?: string | null,
+    transcriptionsMode?: string | null,
+    recordings?: {
+      everyoneCanControl?: {
+        enabled?: boolean | null,
+        locked?: boolean | null
+      } | null,
+      autoShared?: {
+        enabled?: boolean | null,
+        locked?: boolean | null
+      } | null
+    } | null,
+    allowEveryoneTranscribeMeetings?: boolean | null
+  } | null
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -582,7 +465,7 @@ await corsair.ringcentral.api.videoBridges.getByWebPin({ pin: '123456789' });
 
 `videoBridges.getDefault`
 
-Get User's Default Bridge. Returns a default bridge (PMI) for the user specified by accountId and extensionId identifiers. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: Video. Rate limit group: Medium.
+Get User's Default Bridge. Returns a default bridge (PMI) for the user specified by accountId and extensionId identifiers. The bridge password, the host PSTN PIN and the join link (`discovery.web`, which carries the password as `pw`) are left out of the answer; participants join with the web PIN or the participant PIN. App permission: Video. Rate limit group: Medium.
 
 **Risk:** `read`
 
@@ -594,104 +477,70 @@ await corsair.ringcentral.api.videoBridges.getDefault({ accountId: '~', extensio
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `accountId` | `string` | Yes | Account identifier |
-| `extensionId` | `string` | Yes | Extension identifier |
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account, or `~` for the account the token belongs to |
+| `extensionId` | `string` | Yes | Internal identifier of the extension (user), or `~` for the signed-in user |
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | Unique bridge identifier |
-| `name` | `string \| null` | No | Custom name of a bridge |
-| `type` | `string \| null` | No | Type of bridge. It specifies bridge life cycle. 1) Instant - The bridge will be used for a meeting only once immediately after creation. Then it will be deleted. 2) Scheduled - The bridge will be used for scheduled one or more meetings. If the bridge is not used for a long time after the last meeting, then it will be deleted. 3) PMI - The bridge will contain Personal Meeting Identifier owned by a user. It is the default user bridge. Each user may have only one default (PMI) bridge. Such bridge will be deleted only in case the user is deleted from the system. |
-| `host` | `object \| null` | No | — |
-| `pins` | `object \| null` | No | — |
-| `security` | `object \| null` | No | — |
-| `preferences` | `object \| null` | No | — |
-| `discovery` | `object \| null` | No | — |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="host full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  accountId?: string | null,
-  extensionId?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="pins full type">
-
-```text
-{
-  pstn?: {
-    participant?: string | null
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  host?: {
+    accountId?: string | null,
+    extensionId?: string | null
   } | null,
-  web?: string | null,
-  aliases?: string[] | null
-} | null
-```
-</Accordion>
-
-<Accordion title="security full type">
-
-```text
-{
-  passwordProtected?: boolean | null,
-  noGuests?: boolean | null,
-  sameAccount?: boolean | null,
-  e2ee?: boolean | null
-} | null
-```
-</Accordion>
-
-<Accordion title="preferences full type">
-
-```text
-{
-  join?: {
-    audioMuted?: boolean | null,
-    videoMuted?: boolean | null,
-    waitingRoomRequired?: string | null,
+  pins?: {
     pstn?: {
-      promptAnnouncement?: boolean | null,
-      promptParticipants?: boolean | null
-    } | null
-  } | null,
-  playTones?: string | null,
-  musicOnHold?: boolean | null,
-  joinBeforeHost?: boolean | null,
-  screenSharing?: boolean | null,
-  recordingsMode?: string | null,
-  transcriptionsMode?: string | null,
-  recordings?: {
-    everyoneCanControl?: {
-      enabled?: boolean | null,
-      locked?: boolean | null
+      participant?: string | null
     } | null,
-    autoShared?: {
-      enabled?: boolean | null,
-      locked?: boolean | null
-    } | null
+    web?: string | null,
+    aliases?: string[] | null
   } | null,
-  allowEveryoneTranscribeMeetings?: boolean | null
-} | null
-```
-</Accordion>
-
-<Accordion title="discovery full type">
-
-```text
-{
-  web?: string | null
-} | null
+  security?: {
+    passwordProtected?: boolean | null,
+    noGuests?: boolean | null,
+    sameAccount?: boolean | null,
+    e2ee?: boolean | null
+  } | null,
+  preferences?: {
+    join?: {
+      audioMuted?: boolean | null,
+      videoMuted?: boolean | null,
+      waitingRoomRequired?: string | null,
+      pstn?: {
+        promptAnnouncement?: boolean | null,
+        promptParticipants?: boolean | null
+      } | null
+    } | null,
+    playTones?: string | null,
+    musicOnHold?: boolean | null,
+    joinBeforeHost?: boolean | null,
+    screenSharing?: boolean | null,
+    recordingsMode?: string | null,
+    transcriptionsMode?: string | null,
+    recordings?: {
+      everyoneCanControl?: {
+        enabled?: boolean | null,
+        locked?: boolean | null
+      } | null,
+      autoShared?: {
+        enabled?: boolean | null,
+        locked?: boolean | null
+      } | null
+    } | null,
+    allowEveryoneTranscribeMeetings?: boolean | null
+  } | null
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -700,12 +549,27 @@ await corsair.ringcentral.api.videoBridges.getDefault({ accountId: '~', extensio
 
 `videoBridges.update`
 
-Update Bridge. Updates a bridge by bridgeId identifier. The request body should contain JSON object with updating properties. Update can only be done by bridge owner, his delegate or any user who has the Super Admin privilege. App permission: Video. Rate limit group: Medium.
+Update Bridge. Updates a bridge by bridgeId identifier. The request body should contain JSON object with updating properties. Update can only be done by bridge owner, his delegate or any user who has the Super Admin privilege. The bridge password, the host PSTN PIN and the join link (`discovery.web`, which carries the password as `pw`) are left out of the answer; participants join with the web PIN or the participant PIN. It can turn off the password of an existing bridge (a user's personal meeting room included), let guests or other accounts join (`security.noGuests`, `security.sameAccount`) and auto-share its recordings. App permission: Video. Rate limit group: Medium.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
-await corsair.ringcentral.api.videoBridges.update({ bridgeId: '8u4bdy9dyv' });
+await corsair.ringcentral.api.videoBridges.update({
+	bridgeId: '8u4bdy9dyv',
+	name: 'Billing team weekly',
+	pins: { web: '018209241352' },
+	security: { passwordProtected: true, password: 'Wq123ygs15' },
+	preferences: {
+		join: { waitingRoomRequired: 'Nobody' },
+		joinBeforeHost: true,
+		recordingsMode: 'User',
+		transcriptionsMode: 'User',
+		recordings: {
+			everyoneCanControl: { enabled: true, locked: false },
+			autoShared: { enabled: true, locked: false },
+		},
+	},
+});
 ```
 
 **Input**
@@ -778,99 +642,65 @@ await corsair.ringcentral.api.videoBridges.update({ bridgeId: '8u4bdy9dyv' });
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | Unique bridge identifier |
-| `name` | `string \| null` | No | Custom name of a bridge |
-| `type` | `string \| null` | No | Type of bridge. It specifies bridge life cycle. 1) Instant - The bridge will be used for a meeting only once immediately after creation. Then it will be deleted. 2) Scheduled - The bridge will be used for scheduled one or more meetings. If the bridge is not used for a long time after the last meeting, then it will be deleted. 3) PMI - The bridge will contain Personal Meeting Identifier owned by a user. It is the default user bridge. Each user may have only one default (PMI) bridge. Such bridge will be deleted only in case the user is deleted from the system. |
-| `host` | `object \| null` | No | — |
-| `pins` | `object \| null` | No | — |
-| `security` | `object \| null` | No | — |
-| `preferences` | `object \| null` | No | — |
-| `discovery` | `object \| null` | No | — |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="host full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  accountId?: string | null,
-  extensionId?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="pins full type">
-
-```text
-{
-  pstn?: {
-    participant?: string | null
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  host?: {
+    accountId?: string | null,
+    extensionId?: string | null
   } | null,
-  web?: string | null,
-  aliases?: string[] | null
-} | null
-```
-</Accordion>
-
-<Accordion title="security full type">
-
-```text
-{
-  passwordProtected?: boolean | null,
-  noGuests?: boolean | null,
-  sameAccount?: boolean | null,
-  e2ee?: boolean | null
-} | null
-```
-</Accordion>
-
-<Accordion title="preferences full type">
-
-```text
-{
-  join?: {
-    audioMuted?: boolean | null,
-    videoMuted?: boolean | null,
-    waitingRoomRequired?: string | null,
+  pins?: {
     pstn?: {
-      promptAnnouncement?: boolean | null,
-      promptParticipants?: boolean | null
-    } | null
-  } | null,
-  playTones?: string | null,
-  musicOnHold?: boolean | null,
-  joinBeforeHost?: boolean | null,
-  screenSharing?: boolean | null,
-  recordingsMode?: string | null,
-  transcriptionsMode?: string | null,
-  recordings?: {
-    everyoneCanControl?: {
-      enabled?: boolean | null,
-      locked?: boolean | null
+      participant?: string | null
     } | null,
-    autoShared?: {
-      enabled?: boolean | null,
-      locked?: boolean | null
-    } | null
+    web?: string | null,
+    aliases?: string[] | null
   } | null,
-  allowEveryoneTranscribeMeetings?: boolean | null
-} | null
-```
-</Accordion>
-
-<Accordion title="discovery full type">
-
-```text
-{
-  web?: string | null
-} | null
+  security?: {
+    passwordProtected?: boolean | null,
+    noGuests?: boolean | null,
+    sameAccount?: boolean | null,
+    e2ee?: boolean | null
+  } | null,
+  preferences?: {
+    join?: {
+      audioMuted?: boolean | null,
+      videoMuted?: boolean | null,
+      waitingRoomRequired?: string | null,
+      pstn?: {
+        promptAnnouncement?: boolean | null,
+        promptParticipants?: boolean | null
+      } | null
+    } | null,
+    playTones?: string | null,
+    musicOnHold?: boolean | null,
+    joinBeforeHost?: boolean | null,
+    screenSharing?: boolean | null,
+    recordingsMode?: string | null,
+    transcriptionsMode?: string | null,
+    recordings?: {
+      everyoneCanControl?: {
+        enabled?: boolean | null,
+        locked?: boolean | null
+      } | null,
+      autoShared?: {
+        enabled?: boolean | null,
+        locked?: boolean | null
+      } | null
+    } | null,
+    allowEveryoneTranscribeMeetings?: boolean | null
+  } | null
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---

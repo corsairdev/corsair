@@ -17,7 +17,7 @@ Get Session Invitee. Returns a historical session invitee information by ID (hos
 **Risk:** `read`
 
 ```ts
-await corsair.ringcentral.api.webinarHistory.getInvitee({ webinarId: '98989898', sessionId: '6r5bq2y4wf4k', inviteeId: '77777777' });
+await corsair.ringcentral.api.webinarHistory.getInvitee({ webinarId: '98989898', sessionId: '353535353', inviteeId: '77777777' });
 ```
 
 **Input**
@@ -30,35 +30,32 @@ await corsair.ringcentral.api.webinarHistory.getInvitee({ webinarId: '98989898',
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | Internal object ID |
-| `firstName` | `string \| null` | No | First (given) name |
-| `lastName` | `string \| null` | No | Last (family) name |
-| `role` | `string \| null` | No | The role of the webinar session participant/invitee. See also: [Understanding Webinar Roles](https://support.ringcentral.com/webinar/getting-started/understanding-ringcentral-webinar-roles.html) |
-| `originalRole` | `string \| null` | No | The role of the webinar session participant/invitee. See also: [Understanding Webinar Roles](https://support.ringcentral.com/webinar/getting-started/understanding-ringcentral-webinar-roles.html) |
-| `linkedUser` | `object \| null` | No | — |
-| `type` | `string \| null` | No | The type of the participant specified in invite or determined at join time |
-| `email` | `string \| null` | No | User's contact email |
-| `qnaBlocked` | `boolean \| null` | No | Boolean to indicate if the participant was blocked from Q&A |
-| `sendInvite` | `boolean \| null` | No | Indicates if invite/cancellation emails was sent to this invitee. |
-| `joined` | `boolean \| null` | No | Indicates that this invitee joined the session |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="linkedUser full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  userId?: string | null,
-  accountId?: string | null,
-  domain?: string | null
-} | null
+  id?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  role?: string | null,
+  originalRole?: string | null,
+  linkedUser?: {
+    userId?: string | null,
+    accountId?: string | null,
+    domain?: string | null
+  } | null,
+  type?: string | null,
+  email?: string | null,
+  qnaBlocked?: boolean | null,
+  sendInvite?: boolean | null,
+  joined?: boolean | null
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -72,7 +69,7 @@ Get Participant Information. Returns the participant information specific to a w
 **Risk:** `read`
 
 ```ts
-await corsair.ringcentral.api.webinarHistory.getOwnParticipation({ webinarId: '98989898', sessionId: '6r5bq2y4wf4k' });
+await corsair.ringcentral.api.webinarHistory.getOwnParticipation({ webinarId: '98989898', sessionId: '353535353' });
 ```
 
 **Input**
@@ -84,31 +81,28 @@ await corsair.ringcentral.api.webinarHistory.getOwnParticipation({ webinarId: '9
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | Internal object ID |
-| `firstName` | `string \| null` | No | First (given) name |
-| `lastName` | `string \| null` | No | Last (family) name |
-| `role` | `string \| null` | No | The role of the webinar session participant/invitee. See also: [Understanding Webinar Roles](https://support.ringcentral.com/webinar/getting-started/understanding-ringcentral-webinar-roles.html) |
-| `originalRole` | `string \| null` | No | The role of the webinar session participant/invitee. See also: [Understanding Webinar Roles](https://support.ringcentral.com/webinar/getting-started/understanding-ringcentral-webinar-roles.html) |
-| `linkedUser` | `object \| null` | No | — |
-| `type` | `string \| null` | No | The type of the participant specified in invite or determined at join time |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="linkedUser full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  userId?: string | null,
-  accountId?: string | null,
-  domain?: string | null
-} | null
+  id?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  role?: string | null,
+  originalRole?: string | null,
+  linkedUser?: {
+    userId?: string | null,
+    accountId?: string | null,
+    domain?: string | null
+  } | null,
+  type?: string | null
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -117,12 +111,12 @@ await corsair.ringcentral.api.webinarHistory.getOwnParticipation({ webinarId: '9
 
 `webinarHistory.getSession`
 
-Get Historical Webinar Session. Returns a historical webinar Session by ID. Access allowed to participants with original role as Host or CoHost. App permission: ReadWebinars. Rate limit group: Heavy.
+Get Historical Webinar Session. Returns a historical webinar Session by ID. Access allowed to participants with original role as Host or CoHost. The recording's shared link (`recordingSharedUri`, which carries the webinar password) is left out of the answer. App permission: ReadWebinars. Rate limit group: Heavy.
 
 **Risk:** `read`
 
 ```ts
-await corsair.ringcentral.api.webinarHistory.getSession({ webinarId: '98989898', sessionId: '6r5bq2y4wf4k' });
+await corsair.ringcentral.api.webinarHistory.getSession({ webinarId: '98989898', sessionId: '353535353' });
 ```
 
 **Input**
@@ -178,8 +172,7 @@ await corsair.ringcentral.api.webinarHistory.getSession({ webinarId: '98989898',
   } | null,
   duration?: number | null,
   shared?: boolean | null,
-  sharedUriExpirationTime?: string | null | null,
-  recordingSharedUri?: string | null
+  sharedUriExpirationTime?: string | null | null
 } | null
 ```
 </Accordion>
@@ -298,7 +291,7 @@ List Historical Webinar Sessions across Multiple Webinars / Hosts. Returns the l
 **Risk:** `read`
 
 ```ts
-await corsair.ringcentral.api.webinarHistory.listCompanySessions({ endTimeFrom: '2026-04-09T10:00:00Z', endTimeTo: '2026-04-09T10:00:00Z' });
+await corsair.ringcentral.api.webinarHistory.listCompanySessions({ endTimeFrom: '2026-11-01T00:00:00Z', endTimeTo: '2026-11-30T23:59:59Z' });
 ```
 
 **Input**
@@ -416,7 +409,7 @@ List Session Invitees. Returns the list of Invitees (co-hosts and panelists) of 
 **Risk:** `read`
 
 ```ts
-await corsair.ringcentral.api.webinarHistory.listInvitees({ webinarId: '98989898', sessionId: '6r5bq2y4wf4k' });
+await corsair.ringcentral.api.webinarHistory.listInvitees({ webinarId: '98989898', sessionId: '353535353' });
 ```
 
 **Input**
@@ -489,7 +482,7 @@ List Session Participants. Returns the list of participants of a given Webinar S
 **Risk:** `read`
 
 ```ts
-await corsair.ringcentral.api.webinarHistory.listParticipants({ webinarId: '98989898', sessionId: '6r5bq2y4wf4k' });
+await corsair.ringcentral.api.webinarHistory.listParticipants({ webinarId: '98989898', sessionId: '353535353' });
 ```
 
 **Input**
@@ -566,7 +559,7 @@ List Historical Webinar Sessions across Multiple Webinars. Returns the list of h
 **Risk:** `read`
 
 ```ts
-await corsair.ringcentral.api.webinarHistory.listSessions({ endTimeFrom: '2026-04-09T10:00:00Z', endTimeTo: '2026-04-09T10:00:00Z' });
+await corsair.ringcentral.api.webinarHistory.listSessions({ endTimeFrom: '2026-11-01T00:00:00Z', endTimeTo: '2026-11-30T23:59:59Z' });
 ```
 
 **Input**

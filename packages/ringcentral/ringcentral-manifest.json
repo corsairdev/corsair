@@ -9629,7 +9629,11 @@
 				]
 			},
 			"output": {
-				"$ref": "TMAddFileRequest"
+				"type": "array",
+				"description": "The uploaded files. RingCentral answers with a list (Team Messaging guide \"Posting a file to a chat\"; the SDK types it TMAddFile[]), though the spec documents one object.",
+				"items": {
+					"$ref": "TMAddFileRequest"
+				}
 			}
 		},
 		{
@@ -10412,7 +10416,7 @@
 				]
 			},
 			"output": {
-				"$ref": "TMWebhookList"
+				"$ref": "TMWebhookListOutput"
 			}
 		},
 		{
@@ -10428,7 +10432,7 @@
 				"properties": {}
 			},
 			"output": {
-				"$ref": "TMWebhookList"
+				"$ref": "TMWebhookListOutput"
 			}
 		},
 		{
@@ -10453,7 +10457,7 @@
 				]
 			},
 			"output": {
-				"$ref": "TMWebhookList"
+				"$ref": "TMWebhookListOutput"
 			}
 		},
 		{
@@ -11008,7 +11012,8 @@
 					"orderBy": {
 						"type": "string",
 						"description": "Comma-separated list of fields to order results prefixed by plus sign '+' (ascending order) or minus sign '-' (descending order). Supported values: 'name', 'modelName', 'siteName', 'featureEnabled'. The default sorting is by `name`",
-						"x-corsair-in": "query"
+						"x-corsair-in": "query",
+						"pattern": "^[+-]?(name|modelName|siteName|featureEnabled)(,[+-]?(name|modelName|siteName|featureEnabled))*$"
 					},
 					"perPage": {
 						"type": "integer",
@@ -11088,7 +11093,8 @@
 					"orderBy": {
 						"type": "string",
 						"description": "Comma-separated list of fields to order results prefixed by plus sign '+' (ascending order) or minus sign '-' (descending order). Supported values: 'name', 'modelName', 'siteName', 'featureEnabled'. The default sorting is by `name`",
-						"x-corsair-in": "query"
+						"x-corsair-in": "query",
+						"pattern": "^[+-]?(name|modelName|siteName|featureEnabled)(,[+-]?(name|modelName|siteName|featureEnabled))*$"
 					},
 					"perPage": {
 						"type": "integer",
@@ -16192,7 +16198,6 @@
 					"subscriptionId": {
 						"type": "string",
 						"minLength": 1,
-						"maxLength": 20,
 						"description": "Internal identifier of a subscription",
 						"x-corsair-in": "path"
 					}
@@ -16216,7 +16221,6 @@
 					"subscriptionId": {
 						"type": "string",
 						"minLength": 1,
-						"maxLength": 20,
 						"description": "Internal identifier of a subscription",
 						"x-corsair-in": "path"
 					}
@@ -16259,7 +16263,6 @@
 					"subscriptionId": {
 						"type": "string",
 						"minLength": 1,
-						"maxLength": 20,
 						"description": "Internal identifier of a subscription",
 						"x-corsair-in": "path"
 					}
@@ -16286,7 +16289,6 @@
 					"subscriptionId": {
 						"type": "string",
 						"minLength": 1,
-						"maxLength": 20,
 						"description": "Internal identifier of a subscription",
 						"x-corsair-in": "path"
 					},
@@ -17963,12 +17965,12 @@
 				"properties": {
 					"accountId": {
 						"type": "string",
-						"description": "Account identifier",
+						"description": "Internal identifier of the RingCentral account, or `~` for the account the token belongs to",
 						"x-corsair-in": "path"
 					},
 					"extensionId": {
 						"type": "string",
-						"description": "Extension identifier",
+						"description": "Internal identifier of the extension (user), or `~` for the signed-in user",
 						"x-corsair-in": "path"
 					},
 					"name": {
@@ -18134,12 +18136,12 @@
 				"properties": {
 					"accountId": {
 						"type": "string",
-						"description": "Account identifier",
+						"description": "Internal identifier of the RingCentral account, or `~` for the account the token belongs to",
 						"x-corsair-in": "path"
 					},
 					"extensionId": {
 						"type": "string",
-						"description": "Extension identifier",
+						"description": "Internal identifier of the extension (user), or `~` for the signed-in user",
 						"x-corsair-in": "path"
 					}
 				},
@@ -18203,11 +18205,13 @@
 				"properties": {
 					"accountId": {
 						"type": "string",
-						"x-corsair-in": "path"
+						"x-corsair-in": "path",
+						"description": "Internal identifier of the RingCentral account, or `~` for the account the token belongs to"
 					},
 					"extensionId": {
 						"type": "string",
-						"x-corsair-in": "path"
+						"x-corsair-in": "path",
+						"description": "Internal identifier of the extension (user), or `~` for the signed-in user"
 					}
 				},
 				"required": [
@@ -18337,7 +18341,7 @@
 				]
 			},
 			"output": {
-				"$ref": "CloudRecordings"
+				"$ref": "CloudRecordingsOutput"
 			}
 		},
 		{
@@ -18373,7 +18377,7 @@
 				]
 			},
 			"output": {
-				"$ref": "CloudRecordings"
+				"$ref": "CloudRecordingsOutput"
 			}
 		},
 		{
@@ -22973,7 +22977,10 @@
 		},
 		"AvatarOwnerModel": {
 			"type": "object",
-			"properties": {}
+			"properties": {},
+			"x-corsair-omit": [
+				"avatarToken"
+			]
 		},
 		"BackgroundImage": {
 			"type": "object",
@@ -23612,15 +23619,6 @@
 			},
 			"description": "Information on account brand"
 		},
-		"BridgeDiscovery": {
-			"type": "object",
-			"properties": {
-				"web": {
-					"type": "string",
-					"description": "URI that can be used to join to the meeting. It contains password parameter only if the request was done by bridge owner, his delegate or any user who has the Super Admin privilege."
-				}
-			}
-		},
 		"BridgeJoinPreferences": {
 			"type": "object",
 			"properties": {
@@ -23780,7 +23778,10 @@
 					"type": "string",
 					"description": "Participant PSTN PIN. If it is not specified while creation, then a PIN will be generated."
 				}
-			}
+			},
+			"x-corsair-omit": [
+				"host"
+			]
 		},
 		"BridgeRequestSecurity": {
 			"type": "object",
@@ -23841,11 +23842,11 @@
 				},
 				"preferences": {
 					"$ref": "BridgePreferences"
-				},
-				"discovery": {
-					"$ref": "BridgeDiscovery"
 				}
-			}
+			},
+			"x-corsair-omit": [
+				"discovery"
+			]
 		},
 		"BridgeResponseSecurity": {
 			"type": "object",
@@ -23867,7 +23868,10 @@
 					"description": "If true, end to end encryption will be enabled for a meeting.",
 					"default": false
 				}
-			}
+			},
+			"x-corsair-omit": [
+				"password"
+			]
 		},
 		"BulkAddDevicesErrorItem": {
 			"type": "object",
@@ -25543,7 +25547,10 @@
 				"session": {
 					"$ref": "CallSessionObject"
 				}
-			}
+			},
+			"x-corsair-omit": [
+				"voiceCallToken"
+			]
 		},
 		"CallSessionObject": {
 			"type": "object",
@@ -25566,7 +25573,10 @@
 					"description": "Date and time of the latest session update represented in Unix time format"
 				}
 			},
-			"description": "Call session information"
+			"description": "Call session information",
+			"x-corsair-omit": [
+				"voiceCallToken"
+			]
 		},
 		"CallStatusInfo": {
 			"type": "object",
@@ -26391,15 +26401,13 @@
 			},
 			"description": "Call length data for the specified grouping"
 		},
-		"CloudRecording": {
+		"CloudRecordingOutput": {
 			"required": [
 				"displayName",
 				"hostInfo",
 				"id",
 				"shortId",
-				"startTime",
-				"mediaLink",
-				"url"
+				"startTime"
 			],
 			"type": "object",
 			"properties": {
@@ -26426,22 +26434,18 @@
 				"hostInfo": {
 					"$ref": "Host"
 				},
-				"mediaLink": {
-					"type": "string",
-					"description": "Link to the recording file. Not used anymore by Web team"
-				},
-				"url": {
-					"type": "string",
-					"description": "Encrypted link to the recording file"
-				},
 				"expiresIn": {
 					"type": "string",
 					"description": "Date after which recording will be deleted"
 				}
 			},
-			"description": "Recording information"
+			"description": "Recording information",
+			"x-corsair-omit": [
+				"url",
+				"mediaLink"
+			]
 		},
-		"CloudRecordings": {
+		"CloudRecordingsOutput": {
 			"required": [
 				"paging",
 				"recordings"
@@ -26452,7 +26456,7 @@
 					"type": "array",
 					"description": "Recordings array",
 					"items": {
-						"$ref": "CloudRecording"
+						"$ref": "CloudRecordingOutput"
 					}
 				},
 				"paging": {
@@ -32242,10 +32246,6 @@
 					"type": "boolean",
 					"description": "Determines if host user allows conference participants to join before the host"
 				},
-				"hostCode": {
-					"type": "string",
-					"description": "Access code for a host user"
-				},
 				"mode": {
 					"type": "string",
 					"description": "Internal parameter specifying a conferencing engine"
@@ -32273,7 +32273,10 @@
 						"$ref": "PhoneNumberInfoConferencing"
 					}
 				}
-			}
+			},
+			"x-corsair-omit": [
+				"hostCode"
+			]
 		},
 		"GetCountryInfoNumberParser": {
 			"type": "object",
@@ -33617,7 +33620,21 @@
 			"properties": {
 				"input": {
 					"type": "string",
-					"description": "Key. The following values are supported: numeric: '1' to '9' Star Hash NoInput"
+					"description": "Key. The following values are supported: numeric: '1' to '9' Star Hash NoInput",
+					"enum": [
+						"1",
+						"2",
+						"3",
+						"4",
+						"5",
+						"6",
+						"7",
+						"8",
+						"9",
+						"Star",
+						"Hash",
+						"NoInput"
+					]
 				},
 				"action": {
 					"type": "string",
@@ -34189,21 +34206,11 @@
 		},
 		"InviteeGeneratedModel": {
 			"type": "object",
-			"properties": {
-				"joinUri": {
-					"type": "string",
-					"description": "Personalized join link for the Invitee",
-					"maxLength": 256,
-					"minLength": 5,
-					"readOnly": true
-				},
-				"phoneParticipantCode": {
-					"type": "string",
-					"maxLength": 12,
-					"minLength": 1,
-					"description": "Phone (PSTN) participant code"
-				}
-			}
+			"properties": {},
+			"x-corsair-omit": [
+				"joinUri",
+				"phoneParticipantCode"
+			]
 		},
 		"InviteeListResource": {
 			"type": "object",
@@ -34246,6 +34253,9 @@
 						}
 					}
 				}
+			],
+			"x-corsair-omit": [
+				"avatarToken"
 			]
 		},
 		"InviteeResource": {
@@ -34256,6 +34266,10 @@
 				{
 					"$ref": "InviteeGeneratedModel"
 				}
+			],
+			"x-corsair-omit": [
+				"joinUri",
+				"phoneParticipantCode"
 			]
 		},
 		"InviteeSettingsModel": {
@@ -34928,13 +34942,12 @@
 					"items": {
 						"$ref": "Recording"
 					}
-				},
-				"chatUrl": {
-					"type": "string",
-					"description": "Chat location"
 				}
 			},
-			"description": "Meeting information"
+			"description": "Meeting information",
+			"x-corsair-omit": [
+				"chatUrl"
+			]
 		},
 		"MeetingPage": {
 			"required": [
@@ -35846,6 +35859,11 @@
 				{
 					"$ref": "WebSocketDeliveryMode"
 				}
+			],
+			"x-corsair-omit": [
+				"encryptionKey",
+				"secretKey",
+				"subscriberKey"
 			]
 		},
 		"NotificationDeliveryModeRequest": {
@@ -36488,6 +36506,9 @@
 						}
 					}
 				}
+			],
+			"x-corsair-omit": [
+				"avatarToken"
 			]
 		},
 		"ParticipantExtendedModel": {
@@ -36524,6 +36545,9 @@
 						}
 					}
 				}
+			],
+			"x-corsair-omit": [
+				"avatarToken"
 			]
 		},
 		"ParticipantListResource": {
@@ -36569,6 +36593,9 @@
 				{
 					"$ref": "ParticipantTypeModel"
 				}
+			],
+			"x-corsair-omit": [
+				"avatarToken"
 			]
 		},
 		"ParticipantTypeModel": {
@@ -37853,6 +37880,11 @@
 						}
 					}
 				}
+			],
+			"x-corsair-omit": [
+				"subscriberKey",
+				"secretKey",
+				"encryptionKey"
 			]
 		},
 		"PubNubDeliveryModeRequest": {
@@ -38388,7 +38420,10 @@
 					}
 				}
 			},
-			"description": "Recording information"
+			"description": "Recording information",
+			"x-corsair-omit": [
+				"url"
+			]
 		},
 		"RecordingAdminExtendedItemModel": {
 			"allOf": [
@@ -38403,6 +38438,9 @@
 						}
 					}
 				}
+			],
+			"x-corsair-omit": [
+				"recordingSharedUri"
 			]
 		},
 		"RecordingAdminListResource": {
@@ -38503,6 +38541,9 @@
 				{
 					"$ref": "RecordingSharingModel"
 				}
+			],
+			"x-corsair-omit": [
+				"recordingSharedUri"
 			]
 		},
 		"RecordingInfo": {
@@ -38531,6 +38572,9 @@
 						}
 					}
 				}
+			],
+			"x-corsair-omit": [
+				"recordingSharedUri"
 			]
 		},
 		"RecordingItemModel": {
@@ -38597,16 +38641,11 @@
 		},
 		"RecordingSharingModel": {
 			"type": "object",
-			"required": [
+			"required": [],
+			"properties": {},
+			"x-corsair-omit": [
 				"recordingSharedUri"
-			],
-			"properties": {
-				"recordingSharedUri": {
-					"type": "string",
-					"readOnly": true,
-					"description": "Shared URI of the recording. If a password was required to join a webinar, the URI should contain the password encoded"
-				}
-			}
+			]
 		},
 		"RecordingStatusModel": {
 			"type": "string",
@@ -38858,6 +38897,10 @@
 						}
 					}
 				}
+			],
+			"x-corsair-omit": [
+				"cancellationUri",
+				"joinUri"
 			]
 		},
 		"RegistrantBaseModelWithQuestionnaire": {
@@ -38878,6 +38921,10 @@
 						}
 					}
 				}
+			],
+			"x-corsair-omit": [
+				"cancellationUri",
+				"joinUri"
 			]
 		},
 		"RegistrantListResource": {
@@ -38915,20 +38962,6 @@
 						"email": {
 							"$ref": "RcwEmailModel"
 						},
-						"joinUri": {
-							"type": "string",
-							"readOnly": true,
-							"maxLength": 256,
-							"minLength": 5,
-							"description": "The personalized URI for this registrant to join the Webinar"
-						},
-						"cancellationUri": {
-							"type": "string",
-							"readOnly": true,
-							"maxLength": 256,
-							"minLength": 5,
-							"description": "The personalized URI for this registrant to cancel the registration"
-						},
 						"registeredPostWebinar": {
 							"type": "boolean",
 							"description": "Indicates if the registrant was registered to on-demand webinar",
@@ -38937,6 +38970,10 @@
 						}
 					}
 				}
+			],
+			"x-corsair-omit": [
+				"joinUri",
+				"cancellationUri"
 			]
 		},
 		"RegistrantModelResponsePostWithQuestionnaire": {
@@ -38955,6 +38992,10 @@
 						}
 					}
 				}
+			],
+			"x-corsair-omit": [
+				"cancellationUri",
+				"joinUri"
 			]
 		},
 		"RegistrantModelWithQuestionnaire": {
@@ -38965,6 +39006,10 @@
 				{
 					"$ref": "RegistrantBaseModelWithQuestionnaire"
 				}
+			],
+			"x-corsair-omit": [
+				"cancellationUri",
+				"joinUri"
 			]
 		},
 		"RejectedRecipientResponseResource": {
@@ -40504,6 +40549,9 @@
 				{
 					"$ref": "WcsSessionWithLocaleCodeModel"
 				}
+			],
+			"x-corsair-omit": [
+				"hostJoinUri"
 			]
 		},
 		"SessionGlobalListResource": {
@@ -43199,13 +43247,53 @@
 				}
 			}
 		},
-		"TMWebhookList": {
+		"TMWebhookInfoOutput": {
+			"type": "object",
+			"properties": {
+				"id": {
+					"type": "string",
+					"description": "Internal identifier of a webhook"
+				},
+				"creatorId": {
+					"type": "string",
+					"description": "Internal identifier of the user who created a webhook"
+				},
+				"groupIds": {
+					"type": "array",
+					"description": "Internal identifiers of groups where a webhook has been created",
+					"items": {
+						"type": "string"
+					}
+				},
+				"creationTime": {
+					"type": "string",
+					"description": "Webhook creation time in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format"
+				},
+				"lastModifiedTime": {
+					"type": "string",
+					"description": "Webhook last update time in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format"
+				},
+				"status": {
+					"type": "string",
+					"description": "Current status of a webhook",
+					"enum": [
+						"Active",
+						"Suspended",
+						"Deleted"
+					]
+				}
+			},
+			"x-corsair-omit": [
+				"uri"
+			]
+		},
+		"TMWebhookListOutput": {
 			"type": "object",
 			"properties": {
 				"records": {
 					"type": "array",
 					"items": {
-						"$ref": "TMWebhookInfo"
+						"$ref": "TMWebhookInfoOutput"
 					}
 				}
 			}
@@ -44740,15 +44828,11 @@
 				},
 				"status": {
 					"$ref": "WcsSessionStatusModel"
-				},
-				"hostJoinUri": {
-					"type": "string",
-					"readOnly": true,
-					"maxLength": 256,
-					"minLength": 5,
-					"description": "The URI to join the webinar as a host"
 				}
-			}
+			},
+			"x-corsair-omit": [
+				"hostJoinUri"
+			]
 		},
 		"WcsSessionGeneratedModel": {
 			"type": "object",
@@ -44770,7 +44854,11 @@
 					"readOnly": true,
 					"description": "Calculated attribute indicating if there are any unsent/deferred invites to session participants"
 				}
-			}
+			},
+			"x-corsair-omit": [
+				"videoBridgePassword",
+				"videoBridgePstnPassword"
+			]
 		},
 		"WcsSessionGlobalListResource": {
 			"type": "object",
@@ -44802,6 +44890,11 @@
 				{
 					"$ref": "WcsSessionGeneratedModel"
 				}
+			],
+			"x-corsair-omit": [
+				"hostJoinUri",
+				"videoBridgePassword",
+				"videoBridgePstnPassword"
 			]
 		},
 		"WcsSessionStatusModel": {
@@ -44829,6 +44922,9 @@
 						}
 					}
 				}
+			],
+			"x-corsair-omit": [
+				"hostJoinUri"
 			]
 		},
 		"WcsWebinarRefModel": {
@@ -45148,7 +45244,10 @@
 					"description": "Indicate if the moderated Q&A enabled for webinar",
 					"default": false
 				}
-			}
+			},
+			"x-corsair-omit": [
+				"password"
+			]
 		},
 		"WebPin": {
 			"type": "string",
@@ -45463,7 +45562,10 @@
 					"readOnly": true,
 					"default": true
 				}
-			}
+			},
+			"x-corsair-omit": [
+				"password"
+			]
 		},
 		"WebinarTitleModel": {
 			"type": "object",

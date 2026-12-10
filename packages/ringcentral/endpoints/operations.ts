@@ -11,7 +11,6 @@ import {
 import type { RingCentralContext } from '../index';
 import type { RingCentralOperationDefinition } from './manifest';
 import {
-	customerMapKeys,
 	getRingCentralInputSchema,
 	getRingCentralOutputSchema,
 	getRingCentralResponseBodySchema,
@@ -114,52 +113,67 @@ async function bytesOf(value: unknown) {
 }
 
 /**
- * The multipart form for an upload route. Each file field is turned into bytes
- * with core's `resolveFileInput` (a public URL is downloaded, base64 is
- * decoded) before the form is built; a bare string in a file field is a URL.
- * Other values go as text: objects as `name[key]` fields, list items as JSON.
+ * The multipart form for an upload route, built the way RingCentral's own SDK
+ * builds it (ringcentral-extensible `packages/core/src/Utils.ts:48-88`,
+ * `getFormData`): every field that is not a file goes as JSON in one leading
+ * part named `request.json` (filename `request.json`, `application/json`), and
+ * each file goes as its own part named after its field, one part per file in
+ * a list. Each file is turned into bytes with core's `resolveFileInput` (a
+ * public URL is downloaded, base64 is decoded); a bare string in a file field
+ * is a URL.
  */
 async function buildForm(
 	operation: RingCentralOperationDefinition,
 	// `unknown` because the body fields are validated per operation.
 	body: Record<string, unknown>,
-	wire: (name: string) => string,
-): Promise<FormData> {
+): Promise<{ body: FormData; sent: string[] }> {
 	const files = fileFields(operation);
-	const form = new FormData();
+	// `unknown` because each field keeps its validated type in the JSON part.
+	const json: Record<string, unknown> = {};
+	const parts: Array<{ key: string; file: Blob; filename: string }> = [];
 	for (const [name, value] of Object.entries(body)) {
 		if (value === undefined || value === null) continue;
-		const key = wire(name);
-		if (files.has(name)) {
-			const list = Array.isArray(value) ? value : [value];
-			for (const item of list) {
-				if (isFileValue(item) || typeof item === 'string') {
-					const resolved = await bytesOf(item);
-					form.append(key, resolved.file, resolved.filename);
-				}
+		if (!files.has(name)) {
+			json[name] = value;
+			continue;
+		}
+		const list = Array.isArray(value) ? value : [value];
+		for (const item of list) {
+			if (isFileValue(item) || typeof item === 'string') {
+				const resolved = await bytesOf(item);
+				parts.push({
+					key: name,
+					file: resolved.file,
+					filename: resolved.filename,
+				});
 			}
-		} else if (Array.isArray(value)) {
-			for (const item of value) {
-				form.append(
-					key,
-					typeof item === 'object' ? JSON.stringify(item) : String(item),
-				);
-			}
-		} else if (typeof value === 'object') {
-			for (const [inner, innerValue] of Object.entries(value)) {
-				if (innerValue === undefined || innerValue === null) continue;
-				form.append(
-					`${key}[${inner}]`,
-					typeof innerValue === 'object'
-						? JSON.stringify(innerValue)
-						: String(innerValue),
-				);
-			}
-		} else {
-			form.append(key, String(value));
 		}
 	}
-	return form;
+	const form = new FormData();
+	if (Object.keys(json).length > 0) {
+		form.append(
+			'request.json',
+			new Blob([JSON.stringify(json)], { type: 'application/json' }),
+			'request.json',
+		);
+	}
+	for (const part of parts) form.append(part.key, part.file, part.filename);
+	return { body: form, sent: leafValues(json) };
+}
+
+/** The strings and numbers in a value (never its keys), for the error scrubber. */
+// `unknown` because the JSON part holds any validated field values.
+function leafValues(value: unknown, depth = 0): string[] {
+	if (depth > 32 || value === null || value === undefined) return [];
+	if (typeof value === 'string') return value.length > 0 ? [value] : [];
+	if (typeof value === 'number') return [String(value)];
+	if (Array.isArray(value)) {
+		return value.flatMap((item) => leafValues(item, depth + 1));
+	}
+	if (typeof value === 'object') {
+		return Object.values(value).flatMap((item) => leafValues(item, depth + 1));
+	}
+	return [];
 }
 
 /** File extensions for the content types downloads come back as. */
@@ -283,8 +297,6 @@ export function createRingCentralOperation<Id extends RingCentralOperationId>(
 		// `unknown` is necessary because the fields differ per operation; each was just validated.
 		const valid: Record<string, unknown> = { ...parsedInput.data };
 		const fields = ringcentralInputFields(id);
-		const wireNames = new Map(fields.map((field) => [field.name, field.wire]));
-		const wire = (name: string) => wireNames.get(name) ?? name;
 
 		const pathParameters: Record<string, string> = {};
 		// `unknown` because query values are validated scalars or lists.
@@ -298,13 +310,13 @@ export function createRingCentralOperation<Id extends RingCentralOperationId>(
 			if (value === null) continue;
 			switch (field.in) {
 				case 'path':
-					pathParameters[field.wire] = String(value);
+					pathParameters[field.name] = String(value);
 					break;
 				case 'header':
-					headers[field.header ?? field.wire] = String(value);
+					headers[field.header ?? field.name] = String(value);
 					break;
 				case 'query':
-					query[field.wire] = queryValue(value, field.join);
+					query[field.name] = queryValue(value, field.join);
 					break;
 			}
 		}
@@ -321,7 +333,6 @@ export function createRingCentralOperation<Id extends RingCentralOperationId>(
 			...(operation.emptyOk || operation.response === 'empty'
 				? { responseType: 'binary' as const }
 				: {}),
-			sensitive: customerMapKeys(operation.input, parsedInput.data),
 			// Recordings, greetings, prompts, images and attachments come from the media host.
 			...(RINGCENTRAL_MEDIA_OPERATIONS.has(id) ? { media: true } : {}),
 		};
@@ -330,12 +341,15 @@ export function createRingCentralOperation<Id extends RingCentralOperationId>(
 		// `unknown` because each body field keeps its validated type.
 		const body: Record<string, unknown> = {};
 		for (const [name, value] of Object.entries(valid)) {
-			if (value !== undefined) body[wire(name)] = value;
+			if (value !== undefined) body[name] = value;
 		}
 		if (operation.request === 'json') {
 			request.body = body;
 		} else if (operation.request === 'multipart') {
-			request.body = await buildForm(operation, valid, wire);
+			const form = await buildForm(operation, body);
+			request.body = form.body;
+			// The error scrubber reads text parts and file names, not the JSON part's bytes.
+			request.sensitive = form.sent;
 		}
 
 		// `unknown` because the response is untrusted until the output schema parses it.

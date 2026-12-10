@@ -12,7 +12,7 @@ Part of the [RingCentral API reference](/plugins/ringcentral/api), which lists e
 
 `presence.get`
 
-Get User Presence Status. Returns the presence status of an extension or several extensions by their ID(s). The `presenceStatus` is returned as Offline (the parameters `telephonyStatus`, `message`, `userStatus` and `dndStatus` are not returned at all) for the following extension types: Department/Announcement Only/Take Messages Only (Voicemail)/Fax User/Paging Only Group/Shared Lines Group/IVR Menu/Application Extension/Park Location. If the user requests his/her own presence status, the response contains actual presence status even if the status publication is turned off. Batch request syntax is supported. For batch requests the number of extensions in one request is limited to 30. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadPresence. Rate limit group: Light.
+Get User Presence Status. Returns the presence status of an extension or several extensions by their ID(s). The `presenceStatus` is returned as Offline (the parameters `telephonyStatus`, `message`, `userStatus` and `dndStatus` are not returned at all) for the following extension types: Department/Announcement Only/Take Messages Only (Voicemail)/Fax User/Paging Only Group/Shared Lines Group/IVR Menu/Application Extension/Park Location. If the user requests his/her own presence status, the response contains actual presence status even if the status publication is turned off. Batch request syntax is supported. For batch requests the number of extensions in one request is limited to 30. App permission: ReadPresence. Rate limit group: Light.
 
 **Risk:** `read`
 
@@ -110,7 +110,7 @@ await corsair.ringcentral.api.presence.get({ accountId: '~', extensionId: '~' })
 
 `presence.getUnified`
 
-Get Unified Presence. Returns the unified presence status of the requested user(s). The set of parameters returned by this method differs whether you return the requester's presence or any other user presence. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadPresence. Rate limit group: Medium.
+Get Unified Presence. Returns the unified presence status of the requested user(s). The set of parameters returned by this method differs whether you return the requester's presence or any other user presence. App permission: ReadPresence. Rate limit group: Medium.
 
 **Risk:** `read`
 
@@ -179,7 +179,7 @@ await corsair.ringcentral.api.presence.getUnified({ accountId: '~', extensionId:
 
 `presence.listCallQueues`
 
-Get Agent’s Call Queue Presence. Returns a list of agent's call queues with the agent presence status (per queue). Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: ReadPresence. Rate limit group: Light.
+Get Agent’s Call Queue Presence. Returns a list of agent's call queues with the agent presence status (per queue). App permission: ReadPresence. Rate limit group: Light.
 
 **Risk:** `read`
 
@@ -228,7 +228,7 @@ await corsair.ringcentral.api.presence.listCallQueues({ accountId: '~', extensio
 
 `presence.listCompany`
 
-Get User Presence Status List. Returns presence status of all extensions of an account. Please note: The presenceStatus is returned as Offline (the parameters telephonyStatus, message, userStatus and dndStatus are not returned at all) for the following extension types: Department, Announcement Only, Voicemail (Take Messages Only), Fax User, Paging Only Group, Shared Lines Group, IVR Menu, Application Extension. Pass `~` as `accountId` for the account the token belongs to. App permission: ReadPresence. Rate limit group: Heavy.
+Get User Presence Status List. Returns presence status of all extensions of an account. Please note: The presenceStatus is returned as Offline (the parameters telephonyStatus, message, userStatus and dndStatus are not returned at all) for the following extension types: Department, Announcement Only, Voicemail (Take Messages Only), Fax User, Paging Only Group, Shared Lines Group, IVR Menu, Application Extension. App permission: ReadPresence. Rate limit group: Heavy.
 
 **Risk:** `read`
 
@@ -359,12 +359,17 @@ await corsair.ringcentral.api.presence.listCompany({ accountId: '~' });
 
 `presence.update`
 
-Update User Presence Status. Updates user-defined extension presence status, status message and DnD status by extension ID. Supported for regular User extensions only. The extension types listed do not support presence status: Department, Announcement Only, Take Messages Only (Voicemail), Fax User, Paging Only Group, Shared Lines Group, IVR Menu, Application Extension. It can turn on Do Not Disturb, which stops calls reaching the user. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditPresence. Rate limit group: Medium.
+Update User Presence Status. Updates user-defined extension presence status, status message and DnD status by extension ID. Supported for regular User extensions only. The extension types listed do not support presence status: Department, Announcement Only, Take Messages Only (Voicemail), Fax User, Paging Only Group, Shared Lines Group, IVR Menu, Application Extension. It can turn on Do Not Disturb, which stops calls reaching the user. App permission: EditPresence. Rate limit group: Medium.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.ringcentral.api.presence.update({ accountId: '~', extensionId: '~' });
+await corsair.ringcentral.api.presence.update({
+	accountId: '~',
+	extensionId: '~',
+	userStatus: 'Busy',
+	message: 'In patient appointments until 3 PM',
+});
 ```
 
 **Input**
@@ -462,12 +467,19 @@ await corsair.ringcentral.api.presence.update({ accountId: '~', extensionId: '~'
 
 `presence.updateCallQueues`
 
-Update Call Queue Presence. Updates availability of the agent for the call queues. It changes which queues ring the user. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditPresence. Rate limit group: Medium.
+Update Call Queue Presence. Updates availability of the agent for the call queues. It changes which queues ring the user. App permission: EditPresence. Rate limit group: Medium.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.ringcentral.api.presence.updateCallQueues({ accountId: '~', extensionId: '~' });
+await corsair.ringcentral.api.presence.updateCallQueues({
+	accountId: '~',
+	extensionId: '~',
+	records: [{
+		callQueue: { id: '1394784004' },
+		acceptCalls: false,
+	}],
+});
 ```
 
 **Input**
@@ -525,12 +537,16 @@ await corsair.ringcentral.api.presence.updateCallQueues({ accountId: '~', extens
 
 `presence.updateUnified`
 
-Update Unified Presence. Updates the unified presence for the current user specified in path. It can turn on Do Not Disturb, which stops calls reaching the user. Pass `~` as `accountId` for the account the token belongs to. Pass `~` as `extensionId` for the signed-in user. App permission: EditPresence. Rate limit group: Medium.
+Update Unified Presence. Updates the unified presence for the current user specified in path. It can turn on Do Not Disturb, which stops calls reaching the user. App permission: EditPresence. Rate limit group: Medium.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.ringcentral.api.presence.updateUnified({ accountId: '~', extensionId: '~' });
+await corsair.ringcentral.api.presence.updateUnified({
+	accountId: '~',
+	extensionId: '~',
+	telephony: { availability: 'DoNotAcceptQueueCalls' },
+});
 ```
 
 **Input**

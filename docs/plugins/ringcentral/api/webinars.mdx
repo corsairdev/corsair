@@ -256,7 +256,7 @@ List User's Webinars. Returns the list of Webinars hosted by a current authorize
 **Risk:** `read`
 
 ```ts
-await corsair.ringcentral.api.webinars.list({ creationTimeFrom: '2026-04-09T10:00:00Z' });
+await corsair.ringcentral.api.webinars.list({ creationTimeFrom: '2026-10-01T00:00:00Z' });
 ```
 
 **Input**
@@ -345,12 +345,17 @@ await corsair.ringcentral.api.webinars.list({ creationTimeFrom: '2026-04-09T10:0
 
 `webinars.update`
 
-Update Webinar. Updates a Webinar. The payload may contain just changed fields of a Webinar resource (it is a partial update): host cannot be changed, and host user information cannot be updated; only the settings which are not mandated at account level or are unlocked can be changed; in order to reset a webinar password it should be passed as an empty string; "registrationStatus" cannot be changed. App permission: EditWebinars. Rate limit group: Heavy.
+Update Webinar. Updates a Webinar. The payload may contain just changed fields of a Webinar resource (it is a partial update): host cannot be changed, and host user information cannot be updated; only the settings which are not mandated at account level or are unlocked can be changed; in order to reset a webinar password it should be passed as an empty string; "registrationStatus" cannot be changed. It can remove the webinar password and open attendance (`attendeeAuthentication`) and recordings (`artifactsAccessAuthentication`) to people outside the account. App permission: EditWebinars. Rate limit group: Heavy.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
-await corsair.ringcentral.api.webinars.update({ webinarId: '98989898' });
+await corsair.ringcentral.api.webinars.update({
+	webinarId: '98989898',
+	title: 'All-Hands Webinar',
+	description: 'Quarterly All-hands event to present recent news about our company to employees',
+	settings: { postWebinarRedirectUri: 'https://www.acme.com/thankyou' },
+});
 ```
 
 **Input**

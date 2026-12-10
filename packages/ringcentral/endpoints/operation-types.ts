@@ -2168,7 +2168,19 @@ export type RingCentralHoursIntervalInput = {
 
 export type RingCentralIVRMenuActionsInfoInput = {
 	/** Key. The following values are supported: numeric: '1' to '9' Star Hash NoInput */
-	input?: string;
+	input?:
+		| '1'
+		| '2'
+		| '3'
+		| '4'
+		| '5'
+		| '6'
+		| '7'
+		| '8'
+		| '9'
+		| 'Star'
+		| 'Hash'
+		| 'NoInput';
 	/** Internal identifier of an answering rule */
 	action?:
 		| 'Connect'
@@ -4582,11 +4594,6 @@ export type RingCentralBrandInfo = {
 	homeCountry?: RingCentralCountryInfoShortModel | null;
 };
 
-export type RingCentralBridgeDiscovery = {
-	/** URI that can be used to join to the meeting. It contains password parameter only if the request was done by bridge owner, his delegate or any user who has the Super Admin privilege. */
-	web?: string | null;
-};
-
 export type RingCentralBridgeJoinPreferences = {
 	/** Specifies if audio is muted for meeting participants (in the preset after joining) */
 	audioMuted?: boolean | null;
@@ -4646,7 +4653,6 @@ export type RingCentralBridgeResponse = {
 	pins?: RingCentralBridgePinsWithAliases | null;
 	security?: RingCentralBridgeResponseSecurity | null;
 	preferences?: RingCentralBridgePreferences | null;
-	discovery?: RingCentralBridgeDiscovery | null;
 };
 
 export type RingCentralBridgeResponseSecurity = {
@@ -5398,8 +5404,8 @@ export type RingCentralCallsTimers = {
 	callsByType?: RingCentralCallsByType | null;
 };
 
-/** Recording information */
-export type RingCentralCloudRecording = {
+/** Recording information, without the links that open the file (`url`, `mediaLink`) */
+export type RingCentralCloudRecordingOutput = {
 	/** Call id */
 	id?: string | null;
 	/** Short bridge id */
@@ -5411,18 +5417,14 @@ export type RingCentralCloudRecording = {
 	/** Meeting name */
 	displayName?: string | null;
 	hostInfo?: RingCentralHost | null;
-	/** Link to the recording file. Not used anymore by Web team */
-	mediaLink?: string | null;
-	/** Encrypted link to the recording file */
-	url?: string | null;
 	/** Date after which recording will be deleted */
 	expiresIn?: string | null;
 };
 
-/** Recordings page */
-export type RingCentralCloudRecordings = {
+/** Recordings page, without the recording links */
+export type RingCentralCloudRecordingsOutput = {
 	/** Recordings array */
-	recordings?: Array<RingCentralCloudRecording> | null;
+	recordings?: Array<RingCentralCloudRecordingOutput> | null;
 	paging?: RingCentralPaging | null;
 };
 
@@ -7338,8 +7340,6 @@ export type RingCentralGetConferencingInfoResponse = {
 	uri?: string | null;
 	/** Determines if host user allows conference participants to join before the host */
 	allowJoinBeforeHost?: boolean | null;
-	/** Access code for a host user */
-	hostCode?: string | null;
 	/** Internal parameter specifying a conferencing engine */
 	mode?: string | null;
 	/** Access code for any participant */
@@ -8058,13 +8058,6 @@ export type RingCentralInviteeContactModel = RingCentralRcwBaseContactModel & {
 	jobTitle?: string | null;
 };
 
-export type RingCentralInviteeGeneratedModel = {
-	/** Personalized join link for the Invitee */
-	joinUri?: string | null;
-	/** Phone (PSTN) participant code */
-	phoneParticipantCode?: string | null;
-};
-
 export type RingCentralInviteeListResource = {
 	records?: Array<RingCentralInviteeModel> | null;
 	paging?: RingCentralRcwPagingModel | null;
@@ -8077,8 +8070,7 @@ export type RingCentralInviteeModel = RingCentralParticipantBaseModel & {
 	joined?: boolean | null;
 };
 
-export type RingCentralInviteeResource = RingCentralInviteeBaseModel &
-	RingCentralInviteeGeneratedModel;
+export type RingCentralInviteeResource = RingCentralInviteeBaseModel;
 
 export type RingCentralInviteeSettingsModel = {
 	type?: RingCentralRcwInviteeTypeEnum | null;
@@ -8305,8 +8297,6 @@ export type RingCentralMeeting = {
 	participants?: Array<RingCentralParticipant> | null;
 	/** Recording information */
 	recordings?: Array<RingCentralRecording> | null;
-	/** Chat location */
-	chatUrl?: string | null;
 };
 
 /** Meetings page */
@@ -9668,9 +9658,7 @@ export type RingCentralRecordingDownloadModel = {
 };
 
 export type RingCentralRecordingExtendedModel =
-	RingCentralRcwResourceBaseModel &
-		RingCentralRecordingBaseModel &
-		RingCentralRecordingSharingModel;
+	RingCentralRcwResourceBaseModel & RingCentralRecordingBaseModel;
 
 export type RingCentralRecordingInfo = {
 	/** Internal identifier of a recording resource */
@@ -9701,11 +9689,6 @@ export type RingCentralRecordingSharedLinkExpiryModel = string | null;
 
 /** Indicates if Host or Admin has shared a recording. Can be set to true only then recording status is 'Available'. */
 export type RingCentralRecordingSharedStatusModel = boolean;
-
-export type RingCentralRecordingSharingModel = {
-	/** Shared URI of the recording. If a password was required to join a webinar, the URI should contain the password encoded */
-	recordingSharedUri?: string | null;
-};
 
 /** Recording status */
 export type RingCentralRecordingStatusModel = string;
@@ -9820,10 +9803,6 @@ export type RingCentralRegistrantListResource = {
 export type RingCentralRegistrantMinimalModel =
 	RingCentralRcwBaseContactModel & {
 		email?: RingCentralRcwEmailModel | null;
-		/** The personalized URI for this registrant to join the Webinar */
-		joinUri?: string | null;
-		/** The personalized URI for this registrant to cancel the registration */
-		cancellationUri?: string | null;
 		/** Indicates if the registrant was registered to on-demand webinar */
 		registeredPostWebinar?: boolean | null;
 	};
@@ -11288,8 +11267,14 @@ export type RingCentralTMWebhookInfo = {
 	status?: string | null;
 };
 
-export type RingCentralTMWebhookList = {
-	records?: Array<RingCentralTMWebhookInfo> | null;
+/** A webhook without its public post link (`uri`) */
+export type RingCentralTMWebhookInfoOutput = Omit<
+	RingCentralTMWebhookInfo,
+	'uri'
+>;
+
+export type RingCentralTMWebhookListOutput = {
+	records?: Array<RingCentralTMWebhookInfoOutput> | null;
 };
 
 /** Information on account target service plan */
@@ -11766,8 +11751,6 @@ export type RingCentralWcsSessionBaseModel = {
 	/** User-friendly description of the Session. Can be left blank - then Webinar title should be used for presentation. */
 	description?: string | null;
 	status?: RingCentralWcsSessionStatusModel | null;
-	/** The URI to join the webinar as a host */
-	hostJoinUri?: string | null;
 };
 
 export type RingCentralWcsSessionGeneratedModel = {
@@ -17184,7 +17167,7 @@ export type RingCentralOperationOutputs = {
 	'favoriteContacts.replace': RingCentralFavoriteContactList;
 	'fax.listCoverPages': RingCentralListFaxCoverPagesResponse;
 	'fax.send': RingCentralFaxResponse;
-	'files.upload': RingCentralTMAddFileRequest;
+	'files.upload': RingCentralTMAddFileRequest[];
 	'forwardingNumbers.create': RingCentralForwardingNumberInfo;
 	'forwardingNumbers.delete': {
 		/** RingCentral accepted the call; it answered with no body. */
@@ -17214,9 +17197,9 @@ export type RingCentralOperationOutputs = {
 		/** RingCentral accepted the call; it answered with no body. */
 		success: true;
 	};
-	'incomingWebhooks.get': RingCentralTMWebhookList;
-	'incomingWebhooks.list': RingCentralTMWebhookList;
-	'incomingWebhooks.listForGroup': RingCentralTMWebhookList;
+	'incomingWebhooks.get': RingCentralTMWebhookListOutput;
+	'incomingWebhooks.list': RingCentralTMWebhookListOutput;
+	'incomingWebhooks.listForGroup': RingCentralTMWebhookListOutput;
 	'incomingWebhooks.suspend': {
 		/** RingCentral accepted the call; it answered with no body. */
 		success: true;
@@ -17545,8 +17528,8 @@ export type RingCentralOperationOutputs = {
 	'videoDelegators.list': RingCentralDelegatorsListResult;
 	'videoMeetings.get': RingCentralMeeting;
 	'videoMeetings.list': RingCentralMeetingPage;
-	'videoRecordings.list': RingCentralCloudRecordings;
-	'videoRecordings.listCompany': RingCentralCloudRecordings;
+	'videoRecordings.list': RingCentralCloudRecordingsOutput;
+	'videoRecordings.listCompany': RingCentralCloudRecordingsOutput;
 	'webinarHistory.getInvitee': RingCentralInviteeModel;
 	'webinarHistory.getOwnParticipation': RingCentralParticipantReducedModel;
 	'webinarHistory.getSession': RingCentralSessionResource;
