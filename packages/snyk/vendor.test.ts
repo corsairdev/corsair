@@ -257,6 +257,23 @@ describe('Snyk REST (JSON:API, pinned version)', () => {
 		expect(fetch).not.toHaveBeenCalled();
 	});
 
+	it("keeps zod's reason in a local validation error, never the value (projects.update)", async () => {
+		const error = await createSnykOperation('projects.update')(ctx(), {
+			org_id: ORG,
+			project_id: PROJECT,
+			data: {
+				id: PROJECT,
+				type: 'project',
+				attributes: { business_criticality: 'payments-critical' },
+				relationships: {},
+			},
+		} as never).catch((e: unknown) => e);
+		expect(String(error)).toContain(
+			'data.attributes.business_criticality: Invalid input: expected array, received string',
+		);
+		expect(String(error)).not.toContain('payments-critical');
+	});
+
 	it('pins a beta route to the beta version', async () => {
 		const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
 			answer(200, {

@@ -69,7 +69,7 @@ export function describeIssues(
 									}`
 								: ''
 						}`
-					: (issue.code ?? 'invalid value').replaceAll('_', ' ');
+					: issue.message;
 			return `${where}: ${message}`;
 		})
 		.join('; ');
