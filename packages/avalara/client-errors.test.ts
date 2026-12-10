@@ -221,3 +221,23 @@ describe('empty sent values (Y91)', () => {
 		expect(error.message).not.toContain('[REDACTED]');
 	});
 });
+
+describe('path values (Y81)', () => {
+	it('keep short codes that are not ids, and drop an id', () => {
+		const error = withoutRequestData(
+			failed(
+				{
+					method: 'GET',
+					url: '/api/v2/companies/{companyId}/contacts',
+					path: { country: 'US', region: 'CA', id: 'q7' },
+				},
+				{ message: 'No tax region CA in US for record q7.' },
+			),
+			'key-7d1e9c',
+			'https://rest.avatax.com',
+		);
+		expect(error.message).toContain(
+			'No tax region CA in US for record [REDACTED].',
+		);
+	});
+});
