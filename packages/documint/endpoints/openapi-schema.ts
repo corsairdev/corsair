@@ -372,9 +372,13 @@ function schemaFromOpenApi(
 			isRecord(value.additionalProperties)
 		) {
 			// A map (metadata by key): check the values, keep any key.
+			const entry = schemaFromOpenApi(value.additionalProperties, mode, cache);
+			// JavaScript omits undefined object properties when sending JSON.
+			const optionalMergeValue =
+				value.additionalProperties.$ref === 'MergeJsonValue';
 			schema = z.record(
 				z.string(),
-				schemaFromOpenApi(value.additionalProperties, mode, cache),
+				optionalMergeValue ? entry.optional() : entry,
 			);
 		} else {
 			const shape: Record<string, z.ZodType> = {};

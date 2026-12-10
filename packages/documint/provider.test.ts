@@ -151,3 +151,16 @@ it('preserves the HTTP status when a validation path contains a malformed segmen
 		message: expect.stringContaining('data.1: Invalid field'),
 	});
 });
+
+it('omits undefined properties in nested objects when serializing merge data', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(examples['documents.create']));
+	await accountApi().documents.create({
+		id: templateId,
+		data: { customer: { name: 'Sample', notes: undefined } },
+	});
+	expect(JSON.parse(String(fetch.mock.calls[0]?.[1]?.body))).toEqual({
+		customer: { name: 'Sample' },
+	});
+});
