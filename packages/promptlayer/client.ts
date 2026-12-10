@@ -68,13 +68,11 @@ export type PromptLayerRequest = {
 	pathParameters?: Record<string, string>;
 	// `unknown` because query values are validated scalars or lists.
 	query?: Record<string, unknown>;
-	headers?: Record<string, string>;
 	/** A JSON value. */
 	// `unknown` because a JSON body is any validated value (an object or a list).
 	body?: unknown;
 	/** `binary`: the success comes back as `{ bytes, contentType }`. */
 	responseType?: 'binary';
-	timeoutMs?: number;
 	/** Do not wait out the documented server quota window. */
 	singleAttempt?: boolean;
 };
@@ -107,14 +105,14 @@ export function baseUrlOf(ctx: PromptLayerCallContext): string {
 	return configured.replace(/\/+$/, '');
 }
 
-function configFor(base: string, key: string, timeoutMs?: number) {
+function configFor(base: string, key: string) {
 	return {
 		BASE: base,
 		VERSION: '1',
 		WITH_CREDENTIALS: false,
 		CREDENTIALS: 'omit',
 		ENCODE_PATH: encodePromptLayerPathValue,
-		TIMEOUT: Math.ceil(timeoutMs ?? PROMPTLAYER_DEFAULT_TIMEOUT_MS),
+		TIMEOUT: PROMPTLAYER_DEFAULT_TIMEOUT_MS,
 		HEADERS: {
 			Accept: 'application/json',
 			'X-API-Key': `${key}`,
@@ -151,13 +149,12 @@ export async function makePromptLayerRequest(
 		throw new AuthMissingError('promptlayer', 'api_key');
 	}
 	const base = baseUrlOf(ctx);
-	const config = configFor(base, ctx.key, options.timeoutMs);
+	const config = configFor(base, ctx.key);
 	const requestOptions: ApiRequestOptions = {
 		method: options.method,
 		url: options.path,
 		path: options.pathParameters,
 		query: options.query,
-		headers: options.headers,
 		body: options.body,
 		mediaType: mediaTypeFor(options),
 		...(options.responseType ? { responseType: options.responseType } : {}),

@@ -51,6 +51,7 @@ export const promptlayerEndpointsNested = {
 		log: op('requests.log'),
 		queryAnalytics: op('requests.queryAnalytics'),
 		search: op('requests.search'),
+		trackGroup: op('requests.trackGroup'),
 		trackMetadata: op('requests.trackMetadata'),
 		trackPrompt: op('requests.trackPrompt'),
 		trackScore: op('requests.trackScore'),
@@ -229,6 +230,7 @@ export const promptlayerEndpointSchemas = {
 	'requests.log': promptlayerSchemaEntry('requests.log'),
 	'requests.queryAnalytics': promptlayerSchemaEntry('requests.queryAnalytics'),
 	'requests.search': promptlayerSchemaEntry('requests.search'),
+	'requests.trackGroup': promptlayerSchemaEntry('requests.trackGroup'),
 	'requests.trackMetadata': promptlayerSchemaEntry('requests.trackMetadata'),
 	'requests.trackPrompt': promptlayerSchemaEntry('requests.trackPrompt'),
 	'requests.trackScore': promptlayerSchemaEntry('requests.trackScore'),
@@ -441,7 +443,7 @@ export const promptlayerEndpointMeta = {
 	'prompts.publish': {
 		riskLevel: 'destructive',
 		description:
-			'Publish Prompt Template allows you to programmatically create a new version of a prompt template and make it available for use in the application.',
+			'Programmatically create a new version of a prompt template and make it available for use in the application.',
 	},
 	'prompts.updateVersion': {
 		riskLevel: 'destructive',
@@ -469,7 +471,7 @@ export const promptlayerEndpointMeta = {
 			'Get autocomplete suggestions for request log fields. Use this endpoint to power search UIs, discover values in your logs, or scope suggestions with the same filters used by request-log search.',
 	},
 	'requests.log': {
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			"Log a request made outside of PromptLayer's managed run APIs. Use this endpoint for custom providers, background jobs, or direct LLM client calls that you still want to inspect, search, score, and replay in PromptLayer.",
 	},
@@ -483,6 +485,10 @@ export const promptlayerEndpointMeta = {
 		description:
 			'Search logged requests using structured filters, free-text search, sorting, and pagination. This endpoint is useful for analytics, debugging, data export, and custom dashboards.',
 	},
+	'requests.trackGroup': {
+		riskLevel: 'write',
+		description: 'Associate an existing request log with a PromptLayer group.',
+	},
 	'requests.trackMetadata': {
 		riskLevel: 'write',
 		description:
@@ -495,8 +501,7 @@ export const promptlayerEndpointMeta = {
 	},
 	'requests.trackScore': {
 		riskLevel: 'write',
-		description:
-			'Track score allows you to associate a score 0-100 with each request.',
+		description: 'Associate a score from 0 to 100 with a request log.',
 	},
 	'scorecardCalculations.get': {
 		riskLevel: 'read',
@@ -608,7 +613,7 @@ export const promptlayerEndpointMeta = {
 			'List active recalculation operations and cell status counts for a Table sheet.',
 	},
 	'sheetRows.append': {
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Append one or more rows to a sheet. Text column values can be set immediately; non-text column cells are created with `stale` status and must be triggered via a recalculation.',
 	},
@@ -649,7 +654,7 @@ export const promptlayerEndpointMeta = {
 		description: 'Retrieve score-history points across Table sheet versions.',
 	},
 	'sheets.create': {
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Create a new sheet in a table. Omit source to create a blank sheet with a default Column A scaffold (returns 201), or import data from a file (CSV or JSON, base64-encoded) or from request log history (returns 202).',
 	},
@@ -687,7 +692,7 @@ export const promptlayerEndpointMeta = {
 			'List all external ID mappings attached to a skill collection.',
 	},
 	'skillCollections.create': {
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description: 'Create a new skill collection from JSON file entries.',
 	},
 	'skillCollections.get': {
@@ -800,19 +805,19 @@ export const promptlayerEndpointMeta = {
 			'Retrieve all spans for a trace ID. Each span includes its metadata and, when the span generated a request log, the associated `request_log_id`.',
 	},
 	'traces.ingestOtlp': {
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			"Ingest OpenTelemetry traces through PromptLayer's OTLP/HTTP endpoint.",
 	},
 	'traces.ingestSpans': {
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Create multiple observability spans in one request, optionally creating a request log alongside each span. Use this endpoint when ingesting telemetry data that is not already sent through OTLP.',
 	},
 	'traces.queryAnalytics': {
 		riskLevel: 'read',
 		description:
-			'Run custom aggregations over your traces. Same chart engine as Request Analytics — Custom Queries (https://docs.promptlayer.com/reference/request-analytics-custom-analytics.md), but each query aggregates at one of two levels:.',
+			'Run custom aggregations over your traces. Same chart engine as Request Analytics — Custom Queries (https://docs.promptlayer.com/reference/request-analytics-custom-analytics.md), but each query aggregates across the requested traces.',
 	},
 	'workflowExternalIds.attach': {
 		riskLevel: 'write',
@@ -844,7 +849,7 @@ export const promptlayerEndpointMeta = {
 	},
 	'workflows.list': {
 		riskLevel: 'read',
-		description: 'Get a list of all workflows in the system.',
+		description: 'Get a list of all workflows.',
 	},
 	'workflows.listLabels': {
 		riskLevel: 'read',

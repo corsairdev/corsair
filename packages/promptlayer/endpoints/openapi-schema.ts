@@ -1,4 +1,3 @@
-import { FileInputSchema } from 'corsair/http';
 import { z } from 'zod';
 import type {
 	PromptLayerOpenApiSchema,
@@ -25,11 +24,6 @@ function isRecord(value: unknown): value is OpenApiDocument {
  * array, object) are still checked.
  */
 type SchemaMode = 'request' | 'response';
-
-/** A file field: a public URL, `{ url }`, `{ base64 }`, or (in TypeScript) a Blob. */
-export const PromptLayerFileInputSchema = z
-	.union([FileInputSchema, z.instanceof(Blob)])
-	.describe(FileInputSchema.description ?? 'A file');
 
 function unionOf(options: z.ZodType[]): z.ZodType {
 	const [first, second, ...rest] = options;
@@ -274,9 +268,7 @@ function schemaFromOpenApi(
 	}
 
 	let schema: z.ZodType;
-	if (value.format === 'binary') {
-		schema = strict ? PromptLayerFileInputSchema : z.string();
-	} else if ('const' in value) {
+	if ('const' in value) {
 		schema = strict
 			? z.literal(value.const as string | number | boolean)
 			: openScalarSchema(type, [value.const]);
@@ -466,7 +458,7 @@ function buildInputSchema(
 	operation: PromptLayerOperationDefinition,
 ): z.ZodType {
 	const schema = schemaFromOpenApi(operation.input, 'request', new Map());
-	// With no body every field is a path, query or header parameter, so an
+	// With no body every field is a path or query parameter, so an
 	// unknown key can only be a mistake (it would be dropped silently).
 	return operation.request === 'none' && schema instanceof z.ZodObject
 		? schema.strict()
@@ -543,9 +535,8 @@ export const promptlayerInputSchemas = lazyRecord(getPromptLayerInputSchema);
 export const promptlayerOutputSchemas = lazyRecord(getPromptLayerOutputSchema);
 
 /**
- * - `path`, `query`, `header`: the named parameter.
+ * - `path` and `query`: the named parameter.
  * - `body`: one field of the JSON body (the default).
- * - `rawBody`: the whole body (a JSON array or a file the route takes as-is).
  */
 export type PromptLayerFieldLocation = 'path' | 'query' | 'body';
 

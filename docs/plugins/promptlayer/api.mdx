@@ -8,7 +8,7 @@ description: "API reference for the PromptLayer plugin in Corsair: every `prompt
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
-PromptLayer has 114 operations, too many for one page, so each resource has its own page. The tables below list every operation and link to its reference.
+PromptLayer has 115 operations, too many for one page, so each resource has its own page. The tables below list every operation and link to its reference.
 
 ## Folder Entities
 
@@ -71,7 +71,7 @@ Reference: [Prompts](/plugins/promptlayer/api/prompts)
 | [`prompts.getRaw`](/plugins/promptlayer/api/prompts#getraw) | `read` | Retrieve raw prompt template data without applying input variables. |
 | [`prompts.list`](/plugins/promptlayer/api/prompts#list) | `read` | Get a paginated list of all prompt templates in your workspace. |
 | [`prompts.listSnippetUsage`](/plugins/promptlayer/api/prompts#listsnippetusage) | `read` | Get all prompts that use a given snippet (prompt template). |
-| [`prompts.publish`](/plugins/promptlayer/api/prompts#publish) | `destructive` | Publish Prompt Template allows you to programmatically create a new version of a prompt template and make it available for use in the… |
+| [`prompts.publish`](/plugins/promptlayer/api/prompts#publish) | `destructive` | Programmatically create a new version of a prompt template and make it available for use in the application. |
 | [`prompts.updateVersion`](/plugins/promptlayer/api/prompts#updateversion) | `destructive` | Partially update a prompt template by creating a new version from an existing base version. |
 | [`prompts.upsertByExternalId`](/plugins/promptlayer/api/prompts#upsertbyexternalid) | `destructive` | Publish a prompt template by a customer-defined external ID. |
 
@@ -84,12 +84,13 @@ Reference: [Requests](/plugins/promptlayer/api/requests)
 | [`requests.analyze`](/plugins/promptlayer/api/requests#analyze) | `read` | Get aggregated analytics for request logs using the same filter syntax as Search Request Logs… |
 | [`requests.get`](/plugins/promptlayer/api/requests#get) | `read` | Retrieve the full payload of a logged request by ID. |
 | [`requests.listSuggestions`](/plugins/promptlayer/api/requests#listsuggestions) | `read` | Get autocomplete suggestions for request log fields. |
-| [`requests.log`](/plugins/promptlayer/api/requests#log) | `destructive` | Log a request made outside of PromptLayer's managed run APIs. |
+| [`requests.log`](/plugins/promptlayer/api/requests#log) | `write` | Log a request made outside of PromptLayer's managed run APIs. |
 | [`requests.queryAnalytics`](/plugins/promptlayer/api/requests#queryanalytics) | `read` | Run custom aggregations over your request logs. |
 | [`requests.search`](/plugins/promptlayer/api/requests#search) | `read` | Search logged requests using structured filters, free-text search, sorting, and pagination. |
+| [`requests.trackGroup`](/plugins/promptlayer/api/requests#trackgroup) | `write` | Associate an existing request log with a PromptLayer group. |
 | [`requests.trackMetadata`](/plugins/promptlayer/api/requests#trackmetadata) | `write` | Associate metadata with an existing request log. |
 | [`requests.trackPrompt`](/plugins/promptlayer/api/requests#trackprompt) | `write` | Associate a prompt template with an existing request log. |
-| [`requests.trackScore`](/plugins/promptlayer/api/requests#trackscore) | `write` | Track score allows you to associate a score 0-100 with each request. |
+| [`requests.trackScore`](/plugins/promptlayer/api/requests#trackscore) | `write` | Associate a score from 0 to 100 with a request log. |
 
 ## Scorecard Calculations
 
@@ -170,7 +171,7 @@ Reference: [Sheet Rows](/plugins/promptlayer/api/sheet-rows)
 
 | Operation | Risk | Summary |
 |-----------|------|---------|
-| [`sheetRows.append`](/plugins/promptlayer/api/sheet-rows#append) | `destructive` | Append one or more rows to a sheet. |
+| [`sheetRows.append`](/plugins/promptlayer/api/sheet-rows#append) | `write` | Append one or more rows to a sheet. |
 | [`sheetRows.list`](/plugins/promptlayer/api/sheet-rows#list) | `read` | List rows in a sheet, each containing a map of column_id to cell. |
 
 ## Sheets
@@ -179,7 +180,7 @@ Reference: [Sheets](/plugins/promptlayer/api/sheets)
 
 | Operation | Risk | Summary |
 |-----------|------|---------|
-| [`sheets.create`](/plugins/promptlayer/api/sheets#create) | `destructive` | Create a new sheet in a table. |
+| [`sheets.create`](/plugins/promptlayer/api/sheets#create) | `write` | Create a new sheet in a table. |
 | [`sheets.delete`](/plugins/promptlayer/api/sheets#delete) | `destructive` | Delete a sheet. |
 | [`sheets.get`](/plugins/promptlayer/api/sheets#get) | `read` | Get a sheet by ID, including its position and saved version count. |
 | [`sheets.list`](/plugins/promptlayer/api/sheets#list) | `read` | List all sheets in a table, ordered by their index. |
@@ -222,7 +223,7 @@ Reference: [Skill Collections](/plugins/promptlayer/api/skill-collections)
 
 | Operation | Risk | Summary |
 |-----------|------|---------|
-| [`skillCollections.create`](/plugins/promptlayer/api/skill-collections#create) | `destructive` | Create a new skill collection from JSON file entries. |
+| [`skillCollections.create`](/plugins/promptlayer/api/skill-collections#create) | `write` | Create a new skill collection from JSON file entries. |
 | [`skillCollections.get`](/plugins/promptlayer/api/skill-collections#get) | `read` | Fetch a skill collection by UUID, collection name, or root path. |
 | [`skillCollections.list`](/plugins/promptlayer/api/skill-collections#list) | `read` | Retrieve all non-deleted skill collections available in the authenticated workspace. |
 | [`skillCollections.saveVersion`](/plugins/promptlayer/api/skill-collections#saveversion) | `destructive` | Create a new saved version of a skill collection. |
@@ -281,8 +282,8 @@ Reference: [Traces](/plugins/promptlayer/api/traces)
 |-----------|------|---------|
 | [`traces.close`](/plugins/promptlayer/api/traces#close) | `destructive` | Marks a trace as closed, preventing any further span ingestion for that trace. |
 | [`traces.get`](/plugins/promptlayer/api/traces#get) | `read` | Retrieve all spans for a trace ID. |
-| [`traces.ingestOtlp`](/plugins/promptlayer/api/traces#ingestotlp) | `destructive` | Ingest OpenTelemetry traces through PromptLayer's OTLP/HTTP endpoint. |
-| [`traces.ingestSpans`](/plugins/promptlayer/api/traces#ingestspans) | `destructive` | Create multiple observability spans in one request, optionally creating a request log alongside each span. |
+| [`traces.ingestOtlp`](/plugins/promptlayer/api/traces#ingestotlp) | `write` | Ingest OpenTelemetry traces through PromptLayer's OTLP/HTTP endpoint. |
+| [`traces.ingestSpans`](/plugins/promptlayer/api/traces#ingestspans) | `write` | Create multiple observability spans in one request, optionally creating a request log alongside each span. |
 | [`traces.queryAnalytics`](/plugins/promptlayer/api/traces#queryanalytics) | `read` | Run custom aggregations over your traces. |
 
 ## Workflow External Ids
@@ -311,7 +312,7 @@ Reference: [Workflows](/plugins/promptlayer/api/workflows)
 |-----------|------|---------|
 | [`workflows.create`](/plugins/promptlayer/api/workflows#create) | `destructive` | Create a new Workflow or create a new version of an existing Workflow programmatically. |
 | [`workflows.get`](/plugins/promptlayer/api/workflows#get) | `read` | Retrieve a workflow by ID or name, including full node configuration, edges, and version details. |
-| [`workflows.list`](/plugins/promptlayer/api/workflows#list) | `read` | Get a list of all workflows in the system. |
+| [`workflows.list`](/plugins/promptlayer/api/workflows#list) | `read` | Get a list of all workflows. |
 | [`workflows.listLabels`](/plugins/promptlayer/api/workflows#listlabels) | `read` | List all release labels for a workflow. |
 | [`workflows.run`](/plugins/promptlayer/api/workflows#run) | `destructive` | Initiate an execution of a Workflow by name. |
 | [`workflows.update`](/plugins/promptlayer/api/workflows#update) | `destructive` | Partially update a Workflow by creating a new version from an existing base version. |

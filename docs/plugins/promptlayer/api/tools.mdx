@@ -131,8 +131,20 @@ Create a new immutable version of an existing tool. Use this to update the schem
 
 ```ts
 await corsair.promptlayer.api.tools.createVersion({
-	identifier: 'support-reply',
-	tool_definition: {},
+	identifier: 'tier-lookup',
+	tool_definition: {
+		type: 'function',
+		function: {
+			name: 'get_customer_tier',
+			parameters: {
+				type: 'object',
+				properties: {
+					customer_id: { type: 'string' },
+				},
+				required: ['customer_id'],
+			},
+		},
+	},
 });
 ```
 
@@ -198,7 +210,7 @@ Retrieve a tool from the Tool Registry by ID or name. Optionally resolve a speci
 **Risk:** `read`
 
 ```ts
-await corsair.promptlayer.api.tools.get({ identifier: 'support-reply' });
+await corsair.promptlayer.api.tools.get({ identifier: 'tier-lookup' });
 ```
 
 **Input**
@@ -313,7 +325,7 @@ Run a tool's execution body (https://docs.promptlayer.com/features/tool-registry
 **Risk:** `destructive`
 
 ```ts
-await corsair.promptlayer.api.tools.testExecute({ identifier: 'support-reply' });
+await corsair.promptlayer.api.tools.testExecute({ identifier: 'tier-lookup' });
 ```
 
 **Input**

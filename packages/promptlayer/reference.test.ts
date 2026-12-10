@@ -1,6 +1,7 @@
 import { createCorsair } from 'corsair/core';
+import { promptlayerEndpointsNested } from './endpoints/catalog';
 import { errorHandlers } from './error-handlers';
-import type { PromptLayerOperationId } from './index';
+import type { PromptLayerContext, PromptLayerOperationId } from './index';
 import { getPromptLayerOutputSchema, promptlayer } from './index';
 import examples from './response-examples.json';
 
@@ -190,3 +191,143 @@ it.each(responseExamples)(
 		});
 	},
 );
+
+it('rejects misspelled fields on top-level and nested request objects', async () => {
+	const fetch = jest.spyOn(globalThis, 'fetch');
+	const badTable = { title: 'Regression suite', titel: 'Typo' };
+	const badWorkflow = {
+		nodes: [
+			{
+				name: 'External Validator',
+				node_type: 'ENDPOINT',
+				is_output_node: true,
+				dependencies: [],
+				configuration: { url: 'https://api.example.com/validate' },
+				bogus: true,
+			},
+		],
+	};
+	await expect(api().tables.create(badTable)).rejects.toThrow('unknown field');
+	await expect(api().workflows.create(badWorkflow)).rejects.toThrow(
+		'nodes.0: 1 unknown field',
+	);
+	expect(fetch).not.toHaveBeenCalled();
+});
+
+it('masks stored ENDPOINT and MCP authorization on reads and writes', async () => {
+	const configuration = {
+		url: 'https://api.example.com/validate',
+		headers: { Authorization: 'Bearer token123' },
+	};
+	const node = {
+		name: 'External Validator',
+		node_type: 'ENDPOINT',
+		is_output_node: true,
+		dependencies: [],
+		configuration,
+	};
+	const column = {
+		title: 'External Validator',
+		type: 'ENDPOINT',
+		config: configuration,
+	};
+	const tool = {
+		type: 'mcp',
+		config: {
+			headers: { Authorization: 'Bearer token123' },
+			authorization: 'Bearer token123',
+			authorization_token: 'token123',
+		},
+	};
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(response({ nodes: [node] }))
+		.mockResolvedValueOnce(response({ data: [column] }))
+		.mockResolvedValueOnce(response({ success: true, column }))
+		.mockResolvedValueOnce(response({ nodes: [node] }))
+		.mockResolvedValueOnce(response({ prompt_template: { tools: [tool] } }));
+	const client = api();
+	const ids = {
+		table_id: 'f2c10645-bc08-4e15-9f43-88f05a27130c',
+		sheet_id: '0635ad75-4425-4170-9af7-6177d760c358',
+	};
+	const header = { Authorization: '***' };
+	await expect(
+		client.workflows.get({ workflow_id_or_name: 'my-workflow' }),
+	).resolves.toMatchObject({ nodes: [{ configuration: { headers: header } }] });
+	await expect(client.sheetColumns.list(ids)).resolves.toMatchObject({
+		data: [{ config: { headers: header } }],
+	});
+	await expect(
+		client.sheetColumns.create({
+			...ids,
+			title: 'External Validator',
+			type: 'ENDPOINT',
+		}),
+	).resolves.toMatchObject({ column: { config: { headers: header } } });
+	await expect(
+		client.workflows.create({ nodes: [node] }),
+	).resolves.toMatchObject({ nodes: [{ configuration: { headers: header } }] });
+	await expect(
+		client.prompts.get({ identifier: 'support-reply' }),
+	).resolves.toMatchObject({
+		prompt_template: {
+			tools: [
+				{
+					config: {
+						headers: header,
+						authorization: '***',
+						authorization_token: '***',
+					},
+				},
+			],
+		},
+	});
+});
+
+it('associates a request and group on the documented route', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ success: true, message: 'Group tracked successfully' }),
+		);
+	await expect(
+		api().requests.trackGroup({ request_id: 123, group_id: 456 }),
+	).resolves.toEqual({ success: true, message: 'Group tracked successfully' });
+	expect(fetch).toHaveBeenCalledWith(
+		'https://api.promptlayer.com/rest/track-group',
+		expect.objectContaining({
+			method: 'POST',
+			body: '{"request_id":123,"group_id":456}',
+		}),
+	);
+});
+
+it('fills a stored workspace ID for the account scope and refuses a missing workspace', async () => {
+	const account = (workspace: string | null) =>
+		({
+			tenantId: 'named-tenant',
+			key: 'named-account-key',
+			options: {},
+			keys: { get_workspace_id: async () => workspace },
+		}) as PromptLayerContext;
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ folder_id: 8 }))
+		.mockResolvedValueOnce(Response.json({ entities: [] }));
+	const { folders, folderEntities } = promptlayerEndpointsNested;
+	await folders.resolveId(account('14'), { path: 'My Folder.Subfolder' });
+	await folderEntities.list(account('14'), {});
+	expect(
+		fetch.mock.calls.map(([url]) =>
+			new URL(String(url)).searchParams.get('workspace_id'),
+		),
+	).toEqual(['14', '14']);
+	await expect(
+		folders.resolveId(account(null), { path: 'My Folder.Subfolder' }),
+	).rejects.toThrow('Supply workspace_id or store it');
+	await expect(folderEntities.list(account(null), {})).rejects.toThrow(
+		'Supply workspace_id or store it',
+	);
+	expect(fetch).toHaveBeenCalledTimes(2);
+});

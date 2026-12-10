@@ -12,7 +12,7 @@ import {
 import { PROMPTLAYER_OPERATION_IDS } from './endpoints/operation-types';
 
 const ids = promptlayerOperations.map((operation) => operation.id);
-const OPERATION_COUNT = 114;
+const OPERATION_COUNT = 115;
 
 describe('promptlayer-manifest.json', () => {
 	it('matches the manifest schema', () => {
@@ -73,8 +73,7 @@ describe('promptlayer-manifest.json', () => {
 				const wire = match[1];
 				const declared = Object.entries(properties).some(
 					([name, schema]) =>
-						schema['x-corsair-in'] === 'path' &&
-						(schema['x-corsair-name'] ?? name) === wire,
+						schema['x-corsair-in'] === 'path' && name === wire,
 				);
 				if (!declared) loose.push(`${operation.id}: {${wire}} undeclared`);
 			}

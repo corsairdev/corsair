@@ -16,6 +16,7 @@ import type {
 	PromptLayerOperationInputs,
 	PromptLayerOperationOutputs,
 } from './operation-types';
+import { maskPromptLayerConfiguration } from './sanitize';
 
 export type PromptLayerOperationEndpoint<Id extends PromptLayerOperationId> =
 	CorsairEndpoint<
@@ -185,6 +186,8 @@ export function createPromptLayerOperation<Id extends PromptLayerOperationId>(
 			);
 		}
 
-		return parsedOutput.data as PromptLayerOperationOutputs[Id];
+		return maskPromptLayerConfiguration(
+			parsedOutput.data,
+		) as PromptLayerOperationOutputs[Id];
 	};
 }

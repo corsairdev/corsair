@@ -42,6 +42,7 @@ export const PROMPTLAYER_OPERATION_IDS = [
 	'requests.log',
 	'requests.queryAnalytics',
 	'requests.search',
+	'requests.trackGroup',
 	'requests.trackMetadata',
 	'requests.trackPrompt',
 	'requests.trackScore',
@@ -3493,6 +3494,7 @@ export type PromptLayerOperationInputs = {
 		/** When true, includes the prompt template name in each result item. Defaults to false. */
 		include_prompt_name?: boolean | null;
 	};
+	'requests.trackGroup': { request_id: number; group_id: number };
 	'requests.trackMetadata': {
 		/** PromptLayer request ID to update. */
 		request_id: number | string;
@@ -4343,6 +4345,7 @@ export type PromptLayerOperationOutputs = {
 	'requests.log': PromptLayerLogRequestResponse;
 	'requests.queryAnalytics': PromptLayerRequestAnalyticsCustomAnalyticsResponse;
 	'requests.search': PromptLayerSearchRequestLogsResponse;
+	'requests.trackGroup': { success?: boolean | null; message?: string | null };
 	'requests.trackMetadata': PromptLayerTrackResponse;
 	'requests.trackPrompt': PromptLayerTrackResponse;
 	'requests.trackScore': {
