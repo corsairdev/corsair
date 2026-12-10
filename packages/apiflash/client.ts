@@ -63,7 +63,11 @@ function redact(message: string, secrets: readonly string[]): string {
 		message = message.replace(new RegExp(pattern, 'g'), '[REDACTED]');
 	}
 	return stripAccessKeys(message)
-		.replace(/[\w.+-]+@[\w.-]+\.[a-z]{2,}/gi, '[REDACTED]')
+		.replace(/[\w.+-]+@[\w.-]+\.[a-z]{2,}/gi, (address) =>
+			/^(?:support|help|contact)@apiflash[.]com$/i.test(address)
+				? address
+				: '[REDACTED]',
+		)
 		.replace(
 			/\+\d[\d ().-]{5,18}\d|\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}/g,
 			'[REDACTED]',
