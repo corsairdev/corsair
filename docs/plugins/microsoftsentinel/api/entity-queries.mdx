@@ -1,0 +1,357 @@
+---
+title: "Microsoft Sentinel API: Entity Queries"
+sidebarTitle: "Entity Queries"
+description: "Microsoft Sentinel API reference for Entity Queries: 4 `microsoftsentinel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Sentinel API reference](/plugins/microsoftsentinel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createOrUpdate
+
+`entityQueries.createOrUpdate`
+
+Creates or updates the entity query (preview).
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftsentinel.api.entityQueries.createOrUpdate({
+	etag: '"0300bf09-0000-0000-0000-5c37296e0000"',
+	kind: 'Activity',
+	properties: {
+		description: 'Account deleted on host',
+		content: 'On \'{{Computer}}\' the account \'{{TargetAccount}}\' was deleted by \'{{AddedBy}}\'',
+		enabled: true,
+		entitiesFilter: {
+			Host_OsFamily: ['Windows'],
+		},
+		inputEntityType: 'Host',
+		queryDefinitions: { query: 'let GetAccountActions = (v_Host_Name:string, v_Host_NTDomain:string, v_Host_DnsDomain:string, v_Host_AzureID:string, v_Host_OMSAgentID:string){\nSecurityEvent\n| where EventID in (4725, 4726, 4767, 4720, 4722, 4723, 4724)\n// parsing for Host to handle variety of conventions coming from data\n| extend Host_HostName = case(\nComputer has \'@\', tostring(split(Computer, \'@\')[0]),\nComputer has \'\\\\\', tostring(split(Computer, \'\\\\\')[1]),\nComputer has \'.\', tostring(split(Computer, \'.\')[0]),\nComputer\n)\n| extend Host_NTDomain = case(\nComputer has \'\\\\\', tostring(split(Computer, \'\\\\\')[0]), \nComputer has \'.\', tostring(split(Computer, \'.\')[-2]), \nComputer\n)\n| extend Host_DnsDomain = case(\nComputer has \'\\\\\', tostring(split(Computer, \'\\\\\')[0]), \nComputer has \'.\', strcat_array(array_slice(split(Computer,\'.\'),-2,-1),\'.\'), \nComputer\n)\n| where (Host_HostName =~ v_Host_Name and Host_NTDomain =~ v_Host_NTDomain) \nor (Host_HostName =~ v_Host_Name and Host_DnsDomain =~ v_Host_DnsDomain) \nor v_Host_AzureID =~ _ResourceId \nor v_Host_OMSAgentID == SourceComputerId\n| project TimeGenerated, EventID, Activity, Computer, TargetAccount, TargetUserName, TargetDomainName, TargetSid, SubjectUserName, SubjectUserSid, _ResourceId, SourceComputerId\n| extend AddedBy = SubjectUserName\n// Future support for Activities\n| extend timestamp = TimeGenerated, HostCustomEntity = Computer, AccountCustomEntity = TargetAccount\n};\nGetAccountActions(\'{{Host_HostName}}\', \'{{Host_NTDomain}}\', \'{{Host_DnsDomain}}\', \'{{Host_AzureID}}\', \'{{Host_OMSAgentID}}\')\n \n| where EventID == 4726 ' },
+		requiredInputFieldsSets: [['Host_HostName', 'Host_NTDomain'], ['Host_HostName', 'Host_DnsDomain'], ['Host_AzureID'], ['Host_OMSAgentID']],
+		templateName: null,
+		title: 'An account was deleted on this host',
+	},
+	entityQueryId: '07da3cc8-c8ad-4710-a44e-334cdcb7882b',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | No | The ID of the target subscription. The value must be an UUID. |
+| `resourceGroupName` | `string` | No | The name of the resource group. The name is case insensitive. |
+| `workspaceName` | `string` | No | The name of the workspace. |
+| `entityQueryId` | `string` | Yes | entity query ID |
+| `id` | `any` | No | Set by Sentinel; left out when sent. |
+| `name` | `any` | No | Set by Sentinel; left out when sent. |
+| `type` | `any` | No | Set by Sentinel; left out when sent. |
+| `systemData` | `any` | No | Set by Sentinel; left out when sent. |
+| `etag` | `string` | No | Etag of the azure resource |
+| `kind` | `Activity` | Yes | Which kind: Activity. |
+| `properties` | `object` | No | Describes activity entity query properties |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  title?: string,
+  content?: string,
+  description?: string,
+  queryDefinitions?: {
+    query?: string
+  },
+  inputEntityType?: Account | Host | File | AzureResource | CloudApplication | DNS | FileHash | IP | Malware | Process | RegistryKey | RegistryValue | SecurityGroup | URL | IoTDevice | SecurityAlert | HuntingBookmark | MailCluster | MailMessage | Mailbox | SubmissionMail | Nic,
+  requiredInputFieldsSets?: string[][],
+  entitiesFilter?: Record<string, string[]>,
+  templateName?: string | null,
+  enabled?: boolean,
+  createdTimeUtc?: any,
+  lastModifiedTimeUtc?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  systemData?: {
+    createdBy?: string | null,
+    createdByType?: string | null,
+    createdAt?: string | null,
+    lastModifiedBy?: string | null,
+    lastModifiedByType?: string | null,
+    lastModifiedAt?: string | null
+  } | null,
+  kind?: string | null,
+  properties?: {
+    title?: string | null,
+    content?: string | null,
+    description?: string | null,
+    queryDefinitions?: {
+      query?: string | null
+    } | null,
+    inputEntityType?: string | null,
+    requiredInputFieldsSets?: string[][] | null,
+    entitiesFilter?: Record<string, string[]> | null,
+    templateName?: string | null | null,
+    enabled?: boolean | null,
+    createdTimeUtc?: string | null,
+    lastModifiedTimeUtc?: string | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  systemData?: {
+    createdBy?: string | null,
+    createdByType?: string | null,
+    createdAt?: string | null,
+    lastModifiedBy?: string | null,
+    lastModifiedByType?: string | null,
+    lastModifiedAt?: string | null
+  } | null,
+  kind?: string | null,
+  properties?: {
+    dataSources?: string[] | null,
+    displayName?: string | null,
+    inputEntityType?: string | null,
+    inputFields?: string[] | null,
+    outputEntityTypes?: string[] | null,
+    queryTemplate?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`entityQueries.delete`
+
+Delete the entity query (preview).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftsentinel.api.entityQueries.delete({ entityQueryId: '07da3cc8-c8ad-4710-a44e-334cdcb7882b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | No | The ID of the target subscription. The value must be an UUID. |
+| `resourceGroupName` | `string` | No | The name of the resource group. The name is case insensitive. |
+| `workspaceName` | `string` | No | The name of the workspace. |
+| `entityQueryId` | `string` | Yes | entity query ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Sentinel accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`entityQueries.get`
+
+Gets an entity query (preview).
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftsentinel.api.entityQueries.get({ entityQueryId: '07da3cc8-c8ad-4710-a44e-334cdcb7882b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | No | The ID of the target subscription. The value must be an UUID. |
+| `resourceGroupName` | `string` | No | The name of the resource group. The name is case insensitive. |
+| `workspaceName` | `string` | No | The name of the workspace. |
+| `entityQueryId` | `string` | Yes | entity query ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  systemData?: {
+    createdBy?: string | null,
+    createdByType?: string | null,
+    createdAt?: string | null,
+    lastModifiedBy?: string | null,
+    lastModifiedByType?: string | null,
+    lastModifiedAt?: string | null
+  } | null,
+  kind?: string | null,
+  properties?: {
+    title?: string | null,
+    content?: string | null,
+    description?: string | null,
+    queryDefinitions?: {
+      query?: string | null
+    } | null,
+    inputEntityType?: string | null,
+    requiredInputFieldsSets?: string[][] | null,
+    entitiesFilter?: Record<string, string[]> | null,
+    templateName?: string | null | null,
+    enabled?: boolean | null,
+    createdTimeUtc?: string | null,
+    lastModifiedTimeUtc?: string | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  systemData?: {
+    createdBy?: string | null,
+    createdByType?: string | null,
+    createdAt?: string | null,
+    lastModifiedBy?: string | null,
+    lastModifiedByType?: string | null,
+    lastModifiedAt?: string | null
+  } | null,
+  kind?: string | null,
+  properties?: {
+    dataSources?: string[] | null,
+    displayName?: string | null,
+    inputEntityType?: string | null,
+    inputFields?: string[] | null,
+    outputEntityTypes?: string[] | null,
+    queryTemplate?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`entityQueries.list`
+
+Gets all entity queries (preview).
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftsentinel.api.entityQueries.list({ kind: 'Expansion' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | No | The ID of the target subscription. The value must be an UUID. |
+| `resourceGroupName` | `string` | No | The name of the resource group. The name is case insensitive. |
+| `workspaceName` | `string` | No | The name of the workspace. |
+| `kind` | `Activity \| Insight \| SecurityAlert \| Bookmark \| Expansion \| GuidedInsight \| Anomaly` | No | The entity query kind we want to fetch |
+| `nextLink` | `string` | No | The `nextLink` of the previous page, to read the next one. The link carries the previous call's filters; it must be this route on management.azure.com. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `object[] \| null` | No | The EntityQuery items on this page |
+| `nextLink` | `string \| null` | No | The link to the next page of items |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+(
+  {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    systemData?: {
+      createdBy?: string | null,
+      createdByType?: string | null,
+      createdAt?: string | null,
+      lastModifiedBy?: string | null,
+      lastModifiedByType?: string | null,
+      lastModifiedAt?: string | null
+    } | null,
+    kind?: string | null,
+    properties?: {
+      title?: string | null,
+      content?: string | null,
+      description?: string | null,
+      queryDefinitions?: {
+        query?: string | null
+      } | null,
+      inputEntityType?: string | null,
+      requiredInputFieldsSets?: string[][] | null,
+      entitiesFilter?: Record<string, string[]> | null,
+      templateName?: string | null | null,
+      enabled?: boolean | null,
+      createdTimeUtc?: string | null,
+      lastModifiedTimeUtc?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    systemData?: {
+      createdBy?: string | null,
+      createdByType?: string | null,
+      createdAt?: string | null,
+      lastModifiedBy?: string | null,
+      lastModifiedByType?: string | null,
+      lastModifiedAt?: string | null
+    } | null,
+    kind?: string | null,
+    properties?: {
+      dataSources?: string[] | null,
+      displayName?: string | null,
+      inputEntityType?: string | null,
+      inputFields?: string[] | null,
+      outputEntityTypes?: string[] | null,
+      queryTemplate?: string | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

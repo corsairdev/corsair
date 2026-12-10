@@ -625,6 +625,7 @@ export const BaseProviders = [
 	'microsoftentraid',
 	'microsoftintune',
 	'microsoftplanner',
+	'microsoftsentinel',
 	'microsofttodo',
 	'millionverifier',
 	'mindbody',
@@ -1722,6 +1723,7 @@ export const ProviderDisplayNames = {
 	microsoftentraid: 'Microsoft Entra ID',
 	microsoftintune: 'Microsoft Intune',
 	microsoftplanner: 'Microsoft Planner',
+	microsoftsentinel: 'Microsoft Sentinel',
 	microsofttodo: 'Microsoft To Do',
 	millionverifier: 'MillionVerifier',
 	mindbody: 'Mindbody',
@@ -2826,6 +2828,7 @@ export type AllProviders =
 	| 'microsoftentraid'
 	| 'microsoftintune'
 	| 'microsoftplanner'
+	| 'microsoftsentinel'
 	| 'microsofttodo'
 	| 'millionverifier'
 	| 'mindbody'

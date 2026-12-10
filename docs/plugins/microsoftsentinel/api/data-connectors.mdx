@@ -1,0 +1,1624 @@
+---
+title: "Microsoft Sentinel API: Data Connectors"
+sidebarTitle: "Data Connectors"
+description: "Microsoft Sentinel API reference for Data Connectors: 7 `microsoftsentinel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Sentinel API reference](/plugins/microsoftsentinel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## checkRequirements
+
+`dataConnectors.checkRequirements`
+
+Get requirements state for a data connector type (preview).
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftsentinel.api.dataConnectors.checkRequirements({
+	kind: 'AzureActiveDirectory',
+	properties: { tenantId: '2070ecc9-b4d5-4ae4-adaa-936fa1954fa8' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | No | The ID of the target subscription. The value must be an UUID. |
+| `resourceGroupName` | `string` | No | The name of the resource group. The name is case insensitive. |
+| `workspaceName` | `string` | No | The name of the workspace. |
+| `kind` | `AmazonWebServicesCloudTrail \| AmazonWebServicesS3 \| AzureActiveDirectory \| AzureAdvancedThreatProtection \| AzureSecurityCenter \| Dynamics365 \| IOT \| MicrosoftCloudAppSecurity \| MicrosoftDefenderAdvancedThreatProtection \| MicrosoftPurviewInformationProtection \| MicrosoftThreatIntelligence \| MicrosoftThreatProtection \| Office365Project \| OfficeATP \| OfficeIRM \| OfficePowerBI \| PurviewAudit \| ThreatIntelligence \| ThreatIntelligenceTaxii` | Yes | Which kind: AmazonWebServicesCloudTrail, AmazonWebServicesS3, AzureActiveDirectory, AzureAdvancedThreatProtection, AzureSecurityCenter, Dynamics365, IOT, MicrosoftCloudAppSecurity, MicrosoftDefenderAdvancedThreatProtection, MicrosoftPurviewInformationProtection, MicrosoftThreatIntelligence, MicrosoftThreatProtection, Office365Project, OfficeATP, OfficeIRM, OfficePowerBI, PurviewAudit, ThreatIntelligence, ThreatIntelligenceTaxii. |
+| `properties` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  tenantId: string
+} | {
+  tenantId: string
+} | {
+  subscriptionId?: string
+} | {
+  tenantId: string
+} | {
+  subscriptionId?: string
+} | {
+  tenantId: string
+} | {
+  tenantId: string
+} | {
+  tenantId: string
+} | {
+  tenantId: string
+} | {
+  tenantId: string
+} | {
+  tenantId: string
+} | {
+  tenantId: string
+} | {
+  tenantId: string
+} | {
+  tenantId: string
+} | {
+  tenantId: string
+} | {
+  tenantId: string
+} | {
+  tenantId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `authorizationState` | `string \| null` | No | Describes the state of user's authorization for a connector kind. |
+| `licenseState` | `string \| null` | No | Describes the state of user's license for a connector kind. |
+
+
+
+---
+
+## connect
+
+`dataConnectors.connect`
+
+Connects a data connector (preview). Stores the connector's credentials and starts ingesting data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftsentinel.api.dataConnectors.connect({
+	apiKey: '123456789',
+	dataCollectionEndpoint: 'https://test.eastus.ingest.monitor.azure.com',
+	dataCollectionRuleImmutableId: 'dcr-34adsj9o7d6f9de204478b9cgb43b631',
+	kind: 'APIKey',
+	outputStream: 'Custom-MyTableRawData',
+	requestConfigUserInputValues: [{
+		displayText: 'Organization Name',
+		placeHolderName: '{{placeHolder1}}',
+		placeHolderValue: 'somePlaceHolderValue',
+		requestObjectKey: 'apiEndpoint',
+	}],
+	dataConnectorId: '316ec55e-7138-4d63-ab18-90c8a60fd1c8',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | No | The ID of the target subscription. The value must be an UUID. |
+| `resourceGroupName` | `string` | No | The name of the resource group. The name is case insensitive. |
+| `workspaceName` | `string` | No | The name of the monitor workspace. |
+| `dataConnectorId` | `string` | Yes | Connector ID |
+| `kind` | `Basic \| OAuth2 \| APIKey` | No | The authentication kind used to poll the data |
+| `apiKey` | `string` | No | The API key of the audit server. |
+| `dataCollectionEndpoint` | `string` | No | Used in v2 logs connector. Represents the data collection ingestion endpoint in log analytics. |
+| `dataCollectionRuleImmutableId` | `string` | No | Used in v2 logs connector. The data collection rule immutable id, the rule defines the transformation and data destination. |
+| `outputStream` | `string` | No | Used in v2 logs connector. The stream we are sending the data to, this is the name of the streamDeclarations defined in the DCR. |
+| `clientSecret` | `string` | No | The client secret of the OAuth 2.0 application. |
+| `clientId` | `string` | No | The client id of the OAuth 2.0 application. |
+| `authorizationCode` | `string` | No | The authorization code used in OAuth 2.0 code flow to issue a token. |
+| `userName` | `string` | No | The user name in the audit log server. |
+| `password` | `string` | No | The user password in the audit log server. |
+| `requestConfigUserInputValues` | `any[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Sentinel accepted the call; it answered with no body. |
+
+
+
+---
+
+## createOrUpdate
+
+`dataConnectors.createOrUpdate`
+
+Creates or updates the data connector. Changes what data the workspace ingests and can carry connector credentials.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftsentinel.api.dataConnectors.createOrUpdate({
+	dataConnectorId: 'c345bf40-8509-4ed2-b947-50cb773aaf04',
+	kind: 'MicrosoftThreatIntelligence',
+	properties: {
+		tenantId: '06b3ccb8-1384-4bcc-aec7-852f6d57161b',
+		dataTypes: {
+			microsoftEmergingThreatFeed: { state: 'Enabled', lookbackPeriod: '2024-11-01T00:00:00Z' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | No | The ID of the target subscription. The value must be an UUID. |
+| `resourceGroupName` | `string` | No | The name of the resource group. The name is case insensitive. |
+| `workspaceName` | `string` | No | The name of the monitor workspace. |
+| `dataConnectorId` | `string` | Yes | Connector ID |
+| `id` | `any` | No | Set by Sentinel; left out when sent. |
+| `name` | `any` | No | Set by Sentinel; left out when sent. |
+| `type` | `any` | No | Set by Sentinel; left out when sent. |
+| `systemData` | `any` | No | Set by Sentinel; left out when sent. |
+| `kind` | `AmazonWebServicesCloudTrail \| AzureActiveDirectory \| AzureAdvancedThreatProtection \| AzureSecurityCenter \| MicrosoftCloudAppSecurity \| MicrosoftDefenderAdvancedThreatProtection \| MicrosoftThreatIntelligence \| Office365 \| PremiumMicrosoftDefenderForThreatIntelligence \| RestApiPoller \| ThreatIntelligence` | Yes | Which kind: AmazonWebServicesCloudTrail, AzureActiveDirectory, AzureAdvancedThreatProtection, AzureSecurityCenter, MicrosoftCloudAppSecurity, MicrosoftDefenderAdvancedThreatProtection, MicrosoftThreatIntelligence, Office365, PremiumMicrosoftDefenderForThreatIntelligence, RestApiPoller, ThreatIntelligence. |
+| `etag` | `string` | No | Etag of the azure resource |
+| `properties` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  tenantId: string,
+  dataTypes?: {
+    alerts: {
+      state: Enabled | Disabled
+    }
+  }
+} | {
+  tenantId: string,
+  dataTypes?: {
+    alerts: {
+      state: Enabled | Disabled
+    }
+  }
+} | {
+  dataTypes?: {
+    alerts: {
+      state: Enabled | Disabled
+    }
+  },
+  subscriptionId?: string
+} | {
+  awsRoleArn?: string,
+  dataTypes: {
+    logs: {
+      state: Enabled | Disabled
+    }
+  }
+} | {
+  tenantId: string,
+  dataTypes?: {
+    alerts: {
+      state: Enabled | Disabled
+    },
+    discoveryLogs?: {
+      state: Enabled | Disabled
+    }
+  }
+} | {
+  tenantId: string,
+  dataTypes?: {
+    alerts: {
+      state: Enabled | Disabled
+    }
+  }
+} | {
+  tenantId: string,
+  dataTypes?: {
+    microsoftEmergingThreatFeed: {
+      state: Enabled | Disabled,
+      lookbackPeriod?: string
+    }
+  }
+} | {
+  tenantId: string,
+  dataTypes?: {
+    exchange: {
+      state: Enabled | Disabled
+    },
+    sharePoint: {
+      state: Enabled | Disabled
+    },
+    teams: {
+      state: Enabled | Disabled
+    }
+  }
+} | {
+  tenantId: string,
+  lookbackPeriod?: string,
+  requiredSKUsPresent?: boolean,
+  dataTypes?: {
+    connector: {
+      state: Enabled | Disabled
+    }
+  }
+} | {
+  connectorDefinitionName: string,
+  auth: {
+    type: (Basic | APIKey | OAuth2 | AWS | GCP | Session | JwtToken | GitHub | ServiceBus | Oracle | None)& AWS,
+    roleArn?: string,
+    externalId?: string
+  } | {
+    type: (Basic | APIKey | OAuth2 | AWS | GCP | Session | JwtToken | GitHub | ServiceBus | Oracle | None)& APIKey,
+    apiKey?: string,
+    apiKeyName?: string,
+    apiKeyIdentifier?: string,
+    isApiKeyInPostPayload?: boolean
+  } | {
+    type: (Basic | APIKey | OAuth2 | AWS | GCP | Session | JwtToken | GitHub | ServiceBus | Oracle | None)& Basic,
+    userName?: string,
+    password?: string
+  } | {
+    type: (Basic | APIKey | OAuth2 | AWS | GCP | Session | JwtToken | GitHub | ServiceBus | Oracle | None)& GCP,
+    serviceAccountEmail?: string,
+    projectNumber?: string,
+    workloadIdentityProviderId?: string
+  } | {
+    type: (Basic | APIKey | OAuth2 | AWS | GCP | Session | JwtToken | GitHub | ServiceBus | Oracle | None)& ServiceBus,
+    credentialsConfig?: Record<string, string>,
+    storageAccountCredentialsConfig?: Record<string, string>
+  } | {
+    type: (Basic | APIKey | OAuth2 | AWS | GCP | Session | JwtToken | GitHub | ServiceBus | Oracle | None)& GitHub,
+    installationId?: string
+  } | {
+    type: (Basic | APIKey | OAuth2 | AWS | GCP | Session | JwtToken | GitHub | ServiceBus | Oracle | None)& JwtToken,
+    tokenEndpoint?: string,
+    userName?: Record<string, string>,
+    password?: Record<string, string>,
+    queryParameters?: Record<string, string>,
+    headers?: Record<string, string>,
+    isCredentialsInHeaders?: boolean | null,
+    isJsonRequest?: boolean | null,
+    requestTimeoutInSeconds?: number
+  } | {
+    type: (Basic | APIKey | OAuth2 | AWS | GCP | Session | JwtToken | GitHub | ServiceBus | Oracle | None)& None
+  } | {
+    type: (Basic | APIKey | OAuth2 | AWS | GCP | Session | JwtToken | GitHub | ServiceBus | Oracle | None)& OAuth2,
+    authorizationCode?: string,
+    clientSecret?: string,
+    clientId?: string,
+    isCredentialsInHeaders?: boolean | null,
+    scope?: string,
+    redirectUri?: string,
+    grantType?: string,
+    tokenEndpoint?: string,
+    tokenEndpointHeaders?: Record<string, string>,
+    tokenEndpointQueryParameters?: Record<string, string>,
+    authorizationEndpoint?: string,
+    authorizationEndpointHeaders?: Record<string, string>,
+    authorizationEndpointQueryParameters?: Record<string, string>,
+    isJwtBearerFlow?: boolean,
+    accessTokenPrepend?: string
+  } | {
+    type: (Basic | APIKey | OAuth2 | AWS | GCP | Session | JwtToken | GitHub | ServiceBus | Oracle | None)& Oracle,
+    tenantId?: string,
+    userId?: string,
+    publicFingerprint?: string,
+    pemFile?: string
+  } | {
+    type: (Basic | APIKey | OAuth2 | AWS | GCP | Session | JwtToken | GitHub | ServiceBus | Oracle | None)& Session,
+    userName?: Record<string, string>,
+    password?: Record<string, string>,
+    queryParameters?: Record<string, any>,
+    isPostPayloadJson?: boolean | null,
+    headers?: Record<string, string>,
+    sessionTimeoutInMinutes?: number | null,
+    sessionIdName?: string,
+    sessionLoginRequestUri?: string
+  },
+  request: {
+    apiEndpoint: string,
+    rateLimitQPS?: number | null,
+    queryWindowInMin?: number | null,
+    httpMethod?: GET | POST | PUT | DELETE,
+    queryTimeFormat?: string,
+    retryCount?: number | null,
+    timeoutInSeconds?: number | null,
+    isPostPayloadJson?: boolean | null,
+    headers?: Record<string, string>,
+    queryParameters?: Record<string, any>,
+    queryParametersTemplate?: string,
+    startTimeAttributeName?: string,
+    endTimeAttributeName?: string,
+    queryTimeIntervalAttributeName?: string,
+    queryTimeIntervalPrepend?: string,
+    queryTimeIntervalDelimiter?: string
+  },
+  dcrConfig?: {
+    dataCollectionEndpoint: string,
+    dataCollectionRuleImmutableId: string,
+    streamName: string
+  },
+  isActive?: boolean,
+  dataType?: string,
+  response?: {
+    eventsJsonPaths: string[],
+    successStatusJsonPath?: string,
+    successStatusValue?: string | null,
+    isGzipCompressed?: boolean,
+    compressionAlgo?: string,
+    format?: string,
+    csvDelimiter?: string,
+    hasCsvBoundary?: boolean | null,
+    hasCsvHeader?: boolean | null,
+    convertChildPropertiesToArray?: boolean | null,
+    csvEscape?: string | null
+  },
+  paging?: {
+    pagingType: LinkHeader | NextPageToken | NextPageUrl | PersistentToken | PersistentLinkHeader | Offset | CountBasedPaging,
+    pageSize?: number,
+    pageSizeParameterName?: string
+  },
+  addOnAttributes?: Record<string, string>
+} | {
+  tenantId: string,
+  tipLookbackPeriod?: string | null,
+  dataTypes?: {
+    indicators: {
+      state: Enabled | Disabled
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  systemData?: {
+    createdBy?: string | null,
+    createdByType?: string | null,
+    createdAt?: string | null,
+    lastModifiedBy?: string | null,
+    lastModifiedByType?: string | null,
+    lastModifiedAt?: string | null
+  } | null,
+  kind?: string | null,
+  properties?: {
+    tenantId?: string | null,
+    dataTypes?: {
+      alerts?: {
+        state?: string | null
+      } | null
+    } | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  systemData?: {
+    createdBy?: string | null,
+    createdByType?: string | null,
+    createdAt?: string | null,
+    lastModifiedBy?: string | null,
+    lastModifiedByType?: string | null,
+    lastModifiedAt?: string | null
+  } | null,
+  kind?: string | null,
+  properties?: {
+    tenantId?: string | null,
+    dataTypes?: {
+      alerts?: {
+        state?: string | null
+      } | null
+    } | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  systemData?: {
+    createdBy?: string | null,
+    createdByType?: string | null,
+    createdAt?: string | null,
+    lastModifiedBy?: string | null,
+    lastModifiedByType?: string | null,
+    lastModifiedAt?: string | null
+  } | null,
+  kind?: string | null,
+  properties?: {
+    dataTypes?: {
+      alerts?: {
+        state?: string | null
+      } | null
+    } | null,
+    subscriptionId?: string | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  systemData?: {
+    createdBy?: string | null,
+    createdByType?: string | null,
+    createdAt?: string | null,
+    lastModifiedBy?: string | null,
+    lastModifiedByType?: string | null,
+    lastModifiedAt?: string | null
+  } | null,
+  kind?: string | null,
+  properties?: {
+    awsRoleArn?: string | null,
+    dataTypes?: {
+      logs?: {
+        state?: string | null
+      } | null
+    } | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  systemData?: {
+    createdBy?: string | null,
+    createdByType?: string | null,
+    createdAt?: string | null,
+    lastModifiedBy?: string | null,
+    lastModifiedByType?: string | null,
+    lastModifiedAt?: string | null
+  } | null,
+  kind?: string | null,
+  properties?: {
+    tenantId?: string | null,
+    dataTypes?: {
+      alerts?: {
+        state?: string | null
+      } | null,
+      discoveryLogs?: {
+        state?: string | null
+      } | null
+    } | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  systemData?: {
+    createdBy?: string | null,
+    createdByType?: string | null,
+    createdAt?: string | null,
+    lastModifiedBy?: string | null,
+    lastModifiedByType?: string | null,
+    lastModifiedAt?: string | null
+  } | null,
+  kind?: string | null,
+  properties?: {
+    tenantId?: string | null,
+    dataTypes?: {
+      alerts?: {
+        state?: string | null
+      } | null
+    } | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  systemData?: {
+    createdBy?: string | null,
+    createdByType?: string | null,
+    createdAt?: string | null,
+    lastModifiedBy?: string | null,
+    lastModifiedByType?: string | null,
+    lastModifiedAt?: string | null
+  } | null,
+  kind?: string | null,
+  properties?: {
+    tenantId?: string | null,
+    dataTypes?: {
+      microsoftEmergingThreatFeed?: {
+        state?: string | null,
+        lookbackPeriod?: string | null
+      } | null
+    } | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  systemData?: {
+    createdBy?: string | null,
+    createdByType?: string | null,
+    createdAt?: string | null,
+    lastModifiedBy?: string | null,
+    lastModifiedByType?: string | null,
+    lastModifiedAt?: string | null
+  } | null,
+  kind?: string | null,
+  properties?: {
+    tenantId?: string | null,
+    dataTypes?: {
+      exchange?: {
+        state?: string | null
+      } | null,
+      sharePoint?: {
+        state?: string | null
+      } | null,
+      teams?: {
+        state?: string | null
+      } | null
+    } | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  systemData?: {
+    createdBy?: string | null,
+    createdByType?: string | null,
+    createdAt?: string | null,
+    lastModifiedBy?: string | null,
+    lastModifiedByType?: string | null,
+    lastModifiedAt?: string | null
+  } | null,
+  kind?: string | null,
+  properties?: {
+    tenantId?: string | null,
+    lookbackPeriod?: string | null,
+    requiredSKUsPresent?: boolean | null,
+    dataTypes?: {
+      connector?: {
+        state?: string | null
+      } | null
+    } | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  systemData?: {
+    createdBy?: string | null,
+    createdByType?: string | null,
+    createdAt?: string | null,
+    lastModifiedBy?: string | null,
+    lastModifiedByType?: string | null,
+    lastModifiedAt?: string | null
+  } | null,
+  kind?: string | null,
+  properties?: {
+    connectorDefinitionName?: string | null,
+    auth?: {
+      type?: string & string | null,
+      roleArn?: string | null,
+      externalId?: string | null
+    } | {
+      type?: string & string | null,
+      apiKey?: string | null,
+      apiKeyName?: string | null,
+      apiKeyIdentifier?: string | null,
+      isApiKeyInPostPayload?: boolean | null
+    } | {
+      type?: string & string | null,
+      userName?: string | null,
+      password?: string | null
+    } | {
+      type?: string & string | null,
+      serviceAccountEmail?: string | null,
+      projectNumber?: string | null,
+      workloadIdentityProviderId?: string | null
+    } | {
+      type?: string & string | null,
+      credentialsConfig?: Record<string, string> | null,
+      storageAccountCredentialsConfig?: Record<string, string> | null
+    } | {
+      type?: string & string | null,
+      installationId?: string | null
+    } | {
+      type?: string & string | null,
+      tokenEndpoint?: string | null,
+      userName?: Record<string, string> | null,
+      password?: Record<string, string> | null,
+      queryParameters?: Record<string, string> | null,
+      headers?: Record<string, string> | null,
+      isCredentialsInHeaders?: boolean | null | null,
+      isJsonRequest?: boolean | null | null,
+      requestTimeoutInSeconds?: number | null
+    } | {
+      type?: string & string | null
+    } | {
+      type?: string & string | null,
+      authorizationCode?: string | null,
+      clientSecret?: string | null,
+      clientId?: string | null,
+      isCredentialsInHeaders?: boolean | null | null,
+      scope?: string | null,
+      redirectUri?: string | null,
+      grantType?: string | null,
+      tokenEndpoint?: string | null,
+      tokenEndpointHeaders?: Record<string, string> | null,
+      tokenEndpointQueryParameters?: Record<string, string> | null,
+      authorizationEndpoint?: string | null,
+      authorizationEndpointHeaders?: Record<string, string> | null,
+      authorizationEndpointQueryParameters?: Record<string, string> | null,
+      isJwtBearerFlow?: boolean | null,
+      accessTokenPrepend?: string | null
+    } | {
+      type?: string & string | null,
+      tenantId?: string | null,
+      userId?: string | null,
+      publicFingerprint?: string | null,
+      pemFile?: string | null
+    } | {
+      type?: string & string | null,
+      userName?: Record<string, string> | null,
+      password?: Record<string, string> | null,
+      queryParameters?: Record<string, any> | null,
+      isPostPayloadJson?: boolean | null | null,
+      headers?: Record<string, string> | null,
+      sessionTimeoutInMinutes?: number | null | null,
+      sessionIdName?: string | null,
+      sessionLoginRequestUri?: string | null
+    } | null,
+    request?: {
+      apiEndpoint?: string | null,
+      rateLimitQPS?: number | null | null,
+      queryWindowInMin?: number | null | null,
+      httpMethod?: string | null,
+      queryTimeFormat?: string | null,
+      retryCount?: number | null | null,
+      timeoutInSeconds?: number | null | null,
+      isPostPayloadJson?: boolean | null | null,
+      headers?: Record<string, string> | null,
+      queryParameters?: Record<string, any> | null,
+      queryParametersTemplate?: string | null,
+      startTimeAttributeName?: string | null,
+      endTimeAttributeName?: string | null,
+      queryTimeIntervalAttributeName?: string | null,
+      queryTimeIntervalPrepend?: string | null,
+      queryTimeIntervalDelimiter?: string | null
+    } | null,
+    dcrConfig?: {
+      dataCollectionEndpoint?: string | null,
+      dataCollectionRuleImmutableId?: string | null,
+      streamName?: string | null
+    } | null,
+    isActive?: boolean | null,
+    dataType?: string | null,
+    response?: {
+      eventsJsonPaths?: string[] | null,
+      successStatusJsonPath?: string | null,
+      successStatusValue?: string | null | null,
+      isGzipCompressed?: boolean | null,
+      compressionAlgo?: string | null,
+      format?: string | null,
+      csvDelimiter?: string | null,
+      hasCsvBoundary?: boolean | null | null,
+      hasCsvHeader?: boolean | null | null,
+      convertChildPropertiesToArray?: boolean | null | null,
+      csvEscape?: string | null | null
+    } | null,
+    paging?: {
+      pagingType?: string | null,
+      pageSize?: number | null,
+      pageSizeParameterName?: string | null
+    } | null,
+    addOnAttributes?: Record<string, string> | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  systemData?: {
+    createdBy?: string | null,
+    createdByType?: string | null,
+    createdAt?: string | null,
+    lastModifiedBy?: string | null,
+    lastModifiedByType?: string | null,
+    lastModifiedAt?: string | null
+  } | null,
+  kind?: string | null,
+  properties?: {
+    tenantId?: string | null,
+    tipLookbackPeriod?: string | null | null,
+    dataTypes?: {
+      indicators?: {
+        state?: string | null
+      } | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`dataConnectors.delete`
+
+Delete the data connector.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftsentinel.api.dataConnectors.delete({ dataConnectorId: 'c345bf40-8509-4ed2-b947-50cb773aaf04' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | No | The ID of the target subscription. The value must be an UUID. |
+| `resourceGroupName` | `string` | No | The name of the resource group. The name is case insensitive. |
+| `workspaceName` | `string` | No | The name of the monitor workspace. |
+| `dataConnectorId` | `string` | Yes | Connector ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Sentinel accepted the call; it answered with no body. |
+
+
+
+---
+
+## disconnect
+
+`dataConnectors.disconnect`
+
+Disconnect a data connector (preview). Stops the connector ingesting data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftsentinel.api.dataConnectors.disconnect({ dataConnectorId: '316ec55e-7138-4d63-ab18-90c8a60fd1c8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | No | The ID of the target subscription. The value must be an UUID. |
+| `resourceGroupName` | `string` | No | The name of the resource group. The name is case insensitive. |
+| `workspaceName` | `string` | No | The name of the monitor workspace. |
+| `dataConnectorId` | `string` | Yes | Connector ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Sentinel accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`dataConnectors.get`
+
+Gets a data connector.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftsentinel.api.dataConnectors.get({ dataConnectorId: '763f9fa1-c2d3-4fa2-93e9-bccd4899aa12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | No | The ID of the target subscription. The value must be an UUID. |
+| `resourceGroupName` | `string` | No | The name of the resource group. The name is case insensitive. |
+| `workspaceName` | `string` | No | The name of the monitor workspace. |
+| `dataConnectorId` | `string` | Yes | Connector ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  systemData?: {
+    createdBy?: string | null,
+    createdByType?: string | null,
+    createdAt?: string | null,
+    lastModifiedBy?: string | null,
+    lastModifiedByType?: string | null,
+    lastModifiedAt?: string | null
+  } | null,
+  kind?: string | null,
+  properties?: {
+    tenantId?: string | null,
+    dataTypes?: {
+      alerts?: {
+        state?: string | null
+      } | null
+    } | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  systemData?: {
+    createdBy?: string | null,
+    createdByType?: string | null,
+    createdAt?: string | null,
+    lastModifiedBy?: string | null,
+    lastModifiedByType?: string | null,
+    lastModifiedAt?: string | null
+  } | null,
+  kind?: string | null,
+  properties?: {
+    tenantId?: string | null,
+    dataTypes?: {
+      alerts?: {
+        state?: string | null
+      } | null
+    } | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  systemData?: {
+    createdBy?: string | null,
+    createdByType?: string | null,
+    createdAt?: string | null,
+    lastModifiedBy?: string | null,
+    lastModifiedByType?: string | null,
+    lastModifiedAt?: string | null
+  } | null,
+  kind?: string | null,
+  properties?: {
+    dataTypes?: {
+      alerts?: {
+        state?: string | null
+      } | null
+    } | null,
+    subscriptionId?: string | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  systemData?: {
+    createdBy?: string | null,
+    createdByType?: string | null,
+    createdAt?: string | null,
+    lastModifiedBy?: string | null,
+    lastModifiedByType?: string | null,
+    lastModifiedAt?: string | null
+  } | null,
+  kind?: string | null,
+  properties?: {
+    awsRoleArn?: string | null,
+    dataTypes?: {
+      logs?: {
+        state?: string | null
+      } | null
+    } | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  systemData?: {
+    createdBy?: string | null,
+    createdByType?: string | null,
+    createdAt?: string | null,
+    lastModifiedBy?: string | null,
+    lastModifiedByType?: string | null,
+    lastModifiedAt?: string | null
+  } | null,
+  kind?: string | null,
+  properties?: {
+    tenantId?: string | null,
+    dataTypes?: {
+      alerts?: {
+        state?: string | null
+      } | null,
+      discoveryLogs?: {
+        state?: string | null
+      } | null
+    } | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  systemData?: {
+    createdBy?: string | null,
+    createdByType?: string | null,
+    createdAt?: string | null,
+    lastModifiedBy?: string | null,
+    lastModifiedByType?: string | null,
+    lastModifiedAt?: string | null
+  } | null,
+  kind?: string | null,
+  properties?: {
+    tenantId?: string | null,
+    dataTypes?: {
+      alerts?: {
+        state?: string | null
+      } | null
+    } | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  systemData?: {
+    createdBy?: string | null,
+    createdByType?: string | null,
+    createdAt?: string | null,
+    lastModifiedBy?: string | null,
+    lastModifiedByType?: string | null,
+    lastModifiedAt?: string | null
+  } | null,
+  kind?: string | null,
+  properties?: {
+    tenantId?: string | null,
+    dataTypes?: {
+      microsoftEmergingThreatFeed?: {
+        state?: string | null,
+        lookbackPeriod?: string | null
+      } | null
+    } | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  systemData?: {
+    createdBy?: string | null,
+    createdByType?: string | null,
+    createdAt?: string | null,
+    lastModifiedBy?: string | null,
+    lastModifiedByType?: string | null,
+    lastModifiedAt?: string | null
+  } | null,
+  kind?: string | null,
+  properties?: {
+    tenantId?: string | null,
+    dataTypes?: {
+      exchange?: {
+        state?: string | null
+      } | null,
+      sharePoint?: {
+        state?: string | null
+      } | null,
+      teams?: {
+        state?: string | null
+      } | null
+    } | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  systemData?: {
+    createdBy?: string | null,
+    createdByType?: string | null,
+    createdAt?: string | null,
+    lastModifiedBy?: string | null,
+    lastModifiedByType?: string | null,
+    lastModifiedAt?: string | null
+  } | null,
+  kind?: string | null,
+  properties?: {
+    tenantId?: string | null,
+    lookbackPeriod?: string | null,
+    requiredSKUsPresent?: boolean | null,
+    dataTypes?: {
+      connector?: {
+        state?: string | null
+      } | null
+    } | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  systemData?: {
+    createdBy?: string | null,
+    createdByType?: string | null,
+    createdAt?: string | null,
+    lastModifiedBy?: string | null,
+    lastModifiedByType?: string | null,
+    lastModifiedAt?: string | null
+  } | null,
+  kind?: string | null,
+  properties?: {
+    connectorDefinitionName?: string | null,
+    auth?: {
+      type?: string & string | null,
+      roleArn?: string | null,
+      externalId?: string | null
+    } | {
+      type?: string & string | null,
+      apiKey?: string | null,
+      apiKeyName?: string | null,
+      apiKeyIdentifier?: string | null,
+      isApiKeyInPostPayload?: boolean | null
+    } | {
+      type?: string & string | null,
+      userName?: string | null,
+      password?: string | null
+    } | {
+      type?: string & string | null,
+      serviceAccountEmail?: string | null,
+      projectNumber?: string | null,
+      workloadIdentityProviderId?: string | null
+    } | {
+      type?: string & string | null,
+      credentialsConfig?: Record<string, string> | null,
+      storageAccountCredentialsConfig?: Record<string, string> | null
+    } | {
+      type?: string & string | null,
+      installationId?: string | null
+    } | {
+      type?: string & string | null,
+      tokenEndpoint?: string | null,
+      userName?: Record<string, string> | null,
+      password?: Record<string, string> | null,
+      queryParameters?: Record<string, string> | null,
+      headers?: Record<string, string> | null,
+      isCredentialsInHeaders?: boolean | null | null,
+      isJsonRequest?: boolean | null | null,
+      requestTimeoutInSeconds?: number | null
+    } | {
+      type?: string & string | null
+    } | {
+      type?: string & string | null,
+      authorizationCode?: string | null,
+      clientSecret?: string | null,
+      clientId?: string | null,
+      isCredentialsInHeaders?: boolean | null | null,
+      scope?: string | null,
+      redirectUri?: string | null,
+      grantType?: string | null,
+      tokenEndpoint?: string | null,
+      tokenEndpointHeaders?: Record<string, string> | null,
+      tokenEndpointQueryParameters?: Record<string, string> | null,
+      authorizationEndpoint?: string | null,
+      authorizationEndpointHeaders?: Record<string, string> | null,
+      authorizationEndpointQueryParameters?: Record<string, string> | null,
+      isJwtBearerFlow?: boolean | null,
+      accessTokenPrepend?: string | null
+    } | {
+      type?: string & string | null,
+      tenantId?: string | null,
+      userId?: string | null,
+      publicFingerprint?: string | null,
+      pemFile?: string | null
+    } | {
+      type?: string & string | null,
+      userName?: Record<string, string> | null,
+      password?: Record<string, string> | null,
+      queryParameters?: Record<string, any> | null,
+      isPostPayloadJson?: boolean | null | null,
+      headers?: Record<string, string> | null,
+      sessionTimeoutInMinutes?: number | null | null,
+      sessionIdName?: string | null,
+      sessionLoginRequestUri?: string | null
+    } | null,
+    request?: {
+      apiEndpoint?: string | null,
+      rateLimitQPS?: number | null | null,
+      queryWindowInMin?: number | null | null,
+      httpMethod?: string | null,
+      queryTimeFormat?: string | null,
+      retryCount?: number | null | null,
+      timeoutInSeconds?: number | null | null,
+      isPostPayloadJson?: boolean | null | null,
+      headers?: Record<string, string> | null,
+      queryParameters?: Record<string, any> | null,
+      queryParametersTemplate?: string | null,
+      startTimeAttributeName?: string | null,
+      endTimeAttributeName?: string | null,
+      queryTimeIntervalAttributeName?: string | null,
+      queryTimeIntervalPrepend?: string | null,
+      queryTimeIntervalDelimiter?: string | null
+    } | null,
+    dcrConfig?: {
+      dataCollectionEndpoint?: string | null,
+      dataCollectionRuleImmutableId?: string | null,
+      streamName?: string | null
+    } | null,
+    isActive?: boolean | null,
+    dataType?: string | null,
+    response?: {
+      eventsJsonPaths?: string[] | null,
+      successStatusJsonPath?: string | null,
+      successStatusValue?: string | null | null,
+      isGzipCompressed?: boolean | null,
+      compressionAlgo?: string | null,
+      format?: string | null,
+      csvDelimiter?: string | null,
+      hasCsvBoundary?: boolean | null | null,
+      hasCsvHeader?: boolean | null | null,
+      convertChildPropertiesToArray?: boolean | null | null,
+      csvEscape?: string | null | null
+    } | null,
+    paging?: {
+      pagingType?: string | null,
+      pageSize?: number | null,
+      pageSizeParameterName?: string | null
+    } | null,
+    addOnAttributes?: Record<string, string> | null
+  } | null
+} | {
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  systemData?: {
+    createdBy?: string | null,
+    createdByType?: string | null,
+    createdAt?: string | null,
+    lastModifiedBy?: string | null,
+    lastModifiedByType?: string | null,
+    lastModifiedAt?: string | null
+  } | null,
+  kind?: string | null,
+  properties?: {
+    tenantId?: string | null,
+    tipLookbackPeriod?: string | null | null,
+    dataTypes?: {
+      indicators?: {
+        state?: string | null
+      } | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`dataConnectors.list`
+
+Gets all data connectors.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftsentinel.api.dataConnectors.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | No | The ID of the target subscription. The value must be an UUID. |
+| `resourceGroupName` | `string` | No | The name of the resource group. The name is case insensitive. |
+| `workspaceName` | `string` | No | The name of the monitor workspace. |
+| `nextLink` | `string` | No | The `nextLink` of the previous page, to read the next one. The link carries the previous call's filters; it must be this route on management.azure.com. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `object[] \| null` | No | The DataConnector items on this page |
+| `nextLink` | `string \| null` | No | The link to the next page of items |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+(
+  {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    systemData?: {
+      createdBy?: string | null,
+      createdByType?: string | null,
+      createdAt?: string | null,
+      lastModifiedBy?: string | null,
+      lastModifiedByType?: string | null,
+      lastModifiedAt?: string | null
+    } | null,
+    kind?: string | null,
+    properties?: {
+      tenantId?: string | null,
+      dataTypes?: {
+        alerts?: {
+          state?: string | null
+        } | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    systemData?: {
+      createdBy?: string | null,
+      createdByType?: string | null,
+      createdAt?: string | null,
+      lastModifiedBy?: string | null,
+      lastModifiedByType?: string | null,
+      lastModifiedAt?: string | null
+    } | null,
+    kind?: string | null,
+    properties?: {
+      tenantId?: string | null,
+      dataTypes?: {
+        alerts?: {
+          state?: string | null
+        } | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    systemData?: {
+      createdBy?: string | null,
+      createdByType?: string | null,
+      createdAt?: string | null,
+      lastModifiedBy?: string | null,
+      lastModifiedByType?: string | null,
+      lastModifiedAt?: string | null
+    } | null,
+    kind?: string | null,
+    properties?: {
+      dataTypes?: {
+        alerts?: {
+          state?: string | null
+        } | null
+      } | null,
+      subscriptionId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    systemData?: {
+      createdBy?: string | null,
+      createdByType?: string | null,
+      createdAt?: string | null,
+      lastModifiedBy?: string | null,
+      lastModifiedByType?: string | null,
+      lastModifiedAt?: string | null
+    } | null,
+    kind?: string | null,
+    properties?: {
+      awsRoleArn?: string | null,
+      dataTypes?: {
+        logs?: {
+          state?: string | null
+        } | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    systemData?: {
+      createdBy?: string | null,
+      createdByType?: string | null,
+      createdAt?: string | null,
+      lastModifiedBy?: string | null,
+      lastModifiedByType?: string | null,
+      lastModifiedAt?: string | null
+    } | null,
+    kind?: string | null,
+    properties?: {
+      tenantId?: string | null,
+      dataTypes?: {
+        alerts?: {
+          state?: string | null
+        } | null,
+        discoveryLogs?: {
+          state?: string | null
+        } | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    systemData?: {
+      createdBy?: string | null,
+      createdByType?: string | null,
+      createdAt?: string | null,
+      lastModifiedBy?: string | null,
+      lastModifiedByType?: string | null,
+      lastModifiedAt?: string | null
+    } | null,
+    kind?: string | null,
+    properties?: {
+      tenantId?: string | null,
+      dataTypes?: {
+        alerts?: {
+          state?: string | null
+        } | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    systemData?: {
+      createdBy?: string | null,
+      createdByType?: string | null,
+      createdAt?: string | null,
+      lastModifiedBy?: string | null,
+      lastModifiedByType?: string | null,
+      lastModifiedAt?: string | null
+    } | null,
+    kind?: string | null,
+    properties?: {
+      tenantId?: string | null,
+      dataTypes?: {
+        microsoftEmergingThreatFeed?: {
+          state?: string | null,
+          lookbackPeriod?: string | null
+        } | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    systemData?: {
+      createdBy?: string | null,
+      createdByType?: string | null,
+      createdAt?: string | null,
+      lastModifiedBy?: string | null,
+      lastModifiedByType?: string | null,
+      lastModifiedAt?: string | null
+    } | null,
+    kind?: string | null,
+    properties?: {
+      tenantId?: string | null,
+      dataTypes?: {
+        exchange?: {
+          state?: string | null
+        } | null,
+        sharePoint?: {
+          state?: string | null
+        } | null,
+        teams?: {
+          state?: string | null
+        } | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    systemData?: {
+      createdBy?: string | null,
+      createdByType?: string | null,
+      createdAt?: string | null,
+      lastModifiedBy?: string | null,
+      lastModifiedByType?: string | null,
+      lastModifiedAt?: string | null
+    } | null,
+    kind?: string | null,
+    properties?: {
+      tenantId?: string | null,
+      lookbackPeriod?: string | null,
+      requiredSKUsPresent?: boolean | null,
+      dataTypes?: {
+        connector?: {
+          state?: string | null
+        } | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    systemData?: {
+      createdBy?: string | null,
+      createdByType?: string | null,
+      createdAt?: string | null,
+      lastModifiedBy?: string | null,
+      lastModifiedByType?: string | null,
+      lastModifiedAt?: string | null
+    } | null,
+    kind?: string | null,
+    properties?: {
+      connectorDefinitionName?: string | null,
+      auth?: {
+        type?: string & string | null,
+        roleArn?: string | null,
+        externalId?: string | null
+      } | {
+        type?: string & string | null,
+        apiKey?: string | null,
+        apiKeyName?: string | null,
+        apiKeyIdentifier?: string | null,
+        isApiKeyInPostPayload?: boolean | null
+      } | {
+        type?: string & string | null,
+        userName?: string | null,
+        password?: string | null
+      } | {
+        type?: string & string | null,
+        serviceAccountEmail?: string | null,
+        projectNumber?: string | null,
+        workloadIdentityProviderId?: string | null
+      } | {
+        type?: string & string | null,
+        credentialsConfig?: Record<string, string> | null,
+        storageAccountCredentialsConfig?: Record<string, string> | null
+      } | {
+        type?: string & string | null,
+        installationId?: string | null
+      } | {
+        type?: string & string | null,
+        tokenEndpoint?: string | null,
+        userName?: Record<string, string> | null,
+        password?: Record<string, string> | null,
+        queryParameters?: Record<string, string> | null,
+        headers?: Record<string, string> | null,
+        isCredentialsInHeaders?: boolean | null | null,
+        isJsonRequest?: boolean | null | null,
+        requestTimeoutInSeconds?: number | null
+      } | {
+        type?: string & string | null
+      } | {
+        type?: string & string | null,
+        authorizationCode?: string | null,
+        clientSecret?: string | null,
+        clientId?: string | null,
+        isCredentialsInHeaders?: boolean | null | null,
+        scope?: string | null,
+        redirectUri?: string | null,
+        grantType?: string | null,
+        tokenEndpoint?: string | null,
+        tokenEndpointHeaders?: Record<string, string> | null,
+        tokenEndpointQueryParameters?: Record<string, string> | null,
+        authorizationEndpoint?: string | null,
+        authorizationEndpointHeaders?: Record<string, string> | null,
+        authorizationEndpointQueryParameters?: Record<string, string> | null,
+        isJwtBearerFlow?: boolean | null,
+        accessTokenPrepend?: string | null
+      } | {
+        type?: string & string | null,
+        tenantId?: string | null,
+        userId?: string | null,
+        publicFingerprint?: string | null,
+        pemFile?: string | null
+      } | {
+        type?: string & string | null,
+        userName?: Record<string, string> | null,
+        password?: Record<string, string> | null,
+        queryParameters?: Record<string, any> | null,
+        isPostPayloadJson?: boolean | null | null,
+        headers?: Record<string, string> | null,
+        sessionTimeoutInMinutes?: number | null | null,
+        sessionIdName?: string | null,
+        sessionLoginRequestUri?: string | null
+      } | null,
+      request?: {
+        apiEndpoint?: string | null,
+        rateLimitQPS?: number | null | null,
+        queryWindowInMin?: number | null | null,
+        httpMethod?: string | null,
+        queryTimeFormat?: string | null,
+        retryCount?: number | null | null,
+        timeoutInSeconds?: number | null | null,
+        isPostPayloadJson?: boolean | null | null,
+        headers?: Record<string, string> | null,
+        queryParameters?: Record<string, any> | null,
+        queryParametersTemplate?: string | null,
+        startTimeAttributeName?: string | null,
+        endTimeAttributeName?: string | null,
+        queryTimeIntervalAttributeName?: string | null,
+        queryTimeIntervalPrepend?: string | null,
+        queryTimeIntervalDelimiter?: string | null
+      } | null,
+      dcrConfig?: {
+        dataCollectionEndpoint?: string | null,
+        dataCollectionRuleImmutableId?: string | null,
+        streamName?: string | null
+      } | null,
+      isActive?: boolean | null,
+      dataType?: string | null,
+      response?: {
+        eventsJsonPaths?: string[] | null,
+        successStatusJsonPath?: string | null,
+        successStatusValue?: string | null | null,
+        isGzipCompressed?: boolean | null,
+        compressionAlgo?: string | null,
+        format?: string | null,
+        csvDelimiter?: string | null,
+        hasCsvBoundary?: boolean | null | null,
+        hasCsvHeader?: boolean | null | null,
+        convertChildPropertiesToArray?: boolean | null | null,
+        csvEscape?: string | null | null
+      } | null,
+      paging?: {
+        pagingType?: string | null,
+        pageSize?: number | null,
+        pageSizeParameterName?: string | null
+      } | null,
+      addOnAttributes?: Record<string, string> | null
+    } | null
+  } | {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    systemData?: {
+      createdBy?: string | null,
+      createdByType?: string | null,
+      createdAt?: string | null,
+      lastModifiedBy?: string | null,
+      lastModifiedByType?: string | null,
+      lastModifiedAt?: string | null
+    } | null,
+    kind?: string | null,
+    properties?: {
+      tenantId?: string | null,
+      tipLookbackPeriod?: string | null | null,
+      dataTypes?: {
+        indicators?: {
+          state?: string | null
+        } | null
+      } | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

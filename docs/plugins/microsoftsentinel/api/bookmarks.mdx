@@ -1,0 +1,996 @@
+---
+title: "Microsoft Sentinel API: Bookmarks"
+sidebarTitle: "Bookmarks"
+description: "Microsoft Sentinel API reference for Bookmarks: 5 `microsoftsentinel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Sentinel API reference](/plugins/microsoftsentinel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createOrUpdate
+
+`bookmarks.createOrUpdate`
+
+Creates or updates the bookmark.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftsentinel.api.bookmarks.createOrUpdate({
+	bookmarkId: '73e01a99-5cd7-4139-a149-9f2736ff2ab5',
+	etag: '"0300bf09-0000-0000-0000-5c37296e0000"',
+	properties: {
+		displayName: 'My bookmark',
+		createdBy: { objectId: '2046feea-040d-4a46-9e2b-91c2941bfa70' },
+		updatedBy: { objectId: '2046feea-040d-4a46-9e2b-91c2941bfa70' },
+		updated: '2019-01-01T13:15:30Z',
+		created: '2019-01-01T13:15:30Z',
+		notes: 'Found a suspicious activity',
+		labels: ['Tag1', 'Tag2'],
+		query: 'SecurityEvent | where TimeGenerated > ago(1d) and TimeGenerated < ago(2d)',
+		queryResult: 'Security Event query result',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | No | The ID of the target subscription. The value must be an UUID. |
+| `resourceGroupName` | `string` | No | The name of the resource group. The name is case insensitive. |
+| `workspaceName` | `string` | No | The name of the monitor workspace. |
+| `bookmarkId` | `string` | Yes | Bookmark ID |
+| `id` | `any` | No | Set by Sentinel; left out when sent. |
+| `name` | `any` | No | Set by Sentinel; left out when sent. |
+| `type` | `any` | No | Set by Sentinel; left out when sent. |
+| `systemData` | `any` | No | Set by Sentinel; left out when sent. |
+| `properties` | `object` | No | Describes bookmark properties |
+| `etag` | `string` | No | Etag of the azure resource |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  created?: string,
+  createdBy?: {
+    email?: any,
+    name?: any,
+    objectId?: string
+  },
+  displayName: string,
+  labels?: string[],
+  notes?: string,
+  query: string,
+  queryResult?: string,
+  updated?: string,
+  updatedBy?: {
+    email?: any,
+    name?: any,
+    objectId?: string
+  },
+  eventTime?: string,
+  queryStartTime?: string,
+  queryEndTime?: string,
+  incidentInfo?: {
+    incidentId?: string,
+    severity?: High | Medium | Low | Informational,
+    title?: string,
+    relationName?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Fully qualified resource ID for the resource. E.g. "/subscriptions/&#123;subscriptionId&#125;/resourceGroups/&#123;resourceGroupName&#125;/providers/&#123;resourceProviderNamespace&#125;/&#123;resourceType&#125;/&#123;resourceName&#125;" |
+| `name` | `string \| null` | No | The name of the resource |
+| `type` | `string \| null` | No | The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" |
+| `systemData` | `object \| null` | No | Metadata pertaining to creation and last modification of the resource. |
+| `properties` | `object \| null` | No | Describes bookmark properties |
+| `etag` | `string \| null` | No | Etag of the azure resource |
+
+<AccordionGroup>
+<Accordion title="systemData full type">
+
+```text
+{
+  createdBy?: string | null,
+  createdByType?: string | null,
+  createdAt?: string | null,
+  lastModifiedBy?: string | null,
+  lastModifiedByType?: string | null,
+  lastModifiedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="properties full type">
+
+```text
+{
+  created?: string | null,
+  createdBy?: {
+    email?: string | null,
+    name?: string | null,
+    objectId?: string | null
+  } | null,
+  displayName?: string | null,
+  labels?: string[] | null,
+  notes?: string | null,
+  query?: string | null,
+  queryResult?: string | null,
+  updated?: string | null,
+  updatedBy?: {
+    email?: string | null,
+    name?: string | null,
+    objectId?: string | null
+  } | null,
+  eventTime?: string | null,
+  queryStartTime?: string | null,
+  queryEndTime?: string | null,
+  incidentInfo?: {
+    incidentId?: string | null,
+    severity?: string | null,
+    title?: string | null,
+    relationName?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`bookmarks.delete`
+
+Delete the bookmark.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftsentinel.api.bookmarks.delete({ bookmarkId: '73e01a99-5cd7-4139-a149-9f2736ff2ab5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | No | The ID of the target subscription. The value must be an UUID. |
+| `resourceGroupName` | `string` | No | The name of the resource group. The name is case insensitive. |
+| `workspaceName` | `string` | No | The name of the monitor workspace. |
+| `bookmarkId` | `string` | Yes | Bookmark ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Sentinel accepted the call; it answered with no body. |
+
+
+
+---
+
+## expand
+
+`bookmarks.expand`
+
+Expand an bookmark (preview).
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftsentinel.api.bookmarks.expand({
+	bookmarkId: '73e01a99-5cd7-4139-a149-9f2736ff2ab5',
+	endTime: '2020-01-24T17:21:00.000Z',
+	expansionId: '27f76e63-c41b-480f-bb18-12ad2e011d49',
+	startTime: '2019-12-25T17:21:00.000Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | No | The ID of the target subscription. The value must be an UUID. |
+| `resourceGroupName` | `string` | No | The name of the resource group. The name is case insensitive. |
+| `workspaceName` | `string` | No | The name of the monitor workspace. |
+| `bookmarkId` | `string` | Yes | Bookmark ID |
+| `endTime` | `string` | No | The end date filter, so the only expansion results returned are before this date. |
+| `expansionId` | `string` | No | Universally Unique Identifier |
+| `startTime` | `string` | No | The start date filter, so the only expansion results returned are after this date. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metaData` | `object \| null` | No | Expansion result metadata. |
+| `value` | `object \| null` | No | The expansion result values. |
+
+<AccordionGroup>
+<Accordion title="metaData full type">
+
+```text
+{
+  aggregations?: {
+    aggregationType?: string | null,
+    count?: number | null,
+    displayName?: string | null,
+    entityKind?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="value full type">
+
+```text
+{
+  entities?: (
+    {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      systemData?: {
+        createdBy?: string | null,
+        createdByType?: string | null,
+        createdAt?: string | null,
+        lastModifiedBy?: string | null,
+        lastModifiedByType?: string | null,
+        lastModifiedAt?: string | null
+      } | null,
+      kind?: string | null,
+      properties?: {
+        additionalData?: Record<string, any> | null,
+        friendlyName?: string | null,
+        aadTenantId?: string | null,
+        aadUserId?: string | null,
+        accountName?: string | null,
+        displayName?: string | null,
+        hostEntityId?: string | null,
+        isDomainJoined?: boolean | null,
+        ntDomain?: string | null,
+        objectGuid?: string | null,
+        puid?: string | null,
+        sid?: string | null,
+        upnSuffix?: string | null,
+        dnsDomain?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      systemData?: {
+        createdBy?: string | null,
+        createdByType?: string | null,
+        createdAt?: string | null,
+        lastModifiedBy?: string | null,
+        lastModifiedByType?: string | null,
+        lastModifiedAt?: string | null
+      } | null,
+      kind?: string | null,
+      properties?: {
+        additionalData?: Record<string, any> | null,
+        friendlyName?: string | null,
+        resourceId?: string | null,
+        subscriptionId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      systemData?: {
+        createdBy?: string | null,
+        createdByType?: string | null,
+        createdAt?: string | null,
+        lastModifiedBy?: string | null,
+        lastModifiedByType?: string | null,
+        lastModifiedAt?: string | null
+      } | null,
+      kind?: string | null,
+      properties?: {
+        additionalData?: Record<string, any> | null,
+        friendlyName?: string | null,
+        appId?: number | null,
+        appName?: string | null,
+        instanceName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      systemData?: {
+        createdBy?: string | null,
+        createdByType?: string | null,
+        createdAt?: string | null,
+        lastModifiedBy?: string | null,
+        lastModifiedByType?: string | null,
+        lastModifiedAt?: string | null
+      } | null,
+      kind?: string | null,
+      properties?: {
+        additionalData?: Record<string, any> | null,
+        friendlyName?: string | null,
+        dnsServerIpEntityId?: string | null,
+        domainName?: string | null,
+        hostIpAddressEntityId?: string | null,
+        ipAddressEntityIds?: string[] | null
+      } | null
+    } | {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      systemData?: {
+        createdBy?: string | null,
+        createdByType?: string | null,
+        createdAt?: string | null,
+        lastModifiedBy?: string | null,
+        lastModifiedByType?: string | null,
+        lastModifiedAt?: string | null
+      } | null,
+      kind?: string | null,
+      properties?: {
+        additionalData?: Record<string, any> | null,
+        friendlyName?: string | null,
+        directory?: string | null,
+        fileHashEntityIds?: string[] | null,
+        fileName?: string | null,
+        hostEntityId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      systemData?: {
+        createdBy?: string | null,
+        createdByType?: string | null,
+        createdAt?: string | null,
+        lastModifiedBy?: string | null,
+        lastModifiedByType?: string | null,
+        lastModifiedAt?: string | null
+      } | null,
+      kind?: string | null,
+      properties?: {
+        additionalData?: Record<string, any> | null,
+        friendlyName?: string | null,
+        algorithm?: string | null,
+        hashValue?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      systemData?: {
+        createdBy?: string | null,
+        createdByType?: string | null,
+        createdAt?: string | null,
+        lastModifiedBy?: string | null,
+        lastModifiedByType?: string | null,
+        lastModifiedAt?: string | null
+      } | null,
+      kind?: string | null,
+      properties?: {
+        additionalData?: Record<string, any> | null,
+        friendlyName?: string | null,
+        azureID?: string | null,
+        dnsDomain?: string | null,
+        hostName?: string | null,
+        isDomainJoined?: boolean | null,
+        netBiosName?: string | null,
+        ntDomain?: string | null,
+        omsAgentID?: string | null,
+        osFamily?: string | null,
+        osVersion?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      systemData?: {
+        createdBy?: string | null,
+        createdByType?: string | null,
+        createdAt?: string | null,
+        lastModifiedBy?: string | null,
+        lastModifiedByType?: string | null,
+        lastModifiedAt?: string | null
+      } | null,
+      kind?: string | null,
+      properties?: {
+        additionalData?: Record<string, any> | null,
+        friendlyName?: string | null,
+        created?: string | null,
+        createdBy?: {
+          email?: string | null,
+          name?: string | null,
+          objectId?: string | null
+        } | null,
+        displayName?: string | null,
+        eventTime?: string | null,
+        labels?: string[] | null,
+        notes?: string | null,
+        query?: string | null,
+        queryResult?: string | null,
+        updated?: string | null,
+        updatedBy?: {
+          email?: string | null,
+          name?: string | null,
+          objectId?: string | null
+        } | null,
+        incidentInfo?: {
+          incidentId?: string | null,
+          severity?: string | null,
+          title?: string | null,
+          relationName?: string | null
+        } | null
+      } | null
+    } | {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      systemData?: {
+        createdBy?: string | null,
+        createdByType?: string | null,
+        createdAt?: string | null,
+        lastModifiedBy?: string | null,
+        lastModifiedByType?: string | null,
+        lastModifiedAt?: string | null
+      } | null,
+      kind?: string | null,
+      properties?: {
+        additionalData?: Record<string, any> | null,
+        friendlyName?: string | null,
+        deviceId?: string | null,
+        deviceName?: string | null,
+        source?: string | null,
+        iotSecurityAgentId?: string | null,
+        deviceType?: string | null,
+        vendor?: string | null,
+        edgeId?: string | null,
+        macAddress?: string | null,
+        model?: string | null,
+        serialNumber?: string | null,
+        firmwareVersion?: string | null,
+        operatingSystem?: string | null,
+        iotHubEntityId?: string | null,
+        hostEntityId?: string | null,
+        ipAddressEntityId?: string | null,
+        threatIntelligence?: {
+          confidence?: number | null,
+          providerName?: string | null,
+          reportLink?: string | null,
+          threatDescription?: string | null,
+          threatName?: string | null,
+          threatType?: string | null
+        }[] | null,
+        protocols?: string[] | null
+      } | null
+    } | {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      systemData?: {
+        createdBy?: string | null,
+        createdByType?: string | null,
+        createdAt?: string | null,
+        lastModifiedBy?: string | null,
+        lastModifiedByType?: string | null,
+        lastModifiedAt?: string | null
+      } | null,
+      kind?: string | null,
+      properties?: {
+        additionalData?: Record<string, any> | null,
+        friendlyName?: string | null,
+        address?: string | null,
+        location?: {
+          asn?: number | null,
+          city?: string | null,
+          countryCode?: string | null,
+          countryName?: string | null,
+          latitude?: number | null,
+          longitude?: number | null,
+          state?: string | null
+        } | null,
+        threatIntelligence?: {
+          confidence?: number | null,
+          providerName?: string | null,
+          reportLink?: string | null,
+          threatDescription?: string | null,
+          threatName?: string | null,
+          threatType?: string | null
+        }[] | null
+      } | null
+    } | {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      systemData?: {
+        createdBy?: string | null,
+        createdByType?: string | null,
+        createdAt?: string | null,
+        lastModifiedBy?: string | null,
+        lastModifiedByType?: string | null,
+        lastModifiedAt?: string | null
+      } | null,
+      kind?: string | null,
+      properties?: {
+        additionalData?: Record<string, any> | null,
+        friendlyName?: string | null,
+        networkMessageIds?: string[] | null,
+        countByDeliveryStatus?: any | null,
+        countByThreatType?: any | null,
+        countByProtectionStatus?: any | null,
+        threats?: string[] | null,
+        query?: string | null,
+        queryTime?: string | null,
+        mailCount?: number | null,
+        isVolumeAnomaly?: boolean | null,
+        source?: string | null,
+        clusterSourceIdentifier?: string | null,
+        clusterSourceType?: string | null,
+        clusterQueryStartTime?: string | null,
+        clusterQueryEndTime?: string | null,
+        clusterGroup?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      systemData?: {
+        createdBy?: string | null,
+        createdByType?: string | null,
+        createdAt?: string | null,
+        lastModifiedBy?: string | null,
+        lastModifiedByType?: string | null,
+        lastModifiedAt?: string | null
+      } | null,
+      kind?: string | null,
+      properties?: {
+        additionalData?: Record<string, any> | null,
+        friendlyName?: string | null,
+        fileEntityIds?: string[] | null,
+        recipient?: string | null,
+        urls?: string[] | null,
+        threats?: string[] | null,
+        p1Sender?: string | null,
+        p1SenderDisplayName?: string | null,
+        p1SenderDomain?: string | null,
+        senderIP?: string | null,
+        p2Sender?: string | null,
+        p2SenderDisplayName?: string | null,
+        p2SenderDomain?: string | null,
+        receiveDate?: string | null,
+        networkMessageId?: string | null,
+        internetMessageId?: string | null,
+        subject?: string | null,
+        language?: string | null,
+        threatDetectionMethods?: string[] | null,
+        bodyFingerprintBin1?: number | null,
+        bodyFingerprintBin2?: number | null,
+        bodyFingerprintBin3?: number | null,
+        bodyFingerprintBin4?: number | null,
+        bodyFingerprintBin5?: number | null,
+        antispamDirection?: string | null,
+        deliveryAction?: string | null,
+        deliveryLocation?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      systemData?: {
+        createdBy?: string | null,
+        createdByType?: string | null,
+        createdAt?: string | null,
+        lastModifiedBy?: string | null,
+        lastModifiedByType?: string | null,
+        lastModifiedAt?: string | null
+      } | null,
+      kind?: string | null,
+      properties?: {
+        additionalData?: Record<string, any> | null,
+        friendlyName?: string | null,
+        mailboxPrimaryAddress?: string | null,
+        displayName?: string | null,
+        upn?: string | null,
+        externalDirectoryObjectId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      systemData?: {
+        createdBy?: string | null,
+        createdByType?: string | null,
+        createdAt?: string | null,
+        lastModifiedBy?: string | null,
+        lastModifiedByType?: string | null,
+        lastModifiedAt?: string | null
+      } | null,
+      kind?: string | null,
+      properties?: {
+        additionalData?: Record<string, any> | null,
+        friendlyName?: string | null,
+        category?: string | null,
+        fileEntityIds?: string[] | null,
+        malwareName?: string | null,
+        processEntityIds?: string[] | null
+      } | null
+    } | {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      systemData?: {
+        createdBy?: string | null,
+        createdByType?: string | null,
+        createdAt?: string | null,
+        lastModifiedBy?: string | null,
+        lastModifiedByType?: string | null,
+        lastModifiedAt?: string | null
+      } | null,
+      kind?: string | null,
+      properties?: {
+        additionalData?: Record<string, any> | null,
+        friendlyName?: string | null,
+        accountEntityId?: string | null,
+        commandLine?: string | null,
+        creationTimeUtc?: string | null,
+        elevationToken?: string | null,
+        hostEntityId?: string | null,
+        hostLogonSessionEntityId?: string | null,
+        imageFileEntityId?: string | null,
+        parentProcessEntityId?: string | null,
+        processId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      systemData?: {
+        createdBy?: string | null,
+        createdByType?: string | null,
+        createdAt?: string | null,
+        lastModifiedBy?: string | null,
+        lastModifiedByType?: string | null,
+        lastModifiedAt?: string | null
+      } | null,
+      kind?: string | null,
+      properties?: {
+        additionalData?: Record<string, any> | null,
+        friendlyName?: string | null,
+        hive?: string | null,
+        key?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      systemData?: {
+        createdBy?: string | null,
+        createdByType?: string | null,
+        createdAt?: string | null,
+        lastModifiedBy?: string | null,
+        lastModifiedByType?: string | null,
+        lastModifiedAt?: string | null
+      } | null,
+      kind?: string | null,
+      properties?: {
+        additionalData?: Record<string, any> | null,
+        friendlyName?: string | null,
+        keyEntityId?: string | null,
+        valueData?: string | null,
+        valueName?: string | null,
+        valueType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      systemData?: {
+        createdBy?: string | null,
+        createdByType?: string | null,
+        createdAt?: string | null,
+        lastModifiedBy?: string | null,
+        lastModifiedByType?: string | null,
+        lastModifiedAt?: string | null
+      } | null,
+      kind?: string | null,
+      properties?: {
+        additionalData?: Record<string, any> | null,
+        friendlyName?: string | null,
+        alertDisplayName?: string | null,
+        alertType?: string | null,
+        compromisedEntity?: string | null,
+        confidenceLevel?: string | null,
+        confidenceReasons?: {
+          reason?: string | null,
+          reasonType?: string | null
+        }[] | null,
+        confidenceScore?: number | null,
+        confidenceScoreStatus?: string | null,
+        description?: string | null,
+        endTimeUtc?: string | null,
+        intent?: string | null,
+        providerAlertId?: string | null,
+        processingEndTime?: string | null,
+        productComponentName?: string | null,
+        productName?: string | null,
+        productVersion?: string | null,
+        remediationSteps?: string[] | null,
+        severity?: string | null,
+        startTimeUtc?: string | null,
+        status?: string | null,
+        systemAlertId?: string | null,
+        tactics?: string[] | null,
+        timeGenerated?: string | null,
+        vendorName?: string | null,
+        alertLink?: string | null,
+        resourceIdentifiers?: any[] | null
+      } | null
+    } | {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      systemData?: {
+        createdBy?: string | null,
+        createdByType?: string | null,
+        createdAt?: string | null,
+        lastModifiedBy?: string | null,
+        lastModifiedByType?: string | null,
+        lastModifiedAt?: string | null
+      } | null,
+      kind?: string | null,
+      properties?: {
+        additionalData?: Record<string, any> | null,
+        friendlyName?: string | null,
+        distinguishedName?: string | null,
+        objectGuid?: string | null,
+        sid?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      systemData?: {
+        createdBy?: string | null,
+        createdByType?: string | null,
+        createdAt?: string | null,
+        lastModifiedBy?: string | null,
+        lastModifiedByType?: string | null,
+        lastModifiedAt?: string | null
+      } | null,
+      kind?: string | null,
+      properties?: {
+        additionalData?: Record<string, any> | null,
+        friendlyName?: string | null,
+        networkMessageId?: string | null,
+        submissionId?: string | null,
+        submitter?: string | null,
+        submissionDate?: string | null,
+        timestamp?: string | null,
+        recipient?: string | null,
+        sender?: string | null,
+        senderIp?: string | null,
+        subject?: string | null,
+        reportType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      systemData?: {
+        createdBy?: string | null,
+        createdByType?: string | null,
+        createdAt?: string | null,
+        lastModifiedBy?: string | null,
+        lastModifiedByType?: string | null,
+        lastModifiedAt?: string | null
+      } | null,
+      kind?: string | null,
+      properties?: {
+        additionalData?: Record<string, any> | null,
+        friendlyName?: string | null,
+        url?: string | null
+      } | null
+    }
+  )[] | null,
+  edges?: {
+    targetEntityId?: string | null,
+    additionalData?: any | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`bookmarks.get`
+
+Gets a bookmark.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftsentinel.api.bookmarks.get({ bookmarkId: '73e01a99-5cd7-4139-a149-9f2736ff2ab5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | No | The ID of the target subscription. The value must be an UUID. |
+| `resourceGroupName` | `string` | No | The name of the resource group. The name is case insensitive. |
+| `workspaceName` | `string` | No | The name of the monitor workspace. |
+| `bookmarkId` | `string` | Yes | Bookmark ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Fully qualified resource ID for the resource. E.g. "/subscriptions/&#123;subscriptionId&#125;/resourceGroups/&#123;resourceGroupName&#125;/providers/&#123;resourceProviderNamespace&#125;/&#123;resourceType&#125;/&#123;resourceName&#125;" |
+| `name` | `string \| null` | No | The name of the resource |
+| `type` | `string \| null` | No | The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" |
+| `systemData` | `object \| null` | No | Metadata pertaining to creation and last modification of the resource. |
+| `properties` | `object \| null` | No | Describes bookmark properties |
+| `etag` | `string \| null` | No | Etag of the azure resource |
+
+<AccordionGroup>
+<Accordion title="systemData full type">
+
+```text
+{
+  createdBy?: string | null,
+  createdByType?: string | null,
+  createdAt?: string | null,
+  lastModifiedBy?: string | null,
+  lastModifiedByType?: string | null,
+  lastModifiedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="properties full type">
+
+```text
+{
+  created?: string | null,
+  createdBy?: {
+    email?: string | null,
+    name?: string | null,
+    objectId?: string | null
+  } | null,
+  displayName?: string | null,
+  labels?: string[] | null,
+  notes?: string | null,
+  query?: string | null,
+  queryResult?: string | null,
+  updated?: string | null,
+  updatedBy?: {
+    email?: string | null,
+    name?: string | null,
+    objectId?: string | null
+  } | null,
+  eventTime?: string | null,
+  queryStartTime?: string | null,
+  queryEndTime?: string | null,
+  incidentInfo?: {
+    incidentId?: string | null,
+    severity?: string | null,
+    title?: string | null,
+    relationName?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`bookmarks.list`
+
+Gets all bookmarks.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftsentinel.api.bookmarks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | No | The ID of the target subscription. The value must be an UUID. |
+| `resourceGroupName` | `string` | No | The name of the resource group. The name is case insensitive. |
+| `workspaceName` | `string` | No | The name of the monitor workspace. |
+| `nextLink` | `string` | No | The `nextLink` of the previous page, to read the next one. The link carries the previous call's filters; it must be this route on management.azure.com. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `object[] \| null` | No | The Bookmark items on this page |
+| `nextLink` | `string \| null` | No | The link to the next page of items |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  systemData?: {
+    createdBy?: string | null,
+    createdByType?: string | null,
+    createdAt?: string | null,
+    lastModifiedBy?: string | null,
+    lastModifiedByType?: string | null,
+    lastModifiedAt?: string | null
+  } | null,
+  properties?: {
+    created?: string | null,
+    createdBy?: {
+      email?: string | null,
+      name?: string | null,
+      objectId?: string | null
+    } | null,
+    displayName?: string | null,
+    labels?: string[] | null,
+    notes?: string | null,
+    query?: string | null,
+    queryResult?: string | null,
+    updated?: string | null,
+    updatedBy?: {
+      email?: string | null,
+      name?: string | null,
+      objectId?: string | null
+    } | null,
+    eventTime?: string | null,
+    queryStartTime?: string | null,
+    queryEndTime?: string | null,
+    incidentInfo?: {
+      incidentId?: string | null,
+      severity?: string | null,
+      title?: string | null,
+      relationName?: string | null
+    } | null
+  } | null,
+  etag?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,608 @@
+---
+title: "Microsoft Sentinel API: Source Controls"
+sidebarTitle: "Source Controls"
+description: "Microsoft Sentinel API reference for Source Controls: 5 `microsoftsentinel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Sentinel API reference](/plugins/microsoftsentinel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`sourceControls.create`
+
+Creates a source control. Connects a repository with its access token and deploys its content to the workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftsentinel.api.sourceControls.create({
+	sourceControlId: '789e0c1f-4a3d-43ad-809c-e713b677b04a',
+	etag: '"0300bf09-0000-0000-0000-5c37296e0000"',
+	properties: {
+		displayName: 'My Source Control',
+		description: 'This is a source control',
+		repoType: 'Github',
+		contentTypes: ['AnalyticsRule', 'Workbook'],
+		repository: { url: 'https://github.com/user/repo', branch: 'master', displayUrl: 'https://github.com/user/repo' },
+		repositoryAccess: {
+			kind: 'OAuth',
+			code: '939fd7c6caf754f4f41f',
+			state: 'state',
+			clientId: '54b3c2c0-1f48-4a1c-af9f-6399c3240b73',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | No | The ID of the target subscription. The value must be an UUID. |
+| `resourceGroupName` | `string` | No | The name of the resource group. The name is case insensitive. |
+| `workspaceName` | `string` | No | The name of the monitor workspace. |
+| `sourceControlId` | `string` | Yes | Source control Id |
+| `id` | `any` | No | Set by Sentinel; left out when sent. |
+| `name` | `any` | No | Set by Sentinel; left out when sent. |
+| `type` | `any` | No | Set by Sentinel; left out when sent. |
+| `systemData` | `any` | No | Set by Sentinel; left out when sent. |
+| `properties` | `object` | Yes | Describes source control properties |
+| `etag` | `string` | No | Etag of the azure resource |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  id?: any,
+  version?: any,
+  displayName: string,
+  description?: string,
+  repoType: Github | AzureDevOps,
+  contentTypes: (AnalyticsRule | AutomationRule | HuntingQuery | Parser | Playbook | Workbook)[],
+  repository: {
+    url: string,
+    branch: string,
+    displayUrl?: string,
+    deploymentLogsUrl?: any
+  },
+  servicePrincipal?: {
+    id?: any,
+    tenantId?: any,
+    appId?: any,
+    credentialsExpireOn?: string
+  },
+  workloadIdentityFederation?: any,
+  repositoryAccess?: {
+    kind: OAuth | PAT | App,
+    code?: string,
+    state?: string,
+    clientId?: string,
+    token?: string,
+    installationId?: string
+  },
+  repositoryResourceInfo?: {
+    webhook?: {
+      webhookId?: any,
+      webhookUrl?: any,
+      webhookSecretUpdateTime?: any,
+      rotateWebhookSecret?: boolean
+    },
+    gitHubResourceInfo?: any,
+    azureDevOpsResourceInfo?: any
+  },
+  lastDeploymentInfo?: any,
+  pullRequest?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Fully qualified resource ID for the resource. E.g. "/subscriptions/&#123;subscriptionId&#125;/resourceGroups/&#123;resourceGroupName&#125;/providers/&#123;resourceProviderNamespace&#125;/&#123;resourceType&#125;/&#123;resourceName&#125;" |
+| `name` | `string \| null` | No | The name of the resource |
+| `type` | `string \| null` | No | The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" |
+| `systemData` | `object \| null` | No | Metadata pertaining to creation and last modification of the resource. |
+| `properties` | `object \| null` | No | Describes source control properties |
+| `etag` | `string \| null` | No | Etag of the azure resource |
+
+<AccordionGroup>
+<Accordion title="systemData full type">
+
+```text
+{
+  createdBy?: string | null,
+  createdByType?: string | null,
+  createdAt?: string | null,
+  lastModifiedBy?: string | null,
+  lastModifiedByType?: string | null,
+  lastModifiedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="properties full type">
+
+```text
+{
+  id?: string | null,
+  version?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  repoType?: string | null,
+  contentTypes?: string[] | null,
+  repository?: {
+    url?: string | null,
+    branch?: string | null,
+    displayUrl?: string | null,
+    deploymentLogsUrl?: string | null
+  } | null,
+  servicePrincipal?: {
+    id?: string | null,
+    tenantId?: string | null,
+    appId?: string | null,
+    credentialsExpireOn?: string | null
+  } | null,
+  workloadIdentityFederation?: {
+    id?: string | null,
+    tenantId?: string | null,
+    appId?: string | null,
+    subject?: string | null,
+    issuer?: string | null
+  } | null,
+  repositoryAccess?: {
+    kind?: string | null,
+    code?: string | null,
+    state?: string | null,
+    clientId?: string | null,
+    token?: string | null,
+    installationId?: string | null
+  } | null,
+  repositoryResourceInfo?: {
+    webhook?: {
+      webhookId?: string | null,
+      webhookUrl?: string | null,
+      webhookSecretUpdateTime?: string | null,
+      rotateWebhookSecret?: boolean | null
+    } | null,
+    gitHubResourceInfo?: {
+      appInstallationId?: string | null
+    } | null,
+    azureDevOpsResourceInfo?: {
+      pipelineId?: string | null,
+      serviceConnectionId?: string | null
+    } | null
+  } | null,
+  lastDeploymentInfo?: {
+    deploymentFetchStatus?: string | null,
+    deployment?: {
+      deploymentId?: string | null,
+      deploymentState?: string | null,
+      deploymentResult?: string | null,
+      deploymentTime?: string | null,
+      deploymentLogsUrl?: string | null
+    } | null,
+    message?: string | null
+  } | null,
+  pullRequest?: {
+    url?: string | null,
+    state?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`sourceControls.delete`
+
+Delete a source control.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftsentinel.api.sourceControls.delete({
+	sourceControlId: '789e0c1f-4a3d-43ad-809c-e713b677b04a',
+	properties: {
+		repositoryAccess: {
+			kind: 'OAuth',
+			code: '939fd7c6caf754f4f41f',
+			state: 'state',
+			clientId: '54b3c2c0-1f48-4a1c-af9f-6399c3240b73',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | No | The ID of the target subscription. The value must be an UUID. |
+| `resourceGroupName` | `string` | No | The name of the resource group. The name is case insensitive. |
+| `workspaceName` | `string` | No | The name of the monitor workspace. |
+| `sourceControlId` | `string` | Yes | Source control Id |
+| `properties` | `object` | Yes | Credentials to access repository. |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  repositoryAccess: {
+    kind: OAuth | PAT | App,
+    code?: string,
+    state?: string,
+    clientId?: string,
+    token?: string,
+    installationId?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `warning` | `object \| null` | No | Warning details. |
+
+<AccordionGroup>
+<Accordion title="warning full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  details?: {
+    code?: string | null,
+    message?: string | null,
+    details?: (recursive)[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`sourceControls.get`
+
+Gets a source control byt its identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftsentinel.api.sourceControls.get({ sourceControlId: '789e0c1f-4a3d-43ad-809c-e713b677b04a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | No | The ID of the target subscription. The value must be an UUID. |
+| `resourceGroupName` | `string` | No | The name of the resource group. The name is case insensitive. |
+| `workspaceName` | `string` | No | The name of the monitor workspace. |
+| `sourceControlId` | `string` | Yes | Source control Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Fully qualified resource ID for the resource. E.g. "/subscriptions/&#123;subscriptionId&#125;/resourceGroups/&#123;resourceGroupName&#125;/providers/&#123;resourceProviderNamespace&#125;/&#123;resourceType&#125;/&#123;resourceName&#125;" |
+| `name` | `string \| null` | No | The name of the resource |
+| `type` | `string \| null` | No | The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" |
+| `systemData` | `object \| null` | No | Metadata pertaining to creation and last modification of the resource. |
+| `properties` | `object \| null` | No | Describes source control properties |
+| `etag` | `string \| null` | No | Etag of the azure resource |
+
+<AccordionGroup>
+<Accordion title="systemData full type">
+
+```text
+{
+  createdBy?: string | null,
+  createdByType?: string | null,
+  createdAt?: string | null,
+  lastModifiedBy?: string | null,
+  lastModifiedByType?: string | null,
+  lastModifiedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="properties full type">
+
+```text
+{
+  id?: string | null,
+  version?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  repoType?: string | null,
+  contentTypes?: string[] | null,
+  repository?: {
+    url?: string | null,
+    branch?: string | null,
+    displayUrl?: string | null,
+    deploymentLogsUrl?: string | null
+  } | null,
+  servicePrincipal?: {
+    id?: string | null,
+    tenantId?: string | null,
+    appId?: string | null,
+    credentialsExpireOn?: string | null
+  } | null,
+  workloadIdentityFederation?: {
+    id?: string | null,
+    tenantId?: string | null,
+    appId?: string | null,
+    subject?: string | null,
+    issuer?: string | null
+  } | null,
+  repositoryAccess?: {
+    kind?: string | null,
+    code?: string | null,
+    state?: string | null,
+    clientId?: string | null,
+    token?: string | null,
+    installationId?: string | null
+  } | null,
+  repositoryResourceInfo?: {
+    webhook?: {
+      webhookId?: string | null,
+      webhookUrl?: string | null,
+      webhookSecretUpdateTime?: string | null,
+      rotateWebhookSecret?: boolean | null
+    } | null,
+    gitHubResourceInfo?: {
+      appInstallationId?: string | null
+    } | null,
+    azureDevOpsResourceInfo?: {
+      pipelineId?: string | null,
+      serviceConnectionId?: string | null
+    } | null
+  } | null,
+  lastDeploymentInfo?: {
+    deploymentFetchStatus?: string | null,
+    deployment?: {
+      deploymentId?: string | null,
+      deploymentState?: string | null,
+      deploymentResult?: string | null,
+      deploymentTime?: string | null,
+      deploymentLogsUrl?: string | null
+    } | null,
+    message?: string | null
+  } | null,
+  pullRequest?: {
+    url?: string | null,
+    state?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`sourceControls.list`
+
+Gets all source controls, without source control items.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftsentinel.api.sourceControls.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | No | The ID of the target subscription. The value must be an UUID. |
+| `resourceGroupName` | `string` | No | The name of the resource group. The name is case insensitive. |
+| `workspaceName` | `string` | No | The name of the monitor workspace. |
+| `nextLink` | `string` | No | The `nextLink` of the previous page, to read the next one. The link carries the previous call's filters; it must be this route on management.azure.com. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `object[] \| null` | No | The SourceControl items on this page |
+| `nextLink` | `string \| null` | No | The link to the next page of items |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  systemData?: {
+    createdBy?: string | null,
+    createdByType?: string | null,
+    createdAt?: string | null,
+    lastModifiedBy?: string | null,
+    lastModifiedByType?: string | null,
+    lastModifiedAt?: string | null
+  } | null,
+  properties?: {
+    id?: string | null,
+    version?: string | null,
+    displayName?: string | null,
+    description?: string | null,
+    repoType?: string | null,
+    contentTypes?: string[] | null,
+    repository?: {
+      url?: string | null,
+      branch?: string | null,
+      displayUrl?: string | null,
+      deploymentLogsUrl?: string | null
+    } | null,
+    servicePrincipal?: {
+      id?: string | null,
+      tenantId?: string | null,
+      appId?: string | null,
+      credentialsExpireOn?: string | null
+    } | null,
+    workloadIdentityFederation?: {
+      id?: string | null,
+      tenantId?: string | null,
+      appId?: string | null,
+      subject?: string | null,
+      issuer?: string | null
+    } | null,
+    repositoryAccess?: {
+      kind?: string | null,
+      code?: string | null,
+      state?: string | null,
+      clientId?: string | null,
+      token?: string | null,
+      installationId?: string | null
+    } | null,
+    repositoryResourceInfo?: {
+      webhook?: {
+        webhookId?: string | null,
+        webhookUrl?: string | null,
+        webhookSecretUpdateTime?: string | null,
+        rotateWebhookSecret?: boolean | null
+      } | null,
+      gitHubResourceInfo?: {
+        appInstallationId?: string | null
+      } | null,
+      azureDevOpsResourceInfo?: {
+        pipelineId?: string | null,
+        serviceConnectionId?: string | null
+      } | null
+    } | null,
+    lastDeploymentInfo?: {
+      deploymentFetchStatus?: string | null,
+      deployment?: {
+        deploymentId?: string | null,
+        deploymentState?: string | null,
+        deploymentResult?: string | null,
+        deploymentTime?: string | null,
+        deploymentLogsUrl?: string | null
+      } | null,
+      message?: string | null
+    } | null,
+    pullRequest?: {
+      url?: string | null,
+      state?: string | null
+    } | null
+  } | null,
+  etag?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRepositories
+
+`sourceControls.listRepositories`
+
+Gets a list of repositories metadata.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftsentinel.api.sourceControls.listRepositories({
+	etag: '"0300bf09-0000-0000-0000-5c37296e0000"',
+	properties: {
+		repositoryAccess: {
+			kind: 'OAuth',
+			code: '939fd7c6caf754f4f41f',
+			state: 'state',
+			clientId: '54b3c2c0-1f48-4a1c-af9f-6399c3240b73',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | No | The ID of the target subscription. The value must be an UUID. |
+| `resourceGroupName` | `string` | No | The name of the resource group. The name is case insensitive. |
+| `workspaceName` | `string` | No | The name of the workspace. |
+| `properties` | `object` | Yes | Credentials to access repository. |
+| `etag` | `string` | No | Etag of the source control (Microsoft's sample sends it; the spec does not list it). |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  repositoryAccess: {
+    kind: OAuth | PAT | App,
+    code?: string,
+    state?: string,
+    clientId?: string,
+    token?: string,
+    installationId?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `object[] \| null` | No | The Repo items on this page |
+| `nextLink` | `string \| null` | No | The link to the next page of items |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  url?: string | null,
+  fullName?: string | null,
+  installationId?: number | null,
+  branches?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

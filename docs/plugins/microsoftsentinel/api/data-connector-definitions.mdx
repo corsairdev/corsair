@@ -1,0 +1,560 @@
+---
+title: "Microsoft Sentinel API: Data Connector Definitions"
+sidebarTitle: "Data Connector Definitions"
+description: "Microsoft Sentinel API reference for Data Connector Definitions: 4 `microsoftsentinel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Sentinel API reference](/plugins/microsoftsentinel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createOrUpdate
+
+`dataConnectorDefinitions.createOrUpdate`
+
+Creates or updates the data connector definition. Changes a connector definition the workspace's connectors are built from.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftsentinel.api.dataConnectorDefinitions.createOrUpdate({
+	dataConnectorDefinitionName: '73e01a99-5cd7-4139-a149-9f2736ff2ab5',
+	kind: 'Customizable',
+	etag: '"0300bf09-0000-0000-0000-5c37296e0000"',
+	properties: {
+		connectorUiConfig: {
+			title: 'GitHub Enterprise Audit Log',
+			publisher: 'GitHub',
+			descriptionMarkdown: 'The GitHub audit log connector provides the capability to ingest GitHub logs into Azure Sentinel. By connecting GitHub audit logs into Azure Sentinel, you can view this data in workbooks, use it to create custom alerts, and improve your investigation process.',
+			graphQueries: [{ metricName: 'Total events received', legend: 'GitHub audit log events', baseQuery: 'GitHubAuditLogPolling_CL' }],
+			dataTypes: [{ name: 'GitHubAuditLogPolling_CL', lastDataReceivedQuery: 'GitHubAuditLogPolling_CL \n            | summarize Time = max(TimeGenerated)\n            | where isnotempty(Time)' }],
+			connectivityCriteria: [{
+				type: 'IsConnectedQuery',
+				value: ['GitHubAuditLogPolling_CL \n | summarize LastLogReceived = max(TimeGenerated)\n | project IsConnected = LastLogReceived > ago(30d)'],
+			}],
+			availability: { status: 1, isPreview: false },
+			permissions: {
+				resourceProvider: [{
+					provider: 'Microsoft.OperationalInsights/workspaces',
+					permissionsDisplayText: 'read and write permissions are required.',
+					providerDisplayName: 'Workspace',
+					scope: 'Workspace',
+					requiredPermissions: {
+						write: true,
+						read: false,
+						delete: false,
+						action: false,
+					},
+				}],
+				customs: [{ name: 'GitHub API personal token Key', description: 'You need access to GitHub personal token, the key should have \'admin:org\' scope' }],
+			},
+			instructionSteps: [{
+				title: 'Connect GitHub Enterprise Audit Log to Azure Sentinel',
+				description: 'Enable GitHub audit Logs. \n Follow [this](https://docs.github.com/en/github/authenticating-to-github/keeping-your-account-and-data-secure/creating-a-personal-access-token) to create or find your personal key',
+				instructions: [{
+					type: 'OAuthForm',
+					parameters: {
+						clientIdLabel: 'Client ID',
+						clientSecretLabel: 'Client Secret',
+						connectButtonLabel: 'Connect',
+						disconnectButtonLabel: 'Disconnect',
+					},
+				}],
+			}],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | No | The ID of the target subscription. The value must be an UUID. |
+| `resourceGroupName` | `string` | No | The name of the resource group. The name is case insensitive. |
+| `workspaceName` | `string` | No | The name of the monitor workspace. |
+| `dataConnectorDefinitionName` | `string` | Yes | The data connector definition name. |
+| `id` | `any` | No | Set by Sentinel; left out when sent. |
+| `name` | `any` | No | Set by Sentinel; left out when sent. |
+| `type` | `any` | No | Set by Sentinel; left out when sent. |
+| `systemData` | `any` | No | Set by Sentinel; left out when sent. |
+| `kind` | `Customizable` | Yes | Which kind: Customizable. |
+| `etag` | `string` | No | Etag of the azure resource |
+| `properties` | `object` | No | The UiConfig for 'Customizable' connector definition kind. |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  createdTimeUtc?: string,
+  lastModifiedUtc?: string,
+  connectorUiConfig: {
+    id?: string,
+    title: string,
+    publisher: string,
+    descriptionMarkdown: string,
+    graphQueries: {
+      metricName: string,
+      legend: string,
+      baseQuery: string
+    }[],
+    dataTypes: {
+      name: string,
+      lastDataReceivedQuery: string
+    }[],
+    connectivityCriteria: {
+      type: string,
+      value?: string[]
+    }[],
+    availability?: {
+      status?: number,
+      isPreview?: boolean
+    },
+    permissions: {
+      tenant?: string[],
+      licenses?: string[],
+      resourceProvider?: {
+        provider: string,
+        permissionsDisplayText: string,
+        providerDisplayName: string,
+        scope: Subscription | ResourceGroup | Workspace,
+        requiredPermissions: {
+          read?: boolean,
+          write?: boolean,
+          delete?: boolean,
+          action?: boolean
+        }
+      }[],
+      customs?: {
+        name: string,
+        description: string
+      }[]
+    },
+    instructionSteps: {
+      title?: string,
+      description?: string,
+      instructions?: {
+        parameters: any,
+        type: string
+      }[],
+      innerSteps?: {
+        title?: string,
+        description?: string,
+        instructions?: {
+          parameters: any,
+          type: string
+        }[],
+        innerSteps?: (recursive)[]
+      }[]
+    }[],
+    logo?: string,
+    isConnectivityCriteriasMatchSome?: boolean
+  },
+  connectionsConfig?: {
+    templateSpecName: string,
+    templateSpecVersion: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Fully qualified resource ID for the resource. E.g. "/subscriptions/&#123;subscriptionId&#125;/resourceGroups/&#123;resourceGroupName&#125;/providers/&#123;resourceProviderNamespace&#125;/&#123;resourceType&#125;/&#123;resourceName&#125;" |
+| `name` | `string \| null` | No | The name of the resource |
+| `type` | `string \| null` | No | The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" |
+| `systemData` | `object \| null` | No | Metadata pertaining to creation and last modification of the resource. |
+| `kind` | `string \| null` | No | — |
+| `properties` | `object \| null` | No | The UiConfig for 'Customizable' connector definition kind. |
+
+<AccordionGroup>
+<Accordion title="systemData full type">
+
+```text
+{
+  createdBy?: string | null,
+  createdByType?: string | null,
+  createdAt?: string | null,
+  lastModifiedBy?: string | null,
+  lastModifiedByType?: string | null,
+  lastModifiedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="properties full type">
+
+```text
+{
+  createdTimeUtc?: string | null,
+  lastModifiedUtc?: string | null,
+  connectorUiConfig?: {
+    id?: string | null,
+    title?: string | null,
+    publisher?: string | null,
+    descriptionMarkdown?: string | null,
+    graphQueries?: {
+      metricName?: string | null,
+      legend?: string | null,
+      baseQuery?: string | null
+    }[] | null,
+    dataTypes?: {
+      name?: string | null,
+      lastDataReceivedQuery?: string | null
+    }[] | null,
+    connectivityCriteria?: {
+      type?: string | null,
+      value?: string[] | null
+    }[] | null,
+    availability?: {
+      status?: number | null,
+      isPreview?: boolean | null
+    } | null,
+    permissions?: {
+      tenant?: string[] | null,
+      licenses?: string[] | null,
+      resourceProvider?: {
+        provider?: string | null,
+        permissionsDisplayText?: string | null,
+        providerDisplayName?: string | null,
+        scope?: string | null,
+        requiredPermissions?: {
+          read?: boolean | null,
+          write?: boolean | null,
+          delete?: boolean | null,
+          action?: boolean | null
+        } | null
+      }[] | null,
+      customs?: {
+        name?: string | null,
+        description?: string | null
+      }[] | null
+    } | null,
+    instructionSteps?: {
+      title?: string | null,
+      description?: string | null,
+      instructions?: {
+        parameters?: any | null,
+        type?: string | null
+      }[] | null,
+      innerSteps?: {
+        title?: string | null,
+        description?: string | null,
+        instructions?: {
+          parameters?: any | null,
+          type?: string | null
+        }[] | null,
+        innerSteps?: (recursive)[] | null
+      }[] | null
+    }[] | null,
+    logo?: string | null,
+    isConnectivityCriteriasMatchSome?: boolean | null
+  } | null,
+  connectionsConfig?: {
+    templateSpecName?: string | null,
+    templateSpecVersion?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`dataConnectorDefinitions.delete`
+
+Delete the data connector definition.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftsentinel.api.dataConnectorDefinitions.delete({ dataConnectorDefinitionName: '73e01a99-5cd7-4139-a149-9f2736ff2ab5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | No | The ID of the target subscription. The value must be an UUID. |
+| `resourceGroupName` | `string` | No | The name of the resource group. The name is case insensitive. |
+| `workspaceName` | `string` | No | The name of the monitor workspace. |
+| `dataConnectorDefinitionName` | `string` | Yes | The data connector definition name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Sentinel accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`dataConnectorDefinitions.get`
+
+Gets a data connector definition.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftsentinel.api.dataConnectorDefinitions.get({ dataConnectorDefinitionName: '763f9fa1-c2d3-4fa2-93e9-bccd4899aa12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | No | The ID of the target subscription. The value must be an UUID. |
+| `resourceGroupName` | `string` | No | The name of the resource group. The name is case insensitive. |
+| `workspaceName` | `string` | No | The name of the monitor workspace. |
+| `dataConnectorDefinitionName` | `string` | Yes | The data connector definition name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Fully qualified resource ID for the resource. E.g. "/subscriptions/&#123;subscriptionId&#125;/resourceGroups/&#123;resourceGroupName&#125;/providers/&#123;resourceProviderNamespace&#125;/&#123;resourceType&#125;/&#123;resourceName&#125;" |
+| `name` | `string \| null` | No | The name of the resource |
+| `type` | `string \| null` | No | The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" |
+| `systemData` | `object \| null` | No | Metadata pertaining to creation and last modification of the resource. |
+| `kind` | `string \| null` | No | — |
+| `properties` | `object \| null` | No | The UiConfig for 'Customizable' connector definition kind. |
+
+<AccordionGroup>
+<Accordion title="systemData full type">
+
+```text
+{
+  createdBy?: string | null,
+  createdByType?: string | null,
+  createdAt?: string | null,
+  lastModifiedBy?: string | null,
+  lastModifiedByType?: string | null,
+  lastModifiedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="properties full type">
+
+```text
+{
+  createdTimeUtc?: string | null,
+  lastModifiedUtc?: string | null,
+  connectorUiConfig?: {
+    id?: string | null,
+    title?: string | null,
+    publisher?: string | null,
+    descriptionMarkdown?: string | null,
+    graphQueries?: {
+      metricName?: string | null,
+      legend?: string | null,
+      baseQuery?: string | null
+    }[] | null,
+    dataTypes?: {
+      name?: string | null,
+      lastDataReceivedQuery?: string | null
+    }[] | null,
+    connectivityCriteria?: {
+      type?: string | null,
+      value?: string[] | null
+    }[] | null,
+    availability?: {
+      status?: number | null,
+      isPreview?: boolean | null
+    } | null,
+    permissions?: {
+      tenant?: string[] | null,
+      licenses?: string[] | null,
+      resourceProvider?: {
+        provider?: string | null,
+        permissionsDisplayText?: string | null,
+        providerDisplayName?: string | null,
+        scope?: string | null,
+        requiredPermissions?: {
+          read?: boolean | null,
+          write?: boolean | null,
+          delete?: boolean | null,
+          action?: boolean | null
+        } | null
+      }[] | null,
+      customs?: {
+        name?: string | null,
+        description?: string | null
+      }[] | null
+    } | null,
+    instructionSteps?: {
+      title?: string | null,
+      description?: string | null,
+      instructions?: {
+        parameters?: any | null,
+        type?: string | null
+      }[] | null,
+      innerSteps?: {
+        title?: string | null,
+        description?: string | null,
+        instructions?: {
+          parameters?: any | null,
+          type?: string | null
+        }[] | null,
+        innerSteps?: (recursive)[] | null
+      }[] | null
+    }[] | null,
+    logo?: string | null,
+    isConnectivityCriteriasMatchSome?: boolean | null
+  } | null,
+  connectionsConfig?: {
+    templateSpecName?: string | null,
+    templateSpecVersion?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`dataConnectorDefinitions.list`
+
+Gets all data connector definitions.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftsentinel.api.dataConnectorDefinitions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | No | The ID of the target subscription. The value must be an UUID. |
+| `resourceGroupName` | `string` | No | The name of the resource group. The name is case insensitive. |
+| `workspaceName` | `string` | No | The name of the monitor workspace. |
+| `nextLink` | `string` | No | The `nextLink` of the previous page, to read the next one. The link carries the previous call's filters; it must be this route on management.azure.com. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `object[] \| null` | No | List of data connector definitions. |
+| `nextLink` | `string \| null` | No | The link to the next page of items |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  systemData?: {
+    createdBy?: string | null,
+    createdByType?: string | null,
+    createdAt?: string | null,
+    lastModifiedBy?: string | null,
+    lastModifiedByType?: string | null,
+    lastModifiedAt?: string | null
+  } | null,
+  kind?: string | null,
+  properties?: {
+    createdTimeUtc?: string | null,
+    lastModifiedUtc?: string | null,
+    connectorUiConfig?: {
+      id?: string | null,
+      title?: string | null,
+      publisher?: string | null,
+      descriptionMarkdown?: string | null,
+      graphQueries?: {
+        metricName?: string | null,
+        legend?: string | null,
+        baseQuery?: string | null
+      }[] | null,
+      dataTypes?: {
+        name?: string | null,
+        lastDataReceivedQuery?: string | null
+      }[] | null,
+      connectivityCriteria?: {
+        type?: string | null,
+        value?: string[] | null
+      }[] | null,
+      availability?: {
+        status?: number | null,
+        isPreview?: boolean | null
+      } | null,
+      permissions?: {
+        tenant?: string[] | null,
+        licenses?: string[] | null,
+        resourceProvider?: {
+          provider?: string | null,
+          permissionsDisplayText?: string | null,
+          providerDisplayName?: string | null,
+          scope?: string | null,
+          requiredPermissions?: {
+            read?: boolean | null,
+            write?: boolean | null,
+            delete?: boolean | null,
+            action?: boolean | null
+          } | null
+        }[] | null,
+        customs?: {
+          name?: string | null,
+          description?: string | null
+        }[] | null
+      } | null,
+      instructionSteps?: {
+        title?: string | null,
+        description?: string | null,
+        instructions?: {
+          parameters?: any | null,
+          type?: string | null
+        }[] | null,
+        innerSteps?: {
+          title?: string | null,
+          description?: string | null,
+          instructions?: {
+            parameters?: any | null,
+            type?: string | null
+          }[] | null,
+          innerSteps?: (recursive)[] | null
+        }[] | null
+      }[] | null,
+      logo?: string | null,
+      isConnectivityCriteriasMatchSome?: boolean | null
+    } | null,
+    connectionsConfig?: {
+      templateSpecName?: string | null,
+      templateSpecVersion?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

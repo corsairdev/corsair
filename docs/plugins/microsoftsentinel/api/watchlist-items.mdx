@@ -1,0 +1,332 @@
+---
+title: "Microsoft Sentinel API: Watchlist Items"
+sidebarTitle: "Watchlist Items"
+description: "Microsoft Sentinel API reference for Watchlist Items: 4 `microsoftsentinel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Sentinel API reference](/plugins/microsoftsentinel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createOrUpdate
+
+`watchlistItems.createOrUpdate`
+
+Create or update a watchlist item. Analytics rules often read watchlists as allow lists, so an added or changed item can silence a detection.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftsentinel.api.watchlistItems.createOrUpdate({
+	watchlistAlias: 'highValueAsset',
+	watchlistItemId: '82ba292c-dc97-4dfc-969d-d4dd9e666842',
+	etag: '0300bf09-0000-0000-0000-5c37296e0000',
+	properties: {
+		itemsKeyValue: {
+			'Gateway subnet': '10.0.255.224/27',
+			'Web Tier': '10.0.1.0/24',
+			'Business tier': '10.0.2.0/24',
+			'Data tier': '10.0.2.0/24',
+			'Private DMZ in': '10.0.0.0/27',
+			'Public DMZ out': '10.0.0.96/27',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | No | The ID of the target subscription. The value must be an UUID. |
+| `resourceGroupName` | `string` | No | The name of the resource group. The name is case insensitive. |
+| `workspaceName` | `string` | No | The name of the monitor workspace. |
+| `watchlistAlias` | `string` | Yes | The watchlist alias |
+| `watchlistItemId` | `string` | Yes | The watchlist item id (GUID) |
+| `id` | `any` | No | Set by Sentinel; left out when sent. |
+| `name` | `any` | No | Set by Sentinel; left out when sent. |
+| `type` | `any` | No | Set by Sentinel; left out when sent. |
+| `systemData` | `any` | No | Set by Sentinel; left out when sent. |
+| `properties` | `object` | No | Describes watchlist item properties |
+| `etag` | `string` | No | Etag of the azure resource |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  watchlistItemType?: string,
+  watchlistItemId?: string,
+  tenantId?: string,
+  isDeleted?: boolean,
+  created?: string,
+  updated?: string,
+  createdBy?: {
+    email?: any,
+    name?: any,
+    objectId?: string
+  },
+  updatedBy?: {
+    email?: any,
+    name?: any,
+    objectId?: string
+  },
+  itemsKeyValue: any,
+  entityMapping?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Fully qualified resource ID for the resource. E.g. "/subscriptions/&#123;subscriptionId&#125;/resourceGroups/&#123;resourceGroupName&#125;/providers/&#123;resourceProviderNamespace&#125;/&#123;resourceType&#125;/&#123;resourceName&#125;" |
+| `name` | `string \| null` | No | The name of the resource |
+| `type` | `string \| null` | No | The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" |
+| `systemData` | `object \| null` | No | Metadata pertaining to creation and last modification of the resource. |
+| `properties` | `object \| null` | No | Describes watchlist item properties |
+| `etag` | `string \| null` | No | Etag of the azure resource |
+
+<AccordionGroup>
+<Accordion title="systemData full type">
+
+```text
+{
+  createdBy?: string | null,
+  createdByType?: string | null,
+  createdAt?: string | null,
+  lastModifiedBy?: string | null,
+  lastModifiedByType?: string | null,
+  lastModifiedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="properties full type">
+
+```text
+{
+  watchlistItemType?: string | null,
+  watchlistItemId?: string | null,
+  tenantId?: string | null,
+  isDeleted?: boolean | null,
+  created?: string | null,
+  updated?: string | null,
+  createdBy?: {
+    email?: string | null,
+    name?: string | null,
+    objectId?: string | null
+  } | null,
+  updatedBy?: {
+    email?: string | null,
+    name?: string | null,
+    objectId?: string | null
+  } | null,
+  itemsKeyValue?: any | null,
+  entityMapping?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`watchlistItems.delete`
+
+Delete a watchlist item.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftsentinel.api.watchlistItems.delete({ watchlistAlias: 'highValueAsset', watchlistItemId: '4008512e-1d30-48b2-9ee2-d3612ed9d3ea' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | No | The ID of the target subscription. The value must be an UUID. |
+| `resourceGroupName` | `string` | No | The name of the resource group. The name is case insensitive. |
+| `workspaceName` | `string` | No | The name of the monitor workspace. |
+| `watchlistAlias` | `string` | Yes | The watchlist alias |
+| `watchlistItemId` | `string` | Yes | The watchlist item id (GUID) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Sentinel accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`watchlistItems.get`
+
+Get a watchlist item.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftsentinel.api.watchlistItems.get({ watchlistAlias: 'highValueAsset', watchlistItemId: '3f8901fe-63d9-4875-9ad5-9fb3b8105797' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | No | The ID of the target subscription. The value must be an UUID. |
+| `resourceGroupName` | `string` | No | The name of the resource group. The name is case insensitive. |
+| `workspaceName` | `string` | No | The name of the monitor workspace. |
+| `watchlistAlias` | `string` | Yes | The watchlist alias |
+| `watchlistItemId` | `string` | Yes | The watchlist item id (GUID) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Fully qualified resource ID for the resource. E.g. "/subscriptions/&#123;subscriptionId&#125;/resourceGroups/&#123;resourceGroupName&#125;/providers/&#123;resourceProviderNamespace&#125;/&#123;resourceType&#125;/&#123;resourceName&#125;" |
+| `name` | `string \| null` | No | The name of the resource |
+| `type` | `string \| null` | No | The type of the resource. E.g. "Microsoft.Compute/virtualMachines" or "Microsoft.Storage/storageAccounts" |
+| `systemData` | `object \| null` | No | Metadata pertaining to creation and last modification of the resource. |
+| `properties` | `object \| null` | No | Describes watchlist item properties |
+| `etag` | `string \| null` | No | Etag of the azure resource |
+
+<AccordionGroup>
+<Accordion title="systemData full type">
+
+```text
+{
+  createdBy?: string | null,
+  createdByType?: string | null,
+  createdAt?: string | null,
+  lastModifiedBy?: string | null,
+  lastModifiedByType?: string | null,
+  lastModifiedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="properties full type">
+
+```text
+{
+  watchlistItemType?: string | null,
+  watchlistItemId?: string | null,
+  tenantId?: string | null,
+  isDeleted?: boolean | null,
+  created?: string | null,
+  updated?: string | null,
+  createdBy?: {
+    email?: string | null,
+    name?: string | null,
+    objectId?: string | null
+  } | null,
+  updatedBy?: {
+    email?: string | null,
+    name?: string | null,
+    objectId?: string | null
+  } | null,
+  itemsKeyValue?: any | null,
+  entityMapping?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`watchlistItems.list`
+
+Get all watchlist Items.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftsentinel.api.watchlistItems.list({ watchlistAlias: 'highValueAsset' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | No | The ID of the target subscription. The value must be an UUID. |
+| `resourceGroupName` | `string` | No | The name of the resource group. The name is case insensitive. |
+| `workspaceName` | `string` | No | The name of the monitor workspace. |
+| `watchlistAlias` | `string` | Yes | The watchlist alias |
+| `skipToken` | `string` | No | Skiptoken is only used if a previous operation returned a partial result. If a previous response contains a nextLink element, the value of the nextLink element will include a skiptoken parameter that specifies a starting point to use for subsequent calls. Optional. |
+| `nextLink` | `string` | No | The `nextLink` of the previous page, to read the next one. The link carries the previous call's filters; it must be this route on management.azure.com. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `object[] \| null` | No | The WatchlistItem items on this page |
+| `nextLink` | `string \| null` | No | The link to the next page of items |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  systemData?: {
+    createdBy?: string | null,
+    createdByType?: string | null,
+    createdAt?: string | null,
+    lastModifiedBy?: string | null,
+    lastModifiedByType?: string | null,
+    lastModifiedAt?: string | null
+  } | null,
+  properties?: {
+    watchlistItemType?: string | null,
+    watchlistItemId?: string | null,
+    tenantId?: string | null,
+    isDeleted?: boolean | null,
+    created?: string | null,
+    updated?: string | null,
+    createdBy?: {
+      email?: string | null,
+      name?: string | null,
+      objectId?: string | null
+    } | null,
+    updatedBy?: {
+      email?: string | null,
+      name?: string | null,
+      objectId?: string | null
+    } | null,
+    itemsKeyValue?: any | null,
+    entityMapping?: any | null
+  } | null,
+  etag?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,163 @@
+---
+title: "Microsoft Sentinel plugin"
+sidebarTitle: "Overview"
+description: "Work with Microsoft Sentinel through Azure Resource Manager: incidents with their alerts, entities, comments, tasks and relations, analytics and automation rules, watchlists, threat intelligence indicators, hunts and bookmarks, entity insights and timelines, data connectors, Content hub packages and templates, source control, workspace manager and workspace settings (174 operations)."
+---
+
+Use **Microsoft Sentinel** through Corsair: one client, typed API calls.
+
+The plugin covers the Microsoft Sentinel REST API (`Microsoft.SecurityInsights`, an Azure Resource Manager provider at `https://management.azure.com`) as Microsoft publishes it in github.com/Azure/azure-rest-api-specs: every route of the stable 2025-09-01 version, and the routes only the 2025-10-01-preview version has (marked "preview"). Each call sends its version's `api-version`.
+
+Every route runs on one Sentinel workspace: an Azure subscription, a resource group and the Log Analytics workspace name. Store them on the account as `subscription_id`, `resource_group` and `workspace_name`; a call can pass `subscriptionId`, `resourceGroupName` and `workspaceName` to use another workspace.
+
+Sign-in is through Microsoft Entra ID, in one of two ways:
+
+- **Service principal** (`api_key`, the default): register an app in Microsoft Entra ID and create a client secret. Store the secret as `api_key`, the app's `client_id`, and your Entra tenant id as `directory_id`. Give the service principal an Azure role on the workspace or its resource group: Microsoft Sentinel Reader for reads, Responder to work incidents, Contributor for rules, watchlists and connectors (playbooks also need Microsoft Sentinel Automation Contributor on their resource group). The plugin requests tokens with the client credentials grant (scope `https://management.azure.com/.default`) and keeps each until five minutes before it expires.
+- **Delegated** (`oauth_2`): a user signs in with Azure Resource Manager's `user_impersonation` scope; what they can do is set by their own Azure roles.
+
+Updates are Azure Resource Manager `PUT`s (`createOrUpdate`): they replace the resource, so read it first and send back every field to keep, with its `etag` to avoid overwriting someone else's change. Lists page with `nextLink`: pass the `nextLink` of the previous answer to read the next page. A few calls run in the background and answer `{ status: "Running", location }` (watchlists.delete, fileImports.delete, alertRules.triggerRun); their descriptions say how to follow them. fileImports.create uploads the file itself, and fileImports.downloadErrorFile fetches an import's error file; the signed storage links behind them are never returned.
+
+Answers never carry credentials: connector secrets (API keys, passwords, client secrets, authorization codes and the header or query maps under a connector's `auth`), a source control's access token and its webhook URL come back as `[REDACTED]`.
+
+Approval: deletes, analytics and automation rules and their actions, running rules and playbooks, incidents (an update can close one), watchlists and watchlist items (rules read them as allow lists), indicator replacements, data connectors and their definitions, Content hub installs and removals, source control, turning Sentinel on, ML analytics and workspace settings, recommendations and every workspace manager write need approval.
+
+Rate limits: Azure Resource Manager throttles per subscription and principal. A 429 carries `Retry-After` in seconds; the plugin waits and tries again up to three times while the waits add up to a minute or less, and otherwise returns the 429 with its `retryAfter` at once. A 5xx is retried twice for GET only. Errors keep ARM's error code, message, target and details.
+
+Microsoft Sentinel sends no webhooks of its own (alerts and incidents reach other systems through automation rules and Logic Apps playbooks), so the plugin has none. Incidents also show in the Microsoft Defender portal and its Graph security API (the microsoftdefender plugin) once the workspace is onboarded there.
+
+**What you get:**
+
+- 174 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/microsoftsentinel better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/microsoftsentinel better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/microsoftsentinel better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/microsoftsentinel better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { microsoftsentinel } from '@corsair-dev/microsoftsentinel';
+
+export const corsair = createCorsair({
+	plugins: [
+		microsoftsentinel(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Microsoft Sentinel API key before the first call: `pnpm corsair setup --plugin=microsoftsentinel --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+microsoftsentinel()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Microsoft Sentinel OAuth app.
+
+```ts
+microsoftsentinel({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'microsoftsentinel',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List the newest incidents**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.microsoftsentinel.api.incidents.list({ orderBy: 'properties/createdTimeUtc desc', top: 10 });
+```
+
+
+**Comment on an incident**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.microsoftsentinel.api.incidentComments.createOrUpdate({
+	incidentId: '73e01a99-5cd7-4139-a149-9f2736ff2ab5',
+	incidentCommentId: '4bb36b7b-26ff-4d1c-9cbe-0d8ab3da0014',
+	properties: { message: 'Checked the sign-in logs: the travel was expected.' },
+});
+```
+
+
+See the full list on the [API](/plugins/microsoftsentinel/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/microsoftsentinel/api">
+    Every `microsoftsentinel.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
