@@ -23,6 +23,7 @@ type InputIssue = {
 	code: string;
 	path: readonly PropertyKey[];
 	message: string;
+	expected?: string;
 	keys?: readonly string[];
 	errors?: readonly (readonly InputIssue[])[];
 };
@@ -30,19 +31,56 @@ type InputIssue = {
 function mostSpecificIssues(issues: readonly InputIssue[]): InputIssue[] {
 	return issues.flatMap((issue) => {
 		if (issue.code !== 'invalid_union' || !issue.errors?.length) return [issue];
-		const ranked = issue.errors.map(mostSpecificIssues).sort((a, b) => {
-			const score = (branch: InputIssue[]) =>
-				branch.reduce(
-					(sum, child) =>
-						sum +
-						(child.message.includes('received undefined')
-							? -10
-							: child.path.length + 1),
-					0,
-				);
-			return score(b) - score(a);
-		});
-		return (ranked[0] ?? [issue]).map((child) => ({
+		const compare = (a: readonly InputIssue[], b: readonly InputIssue[]) => {
+			const mismatches = (branch: readonly InputIssue[]) =>
+				branch.filter(
+					(child) =>
+						child.code === 'invalid_value' &&
+						child.path.length === 1 &&
+						['type', 'kind', 'mode', 'identifier', 'inputType'].includes(
+							String(child.path[0]),
+						),
+				).length;
+			const missing = (branch: readonly InputIssue[]) =>
+				branch.filter((child) => child.message.includes('received undefined'))
+					.length;
+			return (
+				mismatches(a) - mismatches(b) ||
+				a.length - b.length ||
+				missing(a) - missing(b)
+			);
+		};
+		const ranked = issue.errors.map(mostSpecificIssues).sort(compare);
+		const preferred = ranked[0] ?? [issue];
+		const first = preferred[0];
+		if (
+			preferred.length === 1 &&
+			first?.code === 'invalid_type' &&
+			first.expected
+		) {
+			const alternatives = new Set([first.expected]);
+			for (const branch of ranked.slice(1)) {
+				const alternative = branch[0];
+				if (compare(preferred, branch) !== 0) break;
+				if (
+					branch.length === 1 &&
+					alternative?.code === 'invalid_type' &&
+					alternative.expected &&
+					alternative.path.length === first.path.length &&
+					alternative.path.every((part, index) => part === first.path[index])
+				)
+					alternatives.add(alternative.expected);
+			}
+			if (alternatives.size > 1)
+				return [
+					{
+						...first,
+						path: [...issue.path, ...first.path],
+						message: `Invalid input: expected ${[...alternatives].join(' or ')}`,
+					},
+				];
+		}
+		return preferred.map((child) => ({
 			...child,
 			path: [...issue.path, ...child.path],
 		}));
@@ -103,9 +141,13 @@ export function createSixtyfourOperation<Id extends SixtyfourOperationId>(
 			)
 		)
 			throw new Error('Continue a Sixtyfour search using cursor by itself.');
-		const existingInvestigation =
+		const atlasMonitor =
 			id === 'monitors.createMonitor' &&
-			typeof asErrorRecord(values.atlas).investigation_id === 'string';
+			(values.atlas != null || typeof values.atlas_preparation_id === 'string');
+		const existingInvestigation =
+			atlasMonitor &&
+			(typeof asErrorRecord(values.atlas).investigation_id === 'string' ||
+				typeof values.atlas_preparation_id === 'string');
 		if (existingInvestigation && sent.first_check === undefined)
 			values.first_check = 'next_tick';
 		let path = operation.path;
@@ -114,6 +156,12 @@ export function createSixtyfourOperation<Id extends SixtyfourOperationId>(
 		const json: Record<string, unknown> = {};
 		for (const field of sixtyfourInputFields(id)) {
 			if (continuation && field.name !== 'cursor') continue;
+			if (
+				atlasMonitor &&
+				['type', 'subject_type', 'tier'].includes(field.name) &&
+				sent[field.name] === undefined
+			)
+				continue;
 			if (
 				search &&
 				values.page_size != null &&
@@ -172,7 +220,7 @@ export function createSixtyfourOperation<Id extends SixtyfourOperationId>(
 			query,
 			header,
 			body,
-			input: errorEchoInput(values, operation.input),
+			input: errorEchoInput(args, operation.input),
 			file:
 				operation.response === 'file' &&
 				id !== 'files.download' &&

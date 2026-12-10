@@ -287,11 +287,6 @@ export const sixtyfourEndpointSchemas = {
 } satisfies RequiredPluginEndpointSchemas<typeof sixtyfourEndpointsNested>;
 
 export const sixtyfourEndpointMeta = {
-	'workflows.runWorkflow': {
-		riskLevel: 'destructive',
-		description:
-			'Run a saved workflow. You can provide up to 25 inline rows for an Incoming Webhooks source. Each run costs the configured workflow’s credits, including any saved source results. Provide an idempotency key for safe retries, then poll jobs.getJob and use jobs.downloadResult.',
-	},
 	'account.getBalance': {
 		riskLevel: 'read',
 		description: "Returns your organization's credit balance. Free.",
@@ -554,7 +549,7 @@ export const sixtyfourEndpointMeta = {
 	'monitors.addMonitorRows': {
 		riskLevel: 'destructive',
 		description:
-			'Add 1–25 inline rows and their key_columns. Invalid or duplicate rows reject the batch. Adding rows is free, preserves settings and starts no check. Retry the same body and `Idempotency-Key` for the same result. CSV returns a row count; inline input returns rows. See [examples, column rules and billing](https://docs.sixtyfour.ai/api-reference/monitors/monitors-endpoints#add-rows).',
+			'Add 1–25 inline rows and their key_columns. Invalid or duplicate rows reject the batch. Adding rows is free, preserves settings and starts no check. Retry the same body and `Idempotency-Key` for the same result. Returns the accepted inline rows. See [examples, column rules and billing](https://docs.sixtyfour.ai/api-reference/monitors/monitors-endpoints#add-rows).',
 	},
 	'monitors.atlasMonitorCheckPrice': {
 		riskLevel: 'read',
@@ -570,7 +565,7 @@ export const sixtyfourEndpointMeta = {
 	'monitors.createMonitor': {
 		riskLevel: 'destructive',
 		description:
-			'Create a monitor for up to 25 rows. Each check costs up to 50 credits per row at xhigh, including Atlas monitors. Starting a new Atlas query adds a one-time 250-credit investigation. Charges recur on the configured schedule.',
+			'Create a monitor for up to 25 rows. Standard xhigh checks cost 50 credits per row. A new Atlas investigation normally costs 250 credits once. Read the account rate with monitors.atlasMonitorCheckPrice. Charges recur on the configured schedule.',
 	},
 	'monitors.downloadSnapshot': {
 		riskLevel: 'read',
@@ -777,6 +772,11 @@ export const sixtyfourEndpointMeta = {
 		riskLevel: 'read',
 		description:
 			'Lists the workflows you can access, without their definitions.',
+	},
+	'workflows.runWorkflow': {
+		riskLevel: 'destructive',
+		description:
+			'Run a saved workflow. You can provide up to 25 inline rows for an Incoming Webhooks source. Saved CSV and search sources process every saved row at the workflow’s configured rates. Check that source size before starting. The 25-row cap covers only inline rows. Provide an idempotency key for safe retries, then poll jobs.getJob and use jobs.downloadResult.',
 	},
 } as const satisfies RequiredPluginEndpointMeta<
 	typeof sixtyfourEndpointsNested

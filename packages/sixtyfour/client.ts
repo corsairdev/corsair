@@ -235,14 +235,24 @@ export async function sendSixtyfour(
 	let retryWaitRemaining = 60_000;
 
 	for (let attempt = 0; ; attempt++) {
-		const signal = AbortSignal.timeout(90_000);
+		const timeoutMs = route === '/v1/webhooks/test-events' ? 130_000 : 90_000;
+		const signal = AbortSignal.timeout(timeoutMs);
 		const response = await fetch(url, {
 			method,
 			headers,
 			body,
 			redirect: 'manual',
 			signal,
-		}).catch(() => {
+		}).catch((error: unknown) => {
+			if (signal.aborted || asErrorRecord(error).name === 'TimeoutError') {
+				const recovery =
+					method === 'POST'
+						? ' The request may have been processed. Check the job status or reuse the same idempotency key before retrying.'
+						: '';
+				throw new Error(
+					`Sixtyfour request timed out after ${timeoutMs / 1000} seconds.${recovery}`,
+				);
+			}
 			throw new Error('Sixtyfour request failed before receiving a response');
 		});
 		if (request.currentReport && response.status === 202) {

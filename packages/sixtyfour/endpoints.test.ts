@@ -1,7 +1,12 @@
+import { setTimeout as delay } from 'node:timers/promises';
 import { createCorsair } from 'corsair/core';
 import { getSixtyfourOutputSchema } from './endpoints';
 import { sixtyfour } from './index';
 import samples from './response-examples.json';
+
+jest.mock('node:timers/promises', () => ({
+	setTimeout: jest.fn().mockResolvedValue(undefined),
+}));
 
 jest.mock('corsair/core', () => ({
 	...jest.requireActual<typeof import('corsair/core')>('corsair/core'),
@@ -16,6 +21,7 @@ let fetchMock: jest.SpyInstance<
 >;
 
 beforeEach(() => {
+	jest.mocked(delay).mockClear();
 	fetchMock = jest
 		.spyOn(globalThis, 'fetch')
 		.mockRejectedValue(new Error('Unexpected fetch in a build-only test'));
@@ -572,4 +578,118 @@ it('does not send the bulk result default on a paged search', async () => {
 	const request = fetchMock.mock.calls[0]?.[1];
 	expect(JSON.parse(String(request?.body))).toMatchObject({ page_size: 20 });
 	expect(JSON.parse(String(request?.body))).not.toHaveProperty('max_results');
+});
+
+it('uses existing-Atlas defaults without adding row-only defaults', async () => {
+	fetchMock.mockResolvedValueOnce(
+		Response.json({ monitor_id: 'monitor_test' }),
+	);
+	await api.monitors.createMonitor({
+		name: 'Atlas update',
+		atlas: { investigation_id: 'inv_123' },
+	} as never);
+	const body = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body));
+	expect(body).toMatchObject({
+		first_check: 'next_tick',
+		atlas: { investigation_id: 'inv_123' },
+	});
+	expect(body).not.toHaveProperty('type');
+	expect(body).not.toHaveProperty('subject_type');
+	expect(body).not.toHaveProperty('tier');
+});
+
+it('distinguishes the timeout and network failure for a paid search', async () => {
+	fetchMock
+		.mockRejectedValueOnce(new DOMException('Timeout', 'TimeoutError'))
+		.mockRejectedValueOnce(new Error('DNS lookup failed'));
+	await expect(api.search.people({ query: 'Example query' })).rejects.toThrow(
+		'Sixtyfour request timed out after 90 seconds. The request may have been processed.',
+	);
+	await expect(api.search.people({ query: 'Example query' })).rejects.toThrow(
+		'Sixtyfour request failed before receiving a response',
+	);
+});
+
+it('preserves the declared monitor column and native support address', async () => {
+	fetchMock.mockResolvedValueOnce(
+		Response.json(
+			{
+				detail:
+					'Key column domain is missing. Ask support@sixtyfour.ai about sixtyfour.ai.',
+			},
+			{ status: 400 },
+		),
+	);
+	await expect(
+		api.monitors.addMonitorRows({
+			monitor_id: 'monitor_test',
+			key_columns: ['domain'],
+			rows: [{ domain: 'sixtyfour.ai' }],
+		}),
+	).rejects.toThrow(
+		'Sixtyfour HTTP 400: Key column domain is missing. Ask support@sixtyfour.ai about [REDACTED].',
+	);
+});
+
+it('lists both valid monitor field shapes when they are equally close matches', async () => {
+	await expect(
+		api.monitors.createMonitor({ name: 'Watch list', fields: false } as never),
+	).rejects.toThrow('fields: Invalid input: expected object or array');
+	expect(fetchMock).not.toHaveBeenCalled();
+});
+
+it('retries a transient Atlas GET without a retryable flag', async () => {
+	fetchMock
+		.mockResolvedValueOnce(
+			Response.json(
+				{ detail: 'Temporarily unavailable' },
+				{
+					status: 500,
+					headers: { 'Retry-After': '0' },
+				},
+			),
+		)
+		.mockResolvedValueOnce(Response.json({ id: 'inv_123' }));
+	await expect(
+		api.atlas.getInvestigation({ investigation_id: 'inv_123' }),
+	).resolves.toMatchObject({ id: 'inv_123' });
+	expect(fetchMock).toHaveBeenCalledTimes(2);
+	expect(delay).toHaveBeenCalledWith(0);
+});
+
+it('stops retrying when a second delay would exceed the total budget', async () => {
+	const unavailable = () =>
+		Response.json(
+			{ detail: 'Temporarily unavailable' },
+			{
+				status: 500,
+				headers: { 'Retry-After': '45' },
+			},
+		);
+	fetchMock
+		.mockResolvedValueOnce(unavailable())
+		.mockResolvedValueOnce(unavailable());
+	await expect(
+		api.atlas.getInvestigation({ investigation_id: 'inv_123' }),
+	).rejects.toThrow('Sixtyfour HTTP 500');
+	expect(fetchMock).toHaveBeenCalledTimes(2);
+	expect(delay).toHaveBeenCalledTimes(1);
+	expect(delay).toHaveBeenCalledWith(45_000);
+});
+
+it('gives the webhook test receiver time to finish', async () => {
+	const timeout = jest.spyOn(AbortSignal, 'timeout');
+	fetchMock.mockResolvedValueOnce(
+		Response.json({
+			attempts: 1,
+			delivered: true,
+			status_code: 200,
+			test_event_id: '21b3e340-e326-4c01-9a42-7dc426ec4481',
+		}),
+	);
+	await api.webhooks.sendTestEvent({
+		type: 'outgoing_webhook.completed',
+		url: 'https://example.test/hook',
+	});
+	expect(timeout).toHaveBeenCalledWith(130_000);
 });

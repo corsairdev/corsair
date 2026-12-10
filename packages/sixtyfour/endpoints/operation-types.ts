@@ -435,7 +435,7 @@ export type SixtyfourCancelledJob = {
 	next_poll_after?: number | null;
 	/** Operation-specific progress while queued or running; omitted when unavailable. */
 	progress?: Record<string, SixtyfourJsonValue> | null;
-	/** Successful output when available; bulk jobs may return download links. */
+	/** Successful output when available. Use jobs.downloadResult for a bulk result file. */
 	result?: SixtyfourJsonValue | null;
 	/** Failure details when available; omitted otherwise. */
 	error?: SixtyfourJobError | null;
@@ -868,7 +868,7 @@ export type SixtyfourJob = {
 	next_poll_after?: number | null;
 	/** Operation-specific progress while queued or running; omitted when unavailable. */
 	progress?: Record<string, SixtyfourJsonValue> | null;
-	/** Successful output when available; bulk jobs may return download links. */
+	/** Successful output when available. Use jobs.downloadResult for a bulk result file. */
 	result?: SixtyfourJsonValue | null;
 	/** Failure details when available; omitted otherwise. */
 	error?: SixtyfourJobError | null;
@@ -941,7 +941,7 @@ export type SixtyfourJobHistoryItem = {
 	next_poll_after?: number | null;
 	/** Operation-specific progress while queued or running; omitted when unavailable. */
 	progress?: Record<string, SixtyfourJsonValue> | null;
-	/** Successful output when available; bulk jobs may return download links. */
+	/** Successful output when available. Use jobs.downloadResult for a bulk result file. */
 	result?: SixtyfourJsonValue | null;
 	/** Failure details when available; omitted otherwise. */
 	error?: SixtyfourJobError | null;
@@ -2213,7 +2213,7 @@ export type SixtyfourOperationInputs = {
 		monitor_id: string;
 		/** A stable key for this batch. Retrying the same body returns the same result without adding rows again; different rows are rejected. */
 		idempotencyKey?: string | null;
-		/** Rows to add, from 1 to 100 per request. Use instead of input_file_id. Supplied watched values become starting values. LinkedIn rows contain only linkedin_url. */
+		/** Inline rows to add, from 1 to 25 per request. Supplied watched values become starting values. LinkedIn rows contain only linkedin_url. */
 		rows?: Array<Record<string, SixtyfourJsonValue>> | null;
 		/** Columns identifying each new row, as when creating the monitor. LinkedIn monitors require ["linkedin_url"]. */
 		key_columns: Array<string>;
@@ -2227,6 +2227,8 @@ export type SixtyfourOperationInputs = {
 		idempotencyKey?: string | null;
 		/** When to run the first check. Existing Atlas investigations default to next_tick; new Atlas queries default to now. now starts it immediately when active; next_tick waits for the schedule. Sentinel checks all rows, including supplied values. Other research tiers initially enrich missing watched… */
 		first_check?: 'now' | 'next_tick';
+		/** Existing Atlas preparation from monitors.prepareAtlas. */
+		atlas_preparation_id?: string | null;
 		/** `research` re-researches each row and reports fields that changed. `linkedin` watches LinkedIn profile fields without research. Default: research. */
 		type?: 'research' | 'linkedin';
 		/** Name of the monitor. */

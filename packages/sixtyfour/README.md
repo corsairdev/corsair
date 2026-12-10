@@ -66,10 +66,10 @@ pnpm add @corsair-dev/sixtyfour
 | `lists.getList` | `sixtyfour.api.lists.getList` | `read` | Returns a list's size and build status. |
 | `lists.listLists` | `sixtyfour.api.lists.listLists` | `read` | Lists saved lists your team can access. |
 | `lists.listRows` | `sixtyfour.api.lists.listRows` | `read` | Lists the people or company IDs in a saved list. |
-| `monitors.addMonitorRows` | `sixtyfour.api.monitors.addMonitorRows` | `destructive` | Add 1–25 inline rows and their key_columns. Invalid or duplicate rows reject the batch. Adding rows is free, preserves settings and starts no check. Retry the same body and `Idempotency-Key` for the same result. CSV returns a row count; inline input returns rows. See [examples, column rules and billing](https://docs.sixtyfour.ai/api-reference/monitors/monitors-endpoints#add-rows). |
+| `monitors.addMonitorRows` | `sixtyfour.api.monitors.addMonitorRows` | `destructive` | Add 1–25 inline rows and their key_columns. Invalid or duplicate rows reject the batch. Adding rows is free, preserves settings and starts no check. Retry the same body and `Idempotency-Key` for the same result. Returns the accepted inline rows. See [examples, column rules and billing](https://docs.sixtyfour.ai/api-reference/monitors/monitors-endpoints#add-rows). |
 | `monitors.atlasMonitorCheckPrice` | `sixtyfour.api.monitors.atlasMonitorCheckPrice` | `read` | Returns this account’s initial Atlas investigation price and recurring check price in credits. A check costs one fifth of the account’s investigation rate. |
 | `monitors.cancelMonitor` | `sixtyfour.api.monitors.cancelMonitor` | `destructive` | Cancels a monitor for good. It stops checking and cannot be resumed. Its history stays readable. To stop a monitor for a while, update it with `is_active: false` instead. |
-| `monitors.createMonitor` | `sixtyfour.api.monitors.createMonitor` | `destructive` | Create a monitor for up to 25 rows. Each check costs up to 50 credits per row at xhigh, including Atlas monitors. Starting a new Atlas query adds a one-time 250-credit investigation. Charges recur on the configured schedule. |
+| `monitors.createMonitor` | `sixtyfour.api.monitors.createMonitor` | `destructive` | Create a monitor for up to 25 rows. Standard xhigh checks cost 50 credits per row. A new Atlas investigation normally costs 250 credits once. Read the account rate with monitors.atlasMonitorCheckPrice. Charges recur on the configured schedule. |
 | `monitors.downloadSnapshot` | `sixtyfour.api.monitors.downloadSnapshot` | `read` | Downloads the whole table as it was at one point in time, as CSV. |
 | `monitors.exportSnapshots` | `sixtyfour.api.monitors.exportSnapshots` | `read` | Downloads several snapshots as one ZIP archive with a CSV per snapshot. |
 | `monitors.getMonitor` | `sixtyfour.api.monitors.getMonitor` | `read` | Returns a monitor, its status and its next check times. |
@@ -113,7 +113,7 @@ pnpm add @corsair-dev/sixtyfour
 | `workflows.getWorkflow` | `sixtyfour.api.workflows.getWorkflow` | `read` | Read workflow metadata. The raw workflow definition is omitted. |
 | `workflows.listBlocks` | `sixtyfour.api.workflows.listBlocks` | `read` | Lists the blocks you can use in a workflow definition, with the settings each one accepts. |
 | `workflows.listWorkflows` | `sixtyfour.api.workflows.listWorkflows` | `read` | Lists the workflows you can access, without their definitions. |
-| `workflows.runWorkflow` | `sixtyfour.api.workflows.runWorkflow` | `destructive` | Run a saved workflow. You can provide up to 25 inline rows for an Incoming Webhooks source. Each run costs the configured workflow’s credits, including any saved source results. Provide an idempotency key for safe retries, then poll jobs.getJob and use jobs.downloadResult. |
+| `workflows.runWorkflow` | `sixtyfour.api.workflows.runWorkflow` | `destructive` | Run a saved workflow. You can provide up to 25 inline rows for an Incoming Webhooks source. Saved CSV and search sources process every saved row at the workflow’s configured rates. Check that source size before starting. The 25-row cap covers only inline rows. Provide an idempotency key for safe retries, then poll jobs.getJob and use jobs.downloadResult. |
 
 ## Auth
 
