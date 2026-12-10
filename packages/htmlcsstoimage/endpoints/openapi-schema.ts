@@ -19,10 +19,8 @@ function isRecord(value: unknown): value is OpenApiDocument {
 
 /**
  * `request` keeps the published contract for what a caller sends: required
- * fields, closed enums, patterns, and length and number limits. Objects keep
- * keys the spec doesn't list, so a field HtmlCssToImage adds before this plugin is
- * regenerated still reaches it; HtmlCssToImage ignores or refuses a key it doesn't know.
- * Objects the spec closes (`additionalProperties: false`) refuse extra keys.
+ * fields, closed enums, patterns, and length and number limits. Only
+ * documented free-form objects and maps accept extra keys.
  *
  * `response` parses what HtmlCssToImage sends: every field is optional and nullable,
  * enums are open and unknown fields pass through, so a field the provider adds
@@ -44,7 +42,7 @@ function unionOf(options: z.ZodType[]): z.ZodType {
 }
 
 /**
- * The spec's `pattern` as a RegExp (an E.164 number, a hex hash, a handle).
+ * The spec's `pattern` as a RegExp.
  * A pattern JavaScript can't compile is skipped rather than failing the whole
  * schema: HtmlCssToImage still checks it.
  */
@@ -474,7 +472,12 @@ function schemaFromOpenApi(
 				objectSchema = z
 					.object(shape)
 					.catchall(schemaFromOpenApi(value.additionalProperties, mode, cache));
-			} else if (strict && value.additionalProperties !== true) {
+			} else if (
+				strict &&
+				(value.additionalProperties === false ||
+					(value.additionalProperties !== true &&
+						Object.keys(properties).length > 0))
+			) {
 				objectSchema = z.strictObject(shape);
 			}
 			// `anyOf: [{required: [a]}, {required: [b]}]` on a request: at least one
