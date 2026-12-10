@@ -155,7 +155,7 @@ pnpm add @corsair-dev/outreach
 | `products.delete` | `outreach.api.products.delete` | `destructive` | Delete an Existing Product by ID. |
 | `products.get` | `outreach.api.products.get` | `read` | Get a Product by ID. Contains all the list of products and maintained by the admin. |
 | `products.list` | `outreach.api.products.list` | `read` | Get a Collection of Products. Contains all the list of products and maintained by the admin. |
-| `products.update` | `outreach.api.products.update` | `write` | Update a Product. Contains all the list of products and maintained by the admin. |
+| `products.update` | `outreach.api.products.update` | `destructive` | Update a Product. Contains all the list of products and maintained by the admin. With `deleted: true` it deletes the product. |
 | `profiles.create` | `outreach.api.profiles.create` | `destructive` | Create a New Profile. Controls what you can see and do within Outreach. |
 | `profiles.delete` | `outreach.api.profiles.delete` | `destructive` | Delete an Existing Profile by ID. |
 | `profiles.get` | `outreach.api.profiles.get` | `read` | Get a Profile by ID. Controls what you can see and do within Outreach. |

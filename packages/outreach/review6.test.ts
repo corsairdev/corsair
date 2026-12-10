@@ -69,6 +69,10 @@ describe('risk levels (R8, Y87)', () => {
 			expect([id, risk(id)]).toEqual([id, 'destructive']);
 		}
 	});
+
+	it('asks approval for a product update, which deletes with `deleted: true` (Y118)', () => {
+		expect(risk('products.update')).toBe('destructive');
+	});
 });
 
 describe('empty 2xx answers are success on every route (Y105)', () => {

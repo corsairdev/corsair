@@ -1419,9 +1419,9 @@ export const outreachEndpointMeta = {
 			'Get a Collection of Products. Contains all the list of products and maintained by the admin.',
 	},
 	'products.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update a Product. Contains all the list of products and maintained by the admin.',
+			'Update a Product. Contains all the list of products and maintained by the admin. With `deleted: true` it deletes the product.',
 	},
 	'profiles.create': {
 		riskLevel: 'destructive',
