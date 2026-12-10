@@ -273,10 +273,14 @@ function isBatch(value: unknown): value is { type: string }[] {
 	return Array.isArray(value) && value.length > 0 && value.every(isDelivered);
 }
 
-/** The secrets a tenant stored: one string, separated by commas or spaces. */
+/**
+ * The secrets a tenant stored: one string, separated by commas or new lines.
+ * Spaces never split it: a stored passphrase is one secret, compared whole,
+ * so one of its words alone is refused (Y90).
+ */
 export function secretsOf(stored: string | undefined): string[] {
 	return (stored ?? '')
-		.split(/[\s,]+/)
+		.split(/[,\r\n]+/)
 		.map((secret) => secret.trim())
 		.filter((secret) => secret.length > 0);
 }

@@ -61,7 +61,7 @@ export type GetResponsePluginOptions = {
 	/**
 	 * The `secret` your GetResponse webhook URLs carry (`?secret=<value>`), for
 	 * the default tenant: a list, or one string with the secrets separated by
-	 * commas or spaces. Other tenants store theirs as their account's
+	 * commas or new lines (a space is part of a secret). Other tenants store theirs as their account's
 	 * `webhook_signature`, in the same form.
 	 */
 	webhookSecret?: string | readonly string[];

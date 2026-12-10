@@ -165,12 +165,32 @@ describe('getresponse URL secrets', () => {
 		).toBe(false);
 	});
 
-	it('splits stored secrets on commas and spaces', () => {
+	it('splits stored secrets on commas and new lines, never on spaces', () => {
 		expect(secretsOf(` ${SECRET_A}, ${SECRET_B}\n`)).toEqual([
 			SECRET_A,
 			SECRET_B,
 		]);
+		expect(secretsOf(`${SECRET_A}\r\n${SECRET_B}`)).toEqual([
+			SECRET_A,
+			SECRET_B,
+		]);
+		expect(secretsOf('my long passphrase')).toEqual(['my long passphrase']);
 		expect(secretsOf(undefined)).toEqual([]);
+	});
+
+	it('compares a stored passphrase whole: each of its words alone is refused (Y90)', () => {
+		const stored = 'my long passphrase';
+		expect(verifyGetResponseSecret(request(opened, stored), stored)).toBe(true);
+		for (const word of ['my', 'long', 'passphrase', 'my long']) {
+			expect(verifyGetResponseSecret(request(opened, word), stored)).toBe(
+				false,
+			);
+		}
+		// The same with a second secret stored after a comma.
+		const two = `${stored}, ${SECRET_B}`;
+		expect(verifyGetResponseSecret(request(opened, stored), two)).toBe(true);
+		expect(verifyGetResponseSecret(request(opened, SECRET_B), two)).toBe(true);
+		expect(verifyGetResponseSecret(request(opened, 'my'), two)).toBe(false);
 	});
 });
 
@@ -409,6 +429,26 @@ describe('processWebhook', () => {
 				response: { success: true },
 			});
 		}
+	});
+
+	it('answers 401 to one word of a stored passphrase, 200 to the whole of it (Y90)', async () => {
+		const stored = 'my long passphrase';
+		for (const secret of ['my', 'passphrase']) {
+			const word = await processWebhook(
+				corsair([stored]),
+				HEADERS,
+				JSON.stringify(added),
+				{ secret },
+			);
+			expect(word.response?.statusCode).toBe(401);
+		}
+		const whole = await processWebhook(
+			corsair([stored]),
+			HEADERS,
+			JSON.stringify(added),
+			{ secret: stored },
+		);
+		expect(whole.response).toMatchObject({ success: true, status: 'OK' });
 	});
 
 	it('refuses a delivery whose secret matches none, and one with no secret', async () => {

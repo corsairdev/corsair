@@ -6,8 +6,10 @@ import type { GetResponseRequest } from '../client';
 import {
 	downloadGetResponseReportFile,
 	GETRESPONSE_UPLOAD_MAX_BYTES,
+	isSecretName,
 	makeGetResponsePagedRequest,
 	makeGetResponseRequest,
+	nameWords,
 } from '../client';
 import type { GetResponseContext } from '../index';
 import type { GetResponseOperationDefinition } from './manifest';
@@ -197,12 +199,15 @@ export function fileNameFor(id: string, contentType?: string | null): string {
 const SECRET_FIELDS: ReadonlySet<string> = new Set(['dataSourceToken']);
 
 /**
- * Query parameter names that make a link a key (Y50): GetResponse lets a
+ * Link words that make a query parameter a key (Y50): GetResponse lets a
  * callback URL carry any parameter name ("The parameter value and the name
- * can be anything you want"), so a name that contains one of these words
- * counts, as do Azure Functions' `code` and signed links' `X-Amz-*`.
+ * can be anything you want"). A name is a key when it is a credential's name,
+ * as for fields (`webhook_secret`, `access_token`, `apiKey`, `password`), or
+ * one of its words is `sig`, `auth` or `hmac`, or it is `key` or Azure
+ * Functions' `code` alone, or a signed link's `X-Amz-*`. Whole words only:
+ * `keyword`, `design`, `author`, `signup` and `passive` stay (Y78).
  */
-const LINK_KEY_WORD = /secret|token|key|sig|auth|pass/i;
+const LINK_KEY_WORDS: ReadonlySet<string> = new Set(['sig', 'auth', 'hmac']);
 
 /** Whether a query parameter name (percent-encoded or not) names a key. */
 function isLinkKeyName(name: string): boolean {
@@ -212,9 +217,14 @@ function isLinkKeyName(name: string): boolean {
 	} catch {
 		// A malformed escape stays as written.
 	}
-	const lower = decoded.trim().toLowerCase();
+	const words = nameWords(decoded);
+	const whole = words.join('');
 	return (
-		LINK_KEY_WORD.test(lower) || lower === 'code' || lower.startsWith('x-amz-')
+		isSecretName(decoded) ||
+		words.some((word) => LINK_KEY_WORDS.has(word)) ||
+		whole === 'key' ||
+		whole === 'code' ||
+		(words[0] === 'x' && words[1] === 'amz')
 	);
 }
 
@@ -479,6 +489,8 @@ export function createGetResponseOperation<Id extends GetResponseOperationId>(
 		// POST search) with such an answer is an error.
 		const wrote = operation.method !== 'GET' && !GETRESPONSE_POST_READS.has(id);
 		let landed: string | undefined;
+		// Set for an empty 2xx, whose answer is `{ success: true }` (Y105).
+		let documentedEmpty = false;
 		if (operation.response === 'file') {
 			request.responseType = 'binary';
 			// customReports.downloadFile is no GetResponse route: it reads the
@@ -529,18 +541,29 @@ export function createGetResponseOperation<Id extends GetResponseOperationId>(
 			// proxy or login page, never a GetResponse answer.
 			const html =
 				typeof result === 'string' && /^\s*<(!doctype|html)/i.test(result);
-			if (html || result === undefined) {
-				const problem = html
-					? 'answered with an HTML page, not JSON'
-					: 'answered without a valid JSON body';
+			// An empty 2xx (a 204, or a 200 with no body, as the blocklists'
+			// `additionalFlags=…noResponse` asks for) is success on every route
+			// (Y105). Core reads an empty body, and JSON it can't parse, as
+			// `undefined`; GetResponse's JSON answers parse.
+			const empty = result === undefined || result === '';
+			if (empty && !paged) {
+				response = { success: true };
+				documentedEmpty = true;
+			} else if (html) {
+				const problem = 'answered with an HTML page, not JSON';
 				if (!wrote) throw new Error(`GetResponse ${id} ${problem}`);
 				landed = `it ${problem}`;
 			}
-			// A header-paged list keeps GetResponse's totals next to the page.
-			response = paged ? { items: result, ...paged.page } : result;
+			// A header-paged list keeps GetResponse's totals next to the page; an
+			// empty one is an empty page.
+			if (!documentedEmpty) {
+				response = paged
+					? { items: empty ? [] : result, ...paged.page }
+					: result;
+			}
 		}
 
-		if (landed === undefined) {
+		if (landed === undefined && !documentedEmpty) {
 			// The output schema is built from the documented response; a read whose
 			// body doesn't match it is an error, never replaced with a default.
 			const parsedOutput = getGetResponseOutputSchema(id).safeParse(response);

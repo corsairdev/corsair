@@ -696,14 +696,15 @@ export const getresponseEndpointMeta = {
 			'Update account. Takes `firstName`, `lastName`, `companyName`, `phone`, `state`, `city`, `street`, `zipCode` and more.',
 	},
 	'accounts.updateBadge': {
-		riskLevel: 'write',
-		description: 'Turn on/off the GetResponse Badge. Takes `status`, `type`.',
+		riskLevel: 'destructive',
+		description:
+			"Turn on/off the GetResponse Badge. Takes `status`, `type`. Turns a GetResponse badge on or off for the whole account; `type` picks which one and is `referral` (GetResponse's referral badge) when left out. It applies to what the account sends and publishes from then on.",
 	},
 	'accounts.updateBlocklist': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Update account blocklist. Takes `masks`. Replaces the whole account blocklist with `masks`, unless `additionalFlags` is `add` or `add,noResponse` (adds them) or `delete` or `delete,noResponse` (removes them); `noResponse` alone still replaces. Masks left out are gone unless read first with accounts.getBlocklist. Blocked addresses and domains get no mail.',
+			'Update account blocklist. Takes `masks`. Replaces the whole account blocklist with `masks`, unless `additionalFlags` is `add` or `add,noResponse` (adds them) or `delete` or `delete,noResponse` (removes them); `noResponse` alone still replaces. Masks left out are gone unless read first with accounts.getBlocklist. Blocked addresses and domains get no mail. With `noResponse`, GetResponse sends no body and the answer is `{ success: true }`.',
 	},
 	'addresses.create': {
 		riskLevel: 'write',
@@ -777,12 +778,12 @@ export const getresponseEndpointMeta = {
 	'callbacks.get': {
 		riskLevel: 'read',
 		description:
-			'Get callbacks configuration. In the answer, a URL query parameter whose name contains `secret`, `token`, `key`, `sig`, `auth` or `pass` (or is `code` or `X-Amz-*`) comes back as `[REDACTED]`; other parameters come back as stored.',
+			'Get callbacks configuration. In the answer, a URL query parameter named for a credential (`secret`, `token`, `password`, `apiKey`, `access_token`), named `key` or `code`, with a `sig`, `auth` or `hmac` word, or an `X-Amz-*` one comes back as `[REDACTED]`; other parameters (`keyword`, `author`, `signup`) come back as stored.',
 	},
 	'callbacks.update': {
 		riskLevel: 'destructive',
 		description:
-			"Enable or update callbacks configuration. Takes `url`, `actions`. Sends contact events (subscribe, open, click, unsubscribe) to the URL you set. These legacy callbacks are GET query strings this plugin's webhooks don't parse (they take Tools > Webhooks deliveries only), and GetResponse doesn't repeat a callback that fails. In the answer, a URL query parameter whose name contains `secret`, `token`, `key`, `sig`, `auth` or `pass` (or is `code` or `X-Amz-*`) comes back as `[REDACTED]`; other parameters come back as stored.",
+			"Enable or update callbacks configuration. Takes `url`, `actions`. Sends contact events (subscribe, open, click, unsubscribe) to the URL you set. These legacy callbacks are GET query strings this plugin's webhooks don't parse (they take Tools > Webhooks deliveries only), and GetResponse doesn't repeat a callback that fails. In the answer, a URL query parameter named for a credential (`secret`, `token`, `password`, `apiKey`, `access_token`), named `key` or `code`, with a `sig`, `auth` or `hmac` word, or an `X-Amz-*` one comes back as `[REDACTED]`; other parameters (`keyword`, `author`, `signup`) come back as stored.",
 	},
 	'campaigns.create': {
 		riskLevel: 'destructive',
@@ -849,7 +850,7 @@ export const getresponseEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Updates campaign blocklist masks. Takes `masks`; `masks` is required. Replaces the whole blocklist of one list with `masks`, unless `additionalFlags` is `add` or `add,noResponse` (adds them) or `delete` or `delete,noResponse` (removes them); `noResponse` alone still replaces. Masks left out are gone unless read first with campaigns.getBlocklist. Blocked addresses and domains get no mail.',
+			'Updates campaign blocklist masks. Takes `masks`; `masks` is required. Replaces the whole blocklist of one list with `masks`, unless `additionalFlags` is `add` or `add,noResponse` (adds them) or `delete` or `delete,noResponse` (removes them); `noResponse` alone still replaces. Masks left out are gone unless read first with campaigns.getBlocklist. Blocked addresses and domains get no mail. With `noResponse`, GetResponse sends no body and the answer is `{ success: true }`.',
 	},
 	'carts.create': {
 		riskLevel: 'destructive',
@@ -1012,9 +1013,9 @@ export const getresponseEndpointMeta = {
 			'Get a list of custom fields. Returns one page as `{ items, currentPage, totalPages, totalCount }`: pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default). Takes `query[name]`, `sort[name]`.',
 	},
 	'customFields.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update the custom field definition. Takes `hidden`, `values`; `hidden` and `values` are required.',
+			"Update the custom field definition. Takes `hidden`, `values`; `hidden` and `values` are required. `values` replaces the field's whole list of assigned values: a value left out is gone, so read the field first with customFields.get.",
 	},
 	'customReports.create': {
 		riskLevel: 'write',
@@ -1117,8 +1118,9 @@ export const getresponseEndpointMeta = {
 			"Get the list of 'From' addresses. Returns one page as `{ items, currentPage, totalPages, totalCount }`: pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default). Takes `query[email]`, `query[name]`, `query[isDefault]`, `query[isActive]`, `sort[createdOn]`.",
 	},
 	'fromFields.setDefault': {
-		riskLevel: 'write',
-		description: "Set a 'From' address as default. Takes `fromFieldId`.",
+		riskLevel: 'destructive',
+		description:
+			"Set a 'From' address as default. Takes `fromFieldId`. Makes this From address the account default: later messages and forms that name no From address are sent from it.",
 	},
 	'gdprFields.get': {
 		riskLevel: 'read',

@@ -794,6 +794,24 @@ describe('GetResponse risk levels', () => {
 		}
 	});
 
+	it('rates the writes that change account defaults for every later message destructive, and says what changes (Y87, Y73)', () => {
+		const described = getresponseEndpointMeta as Record<
+			string,
+			{ description: string }
+		>;
+		for (const [id, says] of [
+			['fromFields.setDefault', 'the account default'],
+			['accounts.updateBadge', '`referral`'],
+			[
+				'customFields.update',
+				"replaces the field's whole list of assigned values",
+			],
+		] as const) {
+			expect([id, meta[id]?.riskLevel]).toEqual([id, 'destructive']);
+			expect(described[id]?.description).toContain(says);
+		}
+	});
+
 	it('rates the report download a read: it hands back bytes, never the link (Y56)', () => {
 		expect(meta['customReports.downloadFile']?.riskLevel).toBe('read');
 	});
@@ -870,11 +888,14 @@ describe('GetResponse callbacks: the URL secret is a key (Y50)', () => {
 
 describe('GetResponse blocklists (Y73)', () => {
 	it('adds masks with the documented `additionalFlags=add,noResponse` combination', async () => {
-		respond([200, {}]);
-		await createGetResponseOperation('accounts.updateBlocklist')(context(), {
-			masks: ['jack@contoso.com', '@spammer.net'],
-			additionalFlags: 'add,noResponse',
-		});
+		// `noResponse` removes the response body: GetResponse answers 200 with none.
+		respond([200, undefined]);
+		await expect(
+			createGetResponseOperation('accounts.updateBlocklist')(context(), {
+				masks: ['jack@contoso.com', '@spammer.net'],
+				additionalFlags: 'add,noResponse',
+			}),
+		).resolves.toEqual({ success: true });
 		expect(sent[0]?.method).toBe('POST');
 		expect(sent[0]?.url.pathname).toBe('/v3/accounts/blocklists');
 		expect(sent[0]?.url.searchParams.get('additionalFlags')).toBe(
@@ -1392,5 +1413,278 @@ describe('GetResponse rules Y90, Y94, Y97, Y98', () => {
 		expect(error.message).toBe(
 			'GetResponse 400: Tag [REDACTED] is over the 4000 tag limit: write to support@getresponse.com or see https://support.getresponse.com',
 		);
+	});
+});
+
+describe('GetResponse review 6 (12-10)', () => {
+	it('answers `{ success: true }` to a blocklist update sent with `noResponse` and answered with no body (200 or 204)', async () => {
+		respond([204, undefined]);
+		await expect(
+			createGetResponseOperation('campaigns.updateBlocklist')(context(), {
+				campaignId: '3Va2e',
+				masks: ['jack@contoso.com'],
+				additionalFlags: 'delete,noResponse',
+			}),
+		).resolves.toEqual({ success: true });
+		jest.restoreAllMocks();
+		respond([200, undefined]);
+		await expect(
+			createGetResponseOperation('accounts.updateBlocklist')(context(), {
+				masks: ['jack@contoso.com'],
+				additionalFlags: 'noResponse',
+			}),
+		).resolves.toEqual({ success: true });
+	});
+
+	it('still returns the masks when GetResponse sends them despite `noResponse`', async () => {
+		respond([200, { masks: ['jack@contoso.com'] }]);
+		await expect(
+			createGetResponseOperation('accounts.updateBlocklist')(context(), {
+				masks: ['jack@contoso.com'],
+				additionalFlags: 'add,noResponse',
+			}),
+		).resolves.toEqual({ masks: ['jack@contoso.com'] });
+	});
+
+	it('answers `{ success: true }` to any empty 2xx, on a write and a read; an empty list is an empty page (Y105)', async () => {
+		respond([201, undefined]);
+		await expect(
+			createGetResponseOperation('tags.create')(context(), {
+				name: 'spring_sale',
+			}),
+		).resolves.toEqual({ success: true });
+		jest.restoreAllMocks();
+		respond([204, undefined]);
+		await expect(
+			createGetResponseOperation('accounts.get')(context(), {}),
+		).resolves.toEqual({ success: true });
+		jest.restoreAllMocks();
+		respond([
+			200,
+			undefined,
+			{ TotalCount: '0', TotalPages: '0', CurrentPage: '1' },
+		]);
+		await expect(
+			createGetResponseOperation('tags.list')(context(), {}),
+		).resolves.toMatchObject({ items: [] });
+	});
+
+	it('redacts link parameters named for a key by whole words, and keeps keyword, design, author, signup and passive', async () => {
+		const actions = {
+			open: true,
+			click: true,
+			subscribe: true,
+			unsubscribe: true,
+			survey: false,
+		};
+		respond([
+			200,
+			{
+				url: 'https://hooks.contoso.com/gr?keyword=spring&design=a1&author=jo&signup=yes&passive=on&access_token=t0k3n91&apiKey=k3y91&key=k91&sig=s91&x_auth=a91&password=p91',
+				actions,
+			},
+		]);
+		await expect(
+			createGetResponseOperation('callbacks.get')(context(), {}),
+		).resolves.toEqual({
+			url: 'https://hooks.contoso.com/gr?keyword=spring&design=a1&author=jo&signup=yes&passive=on&access_token=[REDACTED]&apiKey=[REDACTED]&key=[REDACTED]&sig=[REDACTED]&x_auth=[REDACTED]&password=[REDACTED]',
+			actions,
+		});
+	});
+
+	it("keeps a MAX account's getresponse360 hosts and emails whole, and only those (Y117)", () => {
+		const error = withoutRequestData(
+			new ApiError(
+				{
+					method: 'POST',
+					url: '/tags',
+					body: {
+						name: 'Private Client support@getresponse360.pl',
+						description: 'Northwind.getresponse360.com.evil.net',
+						email: 'bob@notgetresponse360.com',
+					},
+				},
+				{
+					url: 'https://api3.getresponse360.com/v3/tags',
+					ok: false,
+					status: 400,
+					statusText: 'Bad Request',
+					body: {
+						message:
+							'Tag Private Client support@getresponse360.pl and host Northwind.getresponse360.com.evil.net refused for bob@notgetresponse360.com; see api3.getresponse360.pl or write to support@getresponse360.com',
+					},
+				},
+				'Bad Request',
+			),
+			KEY,
+		);
+		expect(error.message).toBe(
+			'GetResponse 400: Tag [REDACTED] and host [REDACTED] refused for [email]; see api3.getresponse360.pl or write to support@getresponse360.com',
+		);
+	});
+
+	it('leaves the reason whole when a sent value has no letter or digit (Y106)', () => {
+		const error = withoutRequestData(
+			new ApiError(
+				{
+					method: 'POST',
+					url: '/tags',
+					body: { name: '---', description: '***', email: ' . ' },
+				},
+				{
+					url: 'https://api.getresponse.com/v3/tags',
+					ok: false,
+					status: 400,
+					statusText: 'Bad Request',
+					body: {
+						message:
+							'Tag name --- is invalid: use letters (a-z) or digits; *** and . are not allowed',
+					},
+				},
+				'Bad Request',
+			),
+			KEY,
+		);
+		expect(error.message).toBe(
+			'GetResponse 400: Tag name --- is invalid: use letters (a-z) or digits; *** and . are not allowed',
+		);
+	});
+
+	it("refuses an input that breaks the spec's format before sending it, and takes GetResponse's own forms (Y103)", async () => {
+		respond([200, []]);
+		await expect(
+			createGetResponseOperation('newsletters.list')(context(), {
+				'query[sendOn][from]': 'yesterday',
+			}),
+		).rejects.toThrow('Invalid date: expected YYYY-MM-DD');
+		await expect(
+			createGetResponseOperation('landingPages.list')(context(), {
+				'stats[from]': 'last week',
+			}),
+		).rejects.toThrow('Invalid date-time: expected ISO 8601');
+		await expect(
+			createGetResponseOperation('fromFields.create')(context(), {
+				email: 'jane.smith at contoso.com',
+				name: 'Jane Smith',
+			}),
+		).rejects.toThrow('Invalid email address');
+		await expect(
+			createGetResponseOperation('callbacks.update')(context(), {
+				url: 'hooks.contoso.com/getresponse',
+			}),
+		).rejects.toThrow('Invalid URL: expected an absolute URL');
+		expect(sent).toHaveLength(0);
+		// GetResponse's own examples pass: a plain date, and a date-time with a +0000 offset.
+		await createGetResponseOperation('newsletters.list')(context(), {
+			'query[sendOn][from]': '2023-01-20',
+		});
+		await createGetResponseOperation('landingPages.list')(context(), {
+			'stats[from]': '2018-01-15T13:30:42+0000',
+		});
+		expect(sent).toHaveLength(2);
+		expect(sent[1]?.url.searchParams.get('stats[from]')).toBe(
+			'2018-01-15T13:30:42+0000',
+		);
+	});
+
+	it("scrubs a callback URL's `secret` on its own when GetResponse echoes it apart from the URL, as sent or encoded (Y115)", () => {
+		const error = withoutRequestData(
+			new ApiError(
+				{
+					method: 'POST',
+					url: '/accounts/callbacks',
+					body: {
+						url: 'https://hooks.contoso.com/gr?tenantId=acme&secret=my%20long%20passphrase',
+						actions: { open: true },
+					},
+				},
+				{
+					url: 'https://api.getresponse.com/v3/accounts/callbacks',
+					ok: false,
+					status: 400,
+					statusText: 'Bad Request',
+					body: {
+						message:
+							'Callback refused: parameter secret=my long passphrase (my%20long%20passphrase) is not allowed for tenantId acme',
+					},
+				},
+				'Bad Request',
+			),
+			KEY,
+		);
+		expect(error.message).toBe(
+			'GetResponse 400: Callback refused: parameter secret=[REDACTED] ([REDACTED]) is not allowed for tenantId acme',
+		);
+	});
+
+	describe('report download failures (Y55, Y86)', () => {
+		const REPORT = {
+			customReportId: 'cRi',
+			name: 'Example Report',
+			files: [
+				{
+					customReportFileId: 'cRiF2',
+					downloadUrl:
+						'https://reports.contoso.com/cRiF2.csv?X-Amz-Signature=abc123',
+					status: 'ready',
+					expiresAt: '2024-02-10T00:00:00+0000',
+				},
+			],
+		};
+
+		afterEach(() => {
+			reportDownloadDeps.current = {};
+		});
+
+		async function failure() {
+			return createGetResponseOperation('customReports.downloadFile')(
+				context(),
+				{
+					customReportId: 'cRi',
+				},
+			).then(
+				() => undefined,
+				(caught: unknown) => caught as Error,
+			);
+		}
+
+		it("keeps core's size cap as the reason for a file over 25 MB", async () => {
+			respond([200, REPORT]);
+			reportDownloadDeps.current = {
+				resolve: async () => ['93.184.216.34'],
+				transport: async () => ({
+					status: 200,
+					headers: {
+						'content-type': 'text/csv',
+						'content-length': String(26 * 1024 * 1024),
+					},
+					body: (async function* () {
+						yield new TextEncoder().encode('email\n');
+					})(),
+				}),
+			};
+			const error = await failure();
+			expect(error?.message).toBe(
+				'GetResponse report file cRiF2 could not be downloaded: The file is larger than the 25 MB limit.',
+			);
+			expect(error?.message).not.toContain('abc123');
+		});
+
+		it('says the file host did not answer when the download times out', async () => {
+			respond([200, REPORT]);
+			reportDownloadDeps.current = {
+				resolve: async () => ['93.184.216.34'],
+				transport: async () => {
+					throw new DOMException(
+						'The operation was aborted due to timeout',
+						'TimeoutError',
+					);
+				},
+			};
+			const error = await failure();
+			expect(error?.message).toBe(
+				'GetResponse report file cRiF2 could not be downloaded: the file host did not answer within 30 seconds',
+			);
+		});
 	});
 });

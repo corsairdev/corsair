@@ -762,7 +762,7 @@ const WHOLE_WORD_BELOW = 6;
  * A field name split into lower-case words: `api_key`, `apiKey` and
  * `X-Api-Key` all give `api`, `key`.
  */
-function nameWords(key: string): string[] {
+export function nameWords(key: string): string[] {
 	return key
 		.replace(/([a-z0-9])([A-Z])/g, '$1 $2')
 		.toLowerCase()
@@ -851,7 +851,7 @@ const SECRET_AFTER = new Map<string, Set<string>>([
 ]);
 
 /** True for a field name whose value is a credential (Y27, Y78). */
-function isSecretName(key: string): boolean {
+export function isSecretName(key: string): boolean {
 	const words = nameWords(key);
 	return words.some(
 		(word, index) =>
@@ -927,6 +927,34 @@ const TRANSPORT_HEADERS = new Set([
 ]);
 
 /**
+ * The values of a sent link's key parameters (`secret`, `token`, `sig`,
+ * `key`, `code`, `auth`, any credential name), as sent and percent-encoded.
+ * Anything that isn't an http(s) link has none.
+ */
+function linkKeyValues(value: string): string[] {
+	if (!/^https?:\/\/\S+$/i.test(value)) return [];
+	let url: URL;
+	try {
+		url = new URL(value);
+	} catch {
+		return [];
+	}
+	const keys: string[] = [];
+	for (const [name, key] of url.searchParams) {
+		if (
+			!key ||
+			!(isSecretName(name) || /^(?:key|sig|code|auth)$/i.test(name))
+		) {
+			continue;
+		}
+		keys.push(key);
+		const encoded = encodeURIComponent(key);
+		if (encoded !== key) keys.push(encoded);
+	}
+	return keys;
+}
+
+/**
  * Every string this call sent (JSON body, query values, path values, caller
  * headers), longest first, so a message that quotes one back loses it while
  * keeping its reason.
@@ -948,11 +976,17 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		if (typeof value === 'string') {
 			// Under 3 characters, only an id or a secret is scrubbed: a short free
 			// value ('in', 'US') would erase the same word from the reason (Y49).
-			if (value.length >= 3 || (secret && value.length > 0)) {
+			// No letter or digit (empty, a space, a dash): never a value to scrub (Y106).
+			if (/[\p{L}\p{N}]/u.test(value) && (value.length >= 3 || secret)) {
 				// The same text sent twice (a link and a token) is matched anywhere
 				// when any of its occurrences needs that (a long secret).
 				const wholeWord = !secret || value.length < WHOLE_WORD_BELOW;
 				found.set(value, (found.get(value) ?? true) && wholeWord);
+			}
+			// A key on a sent link (`?secret=`) is a credential of its own (Y115):
+			// an echo of it alone, reordered or percent-encoded, goes too.
+			for (const key of linkKeyValues(value)) {
+				visit(key, depth + 1, true, sentBody);
 			}
 			return;
 		}
@@ -1042,13 +1076,16 @@ const UNSENT: readonly (readonly [RegExp, string])[] = [
 ];
 
 /**
- * The vendor's own addresses (getresponse.com hosts and emails, a support address)
+ * The vendor's own addresses (getresponse.com and getresponse.pl, MAX's
+ * getresponse360.com and getresponse360.pl: hosts and emails, a support address)
  * in a reason are never the caller's data: a sent value inside one doesn't
  * turn it into `support@[REDACTED].com` (Y97). Only the host is kept: a
- * path or query after it is scrubbed as usual.
+ * path or query after it is scrubbed as usual, and a sent value that
+ * reaches past the address is scrubbed whole. Bounded parts (a 64-character
+ * local part, ten 63-character labels) keep the scan linear on long text.
  */
 const VENDOR_ADDRESS =
-	/(?<![A-Za-z0-9.-])(?:[A-Za-z0-9._%+-]+@)?(?:[A-Za-z0-9-]+\.)*getresponse\.com(?![A-Za-z0-9-]|\.[A-Za-z0-9])/gi;
+	/(?<![A-Za-z0-9.-])(?:[A-Za-z0-9._%+-]{1,64}@)?(?:[A-Za-z0-9-]{1,63}\.){0,10}getresponse(?:360)?\.(?:com|pl)(?![A-Za-z0-9-]|\.[A-Za-z0-9])/gi;
 
 /**
  * Marks every sent string and every UNSENT match on the text as it came
@@ -1070,8 +1107,9 @@ function scrubText(text: string, sent: SentString[]): string {
 	}
 	for (const item of sent) {
 		// An empty string matches at every index: the loops below would never end
-		// or would mark every word boundary (Y91).
-		if (!item.text) continue;
+		// or would mark every word boundary (Y91). A value with no letter or digit
+		// (a space, '-', '""') matches all over the reason too (Y106).
+		if (!/[\p{L}\p{N}]/u.test(item.text)) continue;
 		if (item.wholeWord) {
 			const pattern = new RegExp(
 				`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,
@@ -1091,7 +1129,8 @@ function scrubText(text: string, sent: SentString[]): string {
 			marks.push({ start: at, end: at + item.text.length, label: REDACTED });
 		}
 	}
-	// The vendor's own addresses stay whole (Y97).
+	// The vendor's own addresses stay whole (Y97): a mark inside one goes, a
+	// mark that reaches past it (a secret or a value holding it) stays.
 	const vendorSpans = [...text.matchAll(VENDOR_ADDRESS)].map((match) => ({
 		start: match.index ?? 0,
 		end: (match.index ?? 0) + match[0].length,
@@ -1101,7 +1140,7 @@ function scrubText(text: string, sent: SentString[]): string {
 		.filter(
 			(mark) =>
 				!vendorSpans.some(
-					(span) => mark.start < span.end && mark.end > span.start,
+					(span) => mark.start >= span.start && mark.end <= span.end,
 				),
 		)
 		.sort((a, b) => a.start - b.start || b.end - a.end);
@@ -1313,10 +1352,13 @@ export async function downloadGetResponseReportFile(
  */
 // `unknown` because anything can be thrown.
 function downloadReason(error: unknown): string {
-	if (
-		error instanceof Error &&
-		(error.name === 'TimeoutError' || error.name === 'AbortError')
-	) {
+	// By name, not `instanceof Error`: the abort reason is a DOMException,
+	// which may come from another realm.
+	const name =
+		typeof error === 'object' && error !== null && 'name' in error
+			? error.name
+			: undefined;
+	if (name === 'TimeoutError' || name === 'AbortError') {
 		return 'the file host did not answer within 30 seconds';
 	}
 	const message = error instanceof Error ? error.message : String(error);
