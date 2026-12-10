@@ -56,37 +56,53 @@ export function gustoEnvironmentOf(options?: {
 	return parseGustoEnvironment(options?.environment) ?? 'production';
 }
 
+/** Waits before the 2nd and 3rd token_info attempt. */
+const TOKEN_INFO_RETRY_MS = [1000, 2000];
+
 /**
  * After OAuth, the company the token belongs to (`GET /v1/token_info`,
  * `resource.uuid` when `resource.type` is `Company`): webhook events name it
  * as `resource_uuid`. Gusto's token response carries no company id, so this
- * asks the API once.
+ * asks the API. Core keeps an account's previous company link when this
+ * answers null, so a 429, a 5xx or a network failure is tried twice more
+ * before giving up.
  */
-export function createGustoTenantLinkResolver(environment: GustoEnvironment) {
+export function createGustoTenantLinkResolver(
+	environment: GustoEnvironment,
+	retryMs: readonly number[] = TOKEN_INFO_RETRY_MS,
+) {
 	return async (tokens: TokenResponse): Promise<WebhookTenantMatch | null> => {
 		const accessToken = tokens.access_token;
 		if (!accessToken) return null;
-		try {
-			const response = await fetch(
-				`${gustoApiBase(environment)}/v1/token_info`,
-				{
-					headers: {
-						Accept: 'application/json',
-						Authorization: `Bearer ${accessToken}`,
-						'X-Gusto-API-Version': '2026-12-01',
+		for (let attempt = 0; ; attempt++) {
+			let retryable = false;
+			try {
+				const response = await fetch(
+					`${gustoApiBase(environment)}/v1/token_info`,
+					{
+						headers: {
+							Accept: 'application/json',
+							Authorization: `Bearer ${accessToken}`,
+							'X-Gusto-API-Version': '2026-12-01',
+						},
+						signal: AbortSignal.timeout(10_000),
 					},
-					signal: AbortSignal.timeout(10_000),
-				},
-			);
-			if (!response.ok) return null;
-			const body = (await response.json()) as {
-				resource?: { type?: string; uuid?: string } | null;
-			};
-			if (body.resource?.type !== 'Company') return null;
-			const uuid = toExternalId(body.resource.uuid);
-			return uuid ? { linkType: 'company_uuid', externalId: uuid } : null;
-		} catch {
-			return null;
+				);
+				if (response.ok) {
+					const body = (await response.json()) as {
+						resource?: { type?: string; uuid?: string } | null;
+					};
+					if (body.resource?.type !== 'Company') return null;
+					const uuid = toExternalId(body.resource.uuid);
+					return uuid ? { linkType: 'company_uuid', externalId: uuid } : null;
+				}
+				retryable = response.status === 429 || response.status >= 500;
+			} catch {
+				retryable = true;
+			}
+			const wait = retryMs[attempt];
+			if (!retryable || wait === undefined) return null;
+			await new Promise((resolve) => setTimeout(resolve, wait));
 		}
 	};
 }

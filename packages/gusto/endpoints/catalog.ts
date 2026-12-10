@@ -438,7 +438,7 @@ export const gustoEndpointMeta = {
 	'companyBenefits.update': {
 		riskLevel: 'destructive',
 		description:
-			'Company benefits represent the benefits that a company is offering to employees. This ties together a particular supported benefit with the company-specific information for the offering of that benefit. Note that company benefits can be deactivated only when no employees are enrolled. When the application has the `company_benefits:write:benefit_type_limited` data scope, the application can only update company benefits for benefit types that are permitted for the application. `active: false` stops the benefit for every enrolled employee, and the employer-tax and W-2 settings change how it is taxed, so the call needs approval. Gusto scope: company_benefits:write.',
+			'Company benefits represent the benefits that a company is offering to employees. This ties together a particular supported benefit with the company-specific information for the offering of that benefit. Note that company benefits can be deactivated only when no employees are enrolled. When the application has the `company_benefits:write:benefit_type_limited` data scope, the application can only update company benefits for benefit types that are permitted for the application. `active: false` deactivates the benefit, which Gusto allows only once no employee is enrolled (end each enrollment with employeeBenefits first). The employer-tax and W-2 settings change how it is taxed, so the call needs approval. Gusto scope: company_benefits:write.',
 	},
 	'companyBenefits.updateContributionExclusions': {
 		riskLevel: 'destructive',
@@ -653,7 +653,7 @@ export const gustoEndpointMeta = {
 	'homeAddresses.create': {
 		riskLevel: 'destructive',
 		description:
-			"The home address of an employee is used to determine certain tax information about them. Addresses are geocoded on create and update to ensure validity. Supports home address effective dating and courtesy withholding. The address sets which state and local taxes are withheld from the employee's pay, so the call needs approval. `courtesy_withholding: true` also withholds for the work state. Gusto scope: employees:write.",
+			"The home address of an employee is used to determine certain tax information about them. Addresses are geocoded on create and update to ensure validity. Supports home address effective dating and courtesy withholding. The address sets which state and local taxes are withheld from the employee's pay, so the call needs approval. `courtesy_withholding: true` withholds and pays the employee's home-state taxes. Gusto scope: employees:write.",
 	},
 	'homeAddresses.delete': {
 		riskLevel: 'destructive',
@@ -674,7 +674,7 @@ export const gustoEndpointMeta = {
 	'homeAddresses.update': {
 		riskLevel: 'destructive',
 		description:
-			"The home address of an employee is used to determine certain tax information about them. Addresses are geocoded on create and update to ensure validity. Supports home address effective dating and courtesy withholding. The address sets which state and local taxes are withheld from the employee's pay, so the call needs approval. `courtesy_withholding: true` also withholds for the work state. Gusto scope: employees:write.",
+			"The home address of an employee is used to determine certain tax information about them. Addresses are geocoded on create and update to ensure validity. Supports home address effective dating and courtesy withholding. The address sets which state and local taxes are withheld from the employee's pay, so the call needs approval. `courtesy_withholding: true` withholds and pays the employee's home-state taxes. Gusto scope: employees:write.",
 	},
 	'locations.create': {
 		riskLevel: 'destructive',

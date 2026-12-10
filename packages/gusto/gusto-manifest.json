@@ -3326,7 +3326,7 @@
                 "reversals"
               ]
             },
-            "description": "Include the requested attribute in the response, for multiple attributes comma separate the values, i.e. `?include=benefits,deductions,taxes`",
+            "description": "Include the requested attributes in the response; for several, send a list (they go out comma separated, e.g. `taxes,payroll_status_meta`).",
             "x-corsair-in": "query",
             "x-corsair-join": ","
           },
@@ -3909,7 +3909,7 @@
           },
           "employment_status": {
             "type": "string",
-            "description": "The employee's employment status. Supplying an invalid option will set the employment_status to *not_set*.",
+            "description": "The employee's employment status. Send `not_set` when it is unknown; a value not listed is refused before any request.",
             "enum": [
               "part_time",
               "full_time",
@@ -4013,7 +4013,7 @@
           },
           "employment_status": {
             "type": "string",
-            "description": "The employee's employment status. Supplying an invalid option will set the employment_status to *not_set*.",
+            "description": "The employee's employment status. Send `not_set` when it is unknown; a value not listed is refused before any request.",
             "enum": [
               "part_time",
               "full_time",
@@ -6864,7 +6864,7 @@
             "description": "",
             "properties": {
               "contractor_uuid": {
-                "type": "number",
+                "type": "string",
                 "description": "The UUID of the contractor.",
                 "readOnly": true
               },
@@ -9643,38 +9643,6 @@
           },
           "readOnly": true
         },
-        "deductions": {
-          "type": "array",
-          "description": "An array of employee deductions for the pay period. Only included when `deductions` is present in the `include` parameter.",
-          "items": {
-            "type": "object",
-            "properties": {
-              "name": {
-                "type": "string",
-                "description": "The name of the deduction."
-              },
-              "amount": {
-                "type": "string",
-                "description": "The amount of the deduction for the pay period."
-              },
-              "amount_type": {
-                "type": "string",
-                "description": "The amount type of the deduction for the pay period. Only present for unprocessed payrolls.",
-                "enum": ["fixed", "percent"]
-              },
-              "uuid": {
-                "type": "string",
-                "description": "The UUID of the deduction. Only present for unprocessed payrolls.",
-                "readOnly": true
-              },
-              "updatable_via_payroll": {
-                "type": "boolean",
-                "description": "Whether the deduction can be updated via the payroll update endpoint. Only present for unprocessed payrolls.",
-                "readOnly": true
-              }
-            }
-          }
-        },
         "pay_adjustments": {
           "type": "array",
           "description": "Overtime adjustments for workweeks that have earnings on more than one payroll. When earnings on one payroll change the regular rate of pay for a workweek whose overtime is paid on another payroll, the resulting difference in overtime pay is reported here. For example, a bonus on this payroll for a workweek that had overtime paid on an earlier payroll. Adjustment amounts are included in `gross_pay` but are not repeated in `hourly_compensations`. Only present on calculated or processed payrolls.",
@@ -9721,8 +9689,8 @@
                     "description": "The name of the deduction."
                   },
                   "amount": {
-                    "type": "number",
-                    "description": "The amount of the deduction for the pay period."
+                    "type": ["number", "string"],
+                    "description": "The amount of the deduction for the pay period (a number; older API versions send a decimal string)."
                   },
                   "amount_type": {
                     "type": "string",

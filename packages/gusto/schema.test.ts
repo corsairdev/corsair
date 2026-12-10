@@ -97,9 +97,27 @@ describe('schemas', () => {
 	it('requires path parameters', () => {
 		const withPath = gustoOperations.filter((o) => /\{[\w.-]+\}/.test(o.path));
 		expect(withPath.length).toBeGreaterThan(0);
-		const loose = withPath
-			.filter((o) => getGustoInputSchema(o.id).safeParse({}).success)
-			.map((o) => o.id);
+		// Each path parameter is reported missing at its own path, so dropping one
+		// requirement fails even while another path parameter is still required.
+		const loose: string[] = [];
+		for (const operation of withPath) {
+			const result = getGustoInputSchema(operation.id).safeParse({});
+			const missing = new Set(
+				result.success
+					? []
+					: result.error.issues.map((issue) => String(issue.path[0])),
+			);
+			const properties = (operation.input.properties ?? {}) as Record<
+				string,
+				// `unknown` because property schemas are raw JSON Schema documents.
+				Record<string, unknown>
+			>;
+			for (const [name, schema] of Object.entries(properties)) {
+				if (schema['x-corsair-in'] === 'path' && !missing.has(name)) {
+					loose.push(`${operation.id}.${name}`);
+				}
+			}
+		}
 		expect(loose).toEqual([]);
 	});
 

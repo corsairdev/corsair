@@ -76,13 +76,16 @@ async function twoTenants() {
 	return { corsair, testDb };
 }
 
-it("accepts each tenant's delivery signed with the app's stored token", async () => {
+// Y53: no tenantId; the event's resource_uuid finds the tenant whose stored
+// company_uuid matches, and the handler refuses a company the tenant isn't
+// connected to, so a success means the right tenant took it.
+it("routes each company's delivery to its tenant, signed with the app's stored token", async () => {
 	const { corsair, testDb } = await twoTenants();
 	try {
-		for (const [tenantId, company] of Object.entries(TENANTS)) {
+		for (const company of Object.values(TENANTS)) {
 			const body = payrollUpdated(company);
 			await expect(
-				processWebhook(corsair, signed(body, APP_TOKEN), body, { tenantId }),
+				processWebhook(corsair, signed(body, APP_TOKEN), body),
 			).resolves.toMatchObject({
 				plugin: 'gusto',
 				action: 'payrolls.event',
@@ -94,19 +97,41 @@ it("accepts each tenant's delivery signed with the app's stored token", async ()
 	}
 });
 
+it("refuses a named tenant's delivery for another company, though the app's key signed it", async () => {
+	const { corsair, testDb } = await twoTenants();
+	try {
+		const body = payrollUpdated(TENANTS.northside);
+		await expect(
+			processWebhook(corsair, signed(body, APP_TOKEN), body, {
+				tenantId: 'harbor',
+			}),
+		).resolves.toMatchObject({
+			plugin: 'gusto',
+			response: { success: false, statusCode: 403 },
+		});
+		await expect(
+			processWebhook(corsair, signed(body, APP_TOKEN), body, {
+				tenantId: 'northside',
+			}),
+		).resolves.toMatchObject({ response: { success: true } });
+	} finally {
+		testDb.cleanup();
+	}
+});
+
 it("refuses a named tenant's delivery signed with the default tenant's option or another key", async () => {
 	const { corsair, testDb } = await twoTenants();
 	try {
 		const body = payrollUpdated(TENANTS.northside);
 		for (const key of [DEFAULT_ONLY_TOKEN, 'another-apps-token-77']) {
-			await expect(
-				processWebhook(corsair, signed(body, key), body, {
-					tenantId: 'northside',
-				}),
-			).resolves.toMatchObject({
-				plugin: 'gusto',
-				response: { success: false, statusCode: 401 },
-			});
+			for (const options of [{ tenantId: 'northside' }, undefined]) {
+				await expect(
+					processWebhook(corsair, signed(body, key), body, options),
+				).resolves.toMatchObject({
+					plugin: 'gusto',
+					response: { success: false, statusCode: 401 },
+				});
+			}
 		}
 	} finally {
 		testDb.cleanup();

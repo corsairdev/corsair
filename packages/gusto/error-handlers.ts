@@ -1,6 +1,5 @@
 import type { CorsairErrorHandler } from 'corsair/core';
 import { ApiError } from 'corsair/http';
-import { gustoEndpointMeta } from './endpoints/catalog';
 import { gustoOperations } from './endpoints/manifest';
 
 // Gusto errors keep their category and message and drop the request data.
@@ -14,14 +13,18 @@ function status(error: Error): number | undefined {
 	return error instanceof ApiError ? error.status : undefined;
 }
 
-/** Routes that only read, whatever their method (a search sent as POST). */
+/**
+ * Non-GET routes that are safe to send twice: they only calculate. A 5xx on
+ * any other non-GET route may come after Gusto acted
+ * (`reports.createGeneralLedger` starts a report job), so it isn't retried.
+ */
+const REPLAYABLE_OPERATIONS: ReadonlySet<string> = new Set([
+	'payrolls.calculateAccruingTimeOff',
+]);
+
 const READ_ROUTES = new Set(
 	gustoOperations
-		.filter(
-			(operation) =>
-				gustoEndpointMeta[operation.id as keyof typeof gustoEndpointMeta]
-					?.riskLevel === 'read',
-		)
+		.filter((operation) => REPLAYABLE_OPERATIONS.has(operation.id))
 		.map((operation) => `${operation.method} ${operation.path}`),
 );
 

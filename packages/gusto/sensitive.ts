@@ -3,7 +3,8 @@
  * deprecated employee `ssn` (Gusto documents it as always empty, but a full
  * value must never reach the agent if that changes). Masked forms stay
  * (`masked_ein`, `hidden_ssn`, `has_ssn`), as do dates of birth. The plugin
- * drops these fields from every answer, at any depth.
+ * drops these fields from every answer, at any depth, except as keys of a
+ * caller-set `metadata` map.
  */
 const FULL_TAX_IDS = new Set(['ein', 'ssn']);
 
@@ -24,8 +25,17 @@ export const GUSTO_LISTS_WITHOUT_CASE_NUMBERS: ReadonlySet<string> = new Set([
 	'garnishments.list',
 ]);
 
-/** How deep a response is walked; Gusto records nest a few levels at most. */
-const MAX_DEPTH = 32;
+/**
+ * How deep a response is walked; Gusto records nest a few levels at most. A
+ * deeper answer is refused rather than returned with part of it unchecked.
+ */
+const MAX_DEPTH = 64;
+
+/**
+ * Maps whose keys the caller chose (`metadata` on time sheets): an `ein` key
+ * there is the caller's own label, not a company's tax id.
+ */
+const CALLER_KEYED = new Set(['metadata']);
 
 // `unknown` because responses are untrusted provider JSON until parsed.
 export function withoutFullTaxIds(
@@ -34,8 +44,11 @@ export function withoutFullTaxIds(
 	depth = 0,
 	parent?: string,
 ): unknown {
-	if (depth > MAX_DEPTH || typeof value !== 'object' || value === null) {
-		return value;
+	if (typeof value !== 'object' || value === null) return value;
+	if (depth > MAX_DEPTH) {
+		throw new Error(
+			`Gusto answered with data nested more than ${MAX_DEPTH} levels deep; it was not returned because its tax ids could not all be checked.`,
+		);
 	}
 	if (Array.isArray(value)) {
 		return value.map((item) =>
@@ -45,7 +58,9 @@ export function withoutFullTaxIds(
 	// `unknown` because each field keeps its own type.
 	const result: Record<string, unknown> = {};
 	for (const [key, inner] of Object.entries(value)) {
-		if (FULL_TAX_IDS.has(key)) continue;
+		if (FULL_TAX_IDS.has(key) && !(parent && CALLER_KEYED.has(parent))) {
+			continue;
+		}
 		if (
 			!keepCaseNumbers &&
 			parent === 'child_support' &&

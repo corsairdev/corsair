@@ -323,6 +323,24 @@ function isVerification(request: BodySource) {
 	);
 }
 
+/**
+ * The company this tenant connected (`company_uuid`, stored at sign-in), or
+ * undefined when none is stored (the default tenant set up from options).
+ */
+async function storedCompany(ctx: GustoContext): Promise<string | undefined> {
+	const keys = ctx.keys as
+		| { get_company_uuid?: () => Promise<string | null | undefined> }
+		| undefined;
+	try {
+		const company = await keys?.get_company_uuid?.();
+		return typeof company === 'string' && company.length > 0
+			? company
+			: undefined;
+	} catch {
+		return undefined;
+	}
+}
+
 function eventWebhook(
 	group: GroupName,
 ): CorsairWebhook<GustoContext, unknown, GustoWebhookEvent> {
@@ -351,6 +369,16 @@ function eventWebhook(
 					success: false,
 					statusCode: 400,
 					error: `Invalid Gusto ${GUSTO_WEBHOOK_GROUPS[group].subscriptionType} event`,
+				};
+			}
+			// Every tenant checks signatures with the app's one key, so a delivery
+			// sent to a named tenant must also name that tenant's company.
+			const company = await storedCompany(ctx);
+			if (company !== undefined && company !== parsed.data.resource_uuid) {
+				return {
+					success: false,
+					statusCode: 403,
+					error: 'Gusto event names a company this tenant is not connected to',
 				};
 			}
 			return { success: true, data: parsed.data };

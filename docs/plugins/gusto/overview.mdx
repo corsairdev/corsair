@@ -16,7 +16,9 @@ Most operations take the company as `company_id` or `company_uuid`: `tokenInfo.g
 
 Personal data: full tax ids never reach the agent (`companies.get` drops the company's EIN and the deprecated employee `ssn` is dropped everywhere); masked values (`hidden_ssn`, `masked_ein`) and dates of birth stay as Gusto returns them. `employees.list` and `garnishments.list` leave out child-support case, order and remittance numbers; the single-record reads return them. Gusto sends `""` for some empty values: fields that aren't text read it as null.
 
-Webhooks: Gusto signs each event with HMAC-SHA256 of the body, keyed by the subscription's `verification_token`, in `X-Gusto-Signature`. One subscription serves the whole app, so store the token on the integration as `webhook_secret` (or pass `webhookSecret` for the default tenant). Events route to the tenant whose company is the event's `resource_uuid`.
+Webhooks: Gusto signs each event with HMAC-SHA256 of the body, keyed by the subscription's `verification_token`, in `X-Gusto-Signature`. One subscription serves the whole app, so store the token on the integration as `webhook_secret` (or pass `webhookSecret` for the default tenant). Events route to the tenant whose company is the event's `resource_uuid`, and an event naming another company is refused.
+
+Gusto sends a new subscription's `verification_token` to the URL once, unsigned. Pass the `onVerificationToken` option to receive it: check that `webhookSubscriptionUuid` is the subscription you just created, confirm the token with Gusto's verify call (`PUT /v1/webhook_subscriptions/{uuid}/verify`, which takes the app's system access token, so it isn't one of this plugin's operations), and store it as `webhook_secret` only after Gusto accepts it. Without the option the request is answered and the token is dropped; ask Gusto to send it again with `GET /v1/webhook_subscriptions/{uuid}/request_verification_token`.
 
 **What you get:**
 

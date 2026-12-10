@@ -145,7 +145,20 @@ function mergeAllOf(members: unknown[]): OpenApiDocument | undefined {
 	for (const member of members) {
 		let part = resolve(member);
 		if (isRecord(part) && Array.isArray(part.allOf)) {
-			part = mergeAllOf(part.allOf);
+			// The member's own properties and required list sit next to its allOf.
+			const own = part;
+			const inner = mergeAllOf(own.allOf as unknown[]);
+			part = inner && {
+				...inner,
+				properties: {
+					...(isRecord(inner.properties) ? inner.properties : {}),
+					...(isRecord(own.properties) ? own.properties : {}),
+				},
+				required: [
+					...(Array.isArray(inner.required) ? inner.required : []),
+					...(Array.isArray(own.required) ? own.required : []),
+				],
+			};
 		}
 		if (!isRecord(part)) return undefined;
 		if (Array.isArray(part.oneOf) || Array.isArray(part.anyOf)) {
@@ -313,6 +326,11 @@ function schemaFromOpenApi(
 							...(isRecord(merged.properties) ? merged.properties : {}),
 							...(isRecord(value.properties) ? value.properties : {}),
 						},
+						// The enclosing schema can require fields its members declare.
+						required: [
+							...(Array.isArray(merged.required) ? merged.required : []),
+							...(Array.isArray(value.required) ? value.required : []),
+						],
 					},
 					mode,
 					cache,
@@ -358,12 +376,16 @@ function schemaFromOpenApi(
 		schema = stringSchema;
 		// The string member of a `["integer", "string"]` field (a page size) carries
 		// the field's range too: a digit string gets the same bounds as the number.
+		// A text that isn't a plain decimal ("2e0", "half") is refused too, so
+		// it can't skip the bounds.
 		if (strict && hasNumericBounds(value)) {
-			schema = stringSchema.refine(
-				(text) =>
-					!NUMERIC_STRING.test(text) || withinBounds(Number(text), value),
-				{ message: 'Number out of range' },
-			);
+			schema = stringSchema
+				.refine((text) => NUMERIC_STRING.test(text), {
+					message: 'Expected a decimal number',
+				})
+				.refine((text) => withinBounds(Number(text), value), {
+					message: 'Number out of range',
+				});
 		}
 	} else if (type === 'integer' || type === 'number') {
 		let numberSchema = z.number();

@@ -830,7 +830,7 @@ export type GustoContractorPaymentSummary = {
 	/** The individual contractor payments, within a given time period, grouped by contractor. */
 	contractor_payments?: Array<{
 		/** The UUID of the contractor. */
-		contractor_uuid?: number | null;
+		contractor_uuid?: string | null;
 		/** The total reimbursements for the contractor within a given time period. */
 		reimbursement_total?: string | null;
 		/** The total wages for the contractor within a given time period. */
@@ -1881,19 +1881,6 @@ export type GustoPayrollEmployeeCompensationsIncluded = {
 		company_contribution?: string | null;
 		imputed?: boolean | null;
 	}> | null;
-	/** An array of employee deductions for the pay period. Only included when `deductions` is present in the `include` parameter. */
-	deductions?: Array<{
-		/** The name of the deduction. */
-		name?: string | null;
-		/** The amount of the deduction for the pay period. */
-		amount?: string | null;
-		/** The amount type of the deduction for the pay period. Only present for unprocessed payrolls. */
-		amount_type?: string | null;
-		/** The UUID of the deduction. Only present for unprocessed payrolls. */
-		uuid?: string | null;
-		/** Whether the deduction can be updated via the payroll update endpoint. Only present for unprocessed payrolls. */
-		updatable_via_payroll?: boolean | null;
-	}> | null;
 	/** Overtime adjustments for workweeks that have earnings on more than one payroll. When earnings on one payroll change the regular rate of pay for a workweek whose overtime is paid on another payroll, the resulting difference in overtime pay is reported here. For example, a bonus on this payroll… */
 	pay_adjustments?: Array<{
 		/** The compensation type the adjustment applies to (e.g. `Overtime`, `Double Overtime`). */
@@ -1912,8 +1899,8 @@ export type GustoPayrollEmployeeCompensationsType =
 			deductions?: Array<{
 				/** The name of the deduction. */
 				name?: string | null;
-				/** The amount of the deduction for the pay period. */
-				amount?: number | null;
+				/** The amount of the deduction for the pay period (a number; older API versions send a decimal string). */
+				amount?: (number | string) | null;
 				/** The amount type of the deduction for the pay period. Only present for unprocessed payrolls. */
 				amount_type?: string | null;
 				/** The UUID of the deduction. Only present for unprocessed payrolls. */
@@ -3510,7 +3497,7 @@ export type GustoOperationInputs = {
 		processed?: boolean;
 		/** Whether to include off cycle payrolls in the response */
 		include_off_cycle?: boolean;
-		/** Include the requested attribute in the response, for multiple attributes comma separate the values, i.e. `?include=benefits,deductions,taxes` */
+		/** Include the requested attributes in the response; for several, send a list (they go out comma separated, e.g. `taxes,payroll_status_meta`). */
 		include?: Array<
 			'taxes' | 'payroll_status_meta' | 'totals' | 'risk_blockers' | 'reversals'
 		>;
@@ -3707,7 +3694,7 @@ export type GustoOperationInputs = {
 		file_new_hire_report: boolean;
 		/** The uuid of the employee's work location. */
 		work_location_uuid: string;
-		/** The employee's employment status. Supplying an invalid option will set the employment_status to *not_set*. */
+		/** The employee's employment status. Send `not_set` when it is unknown; a value not listed is refused before any request. */
 		employment_status?:
 			| 'part_time'
 			| 'full_time'
@@ -3737,7 +3724,7 @@ export type GustoOperationInputs = {
 		file_new_hire_report: boolean;
 		/** The uuid of the employee's work location. */
 		work_location_uuid: string;
-		/** The employee's employment status. Supplying an invalid option will set the employment_status to *not_set*. */
+		/** The employee's employment status. Send `not_set` when it is unknown; a value not listed is refused before any request. */
 		employment_status?:
 			| 'part_time'
 			| 'full_time'

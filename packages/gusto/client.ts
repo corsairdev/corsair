@@ -240,10 +240,13 @@ export function gustoRequestUrl(base: string, options: GustoRequest): string {
 	return `${base}/${path.replace(/^\/+/, '')}${parts.length > 0 ? `?${parts.join('&')}` : ''}`;
 }
 
-function retryAfterMs(value: string | null): number | undefined {
+/** Core's Retry-After rule: seconds, or an HTTP date (asctime has no zone and is UTC). */
+export function gustoRetryAfterMs(value: string | null): number | undefined {
 	if (!value) return undefined;
-	if (/^\d+$/.test(value.trim())) return Number(value) * 1000;
-	const date = Date.parse(value);
+	const text = value.trim();
+	if (/^\d+$/.test(text)) return Number(text) * 1000;
+	if (!/^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)/.test(text)) return undefined;
+	const date = Date.parse(text.includes(',') ? text : `${text} GMT`);
 	return Number.isNaN(date) ? undefined : Math.max(0, date - Date.now());
 }
 
@@ -293,7 +296,7 @@ export async function makeGustoPagedRequest(
 			} catch {
 				// Not JSON: keep the text.
 			}
-			const retryAfter = retryAfterMs(response.headers.get('retry-after'));
+			const retryAfter = gustoRetryAfterMs(response.headers.get('retry-after'));
 			const error = new ApiError(
 				requestOptions,
 				{
@@ -597,6 +600,16 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		if (typeof value === 'string') {
 			if (value.length >= 1 && !found.has(value)) {
 				found.set(value, value.length < WHOLE_WORD_BELOW);
+			}
+			// A list sent as one joined query value (`a,b`): an error can quote
+			// one item of it.
+			if (!sentBody && value.includes(',')) {
+				for (const item of value.split(',')) {
+					const part = item.trim();
+					if (part.length >= 1 && !found.has(part)) {
+						found.set(part, part.length < WHOLE_WORD_BELOW);
+					}
+				}
 			}
 			return;
 		}

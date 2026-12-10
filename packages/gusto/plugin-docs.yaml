@@ -17,7 +17,9 @@ overviewNote: |
 
   Personal data: full tax ids never reach the agent (`companies.get` drops the company's EIN and the deprecated employee `ssn` is dropped everywhere); masked values (`hidden_ssn`, `masked_ein`) and dates of birth stay as Gusto returns them. `employees.list` and `garnishments.list` leave out child-support case, order and remittance numbers; the single-record reads return them. Gusto sends `""` for some empty values: fields that aren't text read it as null.
 
-  Webhooks: Gusto signs each event with HMAC-SHA256 of the body, keyed by the subscription's `verification_token`, in `X-Gusto-Signature`. One subscription serves the whole app, so store the token on the integration as `webhook_secret` (or pass `webhookSecret` for the default tenant). Events route to the tenant whose company is the event's `resource_uuid`.
+  Webhooks: Gusto signs each event with HMAC-SHA256 of the body, keyed by the subscription's `verification_token`, in `X-Gusto-Signature`. One subscription serves the whole app, so store the token on the integration as `webhook_secret` (or pass `webhookSecret` for the default tenant). Events route to the tenant whose company is the event's `resource_uuid`, and an event naming another company is refused.
+
+  Gusto sends a new subscription's `verification_token` to the URL once, unsigned. Pass the `onVerificationToken` option to receive it: check that `webhookSubscriptionUuid` is the subscription you just created, confirm the token with Gusto's verify call (`PUT /v1/webhook_subscriptions/{uuid}/verify`, which takes the app's system access token, so it isn't one of this plugin's operations), and store it as `webhook_secret` only after Gusto accepts it. Without the option the request is answered and the token is dropped; ask Gusto to send it again with `GET /v1/webhook_subscriptions/{uuid}/request_verification_token`.
 examples:
   read:
     path: employees.list
@@ -77,13 +79,13 @@ apiExamples:
   contractorPayments.list:
     args: {"company_id": "42b5333b-ee39-493a-bf7e-f41f2bd67848", "start_date": "2020-01-01", "end_date": "2020-12-31"}
   contractors.create:
-    args: {"company_uuid": "42b5333b-ee39-493a-bf7e-f41f2bd67848", "type": "Individual", "wage_type": "Hourly", "start_date": "2020-01-11", "hourly_rate": "40.0", "self_onboarding": false, "file_new_hire_report": false}
+    args: {"company_uuid": "42b5333b-ee39-493a-bf7e-f41f2bd67848", "type": "Individual", "first_name": "Kirk", "last_name": "Johnson", "wage_type": "Hourly", "start_date": "2020-01-11", "hourly_rate": "40.0", "self_onboarding": false, "file_new_hire_report": false}
   contractors.get:
     args: {"contractor_uuid": "72ae4617-daa9-4ed7-85e0-18ed5d0ee835"}
   contractors.list:
     args: {"company_uuid": "42b5333b-ee39-493a-bf7e-f41f2bd67848"}
   contractors.update:
-    args: {"contractor_uuid": "72ae4617-daa9-4ed7-85e0-18ed5d0ee835", "version": "56d00c178bc7393b2a206ed6a86afcb4", "type": "Individual", "start_date": "2020-01-11", "hourly_rate": "40.0", "self_onboarding": false, "file_new_hire_report": false}
+    args: {"contractor_uuid": "72ae4617-daa9-4ed7-85e0-18ed5d0ee835", "version": "56d00c178bc7393b2a206ed6a86afcb4", "type": "Individual", "first_name": "Kirk", "last_name": "Johnson", "start_date": "2020-01-11", "hourly_rate": "40.0", "self_onboarding": false, "file_new_hire_report": false}
   departments.addPeople:
     args: {"department_uuid": "64a4c8e3-6a2c-4c1b-9f2e-8d7b5a3e1f90", "version": "56d00c178bc7393b2a206ed6a86afcb4", "employees": [{"uuid": "1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d"}]}
   departments.create:
@@ -219,7 +221,7 @@ apiExamples:
   salaryEstimates.get:
     args: {"uuid": "969f5dac-57dd-4091-b195-2546171d3a76"}
   salaryEstimates.update:
-    args: {"uuid": "969f5dac-57dd-4091-b195-2546171d3a76", "zip_code": "94107", "occupations": [{"code": "151252", "experience_level": "expert", "time_percentage": "0.6"}]}
+    args: {"uuid": "969f5dac-57dd-4091-b195-2546171d3a76", "zip_code": "94107", "occupations": [{"code": "151252", "experience_level": "expert", "time_percentage": "1.0"}]}
   section603Statuses.create:
     args: {"employee_uuid": "1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d", "effective_year": 2026, "is_high_earner": true}
   section603Statuses.get:
