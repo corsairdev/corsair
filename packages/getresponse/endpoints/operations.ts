@@ -4,6 +4,7 @@ import type { BinaryResponse, FileInput } from 'corsair/http';
 import { resolveFileInput, toFileOutput } from 'corsair/http';
 import type { GetResponseRequest } from '../client';
 import {
+	downloadGetResponseReportFile,
 	GETRESPONSE_UPLOAD_MAX_BYTES,
 	makeGetResponsePagedRequest,
 	makeGetResponseRequest,
@@ -196,16 +197,47 @@ export function fileNameFor(id: string, contentType?: string | null): string {
 const SECRET_FIELDS: ReadonlySet<string> = new Set(['dataSourceToken']);
 
 /**
- * Query parameters that make a link a key (Y50): the `secret` a callback URL
- * carries for its receiver, tokens and signatures on signed links.
+ * Query parameter names that make a link a key (Y50): GetResponse lets a
+ * callback URL carry any parameter name ("The parameter value and the name
+ * can be anything you want"), so a name that contains one of these words
+ * counts, as do Azure Functions' `code` and signed links' `X-Amz-*`.
  */
-const LINK_KEY =
-	/([?&](?:secret|token|access_?token|access_?key|api_?key|key|signature|sig|x-amz-[a-z-]+)=)[^&#]*/gi;
+const LINK_KEY_WORD = /secret|token|key|sig|auth|pass/i;
 
-/** A whole http(s) link with the values of its key parameters replaced. */
+/** Whether a query parameter name (percent-encoded or not) names a key. */
+function isLinkKeyName(name: string): boolean {
+	let decoded = name;
+	try {
+		decoded = decodeURIComponent(name.replaceAll('+', ' '));
+	} catch {
+		// A malformed escape stays as written.
+	}
+	const lower = decoded.trim().toLowerCase();
+	return (
+		LINK_KEY_WORD.test(lower) || lower === 'code' || lower.startsWith('x-amz-')
+	);
+}
+
+/**
+ * A whole http(s) link with the values of its key parameters replaced. The
+ * query is split by hand, not matched with a regex, so a long query is read
+ * once.
+ */
 export function withoutLinkKeys(value: string): string {
 	if (!/^https?:\/\/\S+$/i.test(value)) return value;
-	return value.replace(LINK_KEY, '$1[REDACTED]');
+	const hash = value.indexOf('#');
+	const head = hash === -1 ? value : value.slice(0, hash);
+	const question = head.indexOf('?');
+	if (question === -1) return value;
+	const params = head
+		.slice(question + 1)
+		.split('&')
+		.map((pair) => {
+			const equals = pair.indexOf('=');
+			if (equals === -1 || !isLinkKeyName(pair.slice(0, equals))) return pair;
+			return `${pair.slice(0, equals + 1)}[REDACTED]`;
+		});
+	return `${head.slice(0, question + 1)}${params.join('&')}${hash === -1 ? '' : value.slice(hash)}`;
 }
 
 /** A JSON answer without the SECRET_FIELDS or link keys, at any depth. */
@@ -364,7 +396,12 @@ export function createGetResponseOperation<Id extends GetResponseOperationId>(
 		let response: unknown;
 		if (operation.response === 'file') {
 			request.responseType = 'binary';
-			const binary = await makeGetResponseRequest(ctx, request);
+			// customReports.downloadFile is no GetResponse route: it reads the
+			// report and fetches the file from its short-lived link (Y54).
+			const binary =
+				id === 'customReports.downloadFile'
+					? await downloadGetResponseReportFile(ctx, request)
+					: await makeGetResponseRequest(ctx, request);
 			if (!isBinaryResponse(binary))
 				throw new Error('GetResponse returned no file');
 			if (!isUsableFile(operation, binary.bytes, binary.contentType)) {

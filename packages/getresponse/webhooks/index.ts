@@ -220,9 +220,15 @@ export const GetResponseEventSchema = z.discriminatedUnion('type', [
 	GetResponseCustomReportFileStatusChangedSchema,
 ]);
 
-/** A batched delivery: up to 100 events of any types, in one JSON array. */
+/**
+ * A batched delivery: up to 100 events of any types, in one JSON array.
+ * `events` holds the types this plugin knows; `unknownTypes` names the rest,
+ * which GetResponse can add to a batch ("different types of webhooks can end
+ * up grouped in the same batch") and which are acknowledged, not parsed.
+ */
 export const GetResponseBatchSchema = z.object({
 	events: z.array(GetResponseEventSchema).max(100),
+	unknownTypes: z.array(z.string()),
 });
 
 /** The body as JSON: parsed already, or the raw text of one. */
@@ -236,20 +242,35 @@ function bodyOf(body: unknown): unknown {
 	}
 }
 
-/** One GetResponse event: a known `type` and the account it belongs to. */
+/** Any GetResponse event: a `type` and the account it belongs to. */
 // `unknown` because the value is an untrusted delivery body.
-function isEvent(value: unknown): value is { type: string } {
+function isDelivered(value: unknown): value is { type: string } {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
 	// `unknown` because each field is checked below.
 	const fields = value as Record<string, unknown>;
 	const owner = fields.account as Record<string, unknown> | undefined;
 	return (
 		typeof fields.type === 'string' &&
-		EVENT_TYPES.has(fields.type) &&
 		typeof owner === 'object' &&
 		owner !== null &&
 		typeof owner.accountId === 'string'
 	);
+}
+
+/** One GetResponse event of a type this plugin knows. */
+// `unknown` because the value is an untrusted delivery body.
+function isEvent(value: unknown): value is { type: string } {
+	return isDelivered(value) && EVENT_TYPES.has(value.type);
+}
+
+/**
+ * A batch: every entry a GetResponse event, known type or not. One event of
+ * a type added later must not fail the batch, or GetResponse retries it 3
+ * times and then drops every event in it.
+ */
+// `unknown` because the value is an untrusted delivery body.
+function isBatch(value: unknown): value is { type: string }[] {
+	return Array.isArray(value) && value.length > 0 && value.every(isDelivered);
 }
 
 /** The secrets a tenant stored: one string, separated by commas or spaces. */
@@ -344,8 +365,7 @@ const batch: CorsairWebhook<
 	z.output<typeof GetResponseBatchSchema>
 > = {
 	match: (request) => {
-		const body = bodyOf(request.body);
-		return Array.isArray(body) && body.length > 0 && body.every(isEvent);
+		return isBatch(bodyOf(request.body));
 	},
 	handler: async (ctx, request) => {
 		if (
@@ -354,10 +374,15 @@ const batch: CorsairWebhook<
 		) {
 			return REFUSED;
 		}
+		const body = bodyOf(request.payload) ?? bodyOf(request.rawBody);
+		const events = isBatch(body) ? body : [];
 		const parsed = GetResponseBatchSchema.safeParse({
-			events: bodyOf(request.payload) ?? bodyOf(request.rawBody),
+			events: events.filter(isEvent),
+			unknownTypes: events
+				.filter((event) => !EVENT_TYPES.has(event.type))
+				.map((event) => event.type),
 		});
-		if (!parsed.success) {
+		if (events.length === 0 || !parsed.success) {
 			return {
 				success: false,
 				statusCode: 400,
@@ -514,8 +539,7 @@ export const getresponseWebhookSchemas = {
  */
 export function matchGetResponseWebhook(request: RawWebhookRequest): boolean {
 	const body = bodyOf(request.body);
-	if (Array.isArray(body)) return body.length > 0 && body.every(isEvent);
-	return isEvent(body);
+	return Array.isArray(body) ? isBatch(body) : isEvent(body);
 }
 
 /** The account field webhook deliveries route by: GetResponse's `accountId`. */
@@ -542,7 +566,7 @@ export function matchGetResponseTenantWebhook(
 ): WebhookTenantMatch | null {
 	const body = bodyOf(request.body);
 	const events = Array.isArray(body) ? body : [body];
-	if (events.length === 0 || !events.every(isEvent)) return null;
+	if (events.length === 0 || !events.every(isDelivered)) return null;
 	const ids = new Set(
 		events.map((event) =>
 			getresponseAccountIdOf(

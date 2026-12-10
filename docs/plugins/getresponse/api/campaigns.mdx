@@ -12,15 +12,15 @@ Part of the [GetResponse API reference](/plugins/getresponse/api), which lists e
 
 `campaigns.create`
 
-This endpoint allows you to create a campaign (contact list). You can create up to 1000 campaigns (contact lists).
+This endpoint allows you to create a campaign (contact list). You can create up to 1000 campaigns (contact lists). `optinTypes` set to `single` turns off confirmed (double) opt-in for the list, so later API, import or form signups join without confirming their address.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.getresponse.api.campaigns.create({
 	name: 'spring_customers',
 	languageCode: 'EN',
-	optinTypes: { api: 'single' },
+	optinTypes: { api: 'double' },
 });
 ```
 
@@ -844,9 +844,9 @@ await corsair.getresponse.api.campaigns.listContacts({ campaignId: '3Va2e' });
 
 `campaigns.update`
 
-Update a campaign. Takes `campaignId`, `name`, `languageCode`, `isDefault`, `postal`, `confirmation`, `optinTypes`, `subscriptionNotifications` and more; `name` is required.
+Update a campaign. Takes `campaignId`, `name`, `languageCode`, `isDefault`, `postal`, `confirmation`, `optinTypes`, `subscriptionNotifications` and more; `name` is required. `optinTypes` set to `single` turns off confirmed (double) opt-in for the list, so later API, import or form signups join without confirming their address.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.getresponse.api.campaigns.update({ campaignId: '3Va2e', name: 'spring_customers_2026' });
@@ -1044,14 +1044,15 @@ await corsair.getresponse.api.campaigns.update({ campaignId: '3Va2e', name: 'spr
 
 `campaigns.updateBlocklist`
 
-Updates campaign blocklist masks. Takes `masks`; `masks` is required. Adds or removes blocked addresses and domains for one list.
+Updates campaign blocklist masks. Takes `masks`; `masks` is required. Replaces the whole blocklist of one list with `masks`, unless `additionalFlags` is `add` (adds them) or `delete` (removes them); masks left out are gone unless read first with campaigns.getBlocklist. Blocked addresses and domains get no mail.
 
-**Risk:** `destructive`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.getresponse.api.campaigns.updateBlocklist({
 	campaignId: '3Va2e',
 	masks: ['jack@contoso.com'],
+	additionalFlags: 'add',
 });
 ```
 
@@ -1059,7 +1060,7 @@ await corsair.getresponse.api.campaigns.updateBlocklist({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `additionalFlags` | `add \| delete \| noResponse` | No | The flag value `add` adds the masks provided in the request body to your blocklist. The flag value `delete` deletes the masks. The masks are replaced if there are no flag values in the request body. For better performance, use the flag value `noResponse`. It removes the response body and can be used alone or combined with other flags. If multiple flags are used, separate them by a comma, like this: `additionalFlags=noResponse` or `additionalFlags=add,noResponse`. |
+| `additionalFlags` | `add \| delete \| noResponse \| add,noResponse \| delete,noResponse` | No | The flag value `add` adds the masks provided in the request body to your blocklist. The flag value `delete` deletes the masks. The masks are replaced if there are no flag values in the request body. For better performance, use the flag value `noResponse`. It removes the response body and can be used alone or combined with other flags. If multiple flags are used, separate them by a comma, like this: `additionalFlags=noResponse` or `additionalFlags=add,noResponse`. |
 | `campaignId` | `string` | Yes | Unique identifier of the campaign (contact list). You can retrieve this ID from the [list of campaigns](https://apireference.getresponse.com/#operation/getCampaignList) field: `campaignId`. |
 | `masks` | `string[]` | Yes | — |
 

@@ -500,13 +500,14 @@ await corsair.getresponse.api.accounts.updateBadge({ status: 'enabled' });
 
 `accounts.updateBlocklist`
 
-Update account blocklist. Takes `masks`. Adds or removes blocked addresses and domains for the whole account.
+Update account blocklist. Takes `masks`. Replaces the whole account blocklist with `masks`, unless `additionalFlags` is `add` (adds them) or `delete` (removes them); masks left out are gone unless read first with accounts.getBlocklist. Blocked addresses and domains get no mail.
 
-**Risk:** `destructive`
+**Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.getresponse.api.accounts.updateBlocklist({
 	masks: ['jack@contoso.com', '@spammer.net'],
+	additionalFlags: 'add',
 });
 ```
 
@@ -514,7 +515,7 @@ await corsair.getresponse.api.accounts.updateBlocklist({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `additionalFlags` | `add \| delete \| noResponse` | No | The flag value `add` adds the masks provided in the request body to your blocklist. The flag value `delete` deletes the masks. The masks are replaced if there are no flag values in the request body. For better performance, use the flag value `noResponse`. It removes the response body and can be used alone or combined with other flags. If multiple flags are used, separate them by a comma, like this: `additionalFlags=noResponse` or `additionalFlags=add,noResponse`. |
+| `additionalFlags` | `add \| delete \| noResponse \| add,noResponse \| delete,noResponse` | No | The flag value `add` adds the masks provided in the request body to your blocklist. The flag value `delete` deletes the masks. The masks are replaced if there are no flag values in the request body. For better performance, use the flag value `noResponse`. It removes the response body and can be used alone or combined with other flags. If multiple flags are used, separate them by a comma, like this: `additionalFlags=noResponse` or `additionalFlags=add,noResponse`. |
 | `masks` | `string[]` | Yes | — |
 
 

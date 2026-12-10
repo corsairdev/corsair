@@ -13,7 +13,7 @@ import { GETRESPONSE_OPERATION_IDS } from './endpoints/operation-types';
 import { isGetResponsePagedOperation } from './endpoints/paging';
 
 const ids = getresponseOperations.map((operation) => operation.id);
-const OPERATION_COUNT = 218;
+const OPERATION_COUNT = 219;
 
 describe('getresponse-manifest.json', () => {
 	it('matches the manifest schema', () => {
@@ -99,7 +99,7 @@ describe('schemas', () => {
 
 	it('requires path parameters and refuses unknown keys on body-less routes', () => {
 		const bodyless = getresponseOperations.filter((o) => o.request === 'none');
-		expect(bodyless).toHaveLength(153);
+		expect(bodyless).toHaveLength(154);
 		for (const operation of bodyless) {
 			const schema = getGetResponseInputSchema(operation.id);
 			if (/\{[\w.-]+\}/.test(operation.path)) {

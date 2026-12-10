@@ -2,7 +2,11 @@
 // (apireference.getresponse.com, OpenAPI 3.2026-10-19): URLs, bodies,
 // field examples and the documented error bodies, copied from the docs.
 import { ApiError } from 'corsair/http';
-import { bindGetResponseCredential } from './client';
+import {
+	bindGetResponseCredential,
+	reportDownloadDeps,
+	withoutRequestData,
+} from './client';
 import { createGetResponseOperation } from './endpoints';
 import { getresponseEndpointMeta } from './endpoints/catalog';
 import type { GetResponseContext } from './index';
@@ -260,7 +264,7 @@ describe('GetResponse API v3, literal docs examples', () => {
 		);
 		expect(error.status).toBe(404);
 		expect(error.message).toBe(
-			'GetResponse 404: Resource not found [code 1013]',
+			'GetResponse 404: Resource not found [code 1013] (error id 87b90a96-5ee5-4ca4-8180-ac00adcf62c7)',
 		);
 		expect(sent).toHaveLength(1);
 	});
@@ -305,6 +309,10 @@ describe('GetResponse API v3, literal docs examples', () => {
 		expect(error.status).toBe(429);
 		expect(error.retryAfter).toBe(100_000);
 		expect(sent).toHaveLength(1);
+		// The reset and limit GetResponse puts in `context`, and its error id (Y51).
+		expect(error.message).toBe(
+			'GetResponse 429: You have reached your requests limit for this time window, please wait... (resets in 100 seconds, limit 30000) [code 1015] (error id 510c6726-7f65-46b7-a798-ca403133924f)',
+		);
 	});
 
 	it('sends a newsletter create once: its 256-calls-a-day quota is never retried', async () => {
@@ -708,6 +716,34 @@ describe('GetResponse risk levels', () => {
 		expect(meta['searchContacts.search']?.riskLevel).toBe('read');
 	});
 
+	it('a blocklist update replaces the whole list unless a flag says add or delete (Y73)', () => {
+		for (const id of [
+			'accounts.updateBlocklist',
+			'campaigns.updateBlocklist',
+		]) {
+			expect([id, meta[id]]).toMatchObject([
+				id,
+				{ riskLevel: 'destructive', irreversible: true },
+			]);
+			const text = (
+				getresponseEndpointMeta as Record<string, { description: string }>
+			)[id]?.description;
+			expect(text).toContain('Replaces the whole');
+			expect(text).toContain('`add`');
+			expect(text).toContain('`delete`');
+		}
+	});
+
+	it('rates list create and update destructive: `optinTypes` single turns off confirmed opt-in (Y71)', () => {
+		for (const id of ['campaigns.create', 'campaigns.update']) {
+			expect([id, meta[id]?.riskLevel]).toEqual([id, 'destructive']);
+		}
+	});
+
+	it('rates the report download a read: it hands back bytes, never the link (Y56)', () => {
+		expect(meta['customReports.downloadFile']?.riskLevel).toBe('read');
+	});
+
 	it('a cancelled newsletter goes back to drafts; a cancelled A/B test is gone (X76)', () => {
 		expect(meta['newsletters.cancel']).toMatchObject({
 			riskLevel: 'destructive',
@@ -775,5 +811,230 @@ describe('GetResponse callbacks: the URL secret is a key (Y50)', () => {
 			url: 'https://hooks.contoso.com/getresponse?tenantId=acme',
 			actions: ACTIONS,
 		});
+	});
+});
+
+describe('GetResponse blocklists (Y73)', () => {
+	it('adds masks with the documented `additionalFlags=add,noResponse` combination', async () => {
+		respond([200, {}]);
+		await createGetResponseOperation('accounts.updateBlocklist')(context(), {
+			masks: ['jack@contoso.com', '@spammer.net'],
+			additionalFlags: 'add,noResponse',
+		});
+		expect(sent[0]?.method).toBe('POST');
+		expect(sent[0]?.url.pathname).toBe('/v3/accounts/blocklists');
+		expect(sent[0]?.url.searchParams.get('additionalFlags')).toBe(
+			'add,noResponse',
+		);
+		expect(JSON.parse(String(sent[0]?.body))).toEqual({
+			masks: ['jack@contoso.com', '@spammer.net'],
+		});
+	});
+});
+
+describe('GetResponse link keys: any parameter name that holds a key (Y50)', () => {
+	const ACTIONS = {
+		open: true,
+		click: true,
+		subscribe: true,
+		unsubscribe: true,
+		survey: false,
+	};
+
+	it.each([
+		['webhook_secret', 'webhook_secret'],
+		['auth', 'auth'],
+		['percent-encoded secret', '%73ecret'],
+		['Azure Functions code', 'code'],
+		['S3 signature', 'X-Amz-Signature'],
+	])('redacts %s', async (_, name) => {
+		respond([
+			200,
+			{
+				url: `https://hooks.contoso.com/gr?tenantId=acme&${name}=k3y-v4lue-91`,
+				actions: ACTIONS,
+			},
+		]);
+		const answer = await createGetResponseOperation('callbacks.get')(
+			context(),
+			{},
+		);
+		expect(answer).toEqual({
+			url: `https://hooks.contoso.com/gr?tenantId=acme&${name}=[REDACTED]`,
+			actions: ACTIONS,
+		});
+	});
+});
+
+describe('GetResponse custom report download (Y54, Y55)', () => {
+	const CSV = 'email,opened\njane.smith@contoso.com,1\n';
+	const LINK = 'https://reports.contoso.com/cRiF2.csv?X-Amz-Signature=abc123';
+	const REPORT = {
+		customReportId: 'cRi',
+		name: 'Example Report',
+		files: [
+			{
+				customReportFileId: 'cRiF1',
+				downloadUrl: 'https://reports.contoso.com/cRiF1.csv',
+				status: 'ready',
+				expiresAt: '2024-02-09T00:00:00+0000',
+			},
+			{
+				customReportFileId: 'cRiF2',
+				downloadUrl: LINK,
+				status: 'ready',
+				expiresAt: '2024-02-10T00:00:00+0000',
+			},
+			{
+				customReportFileId: 'cRiF3',
+				downloadUrl: 'https://reports.contoso.com/cRiF3.csv',
+				status: 'in-progress',
+				expiresAt: '2024-02-11T00:00:00+0000',
+			},
+		],
+	};
+	let fetched: Array<{ url: string; addresses: readonly string[] }> = [];
+
+	function host(status: number, body = CSV) {
+		fetched = [];
+		reportDownloadDeps.current = {
+			resolve: async () => ['93.184.216.34'],
+			transport: async (url, addresses) => {
+				fetched.push({ url: url.toString(), addresses });
+				return {
+					status,
+					headers: { 'content-type': 'text/csv' },
+					body: (async function* () {
+						yield new TextEncoder().encode(body);
+					})(),
+				};
+			},
+		};
+	}
+
+	afterEach(() => {
+		reportDownloadDeps.current = {};
+	});
+
+	it('reads the report with the key, then fetches the newest ready file from its link with no GetResponse credential', async () => {
+		respond([200, REPORT]);
+		host(200);
+		const file = (await createGetResponseOperation(
+			'customReports.downloadFile',
+		)(context(), { customReportId: 'cRi' })) as unknown as Record<
+			string,
+			unknown
+		>;
+		expect(sent).toHaveLength(1);
+		expect(sent[0]?.url.href).toBe(
+			'https://api.getresponse.com/v3/custom-reports/cRi',
+		);
+		expect(sent[0]?.headers.get('x-auth-token')).toBe(`api-key ${KEY}`);
+		// The transport takes only the URL and the checked address: no headers, so no key.
+		expect(fetched).toEqual([{ url: LINK, addresses: ['93.184.216.34'] }]);
+		expect(JSON.stringify(file)).not.toContain('X-Amz-Signature');
+		expect(file.contentType).toBe('text/csv');
+	});
+
+	it('fetches the file asked for by id', async () => {
+		respond([200, REPORT]);
+		host(200);
+		await createGetResponseOperation('customReports.downloadFile')(context(), {
+			customReportId: 'cRi',
+			customReportFileId: 'cRiF1',
+		});
+		expect(fetched[0]?.url).toBe('https://reports.contoso.com/cRiF1.csv');
+		expect(sent[0]?.url.searchParams.has('customReportFileId')).toBe(false);
+	});
+
+	it('names a file that is not ready yet instead of fetching it', async () => {
+		respond([200, REPORT]);
+		host(200);
+		await expect(
+			createGetResponseOperation('customReports.downloadFile')(context(), {
+				customReportId: 'cRi',
+				customReportFileId: 'cRiF3',
+			}),
+		).rejects.toThrow(
+			'GetResponse report file cRiF3 is in-progress, not ready',
+		);
+		expect(fetched).toHaveLength(0);
+	});
+
+	it('says the 5-minute link was refused on a 403, and never shows the link', async () => {
+		respond([200, REPORT]);
+		host(403, '<Error>AccessDenied</Error>');
+		const error = await createGetResponseOperation(
+			'customReports.downloadFile',
+		)(context(), { customReportId: 'cRi' }).then(
+			() => undefined,
+			(caught: unknown) => caught as Error,
+		);
+		expect(error?.message).toBe(
+			'GetResponse report file cRiF2 could not be downloaded: the link was refused (403); it is valid for 5 minutes, so call customReports.downloadFile again for a fresh one',
+		);
+		expect(error?.message).not.toContain('abc123');
+	});
+
+	it('keeps a different reason for a missing file (404)', async () => {
+		respond([200, REPORT]);
+		host(404, '');
+		await expect(
+			createGetResponseOperation('customReports.downloadFile')(context(), {
+				customReportId: 'cRi',
+			}),
+		).rejects.toThrow('the file is no longer there (404); it may have expired');
+	});
+});
+
+describe('GetResponse error scrub (Y49, review 4)', () => {
+	function failedWith(
+		request: ConstructorParameters<typeof ApiError>[0],
+		message: string,
+	) {
+		return new ApiError(
+			request,
+			{
+				url: 'https://api.getresponse.com/v3/x',
+				ok: false,
+				status: 400,
+				statusText: 'Bad Request',
+				body: { message },
+			},
+			'Bad Request',
+		);
+	}
+
+	it('scrubs a value sent under a credential key even when it equals a vendor word', () => {
+		const error = withoutRequestData(
+			failedWith(
+				{ method: 'POST', url: '/x', body: { secret: 'DESC', sort: 'DESC' } },
+				'secret DESC was not accepted',
+			),
+			KEY,
+			undefined,
+			['DESC'],
+		);
+		expect(error.message).toBe(
+			'GetResponse 400: secret [REDACTED] was not accepted',
+		);
+	});
+
+	it('leaves a short free value in the reason, and still scrubs a short id', () => {
+		const error = withoutRequestData(
+			failedWith(
+				{
+					method: 'GET',
+					url: '/x',
+					path: { contactId: 'N' },
+					query: { 'query[name]': 'in' },
+				},
+				'operation in is not supported for contact N',
+			),
+			KEY,
+		);
+		expect(error.message).toBe(
+			'GetResponse 400: operation in is not supported for contact [REDACTED]',
+		);
 	});
 });

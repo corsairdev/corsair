@@ -282,7 +282,7 @@ describe('getresponse events', () => {
 		]);
 	});
 
-	it('refuses a batch of more than 100 events, and an array with an unknown one', async () => {
+	it('refuses a batch of more than 100 events, and an array entry that is no event', async () => {
 		const tooMany = Array.from({ length: 101 }, () => added);
 		await expect(
 			hooks.deliveries.batch.handler(
@@ -293,9 +293,33 @@ describe('getresponse events', () => {
 		expect(
 			hooks.deliveries.batch.match({
 				headers: {},
-				body: [added, { type: 'contact_deleted', account: { accountId: 'x' } }],
+				body: [added, { type: 'contact_deleted' }],
 			}),
 		).toBe(false);
+	});
+
+	it('acknowledges a batch that mixes in a type it does not know, and hands on the known events', async () => {
+		// GetResponse: "different types of webhooks can end up grouped in the same batch".
+		const later = { type: 'contact_deleted', account: { accountId: 'def456' } };
+		const events = [added, later, opened];
+		expect(hooks.deliveries.batch.match({ headers: {}, body: events })).toBe(
+			true,
+		);
+		expect(matchGetResponseWebhook({ headers: {}, body: events })).toBe(true);
+		const result = await hooks.deliveries.batch.handler(
+			ctx(SECRET_A),
+			request(events, SECRET_A) as never,
+		);
+		expect(result).toMatchObject({
+			success: true,
+			returnToSender: { status: 'OK' },
+			data: { unknownTypes: ['contact_deleted'] },
+		});
+		const data = (result as { data: { events: Array<{ type: string }> } }).data;
+		expect(data.events.map((event) => event.type)).toEqual([
+			'contact_added',
+			'contact_opened_message',
+		]);
 	});
 
 	it('routes by tenant: each tenant accepts only its own secrets (X55)', async () => {

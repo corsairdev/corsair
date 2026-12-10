@@ -1,10 +1,12 @@
 import { AuthMissingError } from 'corsair/core';
 import type {
 	ApiRequestOptions,
+	BinaryResponse,
+	DownloadDeps,
 	OpenAPIConfig,
 	RateLimitConfig,
 } from 'corsair/http';
-import { ApiError, request } from 'corsair/http';
+import { ApiError, downloadPublicFile, request } from 'corsair/http';
 
 /**
  * GetResponse APIv3 (https://apireference.getresponse.com/). Every route takes
@@ -499,9 +501,12 @@ export function withoutRequestData(
 	plain: readonly string[] = [],
 ): ApiError {
 	const vendorWords = new Set(plain);
+	const credentials = credentialStrings(error.request);
 	const sent = [
 		...(key ? [{ text: key, wholeWord: false }] : []),
-		...sentStrings(error.request).filter((item) => !vendorWords.has(item.text)),
+		...sentStrings(error.request).filter(
+			(item) => credentials.has(item.text) || !vendorWords.has(item.text),
+		),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubSent(withoutEchoedValues(error.body), sent);
 	const message = getresponseErrorMessage(
@@ -608,7 +613,9 @@ function textOf(value: unknown): string | undefined {
  * GetResponse's own error body (apireference.getresponse.com, ErrorResponse):
  * `{ httpStatus, code, codeDescription, message, moreInfo, context, uuid }`.
  * The reason is the message with GetResponse's error code, plus the field and
- * description a validation error (code 1000) names in `context`.
+ * description a validation error (code 1000) names in `context`, the reset
+ * time and limit a 429 names there (`timeToReset`, `currentLimit`), and the
+ * error's `uuid`, which GetResponse support asks for (Y51).
  */
 // `unknown` because the body's fields are untrusted provider JSON.
 function getresponseReason(
@@ -626,7 +633,27 @@ function getresponseReason(
 	const field = textOf(context.fieldName);
 	const detail = textOf(context.errorDescription);
 	const extra = detail ? ` (${field ? `${field}: ` : ''}${detail})` : '';
-	return `${message}${extra} [code ${fields.code}]`;
+	const reset = wholeNumberText(context.timeToReset);
+	const limit = wholeNumberText(context.currentLimit);
+	const window = [
+		...(reset ? [`resets in ${reset} seconds`] : []),
+		...(limit ? [`limit ${limit}`] : []),
+	].join(', ');
+	const uuid = textOf(fields.uuid);
+	return `${message}${extra}${window ? ` (${window})` : ''} [code ${fields.code}]${uuid ? ` (error id ${uuid})` : ''}`;
+}
+
+/**
+ * A whole number GetResponse sent as a number, as digits, or with its unit
+ * (the docs' 429 example has `"timeToReset": "100 seconds"`), as text.
+ */
+// `unknown` because the value is untrusted provider JSON.
+function wholeNumberText(value: unknown): string | undefined {
+	if (typeof value === 'number' && Number.isSafeInteger(value) && value >= 0) {
+		return String(value);
+	}
+	if (typeof value !== 'string') return undefined;
+	return /^(\d{1,12})(?: seconds?)?$/.exec(value.trim())?.[1];
 }
 
 /**
@@ -683,14 +710,17 @@ const WHOLE_WORD_BELOW = 6;
 const SECRET_KEY =
 	/pass|secret|token|credential|key$|otp|code$|phone|number|email|address|to$|from$/i;
 
+/** Keys that name an id (`id`, `contact_id`, `contactId`, `listIds`): short values there are still scrubbed. */
+const ID_KEY = /(?:^id|_id|Id|ID)s?$/;
+
 type SentString = { text: string; wholeWord: boolean };
 
 /**
  * Every string this call sent (JSON body, query values, path values), longest
  * first, so a message that quotes one back loses it while keeping its reason.
- * Any of them can be user data (a note, a name), so length doesn't exempt
- * one; short ones are matched as whole words, so they can't take out letters
- * or digits inside other words.
+ * Any of them can be user data (a note, a name); under 3 characters only ids
+ * and secrets count (Y49), and short ones are matched as whole words, so they
+ * can't take out letters or digits inside other words.
  */
 function sentStrings(request: ApiError['request']): SentString[] {
 	const found = new Map<string, boolean>();
@@ -704,7 +734,9 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		// Deep enough for any request body a route takes; still bounded.
 		if (depth > 64 || value === undefined || value === null) return;
 		if (typeof value === 'string') {
-			if (value.length >= 1 && !found.has(value)) {
+			// Under 3 characters, only an id or a secret is scrubbed: a short free
+			// value ('in', 'US') would erase the same word from the reason (Y49).
+			if ((value.length >= 3 || secret) && !found.has(value)) {
 				found.set(value, value.length < WHOLE_WORD_BELOW);
 			}
 			return;
@@ -737,7 +769,12 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		if (value instanceof Uint8Array || value instanceof ArrayBuffer) return;
 		if (typeof value === 'object') {
 			for (const [key, inner] of Object.entries(value)) {
-				visit(inner, depth + 1, secret || SECRET_KEY.test(key), sentBody);
+				visit(
+					inner,
+					depth + 1,
+					secret || SECRET_KEY.test(key) || ID_KEY.test(key),
+					sentBody,
+				);
 			}
 		}
 	};
@@ -921,4 +958,160 @@ function withoutEchoedValues(body: unknown, depth = 0): unknown {
 		result[key] = withoutEchoedValues(value, depth + 1);
 	}
 	return result;
+}
+
+/** Download hooks for tests (no DNS lookup or socket); empty in use. */
+export const reportDownloadDeps: { current: DownloadDeps } = { current: {} };
+
+type ReportFile = {
+	id: string;
+	url: string;
+	status: string;
+	expiresAt: string;
+};
+
+/** The `files` of a custom report (customReports.get). */
+// `unknown` because the report is untrusted provider JSON.
+function reportFiles(report: unknown): ReportFile[] {
+	const files =
+		typeof report === 'object' &&
+		report !== null &&
+		Array.isArray((report as { files?: unknown }).files)
+			? (report as { files: unknown[] }).files
+			: [];
+	return files.flatMap((file) => {
+		if (typeof file !== 'object' || file === null) return [];
+		// `unknown` because each field is narrowed below.
+		const record = file as Record<string, unknown>;
+		if (typeof record.customReportFileId !== 'string') return [];
+		return [
+			{
+				id: record.customReportFileId,
+				url: typeof record.downloadUrl === 'string' ? record.downloadUrl : '',
+				status: typeof record.status === 'string' ? record.status : 'unknown',
+				expiresAt: typeof record.expiresAt === 'string' ? record.expiresAt : '',
+			},
+		];
+	});
+}
+
+/** Each file as `id (status)`, for an error that has to name them. */
+function fileList(files: readonly ReportFile[]): string {
+	return files.map((file) => `${file.id} (${file.status})`).join(', ');
+}
+
+/**
+ * customReports.downloadFile (Y54): reads the report with the tenant's
+ * credential, then fetches one file from the `downloadUrl` GetResponse
+ * regenerates on that read ("valid for 5 minutes"). The link goes out with no
+ * GetResponse credential, through core's public download (public hosts only,
+ * each redirect checked, core's 25 MB cap), and each failure keeps its own
+ * reason (Y55).
+ */
+export async function downloadGetResponseReportFile(
+	ctx: GetResponseCallContext,
+	options: GetResponseRequest,
+): Promise<BinaryResponse> {
+	const reportId = options.pathParameters?.customReportId ?? '';
+	const wanted = options.query?.customReportFileId;
+	const report = await makeGetResponseRequest(ctx, {
+		method: 'GET',
+		path: '/custom-reports/{customReportId}',
+		pathParameters: { customReportId: reportId },
+		query: {},
+		...(options.plain ? { plain: options.plain } : {}),
+	});
+	const files = reportFiles(report);
+	const file =
+		typeof wanted === 'string'
+			? files.find((item) => item.id === wanted)
+			: // The newest ready file: the one that expires last.
+				files
+					.filter((item) => item.status === 'ready')
+					.sort((a, b) => b.expiresAt.localeCompare(a.expiresAt))[0];
+	if (!file) {
+		throw new Error(
+			typeof wanted === 'string'
+				? `GetResponse custom report ${reportId} has no file ${wanted}; its files: ${fileList(files) || 'none yet'}.`
+				: `GetResponse custom report ${reportId} has no ready file yet${files.length ? ` (${fileList(files)})` : ''}; wait for its "generated" webhook or check customReports.get.`,
+		);
+	}
+	if (file.status !== 'ready') {
+		throw new Error(
+			`GetResponse report file ${file.id} is ${file.status}, not ready; wait for the report's "generated" webhook or check customReports.get.`,
+		);
+	}
+	if (!file.url) {
+		throw new Error(
+			`GetResponse report file ${file.id} came back without a download link.`,
+		);
+	}
+	try {
+		const got = await downloadPublicFile(
+			file.url,
+			{},
+			reportDownloadDeps.current,
+		);
+		return { bytes: got.bytes, contentType: got.contentType };
+	} catch (error) {
+		throw new Error(
+			`GetResponse report file ${file.id} could not be downloaded: ${downloadReason(error)}`,
+		);
+	}
+}
+
+/**
+ * Why a report download failed, one message per cause (Y55): an expired or
+ * refused link, a missing file, another status, a timeout, or core's own
+ * reason (size cap, private address, DNS, redirects). Never the link itself.
+ */
+// `unknown` because anything can be thrown.
+function downloadReason(error: unknown): string {
+	if (
+		error instanceof Error &&
+		(error.name === 'TimeoutError' || error.name === 'AbortError')
+	) {
+		return 'the file host did not answer within 30 seconds';
+	}
+	const message = error instanceof Error ? error.message : String(error);
+	const status = /^Could not download the file \((\d{3})\)/.exec(message)?.[1];
+	if (status === '401' || status === '403' || status === '410') {
+		return `the link was refused (${status}); it is valid for 5 minutes, so call customReports.downloadFile again for a fresh one`;
+	}
+	if (status === '404') {
+		return 'the file is no longer there (404); it may have expired';
+	}
+	if (status) return `the file host answered ${status}`;
+	return message;
+}
+
+/** Keys whose values are credentials (a password, a webhook secret, an API key). */
+const CREDENTIAL_KEY = /pass|secret|token|credential|api_?key|key$|otp/i;
+
+/**
+ * Strings this call sent under a credential key. They are scrubbed from an
+ * error even when the same text is also an enum member or a field name.
+ */
+function credentialStrings(request: ApiError['request']): Set<string> {
+	const found = new Set<string>();
+	// `unknown` because the sent values are any validated JSON.
+	const visit = (value: unknown, depth: number, credential: boolean) => {
+		if (depth > 64 || value === undefined || value === null) return;
+		if (typeof value === 'string') {
+			if (credential) found.add(value);
+			return;
+		}
+		if (Array.isArray(value)) {
+			for (const item of value) visit(item, depth + 1, credential);
+			return;
+		}
+		if (typeof value === 'object') {
+			for (const [key, inner] of Object.entries(value)) {
+				visit(inner, depth + 1, credential || CREDENTIAL_KEY.test(key));
+			}
+		}
+	};
+	visit(request.body, 0, false);
+	visit(request.query, 0, false);
+	return found;
 }

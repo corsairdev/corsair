@@ -96,6 +96,7 @@ export const GETRESPONSE_OPERATION_IDS = [
 	'customFields.list',
 	'customFields.update',
 	'customReports.create',
+	'customReports.downloadFile',
 	'customReports.get',
 	'customReports.list',
 	'ecommerce.getPerformanceStatistics',
@@ -4250,7 +4251,12 @@ export type GetResponseOperationInputs = {
 	};
 	'accounts.updateBlocklist': {
 		/** The flag value `add` adds the masks provided in the request body to your blocklist. The flag value `delete` deletes the masks. The masks are replaced if there are no flag values in the request body. For better performance, use the flag value `noResponse`. It removes the response body and can be… */
-		additionalFlags?: 'add' | 'delete' | 'noResponse';
+		additionalFlags?:
+			| 'add'
+			| 'delete'
+			| 'noResponse'
+			| 'add,noResponse'
+			| 'delete,noResponse';
 		masks: Array<string>;
 	};
 	'addresses.create': {
@@ -4599,7 +4605,12 @@ export type GetResponseOperationInputs = {
 	};
 	'campaigns.updateBlocklist': {
 		/** The flag value `add` adds the masks provided in the request body to your blocklist. The flag value `delete` deletes the masks. The masks are replaced if there are no flag values in the request body. For better performance, use the flag value `noResponse`. It removes the response body and can be… */
-		additionalFlags?: 'add' | 'delete' | 'noResponse';
+		additionalFlags?:
+			| 'add'
+			| 'delete'
+			| 'noResponse'
+			| 'add,noResponse'
+			| 'delete,noResponse';
 		/** Unique identifier of the campaign (contact list). You can retrieve this ID from the [list of campaigns](https://apireference.getresponse.com/#operation/getCampaignList) field: `campaignId`. */
 		campaignId: string;
 		masks: Array<string>;
@@ -5033,6 +5044,12 @@ export type GetResponseOperationInputs = {
 		/** With type `message_activity_report`. Filters used to narrow down the report data */
 		filters?: GetResponseCustomReportFilterActivityTypeInput &
 			GetResponseCustomReportFilterMessageIdInput;
+	};
+	'customReports.downloadFile': {
+		/** The custom report ID. */
+		customReportId: string;
+		/** The report file ID (`files[].customReportFileId` in customReports.get). Leave it out for the newest ready file. */
+		customReportFileId?: string;
 	};
 	'customReports.get': {
 		/** The custom report ID */
@@ -6837,6 +6854,7 @@ export type GetResponseOperationOutputs = {
 	'customFields.list': Array<GetResponseCustomField>;
 	'customFields.update': GetResponseCustomFieldResponse;
 	'customReports.create': GetResponseCustomReportDetails;
+	'customReports.downloadFile': FileOutput;
 	'customReports.get': GetResponseCustomReportDetails;
 	'customReports.list': Array<GetResponseCustomReport>;
 	'ecommerce.getPerformanceStatistics': GetResponseGeneralPerformanceStats;

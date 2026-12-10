@@ -4,7 +4,7 @@
 displayName: GetResponse
 domain: getresponse.com
 category: marketing
-description: "Manage GetResponse contacts, lists (campaigns), tags, custom fields, newsletters, autoresponders, ecommerce data and statistics through APIv3 (218 operations)."
+description: "Manage GetResponse contacts, lists (campaigns), tags, custom fields, newsletters, autoresponders, ecommerce data and statistics through APIv3 (219 operations)."
 recommendedAuth: api_key
 overviewNote: |
   Create an API key in GetResponse under **Tools > Integrations and API > API** and pass it in `key` or store it as `api_key`; it goes out as `X-Auth-Token: api-key <key>`. GetResponse expires keys that go unused for 90 days. The `key`, `environment` and `domain` options cover the default tenant only: a named tenant always uses the values stored for it.
@@ -13,7 +13,7 @@ overviewNote: |
 
   "Campaigns" are GetResponse's contact lists. A list returns one page as `{ items, currentPage, totalPages, totalCount }`: `items` is GetResponse's array and the other three come from its `CurrentPage`, `TotalPages` and `TotalCount` headers. Pass `page` (from 1) and `perPage` (up to 1000, 100 by default); a page past the last one has no items. Filter a list with its `query[...]` fields (several combine with AND), sort it with its `sort[...]` fields (`ASC` or `DESC`, several allowed) and trim each item with `fields`. GetResponse allows 30,000 calls per 10 minutes, 80 per second and 10 at once per account; newsletters.create is capped at 256 calls a day.
 
-  **Webhooks.** GetResponse signs nothing: create the webhook in GetResponse (**Tools > Webhooks**) with a `secret` query parameter of your own on its URL, e.g. `https://your-app.com/api/webhook?secret=<value>`. Deliveries without the matching secret get 401. For the default tenant, pass the secret in the `webhookSecret` option; every other tenant stores its own with `corsair.withTenant('<tenant>').getresponse.keys.set_webhook_signature('<value>')` (several secrets separated by commas or spaces are all accepted while one replaces another). A delivery reaches its tenant through `tenantId` on the URL (`?tenantId=<tenant>&secret=<value>`), or, without one, through the body's `account.accountId`: an OAuth sign-in stores the account id as `account_id`, and an API-key tenant sets it with `keys.set_account_id('<accountId>')` (from accounts.get). Handlers answer `{"status": "OK"}`, which GetResponse needs to stop retrying.
+  **Webhooks.** GetResponse signs nothing: create the webhook in GetResponse (**Tools > Webhooks**) with a `secret` query parameter of your own on its URL, e.g. `https://your-app.com/api/webhook?secret=<value>`. Deliveries without the matching secret get 401. For the default tenant, pass the secret in the `webhookSecret` option; every other tenant stores its own with `corsair.withTenant('<tenant>').getresponse.keys.set_webhook_signature('<value>')` (several secrets separated by commas or spaces are all accepted while one replaces another). A delivery reaches its tenant through `tenantId` on the URL (`?tenantId=<tenant>&secret=<value>`), or, without one, through the body's `account.accountId`: an OAuth sign-in stores the account id as `account_id`, and an API-key tenant sets it with `keys.set_account_id('<accountId>')` (from accounts.get). The sign-in lookup is best effort: if GetResponse's accounts call fails then, the sign-in still succeeds without the link, so `?tenantId=` on the URL always routes and `keys.set_account_id` repairs it. Handlers answer `{"status": "OK"}`, which GetResponse needs to stop retrying; a batch that mixes in an event type this plugin doesn't know is still answered, and only the known events reach their handlers. These webhooks parse Tools > Webhooks deliveries only: the legacy callbacks callbacks.update sets are GET query strings they don't handle.
 examples:
   read:
     path: contacts.list
@@ -57,7 +57,7 @@ apiExamples:
   accounts.updateBadge:
     args: {"status": "enabled"}
   accounts.updateBlocklist:
-    args: {"masks": ["jack@contoso.com", "@spammer.net"]}
+    args: {"masks": ["jack@contoso.com", "@spammer.net"], "additionalFlags": "add"}
   addresses.create:
     args: {"countryCode": "POL", "name": "some_shipping_address", "firstName": "John", "lastName": "Doe", "address1": "Arkonska 6", "city": "Gdansk", "zip": "80-387"}
   addresses.delete:
@@ -91,7 +91,7 @@ apiExamples:
   callbacks.update:
     args: {"url": "https://acme.com/callback"}
   campaigns.create:
-    args: {"name": "spring_customers", "languageCode": "EN", "optinTypes": {"api": "single"}}
+    args: {"name": "spring_customers", "languageCode": "EN", "optinTypes": {"api": "double"}}
   campaigns.get:
     args: {"campaignId": "3Va2e"}
   campaigns.getBalanceStatistics:
@@ -117,7 +117,7 @@ apiExamples:
   campaigns.update:
     args: {"campaignId": "3Va2e", "name": "spring_customers_2026"}
   campaigns.updateBlocklist:
-    args: {"campaignId": "3Va2e", "masks": ["jack@contoso.com"]}
+    args: {"campaignId": "3Va2e", "masks": ["jack@contoso.com"], "additionalFlags": "add"}
   carts.create:
     args: {"shopId": "pf3", "contactId": "pV3r", "totalPrice": 59.99, "currency": "USD", "selectedVariants": [{"variantId": "VTB", "quantity": 1, "price": 49.99, "priceTax": 59.99}]}
   carts.delete:
@@ -186,6 +186,8 @@ apiExamples:
     args: {"customFieldId": "pas", "hidden": "false", "values": ["+48600100200"]}
   customReports.create:
     args: {"name": "My new custom report", "type": "subscription_rejections", "scheduling": {"frequency": "one_time", "startDate": "2024-01-01", "endDate": "2024-01-15"}}
+  customReports.downloadFile:
+    args: {"customReportId": "cRi"}
   customReports.get:
     args: {"customReportId": "r7Kd"}
   customReports.list:

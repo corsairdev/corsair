@@ -1,7 +1,7 @@
 ---
 title: "GetResponse API: Custom Reports"
 sidebarTitle: "Custom Reports"
-description: "GetResponse API reference for Custom Reports: 3 `getresponse.api.*` operations with input and output types."
+description: "GetResponse API reference for Custom Reports: 4 `getresponse.api.*` operations with input and output types."
 ---
 
 <Info>
@@ -121,11 +121,48 @@ await corsair.getresponse.api.customReports.create({
 
 ---
 
+## downloadFile
+
+`customReports.downloadFile`
+
+Reads the custom report (GET /custom-reports/&#123;customReportId&#125;) and downloads one of its files from the short-lived `downloadUrl` it carries, so the link never reaches the caller. Leave `customReportFileId` out for the newest ready file. GetResponse reports are CSV files.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.customReports.downloadFile({ customReportId: 'cRi' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customReportId` | `string` | Yes | The custom report ID. |
+| `customReportFileId` | `string` | No | The report file ID (`files[].customReportFileId` in customReports.get). Leave it out for the newest ready file. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
 ## get
 
 `customReports.get`
 
-The endpoint allows retrieving detailed information about a custom report based on the provided `customReportId`. It returns report data, including: * details about the report, * generation statuses of the report files, * URLs from which the report files can be downloaded. More information on using custom reports can be found in the Case Study section of the API documentation.
+The endpoint allows retrieving detailed information about a custom report based on the provided `customReportId`. It returns report data, including: * details about the report, * generation statuses of the report files, * URLs from which the report files can be downloaded. More information on using custom reports can be found in the Case Study section of the API documentation. Each file's `downloadUrl` (valid for 5 minutes) comes back with its key parameters `[REDACTED]`; customReports.downloadFile fetches the file itself.
 
 **Risk:** `read`
 

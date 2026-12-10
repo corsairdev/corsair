@@ -115,6 +115,7 @@ export const getresponseEndpointsNested = {
 	},
 	customReports: {
 		create: op('customReports.create'),
+		downloadFile: op('customReports.downloadFile'),
 		get: op('customReports.get'),
 		list: op('customReports.list'),
 	},
@@ -435,6 +436,9 @@ export const getresponseEndpointSchemas = {
 	'customFields.list': getresponseSchemaEntry('customFields.list'),
 	'customFields.update': getresponseSchemaEntry('customFields.update'),
 	'customReports.create': getresponseSchemaEntry('customReports.create'),
+	'customReports.downloadFile': getresponseSchemaEntry(
+		'customReports.downloadFile',
+	),
 	'customReports.get': getresponseSchemaEntry('customReports.get'),
 	'customReports.list': getresponseSchemaEntry('customReports.list'),
 	'ecommerce.getPerformanceStatistics': getresponseSchemaEntry(
@@ -697,8 +701,9 @@ export const getresponseEndpointMeta = {
 	},
 	'accounts.updateBlocklist': {
 		riskLevel: 'destructive',
+		irreversible: true,
 		description:
-			'Update account blocklist. Takes `masks`. Adds or removes blocked addresses and domains for the whole account.',
+			'Update account blocklist. Takes `masks`. Replaces the whole account blocklist with `masks`, unless `additionalFlags` is `add` (adds them) or `delete` (removes them); masks left out are gone unless read first with accounts.getBlocklist. Blocked addresses and domains get no mail.',
 	},
 	'addresses.create': {
 		riskLevel: 'write',
@@ -772,17 +777,17 @@ export const getresponseEndpointMeta = {
 	'callbacks.get': {
 		riskLevel: 'read',
 		description:
-			'Get callbacks configuration. A key on the URL (`secret`, `token`, `signature` and the like) comes back as `[REDACTED]`.',
+			'Get callbacks configuration. In the answer, a URL query parameter whose name contains `secret`, `token`, `key`, `sig`, `auth` or `pass` (or is `code` or `X-Amz-*`) comes back as `[REDACTED]`; other parameters come back as stored.',
 	},
 	'callbacks.update': {
 		riskLevel: 'destructive',
 		description:
-			'Enable or update callbacks configuration. Takes `url`, `actions`. Sends contact events (subscribe, open, click, unsubscribe) to the URL you set. A key on the URL (`secret`, `token`, `signature` and the like) comes back as `[REDACTED]` in the answer.',
+			"Enable or update callbacks configuration. Takes `url`, `actions`. Sends contact events (subscribe, open, click, unsubscribe) to the URL you set. These legacy callbacks are GET query strings this plugin's webhooks don't parse (they take Tools > Webhooks deliveries only), and GetResponse doesn't repeat a callback that fails. In the answer, a URL query parameter whose name contains `secret`, `token`, `key`, `sig`, `auth` or `pass` (or is `code` or `X-Amz-*`) comes back as `[REDACTED]`; other parameters come back as stored.",
 	},
 	'campaigns.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'This endpoint allows you to create a campaign (contact list). You can create up to 1000 campaigns (contact lists).',
+			'This endpoint allows you to create a campaign (contact list). You can create up to 1000 campaigns (contact lists). `optinTypes` set to `single` turns off confirmed (double) opt-in for the list, so later API, import or form signups join without confirming their address.',
 	},
 	'campaigns.get': {
 		riskLevel: 'read',
@@ -836,14 +841,15 @@ export const getresponseEndpointMeta = {
 		description: 'Provides all contacts from a single campaign.',
 	},
 	'campaigns.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update a campaign. Takes `campaignId`, `name`, `languageCode`, `isDefault`, `postal`, `confirmation`, `optinTypes`, `subscriptionNotifications` and more; `name` is required.',
+			'Update a campaign. Takes `campaignId`, `name`, `languageCode`, `isDefault`, `postal`, `confirmation`, `optinTypes`, `subscriptionNotifications` and more; `name` is required. `optinTypes` set to `single` turns off confirmed (double) opt-in for the list, so later API, import or form signups join without confirming their address.',
 	},
 	'campaigns.updateBlocklist': {
 		riskLevel: 'destructive',
+		irreversible: true,
 		description:
-			'Updates campaign blocklist masks. Takes `masks`; `masks` is required. Adds or removes blocked addresses and domains for one list.',
+			'Updates campaign blocklist masks. Takes `masks`; `masks` is required. Replaces the whole blocklist of one list with `masks`, unless `additionalFlags` is `add` (adds them) or `delete` (removes them); masks left out are gone unless read first with campaigns.getBlocklist. Blocked addresses and domains get no mail.',
 	},
 	'carts.create': {
 		riskLevel: 'destructive',
@@ -1015,10 +1021,15 @@ export const getresponseEndpointMeta = {
 		description:
 			'The endpoint allows scheduling a custom report of a specific type for a given time period. Depending on the report type, you can also narrow down the data using appropriate filters. Important: The reports you can generate depend on your pricing plan. More information about using the endpoint, along with examples, can be found in the Case Study section of the API documentation.',
 	},
+	'customReports.downloadFile': {
+		riskLevel: 'read',
+		description:
+			'Reads the custom report (GET /custom-reports/{customReportId}) and downloads one of its files from the short-lived `downloadUrl` it carries, so the link never reaches the caller. Leave `customReportFileId` out for the newest ready file. GetResponse reports are CSV files.',
+	},
 	'customReports.get': {
 		riskLevel: 'read',
 		description:
-			'The endpoint allows retrieving detailed information about a custom report based on the provided `customReportId`. It returns report data, including: * details about the report, * generation statuses of the report files, * URLs from which the report files can be downloaded. More information on using custom reports can be found in the Case Study section of the API documentation.',
+			"The endpoint allows retrieving detailed information about a custom report based on the provided `customReportId`. It returns report data, including: * details about the report, * generation statuses of the report files, * URLs from which the report files can be downloaded. More information on using custom reports can be found in the Case Study section of the API documentation. Each file's `downloadUrl` (valid for 5 minutes) comes back with its key parameters `[REDACTED]`; customReports.downloadFile fetches the file itself.",
 	},
 	'customReports.list': {
 		riskLevel: 'read',
