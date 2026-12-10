@@ -265,6 +265,9 @@ export function createPolarOperation<Id extends PolarOperationId>(
 		let response: unknown;
 		// A body came back on a route that may answer without one.
 		let bodyOnly = false;
+		// A write that landed answered something other than documented (a body that is
+		// not JSON, or one on a route documented without a body): handed back as it came.
+		let unexpected = false;
 		if (operation.response === 'file') {
 			request.responseType = 'binary';
 			const binary = await makePolarRequest(ctx, request);
@@ -296,6 +299,7 @@ export function createPolarOperation<Id extends PolarOperationId>(
 					`Polar ${id} answered with a body; the route is documented without one`,
 				);
 			}
+			unexpected = answer !== EMPTY;
 			response =
 				answer === EMPTY
 					? { success: true }
@@ -315,6 +319,7 @@ export function createPolarOperation<Id extends PolarOperationId>(
 				result = decodeMaybeEmpty(id, raw);
 			} catch (error) {
 				if (!landed) throw error;
+				unexpected = true;
 				result = isBinaryResponse(raw)
 					? new TextDecoder().decode(raw.bytes).slice(0, 2000)
 					: raw;
@@ -338,7 +343,7 @@ export function createPolarOperation<Id extends PolarOperationId>(
 		const parsedOutput = (
 			bodyOnly ? getPolarResponseBodySchema(id) : getPolarOutputSchema(id)
 		).safeParse(response);
-		if (!parsedOutput.success) {
+		if (unexpected || !parsedOutput.success) {
 			if (landed) {
 				await logEventFromContext(
 					ctx,
@@ -350,7 +355,7 @@ export function createPolarOperation<Id extends PolarOperationId>(
 				return response as PolarOperationOutputs[Id];
 			}
 			throw new Error(
-				`Polar ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,
+				`Polar ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error?.issues ?? [], 'output', 3)}`,
 			);
 		}
 

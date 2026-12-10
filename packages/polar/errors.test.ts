@@ -492,3 +492,45 @@ describe('review 6 rules (Y106, Y115, Y117)', () => {
 		);
 	});
 });
+
+describe('CodeRabbit round on 5245cab25', () => {
+	it('keeps the ApiError when a sent field name ends in a word Object inherits, like constructor', async () => {
+		// `custom_constructor` once reached Object's inherited `constructor` in the
+		// secret-name table, and the TypeError replaced the 422.
+		answer(422, {
+			detail: [
+				{
+					type: 'value_error',
+					loc: ['body', 'metadata', 'custom_constructor'],
+					msg: 'Value error, northwind-outdoor is not allowed here',
+				},
+			],
+		});
+		const error = await failure('customers.create', {
+			email: 'customer@example.com',
+			metadata: { custom_constructor: 'northwind-outdoor' },
+		});
+		expect(error.status).toBe(422);
+		expect(error.message).toBe(
+			'Polar 422: metadata.custom_constructor: Value error, [REDACTED] is not allowed here',
+		);
+	});
+
+	it('scrubs a customer email whose domain only starts with polar.sh', async () => {
+		answer(422, {
+			detail: [
+				{
+					type: 'value_error',
+					loc: ['body', 'email'],
+					msg: 'value is not a valid email address: jane@polar.sh.example is not deliverable; owner sam@polar.sh.example neither; write to support@polar.sh',
+				},
+			],
+		});
+		const error = await failure('customers.create', {
+			email: 'jane@polar.sh.example',
+		});
+		expect(error.message).toBe(
+			'Polar 422: email: value is not a valid email address: [email] is not deliverable; owner [email] neither; write to support@polar.sh',
+		);
+	});
+});

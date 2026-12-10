@@ -936,3 +936,61 @@ describe('review 6 rules (Y103, Y105, Y110, Y112)', () => {
 		});
 	});
 });
+
+describe('CodeRabbit round on 5245cab25', () => {
+	it('checks an explicit null against the member its type names', async () => {
+		respond([201, JOHN]);
+		await expect(
+			createPolarOperation('customers.create')(context(), {
+				type: 'individual',
+				email: null,
+			} as never),
+		).rejects.toThrow(
+			'Invalid input for polar customers.create: email: Invalid input: expected string, received null (for type individual)',
+		);
+		expect(sent).toEqual([]);
+		// A team customer may leave its email null when the owner has one.
+		await createPolarOperation('customers.create')(context(), {
+			type: 'team',
+			email: null,
+			name: 'Northwind Outdoor',
+			owner: { email: 'owner@example.com', name: 'Jane Doe' },
+		});
+		expect(sent).toHaveLength(1);
+		expect(JSON.parse(String(sent[0]?.body))).toMatchObject({
+			type: 'team',
+			email: null,
+		});
+	});
+
+	it('hands back a landed write whose body is not JSON and logs it as unexpected', async () => {
+		const logged: unknown[] = [];
+		const ctx = {
+			...context(),
+			database: {
+				db: {
+					insertInto: () => ({
+						values: (row: { payload: unknown }) => {
+							logged.push(row.payload);
+							return { execute: async () => undefined };
+						},
+					}),
+				},
+			},
+			// `unknown` because the test database fills only the insert the log makes.
+		} as unknown as PolarContext;
+		jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+			new Response('{"status": "queued"', {
+				status: 202,
+				headers: { 'content-type': 'application/json' },
+			}),
+		);
+		const invoice = await createPolarOperation('orders.generateInvoice')(ctx, {
+			id: '3e2a6b0c-91b4-4f53-8f8e-0f2c1b6d7a41',
+		});
+		expect(invoice).toBe('{"status": "queued"');
+		expect(logged).toEqual([
+			{ operationId: 'orders.generateInvoice', unexpectedAnswer: true },
+		]);
+	});
+});

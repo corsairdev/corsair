@@ -35,8 +35,10 @@ function unionOf(options: z.ZodType[]): z.ZodType {
 const UUID_TEXT =
 	/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DATE_TEXT = /^\d{4}-\d{2}-\d{2}$/;
+// ISO 8601: seconds, fractions and the offset are optional, and an offset may
+// be hours only (`-07`, as some vendors' examples write it).
 const DATE_TIME_TEXT =
-	/^\d{4}-\d{2}-\d{2}[Tt ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:[Zz]|[+-]\d{2}:?\d{2})?$/;
+	/^(\d{4}-\d{2}-\d{2})[Tt ](\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?(?:[Zz]|[+-]\d{2}(?::?\d{2})?)?$/;
 const EMAIL_TEXT = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** A calendar date that exists (no 2026-02-30). */
@@ -44,6 +46,18 @@ function isRealDate(text: string): boolean {
 	const date = new Date(`${text}T00:00:00Z`);
 	return (
 		!Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === text
+	);
+}
+
+/** An ISO 8601 date-time on a real date and clock. */
+function isDateTime(text: string): boolean {
+	const parts = DATE_TIME_TEXT.exec(text);
+	return (
+		parts !== null &&
+		isRealDate(parts[1] ?? '') &&
+		Number(parts[2]) < 24 &&
+		Number(parts[3]) < 60 &&
+		Number(parts[4] ?? 0) < 61
 	);
 }
 
@@ -58,8 +72,10 @@ function isAbsoluteUrl(text: string): boolean {
 
 /**
  * The spec's string formats, checked on inputs (Y103): a date of "yesterday"
- * or an id that isn't a UUID is refused before anything is sent. Answers are
- * not checked against them: the vendor's own values pass as they come.
+ * or an id that isn't a UUID is refused before anything is sent. A `date`
+ * also takes a full date-time, which some specs document for date fields.
+ * Answers are not checked against them: the vendor's own values pass as they
+ * come.
  */
 const STRING_FORMATS: Record<
 	string,
@@ -68,14 +84,12 @@ const STRING_FORMATS: Record<
 	uuid: { test: (text) => UUID_TEXT.test(text), message: 'Invalid UUID' },
 	uuid4: { test: (text) => UUID_TEXT.test(text), message: 'Invalid UUID' },
 	date: {
-		test: (text) => DATE_TEXT.test(text) && isRealDate(text),
+		test: (text) =>
+			DATE_TEXT.test(text) ? isRealDate(text) : isDateTime(text),
 		message: 'Invalid date: expected YYYY-MM-DD',
 	},
 	'date-time': {
-		test: (text) =>
-			DATE_TIME_TEXT.test(text) &&
-			isRealDate(text.slice(0, 10)) &&
-			!Number.isNaN(Date.parse(text)),
+		test: isDateTime,
 		message: 'Invalid date-time: expected ISO 8601, like 2026-12-10T09:30:00Z',
 	},
 	email: {
@@ -637,7 +651,9 @@ export function schemaFromOpenApi(
 					const tag = given[variants.property];
 					const fields = typeof tag === 'string' ? members.get(tag) : undefined;
 					for (const [name, field] of fields ?? []) {
-						if (given[name] === undefined || given[name] === null) continue;
+						// Only an omitted field is skipped: an explicit null must suit the
+						// member too (`email: null` fits a team customer, not an individual).
+						if (given[name] === undefined) continue;
 						const parsed = field.safeParse(given[name]);
 						if (parsed.success) continue;
 						for (const issue of parsed.error.issues) {

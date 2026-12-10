@@ -861,7 +861,7 @@ export const polarEndpointMeta = {
 	'products.update': {
 		riskLevel: 'destructive',
 		description:
-			"Update a product. Body: metadata, trial_interval, trial_interval_count, name, description, is_archived, visibility, prices, medias, attached_custom_fields, and more. Scope: products:write. A list sent (prices, medias, attached_custom_fields) replaces the product's list: include the existing prices (as ExistingProductPrice) and media to keep them. Can change prices (new orders and renewals use them), visibility (public puts the product on sale) or archive the product.",
+			"Update a product. Body: metadata, trial_interval, trial_interval_count, name, description, is_archived, visibility, prices, medias, attached_custom_fields, and more. Scope: products:write. A list sent (prices, medias, attached_custom_fields) replaces the product's list: include the existing prices (as ExistingProductPrice) and media to keep them. Can change prices (new purchases use them; existing subscribers stay on the price they signed up at until subscriptions.update moves them), visibility (public puts the product on sale) or archive the product.",
 	},
 	'products.updateBenefits': {
 		riskLevel: 'destructive',
