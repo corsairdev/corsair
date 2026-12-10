@@ -174,17 +174,21 @@ export async function revokeDeleted(i: {
 		.map((p) => p.id);
 	for (const row of i.deleted) {
 		try {
-			const result = await i.db.transaction().execute(async (trx) => {
-				if (i.lockConnects && group.length > 0) {
-					await trx
-						.selectFrom('corsair_integrations')
-						.select('id')
-						.where('name', 'in', group)
-						.forUpdate()
-						.execute();
-				}
-				return revokeOne(trx, row, i, doFetch);
-			});
+			// The transaction is only for the lock. Without one (SQLite) the check
+			// runs on the plain connection, so the request to the provider holds
+			// nothing other queries wait on.
+			const result =
+				i.lockConnects && group.length > 0
+					? await i.db.transaction().execute(async (trx) => {
+							await trx
+								.selectFrom('corsair_integrations')
+								.select('id')
+								.where('name', 'in', group)
+								.forUpdate()
+								.execute();
+							return revokeOne(trx, row, i, doFetch);
+						})
+					: await revokeOne(i.db, row, i, doFetch);
 			outcome[result]++;
 		} catch {
 			// A read or network failure after the delete committed: counted, never thrown.

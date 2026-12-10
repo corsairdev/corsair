@@ -396,6 +396,33 @@ describe('disconnect with revoke', () => {
 		expect(result.revoke?.revoked).toBe(1);
 	});
 
+	test('without lockConnects, other queries run while the provider answers', async () => {
+		await seedAccount(env.db, 'gmail', 'g1', {
+			account_ref: 'a@x.com',
+			refresh_token: 'rt-1',
+		});
+		let sideQuery: 'done' | 'blocked' | undefined;
+		fetchSpy.mockImplementation(async () => {
+			// An unrelated read on the same database, mid-request: it must not wait on the revoke.
+			sideQuery = await Promise.race([
+				env.db
+					.selectFrom('corsair_integrations')
+					.select('id')
+					.execute()
+					.then(() => 'done' as const),
+				new Promise<'blocked'>((r) => setTimeout(() => r('blocked'), 2_000)),
+			]);
+			return new Response('', { status: 200 });
+		});
+		const result = await disconnectConnection(internalFor(env.db), {
+			plugin: 'gmail',
+			tenantId: 't1',
+			revoke: true,
+		});
+		expect(sideQuery).toBe('done');
+		expect(result.revoke?.revoked).toBe(1);
+	});
+
 	test('with lockConnects, the request goes out only after the connect lock is held', async () => {
 		// SQLite has no FOR UPDATE, so taking the lock fails here: nothing may be sent without it.
 		await seedAccount(env.db, 'gmail', 'g1', {
