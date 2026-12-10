@@ -414,3 +414,274 @@ describe('429s with the headers Salesloft sends (Y72, Y64)', () => {
 		expect(error.rateLimitRemaining).toBe(0);
 	});
 });
+
+describe('cadenceMemberships.bulkCreate people_filter (review 5 #2, Y92)', () => {
+	const bulk = createSalesloftOperation('cadenceMemberships.bulkCreate');
+	const refused: Array<[string, unknown]> = [
+		['no filter', { cadence_id: 1 }],
+		['an empty filter', { cadence_id: 1, people_filter: {} }],
+		[
+			'a misspelled filter (email for email_addresses)',
+			{ cadence_id: 1, people_filter: { email: ['pat.johnson@acme.example'] } },
+		],
+		[
+			'a filter people.list does not take (person_ids)',
+			{ cadence_id: 1, people_filter: { person_ids: [1] } },
+		],
+		['an empty list', { cadence_id: 1, people_filter: { ids: [] } }],
+		['an empty range', { cadence_id: 1, people_filter: { updated_at: {} } }],
+		[
+			'a filter beside an empty one',
+			{ cadence_id: 1, people_filter: { ids: [1], custom_fields: {} } },
+		],
+		['no cadence', { people_filter: { ids: [1] } }],
+	];
+
+	it.each(refused)(
+		'refuses %s before calling Salesloft',
+		async (_case, input) => {
+			respond(200, { data: {} });
+			await expect(bulk(context(), input as never)).rejects.toThrow();
+			expect(sent).toHaveLength(0);
+		},
+	);
+
+	it("sends people.list's filters as given", async () => {
+		respond(200, { data: {} });
+		const input = {
+			cadence_id: 1,
+			people_filter: {
+				email_addresses: ['pat.johnson@acme.example'],
+				updated_at: { gt: '2026-12-01T00:00:00Z' },
+				do_not_contact: false,
+			},
+		};
+		await bulk(context(), input);
+		expect(sent).toHaveLength(1);
+		expect(sent[0]?.url.pathname).toBe('/v2/cadence_bulk_memberships');
+		expect(sentBody()).toEqual(input);
+	});
+});
+
+describe('request objects the reference writes in prose (review 5 #2, #4, #5)', () => {
+	it('archives 1 to 100 cadences', async () => {
+		respond(200, { data: {} });
+		const archive = createSalesloftOperation('cadences.bulkArchive');
+		await expect(archive(context(), { cadence_ids: [] })).rejects.toThrow();
+		await expect(
+			archive(context(), {
+				cadence_ids: Array.from({ length: 101 }, (_, index) => index + 1),
+			}),
+		).rejects.toThrow();
+		expect(sent).toHaveLength(0);
+		await archive(context(), {
+			cadence_ids: Array.from({ length: 100 }, (_, index) => index + 1),
+		});
+		expect(sent).toHaveLength(1);
+	});
+
+	it('takes the documented attendees list on calendarEvents.upsert', async () => {
+		respond(200, { data: {} });
+		const upsert = createSalesloftOperation('calendarEvents.upsert');
+		const event = {
+			id: 'evt_7c1d',
+			i_cal_uid: '7c1d2f4a@acme.example',
+			calendar_id: 'primary',
+			start_time: '2026-12-15T15:00:00.000000-05:00',
+			end_time: '2026-12-15T15:30:00.000000-05:00',
+			attendees: [
+				{
+					name: 'Alice',
+					email: 'alice@example.com',
+					status: 'accepted' as const,
+					organizer: true,
+				},
+				{
+					name: 'Bob',
+					email: 'bob@example.com',
+					status: 'needsAction' as const,
+					organizer: false,
+				},
+			],
+		};
+		await upsert(context(), event);
+		expect(sentBody()).toEqual(event);
+		await expect(
+			upsert(context(), {
+				...event,
+				attendees: [{ name: 'Bob', email: 'bob@example.com', status: 'maybe' }],
+			} as never),
+		).rejects.toThrow();
+		expect(sent).toHaveLength(1);
+	});
+
+	it('refuses values outside the prose enums', async () => {
+		respond(200, { data: [] });
+		const cases: Array<[string, unknown]> = [
+			['people.update', { id: 1, contact_restrictions: ['emails'] }],
+			['tasks.list', { sort_by: 'due' }],
+			['tasks.counts', { sort_by: 'due_date' }],
+			['cadences.emailExport', { campaign_linking_status: 'unlinked' }],
+		];
+		for (const [id, input] of cases) {
+			await expect(
+				createSalesloftOperation(id as 'tasks.list')(context(), input as never),
+			).rejects.toThrow(`Invalid input for salesloft ${id}`);
+		}
+		expect(sent).toHaveLength(0);
+		await createSalesloftOperation('tasks.list')(context(), {
+			sort_by: 'salesloft.prioritizers/rhythm',
+		});
+		expect(sent[0]?.url.searchParams.get('sort_by')).toBe(
+			'salesloft.prioritizers/rhythm',
+		);
+	});
+
+	it('takes a recording as {url} and a data control schedule as documented', async () => {
+		respond(200, { data: {} });
+		await expect(
+			createSalesloftOperation('callDataRecords.create')(context(), {
+				to: '+15555550123',
+				recording: { link: 'https://recordings.acme.example/8812.mp3' },
+			} as never),
+		).rejects.toThrow();
+		await expect(
+			createSalesloftOperation('dataControl.forgetPeople')(context(), {
+				people_ids: [1],
+				schedule: { recurrence: { weeks: 1 } },
+			} as never),
+		).rejects.toThrow();
+		expect(sent).toHaveLength(0);
+		const forget = {
+			people_ids: [1],
+			dry_run: true,
+			schedule: {
+				time_of_day: { hour: 18, minute: 31 },
+				initial_date: '2026-12-15',
+				recurrence: { days: 7 },
+			},
+		};
+		await createSalesloftOperation('dataControl.forgetPeople')(
+			context(),
+			forget,
+		);
+		expect(sentBody()).toEqual(forget);
+	});
+});
+
+describe('webhook subscription URLs name the tenant (review 5 #6)', () => {
+	const create = createSalesloftOperation('webhookSubscriptions.create');
+	const input = {
+		callback_url: 'https://api.corsair.dev/webhooks',
+		event_type: 'person_created',
+	} as const;
+
+	it("adds a non-default tenant's id to the URL", async () => {
+		respond(200, { data: subscription });
+		await create(context({ tenantId: 'acme' }), input);
+		expect(sentBody()).toEqual({
+			...input,
+			callback_url: 'https://api.corsair.dev/webhooks?tenantId=acme',
+			callback_token: WEBHOOK_SECRET,
+		});
+	});
+
+	it("keeps the default tenant's URL and one already naming the tenant", async () => {
+		respond(200, { data: subscription });
+		await create(context(), input);
+		await create(context({ tenantId: 'acme' }), {
+			...input,
+			callback_url: 'https://api.corsair.dev/webhooks?tenantId=acme',
+		});
+		expect([sentBody(0), sentBody(1)]).toEqual([
+			{ ...input, callback_token: WEBHOOK_SECRET },
+			{
+				...input,
+				callback_url: 'https://api.corsair.dev/webhooks?tenantId=acme',
+				callback_token: WEBHOOK_SECRET,
+			},
+		]);
+	});
+
+	it('refuses a URL naming another tenant', async () => {
+		respond(200, { data: subscription });
+		for (const tenantId of ['default', 'globex']) {
+			await expect(
+				create(context({ tenantId }), {
+					...input,
+					callback_url: 'https://api.corsair.dev/webhooks?tenantId=acme',
+				}),
+			).rejects.toThrow('callback_url names tenant "acme"');
+		}
+		expect(sent).toHaveLength(0);
+	});
+});
+
+describe('sent values that collide with words of the reason (Y79, review 5 #7, #8)', () => {
+	async function reasonFor(id: string, input: unknown, body: unknown) {
+		respond(422, body);
+		const error = await createSalesloftOperation(id as 'people.update')(
+			context(),
+			input as never,
+		).catch((caught: Error) => caught);
+		return (error as Error).message;
+	}
+
+	it('drops an echoed name and title but keeps "Salesloft" and the reason', async () => {
+		expect(
+			await reasonFor(
+				'people.update',
+				{ id: '1', first_name: 'Sales', title: 'Head of Sales' },
+				{
+					errors: {
+						title: ['Head of Sales is not allowed'],
+						first_name: ['Sales is reserved'],
+					},
+				},
+			),
+		).toBe(
+			'Salesloft 422: title: [REDACTED] is not allowed; first_name: [REDACTED] is reserved',
+		);
+	});
+
+	it('keeps a field name that contains a sent word', async () => {
+		expect(
+			await reasonFor(
+				'people.update',
+				{ id: '1', title: 'email' },
+				{ errors: { email_address: ["can't be blank"] } },
+			),
+		).toBe("Salesloft 422: email_address: can't be blank");
+	});
+
+	it('keeps a short number outside id fields (Y98)', async () => {
+		expect(
+			await reasonFor(
+				'opportunityStages.create',
+				{ name: 'Ready to Close', order: 1 },
+				{ errors: { order: ['must be greater than or equal to 1'] } },
+			),
+		).toBe('Salesloft 422: order: must be greater than or equal to 1');
+	});
+
+	it('drops a path id and an account name wherever they are echoed', async () => {
+		expect(
+			await reasonFor(
+				'accounts.update',
+				{ id: '7', name: 'Acme' },
+				{ error: 'Account 7 not found; Acme renewal' },
+			),
+		).toBe('Salesloft 422: Account [REDACTED] not found; [REDACTED] renewal');
+	});
+
+	it('drops a sent value even where it is also a word of the reason', async () => {
+		// The scrub can't tell Salesloft's "Invalid" from the echoed account name, so both go.
+		expect(
+			await reasonFor(
+				'accounts.update',
+				{ id: '1', name: 'Invalid' },
+				{ error: 'Invalid account: name Invalid is taken' },
+			),
+		).toBe('Salesloft 422: [REDACTED] account: name [REDACTED] is taken');
+	});
+});

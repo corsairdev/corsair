@@ -73,6 +73,27 @@ export function describeIssues(
 }
 
 /**
+ * A delivery names no team or subscription, so the webhook route takes the tenant from the URL's
+ * `tenantId` (review 5 #6). A tenant other than the default gets its own added; a URL naming
+ * another tenant is refused, since its deliveries would be checked against that tenant's secret
+ * and fail.
+ */
+function callbackUrlFor(ctx: SalesloftContext, value: unknown): unknown {
+	const tenantId = ctx.tenantId ?? 'default';
+	if (typeof value !== 'string' || !URL.canParse(value)) return value;
+	const url = new URL(value);
+	const named = url.searchParams.get('tenantId');
+	if (named !== null && named !== tenantId) {
+		throw new Error(
+			`Salesloft webhookSubscriptions.create: callback_url names tenant "${named}", but this call runs for tenant "${tenantId}"; leave tenantId out and the plugin adds it.`,
+		);
+	}
+	if (tenantId === 'default' || named !== null) return value;
+	url.searchParams.set('tenantId', tenantId);
+	return url.toString();
+}
+
+/**
  * The `callback_token` a webhook subscription gets: the tenant's stored `webhook_signature`, or
  * the `webhookSecret` option for the default tenant. Salesloft signs every delivery with it
  * (`x-salesloft-signature`); the plugin fills it in (BATCH-X X65), so the secret never passes
@@ -91,6 +112,31 @@ async function webhookSecretFor(ctx: SalesloftContext): Promise<string> {
 		);
 	}
 	return secret;
+}
+/**
+ * `cadenceMemberships.bulkCreate` adds every person its `people_filter` matches to the cadence and
+ * starts the cadence's emails for them (review 5 #2, BATCH-Y Y92). Salesloft ignores a filter it
+ * can't read, so the input takes only people.list's filters, and this refuses a filter that
+ * narrows nothing: no filter at all, or one whose every value is an empty list or map.
+ */
+// `unknown` because the filter was validated against people.list's filters, whose values differ.
+function refuseOpenPeopleFilter(filter: unknown): void {
+	const values =
+		typeof filter === 'object' && filter !== null ? Object.values(filter) : [];
+	const narrows = (value: unknown) =>
+		value !== null &&
+		value !== undefined &&
+		!(Array.isArray(value) && value.length === 0) &&
+		!(
+			typeof value === 'object' &&
+			!Array.isArray(value) &&
+			Object.keys(value).length === 0
+		);
+	if (values.length === 0 || values.some((value) => !narrows(value))) {
+		throw new Error(
+			'Salesloft cadenceMemberships.bulkCreate: people_filter must name at least one people.list filter, each with a value (an empty filter would add every person on the team to the cadence).',
+		);
+	}
 }
 
 /** Marks a 2xx that came back without a body. */
@@ -153,6 +199,9 @@ export function createSalesloftOperation<Id extends SalesloftOperationId>(
 		// Send what was validated, not the caller's object.
 		// `unknown` is necessary because the fields differ per operation; each was just validated.
 		const valid: Record<string, unknown> = { ...parsedInput.data };
+		if (id === 'cadenceMemberships.bulkCreate') {
+			refuseOpenPeopleFilter(valid.people_filter);
+		}
 		const fields = salesloftInputFields(id);
 		const wireNames = new Map(fields.map((field) => [field.name, field.wire]));
 		const wire = (name: string) => wireNames.get(name) ?? name;
@@ -201,6 +250,7 @@ export function createSalesloftOperation<Id extends SalesloftOperationId>(
 		}
 		if (id === 'webhookSubscriptions.create') {
 			body.callback_token = await webhookSecretFor(ctx);
+			body.callback_url = callbackUrlFor(ctx, body.callback_url);
 		}
 		if (operation.request === 'json') {
 			request.body = operation.bodyField ? rawBody : body;

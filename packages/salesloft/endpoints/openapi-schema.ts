@@ -154,7 +154,17 @@ function mergeAllOf(members: unknown[]): OpenApiDocument | undefined {
 			return undefined;
 		}
 		// A string or number member (allOf used to attach a description to a $ref).
-		if (part.type !== 'object' && !isRecord(part.properties)) return undefined;
+		// A member with no type and no properties only adds `required`, `readOnly` or a
+		// description, and folds in (BATCH-Y Y95).
+		const annotationOnly =
+			part.type === undefined && !isRecord(part.properties);
+		if (
+			!annotationOnly &&
+			part.type !== 'object' &&
+			!isRecord(part.properties)
+		) {
+			return undefined;
+		}
 		if (isRecord(part.properties)) {
 			for (const [name, schema] of Object.entries(part.properties)) {
 				// A property two members both declare must satisfy both, so neither

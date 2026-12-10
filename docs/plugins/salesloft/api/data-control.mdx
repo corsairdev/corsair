@@ -29,7 +29,7 @@ await corsair.salesloft.api.dataControl.forgetPeople({
 |------|------|----------|-------------|
 | `people_ids` | `any[]` | Yes | People IDs |
 | `team_id` | `number` | No | Internal Use Only |
-| `schedule` | `object` | No | The date, time, and recurrence of a workflow's execution. All of these values are optional. Without a schedule, workflows are executed immediately and only once. Example: ``` { "schedule": { "time_of_day": { // this will execute at 5:31pm UTC "hour": 18, "minute": 31, }, "initial_date": "2023-06-26", // YYYY-MM-DD, execution(s) won't start until this date "recurrence": { // when this workflow is executed again "days": 7 // every 7 days } } } ``` If "time_of_day" or "initial_date" has already passed, the current date/time will be used for the first execution. Recurrence can also be set to a specific day of the month: ``` "recurrence": { "day_of_month": 1 // every first of the month "day_of_month": 31 // every last day of the month } ``` If the current month doesn't include the given day, it will roll back to the previous valid day. For example, "day_of_month" set to 31 in April will execute on the 30th; in February, the 28th. |
+| `schedule` | `object` | No | When and how often the workflow runs; without it the workflow runs once, now. A `time_of_day` or `initial_date` already past starts the first run now. |
 | `dry_run` | `boolean` | No | Whether or not to change data. Defaults to true. |
 
 <AccordionGroup>
@@ -37,6 +37,15 @@ await corsair.salesloft.api.dataControl.forgetPeople({
 
 ```text
 {
+  time_of_day?: {
+    hour?: number,
+    minute?: number
+  },
+  initial_date?: string,
+  recurrence?: {
+    days?: number,
+    day_of_month?: number
+  }
 }
 ```
 </Accordion>
@@ -139,7 +148,7 @@ await corsair.salesloft.api.dataControl.listRequests({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `per_page` | `number` | No | How many records to show per page in the range [1, 100]. Defaults to 25 |
-| `page` | `number` | No | The current page to fetch results from. Defaults to 1 |
+| `page` | `number` | No | The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. |
 | `include_paging_counts` | `boolean` | No | Whether to include total_pages and total_count in the metadata. Defaults to false |
 | `sort_by` | `inserted_at` | No | Key to sort on, must be one of: inserted_at. Defaults to inserted_at |
 | `sort_direction` | `ASC \| DESC` | No | Direction to sort in, must be one of: ASC, DESC. Defaults to DESC |
@@ -220,7 +229,7 @@ await corsair.salesloft.api.dataControl.redactAccount({ account_id: 1, dry_run: 
 |------|------|----------|-------------|
 | `team_id` | `number` | No | Internal Use Only |
 | `account_id` | `number` | Yes | The ID of the account to be redacted |
-| `schedule` | `object` | No | The date, time, and recurrence of a workflow's execution. All of these values are optional. Without a schedule, workflows are executed immediately and only once. Example: ``` { "schedule": { "time_of_day": { // this will execute at 5:31pm UTC "hour": 18, "minute": 31, }, "initial_date": "2023-06-26", // YYYY-MM-DD, execution(s) won't start until this date "recurrence": { // when this workflow is executed again "days": 7 // every 7 days } } } ``` If "time_of_day" or "initial_date" has already passed, the current date/time will be used for the first execution. Recurrence can also be set to a specific day of the month: ``` "recurrence": { "day_of_month": 1 // every first of the month "day_of_month": 31 // every last day of the month } ``` If the current month doesn't include the given day, it will roll back to the previous valid day. For example, "day_of_month" set to 31 in April will execute on the 30th; in February, the 28th. |
+| `schedule` | `object` | No | When and how often the workflow runs; without it the workflow runs once, now. A `time_of_day` or `initial_date` already past starts the first run now. |
 | `dry_run` | `boolean` | No | Whether or not to change data. Defaults to true. |
 
 <AccordionGroup>
@@ -228,6 +237,15 @@ await corsair.salesloft.api.dataControl.redactAccount({ account_id: 1, dry_run: 
 
 ```text
 {
+  time_of_day?: {
+    hour?: number,
+    minute?: number
+  },
+  initial_date?: string,
+  recurrence?: {
+    days?: number,
+    day_of_month?: number
+  }
 }
 ```
 </Accordion>
@@ -282,7 +300,7 @@ await corsair.salesloft.api.dataControl.redactAccountAndPeople({ account_id: 1, 
 |------|------|----------|-------------|
 | `team_id` | `number` | No | Internal Use Only |
 | `account_id` | `number` | Yes | The ID of the account to be redacted |
-| `schedule` | `object` | No | The date, time, and recurrence of a workflow's execution. All of these values are optional. Without a schedule, workflows are executed immediately and only once. Example: ``` { "schedule": { "time_of_day": { // this will execute at 5:31pm UTC "hour": 18, "minute": 31, }, "initial_date": "2023-06-26", // YYYY-MM-DD, execution(s) won't start until this date "recurrence": { // when this workflow is executed again "days": 7 // every 7 days } } } ``` If "time_of_day" or "initial_date" has already passed, the current date/time will be used for the first execution. Recurrence can also be set to a specific day of the month: ``` "recurrence": { "day_of_month": 1 // every first of the month "day_of_month": 31 // every last day of the month } ``` If the current month doesn't include the given day, it will roll back to the previous valid day. For example, "day_of_month" set to 31 in April will execute on the 30th; in February, the 28th. |
+| `schedule` | `object` | No | When and how often the workflow runs; without it the workflow runs once, now. A `time_of_day` or `initial_date` already past starts the first run now. |
 | `dry_run` | `boolean` | No | Whether or not to change data. Defaults to true. |
 
 <AccordionGroup>
@@ -290,6 +308,15 @@ await corsair.salesloft.api.dataControl.redactAccountAndPeople({ account_id: 1, 
 
 ```text
 {
+  time_of_day?: {
+    hour?: number,
+    minute?: number
+  },
+  initial_date?: string,
+  recurrence?: {
+    days?: number,
+    day_of_month?: number
+  }
 }
 ```
 </Accordion>
@@ -347,7 +374,7 @@ await corsair.salesloft.api.dataControl.softDeletePeople({
 |------|------|----------|-------------|
 | `people_ids` | `any[]` | Yes | List of people IDs |
 | `team_id` | `number` | No | Internal Use Only |
-| `schedule` | `object` | No | The date, time, and recurrence of a workflow's execution. All of these values are optional. Without a schedule, workflows are executed immediately and only once. Example: ``` { "schedule": { "time_of_day": { // this will execute at 5:31pm UTC "hour": 18, "minute": 31, }, "initial_date": "2023-06-26", // YYYY-MM-DD, execution(s) won't start until this date "recurrence": { // when this workflow is executed again "days": 7 // every 7 days } } } ``` If "time_of_day" or "initial_date" has already passed, the current date/time will be used for the first execution. Recurrence can also be set to a specific day of the month: ``` "recurrence": { "day_of_month": 1 // every first of the month "day_of_month": 31 // every last day of the month } ``` If the current month doesn't include the given day, it will roll back to the previous valid day. For example, "day_of_month" set to 31 in April will execute on the 30th; in February, the 28th. |
+| `schedule` | `object` | No | When and how often the workflow runs; without it the workflow runs once, now. A `time_of_day` or `initial_date` already past starts the first run now. |
 | `dry_run` | `boolean` | No | Whether or not to change data. Defaults to true. |
 
 <AccordionGroup>
@@ -355,6 +382,15 @@ await corsair.salesloft.api.dataControl.softDeletePeople({
 
 ```text
 {
+  time_of_day?: {
+    hour?: number,
+    minute?: number
+  },
+  initial_date?: string,
+  recurrence?: {
+    days?: number,
+    day_of_month?: number
+  }
 }
 ```
 </Accordion>

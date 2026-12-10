@@ -643,13 +643,11 @@ export const salesloftEndpointMeta = {
 	},
 	'accountStages.list': {
 		riskLevel: 'read',
-		description:
-			'Fetches multiple account stage records. The records can be filtered, paged, and sorted according to the respective parameters.',
+		description: 'Fetches multiple account stage records.',
 	},
 	'accountTeamMemberRoles.list': {
 		riskLevel: 'read',
-		description:
-			'Fetches multiple CRM Account Team Member Role records. The records can be filtered, paged, and sorted according to the respective parameters.',
+		description: 'Fetches multiple CRM Account Team Member Role records.',
 	},
 	'accountTiers.get': {
 		riskLevel: 'read',
@@ -657,8 +655,7 @@ export const salesloftEndpointMeta = {
 	},
 	'accountTiers.list': {
 		riskLevel: 'read',
-		description:
-			'Fetches multiple account tier records. The records can be filtered, paged, and sorted according to the respective parameters.',
+		description: 'Fetches multiple account tier records.',
 	},
 	'accounts.create': {
 		riskLevel: 'destructive',
@@ -677,8 +674,7 @@ export const salesloftEndpointMeta = {
 	},
 	'accounts.list': {
 		riskLevel: 'read',
-		description:
-			'Fetches multiple account records. The records can be filtered, paged, and sorted according to the respective parameters.',
+		description: 'Fetches multiple account records.',
 	},
 	'accounts.listTypes': {
 		riskLevel: 'read',
@@ -703,7 +699,7 @@ export const salesloftEndpointMeta = {
 	'actions.list': {
 		riskLevel: 'read',
 		description:
-			'Fetches multiple action records. The records can be filtered, paged, and sorted according to the respective parameters. Only actions that are currently "in_progess" will be returned by this endpoint. If the requester is not an admin, this endpoint will only return actions belonging to the requester. If the request is an admin, this endpoint will return actions for the entire team. Additionaly, an admin may use the user_guid parameter to request actions that belong to specific users on the team.',
+			'Fetches multiple action records. Only actions that are currently "in_progess" will be returned by this endpoint. If the requester is not an admin, this endpoint will only return actions belonging to the requester. If the request is an admin, this endpoint will return actions for the entire team. Additionaly, an admin may use the user_guid parameter to request actions that belong to specific users on the team.',
 	},
 	'activities.completeAction': {
 		riskLevel: 'destructive',
@@ -752,8 +748,7 @@ export const salesloftEndpointMeta = {
 	},
 	'bulkJobs.list': {
 		riskLevel: 'read',
-		description:
-			'Fetches multiple bulk job records. The records can be filtered, paged, and sorted according to the respective parameters.',
+		description: 'Fetches multiple bulk job records.',
 	},
 	'bulkJobs.listJobData': {
 		riskLevel: 'read',
@@ -791,8 +786,7 @@ export const salesloftEndpointMeta = {
 	},
 	'cadenceCollections.list': {
 		riskLevel: 'read',
-		description:
-			'Fetches multiple cadence collection records. The records can be filtered, sorted, and paged according to the respective parameters.',
+		description: 'Fetches multiple cadence collection records.',
 	},
 	'cadenceMemberships.bulkCreate': {
 		riskLevel: 'destructive',
@@ -817,7 +811,7 @@ export const salesloftEndpointMeta = {
 	'cadenceMemberships.list': {
 		riskLevel: 'read',
 		description:
-			'Fetches multiple cadence membership records. The records can be filtered, paged, and sorted according to the respective parameters. A cadence membership is the association between a person and their current and historical time on a cadence. Cadence membership records are mutable and change over time. If a person is added to a cadence and re-added to the same cadence in the future, there is a single membership record.',
+			'Fetches multiple cadence membership records. A cadence membership is the association between a person and their current and historical time on a cadence. Cadence membership records are mutable and change over time. If a person is added to a cadence and re-added to the same cadence in the future, there is a single membership record.',
 	},
 	'cadences.activate': {
 		riskLevel: 'destructive',
@@ -857,8 +851,7 @@ export const salesloftEndpointMeta = {
 	},
 	'cadences.list': {
 		riskLevel: 'read',
-		description:
-			'Fetches multiple cadence records. The records can be filtered, paged, and sorted according to the respective parameters.',
+		description: 'Fetches multiple cadence records.',
 	},
 	'cadences.listStepGroups': {
 		riskLevel: 'read',
@@ -911,7 +904,7 @@ export const salesloftEndpointMeta = {
 	'callDataRecords.list': {
 		riskLevel: 'read',
 		description:
-			'Fetches multiple call data records. The records can be filtered, paged, and sorted according to the respective parameters. Call data records are records of all inbound and outbound calls through Salesloft. A call data record may be associated with a call, but does not have to be. Please note: Due to performance, the results will exclusively include records created within the past year.',
+			'Fetches multiple call data records. Call data records are records of all inbound and outbound calls through Salesloft. A call data record may be associated with a call, but does not have to be. Please note: Due to performance, the results will exclusively include records created within the past year.',
 	},
 	'callDataRecords.update': {
 		riskLevel: 'destructive',
@@ -925,7 +918,7 @@ export const salesloftEndpointMeta = {
 	'callDispositions.list': {
 		riskLevel: 'read',
 		description:
-			'Fetches multiple call disposition records. The records can be sorted according to the respective parameters. Call dispositions must be configured in application. This will change in the future, but please contact us if you have a pressing use case.',
+			'Lists the call dispositions configured in the Salesloft app (the outcomes a call can be logged with), sorted by the given field.',
 	},
 	'callInstructions.get': {
 		riskLevel: 'read',
@@ -933,8 +926,7 @@ export const salesloftEndpointMeta = {
 	},
 	'callInstructions.list': {
 		riskLevel: 'read',
-		description:
-			'Fetches multiple call instruction records. The records can be filtered, paged, and sorted according to the respective parameters.',
+		description: 'Fetches multiple call instruction records.',
 	},
 	'callSentiments.get': {
 		riskLevel: 'read',
@@ -943,12 +935,12 @@ export const salesloftEndpointMeta = {
 	'callSentiments.list': {
 		riskLevel: 'read',
 		description:
-			'Fetches multiple call sentiment records. The records can be sorted according to the respective parameters. Call sentiments must be configured in application. This will change in the future, but please contact us if you have a pressing use case.',
+			'Lists the call sentiments configured in the Salesloft app (how a call went), sorted by the given field.',
 	},
 	'calls.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Creates a call. The parameters of this endpoint can be used to create an action and ensure that the CRM Task is mapped correctly.',
+			'Creates a call. The parameters of this endpoint can be used to create an action and ensure that the CRM Task is mapped correctly. With `action_id` it completes that cadence action, which moves the person to the next step (that can be an automated email); with `task_id` it completes the task.',
 	},
 	'calls.get': {
 		riskLevel: 'read',
@@ -961,8 +953,7 @@ export const salesloftEndpointMeta = {
 	},
 	'calls.list': {
 		riskLevel: 'read',
-		description:
-			'Fetches multiple call records. The records can be filtered, paged, and sorted according to the respective parameters.',
+		description: 'Fetches multiple call records.',
 	},
 	'conversations.createCall': {
 		riskLevel: 'destructive',
@@ -990,8 +981,7 @@ export const salesloftEndpointMeta = {
 	},
 	'crmAccountTeamMembers.list': {
 		riskLevel: 'read',
-		description:
-			'Fetches multiple CRM Account Team Member records. The records can be filtered, paged, and sorted according to the respective parameters.',
+		description: 'Fetches multiple CRM Account Team Member records.',
 	},
 	'crmActivities.get': {
 		riskLevel: 'read',
@@ -999,18 +989,16 @@ export const salesloftEndpointMeta = {
 	},
 	'crmActivities.list': {
 		riskLevel: 'read',
-		description:
-			'Fetches multiple crm activity records. The records can be filtered, paged, and sorted according to the respective parameters.',
+		description: 'Fetches multiple crm activity records.',
 	},
 	'crmActivityFields.list': {
 		riskLevel: 'read',
-		description:
-			'Fetches multiple crm activity field records. The records can be filtered, paged, and sorted according to the respective parameters.',
+		description: 'Fetches multiple crm activity field records.',
 	},
 	'crmTeamMembersWithRoles.list': {
 		riskLevel: 'read',
 		description:
-			'Fetches multiple CRM Account Team Member records. The records can be filtered, paged, and sorted according to the respective parameters. Use the search parameter to filter team members by email, name, or role.',
+			'Fetches multiple CRM Account Team Member records. Use the search parameter to filter team members by email, name, or role.',
 	},
 	'crmUsers.list': {
 		riskLevel: 'read',
@@ -1032,8 +1020,7 @@ export const salesloftEndpointMeta = {
 	},
 	'customFields.list': {
 		riskLevel: 'read',
-		description:
-			'Fetches multiple custom field records. The records can be filtered, paged, and sorted according to the respective parameters.',
+		description: 'Fetches multiple custom field records.',
 	},
 	'customRoles.get': {
 		riskLevel: 'read',
@@ -1042,7 +1029,7 @@ export const salesloftEndpointMeta = {
 	'customRoles.list': {
 		riskLevel: 'read',
 		description:
-			'Fetches multiple custom role records. The records can be filtered, and sorted according to the respective parameters. A custom role is any role that is not Admin or User.',
+			'Fetches multiple custom role records. A custom role is any role that is not Admin or User.',
 	},
 	'dataControl.forgetPeople': {
 		riskLevel: 'destructive',
@@ -1081,7 +1068,7 @@ export const salesloftEndpointMeta = {
 	'emailTemplateAttachments.list': {
 		riskLevel: 'read',
 		description:
-			'Fetches multiple email template attachment records. The records can be filtered and paged according to the respective parameters. Only attachments from email templates that the user has permission to view will be returned, respecting template visibility and sharing settings.',
+			'Fetches multiple email template attachment records. Only attachments from email templates that the user has permission to view will be returned, respecting template visibility and sharing settings.',
 	},
 	'emailTemplates.create': {
 		riskLevel: 'write',
@@ -1098,12 +1085,12 @@ export const salesloftEndpointMeta = {
 	},
 	'emailTemplates.list': {
 		riskLevel: 'read',
-		description:
-			'Fetches multiple email template records. The records can be filtered, paged, and sorted according to the respective parameters.',
+		description: 'Fetches multiple email template records.',
 	},
 	'emailTemplates.update': {
-		riskLevel: 'write',
-		description: 'Update a personal email template.',
+		riskLevel: 'destructive',
+		description:
+			'Update a personal email template. Changes what every cadence step using the template sends from now on, automated emails included.',
 	},
 	'emails.get': {
 		riskLevel: 'read',
@@ -1111,8 +1098,7 @@ export const salesloftEndpointMeta = {
 	},
 	'emails.list': {
 		riskLevel: 'read',
-		description:
-			'Fetches multiple email records. The records can be filtered, paged, and sorted according to the respective parameters.',
+		description: 'Fetches multiple email records.',
 	},
 	'externalConfigurations.create': {
 		riskLevel: 'write',
@@ -1180,8 +1166,7 @@ export const salesloftEndpointMeta = {
 	},
 	'groups.list': {
 		riskLevel: 'read',
-		description:
-			'Fetches multiple group records. The records can be filtered, and sorted according to the respective parameters.',
+		description: 'Fetches multiple group records.',
 	},
 	'groups.update': {
 		riskLevel: 'destructive',
@@ -1225,8 +1210,7 @@ export const salesloftEndpointMeta = {
 	},
 	'meetingSettings.list': {
 		riskLevel: 'read',
-		description:
-			'Fetches multiple meeting setting records. The records can be filtered, paged, and sorted according to the respective parameters.',
+		description: 'Fetches multiple meeting setting records.',
 	},
 	'meetingSettings.update': {
 		riskLevel: 'destructive',
@@ -1241,7 +1225,7 @@ export const salesloftEndpointMeta = {
 	'meetings.list': {
 		riskLevel: 'read',
 		description:
-			'Fetches multiple meeting records. The records can be filtered, paged, and sorted according to the respective parameters. Meetings resource is responsible for events created via the Salesloft platform using calendaring features. These events can relate to cadences, people, and accounts.',
+			'Fetches multiple meeting records. Meetings resource is responsible for events created via the Salesloft platform using calendaring features. These events can relate to cadences, people, and accounts.',
 	},
 	'meetings.update': {
 		riskLevel: 'write',
@@ -1268,8 +1252,7 @@ export const salesloftEndpointMeta = {
 	},
 	'notes.list': {
 		riskLevel: 'read',
-		description:
-			'Fetches multiple note records. The records can be filtered, paged, and sorted according to the respective parameters.',
+		description: 'Fetches multiple note records.',
 	},
 	'notes.update': {
 		riskLevel: 'write',
@@ -1289,7 +1272,7 @@ export const salesloftEndpointMeta = {
 	'opportunities.list': {
 		riskLevel: 'read',
 		description:
-			'Lists multiple Opportunity records. Returns Opportunity records synced from the CRM and created via API. The records can be filtered, paged, and sorted using the parameters below and external ID parameters. To Create, Update and Delete opportunities, refer to this External Mapping guide [here](https://developer.salesloft.com/docs/platform/guides/import-opportunities/).',
+			'Lists multiple Opportunity records. Returns Opportunity records synced from the CRM and created via API. To Create, Update and Delete opportunities, refer to this External Mapping guide [here](https://developer.salesloft.com/docs/platform/guides/import-opportunities/).',
 	},
 	'opportunityPeople.create': {
 		riskLevel: 'write',
@@ -1323,7 +1306,7 @@ export const salesloftEndpointMeta = {
 	'opportunityStages.list': {
 		riskLevel: 'read',
 		description:
-			'Lists Opportunity Stages synced from the CRM and created via API. The records can be filtered, paged, and sorted using the parameters below.',
+			'Lists Opportunity Stages synced from the CRM and created via API.',
 	},
 	'opportunityStages.update': {
 		riskLevel: 'write',
@@ -1362,7 +1345,7 @@ export const salesloftEndpointMeta = {
 	'people.list': {
 		riskLevel: 'read',
 		description:
-			'Fetches multiple person records. The records can be filtered, paged, and sorted according to the respective parameters. Filters that take a list also take `{_starts_with}` (at least 3 characters) or `{_not_in: [...]}` where the description says so.',
+			'Fetches multiple person records. Filters that take a list also take `{_starts_with}` (at least 3 characters) or `{_not_in: [...]}` where the description says so.',
 	},
 	'people.update': {
 		riskLevel: 'destructive',
@@ -1390,8 +1373,7 @@ export const salesloftEndpointMeta = {
 	},
 	'personStages.list': {
 		riskLevel: 'read',
-		description:
-			'Fetches multiple person stage records. The records can be filtered, paged, and sorted according to the respective parameters.',
+		description: 'Fetches multiple person stage records.',
 	},
 	'personStages.update': {
 		riskLevel: 'write',
@@ -1403,8 +1385,7 @@ export const salesloftEndpointMeta = {
 	},
 	'phoneNumberAssignments.list': {
 		riskLevel: 'read',
-		description:
-			'Fetches multiple phone number assignment records. The records can be filtered, paged, and sorted according to the respective parameters.',
+		description: 'Fetches multiple phone number assignment records.',
 	},
 	'phoneNumbers.getRecordingSettings': {
 		riskLevel: 'read',
@@ -1435,7 +1416,7 @@ export const salesloftEndpointMeta = {
 	'playRegistrations.list': {
 		riskLevel: 'read',
 		description:
-			'Fetches all Play Registrations created by owner of associated integration. The records can be filtered, paged, and sorted according to the respective parameters.',
+			'Fetches all Play Registrations created by owner of associated integration.',
 	},
 	'playRegistrations.update': {
 		riskLevel: 'destructive',
@@ -1458,8 +1439,7 @@ export const salesloftEndpointMeta = {
 	},
 	'savedListViews.list': {
 		riskLevel: 'read',
-		description:
-			'Fetches multiple saved list view records. The records can be filtered, paged, and sorted according to the respective parameters.',
+		description: 'Fetches multiple saved list view records.',
 	},
 	'savedListViews.update': {
 		riskLevel: 'write',
@@ -1501,18 +1481,16 @@ export const salesloftEndpointMeta = {
 	},
 	'steps.list': {
 		riskLevel: 'read',
-		description:
-			'Fetches multiple step records. The records can be filtered, paged, and sorted according to the respective parameters.',
+		description: 'Fetches multiple step records.',
 	},
 	'successes.list': {
 		riskLevel: 'read',
-		description:
-			'Fetches multiple success records. The records can be filtered, paged, and sorted according to the respective parameters.',
+		description: 'Fetches multiple success records.',
 	},
 	'tags.list': {
 		riskLevel: 'read',
 		description:
-			'Fetches a list of the tags used for a team. The records can be filtered, paged, and sorted according to the respective parameters. Tags can be applied to mulitple resource types.',
+			'Fetches a list of the tags used for a team. Tags can be applied to mulitple resource types.',
 	},
 	'tasks.bulkReschedule': {
 		riskLevel: 'write',
@@ -1540,7 +1518,7 @@ export const salesloftEndpointMeta = {
 	'tasks.list': {
 		riskLevel: 'read',
 		description:
-			'Fetches multiple task records. The records can be filtered, paged, and sorted according to the respective parameters. Tasks associated with cadence steps will not be returned in the response.',
+			'Fetches multiple task records. Tasks associated with cadence steps will not be returned in the response.',
 	},
 	'tasks.update': {
 		riskLevel: 'write',
@@ -1553,8 +1531,7 @@ export const salesloftEndpointMeta = {
 	},
 	'teamTemplateAttachments.list': {
 		riskLevel: 'read',
-		description:
-			'Fetches multiple team template attachment records. The records can be filtered and paged according to the respective parameters.',
+		description: 'Fetches multiple team template attachment records.',
 	},
 	'teamTemplates.create': {
 		riskLevel: 'write',
@@ -1567,11 +1544,12 @@ export const salesloftEndpointMeta = {
 	'teamTemplates.list': {
 		riskLevel: 'read',
 		description:
-			'Fetches multiple team template records. The records can be filtered, paged, and sorted according to the respective parameters. Team templates are templates that are available team-wide. Admins may use team templates to create original content for the entire team, monitor version control to ensure templates are always up to date, and track template performance across the entire organization. All metrics on a team template reflect usage across the team; individual metrics can be found with the email_templates API endpoint.',
+			'Fetches multiple team template records. Team templates are templates that are available team-wide. Admins may use team templates to create original content for the entire team, monitor version control to ensure templates are always up to date, and track template performance across the entire organization. All metrics on a team template reflect usage across the team; individual metrics can be found with the email_templates API endpoint.',
 	},
 	'teamTemplates.update': {
-		riskLevel: 'write',
-		description: 'Update a team email template.',
+		riskLevel: 'destructive',
+		description:
+			'Update a team email template. Changes what every cadence step using the template sends from now on, automated emails included.',
 	},
 	'transcriptions.get': {
 		riskLevel: 'read',
@@ -1608,7 +1586,7 @@ export const salesloftEndpointMeta = {
 	'webhookSubscriptions.create': {
 		riskLevel: 'destructive',
 		description:
-			"Creates a webhook subscription. Visit the webhooks page (https://developers.salesloft.com/docs/platform/webhooks) for additional details and a list of available webhooks. Request must be made with a valid Oauth token or API key. Scope requirements for this endpoint vary based on what 'event_type' you are requesting to subscribe to. Visit the webhook event types page (https://developers.salesloft.com/docs/platform/webhooks/event-types) for a list of available event types and their required scopes. Sends Salesloft events to the given URL.",
+			"Creates a webhook subscription. Visit the webhooks page (https://developers.salesloft.com/docs/platform/webhooks) for additional details and a list of available webhooks. Request must be made with a valid Oauth token or API key. Scope requirements for this endpoint vary based on what 'event_type' you are requesting to subscribe to. Visit the webhook event types page (https://developers.salesloft.com/docs/platform/webhooks/event-types) for a list of available event types and their required scopes. Sends Salesloft events to the given URL. For a tenant other than the default the plugin adds `?tenantId=<tenant>` to it (deliveries name no team), and it refuses a URL naming another tenant.",
 	},
 	'webhookSubscriptions.delete': {
 		riskLevel: 'destructive',

@@ -34,7 +34,7 @@ await corsair.salesloft.api.callDataRecords.create({
 |------|------|----------|-------------|
 | `to` | `string` | Yes | Phone number that received the call |
 | `status` | `queued \| initiated \| ringing \| in-progress \| completed \| busy \| no-answer \| canceled \| failed` | No | The status of the call. Can be one of: queued, initiated, ringing, in-progress, completed, busy, no-answer, canceled, failed |
-| `recording` | `object` | No | Object with a "url" property containing the URL of the recording file. This will be processed asynchronously. Example: ``` {"url": "https://example.com/recording.mp3"} ``` |
+| `recording` | `object` | No | Object with a "url" property containing the URL of the recording file. This will be processed asynchronously. |
 | `provider` | `string` | No | Provider of the call |
 | `person_id` | `number` | No | Person ID |
 | `melody_call_id` | `number` | No | Call Log ID |
@@ -52,6 +52,7 @@ await corsair.salesloft.api.callDataRecords.create({
 
 ```text
 {
+  url: string
 }
 ```
 </Accordion>
@@ -233,7 +234,7 @@ await corsair.salesloft.api.callDataRecords.getRecordingLink({ id: 1 });
 
 `callDataRecords.list`
 
-Fetches multiple call data records. The records can be filtered, paged, and sorted according to the respective parameters. Call data records are records of all inbound and outbound calls through Salesloft. A call data record may be associated with a call, but does not have to be. Please note: Due to performance, the results will exclusively include records created within the past year.
+Fetches multiple call data records. Call data records are records of all inbound and outbound calls through Salesloft. A call data record may be associated with a call, but does not have to be. Please note: Due to performance, the results will exclusively include records created within the past year.
 
 **Risk:** `read`
 
@@ -261,7 +262,7 @@ await corsair.salesloft.api.callDataRecords.list({});
 | `sort_by` | `created_at \| updated_at` | No | Key to sort on, must be one of: created_at, updated_at. Defaults to created_at |
 | `sort_direction` | `ASC \| DESC` | No | Direction to sort in, must be one of: ASC, DESC. Defaults to DESC |
 | `per_page` | `number` | No | How many records to show per page in the range [1, 100]. Defaults to 25 |
-| `page` | `number` | No | The current page to fetch results from. Defaults to 1 |
+| `page` | `number` | No | The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. |
 | `include_paging_counts` | `boolean` | No | Whether to include total_pages and total_count in the metadata. Defaults to false |
 | `limit_paging_counts` | `boolean` | No | Specifies whether the max limit of 10k records should be applied to pagination counts. Affects the total_count and total_pages data |
 | `started_at` | `string` | No | Filter by call start time. Supports gt, gte, lt and lte. Combine with more filters to create a range |
@@ -353,7 +354,7 @@ await corsair.salesloft.api.callDataRecords.update({ id: 1, status: 'completed',
 |------|------|----------|-------------|
 | `id` | `number` | Yes | ID of the call data record |
 | `status` | `queued \| initiated \| ringing \| in-progress \| completed \| busy \| no-answer \| canceled \| failed` | No | The status of the call. Can be one of: queued, initiated, ringing, in-progress, completed, busy, no-answer, canceled, failed |
-| `recording` | `object` | No | Object with a "url" property containing the URL of the recording file. This will be processed asynchronously. Cannot be updated once it is set. Example: ``` {"url": "https://example.com/recording.mp3"}) ``` |
+| `recording` | `object` | No | Object with a "url" property containing the URL of the recording file. This will be processed asynchronously. Cannot be updated once it is set. |
 | `person_id` | `number` | No | Person ID |
 | `melody_call_id` | `number` | No | Call Log ID. Cannot be updated once it is set. |
 | `duration` | `number` | No | Length of the call in seconds |
@@ -365,6 +366,7 @@ await corsair.salesloft.api.callDataRecords.update({ id: 1, status: 'completed',
 
 ```text
 {
+  url: string
 }
 ```
 </Accordion>

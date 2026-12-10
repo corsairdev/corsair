@@ -239,7 +239,7 @@ export type SalesloftOperationInputs = {
 		sort_direction?: 'ASC' | 'DESC';
 		/** How many records to show per page in the range [1, 100]. Defaults to 25 */
 		per_page?: number;
-		/** The current page to fetch results from. Defaults to 1 */
+		/** The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. */
 		page?: number;
 		/** Whether to include total_pages and total_count in the metadata. Defaults to false */
 		include_paging_counts?: boolean;
@@ -266,7 +266,7 @@ export type SalesloftOperationInputs = {
 		sort_direction?: 'ASC' | 'DESC';
 		/** How many records to show per page in the range [1, 100]. Defaults to 25 */
 		per_page?: number;
-		/** The current page to fetch results from. Defaults to 1 */
+		/** The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. */
 		page?: number;
 		/** Whether to include total_pages and total_count in the metadata. Defaults to false */
 		include_paging_counts?: boolean;
@@ -290,7 +290,7 @@ export type SalesloftOperationInputs = {
 		sort_direction?: 'ASC' | 'DESC';
 		/** How many records to show per page in the range [1, 100]. Defaults to 25 */
 		per_page?: number;
-		/** The current page to fetch results from. Defaults to 1 */
+		/** The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. */
 		page?: number;
 		/** Whether to include total_pages and total_count in the metadata. Defaults to false */
 		include_paging_counts?: boolean;
@@ -466,7 +466,7 @@ export type SalesloftOperationInputs = {
 		sort_direction?: 'ASC' | 'DESC';
 		/** How many records to show per page in the range [1, 100]. Defaults to 25 */
 		per_page?: number;
-		/** The current page to fetch results from. Defaults to 1 */
+		/** The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. */
 		page?: number;
 		/** Whether to include total_pages and total_count in the metadata. Defaults to false */
 		include_paging_counts?: boolean;
@@ -652,7 +652,7 @@ export type SalesloftOperationInputs = {
 		sort_direction?: 'ASC' | 'DESC';
 		/** How many records to show per page in the range [1, 100]. Defaults to 25 */
 		per_page?: number;
-		/** The current page to fetch results from. Defaults to 1 */
+		/** The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. */
 		page?: number;
 		/** Whether to include total_pages and total_count in the metadata. Defaults to false */
 		include_paging_counts?: boolean;
@@ -690,7 +690,7 @@ export type SalesloftOperationInputs = {
 	'activityHistories.list': {
 		/** How many records to show per page in the range [1, 100]. Defaults to 25 */
 		per_page?: number;
-		/** The current page to fetch results from. Defaults to 1 */
+		/** The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. */
 		page?: number;
 		/** Whether to include total_pages and total_count in the metadata. Defaults to false */
 		include_paging_counts?: boolean;
@@ -908,7 +908,7 @@ export type SalesloftOperationInputs = {
 	'auditReports.list': {
 		/** How many records to show per page in the range [1, 100]. Defaults to 25 */
 		per_page?: number;
-		/** The current page to fetch results from. Defaults to 1 */
+		/** The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. */
 		page?: number;
 		/** Whether to include total_pages and total_count in the metadata. Defaults to false */
 		include_paging_counts?: boolean;
@@ -1015,7 +1015,7 @@ export type SalesloftOperationInputs = {
 		sort_direction?: 'ASC' | 'DESC';
 		/** How many records to show per page in the range [1, 100]. Defaults to 25 */
 		per_page?: number;
-		/** The current page to fetch results from. Defaults to 1 */
+		/** The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. */
 		page?: number;
 		/** Whether to include total_pages and total_count in the metadata. Defaults to false */
 		include_paging_counts?: boolean;
@@ -1023,10 +1023,144 @@ export type SalesloftOperationInputs = {
 		limit_paging_counts?: boolean;
 	};
 	'cadenceMemberships.bulkCreate': {
-		/** People filter parameters to match. Refer to "People - List people" for the details */
-		people_filter?: Record<string, SalesloftJsonValue>;
+		/** Which people to add: the filters `people.list` takes (`ids`, `email_addresses`, `account_id`, `tag_id`, `updated_at`, ...), at least one. Salesloft ignores a filter name it does not know, which would match every person, so any other key is refused. */
+		people_filter: {
+			/** IDs of people to fetch. If a record can't be found, that record won't be returned and your request will be successful */
+			ids?: Array<number>;
+			/** Filters people by email address. Multiple emails can be applied. An additional value of "_is_null" can be passed to filter people that do not have an email address. */
+			email_addresses?: Array<string>;
+			/** Filters people by first name. Multiple first names can be applied */
+			first_name?: Array<string>;
+			/** Filters people by last name. Multiple last names can be applied */
+			last_name?: Array<string>;
+			/** Filters people by company. Multiple last company names can be applied */
+			company?: Array<string>;
+			/** Filters people by last contacted type. Multiple last contact types can be applied */
+			last_contacted_type?: Array<string>;
+			/** Filters people by the owner's guid. Multiple owner guids can be applied */
+			owned_by_guid?: Array<string>;
+			/** Includes people that have a given person_stage. Multiple person stage ids can be applied. An additional value of "_is_null" can be passed to filter people that do not have a stage set. */
+			person_stage_id?: Array<number | '_is_null'>;
+			/** Filters people by crm_id. Multiple crm ids can be applied */
+			crm_id?: Array<string>;
+			/** Filters people by owner_crm_id. Multiple owner_crm_ids can be applied. An additional value of "_is_null" can be passed to filter people that are unowned. A "_not_in" modifier can be used to exclude specific owner_crm_ids. Example: v2/people?owner_crm_id[_not_in]=id */
+			owner_crm_id?:
+				| Array<string>
+				| {
+						/** Values to exclude. */
+						_not_in?: Array<string>;
+				  };
+			/** Includes people that have a given do_not_contact property */
+			do_not_contact?: boolean;
+			/** Includes people that can be emailed given do_not_contact and contact_restrictions property */
+			can_email?: boolean;
+			/** Includes people that can be called given do_not_contact and contact_restrictions property */
+			can_call?: boolean;
+			/** Includes people that can be sent a text message given do_not_contact and contact_restrictions property */
+			can_text?: boolean;
+			/** Filters people by the account they are linked to. Multiple account ids can be applied */
+			account_id?: Array<number>;
+			/** Filters by people matching all given custom fields. The custom field names are case-sensitive, but the provided values are case-insensitive. Example: v2/people?custom_fields[custom_field_name]=custom_field_value */
+			custom_fields?: Record<string, string>;
+			/** Filters people that were imported by the given import ids. Multiple import ids can be applied. An additional value of "_is_null" can be passed to filter people that were not imported. */
+			import_id?: Array<number | '_is_null'>;
+			/** Filters people by job seniorty. Multiple job seniorities can be applied. An additional value of "_is_null" can be passed to filter people do not have a job_seniority. */
+			job_seniority?: Array<string>;
+			/** Filters people by tag_id. Multiple values can be applied. Special values of "_is_not_null" or "_is_null" can be passed to filter people with or without tags. A "_not_in" modifier can be used to exclude specific tags, for example: "tag_id[_not_in][]=123" */
+			tag_id?:
+				| Array<number | '_is_not_null' | '_is_null'>
+				| {
+						/** Values to exclude. */
+						_not_in?: Array<number | '_is_not_null' | '_is_null'>;
+				  };
+			/** Filters people by whether the owner is active or not. */
+			owner_is_active?: boolean;
+			/** Filters people by the cadence that they are currently on. Multiple cadence_ids can be applied. An additional value of "_is_null" can be passed to filter people that are not on a cadence. */
+			cadence_id?: Array<number | '_is_null'>;
+			/** Filters people by whether or not they have active cadence. */
+			active_cadences?: boolean;
+			/** Filters people who have been starred by the user guids given. */
+			starred_by_guid?: Array<string>;
+			/** Filters people by whether or not they have replied to an email or not. */
+			replied?: boolean;
+			/** Filters people by whether an email that was sent to them bounced or not. */
+			bounced?: boolean;
+			/** Filters people by whether or not they have been marked as a success or not. */
+			success?: boolean;
+			/** Filters people by whether or not they are marked as an European Union Resident or not. */
+			eu_resident?: boolean;
+			/** Filters people by their title by exact match. Supports partial matching */
+			title?:
+				| Array<string>
+				| {
+						/** Case-insensitive prefix, at least 3 characters. */
+						_starts_with?: string;
+				  };
+			/** Filters people by their country by exact match. Supports partial matching */
+			country?:
+				| Array<string>
+				| {
+						/** Case-insensitive prefix, at least 3 characters. */
+						_starts_with?: string;
+				  };
+			/** Filters people by their state by exact match. Supports partial matching */
+			state?:
+				| Array<string>
+				| {
+						/** Case-insensitive prefix, at least 3 characters. */
+						_starts_with?: string;
+				  };
+			/** Filters people by their city by exact match. Supports partial matching */
+			city?:
+				| Array<string>
+				| {
+						/** Case-insensitive prefix, at least 3 characters. */
+						_starts_with?: string;
+				  };
+			/** Filters people by whether or not that person is on a cadence or if they have been contacted in any way. */
+			new?: boolean;
+			/** Filter people by whether or not they have a phone number or not */
+			phone_number?: boolean;
+			/** Filters people by locales. Multiple locales can be applied. An additional value of "Null" can be passed to filter people that do not have a locale. */
+			locales?: Array<string>;
+			/** Filters people by owner_id. Multiple owner_ids can be applied. */
+			owner_id?: Array<number>;
+			/** Range filter on updated_at: any of `gt`, `gte`, `lt`, `lte` with an ISO 8601 timestamp (sent as `updated_at[gt]=...`). */
+			updated_at?: {
+				/** Returns all matching records that are greater than the provided iso8601 timestamp. The comparison is done using microsecond precision. */
+				gt?: string;
+				/** Returns all matching records that are greater than or equal to the provided iso8601 timestamp. The comparison is done using microsecond precision. */
+				gte?: string;
+				/** Returns all matching records that are less than the provided iso8601 timestamp. The comparison is done using microsecond precision. */
+				lt?: string;
+				/** Returns all matching records that are less than or equal to the provided iso8601 timestamp. The comparison is done using microsecond precision. */
+				lte?: string;
+			};
+			/** Range filter on last_contacted: any of `gt`, `gte`, `lt`, `lte` with an ISO 8601 timestamp (sent as `last_contacted[gt]=...`). */
+			last_contacted?: {
+				/** Returns all matching records that are greater than the provided iso8601 timestamp. The comparison is done using microsecond precision. */
+				gt?: string;
+				/** Returns all matching records that are greater than or equal to the provided iso8601 timestamp. The comparison is done using microsecond precision. */
+				gte?: string;
+				/** Returns all matching records that are less than the provided iso8601 timestamp. The comparison is done using microsecond precision. */
+				lt?: string;
+				/** Returns all matching records that are less than or equal to the provided iso8601 timestamp. The comparison is done using microsecond precision. */
+				lte?: string;
+			};
+			/** Range filter on created_at: any of `gt`, `gte`, `lt`, `lte` with an ISO 8601 timestamp (sent as `created_at[gt]=...`). */
+			created_at?: {
+				/** Returns all matching records that are greater than the provided iso8601 timestamp. The comparison is done using microsecond precision. */
+				gt?: string;
+				/** Returns all matching records that are greater than or equal to the provided iso8601 timestamp. The comparison is done using microsecond precision. */
+				gte?: string;
+				/** Returns all matching records that are less than the provided iso8601 timestamp. The comparison is done using microsecond precision. */
+				lt?: string;
+				/** Returns all matching records that are less than or equal to the provided iso8601 timestamp. The comparison is done using microsecond precision. */
+				lte?: string;
+			};
+		};
 		/** ID of the cadence to create a cadence membership for */
-		cadence_id?: number;
+		cadence_id: number;
 		/** ID of the step on which the people should start the cadence. Start on first step is the default behavior without this parameter. */
 		step_id?: number;
 		/** ID of the user to create a cadence membership for. The associated cadence must be owned by the user, or it must be a team cadence. If null is passed, it defaults to the current owner of the person record. */
@@ -1069,7 +1203,7 @@ export type SalesloftOperationInputs = {
 		sort_direction?: 'ASC' | 'DESC';
 		/** How many records to show per page in the range [1, 100]. Defaults to 25 */
 		per_page?: number;
-		/** The current page to fetch results from. Defaults to 1 */
+		/** The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. */
 		page?: number;
 		/** Whether to include total_pages and total_count in the metadata. Defaults to false */
 		include_paging_counts?: boolean;
@@ -1093,7 +1227,7 @@ export type SalesloftOperationInputs = {
 	};
 	'cadences.bulkArchive': {
 		/** IDs of the cadences to archive. Up to 100 IDs are accepted. */
-		cadence_ids?: Array<number>;
+		cadence_ids: Array<number>;
 		/** Remove all people from the cadences when they are archived. Defaults to false. */
 		remove_all_people?: boolean;
 		/** Ignore cadences owned by inactive users when set to true. Any other value is treated as false. Defaults to false. */
@@ -1114,8 +1248,8 @@ export type SalesloftOperationInputs = {
 		filter_tag_ids?: Array<number>;
 		/** Filter cadences by current state. */
 		current_state?: Array<string>;
-		/** Filter cadences by campaign linking status. Options are 'linked', 'not_linked'.' */
-		campaign_linking_status?: string;
+		/** Filter cadences by campaign linking status: `linked` or `not_linked`. */
+		campaign_linking_status?: 'linked' | 'not_linked';
 		/** Filter cadences with active people. */
 		filter_by_active_people?: string;
 		/** Filter cadences by team cadences. */
@@ -1182,7 +1316,7 @@ export type SalesloftOperationInputs = {
 		sort_direction?: 'ASC' | 'DESC';
 		/** How many records to show per page in the range [1, 100]. Defaults to 25 */
 		per_page?: number;
-		/** The current page to fetch results from. Defaults to 1 */
+		/** The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. */
 		page?: number;
 		/** Whether to include total_pages and total_count in the metadata. Defaults to false */
 		include_paging_counts?: boolean;
@@ -1209,7 +1343,7 @@ export type SalesloftOperationInputs = {
 		day?: number;
 		/** How many records to show per page in the range [1, 100]. Defaults to 25 */
 		per_page?: number;
-		/** The current page to fetch results from. Defaults to 1 */
+		/** The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. */
 		page?: number;
 		/** Whether to include total_pages and total_count in the metadata. Defaults to false */
 		include_paging_counts?: boolean;
@@ -1291,7 +1425,7 @@ export type SalesloftOperationInputs = {
 	'calendarEvents.list': {
 		/** How many records to show per page in the range [1, 100]. Defaults to 25 */
 		per_page?: number;
-		/** The current page to fetch results from. Defaults to 1 */
+		/** The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. */
 		page?: number;
 		/** Whether to include total_pages and total_count in the metadata. Defaults to false */
 		include_paging_counts?: boolean;
@@ -1309,7 +1443,7 @@ export type SalesloftOperationInputs = {
 	'calendarEvents.listWithRecurring': {
 		/** How many records to show per page in the range [1, 100]. Defaults to 25 */
 		per_page?: number;
-		/** The current page to fetch results from. Defaults to 1 */
+		/** The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. */
 		page?: number;
 		/** Whether to include total_pages and total_count in the metadata. Defaults to false */
 		include_paging_counts?: boolean;
@@ -1373,8 +1507,16 @@ export type SalesloftOperationInputs = {
 		calendar_id: string;
 		/** Should be set to `true` if the user is busy during the calendar event. Can be used in exchange with transparency param. Busy param has higher priority. Default: `true`. */
 		busy?: boolean;
-		/** List of attendees of the calendar event. Example: ``` { ... "attendees": [ { "name": "Alice", "email": "alice@example.com", "status": "accepted", "organizer": true }, { "name": "Bob", "email": "bob@example.com", "status": "needsAction", "organizer": false } ] } ``` `name`: full name of the… */
-		attendees?: Record<string, SalesloftJsonValue>;
+		/** The attendees of the calendar event. */
+		attendees?: Array<{
+			/** Full name of the attendee. */
+			name?: string;
+			/** Email address of the attendee. */
+			email?: string;
+			status?: 'needsAction' | 'accepted' | 'tentative' | 'declined';
+			/** Whether the attendee organizes the event. */
+			organizer?: boolean;
+		}>;
 		/** Should be set to `true` for all day calendar events. */
 		all_day?: boolean;
 	};
@@ -1392,8 +1534,11 @@ export type SalesloftOperationInputs = {
 			| 'no-answer'
 			| 'canceled'
 			| 'failed';
-		/** Object with a "url" property containing the URL of the recording file. This will be processed asynchronously. Example: ``` {"url": "https://example.com/recording.mp3"} ``` */
-		recording?: Record<string, SalesloftJsonValue>;
+		/** Object with a "url" property containing the URL of the recording file. This will be processed asynchronously. */
+		recording?: {
+			/** The URL of the recording file. */
+			url: string;
+		};
 		/** Provider of the call */
 		provider?: string;
 		/** Person ID */
@@ -1458,7 +1603,7 @@ export type SalesloftOperationInputs = {
 		sort_direction?: 'ASC' | 'DESC';
 		/** How many records to show per page in the range [1, 100]. Defaults to 25 */
 		per_page?: number;
-		/** The current page to fetch results from. Defaults to 1 */
+		/** The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. */
 		page?: number;
 		/** Whether to include total_pages and total_count in the metadata. Defaults to false */
 		include_paging_counts?: boolean;
@@ -1481,8 +1626,11 @@ export type SalesloftOperationInputs = {
 			| 'no-answer'
 			| 'canceled'
 			| 'failed';
-		/** Object with a "url" property containing the URL of the recording file. This will be processed asynchronously. Cannot be updated once it is set. Example: ``` {"url": "https://example.com/recording.mp3"}) ``` */
-		recording?: Record<string, SalesloftJsonValue>;
+		/** Object with a "url" property containing the URL of the recording file. This will be processed asynchronously. Cannot be updated once it is set. */
+		recording?: {
+			/** The URL of the recording file. */
+			url: string;
+		};
 		/** Person ID */
 		person_id?: number;
 		/** Call Log ID. Cannot be updated once it is set. */
@@ -1505,7 +1653,7 @@ export type SalesloftOperationInputs = {
 		sort_direction?: 'ASC' | 'DESC';
 		/** How many records to show per page in the range [1, 100]. Defaults to 25 */
 		per_page?: number;
-		/** The current page to fetch results from. Defaults to 1 */
+		/** The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. */
 		page?: number;
 		/** Whether to include total_pages and total_count in the metadata. Defaults to false */
 		include_paging_counts?: boolean;
@@ -1525,7 +1673,7 @@ export type SalesloftOperationInputs = {
 		sort_direction?: 'ASC' | 'DESC';
 		/** How many records to show per page in the range [1, 100]. Defaults to 25 */
 		per_page?: number;
-		/** The current page to fetch results from. Defaults to 1 */
+		/** The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. */
 		page?: number;
 		/** Whether to include total_pages and total_count in the metadata. Defaults to false */
 		include_paging_counts?: boolean;
@@ -1545,7 +1693,7 @@ export type SalesloftOperationInputs = {
 		sort_direction?: 'ASC' | 'DESC';
 		/** How many records to show per page in the range [1, 100]. Defaults to 25 */
 		per_page?: number;
-		/** The current page to fetch results from. Defaults to 1 */
+		/** The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. */
 		page?: number;
 		/** Whether to include total_pages and total_count in the metadata. Defaults to false */
 		include_paging_counts?: boolean;
@@ -1575,8 +1723,8 @@ export type SalesloftOperationInputs = {
 		crm_params?: Record<string, SalesloftJsonValue>;
 		/** CallDataRecord associations that will become linked to the created call. It is possible to pass multiple CallDataRecord ids in this field; this can be used to represent multiple phone calls that made up a single call. Any call data record that is used must not already be linked to a call. It is… */
 		linked_call_data_record_ids?: Array<number>;
-		/** Sets the CRM activity metadata on the call log */
-		crm_activity_metadata?: Record<string, SalesloftJsonValue>;
+		/** Sets the CRM activity metadata on the call log: keys with plain values. */
+		crm_activity_metadata?: Record<string, (string | number | boolean) | null>;
 	};
 	'calls.get': {
 		/** Call ID */
@@ -1607,7 +1755,7 @@ export type SalesloftOperationInputs = {
 		sort_direction?: 'ASC' | 'DESC';
 		/** How many records to show per page in the range [1, 100]. Defaults to 25 */
 		per_page?: number;
-		/** The current page to fetch results from. Defaults to 1 */
+		/** The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. */
 		page?: number;
 		/** Whether to include total_pages and total_count in the metadata. Defaults to false */
 		include_paging_counts?: boolean;
@@ -1726,7 +1874,7 @@ export type SalesloftOperationInputs = {
 		sort_by?: 'created_at' | 'updated_at' | 'duration';
 		/** How many records to show per page in the range [1, 100]. Defaults to 25 */
 		per_page?: number;
-		/** The current page to fetch results from. Defaults to 1 */
+		/** The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. */
 		page?: number;
 		/** Whether to include total_pages and total_count in the metadata. Defaults to false */
 		include_paging_counts?: boolean;
@@ -1752,15 +1900,15 @@ export type SalesloftOperationInputs = {
 			/** Returns all matching records that are greater than or equal to the provided iso8601 timestamp. The comparison is done using microsecond precision. */
 			gte?: string;
 		};
-		/** Range filter on duration: any of `gt`, `gte`, `lt`, `lte` with a number of milliseconds (sent as `duration[gt]=...`). */
+		/** Range filter on duration: any of `gt`, `gte`, `lt`, `lte` with whole milliseconds (sent as `duration[gt]=...`). */
 		duration?: {
-			/** Returns all matching records that are less than to the provided number of milliseconds. */
+			/** Returns all matching records that are less than to the provided number of whole milliseconds. */
 			lt?: number;
-			/** Returns all matching records that are less than or equal to the provided number of milliseconds. */
+			/** Returns all matching records that are less than or equal to the provided number of whole milliseconds. */
 			lte?: number;
-			/** Returns all matching records that are greater than to the provided number of milliseconds. */
+			/** Returns all matching records that are greater than to the provided number of whole milliseconds. */
 			gt?: number;
-			/** Returns all matching records that are greater than or equal to the provided number of milliseconds. */
+			/** Returns all matching records that are greater than or equal to the provided number of whole milliseconds. */
 			gte?: number;
 		};
 	};
@@ -1773,7 +1921,7 @@ export type SalesloftOperationInputs = {
 		sort_direction?: 'ASC' | 'DESC';
 		/** How many records to show per page in the range [1, 100]. Defaults to 25 */
 		per_page?: number;
-		/** The current page to fetch results from. Defaults to 1 */
+		/** The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. */
 		page?: number;
 		/** Whether to include total_pages and total_count in the metadata. Defaults to false */
 		include_paging_counts?: boolean;
@@ -1793,7 +1941,7 @@ export type SalesloftOperationInputs = {
 		sort_direction?: 'ASC' | 'DESC';
 		/** How many records to show per page in the range [1, 100]. Defaults to 25 */
 		per_page?: number;
-		/** The current page to fetch results from. Defaults to 1 */
+		/** The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. */
 		page?: number;
 		/** Whether to include total_pages and total_count in the metadata. Defaults to false */
 		include_paging_counts?: boolean;
@@ -1822,7 +1970,7 @@ export type SalesloftOperationInputs = {
 		sort_direction?: 'ASC' | 'DESC';
 		/** How many records to show per page in the range [1, 100]. Defaults to 25 */
 		per_page?: number;
-		/** The current page to fetch results from. Defaults to 1 */
+		/** The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. */
 		page?: number;
 		/** Whether to include total_pages and total_count in the metadata. Defaults to false */
 		include_paging_counts?: boolean;
@@ -1840,7 +1988,7 @@ export type SalesloftOperationInputs = {
 		sort_direction?: 'ASC' | 'DESC';
 		/** How many records to show per page in the range [1, 100]. Defaults to 25 */
 		per_page?: number;
-		/** The current page to fetch results from. Defaults to 1 */
+		/** The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. */
 		page?: number;
 		/** Whether to include total_pages and total_count in the metadata. Defaults to false */
 		include_paging_counts?: boolean;
@@ -1860,7 +2008,7 @@ export type SalesloftOperationInputs = {
 		search?: Array<string>;
 		/** How many records to show per page in the range [1, 100]. Defaults to 25 */
 		per_page?: number;
-		/** The current page to fetch results from. Defaults to 1 */
+		/** The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. */
 		page?: number;
 		/** Whether to include total_pages and total_count in the metadata. Defaults to false */
 		include_paging_counts?: boolean;
@@ -1909,7 +2057,7 @@ export type SalesloftOperationInputs = {
 		sort_direction?: 'ASC' | 'DESC';
 		/** How many records to show per page in the range [1, 100]. Defaults to 25 */
 		per_page?: number;
-		/** The current page to fetch results from. Defaults to 1 */
+		/** The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. */
 		page?: number;
 		/** Whether to include total_pages and total_count in the metadata. Defaults to false */
 		include_paging_counts?: boolean;
@@ -1929,7 +2077,7 @@ export type SalesloftOperationInputs = {
 		sort_direction?: 'ASC' | 'DESC';
 		/** How many records to show per page in the range [1, 100]. Defaults to 25 */
 		per_page?: number;
-		/** The current page to fetch results from. Defaults to 1 */
+		/** The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. */
 		page?: number;
 		/** Whether to include total_pages and total_count in the metadata. Defaults to false */
 		include_paging_counts?: boolean;
@@ -1941,8 +2089,21 @@ export type SalesloftOperationInputs = {
 		people_ids: Array<SalesloftJsonValue>;
 		/** Internal Use Only */
 		team_id?: number;
-		/** The date, time, and recurrence of a workflow's execution. All of these values are optional. Without a schedule, workflows are executed immediately and only once. Example: ``` { "schedule": { "time_of_day": { // this will execute at 5:31pm UTC "hour": 18, "minute": 31, }, "initial_date":… */
-		schedule?: Record<string, SalesloftJsonValue>;
+		/** When and how often the workflow runs; without it the workflow runs once, now. A `time_of_day` or `initial_date` already past starts the first run now. */
+		schedule?: {
+			/** The time of day, UTC. */
+			time_of_day?: {
+				hour?: number;
+				minute?: number;
+			};
+			/** The first date runs may start (YYYY-MM-DD). */
+			initial_date?: string;
+			/** Run again every `days` days, or on `day_of_month` (31 = the last day). */
+			recurrence?: {
+				days?: number;
+				day_of_month?: number;
+			};
+		};
 		/** Whether or not to change data. Defaults to true. */
 		dry_run?: boolean;
 	};
@@ -1953,7 +2114,7 @@ export type SalesloftOperationInputs = {
 	'dataControl.listRequests': {
 		/** How many records to show per page in the range [1, 100]. Defaults to 25 */
 		per_page?: number;
-		/** The current page to fetch results from. Defaults to 1 */
+		/** The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. */
 		page?: number;
 		/** Whether to include total_pages and total_count in the metadata. Defaults to false */
 		include_paging_counts?: boolean;
@@ -1975,8 +2136,21 @@ export type SalesloftOperationInputs = {
 		team_id?: number;
 		/** The ID of the account to be redacted */
 		account_id: number;
-		/** The date, time, and recurrence of a workflow's execution. All of these values are optional. Without a schedule, workflows are executed immediately and only once. Example: ``` { "schedule": { "time_of_day": { // this will execute at 5:31pm UTC "hour": 18, "minute": 31, }, "initial_date":… */
-		schedule?: Record<string, SalesloftJsonValue>;
+		/** When and how often the workflow runs; without it the workflow runs once, now. A `time_of_day` or `initial_date` already past starts the first run now. */
+		schedule?: {
+			/** The time of day, UTC. */
+			time_of_day?: {
+				hour?: number;
+				minute?: number;
+			};
+			/** The first date runs may start (YYYY-MM-DD). */
+			initial_date?: string;
+			/** Run again every `days` days, or on `day_of_month` (31 = the last day). */
+			recurrence?: {
+				days?: number;
+				day_of_month?: number;
+			};
+		};
 		/** Whether or not to change data. Defaults to true. */
 		dry_run?: boolean;
 	};
@@ -1985,8 +2159,21 @@ export type SalesloftOperationInputs = {
 		team_id?: number;
 		/** The ID of the account to be redacted */
 		account_id: number;
-		/** The date, time, and recurrence of a workflow's execution. All of these values are optional. Without a schedule, workflows are executed immediately and only once. Example: ``` { "schedule": { "time_of_day": { // this will execute at 5:31pm UTC "hour": 18, "minute": 31, }, "initial_date":… */
-		schedule?: Record<string, SalesloftJsonValue>;
+		/** When and how often the workflow runs; without it the workflow runs once, now. A `time_of_day` or `initial_date` already past starts the first run now. */
+		schedule?: {
+			/** The time of day, UTC. */
+			time_of_day?: {
+				hour?: number;
+				minute?: number;
+			};
+			/** The first date runs may start (YYYY-MM-DD). */
+			initial_date?: string;
+			/** Run again every `days` days, or on `day_of_month` (31 = the last day). */
+			recurrence?: {
+				days?: number;
+				day_of_month?: number;
+			};
+		};
 		/** Whether or not to change data. Defaults to true. */
 		dry_run?: boolean;
 	};
@@ -1995,8 +2182,21 @@ export type SalesloftOperationInputs = {
 		people_ids: Array<SalesloftJsonValue>;
 		/** Internal Use Only */
 		team_id?: number;
-		/** The date, time, and recurrence of a workflow's execution. All of these values are optional. Without a schedule, workflows are executed immediately and only once. Example: ``` { "schedule": { "time_of_day": { // this will execute at 5:31pm UTC "hour": 18, "minute": 31, }, "initial_date":… */
-		schedule?: Record<string, SalesloftJsonValue>;
+		/** When and how often the workflow runs; without it the workflow runs once, now. A `time_of_day` or `initial_date` already past starts the first run now. */
+		schedule?: {
+			/** The time of day, UTC. */
+			time_of_day?: {
+				hour?: number;
+				minute?: number;
+			};
+			/** The first date runs may start (YYYY-MM-DD). */
+			initial_date?: string;
+			/** Run again every `days` days, or on `day_of_month` (31 = the last day). */
+			recurrence?: {
+				days?: number;
+				day_of_month?: number;
+			};
+		};
 		/** Whether or not to change data. Defaults to true. */
 		dry_run?: boolean;
 	};
@@ -2011,7 +2211,7 @@ export type SalesloftOperationInputs = {
 		sort_direction?: 'ASC' | 'DESC';
 		/** How many records to show per page in the range [1, 100]. Defaults to 25 */
 		per_page?: number;
-		/** The current page to fetch results from. Defaults to 1 */
+		/** The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. */
 		page?: number;
 		/** Whether to include total_pages and total_count in the metadata. Defaults to false */
 		include_paging_counts?: boolean;
@@ -2077,7 +2277,7 @@ export type SalesloftOperationInputs = {
 		sort_direction?: 'ASC' | 'DESC';
 		/** How many records to show per page in the range [1, 100]. Defaults to 25 */
 		per_page?: number;
-		/** The current page to fetch results from. Defaults to 1 */
+		/** The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. */
 		page?: number;
 		/** Whether to include total_pages and total_count in the metadata. Defaults to false */
 		include_paging_counts?: boolean;
@@ -2189,7 +2389,7 @@ export type SalesloftOperationInputs = {
 		sort_direction?: 'ASC' | 'DESC';
 		/** How many records to show per page in the range [1, 100]. Defaults to 25 */
 		per_page?: number;
-		/** The current page to fetch results from. Defaults to 1 */
+		/** The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. */
 		page?: number;
 		/** Whether to include total_pages and total_count in the metadata. Defaults to false */
 		include_paging_counts?: boolean;
@@ -2231,7 +2431,7 @@ export type SalesloftOperationInputs = {
 	'externalConfigurations.list': {
 		/** How many records to show per page in the range [1, 100]. Defaults to 25 */
 		per_page?: number;
-		/** The current page to fetch results from. Defaults to 1 */
+		/** The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. */
 		page?: number;
 		/** Whether to include total_pages and total_count in the metadata. Defaults to false */
 		include_paging_counts?: boolean;
@@ -2303,7 +2503,7 @@ export type SalesloftOperationInputs = {
 		deleted?: boolean;
 		/** How many records to show per page in the range [1, 100]. Defaults to 25 */
 		per_page?: number;
-		/** The current page to fetch results from. Defaults to 1 */
+		/** The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. */
 		page?: number;
 		/** Whether to include total_pages and total_count in the metadata. Defaults to false */
 		include_paging_counts?: boolean;
@@ -2379,7 +2579,7 @@ export type SalesloftOperationInputs = {
 		sort_direction?: 'ASC' | 'DESC';
 		/** How many records to show per page in the range [1, 100]. Defaults to 25 */
 		per_page?: number;
-		/** The current page to fetch results from. Defaults to 1 */
+		/** The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. */
 		page?: number;
 		/** Whether to include total_pages and total_count in the metadata. Defaults to false */
 		include_paging_counts?: boolean;
@@ -2431,7 +2631,7 @@ export type SalesloftOperationInputs = {
 		sort_direction?: 'ASC' | 'DESC';
 		/** How many records to show per page in the range [1, 100]. Defaults to 25 */
 		per_page?: number;
-		/** The current page to fetch results from. Defaults to 1 */
+		/** The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. */
 		page?: number;
 		/** Whether to include total_pages and total_count in the metadata. Defaults to false */
 		include_paging_counts?: boolean;
@@ -2552,7 +2752,7 @@ export type SalesloftOperationInputs = {
 		sort_direction?: 'ASC' | 'DESC';
 		/** How many records to show per page in the range [1, 100]. Defaults to 25 */
 		per_page?: number;
-		/** The current page to fetch results from. Defaults to 1 */
+		/** The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. */
 		page?: number;
 		/** Whether to include total_pages and total_count in the metadata. Defaults to false */
 		include_paging_counts?: boolean;
@@ -2625,8 +2825,8 @@ export type SalesloftOperationInputs = {
 		subject?: string;
 		/** The user to create the note for. Only team admins may create notes on behalf of other users. Defaults to the requesting user */
 		user_guid?: string;
-		/** JSONB metadata for CRM activity tracking */
-		crm_activity_metadata?: Record<string, SalesloftJsonValue>;
+		/** JSONB metadata for CRM activity tracking: keys with plain values. */
+		crm_activity_metadata?: Record<string, (string | number | boolean) | null>;
 	};
 	'notes.delete': {
 		/** Note ID */
@@ -2649,7 +2849,7 @@ export type SalesloftOperationInputs = {
 		sort_direction?: 'ASC' | 'DESC';
 		/** How many records to show per page in the range [1, 100]. Defaults to 25 */
 		per_page?: number;
-		/** The current page to fetch results from. Defaults to 1 */
+		/** The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. */
 		page?: number;
 		/** Whether to include total_pages and total_count in the metadata. Defaults to false */
 		include_paging_counts?: boolean;
@@ -2674,8 +2874,8 @@ export type SalesloftOperationInputs = {
 		content?: string;
 		/** ID of the call with which the note is associated. The call cannot already have a note. If the note is associated to a call already, it will become associated to the requested call */
 		call_id?: number;
-		/** JSONB metadata for CRM activity tracking */
-		crm_activity_metadata?: Record<string, SalesloftJsonValue>;
+		/** JSONB metadata for CRM activity tracking: keys with plain values. */
+		crm_activity_metadata?: Record<string, (string | number | boolean) | null>;
 	};
 	'ongoingActions.create': {
 		/** Action that is being marked ongoing. This will validate that the action is still valid before modifying it. Ongoing actions can not be marked ongoing. */
@@ -2730,7 +2930,7 @@ export type SalesloftOperationInputs = {
 		sort_direction?: 'ASC' | 'DESC';
 		/** How many records to show per page in the range [1, 100]. Defaults to 25 */
 		per_page?: number;
-		/** The current page to fetch results from. Defaults to 1 */
+		/** The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. */
 		page?: number;
 		/** Whether to include total_pages and total_count in the metadata. Defaults to false */
 		include_paging_counts?: boolean;
@@ -2804,7 +3004,7 @@ export type SalesloftOperationInputs = {
 		sort_direction?: 'ASC' | 'DESC';
 		/** How many records to show per page in the range [1, 100]. Defaults to 25 */
 		per_page?: number;
-		/** The current page to fetch results from. Defaults to 1 */
+		/** The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. */
 		page?: number;
 		/** Whether to include total_pages and total_count in the metadata. Defaults to false */
 		include_paging_counts?: boolean;
@@ -2858,7 +3058,7 @@ export type SalesloftOperationInputs = {
 		sort_direction?: 'ASC' | 'DESC';
 		/** How many records to show per page in the range [1, 100]. Defaults to 25 */
 		per_page?: number;
-		/** The current page to fetch results from. Defaults to 1 */
+		/** The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. */
 		page?: number;
 		/** Whether to include total_pages and total_count in the metadata. Defaults to false */
 		include_paging_counts?: boolean;
@@ -2887,7 +3087,7 @@ export type SalesloftOperationInputs = {
 	'pendingEmails.list': {
 		/** How many records to show per page in the range [1, 100]. Defaults to 25 */
 		per_page?: number;
-		/** The current page to fetch results from. Defaults to 1 */
+		/** The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. */
 		page?: number;
 		/** Whether to include total_pages and total_count in the metadata. Defaults to false */
 		include_paging_counts?: boolean;
@@ -2968,7 +3168,7 @@ export type SalesloftOperationInputs = {
 		/** All tags applied to this person */
 		tags?: Array<string>;
 		/** Specific methods of communication to prevent for this person. This will prevent individual execution of these communication types as well as automatically skip cadence steps of this communication type for this person in SalesLoft. Values currently accepted: call, email, message */
-		contact_restrictions?: Array<string>;
+		contact_restrictions?: Array<'call' | 'email' | 'message'>;
 		/** Custom fields are defined by the user's team. Only fields with values are presented in the API. */
 		custom_fields?: Record<string, string>;
 		/** ID of the Account to link this person to */
@@ -3120,7 +3320,7 @@ export type SalesloftOperationInputs = {
 		sort_direction?: 'ASC' | 'DESC';
 		/** How many records to show per page in the range [1, 100]. Defaults to 25 */
 		per_page?: number;
-		/** The current page to fetch results from. Defaults to 1 */
+		/** The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. */
 		page?: number;
 		/** Whether to include total_pages and total_count in the metadata. Defaults to false */
 		include_paging_counts?: boolean;
@@ -3224,7 +3424,7 @@ export type SalesloftOperationInputs = {
 		/** All tags applied to this person */
 		tags?: Array<string>;
 		/** Specific methods of communication to prevent for this person. This will prevent individual execution of these communication types as well as automatically skip cadence steps of this communication type for this person in SalesLoft. Values currently accepted: call, email, message */
-		contact_restrictions?: Array<string>;
+		contact_restrictions?: Array<'call' | 'email' | 'message'>;
 		/** Custom fields are defined by the user's team. Only fields with values are presented in the API. */
 		custom_fields?: Record<string, string>;
 		/** ID of the Account to link this person to */
@@ -3308,7 +3508,7 @@ export type SalesloftOperationInputs = {
 		/** All tags applied to this person */
 		tags?: Array<string>;
 		/** Specific methods of communication to prevent for this person. This will prevent individual execution of these communication types as well as automatically skip cadence steps of this communication type for this person in SalesLoft. Values currently accepted: call, email, message */
-		contact_restrictions?: Array<string>;
+		contact_restrictions?: Array<'call' | 'email' | 'message'>;
 		/** Custom fields are defined by the user's team. Only fields with values are presented in the API. */
 		custom_fields?: Record<string, string>;
 		/** ID of the Account to link this person to */
@@ -3349,7 +3549,7 @@ export type SalesloftOperationInputs = {
 		sort_direction?: 'ASC' | 'DESC';
 		/** How many records to show per page in the range [1, 100]. Defaults to 25 */
 		per_page?: number;
-		/** The current page to fetch results from. Defaults to 1 */
+		/** The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. */
 		page?: number;
 		/** Whether to include total_pages and total_count in the metadata. Defaults to false */
 		include_paging_counts?: boolean;
@@ -3375,7 +3575,7 @@ export type SalesloftOperationInputs = {
 		sort_direction?: 'ASC' | 'DESC';
 		/** How many records to show per page in the range [1, 100]. Defaults to 25 */
 		per_page?: number;
-		/** The current page to fetch results from. Defaults to 1 */
+		/** The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. */
 		page?: number;
 		/** Whether to include total_pages and total_count in the metadata. Defaults to false */
 		include_paging_counts?: boolean;
@@ -3415,7 +3615,7 @@ export type SalesloftOperationInputs = {
 	'playRegistrations.list': {
 		/** How many records to show per page in the range [1, 100]. Defaults to 25 */
 		per_page?: number;
-		/** The current page to fetch results from. Defaults to 1 */
+		/** The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. */
 		page?: number;
 		/** Whether to include total_pages and total_count in the metadata. Defaults to false */
 		include_paging_counts?: boolean;
@@ -3486,7 +3686,7 @@ export type SalesloftOperationInputs = {
 		sort_direction?: 'ASC' | 'DESC';
 		/** How many records to show per page in the range [1, 100]. Defaults to 25 */
 		per_page?: number;
-		/** The current page to fetch results from. Defaults to 1 */
+		/** The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. */
 		page?: number;
 		/** Whether to include total_pages and total_count in the metadata. Defaults to false */
 		include_paging_counts?: boolean;
@@ -3532,7 +3732,7 @@ export type SalesloftOperationInputs = {
 	'signalRegistrations.list': {
 		/** How many records to show per page in the range [1, 100]. Defaults to 25 */
 		per_page?: number;
-		/** The current page to fetch results from. Defaults to 1 */
+		/** The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. */
 		page?: number;
 		/** Whether to include total_pages and total_count in the metadata. Defaults to false */
 		include_paging_counts?: boolean;
@@ -3622,7 +3822,7 @@ export type SalesloftOperationInputs = {
 		sort_direction?: 'ASC' | 'DESC';
 		/** How many records to show per page in the range [1, 100]. Defaults to 25 */
 		per_page?: number;
-		/** The current page to fetch results from. Defaults to 1 */
+		/** The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. */
 		page?: number;
 		/** Whether to include total_pages and total_count in the metadata. Defaults to false */
 		include_paging_counts?: boolean;
@@ -3651,7 +3851,7 @@ export type SalesloftOperationInputs = {
 		sort_direction?: 'ASC' | 'DESC';
 		/** How many records to show per page in the range [1, 100]. Defaults to 25 */
 		per_page?: number;
-		/** The current page to fetch results from. Defaults to 1 */
+		/** The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. */
 		page?: number;
 		/** Whether to include total_pages and total_count in the metadata. Defaults to false */
 		include_paging_counts?: boolean;
@@ -3680,7 +3880,7 @@ export type SalesloftOperationInputs = {
 		sort_direction?: 'ASC' | 'DESC';
 		/** How many records to show per page in the range [1, 100]. Defaults to 25 */
 		per_page?: number;
-		/** The current page to fetch results from. Defaults to 1 */
+		/** The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. */
 		page?: number;
 		/** Whether to include total_pages and total_count in the metadata. Defaults to false */
 		include_paging_counts?: boolean;
@@ -3717,7 +3917,7 @@ export type SalesloftOperationInputs = {
 		/** Filters tasks by source. */
 		source?: Array<string>;
 		/** Key to sort on, must be one of: salesloft.prioritizers/rhythm. */
-		sort_by?: string;
+		sort_by?: 'salesloft.prioritizers/rhythm';
 		/** Direction to sort in, must be one of: ASC, DESC. */
 		sort_direction?: 'ASC' | 'DESC';
 	};
@@ -3773,12 +3973,19 @@ export type SalesloftOperationInputs = {
 		/** Filters tasks by source. */
 		source?: Array<string>;
 		/** Key to sort on, must be one of: due_date, due_at, utc_offset, company, updated_at, completed_at, salesloft.prioritizers/rhythm. Defaults to due_date */
-		sort_by?: string;
+		sort_by?:
+			| 'due_date'
+			| 'due_at'
+			| 'utc_offset'
+			| 'company'
+			| 'updated_at'
+			| 'completed_at'
+			| 'salesloft.prioritizers/rhythm';
 		/** Direction to sort in, must be one of: ASC, DESC. Defaults to ASC */
 		sort_direction?: 'ASC' | 'DESC';
 		/** How many records to show per page in the range [1, 100]. Defaults to 25 */
 		per_page?: number;
-		/** The current page to fetch results from. Defaults to 1 */
+		/** The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. */
 		page?: number;
 		/** Whether to include total_pages and total_count in the metadata. Defaults to false */
 		include_paging_counts?: boolean;
@@ -3852,7 +4059,7 @@ export type SalesloftOperationInputs = {
 		team_template_id?: Array<number>;
 		/** How many records to show per page in the range [1, 100]. Defaults to 25 */
 		per_page?: number;
-		/** The current page to fetch results from. Defaults to 1 */
+		/** The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. */
 		page?: number;
 		/** Whether to include total_pages and total_count in the metadata. Defaults to false */
 		include_paging_counts?: boolean;
@@ -3898,7 +4105,7 @@ export type SalesloftOperationInputs = {
 		sort_direction?: 'ASC' | 'DESC';
 		/** How many records to show per page in the range [1, 100]. Defaults to 25 */
 		per_page?: number;
-		/** The current page to fetch results from. Defaults to 1 */
+		/** The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. */
 		page?: number;
 		/** Whether to include total_pages and total_count in the metadata. Defaults to false */
 		include_paging_counts?: boolean;
@@ -3968,7 +4175,7 @@ export type SalesloftOperationInputs = {
 		sort_by?: 'created_at' | 'updated_at';
 		/** How many records to show per page in the range [1, 100]. Defaults to 25 */
 		per_page?: number;
-		/** The current page to fetch results from. Defaults to 1 */
+		/** The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. */
 		page?: number;
 		/** Whether to include total_pages and total_count in the metadata. Defaults to false */
 		include_paging_counts?: boolean;
@@ -4000,7 +4207,7 @@ export type SalesloftOperationInputs = {
 		id: string;
 		/** How many records to show per page in the range [1, 100]. Defaults to 25 */
 		per_page?: number;
-		/** The current page to fetch results from. Defaults to 1 */
+		/** The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. */
 		page?: number;
 		/** Whether to include total_pages and total_count in the metadata. Defaults to false */
 		include_paging_counts?: boolean;
@@ -4028,7 +4235,7 @@ export type SalesloftOperationInputs = {
 		visible_only?: boolean;
 		/** How many users to show per page in the range [1, 100]. Defaults to 25. Results are only paginated if the page parameter is defined */
 		per_page?: number;
-		/** The current page to fetch users from. Defaults to returning all users */
+		/** The current page to fetch users from. Defaults to returning all users. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. */
 		page?: number;
 		/** Whether to include total_pages and total_count in the metadata. Defaults to false */
 		include_paging_counts?: boolean;

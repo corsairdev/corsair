@@ -171,7 +171,7 @@ await corsair.salesloft.api.calendarEvents.list({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `per_page` | `number` | No | How many records to show per page in the range [1, 100]. Defaults to 25 |
-| `page` | `number` | No | The current page to fetch results from. Defaults to 1 |
+| `page` | `number` | No | The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. |
 | `include_paging_counts` | `boolean` | No | Whether to include total_pages and total_count in the metadata. Defaults to false |
 | `sort_by` | `start_time` | No | Key to sort on, must be one of: start_time. Defaults to start_time |
 | `sort_direction` | `ASC \| DESC` | No | Direction to sort in, must be one of: ASC, DESC. Defaults to DESC |
@@ -280,7 +280,7 @@ await corsair.salesloft.api.calendarEvents.listWithRecurring({ start_time: '2026
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `per_page` | `number` | No | How many records to show per page in the range [1, 100]. Defaults to 25 |
-| `page` | `number` | No | The current page to fetch results from. Defaults to 1 |
+| `page` | `number` | No | The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. |
 | `include_paging_counts` | `boolean` | No | Whether to include total_pages and total_count in the metadata. Defaults to false |
 | `sort_by` | `start_time` | No | Key to sort on, must be one of: start_time. Defaults to start_time |
 | `sort_direction` | `ASC \| DESC` | No | Direction to sort in, must be one of: ASC, DESC. Defaults to DESC |
@@ -459,7 +459,7 @@ await corsair.salesloft.api.calendarEvents.upsert({
 | `canceled_at` | `string` | No | Cancellation time of the calendar event, as a combined date-time value in the ISO 8601 format with a time zone offset. Example: `2022-02-14T10:12:59+00:00`. |
 | `calendar_id` | `string` | Yes | Calendar ID of the calendar event owner. For the External Calendar connection use `external_{salesloft_user_guid}` format. Example: `external_00210d1a-df8a-459f-af75-89b953b618b0`. |
 | `busy` | `boolean` | No | Should be set to `true` if the user is busy during the calendar event. Can be used in exchange with transparency param. Busy param has higher priority. Default: `true`. |
-| `attendees` | `object` | No | List of attendees of the calendar event. Example: ``` { ... "attendees": [ { "name": "Alice", "email": "alice@example.com", "status": "accepted", "organizer": true }, { "name": "Bob", "email": "bob@example.com", "status": "needsAction", "organizer": false } ] } ``` `name`: full name of the attendee `email`: email address of the attendee `status`: one of the following - needsAction, accepted, tentative, declined `organizer`: whether the attendee is the organizer of the calendar event |
+| `attendees` | `object[]` | No | The attendees of the calendar event. |
 | `all_day` | `boolean` | No | Should be set to `true` for all day calendar events. |
 
 <AccordionGroup>
@@ -467,7 +467,11 @@ await corsair.salesloft.api.calendarEvents.upsert({
 
 ```text
 {
-}
+  name?: string,
+  email?: string,
+  status?: needsAction | accepted | tentative | declined,
+  organizer?: boolean
+}[]
 ```
 </Accordion>
 </AccordionGroup>

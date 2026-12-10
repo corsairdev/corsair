@@ -29,8 +29,8 @@ await corsair.salesloft.api.cadenceMemberships.bulkCreate({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `people_filter` | `object` | No | People filter parameters to match. Refer to "People - List people" for the details |
-| `cadence_id` | `number` | No | ID of the cadence to create a cadence membership for |
+| `people_filter` | `object` | Yes | Which people to add: the filters `people.list` takes (`ids`, `email_addresses`, `account_id`, `tag_id`, `updated_at`, ...), at least one. Salesloft ignores a filter name it does not know, which would match every person, so any other key is refused. |
+| `cadence_id` | `number` | Yes | ID of the cadence to create a cadence membership for |
 | `step_id` | `number` | No | ID of the step on which the people should start the cadence. Start on first step is the default behavior without this parameter. |
 | `user_id` | `number \| null` | No | ID of the user to create a cadence membership for. The associated cadence must be owned by the user, or it must be a team cadence. If null is passed, it defaults to the current owner of the person record. |
 | `task_id` | `number` | No | ID of the task that causes the requested action. The task will be completed automatically upon success. |
@@ -40,6 +40,71 @@ await corsair.salesloft.api.cadenceMemberships.bulkCreate({
 
 ```text
 {
+  ids?: number[],
+  email_addresses?: string[],
+  first_name?: string[],
+  last_name?: string[],
+  company?: string[],
+  last_contacted_type?: string[],
+  owned_by_guid?: string[],
+  person_stage_id?: (number | _is_null)[],
+  crm_id?: string[],
+  owner_crm_id?: string[] | {
+    _not_in?: string[]
+  },
+  do_not_contact?: boolean,
+  can_email?: boolean,
+  can_call?: boolean,
+  can_text?: boolean,
+  account_id?: number[],
+  custom_fields?: Record<string, string>,
+  import_id?: (number | _is_null)[],
+  job_seniority?: string[],
+  tag_id?: (number | _is_not_null | _is_null)[] | {
+    _not_in?: (number | _is_not_null | _is_null)[]
+  },
+  owner_is_active?: boolean,
+  cadence_id?: (number | _is_null)[],
+  active_cadences?: boolean,
+  starred_by_guid?: string[],
+  replied?: boolean,
+  bounced?: boolean,
+  success?: boolean,
+  eu_resident?: boolean,
+  title?: string[] | {
+    _starts_with?: string
+  },
+  country?: string[] | {
+    _starts_with?: string
+  },
+  state?: string[] | {
+    _starts_with?: string
+  },
+  city?: string[] | {
+    _starts_with?: string
+  },
+  new?: boolean,
+  phone_number?: boolean,
+  locales?: string[],
+  owner_id?: number[],
+  updated_at?: {
+    gt?: string,
+    gte?: string,
+    lt?: string,
+    lte?: string
+  },
+  last_contacted?: {
+    gt?: string,
+    gte?: string,
+    lt?: string,
+    lte?: string
+  },
+  created_at?: {
+    gt?: string,
+    gte?: string,
+    lt?: string,
+    lte?: string
+  }
 }
 ```
 </Accordion>
@@ -264,7 +329,7 @@ await corsair.salesloft.api.cadenceMemberships.get({ id: '1' });
 
 `cadenceMemberships.list`
 
-Fetches multiple cadence membership records. The records can be filtered, paged, and sorted according to the respective parameters. A cadence membership is the association between a person and their current and historical time on a cadence. Cadence membership records are mutable and change over time. If a person is added to a cadence and re-added to the same cadence in the future, there is a single membership record.
+Fetches multiple cadence membership records. A cadence membership is the association between a person and their current and historical time on a cadence. Cadence membership records are mutable and change over time. If a person is added to a cadence and re-added to the same cadence in the future, there is a single membership record.
 
 **Risk:** `read`
 
@@ -283,7 +348,7 @@ await corsair.salesloft.api.cadenceMemberships.list({});
 | `sort_by` | `added_at \| updated_at` | No | Key to sort on, must be one of: added_at, updated_at. Defaults to updated_at |
 | `sort_direction` | `ASC \| DESC` | No | Direction to sort in, must be one of: ASC, DESC. Defaults to DESC |
 | `per_page` | `number` | No | How many records to show per page in the range [1, 100]. Defaults to 25 |
-| `page` | `number` | No | The current page to fetch results from. Defaults to 1 |
+| `page` | `number` | No | The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. |
 | `include_paging_counts` | `boolean` | No | Whether to include total_pages and total_count in the metadata. Defaults to false |
 | `limit_paging_counts` | `boolean` | No | Specifies whether the max limit of 10k records should be applied to pagination counts. Affects the total_count and total_pages data |
 | `updated_at` | `object` | No | Range filter on updated_at: any of `gt`, `gte`, `lt`, `lte` with an ISO 8601 timestamp (sent as `updated_at[gt]=...`). |
