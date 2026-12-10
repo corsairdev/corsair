@@ -94,7 +94,11 @@ async function seedAccount(
 		.execute();
 }
 
-const google = (id: string) => ({ id, oauthConfig: { revokeUrl: REVOKE } });
+// As the Google plugins declare it: only the token endpoint, from which core knows the revoke one.
+const google = (id: string) => ({
+	id,
+	oauthConfig: { tokenUrl: 'https://oauth2.googleapis.com/token' },
+});
 
 function internalFor(db: Db): CorsairInternalConfig {
 	// Disconnect reads only plugins, database and kek.
@@ -213,6 +217,35 @@ describe('disconnect with revoke', () => {
 		expect(result.revoke?.revoked).toBe(1);
 		expect(sent()).toEqual([{ url: REVOKE, body: 'token=rt-2' }]);
 		expect(await remaining(env.db)).toEqual(['g1']);
+	});
+
+	test("a plugin's own revokeUrl is used where core knows none", async () => {
+		await seedAccount(env.db, 'acme', 'a1', {
+			account_ref: 'u@acme.test',
+			refresh_token: 'rt-a',
+		});
+		const internal = {
+			plugins: [
+				{
+					id: 'acme',
+					oauthConfig: {
+						tokenUrl: 'https://acme.test/token',
+						revokeUrl: 'https://acme.test/revoke',
+					},
+				},
+			],
+			database: { db: env.db },
+			kek: KEK,
+		} as unknown as CorsairInternalConfig;
+		const result = await disconnectConnection(internal, {
+			plugin: 'acme',
+			tenantId: 't1',
+			revoke: true,
+		});
+		expect(result.revoke?.revoked).toBe(1);
+		expect(sent()).toEqual([
+			{ url: 'https://acme.test/revoke', body: 'token=rt-a' },
+		]);
 	});
 
 	test('sends nothing without revoke: true', async () => {

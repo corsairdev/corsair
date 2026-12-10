@@ -244,7 +244,6 @@ export function googlephotos<const T extends GooglePhotosPluginOptions>(
 			providerName: 'Google',
 			authUrl: 'https://accounts.google.com/o/oauth2/v2/auth',
 			tokenUrl: 'https://oauth2.googleapis.com/token',
-			revokeUrl: 'https://oauth2.googleapis.com/revoke',
 			scopes: [
 				// Uploading and creating albums.
 				'https://www.googleapis.com/auth/photoslibrary.appendonly',

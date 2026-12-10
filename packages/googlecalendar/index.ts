@@ -233,7 +233,6 @@ export function googlecalendar<const T extends GoogleCalendarPluginOptions>(
 			providerName: 'Google',
 			authUrl: 'https://accounts.google.com/o/oauth2/v2/auth',
 			tokenUrl: 'https://oauth2.googleapis.com/token',
-			revokeUrl: 'https://oauth2.googleapis.com/revoke',
 			scopes: [
 				'https://www.googleapis.com/auth/calendar.events',
 				// calendar.getAvailability hits freeBusy.query, which events

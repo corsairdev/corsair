@@ -46,9 +46,22 @@ type Sealed = {
 	refresh_token?: string;
 };
 
+/**
+ * Revocation endpoints a provider publishes once for every API it signs in
+ * for, keyed by its token endpoint, so its plugins need not each declare it.
+ * Google's is one for Gmail, Drive, Calendar, YouTube and the rest.
+ */
+const KNOWN_REVOKE_URLS: Record<string, string> = {
+	'https://oauth2.googleapis.com/token': 'https://oauth2.googleapis.com/revoke',
+};
+
+/** The plugin's own `oauthConfig.revokeUrl`, else its provider's known one. */
 export function revokeUrlOf(plugin: unknown): string | undefined {
-	const url = (plugin as { oauthConfig?: OAuthConfig } | undefined)?.oauthConfig
-		?.revokeUrl;
+	const oauth = (plugin as { oauthConfig?: OAuthConfig } | undefined)
+		?.oauthConfig;
+	const url =
+		oauth?.revokeUrl ??
+		(oauth?.tokenUrl ? KNOWN_REVOKE_URLS[oauth.tokenUrl] : undefined);
 	return typeof url === 'string' && url ? url : undefined;
 }
 
