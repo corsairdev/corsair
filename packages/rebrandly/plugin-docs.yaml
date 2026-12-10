@@ -9,9 +9,9 @@ recommendedAuth: api_key
 overviewNote: |
   Create an API key in Rebrandly under **Account > API keys** (app.rebrandly.com/account/api-keys) and pass it in `key` or store it as `api_key`; it goes out as the `apikey` header. To act for other Rebrandly accounts, use `oauth_2` with your own Rebrandly app: Rebrandly approves apps by request (rebrand.ly/AuthorizeMe) and gives you a client id and secret; the sign-in asks for `rbapi offline_access` and core refreshes the token.
 
-  Links, domains, tags and scripts live in workspaces. Pass `workspace` (a workspace id from workspaces.list) to work in one; without it Rebrandly uses the account's main workspace. A list returns one page of up to 25 items (`limit`); pass the last item's `id` as `last` for the next page. Each list has a count operation. Rebrandly allows 10 calls a second and 20,000 an hour; a call over the limit gets 429, and the plugin waits until `X-rate-limit-reset` and retries (up to three times, and only when the wait is a minute or less). Rebrandly answers 403 for bad input and plan limits as well as for missing permissions; the error message keeps Rebrandly's field, reason and code. App keys come back without their `apiKey`.
+  Links, domains, tags and scripts live in workspaces. Pass `workspace` (a workspace id from workspaces.list) to work in one; without it Rebrandly uses the account's main workspace. A list returns one page of up to 25 items (`limit`); pass the last item's `id` as `last` for the next page. Each list has a count operation. Rebrandly allows 10 calls a second and 20,000 an hour; a call over the limit gets 429, and the plugin waits until `X-rate-limit-reset` and retries (up to three times, and only when the wait is a minute or less). Rebrandly answers 403 for bad input and plan limits as well as for missing permissions; the error message keeps Rebrandly's field, reason and code. App keys come back without their `apiKey`. Not covered: the Query Parameters API on templating.rebrandly.com (UTM templates, parameters and presets), and the legacy explorer's bulk `DELETE /v1/links` and `GET /v1/links/new`.
 
-  **Webhooks.** Clickstream sends each click on your links (`clicks.stream`). Rebrandly sets it up on request, for accounts with Clickstream: give Rebrandly the endpoint URL and the header `X-Webhook-Secret: <secret>`, and store the same secret as the plugin's `webhookSecret` (default tenant) or with `keys.set_webhook_signature`. A delivery with any other secret gets 401. With several tenants on one URL, add `?tenantId=` to it, or store each tenant's workspace id with `keys.set_workspace_id` (read after an OAuth sign-in): a delivery goes to the tenant whose workspace its clicks name. Clickstream is not covered by Hub's signature check: use `processWebhook` in your own app.
+  **Webhooks.** Clickstream sends each click on your links (`clicks.stream`). Rebrandly sets it up on request, for accounts with Clickstream: give Rebrandly the endpoint URL and the header `X-Webhook-Secret: <secret>`, and store the same secret (at least 16 characters) as the plugin's `webhookSecret` (default tenant) or with `keys.set_webhook_signature`; several secrets for a rotation are separated by commas or new lines, never spaces, and a stored `Bearer ` prefix is ignored. A delivery with any other secret, or with only `Bearer`, gets 401. With several tenants on one URL, add `?tenantId=` to it, or store each tenant's workspace id with `keys.set_workspace_id` (read after an OAuth sign-in): a delivery goes to the tenant whose workspace its clicks name. Clickstream is not covered by Hub's signature check: use `processWebhook` in your own app.
 examples:
   read:
     path: links.list
@@ -69,11 +69,11 @@ apiExamples:
   accountDomains.search:
     args: {}
   accountDomains.setFallback:
-    args: {"domain_id": "9a5ae320f3e247ef8c9b6061131bb517"}
+    args: {"domain_id": "9a5ae320f3e247ef8c9b6061131bb517", "url": "https://www.contoso.com/not-found", "policy": "redirect"}
   accountDomains.setHomepage:
-    args: {"domain_id": "9a5ae320f3e247ef8c9b6061131bb517", "url": "https://hooks.corsair.dev/events"}
+    args: {"domain_id": "9a5ae320f3e247ef8c9b6061131bb517", "url": "https://www.contoso.com/"}
   accountDomains.update:
-    args: {"domain_id": "9a5ae320f3e247ef8c9b6061131bb517"}
+    args: {"domain_id": "9a5ae320f3e247ef8c9b6061131bb517", "https": true}
   accountInvites.count:
     args: {}
   accountInvites.countWorkspaces:
@@ -95,9 +95,9 @@ apiExamples:
   accountWorkspaces.count:
     args: {}
   accountWorkspaces.create:
-    args: {"name": "Spring sale"}
+    args: {"name": "Partner links"}
   accountWorkspaces.delete:
-    args: {"workspace_id": "d88bfe5fgd14b2ghb44538b9aekpw89"}
+    args: {"workspace_id": "d88bfe5fgd14b2ghb44538b9aekpw89", "trash": true}
   accountWorkspaces.get:
     args: {"workspace_id": "d88bfe5fgd14b2ghb44538b9aekpw89"}
   accountWorkspaces.invite:
@@ -107,17 +107,17 @@ apiExamples:
   accountWorkspaces.removeTtl:
     args: {"workspace_id": "d88bfe5fgd14b2ghb44538b9aekpw89"}
   accountWorkspaces.update:
-    args: {"workspace_id": "d88bfe5fgd14b2ghb44538b9aekpw89", "name": "Spring sale"}
+    args: {"workspace_id": "d88bfe5fgd14b2ghb44538b9aekpw89", "name": "Partner programs"}
   addons.get:
     args: {"addon_id": "links.password"}
   addons.list:
     args: {}
   analytics.query:
-    args: {"metrics": ["clicks"]}
+    args: {"metrics": ["clicks", "human_clicks"], "period": "last_30_days"}
   apps.count:
     args: {}
   apps.create:
-    args: {"name": "Spring sale", "type": "ios", "namespace": "com.example.myapp"}
+    args: {"name": "Contoso Shop", "type": "ios", "namespace": "com.contoso.shop"}
   apps.delete:
     args: {"app_id": "a97f5a5bcd6d4eafcb3cdb1e6f7a8b9c"}
   apps.get:
@@ -127,7 +127,7 @@ apiExamples:
   apps.listLinks:
     args: {"app_id": "a97f5a5bcd6d4eafcb3cdb1e6f7a8b9c"}
   apps.update:
-    args: {"app_id": "a97f5a5bcd6d4eafcb3cdb1e6f7a8b9c", "name": "Spring sale", "type": "ios", "namespace": "com.example.myapp"}
+    args: {"app_id": "a97f5a5bcd6d4eafcb3cdb1e6f7a8b9c", "name": "Contoso Shop for iPad", "type": "ios", "namespace": "com.contoso.shop"}
   customAttributes.count:
     args: {}
   customAttributes.create:
@@ -157,7 +157,7 @@ apiExamples:
   features.list:
     args: {}
   linkRotator.create:
-    args: {"link_id": "a1ec86bf91bfe763ad02f602259ea0a9", "destination": "https://hooks.corsair.dev/events"}
+    args: {"link_id": "a1ec86bf91bfe763ad02f602259ea0a9", "destination": "https://www.contoso.com/spring-sale-b", "weight": 50}
   linkRotator.deleteAll:
     args: {"link_id": "a1ec86bf91bfe763ad02f602259ea0a9"}
   linkRotator.get:
@@ -165,13 +165,13 @@ apiExamples:
   linkRotator.list:
     args: {"link_id": "a1ec86bf91bfe763ad02f602259ea0a9"}
   linkRotator.replaceAll:
-    args: {"link_id": "a1ec86bf91bfe763ad02f602259ea0a9", "rules": [{"destination": "https://hooks.corsair.dev/events"}]}
+    args: {"link_id": "a1ec86bf91bfe763ad02f602259ea0a9", "rules": [{"destination": "https://www.contoso.com/spring-sale-a", "weight": 50}, {"destination": "https://www.contoso.com/spring-sale-b", "weight": 50}]}
   linkRotator.update:
-    args: {"link_id": "a1ec86bf91bfe763ad02f602259ea0a9", "rule_id": "e75d3e3fab4b4c8dafa1ab9c4d5e6f7a", "destination": "https://hooks.corsair.dev/events"}
+    args: {"link_id": "a1ec86bf91bfe763ad02f602259ea0a9", "rule_id": "e75d3e3fab4b4c8dafa1ab9c4d5e6f7a", "destination": "https://www.contoso.com/spring-sale-b", "weight": 30}
   linkRules.count:
     args: {"link_id": "a1ec86bf91bfe763ad02f602259ea0a9"}
   linkRules.create:
-    args: {"link_id": "a1ec86bf91bfe763ad02f602259ea0a9", "destination": "https://hooks.corsair.dev/events", "conditions": [{}]}
+    args: {"link_id": "a1ec86bf91bfe763ad02f602259ea0a9", "destination": "https://www.contoso.com/app", "conditions": [{"type": "device", "value": "mobile"}]}
   linkRules.delete:
     args: {"link_id": "a1ec86bf91bfe763ad02f602259ea0a9", "rule_id": "e75d3e3fab4b4c8dafa1ab9c4d5e6f7a"}
   linkRules.get:
@@ -179,17 +179,17 @@ apiExamples:
   linkRules.list:
     args: {"link_id": "a1ec86bf91bfe763ad02f602259ea0a9"}
   linkRules.update:
-    args: {"link_id": "a1ec86bf91bfe763ad02f602259ea0a9", "rule_id": "e75d3e3fab4b4c8dafa1ab9c4d5e6f7a"}
+    args: {"link_id": "a1ec86bf91bfe763ad02f602259ea0a9", "rule_id": "e75d3e3fab4b4c8dafa1ab9c4d5e6f7a", "destination": "https://www.contoso.com/app", "conditions": [{"type": "platform", "value": "ios"}], "rank": 1}
   links.addTag:
     args: {"link_id": "a1ec86bf91bfe763ad02f602259ea0a9", "tag_id": "b42a0b0c8d1e4f5a9c3e7d6f1a2b3c4d"}
   links.attachApp:
-    args: {"link_id": "a1ec86bf91bfe763ad02f602259ea0a9", "app_id": "a97f5a5bcd6d4eafcb3cdb1e6f7a8b9c"}
+    args: {"link_id": "a1ec86bf91bfe763ad02f602259ea0a9", "app_id": "a97f5a5bcd6d4eafcb3cdb1e6f7a8b9c", "path": "products/42", "fallback": true}
   links.attachScript:
     args: {"link_id": "a1ec86bf91bfe763ad02f602259ea0a9", "script_id": "c53b1c1d9e2f4a6b8d4f8e7a2b3c4d5e"}
   links.bulkCreate:
-    args: {"links": [{"destination": "https://contoso.com/page"}]}
+    args: {"links": [{"destination": "https://www.contoso.com/spring-sale"}]}
   links.bulkUpsert:
-    args: {"links": [{"destination": "https://contoso.com/page"}]}
+    args: {"links": [{"destination": "https://www.contoso.com/spring-sale"}]}
   links.count:
     args: {}
   links.countApps:
@@ -199,11 +199,11 @@ apiExamples:
   links.countSearch:
     args: {}
   links.countSearchByBody:
-    args: {}
+    args: {"term": "sale"}
   links.countTags:
     args: {"link_id": "a1ec86bf91bfe763ad02f602259ea0a9"}
   links.create:
-    args: {"destination": "https://contoso.com/long/path/to/resource"}
+    args: {"destination": "https://www.contoso.com/spring-sale"}
   links.delete:
     args: {"link_id": "a1ec86bf91bfe763ad02f602259ea0a9"}
   links.deleteOpenGraph:
@@ -231,13 +231,13 @@ apiExamples:
   links.search:
     args: {}
   links.searchByBody:
-    args: {}
+    args: {"term": "sale", "limit": 10}
   links.setOpenGraph:
-    args: {"link_id": "a1ec86bf91bfe763ad02f602259ea0a9"}
+    args: {"link_id": "a1ec86bf91bfe763ad02f602259ea0a9", "title": "Summer sale: 30% off", "description": "Our summer collection, this week only.", "image": "https://www.contoso.com/images/summer-sale.png"}
   links.toggleFavourite:
-    args: {"link_id": "a1ec86bf91bfe763ad02f602259ea0a9"}
+    args: {"link_id": "a1ec86bf91bfe763ad02f602259ea0a9", "favourite": true}
   links.update:
-    args: {"link_id": "a1ec86bf91bfe763ad02f602259ea0a9"}
+    args: {"link_id": "a1ec86bf91bfe763ad02f602259ea0a9", "destination": "https://www.contoso.com/summer-sale", "title": "Summer sale landing page"}
   plans.count:
     args: {}
   plans.get:
@@ -269,13 +269,13 @@ apiExamples:
   reports.runSchedule:
     args: {"template_id": "f86e4f4abc5c4d9eba2bca0d5e6f7a8b"}
   reports.setSchedule:
-    args: {"template_id": "f86e4f4abc5c4d9eba2bca0d5e6f7a8b"}
+    args: {"template_id": "f86e4f4abc5c4d9eba2bca0d5e6f7a8b", "active": true, "recurrence": {"period": "week", "units": 1}, "timespan": {"unit": "week", "units": 1}, "timezone": "UTC"}
   scripts.count:
     args: {}
   scripts.countLinks:
     args: {"script_id": "c53b1c1d9e2f4a6b8d4f8e7a2b3c4d5e"}
   scripts.create:
-    args: {"name": "Spring sale", "value": "spring-2026"}
+    args: {"name": "Contoso pixel", "value": "<script src=\"https://www.contoso.com/pixel.js\" async></script>"}
   scripts.delete:
     args: {"script_id": "c53b1c1d9e2f4a6b8d4f8e7a2b3c4d5e"}
   scripts.get:
@@ -285,7 +285,7 @@ apiExamples:
   scripts.listLinks:
     args: {"script_id": "c53b1c1d9e2f4a6b8d4f8e7a2b3c4d5e"}
   scripts.update:
-    args: {"script_id": "c53b1c1d9e2f4a6b8d4f8e7a2b3c4d5e", "name": "Spring sale", "value": "spring-2026"}
+    args: {"script_id": "c53b1c1d9e2f4a6b8d4f8e7a2b3c4d5e", "name": "Contoso pixel (checkout)", "value": "<script src=\"https://www.contoso.com/pixel.js\" async></script>"}
   search.count:
     args: {}
   search.query:
@@ -295,7 +295,7 @@ apiExamples:
   tags.countLinks:
     args: {"tag_id": "b42a0b0c8d1e4f5a9c3e7d6f1a2b3c4d"}
   tags.create:
-    args: {"name": "Spring sale", "color": "#1f68f9"}
+    args: {"name": "Newsletter", "color": "#1f68f9"}
   tags.delete:
     args: {"tag_id": "b42a0b0c8d1e4f5a9c3e7d6f1a2b3c4d"}
   tags.get:
@@ -305,7 +305,7 @@ apiExamples:
   tags.listLinks:
     args: {"tag_id": "b42a0b0c8d1e4f5a9c3e7d6f1a2b3c4d"}
   tags.update:
-    args: {"tag_id": "b42a0b0c8d1e4f5a9c3e7d6f1a2b3c4d", "name": "Spring sale", "color": "#1f68f9"}
+    args: {"tag_id": "b42a0b0c8d1e4f5a9c3e7d6f1a2b3c4d", "name": "Weekly newsletter", "color": "#0e9f6e"}
   workspaces.count:
     args: {}
   workspaces.countDomains:
@@ -315,9 +315,9 @@ apiExamples:
   workspaces.countTeammates:
     args: {"workspace_id": "d88bfe5fgd14b2ghb44538b9aekpw89"}
   workspaces.create:
-    args: {"name": "Spring sale"}
+    args: {"name": "Marketing team"}
   workspaces.delete:
-    args: {"workspace_id": "d88bfe5fgd14b2ghb44538b9aekpw89"}
+    args: {"workspace_id": "d88bfe5fgd14b2ghb44538b9aekpw89", "trash": true}
   workspaces.get:
     args: {"workspace_id": "d88bfe5fgd14b2ghb44538b9aekpw89"}
   workspaces.getConversionTracking:
@@ -329,7 +329,7 @@ apiExamples:
   workspaces.getTeammate:
     args: {"workspace_id": "d88bfe5fgd14b2ghb44538b9aekpw89", "teammate_id": "wf09bfww4eb9jkw2844555e1ce9af4f2"}
   workspaces.invite:
-    args: {"workspace_id": "d88bfe5fgd14b2ghb44538b9aekpw89"}
+    args: {"workspace_id": "d88bfe5fgd14b2ghb44538b9aekpw89", "emails": ["jane.doe@contoso.com"], "role": "user"}
   workspaces.list:
     args: {}
   workspaces.listDomains:
@@ -343,12 +343,12 @@ apiExamples:
   workspaces.removeTtl:
     args: {"workspace_id": "d88bfe5fgd14b2ghb44538b9aekpw89"}
   workspaces.setTeammate:
-    args: {"workspace_id": "d88bfe5fgd14b2ghb44538b9aekpw89", "teammate_id": "wf09bfww4eb9jkw2844555e1ce9af4f2"}
+    args: {"workspace_id": "d88bfe5fgd14b2ghb44538b9aekpw89", "teammate_id": "wf09bfww4eb9jkw2844555e1ce9af4f2", "role": "viewer"}
   workspaces.shareDomain:
     args: {"workspace_id": "d88bfe5fgd14b2ghb44538b9aekpw89", "domain_id": "9a5ae320f3e247ef8c9b6061131bb517"}
   workspaces.unshareDomain:
     args: {"workspace_id": "d88bfe5fgd14b2ghb44538b9aekpw89", "domain_id": "9a5ae320f3e247ef8c9b6061131bb517"}
   workspaces.update:
-    args: {"workspace_id": "d88bfe5fgd14b2ghb44538b9aekpw89", "name": "Spring sale"}
+    args: {"workspace_id": "d88bfe5fgd14b2ghb44538b9aekpw89", "name": "Growth team"}
   workspaces.updateConversionTracking:
     args: {"workspace_id": "d88bfe5fgd14b2ghb44538b9aekpw89", "enabled": true}

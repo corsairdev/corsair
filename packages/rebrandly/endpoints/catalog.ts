@@ -487,7 +487,7 @@ export const rebrandlyEndpointMeta = {
 	'accountDomains.create': {
 		riskLevel: 'destructive',
 		description:
-			'Register a new domain for the account. Features: `domains.whitelabeled.fallback`: Required for custom404; `domains.whitelabeled.homepage`: Required for customHomepage; `domains.validation.skip`: Skip TLD validation. Registers a domain on the account, which can be billed by your plan.',
+			"Register a new domain for the account. Features: `domains.whitelabeled.fallback`: Required for custom404; `domains.whitelabeled.homepage`: Required for customHomepage; `domains.validation.skip`: Skip TLD validation. Registers (buys) the domain on the account: the domain answer's `price.registration` is what it costs and `price.renewal` what each renewal costs.",
 	},
 	'accountDomains.delete': {
 		riskLevel: 'destructive',
@@ -522,7 +522,7 @@ export const rebrandlyEndpointMeta = {
 	'accountDomains.list': {
 		riskLevel: 'read',
 		description:
-			'List all domains owned by the account. Note: These are domains at the account level (purchased/registered domains),. not workspace-level domain assignments.',
+			'List all domains owned by the account. Note: These are domains at the account level (purchased/registered domains), not workspace-level domain assignments.',
 	},
 	'accountDomains.listSubdomains': {
 		riskLevel: 'read',
@@ -605,7 +605,7 @@ export const rebrandlyEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Delete Account Workspace. Deletes the workspace and its links.',
+			'Delete Account Workspace. Deletes the workspace and its links: `trash=true` moves it to the trash (a soft delete); without it the delete is permanent.',
 	},
 	'accountWorkspaces.get': {
 		riskLevel: 'read',
@@ -640,7 +640,7 @@ export const rebrandlyEndpointMeta = {
 	'analytics.query': {
 		riskLevel: 'read',
 		description:
-			'Beta. Replaces the deprecated `/clicks` and `/segments` endpoints. Fields and limits. can change while it is in beta. See. Migrate to the analytics query endpoint for how each. legacy call maps to this one. Returns click counts for one workspace, set with the `Workspace` header. For account-wide. numbers, send one request per workspace and add the results. What you can ask for: Totals for a period: all clicks, clicks from people, QR scans, and bot clicks; Breakdowns by link, referrer, channel, UTM parameter, location, language, device,.',
+			'Beta. Replaces the deprecated `/clicks` and `/segments` endpoints. Fields and limits can change while it is in beta. See Migrate to the analytics query endpoint for how each legacy call maps to this one. Returns click counts for one workspace, set with the `Workspace` header. For account-wide numbers, send one request per workspace and add the results.',
 	},
 	'apps.count': {
 		riskLevel: 'read',
@@ -721,7 +721,7 @@ export const rebrandlyEndpointMeta = {
 	'domains.unshare': {
 		riskLevel: 'destructive',
 		description:
-			'Unshare a domain from the workspace. The domain will no longer be. available for creating links, but existing links are not affected. The workspace can no longer create links on the domain.',
+			'Unshare a domain from the workspace. The domain will no longer be available for creating links, but existing links are not affected. The workspace can no longer create links on the domain.',
 	},
 	'entitlements.countRevoked': {
 		riskLevel: 'read',
@@ -754,7 +754,7 @@ export const rebrandlyEndpointMeta = {
 	'linkRotator.list': {
 		riskLevel: 'read',
 		description:
-			'List all rotator rules for a link. Rotator rules distribute traffic. across multiple destinations based on weight or round-robin. Blocked by: Link deleted (status=3). Link Type: Rotator links only.',
+			'List all rotator rules for a link. Rotator rules distribute traffic across multiple destinations based on weight or round-robin. Blocked by: Link deleted (status=3). Link Type: Rotator links only.',
 	},
 	'linkRotator.replaceAll': {
 		riskLevel: 'destructive',
@@ -790,7 +790,7 @@ export const rebrandlyEndpointMeta = {
 	'linkRules.list': {
 		riskLevel: 'read',
 		description:
-			'List all routing rules for a link. Rules determine conditional redirects. based on device type, location, time, or platform. Blocked by: Link deleted (status=3).',
+			'List all routing rules for a link. Rules determine conditional redirects based on device type, location, time, or platform. Blocked by: Link deleted (status=3).',
 	},
 	'linkRules.update': {
 		riskLevel: 'destructive',
@@ -815,12 +815,12 @@ export const rebrandlyEndpointMeta = {
 	'links.bulkCreate': {
 		riskLevel: 'write',
 		description:
-			'Create multiple links in a single request. Feature: `links.bulk`; Workspace type: Extended only. Blocked by: Revoked workspace. Limits: Up to 10 links per request (configurable).',
+			"Create multiple links in a single request. Feature: `links.bulk`; Workspace type: Extended only. Blocked by: Revoked workspace. Limits: Up to 10 links per request (configurable). Rebrandly drops `password` and `tags` on these links (High-volume API link limitations: a password would leave the link public), so they aren't taken here; `title` and `description` are accepted but not kept.",
 	},
 	'links.bulkUpsert': {
 		riskLevel: 'destructive',
 		description:
-			'Create or update multiple links (same as POST). Feature: `links.bulk`; Workspace type: Extended only. Blocked by: Revoked workspace. Updates links that already exist (matched by domain and slashtag), changing where their visitors go.',
+			"Create or update multiple links (same as POST). Feature: `links.bulk`; Workspace type: Extended only. Blocked by: Revoked workspace. Updates links that already exist (matched by domain and slashtag), changing where their visitors go. Rebrandly drops `password` and `tags` on these links (High-volume API link limitations: a password would leave the link public), so they aren't taken here; `title` and `description` are accepted but not kept. Up to 25 links a request (the Extended workspace default; Rebrandly can change it).",
 	},
 	'links.count': {
 		riskLevel: 'read',
@@ -838,7 +838,7 @@ export const rebrandlyEndpointMeta = {
 	'links.countSearch': {
 		riskLevel: 'read',
 		description:
-			'Get count of links matching search criteria without returning the links.',
+			"Get count of links matching search criteria without returning the links. Rebrandly's Troubleshooting page says this route takes an OAuth token (Bearer), not the `apikey` header, so an API-key connection may get 401 here: use search.query or the links.list filters instead.",
 	},
 	'links.countSearchByBody': {
 		riskLevel: 'read',
@@ -907,14 +907,14 @@ export const rebrandlyEndpointMeta = {
 			'List all tags assigned to a link. Blocked by: Link deleted (status=3). Workspace Type: Classic or Gallery workspaces only.',
 	},
 	'links.removeTag': {
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Remove a tag assignment from a link. Blocked by: Link deleted (status=3); Revoked workspace.',
 	},
 	'links.search': {
 		riskLevel: 'read',
 		description:
-			'Search for links with advanced filtering by term, domain, tag, and more.',
+			"Search for links with advanced filtering by term, domain, tag, and more. Rebrandly's Troubleshooting page says this route takes an OAuth token (Bearer), not the `apikey` header, so an API-key connection may get 401 here: use search.query or the links.list filters instead.",
 	},
 	'links.searchByBody': {
 		riskLevel: 'read',
@@ -922,9 +922,9 @@ export const rebrandlyEndpointMeta = {
 			'Search for links with advanced filtering via POST body. Useful when filter parameters are too complex for query strings.',
 	},
 	'links.setOpenGraph': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Set custom OpenGraph metadata for a link to control social media previews. Feature: `links.opengraph`. Blocked by: Link deleted (status=3); Revoked workspace; Revoked domain. Workspace Type: Classic or Gallery workspaces only.',
+			'Set custom OpenGraph metadata for a link to control social media previews. Feature: `links.opengraph`. Blocked by: Link deleted (status=3); Revoked workspace; Revoked domain. Workspace Type: Classic or Gallery workspaces only. Replaces the preview (title, description, image) every share of the live link shows.',
 	},
 	'links.toggleFavourite': {
 		riskLevel: 'write',
@@ -934,7 +934,7 @@ export const rebrandlyEndpointMeta = {
 	'links.update': {
 		riskLevel: 'destructive',
 		description:
-			'Update link properties. Blocked by: Link with status=3 (deleted); Revoked workspace; Revoked domain (if changing domain); Link type change (cannot change link types). A new `destination` sends every visitor of the live link somewhere else.',
+			"Update link properties. Blocked by: Link with status=3 (deleted); Revoked workspace; Revoked domain (if changing domain); Link type change (cannot change link types). `destination` and `title` are both required and both set as sent, as Rebrandly's guide and SDK send them: read the link with links.get first and pass the current value of a field you keep. A new `destination` sends every visitor of the live link somewhere else.",
 	},
 	'plans.count': {
 		riskLevel: 'read',
@@ -954,7 +954,7 @@ export const rebrandlyEndpointMeta = {
 	'plans.listFeatures': {
 		riskLevel: 'read',
 		description:
-			'Get the resolved feature set for a plan: standard features merged with. any plan-specific overrides. Note: This endpoint does not require authentication.',
+			'Get the resolved feature set for a plan: standard features merged with any plan-specific overrides. Note: This endpoint does not require authentication.',
 	},
 	'reports.countExecutions': {
 		riskLevel: 'read',
@@ -1118,7 +1118,7 @@ export const rebrandlyEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Delete workspace (if owner) or leave workspace (if non-owner). Behavior: If owner: Deletes entire workspace (soft delete if `trash=true`); If non-owner: Detaches user as teammate from workspace. For the owner it deletes the workspace and its links (to the trash with `trash=true`); for a teammate it leaves the workspace.',
+			'Delete workspace (if owner) or leave workspace (if non-owner). Behavior: If owner: Deletes entire workspace (soft delete if `trash=true`); If non-owner: Detaches user as teammate from workspace. For the owner it deletes the workspace and its links: `trash=true` moves it to the trash (a soft delete); without it the delete is permanent. For a teammate it leaves the workspace.',
 	},
 	'workspaces.get': {
 		riskLevel: 'read',
@@ -1127,7 +1127,7 @@ export const rebrandlyEndpointMeta = {
 	'workspaces.getConversionTracking': {
 		riskLevel: 'read',
 		description:
-			'Get conversion tracking configuration for a workspace. Requires Feature: `extra.conversion_tracking`. Returns the current conversion tracking settings. If conversion tracking. has not been configured for this workspace, returns the default disabled state.',
+			'Get conversion tracking configuration for a workspace. Requires Feature: `extra.conversion_tracking`. Returns the current conversion tracking settings. If conversion tracking has not been configured for this workspace, returns the default disabled state.',
 	},
 	'workspaces.getDomain': {
 		riskLevel: 'read',
@@ -1190,13 +1190,14 @@ export const rebrandlyEndpointMeta = {
 			'Remove a domain from the workspace. The workspace can no longer create links on the domain.',
 	},
 	'workspaces.update': {
-		riskLevel: 'write',
-		description: 'Update workspace details. Blocked by: Workspace revoked.',
+		riskLevel: 'destructive',
+		description:
+			"Update workspace details. Blocked by: Workspace revoked. `expiration.ttl` (seconds) sets the workspace's default link lifetime: links created in it from then on, by anyone, stop redirecting after that time (workspaces.removeTtl clears it).",
 	},
 	'workspaces.updateConversionTracking': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Enable or disable conversion tracking and configure the attribution window for a workspace. Requires Feature: `extra.conversion_tracking`. Behavior: When `enabled=true`: Activates conversion tracking. If `attributionWindow` is not provided,. defaults to 30 days; When `enabled=false`: Disables conversion tracking. The `attributionWindow` is preserved. (from body if provided, otherwise from the previous DB value, otherwise `null`).',
+			'Enable or disable conversion tracking and configure the attribution window for a workspace. Requires Feature: `extra.conversion_tracking`. Behavior: When `enabled=true`: Activates conversion tracking. If `attributionWindow` is not provided, defaults to 30 days; When `enabled=false`: Disables conversion tracking. The `attributionWindow` is preserved (from body if provided, otherwise from the previous DB value, otherwise `null`). Turning it on adds `rbly_click_id` to the destination URL of every link in the workspace on each click; turning it off stops conversion attribution for all of them.',
 	},
 } as const satisfies RequiredPluginEndpointMeta<
 	typeof rebrandlyEndpointsNested

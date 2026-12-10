@@ -136,6 +136,44 @@ export function rebrandlyQuery(
 }
 
 /**
+ * The values the plugin filled in from the spec's defaults (fields the caller
+ * left out): not the caller's data, so never scrubbed from a reason (Y98).
+ */
+// `unknown` because the raw input is whatever the caller passed.
+function filledDefaults(input: unknown, data: object): string[] {
+	const given = typeof input === 'object' && input !== null ? input : {};
+	return Object.entries(data)
+		.filter(
+			([name, value]) =>
+				!(name in given) &&
+				(typeof value === 'string' || typeof value === 'number'),
+		)
+		.map(([, value]) => String(value));
+}
+
+/** The POST routes that only read (searches with a JSON body). */
+const REBRANDLY_POST_READS: ReadonlySet<string> = new Set([
+	'links.searchByBody',
+	'links.countSearchByBody',
+]);
+
+/**
+ * What a write Rebrandly accepted (2xx) returns when the answer isn't the
+ * documented one: done, why, and the answer as it came (long text cut).
+ */
+// `unknown` because the answer is whatever Rebrandly sent.
+export function landedWrite(id: string, problem: string, answer: unknown) {
+	return {
+		done: true,
+		note: `Rebrandly accepted ${id} (2xx), but ${problem}. It has happened: don't send it again.`,
+		answer:
+			typeof answer === 'string' && answer.length > 2000
+				? `${answer.slice(0, 2000)}...`
+				: (answer ?? null),
+	};
+}
+
+/**
  * One endpoint per manifest operation. The caller passes one flat object;
  * each named field goes to the path, query string or a header as the spec
  * says, and everything else is the request body.
@@ -195,7 +233,11 @@ export function createRebrandlyOperation<Id extends RebrandlyOperationId>(
 			query: rebrandlyQuery(query),
 			headers,
 			sensitive: customerMapKeys(operation.input, parsedInput.data),
-			plain: rebrandlyPlainValues(id),
+			plain: [
+				...rebrandlyPlainValues(id),
+				// Defaults the plugin filled in are not the caller's (Y98).
+				...filledDefaults(input, parsedInput.data),
+			],
 		};
 		// `unknown` because each body field keeps its validated type.
 		const body: Record<string, unknown> = {};
@@ -208,24 +250,39 @@ export function createRebrandlyOperation<Id extends RebrandlyOperationId>(
 
 		// `unknown` because the response is untrusted until the output schema parses it.
 		let response: unknown;
+		// A write Rebrandly answered with a 2xx has happened: an answer it
+		// doesn't document comes back as it is, with a note, never as an error
+		// that would make the agent send it again (Y90). A read (a GET or one of
+		// the POST searches) with such an answer is an error.
+		const wrote = operation.method !== 'GET' && !REBRANDLY_POST_READS.has(id);
+		let landed: string | undefined;
 		const result = await makeRebrandlyRequest(ctx, request);
 		// Core hands back a non-JSON body as a string; an HTML page there is a
 		// proxy or login page, never a Rebrandly answer.
-		if (typeof result === 'string' && /^\s*<(!doctype|html)/i.test(result)) {
-			throw new Error(`Rebrandly ${id} answered with an HTML page, not JSON`);
-		}
-		if (result === undefined) {
-			throw new Error(`Rebrandly ${id} answered without a valid JSON body`);
+		const html =
+			typeof result === 'string' && /^\s*<(!doctype|html)/i.test(result);
+		if (html || result === undefined) {
+			const problem = html
+				? 'answered with an HTML page, not JSON'
+				: 'answered without a valid JSON body';
+			if (!wrote) throw new Error(`Rebrandly ${id} ${problem}`);
+			landed = `it ${problem}`;
 		}
 		response = result;
 
-		// The output schema is built from the documented response; a body that
-		// doesn't match it is an error, never replaced with a default.
-		const parsedOutput = getRebrandlyOutputSchema(id).safeParse(response);
-		if (!parsedOutput.success) {
-			throw new Error(
-				`Rebrandly ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,
-			);
+		if (landed === undefined) {
+			// The output schema is built from the documented response; a read whose
+			// body doesn't match it is an error, never replaced with a default.
+			const parsedOutput = getRebrandlyOutputSchema(id).safeParse(response);
+			if (parsedOutput.success) {
+				response = parsedOutput.data;
+			} else if (wrote) {
+				landed = `its answer did not match the documented schema (${describeIssues(id, parsedOutput.error.issues, 'output', 3)})`;
+			} else {
+				throw new Error(
+					`Rebrandly ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,
+				);
+			}
 		}
 
 		// Inputs and results hold link destinations, teammate emails and names, and billing details: log only which operation ran.
@@ -235,8 +292,9 @@ export function createRebrandlyOperation<Id extends RebrandlyOperationId>(
 			{ operationId: id },
 			'completed',
 		);
-		return withoutSecretFields(
-			parsedOutput.data,
+		const answer = withoutSecretFields(response);
+		return (
+			landed === undefined ? answer : landedWrite(id, landed, answer)
 		) as RebrandlyOperationOutputs[Id];
 	};
 }

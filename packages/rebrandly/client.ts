@@ -407,8 +407,11 @@ function rebrandlyDetails(errors: unknown): string | undefined {
  * that names its field (`property`) with the allowed `range` or a
  * `minLength`/`maxLength`; or `{ code, message, source, errors: [{ code,
  * property, message }] }`. The reason keeps the message, the field, those
- * hints, the source and the code (Y51). The `input` echo is dropped before
- * this runs.
+ * hints, the source and the code (Y51), and the other validation hints
+ * Rebrandly documents (developers.rebrandly.com/docs/validation-errors): the
+ * developer message `verbose`, the `pattern` a value must match, the `prefix`
+ * it must start with, the exact `length`, and the `character` it refused. The
+ * `input` echo is dropped before this runs.
  */
 // `unknown` because the body's fields are untrusted provider JSON.
 function rebrandlyReason(fields: Record<string, unknown>): string | undefined {
@@ -436,13 +439,30 @@ function rebrandlyReason(fields: Record<string, unknown>): string | undefined {
 			.slice(0, 20);
 		if (allowed.length > 0) hints.push(`allowed: ${allowed.join(', ')}`);
 	}
-	for (const limit of ['minLength', 'maxLength', 'min', 'max'] as const) {
+	for (const limit of [
+		'minLength',
+		'maxLength',
+		'length',
+		'min',
+		'max',
+	] as const) {
 		if (typeof fields[limit] === 'number') {
 			hints.push(`${limit} ${fields[limit]}`);
 		}
 	}
+	for (const rule of ['pattern', 'prefix', 'character'] as const) {
+		// The refused character is one character of the caller's own input, so
+		// it is not trimmed away when it is a space.
+		const value =
+			rule === 'character' && typeof fields.character === 'string'
+				? fields.character.slice(0, 4)
+				: wordOf(fields[rule]);
+		if (value) hints.push(`${rule}: ${JSON.stringify(value)}`);
+	}
 	const source = wordOf(fields.source);
 	if (source) hints.push(`source: ${source}`);
+	const verbose = wordOf(fields.verbose);
+	if (verbose && verbose !== text) hints.push(verbose);
 	const extra = hints.length > 0 ? ` (${hints.join('; ')})` : '';
 	return `${text}${extra}${code && code !== text ? ` [${code}]` : ''}`;
 }
@@ -645,9 +665,18 @@ const ID_KEY = /(?:^id|_id|Id|ID)s?$/;
 
 type SentString = { text: string; wholeWord: boolean };
 
+/** Headers every call sends the same way: not values the caller chose. */
+const TRANSPORT_HEADERS = new Set([
+	'accept',
+	'authorization',
+	'content-type',
+	'user-agent',
+]);
+
 /**
- * Every string this call sent (JSON body, query values, path values), longest
- * first, so a message that quotes one back loses it while keeping its reason.
+ * Every string this call sent (JSON body, query values, path values, caller
+ * headers), longest first, so a message that quotes one back loses it while
+ * keeping its reason.
  * Any of them can be user data (a note, a name); under 3 characters only ids
  * and secrets count (Y49), and short ones are matched as whole words, so they
  * can't take out letters or digits inside other words.
@@ -666,7 +695,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		if (typeof value === 'string') {
 			// Under 3 characters, only an id or a secret is scrubbed: a short free
 			// value ('in', 'US') would erase the same word from the reason (Y49).
-			if (value.length >= 3 || secret) {
+			if (value.length >= 3 || (secret && value.length > 0)) {
 				// The same text sent twice (a link and a token) is matched anywhere
 				// when any of its occurrences needs that (a long secret).
 				const wholeWord = !secret || value.length < WHOLE_WORD_BELOW;
@@ -674,12 +703,9 @@ function sentStrings(request: ApiError['request']): SentString[] {
 			}
 			return;
 		}
-		// Any number in the body is customer data (a field value of 7500); in the query
-		// (page sizes, limits) only five digits or more, or under a secret-looking key.
-		if (
-			typeof value === 'number' &&
-			(secret || sentBody || Math.abs(value) >= 10_000)
-		) {
+		// A number is scrubbed only when it was sent as an id or a secret: an
+		// amount, a coordinate or a page size is part of the reason (Y98).
+		if (typeof value === 'number' && secret) {
 			const text = String(value);
 			if (!found.has(text)) found.set(text, true);
 			return;
@@ -701,7 +727,18 @@ function sentStrings(request: ApiError['request']): SentString[] {
 	};
 	visit(request.body, 0, false, true);
 	visit(request.query, 0, false);
-	visit(request.path, 0, true);
+	// Each path value and caller header by its own name (Y81): ids and secrets at
+	// any length, other values from 3 characters, enum members kept.
+	visit(request.path, 0, false);
+	visit(
+		Object.fromEntries(
+			Object.entries(request.headers ?? {}).filter(
+				([name]) => !TRANSPORT_HEADERS.has(name.toLowerCase()),
+			),
+		),
+		0,
+		false,
+	);
 	return [...found]
 		.map(([text, wholeWord]) => ({ text, wholeWord }))
 		.sort((a, b) => b.text.length - a.text.length);
@@ -744,6 +781,15 @@ const UNSENT: readonly (readonly [RegExp, string])[] = [
  * its outermost mark. A sent value that holds an email still matches in
  * full, and an email that holds a sent value still goes whole.
  */
+/**
+ * The vendor's own addresses (rebrandly.com hosts and emails, a support address)
+ * in a reason are never the caller's data: a sent value inside one doesn't
+ * turn it into `support@[REDACTED].com` (Y97). Only the host is kept: a
+ * path or query after it is scrubbed as usual.
+ */
+const VENDOR_ADDRESS =
+	/(?<![A-Za-z0-9.-])(?:[A-Za-z0-9._%+-]+@)?(?:[A-Za-z0-9-]+\.)*rebrandly\.com(?![A-Za-z0-9-]|\.[A-Za-z0-9])/gi;
+
 function scrubText(text: string, sent: SentString[]): string {
 	const marks: { start: number; end: number; label: string }[] = [];
 	for (const [pattern, label] of UNSENT) {
@@ -757,6 +803,9 @@ function scrubText(text: string, sent: SentString[]): string {
 		}
 	}
 	for (const item of sent) {
+		// An empty string matches at every index: the loops below would never end
+		// or would mark every word boundary (Y91).
+		if (!item.text) continue;
 		if (item.wholeWord) {
 			const pattern = new RegExp(
 				`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,
@@ -776,10 +825,20 @@ function scrubText(text: string, sent: SentString[]): string {
 			marks.push({ start: at, end: at + item.text.length, label: REDACTED });
 		}
 	}
+	// The vendor's own addresses stay whole (Y97).
+	const vendorSpans = [...text.matchAll(VENDOR_ADDRESS)].map((match) => ({
+		start: match.index ?? 0,
+		end: (match.index ?? 0) + match[0].length,
+	}));
 	// Earliest first, and the longest of those, so a run starts on its outermost mark.
-	const [first, ...rest] = marks.sort(
-		(a, b) => a.start - b.start || b.end - a.end,
-	);
+	const [first, ...rest] = marks
+		.filter(
+			(mark) =>
+				!vendorSpans.some(
+					(span) => mark.start < span.end && mark.end > span.start,
+				),
+		)
+		.sort((a, b) => a.start - b.start || b.end - a.end);
 	if (!first) return text;
 	let result = '';
 	let kept = 0;
@@ -891,7 +950,7 @@ function credentialStrings(request: ApiError['request']): Set<string> {
 	const visit = (value: unknown, depth: number, credential: boolean) => {
 		if (depth > 64 || value === undefined || value === null) return;
 		if (typeof value === 'string') {
-			if (credential) found.add(value);
+			if (credential && value.length > 0) found.add(value);
 			return;
 		}
 		if (Array.isArray(value)) {

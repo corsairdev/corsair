@@ -577,15 +577,51 @@ function buildInputSchema(operation: RebrandlyOperationDefinition): z.ZodType {
 }
 
 // `unknown` is necessary because each operation's input has its own fields.
+/**
+ * Rules between fields that no field's own schema can state, as zod
+ * refinements with their own message (Y47).
+ */
+const INPUT_RULES: Record<
+	string,
+	// `unknown` because each operation's validated fields differ.
+	(data: Record<string, unknown>, ctx: z.RefinementCtx) => void
+> = {
+	// The reference: `period` is "Required unless `start_date` and `end_date`
+	// are sent"; `start_date` "Send it with `end_date`, and not with `period`".
+	'analytics.query': (data, ctx) => {
+		const period = data.period !== undefined;
+		const start = data.start_date !== undefined;
+		const end = data.end_date !== undefined;
+		if (period && (start || end)) {
+			ctx.addIssue({
+				code: 'custom',
+				path: ['period'],
+				message: 'send `period` or `start_date` with `end_date`, not both',
+			});
+		} else if (!period && !(start && end)) {
+			ctx.addIssue({
+				code: 'custom',
+				path: [start ? 'end_date' : end ? 'start_date' : 'period'],
+				message:
+					start || end
+						? '`start_date` and `end_date` go together'
+						: '`period` is required unless `start_date` and `end_date` are sent',
+			});
+		}
+	},
+};
+
 export function getRebrandlyInputSchema(
 	id: string,
 ): z.ZodType<Record<string, unknown>> {
 	let schema = inputSchemaCache.get(id);
 	if (!schema) {
-		schema = buildInputSchema(rebrandlyOperationFor(id)) as z.ZodType<
+		const fields = buildInputSchema(rebrandlyOperationFor(id)) as z.ZodType<
 			// `unknown` because each cached request schema has its own fields.
 			Record<string, unknown>
 		>;
+		const rule = INPUT_RULES[id];
+		schema = rule ? fields.superRefine(rule) : fields;
 		inputSchemaCache.set(id, schema);
 	}
 	return schema;

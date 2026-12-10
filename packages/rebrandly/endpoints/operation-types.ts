@@ -199,18 +199,12 @@ export type RebrandlyLinkInputInput = {
 	title?: string;
 	/** Link description (requires links.notes feature) */
 	description?: string;
-	/** Tags to attach (max 5) */
-	tags?: Array<{
-		id?: string;
-	}>;
 	/** Scripts to attach (requires links.scripts feature) */
 	scripts?: Array<{
 		id?: string;
 	}>;
 	/** Time to live in seconds (requires links.expiration feature) */
 	ttl?: number;
-	/** Password protection (requires links.password feature) */
-	password?: string;
 	/** Enable HTTPS */
 	https?: boolean;
 };
@@ -1387,8 +1381,12 @@ export type RebrandlyOperationInputs = {
 	'links.countSearch': {
 		/** Workspace public ID */
 		workspace?: string;
-		/** Search term to count matches */
+		/** Search term, at least 2 characters (matches destination, slashtag and title) */
 		term?: string;
+		/** Only links with these statuses (`active`, `trashed`), sent comma-joined */
+		status?: Array<'active' | 'trashed'>;
+		/** Which part of the link the term is matched against (`destination`, `slashtag`), sent comma-joined */
+		searchBy?: Array<'destination' | 'slashtag'>;
 	};
 	'links.countSearchByBody': {
 		/** Workspace public ID */
@@ -1487,6 +1485,10 @@ export type RebrandlyOperationInputs = {
 		favourite?: boolean;
 		/** Filter by active status */
 		'status.active'?: boolean;
+		/** Only links created on or after this date (YYYY-MM-DD) */
+		dateFrom?: string;
+		/** Only links created on or before this date (YYYY-MM-DD) */
+		dateTo?: string;
 	};
 	'links.listApps': {
 		/** Workspace public ID */
@@ -1536,7 +1538,7 @@ export type RebrandlyOperationInputs = {
 	'links.search': {
 		/** Workspace public ID */
 		workspace?: string;
-		/** Search term (matches destination, slashtag, title) */
+		/** Search term, at least 2 characters (matches destination, slashtag and title) */
 		term?: string;
 		/** Filter by domain ID */
 		'domain.id'?: string;
@@ -1546,6 +1548,10 @@ export type RebrandlyOperationInputs = {
 		limit?: number;
 		/** Cursor for pagination (last item ID from previous page) */
 		last?: string;
+		/** Only links with these statuses (`active`, `trashed`), sent comma-joined */
+		status?: Array<'active' | 'trashed'>;
+		/** Which part of the link the term is matched against (`destination`, `slashtag`), sent comma-joined */
+		searchBy?: Array<'destination' | 'slashtag'>;
 	};
 	'links.searchByBody': {
 		/** Workspace public ID */
@@ -1591,11 +1597,11 @@ export type RebrandlyOperationInputs = {
 		/** Link public ID */
 		link_id: string;
 		/** New destination URL */
-		destination?: string;
+		destination: string;
 		/** New slashtag (must be unique for domain) */
 		slashtag?: string;
 		/** Link title for display */
-		title?: string;
+		title: string;
 		/** Link notes/description */
 		description?: string;
 		/** Mark as favourite */

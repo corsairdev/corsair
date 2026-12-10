@@ -91,16 +91,73 @@ describe('Clickstream deliveries', () => {
 		}
 	});
 
-	it('accepts any of several stored secrets (a rotation)', () => {
-		expect(
-			verifyRebrandlySecret(
-				{ headers: { 'x-webhook-secret': 'new-secret' } },
-				`old-secret, new-secret`,
-			),
-		).toBe(true);
+	it('accepts any of several stored secrets (a rotation), split on commas or new lines', () => {
+		for (const stored of [
+			'old-clickstream-secret-1a2b, new-clickstream-secret-9f3c',
+			'old-clickstream-secret-1a2b\nnew-clickstream-secret-9f3c',
+		]) {
+			expect(
+				verifyRebrandlySecret(
+					{ headers: { 'x-webhook-secret': 'new-clickstream-secret-9f3c' } },
+					stored,
+				),
+			).toBe(true);
+		}
 		expect(rebrandlySecretOf({ authorization: 'raw-secret' })).toBe(
 			'raw-secret',
 		);
+	});
+
+	it('compares a stored secret whole: a space never splits it (review 5 #1, Y90)', () => {
+		const stored = 'my clickstream passphrase 2026';
+		for (const word of ['my', 'clickstream', 'passphrase']) {
+			expect(
+				verifyRebrandlySecret(
+					{ headers: { 'x-webhook-secret': word } },
+					stored,
+				),
+			).toBe(false);
+		}
+		expect(
+			verifyRebrandlySecret(
+				{ headers: { 'x-webhook-secret': stored } },
+				stored,
+			),
+		).toBe(true);
+	});
+
+	it('takes a stored header value `Bearer <secret>` as the secret and refuses a bare `Bearer` (review 5 #1)', async () => {
+		const stored = 'Bearer 9f2c7a41d0e8b6c35a7e';
+		await expect(
+			hook.handler(
+				{ key: stored } as never,
+				delivery({ authorization: 'Bearer 9f2c7a41d0e8b6c35a7e' }),
+			),
+		).resolves.toMatchObject({ success: true });
+		const bare: Array<Record<string, string>> = [
+			{ authorization: 'Bearer' },
+			{ authorization: 'Bearer   ' },
+			{ 'x-webhook-secret': 'Bearer' },
+			{ 'x-webhook-secret': 'bearer ' },
+		];
+		for (const headers of bare) {
+			await expect(
+				hook.handler({ key: stored } as never, delivery(headers)),
+			).resolves.toEqual({
+				success: false,
+				statusCode: 401,
+				error: 'Invalid Rebrandly webhook secret',
+			});
+		}
+	});
+
+	it('never uses a stored secret under 16 characters', () => {
+		expect(
+			verifyRebrandlySecret(
+				{ headers: { 'x-webhook-secret': 'short-secret' } },
+				'short-secret',
+			),
+		).toBe(false);
 	});
 
 	it('skips the secret check only when Hub verified the delivery', async () => {
@@ -110,6 +167,26 @@ describe('Clickstream deliveries', () => {
 				{ ...(delivery({}) as object), hubVerified: true } as never,
 			),
 		).resolves.toMatchObject({ success: true });
+	});
+
+	it('keeps the valid clicks of a delivery and reports the others in `unhandled` (review 5 #12, Y93)', async () => {
+		const body = { data: [documented.data[0], { route: {} }, 'click'] };
+		expect(matchRebrandlyWebhook({ headers: {}, body })).toBe(true);
+		await expect(
+			hook.handler(
+				{ key: SECRET } as never,
+				delivery({ 'x-webhook-secret': SECRET }, body),
+			),
+		).resolves.toEqual({
+			success: true,
+			data: {
+				data: [documented.data[0]],
+				unhandled: [
+					{ index: 1, reason: 'click not as documented' },
+					{ index: 2, reason: 'click not as documented' },
+				],
+			},
+		});
 	});
 
 	it('refuses a body that is not a Clickstream delivery with 400', async () => {

@@ -3181,6 +3181,7 @@
             "items": {
               "$ref": "LinkInput"
             },
+            "maxItems": 25,
             "x-corsair-in": "rawBody"
           }
         },
@@ -3331,8 +3332,29 @@
           },
           "term": {
             "type": "string",
-            "description": "Search term to count matches",
+            "minLength": 2,
+            "description": "Search term, at least 2 characters (matches destination, slashtag and title)",
             "x-corsair-in": "query"
+          },
+          "status": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["active", "trashed"]
+            },
+            "description": "Only links with these statuses (`active`, `trashed`), sent comma-joined",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          },
+          "searchBy": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["destination", "slashtag"]
+            },
+            "description": "Which part of the link the term is matched against (`destination`, `slashtag`), sent comma-joined",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
           }
         }
       },
@@ -3763,6 +3785,16 @@
             "type": "boolean",
             "description": "Filter by active status",
             "x-corsair-in": "query"
+          },
+          "dateFrom": {
+            "type": "string",
+            "description": "Only links created on or after this date (YYYY-MM-DD)",
+            "x-corsair-in": "query"
+          },
+          "dateTo": {
+            "type": "string",
+            "description": "Only links created on or before this date (YYYY-MM-DD)",
+            "x-corsair-in": "query"
           }
         }
       },
@@ -3991,7 +4023,8 @@
           },
           "term": {
             "type": "string",
-            "description": "Search term (matches destination, slashtag, title)",
+            "minLength": 2,
+            "description": "Search term, at least 2 characters (matches destination, slashtag and title)",
             "x-corsair-in": "query"
           },
           "domain.id": {
@@ -4016,6 +4049,26 @@
             "type": "string",
             "description": "Cursor for pagination (last item ID from previous page)",
             "x-corsair-in": "query"
+          },
+          "status": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["active", "trashed"]
+            },
+            "description": "Only links with these statuses (`active`, `trashed`), sent comma-joined",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
+          },
+          "searchBy": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["destination", "slashtag"]
+            },
+            "description": "Which part of the link the term is matched against (`destination`, `slashtag`), sent comma-joined",
+            "x-corsair-in": "query",
+            "x-corsair-join": ","
           }
         }
       },
@@ -4186,7 +4239,8 @@
           },
           "destination": {
             "type": "string",
-            "description": "New destination URL"
+            "description": "New destination URL",
+            "maxLength": 2048
           },
           "slashtag": {
             "type": "string",
@@ -4194,7 +4248,9 @@
           },
           "title": {
             "type": "string",
-            "description": "Link title for display"
+            "description": "Link title for display",
+            "minLength": 2,
+            "maxLength": 300
           },
           "description": {
             "type": "string",
@@ -4205,7 +4261,7 @@
             "description": "Mark as favourite"
           }
         },
-        "required": ["link_id"]
+        "required": ["link_id", "destination", "title"]
       },
       "output": {
         "$ref": "Link"
@@ -7176,19 +7232,6 @@
           "type": "string",
           "description": "Link description (requires links.notes feature)"
         },
-        "tags": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "id": {
-                "type": "string"
-              }
-            }
-          },
-          "maxItems": 5,
-          "description": "Tags to attach (max 5)"
-        },
         "scripts": {
           "type": "array",
           "items": {
@@ -7204,10 +7247,6 @@
         "ttl": {
           "type": "integer",
           "description": "Time to live in seconds (requires links.expiration feature)"
-        },
-        "password": {
-          "type": "string",
-          "description": "Password protection (requires links.password feature)"
         },
         "https": {
           "type": "boolean",

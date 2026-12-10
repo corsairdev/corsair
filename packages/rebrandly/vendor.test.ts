@@ -217,6 +217,7 @@ describe('Rebrandly API v1, literal docs examples', () => {
 			createRebrandlyOperation('analytics.query')(context(), {
 				metrics: ['clicks'],
 				dimension: 'country_code',
+				period: 'last_30_days',
 			}),
 		).resolves.toEqual(ANALYTICS);
 	});
@@ -586,6 +587,45 @@ describe('Rebrandly inputs (Y36, Y47, Y49)', () => {
 			'Rebrandly 403: orderDir: Page 2 cannot sort [REDACTED] with otp_code [REDACTED] in PL [OutOfRange]',
 		);
 	});
+	it('keeps the whole reason when a value was sent empty, under a secret or personal name or a plain one (Y91)', () => {
+		const reason =
+			"Value '' is not valid. See https://developers.rebrandly.com/docs (a-b).";
+		const error = withoutRequestData(
+			new ApiError(
+				{
+					method: 'POST',
+					url: '/links',
+					path: { id: '' },
+					body: {
+						destination: '',
+						title: '',
+						api_secret: '',
+						email: '',
+						domainId: '',
+					},
+				},
+				{
+					url: 'https://api.rebrandly.com/v1/links',
+					ok: false,
+					status: 403,
+					statusText: 'Forbidden',
+					body: {
+						property: 'destination',
+						message: reason,
+						code: 'InvalidFormat',
+					},
+				},
+				'Forbidden',
+			),
+			KEY,
+			undefined,
+			[''],
+		);
+		expect(error.message).toBe(
+			`Rebrandly 403: destination: ${reason} [InvalidFormat]`,
+		);
+	});
+
 	it('scrubs a short postal code and last name, and a string sent as both a link and a token anywhere (CodeRabbit)', () => {
 		const error = withoutRequestData(
 			new ApiError(
@@ -699,5 +739,292 @@ describe('Rebrandly app keys and risk levels', () => {
 				'destructive',
 			]);
 		}
+	});
+});
+
+/** A reply that is not JSON (the gateway's own pages). */
+function respondText(status: number, text: string, contentType: string) {
+	jest.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+		const request = input instanceof Request ? input : undefined;
+		sent.push({
+			url: new URL(String(request?.url ?? input)),
+			method: String(init?.method ?? request?.method ?? 'GET'),
+			headers: new Headers(init?.headers ?? request?.headers),
+			body: init?.body,
+		});
+		return new Response(text, {
+			status,
+			headers: { 'content-type': contentType },
+		});
+	});
+}
+
+describe('review 5', () => {
+	const create = () =>
+		createRebrandlyOperation('links.create')(context(), {
+			destination: 'https://contoso.com',
+			slashtag: 'my-link',
+		});
+
+	// developers.rebrandly.com/docs/validation-errors: each code with the
+	// property it adds.
+	it.each([
+		[
+			{
+				property: 'slashtag',
+				message: 'Invalid format',
+				verbose: 'Slashtags may only use letters, digits, - and _',
+				code: 'PatternMismatch',
+				input: 'my link',
+				pattern: '^[A-Za-z0-9_-]+$',
+			},
+			'Rebrandly 403: slashtag: Invalid format (pattern: "^[A-Za-z0-9_-]+$"; Slashtags may only use letters, digits, - and _) [PatternMismatch]',
+		],
+		[
+			{
+				property: 'destination',
+				message: 'Prefix mismatch',
+				code: 'PrefixMismatch',
+				input: 'ftp://contoso.com',
+				prefix: 'http',
+			},
+			'Rebrandly 403: destination: Prefix mismatch (prefix: "http") [PrefixMismatch]',
+		],
+		[
+			{
+				property: 'domain.id',
+				message: 'Value cannot be different than 32 characters long',
+				code: 'InvalidLength',
+				input: 'abc',
+				length: 32,
+			},
+			'Rebrandly 403: domain.id: Value cannot be different than 32 characters long (length 32) [InvalidLength]',
+		],
+		[
+			{
+				property: 'slashtag',
+				message: "Invalid character: '#'",
+				code: 'InvalidCharacter',
+				input: 'my#link',
+				character: '#',
+			},
+			`Rebrandly 403: slashtag: Invalid character: '#' (character: "#") [InvalidCharacter]`,
+		],
+	])('keeps the documented validation hints (%#)', async (body, message) => {
+		respond([403, body]);
+		const error = await failure(create());
+		expect(error.message).toBe(message);
+		expect(errorHandlers.BAD_REQUEST_ERROR.match(error)).toBe(true);
+	});
+
+	it("reads the gateway's real 401 (text/html `Unauthorized`) as a connection problem", async () => {
+		respondText(401, 'Unauthorized', 'text/html');
+		const error = await failure(create());
+		expect(error.message).toBe('Rebrandly 401: Unauthorized');
+		expect(errorHandlers.AUTH_ERROR.match(error)).toBe(true);
+	});
+
+	it('sends `destination` and `title` on every links.update, and refuses one without them (#3)', async () => {
+		respond([200, LINK]);
+		await createRebrandlyOperation('links.update')(context(), {
+			link_id: 'abc123def456',
+			destination: 'https://contoso.com/summer',
+			title: 'Summer sale',
+		});
+		expect(sent[0]?.method).toBe('POST');
+		expect(sent[0]?.url.pathname).toBe('/v1/links/abc123def456');
+		expect(bodyOf(sent[0])).toEqual({
+			destination: 'https://contoso.com/summer',
+			title: 'Summer sale',
+		});
+		await expect(
+			createRebrandlyOperation('links.update')(context(), {
+				link_id: 'abc123def456',
+				title: 'Only a title',
+			} as never),
+		).rejects.toThrow(/Invalid input for rebrandly links.update: destination:/);
+		expect(sent).toHaveLength(1);
+		expect(rebrandlyEndpointMeta['links.update'].description).toMatch(
+			/read the link with links.get first/,
+		);
+	});
+
+	it('takes `period`, or `start_date` with `end_date`, for analytics.query (#4, Y47)', async () => {
+		const query = createRebrandlyOperation('analytics.query');
+		for (const [input, reason] of [
+			[{ metrics: ['clicks'] }, 'period: `period` is required unless'],
+			[
+				{ metrics: ['clicks'], start_date: '2026-11-01' },
+				'end_date: `start_date` and `end_date` go together',
+			],
+			[
+				{
+					metrics: ['clicks'],
+					period: 'last_7_days',
+					start_date: '2026-11-01',
+					end_date: '2026-11-30',
+				},
+				'period: send `period` or `start_date` with `end_date`, not both',
+			],
+		] as const) {
+			await expect(query(context(), input as never)).rejects.toThrow(reason);
+		}
+		expect(sent).toHaveLength(0);
+		respond([200, ANALYTICS]);
+		await query(context(), {
+			metrics: ['clicks'],
+			start_date: '2026-11-01',
+			end_date: '2026-11-30',
+		});
+		expect(sent[0]?.url.searchParams.get('start_date')).toBe('2026-11-01');
+		expect(sent[0]?.url.searchParams.has('period')).toBe(false);
+	});
+
+	it('searches by status and part of the link, comma-joined as the guide shows (#6)', async () => {
+		respond([200, []]);
+		await createRebrandlyOperation('links.search')(context(), {
+			term: 'video',
+			status: ['active', 'trashed'],
+			searchBy: ['destination', 'slashtag'],
+		});
+		expect(sent[0]?.url.searchParams.get('status')).toBe('active,trashed');
+		expect(sent[0]?.url.searchParams.get('searchBy')).toBe(
+			'destination,slashtag',
+		);
+		expect(rebrandlyEndpointMeta['links.search'].description).toMatch(
+			/API-key connection may get 401/,
+		);
+	});
+
+	it('lists links created between two dates (#9)', async () => {
+		respond([200, []]);
+		await createRebrandlyOperation('links.list')(context(), {
+			dateFrom: '2026-11-01',
+			dateTo: '2026-11-30',
+		});
+		expect(sent[0]?.url.searchParams.get('dateFrom')).toBe('2026-11-01');
+		expect(sent[0]?.url.searchParams.get('dateTo')).toBe('2026-11-30');
+	});
+
+	it('refuses `password` and `tags` on bulk links, and caps an upsert at 25 links (#7)', async () => {
+		await expect(
+			createRebrandlyOperation('links.bulkCreate')(context(), {
+				links: [{ destination: 'https://contoso.com', password: 'hunter22' }],
+			} as never),
+		).rejects.toThrow(/Invalid input for rebrandly links.bulkCreate/);
+		await expect(
+			createRebrandlyOperation('links.bulkUpsert')(context(), {
+				links: Array.from({ length: 26 }, (_, i) => ({
+					destination: `https://contoso.com/${i}`,
+				})),
+			}),
+		).rejects.toThrow(/Invalid input for rebrandly links.bulkUpsert/);
+		expect(sent).toHaveLength(0);
+		expect(rebrandlyEndpointMeta['links.bulkCreate'].description).toMatch(
+			/drops `password` and `tags`/,
+		);
+	});
+
+	it('returns a write Rebrandly accepted with an undocumented answer as done; a read still fails (Y90)', async () => {
+		respondText(200, '<!doctype html><p>Saved</p>', 'text/html');
+		await expect(
+			createRebrandlyOperation('tags.create')(context(), {
+				name: 'Newsletter',
+				color: '#1f68f9',
+			}),
+		).resolves.toMatchObject({
+			done: true,
+			note: expect.stringContaining(
+				"Rebrandly accepted tags.create (2xx), but it answered with an HTML page, not JSON. It has happened: don't send it again.",
+			),
+		});
+		jest.restoreAllMocks();
+		respond([200, ['not', 'a', 'tag']]);
+		await expect(
+			createRebrandlyOperation('tags.create')(context(), {
+				name: 'Newsletter',
+				color: '#1f68f9',
+			}),
+		).resolves.toMatchObject({
+			done: true,
+			note: expect.stringContaining('did not match the documented schema'),
+			answer: ['not', 'a', 'tag'],
+		});
+		jest.restoreAllMocks();
+		respondText(200, '<html>login</html>', 'text/html');
+		await expect(
+			createRebrandlyOperation('tags.list')(context(), {}),
+		).rejects.toThrow(
+			'Rebrandly tags.list answered with an HTML page, not JSON',
+		);
+		jest.restoreAllMocks();
+		respondText(200, '<html>login</html>', 'text/html');
+		await expect(
+			createRebrandlyOperation('links.searchByBody')(context(), {
+				term: 'sale',
+			}),
+		).rejects.toThrow(/answered with an HTML page/);
+	});
+
+	it('rates the workspace-wide traffic settings and the Open Graph pair destructive, and the tag pair write (#2, #8, #11)', () => {
+		for (const id of [
+			'workspaces.updateConversionTracking',
+			'workspaces.update',
+			'links.setOpenGraph',
+			'links.deleteOpenGraph',
+		] as const) {
+			expect([id, rebrandlyEndpointMeta[id].riskLevel]).toEqual([
+				id,
+				'destructive',
+			]);
+		}
+		for (const id of ['links.addTag', 'links.removeTag'] as const) {
+			expect([id, rebrandlyEndpointMeta[id].riskLevel]).toEqual([id, 'write']);
+		}
+		expect(
+			rebrandlyEndpointMeta['workspaces.updateConversionTracking'].description,
+		).toMatch(/adds `rbly_click_id` to the destination URL of every link/);
+		expect(rebrandlyEndpointMeta['workspaces.update'].description).toMatch(
+			/default link lifetime/,
+		);
+		expect(rebrandlyEndpointMeta['workspaces.delete'].description).toMatch(
+			/`trash=true` moves it to the trash \(a soft delete\)/,
+		);
+	});
+
+	it('joins wrapped lines of a description without inserting periods (#10)', () => {
+		const text = rebrandlyEndpointMeta['analytics.query'].description;
+		expect(text).toContain('Fields and limits can change while it is in beta');
+		expect(text).not.toMatch(
+			/limits\. can|See\. Migrate|account-wide\. numbers|,\./,
+		);
+		expect(rebrandlyEndpointMeta['domains.unshare'].description).toContain(
+			'will no longer be available for creating links',
+		);
+	});
+
+	it("keeps Rebrandly's support address and a plain number sent in the reason (Y97, Y98)", async () => {
+		respond([
+			403,
+			{
+				property: 'attributionWindow',
+				message:
+					'An attribution window of 45 days needs a paid plan: write to support@rebrandly.com or see https://support.rebrandly.com',
+				code: 'LimitExceeded',
+			},
+		]);
+		const error = await failure(
+			createRebrandlyOperation('workspaces.updateConversionTracking')(
+				context(),
+				{
+					workspace_id: 'support',
+					enabled: true,
+					attributionWindow: 45,
+				},
+			),
+		);
+		expect(error.message).toBe(
+			'Rebrandly 403: attributionWindow: An attribution window of 45 days needs a paid plan: write to support@rebrandly.com or see https://support.rebrandly.com [LimitExceeded]',
+		);
 	});
 });

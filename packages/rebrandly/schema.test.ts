@@ -145,7 +145,7 @@ describe('schemas', () => {
 });
 
 describe('risk levels (R8)', () => {
-	it('marks every DELETE destructive except the two that clear a workspace TTL setting', () => {
+	it('marks every DELETE destructive except the TTL clears and removing a tag', () => {
 		const deletes = rebrandlyOperations.filter((o) => o.method === 'DELETE');
 		expect(deletes.length).toBeGreaterThan(0);
 		const wrong = deletes
@@ -157,6 +157,7 @@ describe('risk levels (R8)', () => {
 			.map((o) => o.id);
 		expect(wrong.sort()).toEqual([
 			'accountWorkspaces.removeTtl',
+			'links.removeTag',
 			'workspaces.removeTtl',
 		]);
 	});

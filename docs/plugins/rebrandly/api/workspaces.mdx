@@ -143,7 +143,7 @@ Create a new workspace. Feature Flags: `links.expiration`: Required if expiratio
 **Risk:** `write`
 
 ```ts
-await corsair.rebrandly.api.workspaces.create({ name: 'Spring sale' });
+await corsair.rebrandly.api.workspaces.create({ name: 'Marketing team' });
 ```
 
 **Input**
@@ -231,12 +231,12 @@ await corsair.rebrandly.api.workspaces.create({ name: 'Spring sale' });
 
 `workspaces.delete`
 
-Delete workspace (if owner) or leave workspace (if non-owner). Behavior: If owner: Deletes entire workspace (soft delete if `trash=true`); If non-owner: Detaches user as teammate from workspace. For the owner it deletes the workspace and its links (to the trash with `trash=true`); for a teammate it leaves the workspace.
+Delete workspace (if owner) or leave workspace (if non-owner). Behavior: If owner: Deletes entire workspace (soft delete if `trash=true`); If non-owner: Detaches user as teammate from workspace. For the owner it deletes the workspace and its links: `trash=true` moves it to the trash (a soft delete); without it the delete is permanent. For a teammate it leaves the workspace.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.rebrandly.api.workspaces.delete({ workspace_id: 'd88bfe5fgd14b2ghb44538b9aekpw89' });
+await corsair.rebrandly.api.workspaces.delete({ workspace_id: 'd88bfe5fgd14b2ghb44538b9aekpw89', trash: true });
 ```
 
 **Input**
@@ -335,7 +335,7 @@ await corsair.rebrandly.api.workspaces.get({ workspace_id: 'd88bfe5fgd14b2ghb445
 
 `workspaces.getConversionTracking`
 
-Get conversion tracking configuration for a workspace. Requires Feature: `extra.conversion_tracking`. Returns the current conversion tracking settings. If conversion tracking. has not been configured for this workspace, returns the default disabled state.
+Get conversion tracking configuration for a workspace. Requires Feature: `extra.conversion_tracking`. Returns the current conversion tracking settings. If conversion tracking has not been configured for this workspace, returns the default disabled state.
 
 **Risk:** `read`
 
@@ -499,7 +499,11 @@ Send invites to multiple users for a workspace. Limits: 100 invites per day. Ema
 **Risk:** `destructive`
 
 ```ts
-await corsair.rebrandly.api.workspaces.invite({ workspace_id: 'd88bfe5fgd14b2ghb44538b9aekpw89' });
+await corsair.rebrandly.api.workspaces.invite({
+	workspace_id: 'd88bfe5fgd14b2ghb44538b9aekpw89',
+	emails: ['jane.doe@contoso.com'],
+	role: 'user',
+});
 ```
 
 **Input**
@@ -787,7 +791,7 @@ Add a new teammate to workspace or update existing teammate's role. Blocked by: 
 **Risk:** `destructive`
 
 ```ts
-await corsair.rebrandly.api.workspaces.setTeammate({ workspace_id: 'd88bfe5fgd14b2ghb44538b9aekpw89', teammate_id: 'wf09bfww4eb9jkw2844555e1ce9af4f2' });
+await corsair.rebrandly.api.workspaces.setTeammate({ workspace_id: 'd88bfe5fgd14b2ghb44538b9aekpw89', teammate_id: 'wf09bfww4eb9jkw2844555e1ce9af4f2', role: 'viewer' });
 ```
 
 **Input**
@@ -861,12 +865,12 @@ await corsair.rebrandly.api.workspaces.unshareDomain({ workspace_id: 'd88bfe5fgd
 
 `workspaces.update`
 
-Update workspace details. Blocked by: Workspace revoked.
+Update workspace details. Blocked by: Workspace revoked. `expiration.ttl` (seconds) sets the workspace's default link lifetime: links created in it from then on, by anyone, stop redirecting after that time (workspaces.removeTtl clears it).
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
-await corsair.rebrandly.api.workspaces.update({ workspace_id: 'd88bfe5fgd14b2ghb44538b9aekpw89', name: 'Spring sale' });
+await corsair.rebrandly.api.workspaces.update({ workspace_id: 'd88bfe5fgd14b2ghb44538b9aekpw89', name: 'Growth team' });
 ```
 
 **Input**
@@ -954,9 +958,9 @@ await corsair.rebrandly.api.workspaces.update({ workspace_id: 'd88bfe5fgd14b2ghb
 
 `workspaces.updateConversionTracking`
 
-Enable or disable conversion tracking and configure the attribution window for a workspace. Requires Feature: `extra.conversion_tracking`. Behavior: When `enabled=true`: Activates conversion tracking. If `attributionWindow` is not provided,. defaults to 30 days; When `enabled=false`: Disables conversion tracking. The `attributionWindow` is preserved. (from body if provided, otherwise from the previous DB value, otherwise `null`).
+Enable or disable conversion tracking and configure the attribution window for a workspace. Requires Feature: `extra.conversion_tracking`. Behavior: When `enabled=true`: Activates conversion tracking. If `attributionWindow` is not provided, defaults to 30 days; When `enabled=false`: Disables conversion tracking. The `attributionWindow` is preserved (from body if provided, otherwise from the previous DB value, otherwise `null`). Turning it on adds `rbly_click_id` to the destination URL of every link in the workspace on each click; turning it off stops conversion attribution for all of them.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.rebrandly.api.workspaces.updateConversionTracking({ workspace_id: 'd88bfe5fgd14b2ghb44538b9aekpw89', enabled: true });

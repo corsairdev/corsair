@@ -44,7 +44,12 @@ Attach an app to a link. Requires: `links.apps` feature flag. Opens the app (its
 **Risk:** `destructive`
 
 ```ts
-await corsair.rebrandly.api.links.attachApp({ link_id: 'a1ec86bf91bfe763ad02f602259ea0a9', app_id: 'a97f5a5bcd6d4eafcb3cdb1e6f7a8b9c' });
+await corsair.rebrandly.api.links.attachApp({
+	link_id: 'a1ec86bf91bfe763ad02f602259ea0a9',
+	app_id: 'a97f5a5bcd6d4eafcb3cdb1e6f7a8b9c',
+	path: 'products/42',
+	fallback: true,
+});
 ```
 
 **Input**
@@ -95,13 +100,13 @@ await corsair.rebrandly.api.links.attachScript({ link_id: 'a1ec86bf91bfe763ad02f
 
 `links.bulkCreate`
 
-Create multiple links in a single request. Feature: `links.bulk`; Workspace type: Extended only. Blocked by: Revoked workspace. Limits: Up to 10 links per request (configurable).
+Create multiple links in a single request. Feature: `links.bulk`; Workspace type: Extended only. Blocked by: Revoked workspace. Limits: Up to 10 links per request (configurable). Rebrandly drops `password` and `tags` on these links (High-volume API link limitations: a password would leave the link public), so they aren't taken here; `title` and `description` are accepted but not kept.
 
 **Risk:** `write`
 
 ```ts
 await corsair.rebrandly.api.links.bulkCreate({
-	links: [{ destination: 'https://contoso.com/page' }],
+	links: [{ destination: 'https://www.contoso.com/spring-sale' }],
 });
 ```
 
@@ -126,14 +131,10 @@ await corsair.rebrandly.api.links.bulkCreate({
   },
   title?: string,
   description?: string,
-  tags?: {
-    id?: string
-  }[],
   scripts?: {
     id?: string
   }[],
   ttl?: number,
-  password?: string,
   https?: boolean
 }[]
 ```
@@ -190,13 +191,13 @@ await corsair.rebrandly.api.links.bulkCreate({
 
 `links.bulkUpsert`
 
-Create or update multiple links (same as POST). Feature: `links.bulk`; Workspace type: Extended only. Blocked by: Revoked workspace. Updates links that already exist (matched by domain and slashtag), changing where their visitors go.
+Create or update multiple links (same as POST). Feature: `links.bulk`; Workspace type: Extended only. Blocked by: Revoked workspace. Updates links that already exist (matched by domain and slashtag), changing where their visitors go. Rebrandly drops `password` and `tags` on these links (High-volume API link limitations: a password would leave the link public), so they aren't taken here; `title` and `description` are accepted but not kept. Up to 25 links a request (the Extended workspace default; Rebrandly can change it).
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.rebrandly.api.links.bulkUpsert({
-	links: [{ destination: 'https://contoso.com/page' }],
+	links: [{ destination: 'https://www.contoso.com/spring-sale' }],
 });
 ```
 
@@ -221,14 +222,10 @@ await corsair.rebrandly.api.links.bulkUpsert({
   },
   title?: string,
   description?: string,
-  tags?: {
-    id?: string
-  }[],
   scripts?: {
     id?: string
   }[],
   ttl?: number,
-  password?: string,
   https?: boolean
 }[]
 ```
@@ -379,7 +376,7 @@ await corsair.rebrandly.api.links.countScripts({ link_id: 'a1ec86bf91bfe763ad02f
 
 `links.countSearch`
 
-Get count of links matching search criteria without returning the links.
+Get count of links matching search criteria without returning the links. Rebrandly's Troubleshooting page says this route takes an OAuth token (Bearer), not the `apikey` header, so an API-key connection may get 401 here: use search.query or the links.list filters instead.
 
 **Risk:** `read`
 
@@ -392,7 +389,9 @@ await corsair.rebrandly.api.links.countSearch({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `workspace` | `string` | No | Workspace public ID |
-| `term` | `string` | No | Search term to count matches |
+| `term` | `string` | No | Search term, at least 2 characters (matches destination, slashtag and title) |
+| `status` | `(active \| trashed)[]` | No | Only links with these statuses (`active`, `trashed`), sent comma-joined |
+| `searchBy` | `(destination \| slashtag)[]` | No | Which part of the link the term is matched against (`destination`, `slashtag`), sent comma-joined |
 
 
 
@@ -415,7 +414,7 @@ Get count of links matching search criteria via POST body.
 **Risk:** `read`
 
 ```ts
-await corsair.rebrandly.api.links.countSearchByBody({});
+await corsair.rebrandly.api.links.countSearchByBody({ term: 'sale' });
 ```
 
 **Input**
@@ -477,7 +476,7 @@ Creates a new branded short link in the specified workspace; Requires `Workspace
 **Risk:** `write`
 
 ```ts
-await corsair.rebrandly.api.links.create({ destination: 'https://contoso.com/long/path/to/resource' });
+await corsair.rebrandly.api.links.create({ destination: 'https://www.contoso.com/spring-sale' });
 ```
 
 **Input**
@@ -891,6 +890,8 @@ await corsair.rebrandly.api.links.list({});
 | `creator.id` | `string` | No | Filter by creator account ID |
 | `favourite` | `boolean` | No | Filter by favourite status |
 | `status.active` | `boolean` | No | Filter by active status |
+| `dateFrom` | `string` | No | Only links created on or after this date (YYYY-MM-DD) |
+| `dateTo` | `string` | No | Only links created on or before this date (YYYY-MM-DD) |
 
 
 
@@ -1082,7 +1083,7 @@ await corsair.rebrandly.api.links.listTags({ link_id: 'a1ec86bf91bfe763ad02f6022
 
 Remove a tag assignment from a link. Blocked by: Link deleted (status=3); Revoked workspace.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.rebrandly.api.links.removeTag({ link_id: 'a1ec86bf91bfe763ad02f602259ea0a9', tag_id: 'b42a0b0c8d1e4f5a9c3e7d6f1a2b3c4d' });
@@ -1107,7 +1108,7 @@ await corsair.rebrandly.api.links.removeTag({ link_id: 'a1ec86bf91bfe763ad02f602
 
 `links.search`
 
-Search for links with advanced filtering by term, domain, tag, and more.
+Search for links with advanced filtering by term, domain, tag, and more. Rebrandly's Troubleshooting page says this route takes an OAuth token (Bearer), not the `apikey` header, so an API-key connection may get 401 here: use search.query or the links.list filters instead.
 
 **Risk:** `read`
 
@@ -1120,11 +1121,13 @@ await corsair.rebrandly.api.links.search({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `workspace` | `string` | No | Workspace public ID |
-| `term` | `string` | No | Search term (matches destination, slashtag, title) |
+| `term` | `string` | No | Search term, at least 2 characters (matches destination, slashtag and title) |
 | `domain.id` | `string` | No | Filter by domain ID |
 | `tag.id` | `string` | No | Filter by tag ID |
 | `limit` | `number` | No | Maximum number of results (default 25, max 25) |
 | `last` | `string` | No | Cursor for pagination (last item ID from previous page) |
+| `status` | `(active \| trashed)[]` | No | Only links with these statuses (`active`, `trashed`), sent comma-joined |
+| `searchBy` | `(destination \| slashtag)[]` | No | Which part of the link the term is matched against (`destination`, `slashtag`), sent comma-joined |
 
 
 
@@ -1175,7 +1178,7 @@ Search for links with advanced filtering via POST body. Useful when filter param
 **Risk:** `read`
 
 ```ts
-await corsair.rebrandly.api.links.searchByBody({});
+await corsair.rebrandly.api.links.searchByBody({ term: 'sale', limit: 10 });
 ```
 
 **Input**
@@ -1253,12 +1256,17 @@ await corsair.rebrandly.api.links.searchByBody({});
 
 `links.setOpenGraph`
 
-Set custom OpenGraph metadata for a link to control social media previews. Feature: `links.opengraph`. Blocked by: Link deleted (status=3); Revoked workspace; Revoked domain. Workspace Type: Classic or Gallery workspaces only.
+Set custom OpenGraph metadata for a link to control social media previews. Feature: `links.opengraph`. Blocked by: Link deleted (status=3); Revoked workspace; Revoked domain. Workspace Type: Classic or Gallery workspaces only. Replaces the preview (title, description, image) every share of the live link shows.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
-await corsair.rebrandly.api.links.setOpenGraph({ link_id: 'a1ec86bf91bfe763ad02f602259ea0a9' });
+await corsair.rebrandly.api.links.setOpenGraph({
+	link_id: 'a1ec86bf91bfe763ad02f602259ea0a9',
+	title: 'Summer sale: 30% off',
+	description: 'Our summer collection, this week only.',
+	image: 'https://www.contoso.com/images/summer-sale.png',
+});
 ```
 
 **Input**
@@ -1298,7 +1306,7 @@ Mark or unmark a link as favourite for quick access. Blocked by: Link deleted (s
 **Risk:** `write`
 
 ```ts
-await corsair.rebrandly.api.links.toggleFavourite({ link_id: 'a1ec86bf91bfe763ad02f602259ea0a9' });
+await corsair.rebrandly.api.links.toggleFavourite({ link_id: 'a1ec86bf91bfe763ad02f602259ea0a9', favourite: true });
 ```
 
 **Input**
@@ -1363,12 +1371,12 @@ await corsair.rebrandly.api.links.toggleFavourite({ link_id: 'a1ec86bf91bfe763ad
 
 `links.update`
 
-Update link properties. Blocked by: Link with status=3 (deleted); Revoked workspace; Revoked domain (if changing domain); Link type change (cannot change link types). A new `destination` sends every visitor of the live link somewhere else.
+Update link properties. Blocked by: Link with status=3 (deleted); Revoked workspace; Revoked domain (if changing domain); Link type change (cannot change link types). `destination` and `title` are both required and both set as sent, as Rebrandly's guide and SDK send them: read the link with links.get first and pass the current value of a field you keep. A new `destination` sends every visitor of the live link somewhere else.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.rebrandly.api.links.update({ link_id: 'a1ec86bf91bfe763ad02f602259ea0a9' });
+await corsair.rebrandly.api.links.update({ link_id: 'a1ec86bf91bfe763ad02f602259ea0a9', destination: 'https://www.contoso.com/summer-sale', title: 'Summer sale landing page' });
 ```
 
 **Input**
@@ -1377,9 +1385,9 @@ await corsair.rebrandly.api.links.update({ link_id: 'a1ec86bf91bfe763ad02f602259
 |------|------|----------|-------------|
 | `workspace` | `string` | No | Workspace public ID |
 | `link_id` | `string` | Yes | Link public ID |
-| `destination` | `string` | No | New destination URL |
+| `destination` | `string` | Yes | New destination URL |
 | `slashtag` | `string` | No | New slashtag (must be unique for domain) |
-| `title` | `string` | No | Link title for display |
+| `title` | `string` | Yes | Link title for display |
 | `description` | `string` | No | Link notes/description |
 | `favourite` | `boolean` | No | Mark as favourite |
 

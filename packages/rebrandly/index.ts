@@ -41,8 +41,10 @@ export type RebrandlyPluginOptions = {
 	/**
 	 * The secret your Clickstream deliveries carry in `X-Webhook-Secret` (or
 	 * `Authorization: Bearer`), for the default tenant: a list, or one string
-	 * with the secrets separated by commas or spaces. Other tenants store
-	 * theirs as their account's `webhook_signature`, in the same form.
+	 * with the secrets separated by commas or new lines (never spaces). Each is
+	 * at least 16 characters; a `Bearer ` prefix is not part of it. Other
+	 * tenants store theirs as their account's `webhook_signature`, in the same
+	 * form.
 	 */
 	webhookSecret?: string | readonly string[];
 	hooks?: InternalRebrandlyPlugin['hooks'];

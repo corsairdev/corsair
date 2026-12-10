@@ -24,7 +24,14 @@ import type { RebrandlyContext } from '../index';
 // - Rebrandly signs nothing. Its documented check is the authentication
 //   header you choose: give Rebrandly `X-Webhook-Secret: <secret>` (or
 //   `Authorization: Bearer <secret>`) and store the same secret here. The
-//   plugin compares it in constant time with the tenant's stored secrets (X60).
+//   plugin compares it whole, in constant time, with the tenant's stored
+//   secrets (X60/Y90): stored secrets are split on commas and new lines only,
+//   a `Bearer ` prefix on either side is not part of the secret, and a secret
+//   under 16 characters is never used, so a header carrying only `Bearer`
+//   matches nothing.
+// - a click that isn't one (no timestamp or link id) is reported in
+//   `unhandled` with its index; the valid clicks of the same delivery still
+//   come through (Y93).
 // - the body's `key` is not documented; it is named like a credential, so it
 //   never reaches the result.
 // - a delivery reaches a tenant through `?tenantId=` on the endpoint URL, or,
@@ -107,9 +114,19 @@ export const RebrandlyClickSchema = z.looseObject({
 	route,
 });
 
-/** A Clickstream delivery: the clicks (`data`), without the undocumented `key`. */
+/** An entry of a delivery's `data` that isn't a click as documented. */
+export const RebrandlyUnhandledClickSchema = z.object({
+	index: z.number().int().nonnegative(),
+	reason: z.literal('click not as documented'),
+});
+
+/**
+ * A Clickstream delivery: the clicks (`data`), without the undocumented
+ * `key`, and the entries that aren't clicks (`unhandled`, by index).
+ */
 export const RebrandlyClickstreamSchema = z.object({
-	data: z.array(RebrandlyClickSchema).min(1),
+	data: z.array(RebrandlyClickSchema),
+	unhandled: z.array(RebrandlyUnhandledClickSchema).optional(),
 });
 
 /** The body as JSON: parsed already, or the raw text of one. */
@@ -138,24 +155,49 @@ function isClick(value: unknown): boolean {
 	);
 }
 
-/** The clicks of a Clickstream body, or undefined when it is not one. */
+/**
+ * The entries of a Clickstream body (`data`), or undefined when it is not
+ * one: a delivery is a non-empty `data` list with at least one click. One
+ * entry without a timestamp or link id never drops the rest (Y93).
+ */
 // `unknown` because the value is an untrusted delivery body.
-function clicksOf(value: unknown): unknown[] | undefined {
+function entriesOf(value: unknown): unknown[] | undefined {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
 		return undefined;
 	}
 	const data = (value as Record<string, unknown>).data;
-	return Array.isArray(data) && data.length > 0 && data.every(isClick)
-		? data
-		: undefined;
+	return Array.isArray(data) && data.some(isClick) ? data : undefined;
 }
 
-/** The secrets a tenant stored: one string, separated by commas or spaces. */
+/** The clicks of a Clickstream body, or undefined when it is not one. */
+// `unknown` because the value is an untrusted delivery body.
+function clicksOf(value: unknown): unknown[] | undefined {
+	return entriesOf(value)?.filter(isClick);
+}
+
+/** A stored secret shorter than this is never used (review 5 #1). */
+export const REBRANDLY_MIN_SECRET_LENGTH = 16;
+
+/** `Bearer` and the spaces after it, at the start of a value. */
+const BEARER = /^bearer(?:\s+|$)/i;
+
+/** A value without a leading `Bearer ` (the scheme is never the secret). */
+function withoutScheme(value: string): string {
+	const scheme = BEARER.exec(value);
+	return (scheme ? value.slice(scheme[0].length) : value).trim();
+}
+
+/**
+ * The secrets a tenant stored: one string, separated by commas or new lines
+ * (never spaces: a secret may contain one). A stored header value
+ * (`Bearer <secret>`) counts as the secret alone, and a secret under 16
+ * characters is never used.
+ */
 export function secretsOf(stored: string | undefined): string[] {
 	return (stored ?? '')
-		.split(/[\s,]+/)
-		.map((secret) => secret.trim())
-		.filter((secret) => secret.length > 0);
+		.split(/[,\r\n]+/)
+		.map((secret) => withoutScheme(secret.trim()))
+		.filter((secret) => secret.length >= REBRANDLY_MIN_SECRET_LENGTH);
 }
 
 /** A header by name, whatever case the caller's object uses. */
@@ -170,17 +212,19 @@ function headerValue(
 	return Array.isArray(value) ? value[0] : value;
 }
 
-/** The secret a delivery carries: `X-Webhook-Secret`, else `Authorization` (Bearer or bare). */
+/**
+ * The secret a delivery carries: `X-Webhook-Secret`, else `Authorization`
+ * (Bearer or bare), without a `Bearer ` prefix. A header that is only the
+ * scheme carries no secret.
+ */
 export function rebrandlySecretOf(
 	headers: WebhookRequest<unknown>['headers'],
 ): string | undefined {
-	const direct = headerValue(headers, REBRANDLY_WEBHOOK_SECRET_HEADER)?.trim();
-	if (direct) return direct;
-	const header = headerValue(headers, 'authorization')?.trim();
-	if (!header) return undefined;
-	// A prefix check, not a `\s+(.+)$` regex, which backtracks on long runs of spaces.
-	const bearer = /^bearer\s/i.test(header.slice(0, 7));
-	return (bearer ? header.slice(7).trim() : header) || undefined;
+	for (const name of [REBRANDLY_WEBHOOK_SECRET_HEADER, 'authorization']) {
+		const value = headerValue(headers, name)?.trim();
+		if (value) return withoutScheme(value) || undefined;
+	}
+	return undefined;
 }
 
 /**
@@ -220,7 +264,7 @@ const stream: CorsairWebhook<
 	z.output<typeof RebrandlyClickstreamSchema>
 > = {
 	// The body alone: Hub keeps it whole for retries (X49).
-	match: (request) => clicksOf(bodyOf(request.body)) !== undefined,
+	match: (request) => entriesOf(bodyOf(request.body)) !== undefined,
 	handler: async (ctx, request) => {
 		// Hub checked the delivery before passing it on (hubVerified).
 		if (
@@ -230,17 +274,27 @@ const stream: CorsairWebhook<
 			return REFUSED;
 		}
 		const body = bodyOf(request.payload) ?? bodyOf(request.rawBody);
-		const parsed = RebrandlyClickstreamSchema.safeParse({
-			data: clicksOf(body),
-		});
-		if (!parsed.success) {
+		const entries = entriesOf(body);
+		if (!entries) {
 			return {
 				success: false,
 				statusCode: 400,
 				error: 'Invalid Rebrandly Clickstream delivery',
 			};
 		}
-		return { success: true, data: parsed.data };
+		// Each click is parsed on its own: one entry that isn't a click goes to
+		// `unhandled`, and the delivery still answers 2xx with the rest (Y93).
+		const data: z.output<typeof RebrandlyClickSchema>[] = [];
+		const unhandled: z.output<typeof RebrandlyUnhandledClickSchema>[] = [];
+		entries.forEach((entry, index) => {
+			const click = RebrandlyClickSchema.safeParse(entry);
+			if (click.success) data.push(click.data);
+			else unhandled.push({ index, reason: 'click not as documented' });
+		});
+		return {
+			success: true,
+			data: unhandled.length > 0 ? { data, unhandled } : { data },
+		};
 	},
 };
 
@@ -253,7 +307,7 @@ export const rebrandlyWebhooksNested = {
 export const rebrandlyWebhookSchemas = {
 	'clicks.stream': {
 		description:
-			'Clickstream: clicks on your Rebrandly links, sent in near real time as `data` (timestamp, client language, country, browser, OS, device, bot or human, session, referrer, and the link: id, slashtag, creator, workspace, domain, destination). Rebrandly sets it up on request (Clickstream must be on the account); give it this URL and the header `X-Webhook-Secret: <secret>`. The plugin refuses a delivery whose header matches none of the secrets stored for the tenant. Works with processWebhook in your own app; Hub delivery needs Hub support.',
+			'Clickstream: clicks on your Rebrandly links, sent in near real time as `data` (timestamp, client language, country, browser, OS, device, bot or human, session, referrer, and the link: id, slashtag, creator, workspace, domain, destination). Rebrandly sets it up on request (Clickstream must be on the account); give it this URL and the header `X-Webhook-Secret: <secret>` (at least 16 characters). The plugin refuses a delivery whose header matches none of the secrets stored for the tenant, compared whole. An entry that is not a click as documented comes back in `unhandled` (its index); the other clicks still come through. Works with processWebhook in your own app; Hub delivery needs Hub support.',
 		payload: RebrandlyClickstreamSchema,
 		response: RebrandlyClickstreamSchema,
 	},
@@ -267,7 +321,7 @@ export const rebrandlyWebhookSchemas = {
  * skips it.
  */
 export function matchRebrandlyWebhook(request: RawWebhookRequest): boolean {
-	return clicksOf(bodyOf(request.body)) !== undefined;
+	return entriesOf(bodyOf(request.body)) !== undefined;
 }
 
 /** The account field deliveries route by: the Rebrandly workspace id. */

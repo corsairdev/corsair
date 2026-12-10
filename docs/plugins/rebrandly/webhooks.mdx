@@ -51,13 +51,14 @@ export async function POST(request: Request) {
 
 `clicks.stream`
 
-Clickstream: clicks on your Rebrandly links, sent in near real time as `data` (timestamp, client language, country, browser, OS, device, bot or human, session, referrer, and the link: id, slashtag, creator, workspace, domain, destination). Rebrandly sets it up on request (Clickstream must be on the account); give it this URL and the header `X-Webhook-Secret: <secret>`. The plugin refuses a delivery whose header matches none of the secrets stored for the tenant. Works with processWebhook in your own app; Hub delivery needs Hub support.
+Clickstream: clicks on your Rebrandly links, sent in near real time as `data` (timestamp, client language, country, browser, OS, device, bot or human, session, referrer, and the link: id, slashtag, creator, workspace, domain, destination). Rebrandly sets it up on request (Clickstream must be on the account); give it this URL and the header `X-Webhook-Secret: <secret>` (at least 16 characters). The plugin refuses a delivery whose header matches none of the secrets stored for the tenant, compared whole. An entry that is not a click as documented comes back in `unhandled` (its index); the other clicks still come through. Works with processWebhook in your own app; Hub delivery needs Hub support.
 
 **Payload**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `data` | `object[]` | Yes | — |
+| `unhandled` | `object[]` | No | — |
 
 <AccordionGroup>
 <Accordion title="data full type">
@@ -119,6 +120,16 @@ Clickstream: clicks on your Rebrandly links, sent in near real time as `data` (t
       path?: string | null
     } | null
   }
+}[]
+```
+</Accordion>
+
+<Accordion title="unhandled full type">
+
+```text
+{
+  index: number,
+  reason: click not as documented
 }[]
 ```
 </Accordion>
@@ -187,6 +198,10 @@ Clickstream: clicks on your Rebrandly links, sent in near real time as `data` (t
         path?: string | null
       } | null
     }
+  }[],
+  unhandled?: {
+    index: number,
+    reason: click not as documented
   }[]
 }
 ```
