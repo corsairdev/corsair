@@ -4,7 +4,6 @@ import { ApiError } from 'corsair/http';
 import { asErrorRecord, redactProviderText } from './error-detail';
 
 const BASE_URL = 'https://api.coresignal.com';
-const MAX_RETRY_WAIT_MS = 60_000;
 
 export async function tryGetStoredKey(
 	getter: () => Promise<string | null | undefined>,
@@ -47,7 +46,7 @@ function providerDetail(
 	sent: Record<string, unknown>,
 ) {
 	const { detail, message: gatewayMessage, request_id } = asErrorRecord(data);
-	const scrub = redactProviderText(key, sent);
+	const scrub = redactProviderText(key, sent, 'coresignal.com');
 	const metadata =
 		typeof request_id === 'string' ? { request_id: scrub(request_id) } : {};
 	if (typeof detail === 'string') {
@@ -108,6 +107,8 @@ export async function sendCoresignal(
 		body = JSON.stringify(payload);
 	}
 
+	let retryWaitRemaining = 60_000;
+
 	for (let attempt = 0; ; attempt++) {
 		const response = await fetch(url, {
 			method: options.method,
@@ -127,8 +128,9 @@ export async function sendCoresignal(
 				options.read &&
 				retryAfter !== undefined &&
 				attempt === 0);
-		if (canRetry && wait <= MAX_RETRY_WAIT_MS) {
+		if (canRetry && wait <= retryWaitRemaining) {
 			await response.body?.cancel().catch(() => undefined);
+			retryWaitRemaining -= wait;
 			await delay(wait);
 			continue;
 		}

@@ -422,7 +422,7 @@ it('decodes the documented semantic results and metadata alongside the cursor', 
 	const mock = jest.spyOn(globalThis, 'fetch').mockImplementationOnce(
 		mockWire(
 			'POST',
-			'https://api.coresignal.com/cdapi/v2/employee_multi_source/semantic_search/es_dsl?threshold=0.9',
+			'https://api.coresignal.com/cdapi/v2/employee_multi_source/semantic_search/es_dsl?items_per_page=1000&threshold=0.9&boost=0.1',
 			Response.json(data, {
 				headers: { 'x-next-page-after': '2025-06-01,10002' },
 			}),
@@ -635,4 +635,52 @@ it('rejects an unknown JSON field with the allowed keys and without echoing the 
 		} as never),
 	).rejects.toThrow('this operation takes subscription_id, add, remove');
 	expect(mock).not.toHaveBeenCalled();
+});
+
+it('retains DSL field names and paths in vendor validation errors', async () => {
+	const query = {
+		query_string: {
+			query: 'Synthetic expression',
+			default_field: 'description',
+		},
+		nested: {
+			path: 'experience',
+			query: { exists: { field: 'experience.title' } },
+		},
+	};
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json(
+			{
+				message:
+					'The default_field [description] is invalid under path [experience].',
+			},
+			{ status: 400 },
+		),
+	);
+	await expect(
+		api.companies.search({ query, items_per_page: 1 }),
+	).rejects.toThrow(
+		'The default_field [description] is invalid under path [experience].',
+	);
+});
+
+it('preserves country codes and common words in filter errors without exposing company names', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json(
+			{
+				message:
+					'Let us know if US is not in range for The Sample Company. The filter expects an ISO2 code.',
+			},
+			{ status: 400 },
+		),
+	);
+	await expect(
+		api.companies.searchByFilters({
+			hq_country_iso2: ['us', 'IN'],
+			name: 'The Sample Company',
+			items_per_page: 1,
+		}),
+	).rejects.toThrow(
+		'Let us know if US is not in range for [REDACTED]. The filter expects an ISO2 code.',
+	);
 });

@@ -8,7 +8,7 @@ const key =
 
 if (!key)
 	process.stderr.write(
-		'Skipping Coresignal live tests: CORESIGNAL_API_KEY is not set\n',
+		'Skipping Coresignal live tests: set CORSAIR_PLUGIN_LIVE=1 and CORESIGNAL_API_KEY\n',
 	);
 
 (key ? describe : describe.skip)('Coresignal live API', () => {
