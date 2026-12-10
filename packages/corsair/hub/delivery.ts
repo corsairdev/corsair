@@ -219,6 +219,8 @@ export async function handleHubDeliveryGet(
 				plugin: payload.plugin,
 				tenantId: payload.tenantId,
 				credentials: payload.credentials,
+				account: payload.account,
+				accounts: payload.accounts,
 			});
 
 			return {
