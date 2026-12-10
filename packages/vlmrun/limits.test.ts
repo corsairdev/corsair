@@ -73,14 +73,14 @@ describe('contact details in errors', () => {
 		const clean = withoutRequestData(
 			failed(400, undefined, {
 				message:
-					'Owner erin@example.org (+34 666 666 666, (415) 555-0100) has no access',
+					'Owner erin@example.org (+34 666 666 666, (415) 555-0100) has no access. Contact support@vlm.run.',
 			}),
 		);
 		const text = `${clean.message} ${JSON.stringify(clean.body)}`;
 		expect(text).not.toContain('erin@example.org');
 		expect(text).not.toContain('666 666 666');
 		expect(text).not.toContain('555-0100');
-		expect(text).toContain('has no access');
+		expect(text).toContain('has no access. Contact support@vlm.run.');
 	});
 
 	it('scans a long error body in linear time', () => {
