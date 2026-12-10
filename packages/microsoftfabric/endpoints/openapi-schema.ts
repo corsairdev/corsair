@@ -676,8 +676,6 @@ const FIELD_LOCATIONS: ReadonlySet<string> =
 export type MicrosoftFabricInputField = {
 	name: string;
 	in: MicrosoftFabricFieldLocation;
-	/** The name on the wire when it differs from the input name (`If-Match`). */
-	wire?: string;
 	/** A query list sent as one joined value (`roles=Admin,Member`). */
 	join?: string;
 	/** The content type a `rawBody` field is sent with. */
@@ -708,9 +706,6 @@ export function microsoftfabricInputFields(
 		return {
 			name,
 			in: location as MicrosoftFabricFieldLocation,
-			...(typeof record['x-corsair-wire'] === 'string'
-				? { wire: record['x-corsair-wire'] }
-				: {}),
 			...(typeof record['x-corsair-join'] === 'string'
 				? { join: record['x-corsair-join'] }
 				: {}),

@@ -264,7 +264,7 @@ export function createMicrosoftFabricOperation<
 		for (const field of microsoftfabricInputFields(id)) {
 			const value = valid[field.name];
 			if (value === undefined || value === null) continue;
-			const wire = field.wire ?? field.name;
+			const wire = field.name;
 			switch (field.in) {
 				case 'path':
 					pathParameters[wire] = String(value);

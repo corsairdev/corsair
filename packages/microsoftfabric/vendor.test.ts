@@ -5,6 +5,7 @@
 // "Long running operations" articles. No Fabric tenant was used (build-only batch).
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { isSecretKey } from './client';
 import { createMicrosoftFabricOperation } from './endpoints';
 import { microsoftfabricEndpointMeta } from './endpoints/catalog';
 import type { MicrosoftFabricOperationId } from './endpoints/operation-types';
@@ -624,6 +625,101 @@ describe('errors', () => {
 			"Fabric 400: InvalidInput The request has an invalid input (InvalidParameter Workspace name '[REDACTED]' is already in use; capacity region West US allows 1000 workspaces; InvalidParameter connectivityType 'ShareableCloud' needs credentialDetails; request id c1b1e8a2-7f13-4b48-9a83-5b4c4b9d3f10)",
 		);
 		expect(error.request.body).toBe('[REDACTED]');
+	});
+
+	it('keeps every word of the reason except the name it sent, even words the call also sent (Y79)', async () => {
+		// `in` is the description and a word of Fabric's sentence; `Analytics` is part of the
+		// name and a word of the sentence too. Only the whole name may go.
+		respond([
+			[
+				400,
+				{
+					requestId: '5d0f3c1e-8a4b-4f2e-9c61-0e7b2d4a9f13',
+					errorCode: 'WorkspaceNameAlreadyExists',
+					message:
+						"Workspace name 'Sales Analytics' is already in use; Analytics workspaces need a unique name in the tenant",
+				},
+			],
+		]);
+		const error = (await run('workspaces.create', {
+			displayName: 'Sales Analytics',
+			description: 'in',
+		}).catch((caught: unknown) => caught)) as ApiError;
+		expect(error.message).toBe(
+			"Fabric 400: WorkspaceNameAlreadyExists Workspace name '[REDACTED]' is already in use; Analytics workspaces need a unique name in the tenant (request id 5d0f3c1e-8a4b-4f2e-9c61-0e7b2d4a9f13)",
+		);
+	});
+
+	it('scrubs a credential at any length but keeps its labels and documented values', async () => {
+		respond([
+			[
+				400,
+				{
+					requestId: '0b7e4f6a-3c2d-4e1f-8a9b-6c5d4e3f2a10',
+					errorCode: 'InvalidConnectionCredentials',
+					message:
+						"credentialType 'Basic' with connectionEncryption 'NotEncrypted' was refused for user 'svc' (password 'x9!' rejected)",
+				},
+			],
+		]);
+		const error = (await run('connections.create', {
+			connectivityType: 'ShareableCloud',
+			displayName: 'ContosoCloudConnection',
+			connectionDetails: {
+				type: 'SQL',
+				creationMethod: 'SQL',
+				parameters: [
+					{
+						dataType: 'Text',
+						name: 'server',
+						value: 'contoso.database.windows.net',
+					},
+				],
+			},
+			privacyLevel: 'Organizational',
+			credentialDetails: {
+				singleSignOnType: 'None',
+				connectionEncryption: 'NotEncrypted',
+				skipTestConnection: false,
+				credentials: {
+					credentialType: 'Basic',
+					username: 'svc',
+					password: 'x9!',
+				},
+			},
+		}).catch((caught: unknown) => caught)) as ApiError;
+		expect(error.message).toBe(
+			"Fabric 400: InvalidConnectionCredentials credentialType 'Basic' with connectionEncryption 'NotEncrypted' was refused for user '[REDACTED]' (password '[REDACTED]' rejected) (request id 0b7e4f6a-3c2d-4e1f-8a9b-6c5d4e3f2a10)",
+		);
+	});
+
+	it('matches secret keys on whole key words only (Y78)', () => {
+		for (const key of [
+			'password',
+			'clientSecret',
+			'access_token',
+			'apiKey',
+			'accountKey',
+			'connectionString',
+			'sasToken',
+			'otp_code',
+			'credentials',
+		]) {
+			expect([key, isSecretKey(key)]).toEqual([key, true]);
+		}
+		for (const key of [
+			'max_tokens',
+			'continuationToken',
+			'partitionKey',
+			'keyword',
+			'credentialType',
+			'tokenExpiry',
+			'passwordReference_name',
+			'country_code',
+			'pageNumber',
+		]) {
+			expect([key, isSecretKey(key)]).toEqual([key, false]);
+		}
 	});
 
 	it('retries a 429 after Retry-After, and returns a wait past a minute at once (Y64)', async () => {

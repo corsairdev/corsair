@@ -380,9 +380,84 @@ export function microsoftFabricErrorMessage(
 const WHOLE_WORD_BELOW = 6;
 /** Values this short are never scrubbed (Y49 addendum: not secrets, and the reason needs them). */
 const MIN_SCRUB_LENGTH = 3;
-/** Keys whose values are secrets: scrubbed at any length. */
-const SECRET_KEY =
-	/pass|secret|token|credential|key$|sas|signature|connectionString/i;
+/** Key words that name a secret on their own (`password`, `clientSecret`, `accessToken`). */
+const SECRET_WORDS = new Set([
+	'password',
+	'passwd',
+	'passphrase',
+	'passcode',
+	'secret',
+	'secrets',
+	'token',
+	'credential',
+	'credentials',
+	'signature',
+	'sas',
+	'otp',
+	'pin',
+]);
+/** Words before `key` that make it a secret (`apiKey`, `accountKey`), unlike `partitionKey`. */
+const SECRET_KEY_OWNERS = new Set([
+	'api',
+	'access',
+	'account',
+	'shared',
+	'private',
+	'storage',
+	'subscription',
+	'master',
+	'primary',
+	'secondary',
+]);
+/** A last word that names a label of a secret, not the secret (`credentialType`, `tokenExpiry`). */
+const LABEL_WORDS = new Set([
+	'type',
+	'kind',
+	'name',
+	'id',
+	'enabled',
+	'expiry',
+	'expires',
+	'expiration',
+	'count',
+	'length',
+	'format',
+	'version',
+]);
+/** Words that make a `token` a pagination cursor, not a credential (`continuationToken`). */
+const CURSOR_WORDS = new Set(['continuation', 'next', 'page', 'skip', 'max']);
+
+function keyWords(key: string): string[] {
+	return key
+		.replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+		.replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
+		.toLowerCase()
+		.split(/[^a-z0-9]+/)
+		.filter(Boolean);
+}
+
+/** A key that labels a secret (type, name, expiry): its value is never scrubbed as a secret. */
+function isLabelKey(key: string): boolean {
+	const words = keyWords(key);
+	return words.length > 1 && LABEL_WORDS.has(words[words.length - 1] ?? '');
+}
+
+/**
+ * Whether a key's value is a secret, matched on whole key words (Y78):
+ * `clientSecret`, `access_token`, `apiKey`, `connectionString` are; `max_tokens`,
+ * `continuationToken`, `partitionKey`, `keyword`, `credentialType` are not.
+ */
+export function isSecretKey(key: string): boolean {
+	const words = keyWords(key);
+	if (words.length === 0 || isLabelKey(key)) return false;
+	if (words.some((word) => CURSOR_WORDS.has(word))) return false;
+	if (words.some((word) => SECRET_WORDS.has(word))) return true;
+	const last = words.length - 1;
+	if (words[last] === 'key' && SECRET_KEY_OWNERS.has(words[last - 1] ?? ''))
+		return true;
+	if (words[last] === 'apikey' || words[last] === 'accesskey') return true;
+	return words.includes('connection') && words[last] === 'string';
+}
 
 type SentString = { text: string; wholeWord: boolean };
 
@@ -410,7 +485,12 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		if (value instanceof Uint8Array || value instanceof ArrayBuffer) return;
 		if (typeof value === 'object') {
 			for (const [key, inner] of Object.entries(value)) {
-				visit(inner, depth + 1, secret || SECRET_KEY.test(key));
+				// A secret container (`credentials`) hides what it holds, except its labels.
+				visit(
+					inner,
+					depth + 1,
+					!isLabelKey(key) && (secret || isSecretKey(key)),
+				);
 			}
 		}
 	};
