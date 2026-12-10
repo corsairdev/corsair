@@ -385,6 +385,27 @@ describe('error scrub (Y49, Y81, Y91)', () => {
 		);
 	});
 
+	it('scrubs a number sent under a secret name and keeps a count (Y98)', async () => {
+		jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+			answer(202, {
+				errors: [
+					{
+						code: 'Neo.ClientError.Statement.ArgumentError',
+						message: 'Code 918273 expired after 25 attempts',
+					},
+				],
+			}),
+		);
+		const error = await createNeo4jOperation('query.run')(ctx(QUERY), {
+			database: 'neo4j',
+			statement: 'MATCH (n) RETURN n LIMIT $rows',
+			parameters: { otp_code: 918273, rows: 25 },
+		}).catch((e: unknown) => e);
+		expect((error as ApiError).message).toBe(
+			'Neo4j 400: Code [REDACTED] expired after 25 attempts (Neo.ClientError.Statement.ArgumentError)',
+		);
+	});
+
 	// Y91: indexOf('') never moves on; an empty value must not reach the scrub.
 	it('returns with an empty value under a secret-named field', async () => {
 		jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(

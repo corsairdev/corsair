@@ -532,6 +532,32 @@ const KEPT_FIELDS: ReadonlySet<string> = new Set([
 const IDENTIFIER_KEY =
 	/(?:^|_)(?:id|ids|no|num|number|account|phone|zip|ssn|ein|tin)$|[a-z](?:Id|Ids|No|Num|Number)$/;
 
+/**
+ * The error body's own field names, which the message is read from. They are
+ * never caller data, so a sent value that matches one (a free-form key `user`
+ * inside `user_message`) leaves them in place; their values are still scrubbed.
+ */
+const ENVELOPE_KEYS: ReadonlySet<string> = new Set([
+	'status',
+	'user_message',
+	'developer_message',
+	'data',
+	'code',
+	'reason',
+	'error_code',
+	'type',
+	'error',
+	'error_description',
+	'message',
+	'detail',
+	'errors',
+	'nested_errors',
+	'details',
+	'field',
+	'title',
+	'is_success',
+]);
+
 type SentString = { text: string; wholeWord: boolean };
 
 /**
@@ -582,9 +608,11 @@ function sentStrings(request: ApiError['request']): SentString[] {
 					(typeof inner === 'string' || typeof inner === 'number')
 				)
 					continue;
-				// A count, size, amount or coordinate is not an identifier (Y98).
+				// A count, size, amount or coordinate is not an identifier (Y98); a
+				// number under a secret name (`pin`, `otp_code`) still is scrubbed.
 				if (
 					!secret &&
+					!isSecretKey(key) &&
 					!IDENTIFIER_KEY.test(key) &&
 					(typeof inner === 'number' ||
 						(Array.isArray(inner) &&
@@ -730,7 +758,9 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 			// changed key becomes `[REDACTED]#n`, counted per object; a key that
 			// already looks like one is renamed too, so none overwrites another.
 			const name = scrubSent(key, sent, depth + 1) as string;
-			const kept = name === key && !key.startsWith(`${REDACTED}#`);
+			const kept =
+				ENVELOPE_KEYS.has(key) ||
+				(name === key && !key.startsWith(`${REDACTED}#`));
 			result[kept ? key : `${REDACTED}#${renamed++}`] = scrubSent(
 				inner,
 				sent,
