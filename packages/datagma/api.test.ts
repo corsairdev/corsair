@@ -7,7 +7,7 @@ const key =
 		: undefined;
 if (!key)
 	process.stderr.write(
-		'Skipping Datagma live tests: DATAGMA_API_KEY is not set\n',
+		'Skipping Datagma live tests: set CORSAIR_PLUGIN_LIVE=1 and DATAGMA_API_KEY\n',
 	);
 
 (key ? describe : describe.skip)('Datagma live API', () => {

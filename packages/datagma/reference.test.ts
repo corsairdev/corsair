@@ -75,7 +75,7 @@ it('sends the phone country code separately from the national number', async () 
 it('handles Datagma’s documented permission error and redacts lookup data', async () => {
 	const fetchMock = jest.spyOn(globalThis, 'fetch').mockImplementationOnce(
 		get(
-			'https://gateway.datagma.net/api/ingress/v1/search?apiId=mock-datagma-key&email=person%40example.com',
+			'https://gateway.datagma.net/api/ingress/v1/search?apiId=mock-datagma-key&email=person%40example.com&minimumMatch=1',
 			{
 				code: 7,
 				message: `No permission search people who have data: person@example.com (apiId ${key})`,
@@ -90,7 +90,7 @@ it('handles Datagma’s documented permission error and redacts lookup data', as
 		status: 403,
 		url: 'https://gateway.datagma.net/api/ingress/v1/search',
 		message:
-			'Datagma HTTP 403: No permission search people who have data: [REDACTED] (apiId [REDACTED])',
+			'Datagma HTTP 403: No permission search people who have data: [REDACTED] (apiId [REDACTED]) (code 7 PERMISSION_DENIED)',
 		body: { code: 7 },
 	});
 	expect(errorHandlers.PERMISSION_ERROR.match(error as Error)).toBe(true);
@@ -106,7 +106,7 @@ it('retains the documented permission error body even on HTTP 200', async () => 
 		.spyOn(globalThis, 'fetch')
 		.mockImplementationOnce(
 			get(
-				'https://gateway.datagma.net/api/ingress/v1/search?apiId=mock-datagma-key&email=person%40example.com',
+				'https://gateway.datagma.net/api/ingress/v1/search?apiId=mock-datagma-key&email=person%40example.com&minimumMatch=1',
 				body,
 			),
 		);
@@ -116,7 +116,8 @@ it('retains the documented permission error body even on HTTP 200', async () => 
 	expect(error).toMatchObject({
 		status: 403,
 		body,
-		message: 'Datagma HTTP 403: No permission search people who have data: ...',
+		message:
+			'Datagma HTTP 403: No permission search people who have data: ... (code 7 PERMISSION_DENIED)',
 	});
 });
 
@@ -140,7 +141,9 @@ it('fails locally if the full enrichment data field is missing', async () => {
 		api.profiles.enrich({ fullName: 'Raphael Azot' } as Parameters<
 			typeof api.profiles.enrich
 		>[0]),
-	).rejects.toThrow('data');
+	).rejects.toThrow(
+		'Invalid Datagma input for profiles.enrich: data: Invalid input: expected string, received undefined',
+	);
 	expect(fetchMock).not.toHaveBeenCalled();
 });
 
@@ -162,7 +165,7 @@ it('preserves the documented gateway authentication error', async () => {
 	await expect(api.credits.get({})).rejects.toMatchObject({
 		status: 401,
 		body: { code: 16, message: 'apiId is not valid' },
-		message: 'Datagma HTTP 401: apiId is not valid',
+		message: 'Datagma HTTP 401: apiId is not valid (code 16 UNAUTHENTICATED)',
 	});
 });
 
@@ -175,4 +178,53 @@ it('rejects an extra fetch after the queued response', async () => {
 	await expect(fetch('https://example.test')).rejects.toThrow(
 		'Unmocked vendor fetch',
 	);
+});
+
+it('preserves ordinary words and support addresses in structured Datagma reasons', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({
+			code: 3,
+			message:
+				'The data field must have a value in this form. Contact support@datagma.com.',
+			details: [
+				{
+					'@type': 'type.googleapis.com/google.rpc.BadRequest',
+					fieldViolations: [
+						{
+							field: 'companyName',
+							description: 'The Data Company is incomplete',
+						},
+					],
+				},
+			],
+		}),
+	);
+	await expect(
+		api.profiles.enrich({
+			data: 'example@example.com',
+			companyKeyword: 'The Data Company',
+			countryCode: 'IN',
+		}),
+	).rejects.toMatchObject({
+		message:
+			'Datagma HTTP 400: The data field must have a value in this form. Contact support@datagma.com. (code 3 INVALID_ARGUMENT)',
+		body: {
+			details: [
+				{
+					fieldViolations: [
+						{ field: 'companyName', description: '[REDACTED] is incomplete' },
+					],
+				},
+			],
+		},
+	});
+});
+
+it('lists the accepted request fields without echoing an unexpected key', async () => {
+	const fetchMock = jest.spyOn(globalThis, 'fetch');
+	const input = { data: 'example@example.com', unexpected: 'value' };
+	await expect(api.profiles.enrich(input)).rejects.toThrow(
+		/this operation takes .*data/,
+	);
+	expect(fetchMock).not.toHaveBeenCalled();
 });

@@ -378,7 +378,9 @@ function schemaFromOpenApi(
 					strict && required.includes(name)
 						? propertySchema
 						: strict
-							? propertySchema.optional()
+							? isRecord(property) && property.default !== undefined
+								? propertySchema.prefault(property.default)
+								: propertySchema.optional()
 							: propertySchema.nullish();
 			}
 			// Unknown keys are kept (see SchemaMode), except in a request object the
@@ -545,8 +547,7 @@ function lazyRecord(
 export const datagmaInputSchemas = lazyRecord(getDatagmaInputSchema);
 export const datagmaOutputSchemas = lazyRecord(getDatagmaOutputSchema);
 
-type FieldLocation = 'query' | 'body';
-type InputField = { name: string; in: FieldLocation; wire: string };
+type InputField = { name: string; wire: string };
 const fieldCache = new Map<string, readonly InputField[]>();
 
 export function datagmaInputFields(id: string): readonly InputField[] {
@@ -559,11 +560,11 @@ export function datagmaInputFields(id: string): readonly InputField[] {
 	const fields = Object.entries(properties).map(
 		([name, property]): InputField => {
 			const location = isRecord(property)
-				? (property['x-corsair-in'] ?? 'body')
-				: 'body';
-			if (location !== 'query' && location !== 'body')
+				? (property['x-corsair-in'] ?? 'query')
+				: 'query';
+			if (location !== 'query')
 				throw new Error('Unsupported input location for ' + id + '.' + name);
-			return { name, in: location, wire: name };
+			return { name, wire: name };
 		},
 	);
 	fieldCache.set(id, fields);

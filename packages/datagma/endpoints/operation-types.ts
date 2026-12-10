@@ -1,4 +1,4 @@
-// Generated from Datagma's OpenAPI spec (https://datagmaapi.readme.io/llms.txt,
+// Based on Datagma's OpenAPI, its Phone Finder guide, and Postman collection (https://datagmaapi.readme.io/llms.txt,
 // fetched 2026-12-09); datagma-manifest.json is the same contract as JSON.
 // Inputs are the published parameters and request bodies in one object. Outputs
 // make every declared field optional and nullable. Zod preserves additional

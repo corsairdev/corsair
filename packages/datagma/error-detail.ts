@@ -9,9 +9,9 @@ function encodings(value: string) {
 }
 
 const identifier =
-	/(?:^ids?$|_ids?$|Ids?$|IDs?$|uuid|phone|^number$|secret|password|api.?key|token)/i;
+	/(?:^ids?$|_ids?$|Ids?$|IDs?$|uuid|phone|^number$|secret|password|api.?key|token|^lat$|^lng$|^latitude$|^longitude$)/i;
 const controls =
-	/^(?:page|page_?size|per_?page|limit|maxAgeSeconds|max_?credits|timeout|offset|sort(?:By|Order)?|fields?|attributes?|direction|orderBy|operator|column)$/i;
+	/^(?:page|page_?size|per_?page|limit|maxAgeSeconds|max_?credits|timeout|offset|sort(?:By|Order)?|fields?|attributes?|direction|orderBy|operator|column|default_field|path|field|_source|countries|countryCode|country)$/i;
 
 /** Scrub only credentials, sent identifiers and free text from provider errors. */
 export function redactProviderText(
@@ -27,12 +27,18 @@ export function redactProviderText(
 		if (depth > 256) return;
 		if (typeof value === 'string') {
 			if (controls.test(field)) return;
-			if (/^\d{1,4}$/.test(value) && !identifier.test(field)) return;
+			if (
+				(value.length < 3 || /^\d{1,4}$/.test(value)) &&
+				!identifier.test(field)
+			)
+				return;
 			add(value);
-			if (/^(?:(?:first|last|full|company)_?)?name$/i.test(field))
-				for (const word of value.match(/[\p{L}\p{N}]{3,}/gu) ?? []) add(word);
+			if (/^(?:first|last|full)_?name$/i.test(field))
+				for (const word of value.match(/[\p{L}\p{N}]{4,}/gu) ?? []) add(word);
 			if (field === 'csv')
-				for (const cell of value.split(/[\r\n,;|]+/))
+				for (const cell of value
+					.replace(/^(?:"(?:[^"]|"")*"|[^"\r\n])*\r?\n/, '')
+					.split(/[\r\n,;|]+/))
 					add(cell.trim().replace(/^"|"$/g, '').replace(/""/g, '"'));
 		} else if (typeof value === 'number' && identifier.test(field)) {
 			add(String(value));
@@ -55,7 +61,7 @@ export function redactProviderText(
 		const literal = value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 		const alternative = `(?<![\\p{L}\\p{N}])${literal}(?![\\p{L}\\p{N}])`;
 		if (patternLength + alternative.length > 8192) {
-			patterns.push(new RegExp(alternatives.join('|'), 'giu'));
+			patterns.push(new RegExp(alternatives.join('|'), 'gu'));
 			alternatives = [];
 			patternLength = 0;
 		}
@@ -63,16 +69,19 @@ export function redactProviderText(
 		patternLength += alternative.length + 1;
 	}
 	if (alternatives.length)
-		patterns.push(new RegExp(alternatives.join('|'), 'giu'));
+		patterns.push(new RegExp(alternatives.join('|'), 'gu'));
 	return (input: string) => {
 		let text = input;
 		if (key)
 			for (const encoding of encodings(key))
-				text = text.replaceAll(encoding, '[REDACTED]');
+				text = text.replace(
+					new RegExp(encoding.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'),
+					'[REDACTED]',
+				);
 		for (const value of large) text = text.replaceAll(value, '[REDACTED]');
 		for (const pattern of patterns) text = text.replace(pattern, '[REDACTED]');
 		return text
-			.replace(/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/g, (email) =>
+			.replace(/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/gi, (email) =>
 				supportDomain && email.toLowerCase().endsWith(`@${supportDomain}`)
 					? email
 					: '[REDACTED]',

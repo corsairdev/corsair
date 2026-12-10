@@ -132,6 +132,6 @@ export const datagmaEndpointMeta = {
 	'phones.findByName': {
 		riskLevel: 'read',
 		description:
-			'Find a verified mobile by full name and company name. A verified match costs 30 credits at the advertised rate. No match is free. The vendor does not provide mobile numbers for people based in France.',
+			'Find a verified mobile by full name and company name. A verified match costs 30 credits at the advertised rate. No match is free. The vendor does not provide mobile numbers for people based in France. The public guide does not specify the response fields.',
 	},
 } as const satisfies RequiredPluginEndpointMeta<typeof datagmaEndpointsNested>;
