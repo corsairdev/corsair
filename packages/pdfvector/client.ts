@@ -5,6 +5,10 @@ import type {
 	RateLimitConfig,
 } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
+import {
+	pdfvectorDefinitions,
+	pdfvectorOperations,
+} from './endpoints/manifest';
 
 /**
  * PdfVector's HTTP API (https://global.pdfvector.com/api/reference). Every route takes the account's API key in
@@ -422,7 +426,25 @@ export function pdfvectorErrorMessage(
 		const text = body.trim();
 		if (text.length > 0 && !text.startsWith('<')) reason = text;
 	}
-	const text = `PdfVector ${status}: ${reason || statusText || 'request failed'}`;
+	const data = recordOf(fields.data) ?? {};
+	const code = textOf(data.code ?? fields.code);
+	const diagnostics = [
+		code && code !== reason && `(${code})`,
+		textOf(data.suggestedModel) && `retry with model ${data.suggestedModel}`,
+		data.code === 'CREDITS_EXHAUSTED' &&
+			textOf(data.resetsAt) &&
+			`credits reset at ${data.resetsAt}`,
+	]
+		.filter(Boolean)
+		.join(' ');
+	const message = reason || statusText || 'request failed';
+	const allowedLength = Math.max(0, 480 - diagnostics.length);
+	const suffix = diagnostics ? ` ${diagnostics}` : '';
+	const clipped =
+		message.length > allowedLength
+			? `${message.slice(0, allowedLength)}...`
+			: message;
+	const text = `PdfVector ${status}: ${clipped}${suffix}`;
 	return text.length > 500 ? `${text.slice(0, 497)}...` : text;
 }
 
@@ -438,48 +460,175 @@ const SECRET_KEY =
 
 type SentString = { text: string; wholeWord: boolean };
 
-/**
- * Every string this call sent (JSON body, query values, path values), longest
- * first, so a message that quotes one back loses it while keeping its reason.
- * Any of them can be user data (a note, a name), so length doesn't exempt
- * one; short ones are matched as whole words, so they can't take out letters
- * or digits inside other words.
- */
+type WireSchema = Record<string, unknown>;
+
+function recordOf(value: unknown): WireSchema | undefined {
+	return typeof value === 'object' && value !== null && !Array.isArray(value)
+		? (value as WireSchema)
+		: undefined;
+}
+
+function schemaVariants(schema: unknown, depth = 0): WireSchema[] {
+	const node = recordOf(schema);
+	if (!node || depth > 16) return [];
+	const definition =
+		typeof node.$ref === 'string' ? pdfvectorDefinitions[node.$ref] : undefined;
+	return [
+		node,
+		...schemaVariants(definition, depth + 1),
+		...[node.allOf, node.anyOf, node.oneOf].flatMap((members) =>
+			Array.isArray(members)
+				? members.flatMap((member) => schemaVariants(member, depth + 1))
+				: [],
+		),
+	];
+}
+
 function sentStrings(request: ApiError['request']): SentString[] {
 	const found = new Map<string, boolean>();
-	// `unknown` because the sent values are any validated JSON.
-	const visit = (value: unknown, depth: number, secret: boolean) => {
-		// Deep enough for any request body a route takes; still bounded.
-		if (depth > 64 || value === undefined || value === null) return;
-		if (typeof value === 'string') {
-			if (value.length >= (secret ? 1 : 2) && !found.has(value)) {
-				found.set(value, value.length < WHOLE_WORD_BELOW);
-			}
-			return;
+	const operation = pdfvectorOperations.find(
+		(item) => item.method === request.method && item.path === request.url,
+	);
+	const inputFields = recordOf(operation?.input.properties) ?? {};
+	const wireFields = Object.fromEntries(
+		Object.entries(inputFields).map(([key, value]) => [
+			recordOf(value)?.['x-corsair-name'] ?? key,
+			value,
+		]),
+	);
+	const add = (text: string, secret: boolean, wholeWord = false) => {
+		if (text.length >= (secret ? 1 : 2) && !found.has(text)) {
+			found.set(text, wholeWord || text.length < WHOLE_WORD_BELOW);
 		}
-		if (typeof value === 'number' && secret) {
-			const text = String(value);
-			if (!found.has(text)) found.set(text, true);
-			return;
-		}
+	};
+
+	// Schema documents have a vocabulary of their own. Only their free-text
+	// annotations and examples can echo caller data.
+	const visitSchema = (value: unknown, depth: number) => {
+		if (depth > 64) return;
 		if (Array.isArray(value)) {
-			for (const item of value) visit(item, depth + 1, secret);
+			for (const item of value) visitSchema(item, depth + 1);
 			return;
 		}
-		if (value instanceof Uint8Array || value instanceof ArrayBuffer) return;
-		if (typeof value === 'object') {
-			for (const [key, inner] of Object.entries(value)) {
-				visit(inner, depth + 1, secret || SECRET_KEY.test(key));
+		const fields = recordOf(value);
+		if (!fields) return;
+		for (const [keyword, child] of Object.entries(fields)) {
+			if (
+				[
+					'title',
+					'description',
+					'enum',
+					'const',
+					'examples',
+					'default',
+				].includes(keyword)
+			) {
+				visit(child, [], depth + 1, false);
+			} else if (
+				[
+					'properties',
+					'patternProperties',
+					'$defs',
+					'definitions',
+					'dependentSchemas',
+				].includes(keyword)
+			) {
+				for (const [name, schema] of Object.entries(recordOf(child) ?? {})) {
+					visitSchema(schema, depth + 1);
+				}
+			} else {
+				visitSchema(child, depth + 1);
 			}
 		}
 	};
-	visit(request.body, 0, false);
-	visit(request.query, 0, false);
-	visit(request.path, 0, true);
-	visit(request.headers, 0, false);
-	return [...found]
-		.map(([text, wholeWord]) => ({ text, wholeWord }))
-		.sort((a, b) => b.text.length - a.text.length);
+
+	const visit = (
+		value: unknown,
+		nodes: WireSchema[],
+		depth: number,
+		secret: boolean,
+		callerMap = false,
+	) => {
+		if (depth > 64 || value === undefined || value === null) return;
+		if (
+			nodes.some(
+				(node) =>
+					node.const === value ||
+					(Array.isArray(node.enum) && node.enum.includes(value)),
+			)
+		)
+			return;
+		if (typeof value === 'string') {
+			add(value, secret);
+			return;
+		}
+		if (typeof value === 'number' && secret) {
+			add(String(value), true, true);
+			return;
+		}
+		if (Array.isArray(value)) {
+			const items = nodes.flatMap((node) => schemaVariants(node.items));
+			for (const item of value)
+				visit(item, items, depth + 1, secret, callerMap);
+			return;
+		}
+		if (value instanceof Uint8Array || value instanceof ArrayBuffer) return;
+		const fields = recordOf(value);
+		if (!fields) return;
+		for (const [key, inner] of Object.entries(fields)) {
+			if (callerMap) add(key, false, true);
+			if (
+				[
+					'schema',
+					'json_schema',
+					'input_schema',
+					'data_extraction_schema',
+					'output_schema',
+					'parameters',
+				].includes(key) &&
+				recordOf(inner) &&
+				Object.keys(inner as WireSchema).some((name) =>
+					[
+						'type',
+						'properties',
+						'required',
+						'$schema',
+						'$ref',
+						'allOf',
+						'anyOf',
+						'oneOf',
+						'items',
+					].includes(name),
+				)
+			) {
+				visitSchema(inner, depth + 1);
+				continue;
+			}
+
+			const child = nodes.flatMap((node) =>
+				schemaVariants(
+					recordOf(node.properties)?.[key] ?? node.additionalProperties,
+				),
+			);
+			visit(inner, child, depth + 1, secret || SECRET_KEY.test(key), false);
+		}
+	};
+
+	const root = [{ properties: wireFields }];
+	if (operation?.bodyField && inputFields[operation.bodyField]) {
+		visit(
+			request.body,
+			schemaVariants(inputFields[operation.bodyField]),
+			0,
+			false,
+		);
+	} else {
+		visit(request.body, root, 0, false);
+	}
+	visit(request.formData, root, 0, false);
+	visit(request.query, root, 0, false);
+	visit(request.path, root, 0, true);
+	return [...found].map(([text, wholeWord]) => ({ text, wholeWord }));
 }
 
 function escapeRegExp(text: string): string {
