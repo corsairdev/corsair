@@ -13,7 +13,7 @@ export function IntegrationCard({
 	return (
 		<Link
 			href={integrationPageUrl(integration.id)}
-			className="group flex h-full flex-col rounded-sm border border-[#1c1c1c]/10 bg-white p-4 no-underline transition-colors hover:border-[#1c1c1c]/20 hover:bg-[#fafafa]"
+			className="group flex h-full flex-col rounded-sm border border-foreground/10 bg-card p-4 no-underline transition-colors hover:border-foreground/20 hover:bg-muted"
 		>
 			<div className="flex items-start gap-3">
 				<IntegrationLogo
@@ -22,14 +22,14 @@ export function IntegrationCard({
 					size={40}
 				/>
 				<div className="min-w-0 flex-1">
-					<h3 className="truncate text-[15px] font-medium text-[#1c1c1c] group-hover:text-[#4a38f5]">
+					<h3 className="truncate text-[15px] font-medium text-foreground group-hover:text-primary">
 						{integration.displayName}
 					</h3>
 					<IntegrationStats counts={integration.counts} />
 				</div>
 			</div>
 
-			<p className="mt-3 line-clamp-2 text-sm leading-relaxed text-[#1c1c1c99]">
+			<p className="mt-3 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
 				{integration.description}
 			</p>
 		</Link>

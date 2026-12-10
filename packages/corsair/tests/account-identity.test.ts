@@ -1,5 +1,6 @@
 import {
 	AccountSelectionError,
+	answersTo,
 	listAccounts,
 	resolveAccount,
 	upsertAccount,
@@ -178,6 +179,68 @@ describe('listAccounts / resolveAccount', () => {
 		);
 		expect((await resolveAccount(input(t, 'x2')))?.id).toBe('x2');
 		expect((await resolveAccount(input(t, 'r1')))?.id).toBe('x1');
+	});
+
+	test('resolveAccount matches the part of an email before the @ (any case)', async () => {
+		// Ids and labels share nothing with the short names, so only the short-name rule can match.
+		await seedAccount(t, 'e1', '2026-01-01', {
+			ref: 'r-1',
+			label: 'old@x.com',
+		});
+		await seedAccount(t, 'e2', '2026-01-02', {
+			ref: 'r-2',
+			label: 'new@x.com',
+		});
+		expect((await resolveAccount(input(t, 'old')))?.id).toBe('e1');
+		expect((await resolveAccount(input(t, 'NEW')))?.id).toBe('e2');
+	});
+
+	test('resolveAccount matches a short name inside "Name <email>" and a handle without its @', async () => {
+		await seedAccount(t, 'a', '2026-01-01', {
+			ref: 'u-1',
+			label: 'Pranay Haldiya <pranay@corsair.dev>',
+		});
+		await seedAccount(t, 'b', '2026-01-02', {
+			ref: 'u-2',
+			label: '@corsairdev',
+		});
+		expect((await resolveAccount(input(t, 'pranay')))?.id).toBe('a');
+		expect((await resolveAccount(input(t, 'corsairdev')))?.id).toBe('b');
+		expect((await resolveAccount(input(t, '@corsairdev')))?.id).toBe('b');
+	});
+
+	test('a very long label is read in linear time', async () => {
+		const label = `<${'a@'.repeat(50_000)}`;
+		await seedAccount(t, 'long', '2026-01-01', { ref: 'r-long', label });
+		await seedAccount(t, 'other', '2026-01-02', {
+			ref: 'r-other',
+			label: 'x@y.com',
+		});
+		const started = performance.now();
+		expect((await resolveAccount(input(t, 'x')))?.id).toBe('other');
+		expect(performance.now() - started).toBeLessThan(1_000);
+	});
+
+	test('a short name two accounts share is refused, naming both in full', async () => {
+		await seedAccount(t, 'w', '2026-01-01', { ref: 'pranay@corsair.dev' });
+		await seedAccount(t, 'p', '2026-01-02', { ref: 'pranay@gmail.com' });
+		const err = await resolveAccount(input(t, 'pranay')).catch((e) => e);
+		expect(err).toBeInstanceOf(AccountSelectionError);
+		expect(err.code).toBe('account_required');
+		expect(err.message).toBe(
+			'"pranay" matches 2 accounts for "gmail" (tenant "t1"): pranay@corsair.dev, pranay@gmail.com. Name one in full.',
+		);
+		expect((await resolveAccount(input(t, 'pranay@gmail.com')))?.id).toBe('p');
+	});
+
+	test('a full match wins over another account’s short name', async () => {
+		// Account "x" is labelled "team"; account "y" is team@x.com, whose short name is also "team".
+		await seedAccount(t, 'x', '2026-01-01', { ref: 'r-x', label: 'team' });
+		await seedAccount(t, 'y', '2026-01-02', {
+			ref: 'r-y',
+			label: 'team@x.com',
+		});
+		expect((await resolveAccount(input(t, 'team')))?.id).toBe('x');
 	});
 
 	test('resolveAccount returns undefined when the tenant has no account', async () => {
@@ -397,6 +460,80 @@ describe('account key manager scope', () => {
 	};
 	const storedToken = async (id: string) =>
 		(await storedConfig(id)).access_token;
+
+	// Rows whose ids and labels share nothing with the short names, so only that rule can match.
+	const seedInboxes = async () => {
+		await t.database.db.deleteFrom('corsair_accounts').execute();
+		await seedAccount(t, 'k-work', '2026-01-01', {
+			ref: 'pranay@corsair.dev',
+			label: 'Work inbox',
+		});
+		await seedAccount(t, 'k-team', '2026-02-01', {
+			ref: 'team@corsair.dev',
+			label: 'Team inbox',
+		});
+	};
+
+	test('account scope by short name reaches that account on every call', async () => {
+		await seedInboxes();
+		const m = km({ ref: 'pranay' });
+		await m.set_access_token('tok-work');
+		// The second call re-checks the pinned row: it must still be that account.
+		expect(await m.get_access_token()).toBe('tok-work');
+		expect(await storedToken('k-work')).toBe('tok-work');
+		expect(await storedToken('k-team')).toBeUndefined();
+	});
+
+	test('a scope bound by short name stops when its row passes to another login, even one with that short name', async () => {
+		await seedInboxes();
+		const m = km({ ref: 'pranay' });
+		await m.set_access_token('tok-work');
+		// A reconnect with multi-account off hands the row to pranay@gmail.com: also "pranay".
+		await upsertAccount({
+			database: t.database,
+			kek: KEK,
+			integrationName: 'gmail',
+			tenantId: 't1',
+			identity: { id: 'pranay@gmail.com', label: 'Personal' },
+			allowMany: false,
+		});
+		const row = await t.database.db
+			.selectFrom('corsair_accounts')
+			.selectAll()
+			.where('id', '=', 'k-work')
+			.executeTakeFirst();
+		// Guard the premise: the row really did pass to the other login.
+		expect(row && (await answersTo(row, 'pranay@corsair.dev', KEK))).toBe(
+			false,
+		);
+		const err = await m.get_access_token().catch((e) => e);
+		expect(err).toBeInstanceOf(AccountSelectionError);
+		expect(err.code).toBe('account_not_found');
+	});
+
+	test('a scope follows a binding another consumer of the same client set while it looked up', async () => {
+		await seedInboxes();
+		// Empty when this lookup starts; the entity resolver binds "pranay" to team@
+		// while it is in flight (a concurrent first use after team@ was relabelled).
+		let reads = 0;
+		const binding = {
+			get ref() {
+				return reads++ === 0 ? undefined : 'team@corsair.dev';
+			},
+			set ref(_: string | undefined) {},
+		};
+		const m = createAccountKeyManager({
+			authType: 'oauth_2',
+			integrationName: 'gmail',
+			tenantId: 't1',
+			kek: KEK,
+			database: t.database,
+			account: { ref: 'pranay', binding },
+		});
+		await m.set_access_token('tok-x');
+		expect(await storedToken('k-team')).toBe('tok-x');
+		expect(await storedToken('k-work')).toBeUndefined();
+	});
 
 	test("account scope by provider id writes and reads that account's token only", async () => {
 		const m = km({ ref: 'new@x.com' });
