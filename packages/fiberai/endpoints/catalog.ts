@@ -1642,9 +1642,9 @@ export const fiberaiEndpointMeta = {
 		description: 'Check progress for Google Maps results.',
 	},
 	'googleMaps.startSearch': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
-			"Start a background search for local businesses or other places of interest on Google Maps, polled for results and able to collect far more than one page. Describe the search either with 'query' plus 'strategy', or with a 'googleMapsUrl' copied from the address bar of a Google Maps search. For a single page of results returned immediately, use POST /v1/google-maps/search instead. 3 credits per business found. This plugin returns up to 100 businesses, for at most 300 credits.",
+			"Start a background search for local businesses or other places of interest on Google Maps, polled for results and able to collect far more than one page. Describe the search either with 'query' plus 'strategy', or with a 'googleMapsUrl' copied from the address bar of a Google Maps search. For a single page of results returned immediately, use POST /v1/google-maps/search instead. 3 credits per business found. Corsair caps the paid search at 100 businesses, for at most 300 credits. Poll googleMaps.checkSearch and googleMaps.pollSearch.",
 	},
 	'googleMaps.googleMapsPlace': {
 		riskLevel: 'read',
@@ -2369,7 +2369,7 @@ export const fiberaiEndpointMeta = {
 	'x.twitterSearch': {
 		riskLevel: 'read',
 		description:
-			"Searches for tweets matching a query. Returns a paginated list of matching tweets. Use the `cursor` field from the response to retrieve subsequent pages.\n\n**Query behavior:**\n- The query is run as written and supports X search operators, e.g. `lang:en`, `from:handle`, `since:2026-01-01`, `-filter:retweets`.\n- A broad OR term matches any tweet that contains it, so prefer specific phrases.\n- Very long exact phrases rarely match.\n\nA page with no matching tweets is still charged. To narrow results, check each tweet's `lang`, `isRetweet`, `isReply`, `createdAt`, and engagement counts. 2 credits per page of results.",
+			"Searches for tweets matching a query. Returns a paginated list of matching tweets. Pass `output.nextCursor` as the next request’s `cursor`. Stop when it is null.\n\n**Query behavior:**\n- The query is run as written and supports X search operators, e.g. `lang:en`, `from:handle`, `since:2026-01-01`, `-filter:retweets`.\n- A broad OR term matches any tweet that contains it, so prefer specific phrases.\n- Very long exact phrases rarely match.\n\nA page with no matching tweets is still charged. To narrow results, check each tweet's `lang`, `isRetweet`, `isReply`, `createdAt`, and engagement counts. 2 credits per page of results.",
 	},
 	'x.twitterTweetDetails': {
 		riskLevel: 'read',
@@ -2379,37 +2379,37 @@ export const fiberaiEndpointMeta = {
 	'x.twitterTweetQuotes': {
 		riskLevel: 'read',
 		description:
-			'Fetches a page of quote tweets for a tweet. Use the `cursor` field from the response to retrieve subsequent pages. 2 credits per page of results.',
+			'Fetches a page of quote tweets for a tweet. Pass `output.nextCursor` as the next request’s `cursor`. Stop when it is null. 2 credits per page of results.',
 	},
 	'x.twitterTweetReplies': {
 		riskLevel: 'read',
 		description:
-			'Fetches a page of replies to a tweet. Use the `cursor` field from the response to retrieve subsequent pages. 2 credits per page of results.',
+			'Fetches a page of replies to a tweet. Pass `output.nextCursor` as the next request’s `cursor`. Stop when it is null. 2 credits per page of results.',
 	},
 	'x.twitterTweetRetweeters': {
 		riskLevel: 'read',
 		description:
-			'Fetches a page of users who retweeted a tweet. Use the `cursor` field from the response to retrieve subsequent pages. 2 credits per page of results.',
+			'Fetches a page of users who retweeted a tweet. Pass `output.nextCursor` as the next request’s `cursor`. Stop when it is null. 2 credits per page of results.',
 	},
 	'x.twitterUserFollowers': {
 		riskLevel: 'read',
 		description:
-			'Fetches a page of followers for a Twitter/X user. Use the `cursor` field from the response to retrieve subsequent pages. 2 credits per page of results.',
+			'Fetches a page of followers for a Twitter/X user. Pass `output.nextCursor` as the next request’s `cursor`. Stop when it is null. 2 credits per page of results.',
 	},
 	'x.twitterUserFollowing': {
 		riskLevel: 'read',
 		description:
-			'Fetches a page of accounts a Twitter/X user follows. Use the `cursor` field from the response to retrieve subsequent pages. 2 credits per page of results.',
+			'Fetches a page of accounts a Twitter/X user follows. Pass `output.nextCursor` as the next request’s `cursor`. Stop when it is null. 2 credits per page of results.',
 	},
 	'x.twitterUserMentions': {
 		riskLevel: 'read',
 		description:
-			'Fetches a page of tweets that mention a Twitter/X user. Use the `cursor` field from the response to retrieve subsequent pages. 2 credits per page of results.',
+			'Fetches a page of tweets that mention a Twitter/X user. Pass `output.nextCursor` as the next request’s `cursor`. Stop when it is null. 2 credits per page of results.',
 	},
 	'x.twitterUserTweets': {
 		riskLevel: 'read',
 		description:
-			'Fetches the latest tweets for a Twitter/X user. Returns a paginated list of tweets with engagement metrics. Use the `cursor` field from the response to retrieve subsequent pages. 2 credits per page of results.',
+			'Fetches the latest tweets for a Twitter/X user. Returns a paginated list of tweets with engagement metrics. Pass `output.nextCursor` as the next request’s `cursor`. Stop when it is null. 2 credits per page of results.',
 	},
 	'yelp.yelpPlace': {
 		riskLevel: 'read',

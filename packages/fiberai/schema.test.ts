@@ -34,6 +34,11 @@ it('gates exported data, active tracking and top-ups', () => {
 });
 
 it('keeps paid starts and membership changes behind their intended permission levels', () => {
+	expect(fiberaiEndpointMeta['googleMaps.startSearch'].riskLevel).toBe(
+		'destructive',
+	);
+	expect(fiberaiEndpointMeta['googleMaps.checkSearch'].riskLevel).toBe('read');
+	expect(fiberaiEndpointMeta['googleMaps.pollSearch'].riskLevel).toBe('read');
 	expect(fiberaiEndpointMeta['audiences.buildAudience'].riskLevel).toBe(
 		'destructive',
 	);
