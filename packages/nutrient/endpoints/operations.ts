@@ -18,6 +18,8 @@ import type {
 	NutrientOperationInputs,
 	NutrientOperationOutputs,
 } from './operation-types';
+import type { NutrientRequestUsage } from './usage';
+import { nutrientUsageOperations } from './usage';
 
 export type NutrientOperationEndpoint<Id extends NutrientOperationId> =
 	CorsairEndpoint<
@@ -338,7 +340,17 @@ export function createNutrientOperation<Id extends NutrientOperationId>(
 			}
 		}
 
+		let usage: NutrientRequestUsage | undefined;
+
 		const request: NutrientRequest = {
+			...(nutrientUsageOperations.has(id)
+				? {
+						onUsage: (received: NutrientRequestUsage) => {
+							usage = received;
+						},
+					}
+				: {}),
+
 			method: operation.method,
 			path: operation.path,
 			requireJsonResponse: operation.response === 'json',
@@ -365,7 +377,7 @@ export function createNutrientOperation<Id extends NutrientOperationId>(
 			id.startsWith('processor.') &&
 			body.file !== undefined
 		) {
-			const { file, watermarkFile, ...data } = body;
+			const { file, watermarkFile, assetFiles, ...data } = body;
 			const document = await bytesOf(file);
 			const form = new FormData();
 			form.append(
@@ -378,6 +390,15 @@ export function createNutrientOperation<Id extends NutrientOperationId>(
 				form.append('logo', watermark.file, watermark.filename);
 				data.image = 'logo';
 			}
+			if (assetFiles && typeof assetFiles === 'object') {
+				const entries = Object.entries(assetFiles);
+				for (const [name, value] of entries) {
+					const asset = await bytesOf(value);
+					form.append(name, asset.file, asset.filename);
+				}
+				data.assets ??= entries.map(([name]) => name);
+			}
+
 			if (Object.keys(data).length > 0) {
 				form.append(
 					'data',
@@ -427,6 +448,15 @@ export function createNutrientOperation<Id extends NutrientOperationId>(
 
 		// The output schema is built from the documented response; a body that
 		// doesn't match it is an error, never replaced with a default.
+		if (
+			usage &&
+			response &&
+			typeof response === 'object' &&
+			!Array.isArray(response)
+		) {
+			response = { ...response, usage };
+		}
+
 		const parsedOutput = getNutrientOutputSchema(id).safeParse(response);
 		if (!parsedOutput.success) {
 			throw new Error(

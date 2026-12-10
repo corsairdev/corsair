@@ -29,7 +29,7 @@ await corsair.nutrient.api.builds.analyze({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `parts` | `object[]` | Yes | Parts of the document to be built. Multiple types of parts are supported: * `FilePart` that represents a binary input file that can be either a part name in the `multipart/form-data` request or an URL of a remote file. * `HTMLPart` that represents an HTML input file along with it's assets. * `NewPagePart` that represents a document with empty pages. * `DocumentPart` that represents a document (with optional layer) managed by Nutrient Document Engine. Only applicable if used in a Document Engine context. |
+| `parts` | `object[]` | Yes | Parts of the document to be built. Multiple types of parts are supported: * `FilePart` that represents a binary input file supplied as a remote file object with url and optional sha256. * `HTMLPart` that represents an HTML input file along with it's assets. * `NewPagePart` that represents a document with empty pages. * `DocumentPart` that represents a document (with optional layer) managed by Nutrient Document Engine. Only applicable if used in a Document Engine context. |
 | `actions` | `object[]` | No | Actions to be performed on the document after it is built. |
 | `output` | `object` | No | — |
 
@@ -1718,7 +1718,7 @@ await corsair.nutrient.api.builds.start({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `idempotencyKey` | `string` | No | Optional idempotency key for async Build API admission. Reusing the same key with the same request payload and relevant headers returns the original async job. Reusing the same key with different work returns `409 Conflict`. The key must be non-empty, supplied at most once, and no longer than 255 bytes. |
-| `parts` | `object[]` | Yes | Parts of the document to be built. Multiple types of parts are supported: * `FilePart` that represents a binary input file that can be either a part name in the `multipart/form-data` request or an URL of a remote file. * `HTMLPart` that represents an HTML input file along with it's assets. * `NewPagePart` that represents a document with empty pages. * `DocumentPart` that represents a document (with optional layer) managed by Nutrient Document Engine. Only applicable if used in a Document Engine context. |
+| `parts` | `object[]` | Yes | Parts of the document to be built. Multiple types of parts are supported: * `FilePart` that represents a binary input file supplied as a remote file object with url and optional sha256. * `HTMLPart` that represents an HTML input file along with it's assets. * `NewPagePart` that represents a document with empty pages. * `DocumentPart` that represents a document (with optional layer) managed by Nutrient Document Engine. Only applicable if used in a Document Engine context. |
 | `actions` | `object[]` | No | Actions to be performed on the document after it is built. |
 | `output` | `object` | No | — |
 
@@ -3220,28 +3220,32 @@ await corsair.nutrient.api.builds.start({
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `data` | `object \| null` | No | — |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="data full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  job_id?: string | null,
-  status?: string | null,
-  status_url?: string | null,
-  result_url?: string | null,
-  job_access_token?: string | null,
-  expires_at?: string | null
-} | null
+  data?: {
+    job_id?: string | null,
+    status?: string | null,
+    status_url?: string | null,
+    result_url?: string | null,
+    job_access_token?: string | null,
+    expires_at?: string | null
+  } | null
+}& {
+  usage?: {
+    requestCostCredits?: number,
+    remainingCredits?: number,
+    requestCostUsd?: number,
+    balanceUsd?: number
+  }
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---

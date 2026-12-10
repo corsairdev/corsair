@@ -6,6 +6,8 @@ import type {
 } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
 import { nutrientDefinitions, nutrientOperations } from './endpoints/manifest';
+import type { NutrientRequestUsage } from './endpoints/usage';
+import { readNutrientRequestUsage } from './endpoints/usage';
 
 /**
  * Nutrient's HTTP API (https://www.nutrient.io/api/reference/public/). Every route takes the account's API key in
@@ -76,6 +78,7 @@ export type NutrientRequest = {
 	responseType?: 'binary';
 	requireJsonResponse?: boolean;
 	timeoutMs?: number;
+	onUsage?: (usage: NutrientRequestUsage) => void;
 };
 
 /** The API base: the plugin's `baseUrl` option (a proxy), else Nutrient's own. */
@@ -180,9 +183,16 @@ export async function makeNutrientRequest(
 		const rateLimit = NUTRIENT_RATE_LIMIT_CONFIG;
 		return await withCappedRateLimitWaits(
 			() =>
-				request<unknown>(config, requestOptions, {
-					rateLimitConfig: { ...rateLimit, maxRetries: 0 },
-				}),
+				options.onUsage
+					? requestWithUsage(
+							config,
+							requestOptions,
+							safeHeaders,
+							options.onUsage,
+						)
+					: request<unknown>(config, requestOptions, {
+							rateLimitConfig: { ...rateLimit, maxRetries: 0 },
+						}),
 			rateLimit,
 		);
 	} catch (error) {
@@ -191,6 +201,71 @@ export async function makeNutrientRequest(
 		}
 		throw error;
 	}
+}
+
+// The shared transport can return the body or a header. Billable DWS calls
+// need the response body and all cost headers from the same attempt.
+async function requestWithUsage(
+	config: ReturnType<typeof configFor>,
+	options: ApiRequestOptions,
+	headers: Headers,
+	onUsage: (usage: NutrientRequestUsage) => void,
+): Promise<unknown> {
+	const path = options.url.replace(/\{([^}]+)\}/g, (_, name: string) =>
+		encodeNutrientPathValue(String(options.path?.[name] ?? '')),
+	);
+	const url = new URL(config.BASE + path);
+	for (const [name, value] of Object.entries(options.query ?? {})) {
+		for (const item of Array.isArray(value) ? value : [value]) {
+			if (item != null) url.searchParams.append(name, String(item));
+		}
+	}
+	const multipart = options.body instanceof FormData;
+	if (options.body !== undefined && !multipart)
+		headers.set('Content-Type', 'application/json');
+	const response = await fetch(url.toString(), {
+		method: options.method,
+		headers,
+		body: multipart ? options.body : JSON.stringify(options.body),
+		signal: AbortSignal.timeout(config.TIMEOUT),
+		redirect: 'error',
+	});
+	if (response.ok) {
+		const usage = readNutrientRequestUsage(response.headers);
+		if (usage) onUsage(usage);
+		if (options.responseType === 'binary') {
+			return {
+				bytes: new Uint8Array(await response.arrayBuffer()),
+				contentType: response.headers.get('Content-Type'),
+			};
+		}
+		return response.json().catch(() => undefined);
+	}
+	const text = await response.text();
+	let body: unknown = text;
+	try {
+		body = JSON.parse(text);
+	} catch {
+		/* HTML or plain text error */
+	}
+	const after = response.headers.get('Retry-After');
+	const wait = !after
+		? NaN
+		: /^\d+$/.test(after)
+			? Number(after) * 1000
+			: Math.max(0, Date.parse(after) - Date.now());
+	throw new ApiError(
+		options,
+		{
+			url: url.toString(),
+			ok: false,
+			status: response.status,
+			statusText: response.statusText,
+			body,
+		},
+		response.statusText || 'Nutrient request failed',
+		Number.isFinite(wait) ? { retryAfter: wait } : {},
+	);
 }
 
 /** The longest Retry-After this client waits out; a longer one fails at once. */
@@ -461,13 +536,14 @@ export function nutrientErrorMessage(
 			fields.error_code ??
 			errorFields.reason ??
 			fields.reason,
-	);
+	)?.slice(0, 80);
 	const diagnostics = [
 		code && code !== reason && `(${code})`,
 		textOf(fields.failingPaths),
 	]
 		.filter(Boolean)
-		.join(' ');
+		.join(' ')
+		.slice(0, 240);
 	const message = reason || statusText || 'request failed';
 	const allowedLength = Math.max(0, 480 - diagnostics.length);
 	const suffix = diagnostics ? ` ${diagnostics}` : '';
@@ -611,12 +687,20 @@ function sentStrings(request: ApiError['request']): SentString[] {
 				const child = nodes.flatMap((node) =>
 					schemaVariants(recordOf(node.properties)?.[key]),
 				);
+				const secretField = secret || SECRET_KEY.test(key);
 				visit(
 					typeof entry === 'string' ? entry : entry.name,
 					child,
 					depth + 1,
-					secret || SECRET_KEY.test(key),
+					secretField,
 				);
+				if (typeof entry === 'string' && /^\s*[{\[]/.test(entry)) {
+					try {
+						visit(JSON.parse(entry), child, depth + 1, secretField);
+					} catch {
+						// A plain text field beginning with a brace is valid multipart input.
+					}
+				}
 			});
 			return;
 		}
@@ -632,22 +716,22 @@ function sentStrings(request: ApiError['request']): SentString[] {
 					'input_schema',
 					'data_extraction_schema',
 					'output_schema',
-					'parameters',
 				].includes(key) &&
 				recordOf(inner) &&
-				Object.keys(inner as WireSchema).some((name) =>
-					[
-						'type',
-						'properties',
-						'required',
-						'$schema',
-						'$ref',
-						'allOf',
-						'anyOf',
-						'oneOf',
-						'items',
-					].includes(name),
-				)
+				(recordOf(recordOf(inner)?.schema) ||
+					Object.keys(inner as WireSchema).some((name) =>
+						[
+							'type',
+							'properties',
+							'required',
+							'$schema',
+							'$ref',
+							'allOf',
+							'anyOf',
+							'oneOf',
+							'items',
+						].includes(name),
+					))
 			) {
 				visitSchema(inner, depth + 1);
 				continue;

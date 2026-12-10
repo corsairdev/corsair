@@ -5,6 +5,8 @@ import type {
 	NutrientOperationDefinition,
 } from './manifest';
 import { nutrientDefinitions, nutrientOperations } from './manifest';
+import type { NutrientOperationId } from './operation-types';
+import { nutrientUsageOperations, nutrientUsageShape } from './usage';
 
 // `unknown` is necessary because raw OpenAPI documents contain arbitrary provider schema keywords.
 type OpenApiDocument = Record<string, unknown>;
@@ -530,6 +532,44 @@ function buildInputSchema(operation: NutrientOperationDefinition): z.ZodType {
 			if ((input.url === undefined) === (input.file === undefined)) {
 				issue('file', 'Supply exactly one of url or file');
 			}
+			if (operation.id === 'processor.htmlToPdf') {
+				const names = Object.keys(
+					isRecord(input.assetFiles) ? input.assetFiles : {},
+				);
+				if (input.assetFiles !== undefined && input.file === undefined) {
+					issue(
+						'assetFiles',
+						'Upload the source HTML as file to attach asset files',
+					);
+				}
+				if (
+					input.file !== undefined &&
+					Array.isArray(input.assets) &&
+					input.assets.some(
+						(name) => typeof name !== 'string' || !names.includes(name),
+					)
+				) {
+					issue(
+						'assets',
+						'Provide each named asset in assetFiles when uploading HTML',
+					);
+				}
+				if (
+					names.some(
+						(name) =>
+							!name ||
+							name === 'data' ||
+							name === 'html' ||
+							/[\r\n]/.test(name),
+					)
+				) {
+					issue(
+						'assetFiles',
+						'Use valid relative asset names other than html or data',
+					);
+				}
+			}
+
 			if (operation.id === 'processor.watermark') {
 				if (input.image !== undefined && input.file !== undefined) {
 					issue(
@@ -577,14 +617,20 @@ export function getNutrientInputSchema(
 
 function buildOutputSchema(operation: NutrientOperationDefinition): z.ZodType {
 	if (operation.response === 'empty') return NutrientEmptyResponseSchema;
-	if (operation.response === 'file') return FileOutputSchema;
+	const showUsage = nutrientUsageOperations.has(
+		operation.id as NutrientOperationId,
+	);
+	if (operation.response === 'file')
+		return showUsage
+			? FileOutputSchema.extend(nutrientUsageShape)
+			: FileOutputSchema;
 	// The top-level response stays non-null: a null or empty body is malformed.
 	const schema = schemaFromOpenApi(
 		operation.output,
 		'response',
 		definitionCache,
 	);
-	return schema;
+	return showUsage ? schema.and(z.object(nutrientUsageShape)) : schema;
 }
 
 export function getNutrientOutputSchema(id: string): z.ZodType {

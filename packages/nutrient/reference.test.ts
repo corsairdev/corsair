@@ -326,13 +326,25 @@ it('rejects a multipart file handle in the JSON Build inputs', async () => {
 it('uploads OCR input with the documented multipart parts', async () => {
 	const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
 		new Response('%PDF-1.4', {
-			headers: { 'content-type': 'application/pdf' },
+			headers: {
+				'content-type': 'application/pdf',
+				'x-pspdfkit-request-cost': '2',
+				'x-pspdfkit-remaining-credits': '41',
+				'x-nutrient-request-cost-usd': '0.0015',
+				'x-nutrient-balance-usd': '9.95',
+			},
 		}),
 	);
 	await expect(
 		api().processor.ocr({ file, language: 'english' }),
 	).resolves.toMatchObject({
 		contentType: 'application/pdf',
+		usage: {
+			requestCostCredits: 2,
+			remainingCredits: 41,
+			requestCostUsd: 0.0015,
+			balanceUsd: 9.95,
+		},
 	});
 	const [url, init] = fetch.mock.calls[0]!;
 	expect(url).toBe('https://api.nutrient.io/processor/ocr');
@@ -397,3 +409,20 @@ it.each([
 		await expect(call).rejects.toThrow(reason);
 	},
 );
+
+it('accepts bare populate-template models and masks their echoed values', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json(
+			{
+				errorMessage: 'Invalid field value mock-customer-name',
+			},
+			{ status: 400 },
+		),
+	);
+	await expect(
+		api().processor.populateTemplate({
+			document: { ...file, filename: 'invoice.docx' },
+			model: { customer_name: 'mock-customer-name' },
+		}),
+	).rejects.toThrow('Invalid field value [REDACTED]');
+});

@@ -473,7 +473,7 @@
         "properties": {
           "parts": {
             "type": "array",
-            "description": "Parts of the document to be built. Multiple types of parts are supported: * `FilePart` that represents a binary input file that can be either a part name in the `multipart/form-data` request or an URL of a remote file. * `HTMLPart` that represents an HTML input file along with it's assets. * `NewPagePart` that represents a document with empty pages. * `DocumentPart` that represents a document (with optional layer) managed by Nutrient Document Engine. Only applicable if used in a Document Engine context.",
+            "description": "Parts of the document to be built. Multiple types of parts are supported: * `FilePart` that represents a binary input file supplied as a remote file object with url and optional sha256. * `HTMLPart` that represents an HTML input file along with it's assets. * `NewPagePart` that represents a document with empty pages. * `DocumentPart` that represents a document (with optional layer) managed by Nutrient Document Engine. Only applicable if used in a Document Engine context.",
             "items": {
               "$ref": "Part"
             }
@@ -587,7 +587,7 @@
           },
           "parts": {
             "type": "array",
-            "description": "Parts of the document to be built. Multiple types of parts are supported: * `FilePart` that represents a binary input file that can be either a part name in the `multipart/form-data` request or an URL of a remote file. * `HTMLPart` that represents an HTML input file along with it's assets. * `NewPagePart` that represents a document with empty pages. * `DocumentPart` that represents a document (with optional layer) managed by Nutrient Document Engine. Only applicable if used in a Document Engine context.",
+            "description": "Parts of the document to be built. Multiple types of parts are supported: * `FilePart` that represents a binary input file supplied as a remote file object with url and optional sha256. * `HTMLPart` that represents an HTML input file along with it's assets. * `NewPagePart` that represents a document with empty pages. * `DocumentPart` that represents a document (with optional layer) managed by Nutrient Document Engine. Only applicable if used in a Document Engine context.",
             "items": {
               "$ref": "Part"
             }
@@ -1106,6 +1106,11 @@
       "input": {
         "type": "object",
         "properties": {
+          "assetFiles": {
+            "type": "object",
+            "additionalProperties": { "type": "string", "format": "binary" },
+            "description": "Files for referenced HTML assets, keyed by the relative names used in the HTML."
+          },
           "file": {
             "type": "string",
             "format": "binary",
@@ -5827,6 +5832,7 @@
     },
     "OfficeTemplateModel": {
       "type": "object",
+      "additionalProperties": true,
       "description": "Full office template payload for the multipart `model` request part. The preferred shape is `{ \"config\": { ... }, \"model\": { ... } }`. The API also accepts legacy bare model objects for backward compatibility.",
       "properties": {
         "config": {

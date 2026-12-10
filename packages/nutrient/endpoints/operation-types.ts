@@ -1,3 +1,4 @@
+import type { NutrientRequestUsage } from './usage';
 // Generated from Nutrient's OpenAPI spec (https://cdn.cloud.nutrient.io/dws/assets/specs/public@2026-05-25-fe1e301085ad0712ca96c4a67737f2c8.yml,
 // fetched 2026-12-09); nutrient-manifest.json is the same contract as JSON.
 // Inputs are the published parameters and request bodies in one object. Outputs
@@ -1662,7 +1663,7 @@ export type NutrientClassifyResponse = {
 		} | null;
 	} | null;
 	metrics?: NutrientMetrics | null;
-	usage?: NutrientUsage | null;
+	usage?: NutrientRequestUsage | null;
 };
 
 export type NutrientConfiguration = {
@@ -2075,7 +2076,7 @@ export type NutrientParseResponse = {
 	runId?: string | null;
 	output?: NutrientParseOutput | null;
 	metrics?: NutrientMetrics | null;
-	usage?: NutrientUsage | null;
+	usage?: NutrientRequestUsage | null;
 	configuration?: NutrientConfiguration | null;
 };
 
@@ -2307,7 +2308,7 @@ export type NutrientSplitResponse = {
 		downloadUrl?: string | null;
 	} | null;
 	metrics?: NutrientMetrics | null;
-	usage?: NutrientUsage | null;
+	usage?: NutrientRequestUsage | null;
 };
 
 /** A detected sub-document as a 1-based inclusive page range. */
@@ -2495,7 +2496,7 @@ export type NutrientOperationInputs = {
 		'files[]': Array<FileInput>;
 	};
 	'builds.analyze': {
-		/** Parts of the document to be built. Multiple types of parts are supported: * `FilePart` that represents a binary input file that can be either a part name in the `multipart/form-data` request or a remote file handle with a url field. * `HTMLPart` that represents an HTML input file along with it's assets. *… */
+		/** Parts of the document to be built. Multiple types of parts are supported: * `FilePart` that represents a binary input file that can be either a remote file handle with a url field. * `HTMLPart` that represents an HTML input file along with it's assets. *… */
 		parts: Array<NutrientPartInput>;
 		/** Actions to be performed on the document after it is built. */
 		actions?: Array<NutrientBuildActionInput>;
@@ -2518,7 +2519,7 @@ export type NutrientOperationInputs = {
 	'builds.start': {
 		/** Optional idempotency key for async Build API admission. Reusing the same key with the same request payload and relevant headers returns the original async job. Reusing the same key with different work returns `409 Conflict`. The key must be non-empty, supplied at most once, and no longer than… */
 		idempotencyKey?: string;
-		/** Parts of the document to be built. Multiple types of parts are supported: * `FilePart` that represents a binary input file that can be either a part name in the `multipart/form-data` request or a remote file handle with a url field. * `HTMLPart` that represents an HTML input file along with it's assets. *… */
+		/** Parts of the document to be built. Multiple types of parts are supported: * `FilePart` that represents a binary input file that can be either a remote file handle with a url field. * `HTMLPart` that represents an HTML input file along with it's assets. *… */
 		parts: Array<NutrientPartInput>;
 		/** Actions to be performed on the document after it is built. */
 		actions?: Array<NutrientBuildActionInput>;
@@ -2626,6 +2627,7 @@ export type NutrientOperationInputs = {
 		email_timezone?: NutrientEmailTimezoneInput;
 	};
 	'processor.htmlToPdf': NutrientProcessorSource & {
+		assetFiles?: Record<string, FileInput>;
 		assets?: NutrientAssetsInput;
 		layout?: NutrientPageLayoutInput;
 	};
@@ -2645,7 +2647,7 @@ export type NutrientOperationInputs = {
 	'processor.populateTemplate': {
 		/** The DOCX, XLSX, or PPTX template to process. */
 		document: FileInput;
-		model: NutrientOfficeTemplateModelInput;
+		model: NutrientOfficeTemplateModelInput | Record<string, NutrientJsonValue>;
 	};
 	'processor.redact': NutrientProcessorSource & {
 		/** The redaction strategy to use. See the Build API's CreateRedactionsAction for details. */
@@ -2679,8 +2681,10 @@ export type NutrientOperationInputs = {
 		/** Image of the signature itself, such as a handwritten signature. Drawn in `signatureAndDescription` mode. Optional. PNG, JPEG or PDF; the type is detected from the file. */
 		graphicImage?: FileInput;
 	};
-	'processor.watermark': NutrientProcessorSource & {
-		watermarkFile?: FileInput;
+	'processor.watermark': (
+		| { url: NutrientUrlInput; file?: never; watermarkFile?: never }
+		| { file: FileInput; url?: never; watermarkFile?: FileInput }
+	) & {
 		text?: NutrientTextInput;
 		fontFamily?: NutrientFontFamilyInput;
 		fontSize?: NutrientFontSizeInput;
@@ -2851,7 +2855,9 @@ export type NutrientOperationInputs = {
 
 export type NutrientOperationOutputs = {
 	'accessibility.autotag': FileOutput;
-	'accessibility.validate': NutrientValidatePDFUAResult;
+	'accessibility.validate': NutrientValidatePDFUAResult & {
+		usage?: NutrientRequestUsage;
+	};
 	'account.getRequestUsage': {
 		requestId?: string | null;
 		usage?: {
@@ -2898,7 +2904,7 @@ export type NutrientOperationOutputs = {
 	'builds.analyze': NutrientAnalyzeBuildResponse;
 	'builds.download': FileOutput;
 	'builds.get': NutrientAsyncJobStatus;
-	'builds.start': NutrientAsyncJobAccepted;
+	'builds.start': NutrientAsyncJobAccepted & { usage?: NutrientRequestUsage };
 	'extraction.classify': NutrientClassifyResponse;
 	'extraction.extract': NutrientExtractResponse;
 	'extraction.parse': NutrientParseResponse;
@@ -2907,15 +2913,15 @@ export type NutrientOperationOutputs = {
 	'extraction.startExtract': NutrientProcessingRunDetail;
 	'extraction.startParse': NutrientProcessingRunDetail;
 	'extraction.startSplit': NutrientProcessingRunDetail;
-	'processor.convertToPdf': FileOutput;
-	'processor.htmlToPdf': FileOutput;
-	'processor.markdownToPdf': FileOutput;
-	'processor.ocr': FileOutput;
-	'processor.populateTemplate': FileOutput;
-	'processor.redact': FileOutput;
-	'processor.redactSensitive': FileOutput;
-	'processor.sign': FileOutput;
-	'processor.watermark': FileOutput;
+	'processor.convertToPdf': FileOutput & { usage?: NutrientRequestUsage };
+	'processor.htmlToPdf': FileOutput & { usage?: NutrientRequestUsage };
+	'processor.markdownToPdf': FileOutput & { usage?: NutrientRequestUsage };
+	'processor.ocr': FileOutput & { usage?: NutrientRequestUsage };
+	'processor.populateTemplate': FileOutput & { usage?: NutrientRequestUsage };
+	'processor.redact': FileOutput & { usage?: NutrientRequestUsage };
+	'processor.redactSensitive': FileOutput & { usage?: NutrientRequestUsage };
+	'processor.sign': FileOutput & { usage?: NutrientRequestUsage };
+	'processor.watermark': FileOutput & { usage?: NutrientRequestUsage };
 	'processors.create': NutrientProcessorDetail;
 	'processors.createVersion': NutrientProcessorVersionDetail;
 	'processors.delete': {
@@ -2944,5 +2950,7 @@ export type NutrientOperationOutputs = {
 	};
 	'translations.download': FileOutput;
 	'translations.get': NutrientTranslationRun;
-	'translations.start': NutrientTranslationRun;
+	'translations.start': NutrientTranslationRun & {
+		usage?: NutrientRequestUsage;
+	};
 };

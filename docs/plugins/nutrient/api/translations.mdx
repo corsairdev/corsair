@@ -103,7 +103,7 @@ Start an asynchronous, billed PDF translation. Poll the returned run identifier 
 
 ```ts
 await corsair.nutrient.api.translations.start({
-	file: { base64: 'JVBERi0xLjQKJSVFT0YK', filename: 'sample.pdf', contentType: 'application/pdf' },
+	file: { base64: 'JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0gL0NvdW50IDEgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA2MTIgNzkyXSAvQ29udGVudHMgNCAwIFIgPj4KZW5kb2JqCjQgMCBvYmoKPDwgL0xlbmd0aCAwID4+CnN0cmVhbQoKZW5kc3RyZWFtCmVuZG9iagp4cmVmCjAgNQowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwMDkgMDAwMDAgbiAKMDAwMDAwMDA1OCAwMDAwMCBuIAowMDAwMDAwMTE1IDAwMDAwIG4gCjAwMDAwMDAyMDIgMDAwMDAgbiAKdHJhaWxlcgo8PCAvU2l6ZSA1IC9Sb290IDEgMCBSID4+CnN0YXJ0eHJlZgoyNTEKJSVFT0YK', filename: 'sample.pdf', contentType: 'application/pdf' },
 	data: { targetLanguage: 'fr' },
 });
 ```
@@ -146,31 +146,35 @@ string | {
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | The run ID. |
-| `status` | `string \| null` | No | `queued` and `running` change. `done` and `error` are final. |
-| `createdAt` | `string \| null` | No | — |
-| `expiresAt` | `string \| null` | No | When the run stops being readable. It moves to 24 hours after the run ends. |
-| `statusUrl` | `string \| null` | No | The path of this status, `/processor/translate/runs/{runId}`. |
-| `resultUrl` | `string \| null` | No | The path of the translated PDF. Present only when `status` is `done`. |
-| `untranslatedBlocks` | `number \| null` | No | The number of text blocks kept in the source language. Present only when `status` is `done`; `0` for a complete translation. |
-| `error` | `object \| null` | No | Present only when `status` is `error`. A failed run isn't charged. |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="error full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  status?: number | null,
-  details?: string | null
-} | null
+  id?: string | null,
+  status?: string | null,
+  createdAt?: string | null,
+  expiresAt?: string | null,
+  statusUrl?: string | null,
+  resultUrl?: string | null,
+  untranslatedBlocks?: number | null,
+  error?: {
+    status?: number | null,
+    details?: string | null
+  } | null
+}& {
+  usage?: {
+    requestCostCredits?: number,
+    remainingCredits?: number,
+    requestCostUsd?: number,
+    balanceUsd?: number
+  }
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
