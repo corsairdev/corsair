@@ -131,7 +131,7 @@ export function IntegrationToolsSection({
 									className={cn(
 										'font-[family-name:var(--font-code)] text-[11px]',
 										kind === value
-											? 'text-primary-foreground/70'
+											? 'text-background/70'
 											: 'text-foreground/40',
 									)}
 								>

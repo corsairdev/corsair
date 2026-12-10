@@ -286,7 +286,7 @@ export function CodeWindow({
 }) {
 	return (
 		<figure className="m-0 min-w-0 overflow-hidden border border-border bg-foreground">
-			<figcaption className="border-b border-white/10 px-4 py-2 font-[family-name:var(--font-code)] text-[11px] text-primary-foreground/60">
+			<figcaption className="border-b border-background/10 px-4 py-2 font-[family-name:var(--font-code)] text-[11px] text-background/60">
 				{title}
 			</figcaption>
 			<pre

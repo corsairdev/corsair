@@ -27,7 +27,7 @@ export function PlanGrid() {
 						{b === 'year' ? (
 							<span
 								className={`ml-2 font-[family-name:var(--font-code)] text-[11px] ${
-									billing === b ? 'text-primary-foreground/70' : 'text-primary'
+									billing === b ? 'text-background/70' : 'text-primary'
 								}`}
 							>
 								Save {PRO_YEARLY_SAVING}

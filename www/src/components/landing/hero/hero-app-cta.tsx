@@ -75,14 +75,14 @@ export function HeroAppCta() {
 				href={CONSOLE_URL}
 				target="_blank"
 				rel="noopener noreferrer"
-				className="inline-flex flex-1 touch-manipulation items-center justify-center px-6 py-3 text-sm font-[family-name:var(--font-body)] font-medium text-primary-foreground no-underline sm:flex-none"
+				className="inline-flex flex-1 touch-manipulation items-center justify-center px-6 py-3 text-sm font-[family-name:var(--font-body)] font-medium text-background no-underline sm:flex-none"
 			>
 				Go to console
 			</a>
 
 			<button
 				type="button"
-				className="relative inline-flex shrink-0 touch-manipulation items-center justify-center border-l border-white/15 px-3 py-3 text-primary-foreground/60 transition-all duration-300 ease-out hover:bg-card/10 hover:text-primary-foreground active:bg-card/15"
+				className="relative inline-flex shrink-0 touch-manipulation items-center justify-center border-l border-background/15 px-3 py-3 text-background/60 transition-all duration-300 ease-out hover:bg-card/10 hover:text-background active:bg-card/15"
 				aria-label="Copy for agents"
 				aria-haspopup="menu"
 				aria-expanded={open}

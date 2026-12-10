@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react';
 
+import { analyticsDistinctId } from '@/lib/claim-analytics';
+import { currentCampaign } from '@/lib/claim-campaign';
 import { claimUrl } from '@/lib/site/claim';
 import { HANDLE_MAX_LENGTH, handleProblem, tidyTyped } from '@/lib/site/handle';
 import { useSettled } from '@/lib/site/use-settled';
@@ -114,7 +116,11 @@ export function ClaimForm({
 			onSubmit={(e) => {
 				e.preventDefault();
 				if (blocked) return;
-				window.location.href = claimUrl({ handle, apps, clients: [], skill });
+				window.location.href = claimUrl(
+					{ handle, apps, clients: [], skill },
+					analyticsDistinctId(),
+					currentCampaign(),
+				);
 			}}
 		>
 			<div className="claim-row">

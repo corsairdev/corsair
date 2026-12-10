@@ -135,7 +135,14 @@ export const metadata: Metadata = {
 };
 
 export default async function Home() {
-	const [nameOf, { skills }] = await Promise.all([getAppNames(), getSkills()]);
+	// The skill cards are a taste of /skills: if Hub's content feed or the catalog
+	// is down, the page still renders, without the cards (or with app ids as names).
+	const [nameOf, skills] = await Promise.all([
+		getAppNames().catch(() => (id: string) => id),
+		getSkills()
+			.then((s) => s.skills)
+			.catch(() => []),
+	]);
 	return (
 		<>
 			<SiteHeader />
@@ -274,7 +281,9 @@ export default async function Home() {
 						</ul>
 						<div className="center-cta">
 							<Link href="/skills" className="btn outline">
-								Browse all {skills.length} skills
+								{skills.length
+									? `Browse all ${skills.length} skills`
+									: 'Browse skills'}
 							</Link>
 						</div>
 					</div>

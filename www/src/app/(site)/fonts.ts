@@ -28,4 +28,5 @@ export const siteFontClasses = `${display.variable} ${body.variable} ${mono.vari
 // The theme's dark tokens hang off `.dark`. A choice made with the header's
 // toggle (localStorage "theme") wins; otherwise follow the OS. Runs before
 // first paint so the page never flashes the other theme.
-export const THEME_INIT = `try{var m=matchMedia("(prefers-color-scheme: dark)");var s=function(){var t=localStorage.getItem("${THEME_KEY}");document.documentElement.classList.toggle("dark",t?t==="dark":m.matches)};s();m.addEventListener("change",s)}catch(e){}`;
+// Storage can throw (blocked cookies, some private modes): then the OS decides.
+export const THEME_INIT = `try{var m=matchMedia("(prefers-color-scheme: dark)");var s=function(){var t=null;try{t=localStorage.getItem("${THEME_KEY}")}catch(e){}document.documentElement.classList.toggle("dark",t==="dark"||t==="light"?t==="dark":m.matches)};s();m.addEventListener("change",s)}catch(e){}`;

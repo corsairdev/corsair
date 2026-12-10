@@ -8,6 +8,8 @@ import {
 	SiteJsonLd,
 } from '@/components/site-shell';
 
+import { CAMPAIGN_INIT } from '@/lib/claim-campaign';
+
 import { siteFontClasses, THEME_INIT } from './fonts';
 import './site.css';
 
@@ -24,6 +26,8 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
 		<html lang="en" className={siteFontClasses} suppressHydrationWarning>
 			<head>
 				<script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
+				{/* Saves ?utm_* tags before any step rewrites the query; sign-up links read them back. */}
+				<script dangerouslySetInnerHTML={{ __html: CAMPAIGN_INIT }} />
 			</head>
 			<body>
 				<SiteJsonLd />

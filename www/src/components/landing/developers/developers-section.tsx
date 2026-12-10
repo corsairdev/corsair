@@ -33,7 +33,7 @@ export function DevelopersSection({
 							{DEVELOPER_POINTS.map((point) => (
 								<li
 									key={point}
-									className="flex items-start gap-2.5 text-[14px] leading-snug text-primary-foreground/80"
+									className="flex items-start gap-2.5 text-[14px] leading-snug text-background/80"
 								>
 									<span
 										aria-hidden
@@ -75,7 +75,7 @@ export function DevelopersSection({
 							</a>
 							<a
 								href={DOCS_URL}
-								className="text-[14px] font-medium text-primary-foreground no-underline hover:underline"
+								className="text-[14px] font-medium text-background no-underline hover:underline"
 							>
 								Read the docs
 							</a>

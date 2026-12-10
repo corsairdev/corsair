@@ -143,7 +143,7 @@ function Command({ code, label }: { code: string; label?: string }) {
 	return (
 		<figure className="m-0 min-w-0 overflow-hidden border border-border bg-foreground">
 			{label ? (
-				<figcaption className="border-b border-white/10 px-3 py-1.5 font-[family-name:var(--font-code)] text-[11px] text-primary-foreground/60">
+				<figcaption className="border-b border-background/10 px-3 py-1.5 font-[family-name:var(--font-code)] text-[11px] text-background/60">
 					{label}
 				</figcaption>
 			) : null}

@@ -4,7 +4,6 @@ import { SiteFooter } from '@/components/site/site-footer';
 import { SiteHeader } from '@/components/site/site-header';
 import { StartFlow } from '@/components/start/start-flow';
 import '@/components/landing/theme.css';
-import { CAMPAIGN_INIT } from '@/lib/claim-campaign';
 import { toStartSkills } from '@/lib/claim-skills';
 import { getGatewayContent } from '@/lib/gateway-content';
 import { socialMetadata } from '@/lib/social-metadata';
@@ -32,8 +31,6 @@ export default async function StartPage() {
 	]);
 	return (
 		<div className="landing min-h-screen overflow-x-clip bg-background">
-			{/* Saves ?utm_* before the steps rewrite the query; the hand-off reads them back. */}
-			<script dangerouslySetInnerHTML={{ __html: CAMPAIGN_INIT }} />
 			<SiteHeader />
 			<main>
 				<StartFlow

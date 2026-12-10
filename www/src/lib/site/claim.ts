@@ -1,3 +1,6 @@
+import type { Campaign } from '@/lib/claim-campaign';
+import { campaignParams } from '@/lib/claim-campaign';
+
 import { handleProblem } from './handle';
 import { HUB_URL } from './site';
 
@@ -9,6 +12,8 @@ const MAX_APPS = 8;
 const ID_RE = /^[a-z0-9]+$/;
 const CLIENT_RE = /^[a-z0-9-]+$/;
 const SKILL_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const DISTINCT_ID_RE =
+	/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** `skill`: a starter skill's slug; the Hub sets that skill up after sign-in (lug.dev passes the same). */
 export type Draft = {
@@ -22,7 +27,12 @@ function skillParam(skill: string | undefined): string {
 	return skill && SKILL_RE.test(skill) ? `&skill=${skill}` : '';
 }
 
-export function claimUrl(draft: Draft): string {
+/** `distinctId` (PostHog) and `campaign` (utm_* tags) ride along so Hub credits the sign-up, as /start's hand-off does. */
+export function claimUrl(
+	draft: Draft,
+	distinctId?: string,
+	campaign?: Campaign,
+): string {
 	if (handleProblem(draft.handle))
 		throw new Error(`invalid handle: ${draft.handle}`);
 	const apps: string[] = [];
@@ -37,7 +47,11 @@ export function claimUrl(draft: Draft): string {
 	if (!clients.length) clients.push('claude');
 	const plugins = apps.join(',');
 	const redirect = `/me?handle=${draft.handle}&path=${DEFAULT_LINK}&plugins=${plugins}&client=${clients[0]}&clients=${clients.join(',')}${skillParam(draft.skill)}`;
-	return `${HUB_URL}/login?mode=lug&handle=${draft.handle}&plugins=${plugins}&redirect=${encodeURIComponent(redirect)}`;
+	const did =
+		distinctId && DISTINCT_ID_RE.test(distinctId)
+			? `&ph_did=${distinctId}`
+			: '';
+	return `${HUB_URL}/login?mode=lug&handle=${draft.handle}&plugins=${plugins}&redirect=${encodeURIComponent(redirect)}${did}${campaignParams(campaign)}`;
 }
 
 /** For people who already have a URL. */
