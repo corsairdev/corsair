@@ -463,7 +463,12 @@ it('drops Eversign signer PINs from a delivery', async () => {
 			type: 'eversign',
 			name: 'Example',
 			signers: [
-				{ name: 'Jane Doe', email: 'jane@example.com', order: '1', pin: '4821' },
+				{
+					name: 'Jane Doe',
+					email: 'jane@example.com',
+					order: '1',
+					pin: '4821',
+				},
 			],
 		}),
 	);
