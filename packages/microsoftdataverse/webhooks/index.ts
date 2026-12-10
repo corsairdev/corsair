@@ -140,18 +140,17 @@ export function isExecutionContext(body: unknown): boolean {
 	);
 }
 
-/** The webhook keys a tenant stored: one string, separated by commas or spaces. */
+/**
+ * The webhook key a tenant stored, whole: never split on spaces or commas,
+ * so a key containing one is compared as it is (Y90).
+ */
 export function secretsOf(stored: string | undefined): string[] {
-	return (stored ?? '')
-		.split(/[\s,]+/)
-		.map((secret) => secret.trim())
-		.filter((secret) => secret.length > 0);
+	return stored && stored.length > 0 ? [stored] : [];
 }
 
 /**
- * Whether the delivery's `code` query parameter is one of the stored keys,
- * compared in constant time; every key is tried. No stored key, or no `code`,
- * never matches.
+ * Whether the delivery's `code` query parameter is the stored key, compared
+ * whole and in constant time. No stored key, or no `code`, never matches.
  */
 export function verifyDataverseWebhookKey(
 	request: Pick<WebhookRequest<unknown>, 'query'>,

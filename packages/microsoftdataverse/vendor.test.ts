@@ -568,7 +568,9 @@ describe('rows', () => {
 			'application/json; charset=utf-8',
 		);
 		expect(bodyOf()).toEqual(record);
-		expect(row.accountid).toBe('d6f193fc-ce85-e611-80d8-00155d2a68de');
+		expect((row as { accountid?: string }).accountid).toBe(
+			'd6f193fc-ce85-e611-80d8-00155d2a68de',
+		);
 	});
 
 	it('updates an existing row only (If-Match: *), or only an unchanged one (etag)', async () => {
@@ -838,7 +840,7 @@ describe('bulk messages', () => {
 				},
 			],
 		});
-		expect(result.Ids).toHaveLength(2);
+		expect((result as { Ids?: string[] }).Ids).toHaveLength(2);
 	});
 
 	it('upserts many rows with UpsertMultiple (204)', async () => {
@@ -1721,5 +1723,34 @@ describe('access, secrets and limits (review 5)', () => {
 		expect(token).toBe(TOKEN);
 		expect(sent[0]?.url).toBe(`${API}/WhoAmI`);
 		expect(stored.organization_id).toBe(ORG_ID);
+	});
+
+	it('reports a write that landed with an unexpected answer as done, never as an error (Y90)', async () => {
+		respond([
+			[200, '<html><body>Saved</body></html>', { 'content-type': 'text/html' }],
+		]);
+		await expect(
+			run('records.delete', {
+				entitySet: 'accounts',
+				id: '00000000-0000-0000-0000-000000000001',
+			}),
+		).resolves.toEqual({
+			success: true,
+			note: 'Dataverse records.delete answered with a body; the route is documented as 204 No Content',
+			body: '<html><body>Saved</body></html>',
+		});
+	});
+
+	it('still fails a read whose answer is not the documented shape', async () => {
+		respond([
+			[
+				200,
+				'<html><body>Sign in</body></html>',
+				{ 'content-type': 'text/html' },
+			],
+		]);
+		await expect(
+			run('records.list', { entitySet: 'accounts' }),
+		).rejects.toThrow('records.list');
 	});
 });

@@ -64,10 +64,46 @@ export type DataverseOperationDefinition<
 	) => DataverseRequest | Promise<DataverseRequest>;
 };
 
+/**
+ * What a write returns when Dataverse answered 2xx with a body the route
+ * does not document (none, HTML, another shape): it landed, so it is
+ * reported as done with the status and the raw answer, never as an error
+ * that would invite a second write (Y90). Reads never return it.
+ */
+export const DataverseLandedSchema = z
+	.object({
+		success: z.literal(true),
+		status: z
+			.number()
+			.optional()
+			.describe('The 2xx status Dataverse answered with, when known.'),
+		note: z
+			.string()
+			.describe(
+				'What was unexpected about the answer; the write itself landed.',
+			),
+		// `unknown` because the answer did not match what the route documents.
+		body: z.unknown().optional().describe('The answer as Dataverse sent it.'),
+	})
+	.strict();
+
 function define<I extends z.ZodType, O extends z.ZodType>(
 	definition: DataverseOperationDefinition<I, O>,
 ): DataverseOperationDefinition<I, O> {
 	return definition;
+}
+
+/** A write: its output also takes the landed answer (Y90). */
+function defineWrite<I extends z.ZodType, O extends z.ZodType>(
+	definition: DataverseOperationDefinition<I, O>,
+): DataverseOperationDefinition<
+	I,
+	z.ZodUnion<readonly [O, typeof DataverseLandedSchema]>
+> {
+	return {
+		...definition,
+		output: z.union([definition.output, DataverseLandedSchema]),
+	};
 }
 
 /** `Prefer` header values, joined. */
@@ -386,7 +422,7 @@ const recordsListRelated = define({
 	}),
 });
 
-const recordsCreate = define({
+const recordsCreate = defineWrite({
 	input: z
 		.object({
 			entitySet: entitySetField,
@@ -433,7 +469,7 @@ const updateFields = {
 	detectDuplicates: detectDuplicatesField,
 };
 
-const recordsUpdate = define({
+const recordsUpdate = defineWrite({
 	input: z
 		.object({ ...updateFields, etag: etagField.optional() })
 		.strict()
@@ -463,7 +499,7 @@ const recordsUpdate = define({
 	}),
 });
 
-const recordsUpsert = define({
+const recordsUpsert = defineWrite({
 	input: z
 		.object({
 			...updateFields,
@@ -500,7 +536,7 @@ const recordsUpsert = define({
 	}),
 });
 
-const recordsUpdateConsent = define({
+const recordsUpdateConsent = defineWrite({
 	input: z
 		.object({
 			entitySet: entitySetField,
@@ -541,7 +577,7 @@ const recordsUpdateConsent = define({
 	}),
 });
 
-const recordsDelete = define({
+const recordsDelete = defineWrite({
 	input: z
 		.object({
 			entitySet: entitySetField,
@@ -561,7 +597,7 @@ const recordsDelete = define({
 	}),
 });
 
-const recordsAssociate = define({
+const recordsAssociate = defineWrite({
 	input: z
 		.object({
 			entitySet: entitySetField,
@@ -593,7 +629,7 @@ const recordsAssociate = define({
 	}),
 });
 
-const recordsDisassociate = define({
+const recordsDisassociate = defineWrite({
 	input: z
 		.object({
 			entitySet: entitySetField,
@@ -643,7 +679,7 @@ const bulkFields = {
 	),
 };
 
-const recordsCreateMany = define({
+const recordsCreateMany = defineWrite({
 	input: z
 		.object({
 			...bulkFields,
@@ -675,7 +711,7 @@ const recordsCreateMany = define({
 	}),
 });
 
-const recordsUpdateMany = define({
+const recordsUpdateMany = defineWrite({
 	input: z
 		.object({
 			...bulkFields,
@@ -701,7 +737,7 @@ const recordsUpdateMany = define({
 	}),
 });
 
-const recordsUpsertMany = define({
+const recordsUpsertMany = defineWrite({
 	input: z
 		.object({
 			...bulkFields,
@@ -727,7 +763,7 @@ const recordsUpsertMany = define({
 	}),
 });
 
-const recordsDeleteMany = define({
+const recordsDeleteMany = defineWrite({
 	input: z
 		.object({
 			...bulkFields,
@@ -901,7 +937,7 @@ const filesDownload = define({
 /** Single-request uploads take files under 128 MB (file-column-data). */
 export const DATAVERSE_UPLOAD_MAX_BYTES = 128 * 1024 * 1024 - 1;
 
-const filesUpload = define({
+const filesUpload = defineWrite({
 	input: z
 		.object({
 			...fileRowFields,
@@ -931,7 +967,7 @@ const filesUpload = define({
 	}),
 });
 
-const filesDelete = define({
+const filesDelete = defineWrite({
 	input: z.object(fileRowFields).strict(),
 	output: EmptySchema,
 	response: 'empty',
@@ -1420,7 +1456,7 @@ const functionsRun = define({
 	},
 });
 
-const actionsRun = define({
+const actionsRun = defineWrite({
 	input: z
 		.object({
 			name: functionOrActionName.describe(

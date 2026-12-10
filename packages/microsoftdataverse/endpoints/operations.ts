@@ -210,7 +210,54 @@ export function createDataverseOperation<Id extends DataverseOperationId>(
 
 		// `unknown` because the answer is untrusted until the output schema parses it.
 		let response: unknown;
-		switch (operation.response) {
+		try {
+			response = shapeAnswer(id, operation.response, answer);
+		} catch (error) {
+			// A write that returned 2xx landed: report it, never invite a retry (Y90).
+			if (request.method === 'GET') throw error;
+			response = landed(answer, error);
+		}
+		// Stored credentials never leave an answer, rows reached by `$expand` included (Y84).
+		if (operation.response !== 'file')
+			response = withoutStoredSecrets(response);
+		let output = operation.output.safeParse(response);
+		if (!output.success && request.method !== 'GET') {
+			output = operation.output.safeParse(
+				landed(
+					answer,
+					new Error(
+						`the answer did not match the documented schema: ${describeIssues(id, output.error.issues, 'output', 3)}`,
+					),
+				),
+			);
+		}
+		if (!output.success) {
+			throw new Error(
+				`Dataverse ${id} response did not match its documented schema: ${describeIssues(id, output.error.issues, 'output', 3)}`,
+			);
+		}
+
+		// Rows are customer data (contacts, cases, emails): log only which operation ran.
+		await logEventFromContext(
+			ctx,
+			'microsoftdataverse.operation',
+			{ operationId: id },
+			'completed',
+		);
+		return output.data as DataverseOperationOutputs[Id];
+	};
+}
+
+/** The 2xx answer in the shape the operation documents, or an error saying how it differs. */
+// `unknown` because the answer is untrusted until the output schema parses it.
+function shapeAnswer(
+	id: DataverseOperationId,
+	kind: (typeof dataverseOperations)[DataverseOperationId]['response'],
+	answer: unknown,
+): unknown {
+	let response: unknown;
+	{
+		switch (kind) {
 			case 'file': {
 				if (!isBinaryResponse(answer)) {
 					throw new Error(`Dataverse ${id} returned no file`);
@@ -267,24 +314,27 @@ export function createDataverseOperation<Id extends DataverseOperationId>(
 				}
 				response = answer;
 		}
+	}
+	return response;
+}
 
-		// Stored credentials never leave an answer, rows reached by `$expand` included (Y84).
-		if (operation.response !== 'file')
-			response = withoutStoredSecrets(response);
-		const output = operation.output.safeParse(response);
-		if (!output.success) {
-			throw new Error(
-				`Dataverse ${id} response did not match its documented schema: ${describeIssues(id, output.error.issues, 'output', 3)}`,
-			);
+/** A write's 2xx answer that is not the documented shape: done, with the raw answer (Y90). */
+// `unknown` because the answer is whatever Dataverse sent.
+function landed(answer: unknown, error: unknown) {
+	// `unknown` because the answer is whatever Dataverse sent.
+	let body: unknown = answer;
+	if (isBinaryResponse(answer)) {
+		const text = new TextDecoder().decode(answer.bytes).trim();
+		try {
+			body = text.length > 0 ? JSON.parse(text) : undefined;
+		} catch {
+			body = text.length > 2000 ? `${text.slice(0, 2000)}...` : text;
 		}
-
-		// Rows are customer data (contacts, cases, emails): log only which operation ran.
-		await logEventFromContext(
-			ctx,
-			'microsoftdataverse.operation',
-			{ operationId: id },
-			'completed',
-		);
-		return output.data as DataverseOperationOutputs[Id];
+	}
+	// Core's answer has no status code here; the call returned 2xx.
+	return {
+		success: true as const,
+		note: error instanceof Error ? error.message : 'unexpected answer',
+		...(body === undefined || body === '' ? {} : { body }),
 	};
 }

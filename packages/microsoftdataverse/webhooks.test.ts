@@ -124,12 +124,13 @@ function ctx(key: string): MicrosoftDataverseContext {
 }
 
 describe('Dataverse webhook deliveries', () => {
-	it('accepts a delivery whose ?code= is a stored WebhookKey and returns the whole execution context', async () => {
+	it('accepts a delivery whose ?code= is the stored WebhookKey and returns the whole execution context', async () => {
 		const result =
-			await microsoftdataverseWebhooksNested.records.updated.handler(
-				ctx(`older-key ${KEY}`),
-				{ payload: UPDATE_CONTACT, headers: HEADERS, query: { code: KEY } },
-			);
+			await microsoftdataverseWebhooksNested.records.updated.handler(ctx(KEY), {
+				payload: UPDATE_CONTACT,
+				headers: HEADERS,
+				query: { code: KEY },
+			});
 		expect(result.success).toBe(true);
 		expect(result.data).toMatchObject({
 			MessageName: 'Update',
@@ -160,6 +161,19 @@ describe('Dataverse webhook deliveries', () => {
 		expect(verifyDataverseWebhookKey({ query: { code: [KEY] } }, KEY)).toBe(
 			true,
 		);
+	});
+
+	it('compares the stored key whole, never split on spaces or commas (Y90)', () => {
+		const stored = 'alpha beta,gamma';
+		expect(verifyDataverseWebhookKey({ query: { code: stored } }, stored)).toBe(
+			true,
+		);
+		for (const part of ['alpha', 'beta', 'gamma', 'alpha beta']) {
+			expect([
+				part,
+				verifyDataverseWebhookKey({ query: { code: part } }, stored),
+			]).toEqual([part, false]);
+		}
 	});
 
 	it('skips its own check for a delivery Hub verified, and matches without any header (Hub retry)', async () => {

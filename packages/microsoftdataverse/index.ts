@@ -58,9 +58,9 @@ export type MicrosoftDataversePluginOptions = {
 	/** An access token for the environment, sent as is. Default tenant only. */
 	key?: string;
 	/**
-	 * The WebhookKey of the default tenant's Dataverse webhooks (several
-	 * separated by spaces or commas). Other tenants store theirs as their
-	 * account's `webhook_signature`.
+	 * The WebhookKey of the default tenant's Dataverse webhooks, compared
+	 * whole. Other tenants store theirs as their account's
+	 * `webhook_signature`.
 	 */
 	webhookSecret?: string;
 	hooks?: InternalMicrosoftDataversePlugin['hooks'];
