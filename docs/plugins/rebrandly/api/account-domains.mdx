@@ -1,0 +1,1565 @@
+---
+title: "Rebrandly API: Account Domains"
+sidebarTitle: "Account Domains"
+description: "Rebrandly API reference for Account Domains: 18 `rebrandly.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Rebrandly API reference](/plugins/rebrandly/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`accountDomains.count`
+
+Get the count of domains owned by the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.rebrandly.api.accountDomains.count({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `USER \| SERVICE` | No | — |
+| `active` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+
+
+
+---
+
+## countSearch
+
+`accountDomains.countSearch`
+
+Get the count of domains matching search criteria.
+
+**Risk:** `read`
+
+```ts
+await corsair.rebrandly.api.accountDomains.countSearch({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `term` | `string` | No | Search term |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+
+
+
+---
+
+## countSubdomains
+
+`accountDomains.countSubdomains`
+
+Get count of subdomains for a parent domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.rebrandly.api.accountDomains.countSubdomains({ domain_id: '9a5ae320f3e247ef8c9b6061131bb517' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+
+
+
+---
+
+## countWorkspaces
+
+`accountDomains.countWorkspaces`
+
+Count workspaces that have this domain attached.
+
+**Risk:** `read`
+
+```ts
+await corsair.rebrandly.api.accountDomains.countWorkspaces({ domain_id: '9a5ae320f3e247ef8c9b6061131bb517' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_id` | `string` | Yes | — |
+| `type` | `string` | No | — |
+| `revoked` | `boolean` | No | — |
+| `status` | `attached` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+
+
+
+---
+
+## create
+
+`accountDomains.create`
+
+Register a new domain for the account. Features: `domains.whitelabeled.fallback`: Required for custom404; `domains.whitelabeled.homepage`: Required for customHomepage; `domains.validation.skip`: Skip TLD validation. Registers a domain on the account, which can be billed by your plan.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rebrandly.api.accountDomains.create({ fullName: 'my-brand.ly' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fullName` | `string` | Yes | Full domain name |
+| `custom404` | `string` | No | Custom 404 page URL (requires feature) |
+| `customHomepage` | `string` | No | Custom homepage URL (requires feature) |
+| `https` | `boolean` | No | Enable HTTPS |
+| `provider` | `string` | No | Domain provider |
+| `nameservers` | `string[]` | No | Custom nameservers |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Domain public ID (32 characters) |
+| `fullName` | `string \| null` | No | Full domain name |
+| `topLevelDomain` | `string \| null` | No | Top-level domain |
+| `type` | `string \| null` | No | Domain type (USER = custom, SYSTEM = rebrandly provided) |
+| `ownerId` | `string \| null` | No | Owner account public ID |
+| `provider` | `string \| null` | No | Domain provider name |
+| `level` | `number \| null` | No | Domain hierarchy level (1 = root domain) |
+| `managed` | `boolean \| null` | No | Whether domain is managed by Rebrandly |
+| `https` | `boolean \| null` | No | Whether HTTPS is enabled |
+| `status` | `object \| null` | No | — |
+| `sharing` | `object \| null` | No | — |
+| `routing` | `object \| null` | No | — |
+| `parent` | `object \| null` | No | Parent domain (for subdomains) |
+| `subdomains` | `number \| null` | No | Number of subdomains |
+| `nameservers` | `string[] \| null` | No | DNS nameservers |
+| `autorenew` | `boolean \| null` | No | Whether auto-renewal is enabled |
+| `expiration` | `object \| null` | No | Domain expiration information |
+| `price` | `object \| null` | No | Domain pricing |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  dns?: string | null,
+  subscription?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sharing full type">
+
+```text
+{
+  protocol?: {
+    default?: string | null,
+    allowed?: string[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="routing full type">
+
+```text
+{
+  addressing?: string | null,
+  hostnames?: {
+    hostname?: string | null,
+    layer?: string | null,
+    managed?: boolean | null
+  }[] | null,
+  homepage?: {
+    mode?: string | null,
+    url?: string | null
+  } | null,
+  fallback?: {
+    mode?: string | null,
+    url?: string | null,
+    targetDomain?: string | null
+  } | null,
+  root?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="parent full type">
+
+```text
+{
+  id?: string | null,
+  fullName?: string | null,
+  managed?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="expiration full type">
+
+```text
+{
+  date?: string | null,
+  targetDate?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="price full type">
+
+```text
+{
+  registration?: number | null,
+  renewal?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`accountDomains.delete`
+
+Delete a domain from the account. Note: Only USER type domains owned by the account can be deleted. Removes the domain from the account; links on it stop working.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.rebrandly.api.accountDomains.delete({ domain_id: '9a5ae320f3e247ef8c9b6061131bb517' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Domain public ID (32 characters) |
+| `fullName` | `string \| null` | No | Full domain name |
+| `topLevelDomain` | `string \| null` | No | Top-level domain |
+| `type` | `string \| null` | No | Domain type (USER = custom, SYSTEM = rebrandly provided) |
+| `ownerId` | `string \| null` | No | Owner account public ID |
+| `provider` | `string \| null` | No | Domain provider name |
+| `level` | `number \| null` | No | Domain hierarchy level (1 = root domain) |
+| `managed` | `boolean \| null` | No | Whether domain is managed by Rebrandly |
+| `https` | `boolean \| null` | No | Whether HTTPS is enabled |
+| `status` | `object \| null` | No | — |
+| `sharing` | `object \| null` | No | — |
+| `routing` | `object \| null` | No | — |
+| `parent` | `object \| null` | No | Parent domain (for subdomains) |
+| `subdomains` | `number \| null` | No | Number of subdomains |
+| `nameservers` | `string[] \| null` | No | DNS nameservers |
+| `autorenew` | `boolean \| null` | No | Whether auto-renewal is enabled |
+| `expiration` | `object \| null` | No | Domain expiration information |
+| `price` | `object \| null` | No | Domain pricing |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  dns?: string | null,
+  subscription?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sharing full type">
+
+```text
+{
+  protocol?: {
+    default?: string | null,
+    allowed?: string[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="routing full type">
+
+```text
+{
+  addressing?: string | null,
+  hostnames?: {
+    hostname?: string | null,
+    layer?: string | null,
+    managed?: boolean | null
+  }[] | null,
+  homepage?: {
+    mode?: string | null,
+    url?: string | null
+  } | null,
+  fallback?: {
+    mode?: string | null,
+    url?: string | null,
+    targetDomain?: string | null
+  } | null,
+  root?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="parent full type">
+
+```text
+{
+  id?: string | null,
+  fullName?: string | null,
+  managed?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="expiration full type">
+
+```text
+{
+  date?: string | null,
+  targetDate?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="price full type">
+
+```text
+{
+  registration?: number | null,
+  renewal?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## disableAutorenew
+
+`accountDomains.disableAutorenew`
+
+Disable automatic renewal for the domain. The domain expires at the end of its term, and its links stop working then.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rebrandly.api.accountDomains.disableAutorenew({ domain_id: '9a5ae320f3e247ef8c9b6061131bb517' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_id` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## disableFallback
+
+`accountDomains.disableFallback`
+
+Disable custom fallback routing for the domain. Feature Required: `domains.whitelabeled.fallback`. Visitors of unknown or deleted links on the domain no longer go to the fallback URL.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rebrandly.api.accountDomains.disableFallback({ domain_id: '9a5ae320f3e247ef8c9b6061131bb517' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Domain public ID (32 characters) |
+| `fullName` | `string \| null` | No | Full domain name |
+| `topLevelDomain` | `string \| null` | No | Top-level domain |
+| `type` | `string \| null` | No | Domain type (USER = custom, SYSTEM = rebrandly provided) |
+| `ownerId` | `string \| null` | No | Owner account public ID |
+| `provider` | `string \| null` | No | Domain provider name |
+| `level` | `number \| null` | No | Domain hierarchy level (1 = root domain) |
+| `managed` | `boolean \| null` | No | Whether domain is managed by Rebrandly |
+| `https` | `boolean \| null` | No | Whether HTTPS is enabled |
+| `status` | `object \| null` | No | — |
+| `sharing` | `object \| null` | No | — |
+| `routing` | `object \| null` | No | — |
+| `parent` | `object \| null` | No | Parent domain (for subdomains) |
+| `subdomains` | `number \| null` | No | Number of subdomains |
+| `nameservers` | `string[] \| null` | No | DNS nameservers |
+| `autorenew` | `boolean \| null` | No | Whether auto-renewal is enabled |
+| `expiration` | `object \| null` | No | Domain expiration information |
+| `price` | `object \| null` | No | Domain pricing |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  dns?: string | null,
+  subscription?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sharing full type">
+
+```text
+{
+  protocol?: {
+    default?: string | null,
+    allowed?: string[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="routing full type">
+
+```text
+{
+  addressing?: string | null,
+  hostnames?: {
+    hostname?: string | null,
+    layer?: string | null,
+    managed?: boolean | null
+  }[] | null,
+  homepage?: {
+    mode?: string | null,
+    url?: string | null
+  } | null,
+  fallback?: {
+    mode?: string | null,
+    url?: string | null,
+    targetDomain?: string | null
+  } | null,
+  root?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="parent full type">
+
+```text
+{
+  id?: string | null,
+  fullName?: string | null,
+  managed?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="expiration full type">
+
+```text
+{
+  date?: string | null,
+  targetDate?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="price full type">
+
+```text
+{
+  registration?: number | null,
+  renewal?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## disableHomepage
+
+`accountDomains.disableHomepage`
+
+Disable custom homepage routing for the domain. Feature Required: `domains.whitelabeled.homepage`. Visitors of the domain's root address no longer go to the homepage URL.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rebrandly.api.accountDomains.disableHomepage({ domain_id: '9a5ae320f3e247ef8c9b6061131bb517' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Domain public ID (32 characters) |
+| `fullName` | `string \| null` | No | Full domain name |
+| `topLevelDomain` | `string \| null` | No | Top-level domain |
+| `type` | `string \| null` | No | Domain type (USER = custom, SYSTEM = rebrandly provided) |
+| `ownerId` | `string \| null` | No | Owner account public ID |
+| `provider` | `string \| null` | No | Domain provider name |
+| `level` | `number \| null` | No | Domain hierarchy level (1 = root domain) |
+| `managed` | `boolean \| null` | No | Whether domain is managed by Rebrandly |
+| `https` | `boolean \| null` | No | Whether HTTPS is enabled |
+| `status` | `object \| null` | No | — |
+| `sharing` | `object \| null` | No | — |
+| `routing` | `object \| null` | No | — |
+| `parent` | `object \| null` | No | Parent domain (for subdomains) |
+| `subdomains` | `number \| null` | No | Number of subdomains |
+| `nameservers` | `string[] \| null` | No | DNS nameservers |
+| `autorenew` | `boolean \| null` | No | Whether auto-renewal is enabled |
+| `expiration` | `object \| null` | No | Domain expiration information |
+| `price` | `object \| null` | No | Domain pricing |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  dns?: string | null,
+  subscription?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sharing full type">
+
+```text
+{
+  protocol?: {
+    default?: string | null,
+    allowed?: string[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="routing full type">
+
+```text
+{
+  addressing?: string | null,
+  hostnames?: {
+    hostname?: string | null,
+    layer?: string | null,
+    managed?: boolean | null
+  }[] | null,
+  homepage?: {
+    mode?: string | null,
+    url?: string | null
+  } | null,
+  fallback?: {
+    mode?: string | null,
+    url?: string | null,
+    targetDomain?: string | null
+  } | null,
+  root?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="parent full type">
+
+```text
+{
+  id?: string | null,
+  fullName?: string | null,
+  managed?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="expiration full type">
+
+```text
+{
+  date?: string | null,
+  targetDate?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="price full type">
+
+```text
+{
+  registration?: number | null,
+  renewal?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## enableAutorenew
+
+`accountDomains.enableAutorenew`
+
+Enable automatic renewal for the domain. Renews the domain automatically when it expires, at the renewal price.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rebrandly.api.accountDomains.enableAutorenew({ domain_id: '9a5ae320f3e247ef8c9b6061131bb517' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_id` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`accountDomains.get`
+
+Get details of a specific domain owned by the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.rebrandly.api.accountDomains.get({ domain_id: '9a5ae320f3e247ef8c9b6061131bb517' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_id` | `string` | Yes | Domain public ID (32 characters) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Domain public ID (32 characters) |
+| `fullName` | `string \| null` | No | Full domain name |
+| `topLevelDomain` | `string \| null` | No | Top-level domain |
+| `type` | `string \| null` | No | Domain type (USER = custom, SYSTEM = rebrandly provided) |
+| `ownerId` | `string \| null` | No | Owner account public ID |
+| `provider` | `string \| null` | No | Domain provider name |
+| `level` | `number \| null` | No | Domain hierarchy level (1 = root domain) |
+| `managed` | `boolean \| null` | No | Whether domain is managed by Rebrandly |
+| `https` | `boolean \| null` | No | Whether HTTPS is enabled |
+| `status` | `object \| null` | No | — |
+| `sharing` | `object \| null` | No | — |
+| `routing` | `object \| null` | No | — |
+| `parent` | `object \| null` | No | Parent domain (for subdomains) |
+| `subdomains` | `number \| null` | No | Number of subdomains |
+| `nameservers` | `string[] \| null` | No | DNS nameservers |
+| `autorenew` | `boolean \| null` | No | Whether auto-renewal is enabled |
+| `expiration` | `object \| null` | No | Domain expiration information |
+| `price` | `object \| null` | No | Domain pricing |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  dns?: string | null,
+  subscription?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sharing full type">
+
+```text
+{
+  protocol?: {
+    default?: string | null,
+    allowed?: string[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="routing full type">
+
+```text
+{
+  addressing?: string | null,
+  hostnames?: {
+    hostname?: string | null,
+    layer?: string | null,
+    managed?: boolean | null
+  }[] | null,
+  homepage?: {
+    mode?: string | null,
+    url?: string | null
+  } | null,
+  fallback?: {
+    mode?: string | null,
+    url?: string | null,
+    targetDomain?: string | null
+  } | null,
+  root?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="parent full type">
+
+```text
+{
+  id?: string | null,
+  fullName?: string | null,
+  managed?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="expiration full type">
+
+```text
+{
+  date?: string | null,
+  targetDate?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="price full type">
+
+```text
+{
+  registration?: number | null,
+  renewal?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`accountDomains.list`
+
+List all domains owned by the account. Note: These are domains at the account level (purchased/registered domains),. not workspace-level domain assignments.
+
+**Risk:** `read`
+
+```ts
+await corsair.rebrandly.api.accountDomains.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of results (default 25, max 25) |
+| `orderBy` | `string` | No | Field to sort by |
+| `orderDir` | `asc \| desc` | No | Sort direction |
+| `last` | `string` | No | Cursor for pagination (last item ID from previous page) |
+| `type` | `USER \| SERVICE` | No | Filter by domain type |
+| `active` | `boolean` | No | Filter by active status |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  fullName?: string | null,
+  topLevelDomain?: string | null,
+  type?: string | null,
+  ownerId?: string | null,
+  provider?: string | null,
+  level?: number | null,
+  managed?: boolean | null,
+  https?: boolean | null,
+  status?: {
+    dns?: string | null,
+    subscription?: string | null
+  } | null,
+  sharing?: {
+    protocol?: {
+      default?: string | null,
+      allowed?: string[] | null
+    } | null
+  } | null,
+  routing?: {
+    addressing?: string | null,
+    hostnames?: {
+      hostname?: string | null,
+      layer?: string | null,
+      managed?: boolean | null
+    }[] | null,
+    homepage?: {
+      mode?: string | null,
+      url?: string | null
+    } | null,
+    fallback?: {
+      mode?: string | null,
+      url?: string | null,
+      targetDomain?: string | null
+    } | null,
+    root?: string | null
+  } | null,
+  parent?: {
+    id?: string | null,
+    fullName?: string | null,
+    managed?: boolean | null
+  } | null,
+  subdomains?: number | null,
+  nameservers?: string[] | null,
+  autorenew?: boolean | null,
+  expiration?: {
+    date?: string | null,
+    targetDate?: string | null
+  } | null,
+  price?: {
+    registration?: number | null,
+    renewal?: number | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSubdomains
+
+`accountDomains.listSubdomains`
+
+List all subdomains of a parent domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.rebrandly.api.accountDomains.listSubdomains({ domain_id: '9a5ae320f3e247ef8c9b6061131bb517' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_id` | `string` | Yes | — |
+| `limit` | `number` | No | Maximum number of results (default 25, max 25) |
+| `last` | `string` | No | Cursor for pagination (last item ID from previous page) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  fullName?: string | null,
+  topLevelDomain?: string | null,
+  type?: string | null,
+  ownerId?: string | null,
+  provider?: string | null,
+  level?: number | null,
+  managed?: boolean | null,
+  https?: boolean | null,
+  status?: {
+    dns?: string | null,
+    subscription?: string | null
+  } | null,
+  sharing?: {
+    protocol?: {
+      default?: string | null,
+      allowed?: string[] | null
+    } | null
+  } | null,
+  routing?: {
+    addressing?: string | null,
+    hostnames?: {
+      hostname?: string | null,
+      layer?: string | null,
+      managed?: boolean | null
+    }[] | null,
+    homepage?: {
+      mode?: string | null,
+      url?: string | null
+    } | null,
+    fallback?: {
+      mode?: string | null,
+      url?: string | null,
+      targetDomain?: string | null
+    } | null,
+    root?: string | null
+  } | null,
+  parent?: {
+    id?: string | null,
+    fullName?: string | null,
+    managed?: boolean | null
+  } | null,
+  subdomains?: number | null,
+  nameservers?: string[] | null,
+  autorenew?: boolean | null,
+  expiration?: {
+    date?: string | null,
+    targetDate?: string | null
+  } | null,
+  price?: {
+    registration?: number | null,
+    renewal?: number | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listWorkspaces
+
+`accountDomains.listWorkspaces`
+
+List workspaces that have this domain attached. Purpose: View all workspaces using a specific domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.rebrandly.api.accountDomains.listWorkspaces({ domain_id: '9a5ae320f3e247ef8c9b6061131bb517' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_id` | `string` | Yes | — |
+| `limit` | `number` | No | Maximum number of results (default 25, max 25) |
+| `orderBy` | `string` | No | Field to sort by |
+| `orderDir` | `asc \| desc` | No | Sort direction |
+| `last` | `string` | No | Cursor for pagination (last item ID from previous page) |
+| `type` | `string` | No | Filter by workspace type |
+| `revoked` | `boolean` | No | Filter by revocation status |
+| `status` | `attached` | No | Filter by attachment status |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  avatarUrl?: string | null,
+  links?: number | null,
+  teammates?: number | null,
+  domains?: number | null,
+  owner?: {
+    id?: string | null,
+    email?: string | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  type?: string | null,
+  default?: boolean | null,
+  revoked?: boolean | null,
+  role?: string | null,
+  clicks?: number | null,
+  sessions?: number | null,
+  expiration?: {
+    ttl?: number | null
+  } | null,
+  conversionTracking?: {
+    enabled?: boolean | null,
+    attributionWindow?: number | null | null,
+    apiKeyCreatedByOwner?: boolean | null | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`accountDomains.search`
+
+Search domains in the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.rebrandly.api.accountDomains.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `term` | `string` | No | Search term |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  fullName?: string | null,
+  topLevelDomain?: string | null,
+  type?: string | null,
+  ownerId?: string | null,
+  provider?: string | null,
+  level?: number | null,
+  managed?: boolean | null,
+  https?: boolean | null,
+  status?: {
+    dns?: string | null,
+    subscription?: string | null
+  } | null,
+  sharing?: {
+    protocol?: {
+      default?: string | null,
+      allowed?: string[] | null
+    } | null
+  } | null,
+  routing?: {
+    addressing?: string | null,
+    hostnames?: {
+      hostname?: string | null,
+      layer?: string | null,
+      managed?: boolean | null
+    }[] | null,
+    homepage?: {
+      mode?: string | null,
+      url?: string | null
+    } | null,
+    fallback?: {
+      mode?: string | null,
+      url?: string | null,
+      targetDomain?: string | null
+    } | null,
+    root?: string | null
+  } | null,
+  parent?: {
+    id?: string | null,
+    fullName?: string | null,
+    managed?: boolean | null
+  } | null,
+  subdomains?: number | null,
+  nameservers?: string[] | null,
+  autorenew?: boolean | null,
+  expiration?: {
+    date?: string | null,
+    targetDate?: string | null
+  } | null,
+  price?: {
+    registration?: number | null,
+    renewal?: number | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setFallback
+
+`accountDomains.setFallback`
+
+Configure custom 404/fallback routing for the domain. Feature Required: `domains.whitelabeled.fallback`. Sends visitors of unknown or deleted links on the domain to this URL.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rebrandly.api.accountDomains.setFallback({ domain_id: '9a5ae320f3e247ef8c9b6061131bb517' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_id` | `string` | Yes | — |
+| `url` | `string` | No | Fallback destination URL |
+| `policy` | `redirect \| frame` | No | Routing policy |
+| `targetDomain` | `string` | No | Target domain for fallback |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Domain public ID (32 characters) |
+| `fullName` | `string \| null` | No | Full domain name |
+| `topLevelDomain` | `string \| null` | No | Top-level domain |
+| `type` | `string \| null` | No | Domain type (USER = custom, SYSTEM = rebrandly provided) |
+| `ownerId` | `string \| null` | No | Owner account public ID |
+| `provider` | `string \| null` | No | Domain provider name |
+| `level` | `number \| null` | No | Domain hierarchy level (1 = root domain) |
+| `managed` | `boolean \| null` | No | Whether domain is managed by Rebrandly |
+| `https` | `boolean \| null` | No | Whether HTTPS is enabled |
+| `status` | `object \| null` | No | — |
+| `sharing` | `object \| null` | No | — |
+| `routing` | `object \| null` | No | — |
+| `parent` | `object \| null` | No | Parent domain (for subdomains) |
+| `subdomains` | `number \| null` | No | Number of subdomains |
+| `nameservers` | `string[] \| null` | No | DNS nameservers |
+| `autorenew` | `boolean \| null` | No | Whether auto-renewal is enabled |
+| `expiration` | `object \| null` | No | Domain expiration information |
+| `price` | `object \| null` | No | Domain pricing |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  dns?: string | null,
+  subscription?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sharing full type">
+
+```text
+{
+  protocol?: {
+    default?: string | null,
+    allowed?: string[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="routing full type">
+
+```text
+{
+  addressing?: string | null,
+  hostnames?: {
+    hostname?: string | null,
+    layer?: string | null,
+    managed?: boolean | null
+  }[] | null,
+  homepage?: {
+    mode?: string | null,
+    url?: string | null
+  } | null,
+  fallback?: {
+    mode?: string | null,
+    url?: string | null,
+    targetDomain?: string | null
+  } | null,
+  root?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="parent full type">
+
+```text
+{
+  id?: string | null,
+  fullName?: string | null,
+  managed?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="expiration full type">
+
+```text
+{
+  date?: string | null,
+  targetDate?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="price full type">
+
+```text
+{
+  registration?: number | null,
+  renewal?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setHomepage
+
+`accountDomains.setHomepage`
+
+Configure custom homepage routing for the domain. Feature Required: `domains.whitelabeled.homepage`. Sends visitors of the domain's root address to this URL.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rebrandly.api.accountDomains.setHomepage({ domain_id: '9a5ae320f3e247ef8c9b6061131bb517', url: 'https://hooks.corsair.dev/events' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_id` | `string` | Yes | — |
+| `url` | `string` | Yes | Homepage destination URL |
+| `policy` | `redirect \| frame` | No | Routing policy |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Domain public ID (32 characters) |
+| `fullName` | `string \| null` | No | Full domain name |
+| `topLevelDomain` | `string \| null` | No | Top-level domain |
+| `type` | `string \| null` | No | Domain type (USER = custom, SYSTEM = rebrandly provided) |
+| `ownerId` | `string \| null` | No | Owner account public ID |
+| `provider` | `string \| null` | No | Domain provider name |
+| `level` | `number \| null` | No | Domain hierarchy level (1 = root domain) |
+| `managed` | `boolean \| null` | No | Whether domain is managed by Rebrandly |
+| `https` | `boolean \| null` | No | Whether HTTPS is enabled |
+| `status` | `object \| null` | No | — |
+| `sharing` | `object \| null` | No | — |
+| `routing` | `object \| null` | No | — |
+| `parent` | `object \| null` | No | Parent domain (for subdomains) |
+| `subdomains` | `number \| null` | No | Number of subdomains |
+| `nameservers` | `string[] \| null` | No | DNS nameservers |
+| `autorenew` | `boolean \| null` | No | Whether auto-renewal is enabled |
+| `expiration` | `object \| null` | No | Domain expiration information |
+| `price` | `object \| null` | No | Domain pricing |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  dns?: string | null,
+  subscription?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sharing full type">
+
+```text
+{
+  protocol?: {
+    default?: string | null,
+    allowed?: string[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="routing full type">
+
+```text
+{
+  addressing?: string | null,
+  hostnames?: {
+    hostname?: string | null,
+    layer?: string | null,
+    managed?: boolean | null
+  }[] | null,
+  homepage?: {
+    mode?: string | null,
+    url?: string | null
+  } | null,
+  fallback?: {
+    mode?: string | null,
+    url?: string | null,
+    targetDomain?: string | null
+  } | null,
+  root?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="parent full type">
+
+```text
+{
+  id?: string | null,
+  fullName?: string | null,
+  managed?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="expiration full type">
+
+```text
+{
+  date?: string | null,
+  targetDate?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="price full type">
+
+```text
+{
+  registration?: number | null,
+  renewal?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`accountDomains.update`
+
+Update domain settings. Entitlement Check: Domain must not be revoked. `autorenew` renews the domain at the renewal price, or lets it expire and its links stop working; `https` changes how every link on it is served.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rebrandly.api.accountDomains.update({ domain_id: '9a5ae320f3e247ef8c9b6061131bb517' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_id` | `string` | Yes | — |
+| `autorenew` | `boolean` | No | Enable auto-renewal |
+| `https` | `boolean` | No | Enable HTTPS |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Domain public ID (32 characters) |
+| `fullName` | `string \| null` | No | Full domain name |
+| `topLevelDomain` | `string \| null` | No | Top-level domain |
+| `type` | `string \| null` | No | Domain type (USER = custom, SYSTEM = rebrandly provided) |
+| `ownerId` | `string \| null` | No | Owner account public ID |
+| `provider` | `string \| null` | No | Domain provider name |
+| `level` | `number \| null` | No | Domain hierarchy level (1 = root domain) |
+| `managed` | `boolean \| null` | No | Whether domain is managed by Rebrandly |
+| `https` | `boolean \| null` | No | Whether HTTPS is enabled |
+| `status` | `object \| null` | No | — |
+| `sharing` | `object \| null` | No | — |
+| `routing` | `object \| null` | No | — |
+| `parent` | `object \| null` | No | Parent domain (for subdomains) |
+| `subdomains` | `number \| null` | No | Number of subdomains |
+| `nameservers` | `string[] \| null` | No | DNS nameservers |
+| `autorenew` | `boolean \| null` | No | Whether auto-renewal is enabled |
+| `expiration` | `object \| null` | No | Domain expiration information |
+| `price` | `object \| null` | No | Domain pricing |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  dns?: string | null,
+  subscription?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sharing full type">
+
+```text
+{
+  protocol?: {
+    default?: string | null,
+    allowed?: string[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="routing full type">
+
+```text
+{
+  addressing?: string | null,
+  hostnames?: {
+    hostname?: string | null,
+    layer?: string | null,
+    managed?: boolean | null
+  }[] | null,
+  homepage?: {
+    mode?: string | null,
+    url?: string | null
+  } | null,
+  fallback?: {
+    mode?: string | null,
+    url?: string | null,
+    targetDomain?: string | null
+  } | null,
+  root?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="parent full type">
+
+```text
+{
+  id?: string | null,
+  fullName?: string | null,
+  managed?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="expiration full type">
+
+```text
+{
+  date?: string | null,
+  targetDate?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="price full type">
+
+```text
+{
+  registration?: number | null,
+  renewal?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,1435 @@
+---
+title: "Rebrandly API: Links"
+sidebarTitle: "Links"
+description: "Rebrandly API reference for Links: 29 `rebrandly.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Rebrandly API reference](/plugins/rebrandly/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addTag
+
+`links.addTag`
+
+Add a tag to a link for categorization. Feature: `links.tags`. Blocked by: Link deleted (status=3); Revoked workspace; Revoked domain. Workspace Type: Classic or Gallery workspaces only.
+
+**Risk:** `write`
+
+```ts
+await corsair.rebrandly.api.links.addTag({ link_id: 'a1ec86bf91bfe763ad02f602259ea0a9', tag_id: 'b42a0b0c8d1e4f5a9c3e7d6f1a2b3c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `string` | No | Workspace public ID |
+| `link_id` | `string` | Yes | Link public ID |
+| `tag_id` | `string` | Yes | Tag public ID to assign |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## attachApp
+
+`links.attachApp`
+
+Attach an app to a link. Requires: `links.apps` feature flag.
+
+**Risk:** `write`
+
+```ts
+await corsair.rebrandly.api.links.attachApp({ link_id: 'a1ec86bf91bfe763ad02f602259ea0a9', app_id: 'a97f5a5bcd6d4eafcb3cdb1e6f7a8b9c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `string` | No | Workspace public ID |
+| `link_id` | `string` | Yes | — |
+| `app_id` | `string` | Yes | — |
+| `path` | `string` | No | Deep link path |
+| `fallback` | `boolean` | No | Use as fallback destination |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## attachScript
+
+`links.attachScript`
+
+Attach a script/pixel to a link for tracking purposes. Feature: `links.scripts`. Blocked by: Link deleted (status=3); Revoked workspace; Revoked domain. Workspace Type: Classic or Gallery workspaces only.
+
+**Risk:** `write`
+
+```ts
+await corsair.rebrandly.api.links.attachScript({ link_id: 'a1ec86bf91bfe763ad02f602259ea0a9', script_id: 'c53b1c1d9e2f4a6b8d4f8e7a2b3c4d5e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `string` | No | Workspace public ID |
+| `link_id` | `string` | Yes | Link public ID |
+| `script_id` | `string` | Yes | Script public ID to attach |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## bulkCreate
+
+`links.bulkCreate`
+
+Create multiple links in a single request. Feature: `links.bulk`; Workspace type: Extended only. Blocked by: Revoked workspace. Limits: Up to 10 links per request (configurable).
+
+**Risk:** `write`
+
+```ts
+await corsair.rebrandly.api.links.bulkCreate({
+	links: [{ destination: 'https://contoso.com/page' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `string` | No | Workspace public ID |
+| `links` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  destination: string,
+  slashtag?: string,
+  domainId?: string,
+  domain?: {
+    id?: string,
+    fullName?: string
+  },
+  title?: string,
+  description?: string,
+  tags?: {
+    id?: string
+  }[],
+  scripts?: {
+    id?: string
+  }[],
+  ttl?: number,
+  password?: string,
+  https?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Number of links created |
+| `links` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  slashtag?: string | null,
+  destination?: string | null,
+  shortUrl?: string | null,
+  domainId?: string | null,
+  domainName?: string | null,
+  domain?: {
+    id?: string | null,
+    ref?: string | null,
+    fullName?: string | null,
+    sharing?: {
+    } | null
+  } | null,
+  clicks?: number | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  status?: string | null,
+  description?: string | null,
+  workspace?: {
+    id?: string | null
+  } | null,
+  https?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## bulkUpsert
+
+`links.bulkUpsert`
+
+Create or update multiple links (same as POST). Feature: `links.bulk`; Workspace type: Extended only. Blocked by: Revoked workspace. Updates links that already exist (matched by domain and slashtag), changing where their visitors go.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rebrandly.api.links.bulkUpsert({
+	links: [{ destination: 'https://contoso.com/page' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `string` | No | Workspace public ID |
+| `links` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  destination: string,
+  slashtag?: string,
+  domainId?: string,
+  domain?: {
+    id?: string,
+    fullName?: string
+  },
+  title?: string,
+  description?: string,
+  tags?: {
+    id?: string
+  }[],
+  scripts?: {
+    id?: string
+  }[],
+  ttl?: number,
+  password?: string,
+  https?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Number of links processed |
+| `links` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  slashtag?: string | null,
+  destination?: string | null,
+  shortUrl?: string | null,
+  domainId?: string | null,
+  domainName?: string | null,
+  domain?: {
+    id?: string | null,
+    ref?: string | null,
+    fullName?: string | null,
+    sharing?: {
+    } | null
+  } | null,
+  clicks?: number | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  status?: string | null,
+  description?: string | null,
+  workspace?: {
+    id?: string | null
+  } | null,
+  https?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## count
+
+`links.count`
+
+Get total count of links with optional filtering.
+
+**Risk:** `read`
+
+```ts
+await corsair.rebrandly.api.links.count({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `string` | No | Workspace public ID |
+| `domain.id` | `string` | No | Filter by domain ID |
+| `favourite` | `boolean` | No | Filter by favourite status |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+
+
+
+---
+
+## countApps
+
+`links.countApps`
+
+Count apps attached to a link.
+
+**Risk:** `read`
+
+```ts
+await corsair.rebrandly.api.links.countApps({ link_id: 'a1ec86bf91bfe763ad02f602259ea0a9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `string` | No | Workspace public ID |
+| `link_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+
+
+
+---
+
+## countScripts
+
+`links.countScripts`
+
+Get count of scripts attached to a link. Blocked by: Link deleted (status=3).
+
+**Risk:** `read`
+
+```ts
+await corsair.rebrandly.api.links.countScripts({ link_id: 'a1ec86bf91bfe763ad02f602259ea0a9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `string` | No | Workspace public ID |
+| `link_id` | `string` | Yes | Link public ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Number of scripts attached |
+
+
+
+---
+
+## countSearch
+
+`links.countSearch`
+
+Get count of links matching search criteria without returning the links.
+
+**Risk:** `read`
+
+```ts
+await corsair.rebrandly.api.links.countSearch({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `string` | No | Workspace public ID |
+| `term` | `string` | No | Search term to count matches |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+
+
+
+---
+
+## countSearchByBody
+
+`links.countSearchByBody`
+
+Get count of links matching search criteria via POST body.
+
+**Risk:** `read`
+
+```ts
+await corsair.rebrandly.api.links.countSearchByBody({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `string` | No | Workspace public ID |
+| `term` | `string` | No | Search term to count matches |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+
+
+
+---
+
+## countTags
+
+`links.countTags`
+
+Get the total number of tags assigned to a link. Blocked by: Link deleted (status=3). Workspace Type: Classic or Gallery workspaces only.
+
+**Risk:** `read`
+
+```ts
+await corsair.rebrandly.api.links.countTags({ link_id: 'a1ec86bf91bfe763ad02f602259ea0a9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `string` | No | Workspace public ID |
+| `link_id` | `string` | Yes | Link public ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+
+
+
+---
+
+## create
+
+`links.create`
+
+Creates a new branded short link in the specified workspace; Requires `Workspace` header to specify the workspace. Validation: `destination` must be a valid URL; `domainId` must reference a verified domain shared with the workspace; `slashtag` must be unique for the domain (auto-generated if not provided); `slashtag` length must comply with domain settings. Features: `links.notes` feature allows `description` field; Link TTL is calculated based on workspace features.
+
+**Risk:** `write`
+
+```ts
+await corsair.rebrandly.api.links.create({ destination: 'https://contoso.com/long/path/to/resource' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `string` | No | Workspace ID header (required by middleware) |
+| `destination` | `string` | Yes | Target URL where the short link redirects |
+| `domainId` | `string` | No | Public ID of the domain to use (must be verified and shared with workspace) |
+| `domain` | `object` | No | Alternative way to specify domain (legacy) |
+| `slashtag` | `string` | No | Custom path component (auto-generated if not provided, must be unique) |
+| `title` | `string` | No | Human-readable title for the link |
+| `description` | `string` | No | Link description (requires `links.notes` feature) |
+
+<AccordionGroup>
+<Accordion title="domain full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Link public ID (link_public_id) |
+| `title` | `string \| null` | No | Human-readable title for the link |
+| `slashtag` | `string \| null` | No | URL path component |
+| `destination` | `string \| null` | No | Target URL where the link redirects |
+| `shortUrl` | `string \| null` | No | Complete short URL (domain + slashtag) |
+| `domainId` | `string \| null` | No | Public ID of the domain used |
+| `domainName` | `string \| null` | No | Full domain name |
+| `domain` | `object \| null` | No | Domain object with details |
+| `clicks` | `number \| null` | No | Number of clicks on the link |
+| `createdAt` | `string \| null` | No | Timestamp when link was created |
+| `updatedAt` | `string \| null` | No | Timestamp when link was last updated |
+| `status` | `string \| null` | No | Link status |
+| `description` | `string \| null` | No | Link description (only if links.notes feature is enabled) |
+| `workspace` | `object \| null` | No | Workspace information |
+| `https` | `boolean \| null` | No | Whether the link supports HTTPS |
+
+<AccordionGroup>
+<Accordion title="domain full type">
+
+```text
+{
+  id?: string | null,
+  ref?: string | null,
+  fullName?: string | null,
+  sharing?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="workspace full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`links.delete`
+
+Soft delete a link. The link will no longer redirect. Blocked by: Link already deleted (status=3). The short link stops redirecting; Rebrandly has no route to restore it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.rebrandly.api.links.delete({ link_id: 'a1ec86bf91bfe763ad02f602259ea0a9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `string` | No | Workspace public ID |
+| `link_id` | `string` | Yes | Link public ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Link public ID (link_public_id) |
+| `title` | `string \| null` | No | Human-readable title for the link |
+| `slashtag` | `string \| null` | No | URL path component |
+| `destination` | `string \| null` | No | Target URL where the link redirects |
+| `shortUrl` | `string \| null` | No | Complete short URL (domain + slashtag) |
+| `domainId` | `string \| null` | No | Public ID of the domain used |
+| `domainName` | `string \| null` | No | Full domain name |
+| `domain` | `object \| null` | No | Domain object with details |
+| `clicks` | `number \| null` | No | Number of clicks on the link |
+| `createdAt` | `string \| null` | No | Timestamp when link was created |
+| `updatedAt` | `string \| null` | No | Timestamp when link was last updated |
+| `status` | `string \| null` | No | Link status |
+| `description` | `string \| null` | No | Link description (only if links.notes feature is enabled) |
+| `workspace` | `object \| null` | No | Workspace information |
+| `https` | `boolean \| null` | No | Whether the link supports HTTPS |
+
+<AccordionGroup>
+<Accordion title="domain full type">
+
+```text
+{
+  id?: string | null,
+  ref?: string | null,
+  fullName?: string | null,
+  sharing?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="workspace full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteOpenGraph
+
+`links.deleteOpenGraph`
+
+Remove custom OpenGraph metadata from a link. Social previews will revert to destination page metadata. Blocked by: Link deleted (status=3); Revoked workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rebrandly.api.links.deleteOpenGraph({ link_id: 'a1ec86bf91bfe763ad02f602259ea0a9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `string` | No | Workspace public ID |
+| `link_id` | `string` | Yes | Link public ID |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## detachApp
+
+`links.detachApp`
+
+Detach an app from a link.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rebrandly.api.links.detachApp({ link_id: 'a1ec86bf91bfe763ad02f602259ea0a9', app_id: 'a97f5a5bcd6d4eafcb3cdb1e6f7a8b9c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `string` | No | Workspace public ID |
+| `link_id` | `string` | Yes | — |
+| `app_id` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## detachScript
+
+`links.detachScript`
+
+Remove a script from a link. Blocked by: Link deleted (status=3); Revoked workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rebrandly.api.links.detachScript({ link_id: 'a1ec86bf91bfe763ad02f602259ea0a9', script_id: 'c53b1c1d9e2f4a6b8d4f8e7a2b3c4d5e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `string` | No | Workspace public ID |
+| `link_id` | `string` | Yes | Link public ID |
+| `script_id` | `string` | Yes | Script public ID to detach |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`links.get`
+
+Get single link details by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.rebrandly.api.links.get({ link_id: 'a1ec86bf91bfe763ad02f602259ea0a9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `string` | No | Workspace public ID |
+| `link_id` | `string` | Yes | Link public ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Link public ID (link_public_id) |
+| `title` | `string \| null` | No | Human-readable title for the link |
+| `slashtag` | `string \| null` | No | URL path component |
+| `destination` | `string \| null` | No | Target URL where the link redirects |
+| `shortUrl` | `string \| null` | No | Complete short URL (domain + slashtag) |
+| `domainId` | `string \| null` | No | Public ID of the domain used |
+| `domainName` | `string \| null` | No | Full domain name |
+| `domain` | `object \| null` | No | Domain object with details |
+| `clicks` | `number \| null` | No | Number of clicks on the link |
+| `createdAt` | `string \| null` | No | Timestamp when link was created |
+| `updatedAt` | `string \| null` | No | Timestamp when link was last updated |
+| `status` | `string \| null` | No | Link status |
+| `description` | `string \| null` | No | Link description (only if links.notes feature is enabled) |
+| `workspace` | `object \| null` | No | Workspace information |
+| `https` | `boolean \| null` | No | Whether the link supports HTTPS |
+
+<AccordionGroup>
+<Accordion title="domain full type">
+
+```text
+{
+  id?: string | null,
+  ref?: string | null,
+  fullName?: string | null,
+  sharing?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="workspace full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getApp
+
+`links.getApp`
+
+Get details of a specific app attached to a link.
+
+**Risk:** `read`
+
+```ts
+await corsair.rebrandly.api.links.getApp({ link_id: 'a1ec86bf91bfe763ad02f602259ea0a9', app_id: 'a97f5a5bcd6d4eafcb3cdb1e6f7a8b9c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `string` | No | Workspace public ID |
+| `link_id` | `string` | Yes | — |
+| `app_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | App public ID |
+| `namespace` | `string \| null` | No | App namespace/bundle identifier |
+| `name` | `string \| null` | No | App display name |
+| `scheme` | `string \| null` | No | URL scheme for deep linking |
+| `type` | `string \| null` | No | Mobile platform type |
+| `installUrl` | `string \| null` | No | URL to app store listing |
+| `path` | `string \| null` | No | Deep link path template |
+| `fallback` | `object \| null` | No | Fallback behavior when app is not installed |
+| `active` | `boolean \| null` | No | Whether the app is active |
+| `deleted` | `boolean \| null` | No | Whether the app is marked as deleted |
+| `deleting` | `boolean \| null` | No | Whether the app is being deleted |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fallback full type">
+
+```text
+{
+  mode?: string | null,
+  destination?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOpenGraph
+
+`links.getOpenGraph`
+
+Get OpenGraph metadata for a link (title, description, image). Used for social media preview customization. Blocked by: Link deleted (status=3). Workspace Type: Classic or Gallery workspaces only.
+
+**Risk:** `read`
+
+```ts
+await corsair.rebrandly.api.links.getOpenGraph({ link_id: 'a1ec86bf91bfe763ad02f602259ea0a9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `string` | No | Workspace public ID |
+| `link_id` | `string` | Yes | Link public ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string \| null` | No | OpenGraph title |
+| `description` | `string \| null` | No | OpenGraph description |
+| `image` | `string \| null` | No | OpenGraph image URL |
+| `imageWidth` | `number \| null` | No | Image width in pixels |
+| `imageHeight` | `number \| null` | No | Image height in pixels |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`links.list`
+
+Retrieves a paginated list of links in the specified workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.rebrandly.api.links.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `string` | No | Workspace public ID |
+| `limit` | `number` | No | Maximum number of results (default 25, max 25) |
+| `orderBy` | `string` | No | Field to sort by |
+| `orderDir` | `asc \| desc` | No | Sort direction |
+| `last` | `string` | No | Cursor for pagination (last item ID from previous page) |
+| `domain.id` | `string` | No | Filter by domain ID |
+| `domain.fullName` | `string` | No | Filter by domain full name |
+| `slashtag` | `string` | No | Filter by exact slashtag |
+| `creator.id` | `string` | No | Filter by creator account ID |
+| `favourite` | `boolean` | No | Filter by favourite status |
+| `status.active` | `boolean` | No | Filter by active status |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  slashtag?: string | null,
+  destination?: string | null,
+  shortUrl?: string | null,
+  domainId?: string | null,
+  domainName?: string | null,
+  domain?: {
+    id?: string | null,
+    ref?: string | null,
+    fullName?: string | null,
+    sharing?: {
+    } | null
+  } | null,
+  clicks?: number | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  status?: string | null,
+  description?: string | null,
+  workspace?: {
+    id?: string | null
+  } | null,
+  https?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listApps
+
+`links.listApps`
+
+List apps attached to a link.
+
+**Risk:** `read`
+
+```ts
+await corsair.rebrandly.api.links.listApps({ link_id: 'a1ec86bf91bfe763ad02f602259ea0a9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `string` | No | Workspace public ID |
+| `link_id` | `string` | Yes | — |
+| `limit` | `number` | No | Maximum number of results (default 25, max 25) |
+| `orderBy` | `string` | No | Field to sort by |
+| `orderDir` | `asc \| desc` | No | Sort direction |
+| `last` | `string` | No | Cursor for pagination (last item ID from previous page) |
+| `term` | `string` | No | Search term |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  namespace?: string | null,
+  name?: string | null,
+  scheme?: string | null,
+  type?: string | null,
+  installUrl?: string | null,
+  path?: string | null,
+  fallback?: {
+    mode?: string | null,
+    destination?: string | null
+  } | null,
+  active?: boolean | null,
+  deleted?: boolean | null,
+  deleting?: boolean | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listScripts
+
+`links.listScripts`
+
+List all scripts/pixels attached to a link. Blocked by: Link deleted (status=3). Workspace Type: Classic or Gallery workspaces only.
+
+**Risk:** `read`
+
+```ts
+await corsair.rebrandly.api.links.listScripts({ link_id: 'a1ec86bf91bfe763ad02f602259ea0a9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `string` | No | Workspace public ID |
+| `link_id` | `string` | Yes | Link public ID |
+| `limit` | `number` | No | Maximum number of results (default 25, max 25) |
+| `orderBy` | `string` | No | Field to sort by |
+| `orderDir` | `asc \| desc` | No | Sort direction |
+| `last` | `string` | No | Cursor for pagination (last item ID from previous page) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  value?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTags
+
+`links.listTags`
+
+List all tags assigned to a link. Blocked by: Link deleted (status=3). Workspace Type: Classic or Gallery workspaces only.
+
+**Risk:** `read`
+
+```ts
+await corsair.rebrandly.api.links.listTags({ link_id: 'a1ec86bf91bfe763ad02f602259ea0a9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `string` | No | Workspace public ID |
+| `limit` | `number` | No | Maximum number of results (default 25, max 25) |
+| `link_id` | `string` | Yes | Link public ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  color?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeTag
+
+`links.removeTag`
+
+Remove a tag assignment from a link. Blocked by: Link deleted (status=3); Revoked workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rebrandly.api.links.removeTag({ link_id: 'a1ec86bf91bfe763ad02f602259ea0a9', tag_id: 'b42a0b0c8d1e4f5a9c3e7d6f1a2b3c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `string` | No | Workspace public ID |
+| `link_id` | `string` | Yes | Link public ID |
+| `tag_id` | `string` | Yes | Tag public ID to remove |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## search
+
+`links.search`
+
+Search for links with advanced filtering by term, domain, tag, and more.
+
+**Risk:** `read`
+
+```ts
+await corsair.rebrandly.api.links.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `string` | No | Workspace public ID |
+| `term` | `string` | No | Search term (matches destination, slashtag, title) |
+| `domain.id` | `string` | No | Filter by domain ID |
+| `tag.id` | `string` | No | Filter by tag ID |
+| `limit` | `number` | No | Maximum number of results (default 25, max 25) |
+| `last` | `string` | No | Cursor for pagination (last item ID from previous page) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  slashtag?: string | null,
+  destination?: string | null,
+  shortUrl?: string | null,
+  domainId?: string | null,
+  domainName?: string | null,
+  domain?: {
+    id?: string | null,
+    ref?: string | null,
+    fullName?: string | null,
+    sharing?: {
+    } | null
+  } | null,
+  clicks?: number | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  status?: string | null,
+  description?: string | null,
+  workspace?: {
+    id?: string | null
+  } | null,
+  https?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## searchByBody
+
+`links.searchByBody`
+
+Search for links with advanced filtering via POST body. Useful when filter parameters are too complex for query strings.
+
+**Risk:** `read`
+
+```ts
+await corsair.rebrandly.api.links.searchByBody({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `string` | No | Workspace public ID |
+| `term` | `string` | No | Search term (matches destination, slashtag, title) |
+| `domain` | `object` | No | — |
+| `tag` | `object` | No | — |
+| `limit` | `number` | No | Maximum results to return |
+| `last` | `string` | No | Cursor for pagination |
+
+<AccordionGroup>
+<Accordion title="domain full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="tag full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  slashtag?: string | null,
+  destination?: string | null,
+  shortUrl?: string | null,
+  domainId?: string | null,
+  domainName?: string | null,
+  domain?: {
+    id?: string | null,
+    ref?: string | null,
+    fullName?: string | null,
+    sharing?: {
+    } | null
+  } | null,
+  clicks?: number | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  status?: string | null,
+  description?: string | null,
+  workspace?: {
+    id?: string | null
+  } | null,
+  https?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setOpenGraph
+
+`links.setOpenGraph`
+
+Set custom OpenGraph metadata for a link to control social media previews. Feature: `links.opengraph`. Blocked by: Link deleted (status=3); Revoked workspace; Revoked domain. Workspace Type: Classic or Gallery workspaces only.
+
+**Risk:** `write`
+
+```ts
+await corsair.rebrandly.api.links.setOpenGraph({ link_id: 'a1ec86bf91bfe763ad02f602259ea0a9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `string` | No | Workspace public ID |
+| `link_id` | `string` | Yes | Link public ID |
+| `title` | `string` | No | OpenGraph title |
+| `description` | `string` | No | OpenGraph description |
+| `image` | `string` | No | OpenGraph image URL |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string \| null` | No | OpenGraph title |
+| `description` | `string \| null` | No | OpenGraph description |
+| `image` | `string \| null` | No | OpenGraph image URL |
+| `imageWidth` | `number \| null` | No | Image width in pixels |
+| `imageHeight` | `number \| null` | No | Image height in pixels |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+
+
+---
+
+## toggleFavourite
+
+`links.toggleFavourite`
+
+Mark or unmark a link as favourite for quick access. Blocked by: Link deleted (status=3); Revoked workspace; Revoked domain. Workspace Type: Classic workspaces only.
+
+**Risk:** `write`
+
+```ts
+await corsair.rebrandly.api.links.toggleFavourite({ link_id: 'a1ec86bf91bfe763ad02f602259ea0a9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `string` | No | Workspace public ID |
+| `link_id` | `string` | Yes | Link public ID |
+| `favourite` | `boolean` | No | Set favourite status |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Link public ID (link_public_id) |
+| `title` | `string \| null` | No | Human-readable title for the link |
+| `slashtag` | `string \| null` | No | URL path component |
+| `destination` | `string \| null` | No | Target URL where the link redirects |
+| `shortUrl` | `string \| null` | No | Complete short URL (domain + slashtag) |
+| `domainId` | `string \| null` | No | Public ID of the domain used |
+| `domainName` | `string \| null` | No | Full domain name |
+| `domain` | `object \| null` | No | Domain object with details |
+| `clicks` | `number \| null` | No | Number of clicks on the link |
+| `createdAt` | `string \| null` | No | Timestamp when link was created |
+| `updatedAt` | `string \| null` | No | Timestamp when link was last updated |
+| `status` | `string \| null` | No | Link status |
+| `description` | `string \| null` | No | Link description (only if links.notes feature is enabled) |
+| `workspace` | `object \| null` | No | Workspace information |
+| `https` | `boolean \| null` | No | Whether the link supports HTTPS |
+
+<AccordionGroup>
+<Accordion title="domain full type">
+
+```text
+{
+  id?: string | null,
+  ref?: string | null,
+  fullName?: string | null,
+  sharing?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="workspace full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`links.update`
+
+Update link properties. Blocked by: Link with status=3 (deleted); Revoked workspace; Revoked domain (if changing domain); Link type change (cannot change link types). A new `destination` sends every visitor of the live link somewhere else.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rebrandly.api.links.update({ link_id: 'a1ec86bf91bfe763ad02f602259ea0a9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `string` | No | Workspace public ID |
+| `link_id` | `string` | Yes | Link public ID |
+| `destination` | `string` | No | New destination URL |
+| `slashtag` | `string` | No | New slashtag (must be unique for domain) |
+| `title` | `string` | No | Link title for display |
+| `description` | `string` | No | Link notes/description |
+| `favourite` | `boolean` | No | Mark as favourite |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Link public ID (link_public_id) |
+| `title` | `string \| null` | No | Human-readable title for the link |
+| `slashtag` | `string \| null` | No | URL path component |
+| `destination` | `string \| null` | No | Target URL where the link redirects |
+| `shortUrl` | `string \| null` | No | Complete short URL (domain + slashtag) |
+| `domainId` | `string \| null` | No | Public ID of the domain used |
+| `domainName` | `string \| null` | No | Full domain name |
+| `domain` | `object \| null` | No | Domain object with details |
+| `clicks` | `number \| null` | No | Number of clicks on the link |
+| `createdAt` | `string \| null` | No | Timestamp when link was created |
+| `updatedAt` | `string \| null` | No | Timestamp when link was last updated |
+| `status` | `string \| null` | No | Link status |
+| `description` | `string \| null` | No | Link description (only if links.notes feature is enabled) |
+| `workspace` | `object \| null` | No | Workspace information |
+| `https` | `boolean \| null` | No | Whether the link supports HTTPS |
+
+<AccordionGroup>
+<Accordion title="domain full type">
+
+```text
+{
+  id?: string | null,
+  ref?: string | null,
+  fullName?: string | null,
+  sharing?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="workspace full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

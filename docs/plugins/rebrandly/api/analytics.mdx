@@ -1,0 +1,131 @@
+---
+title: "Rebrandly API: Analytics"
+sidebarTitle: "Analytics"
+description: "Rebrandly API reference for Analytics: 1 `rebrandly.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Rebrandly API reference](/plugins/rebrandly/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## query
+
+`analytics.query`
+
+Beta. Replaces the deprecated `/clicks` and `/segments` endpoints. Fields and limits. can change while it is in beta. See. Migrate to the analytics query endpoint for how each. legacy call maps to this one. Returns click counts for one workspace, set with the `Workspace` header. For account-wide. numbers, send one request per workspace and add the results. What you can ask for: Totals for a period: all clicks, clicks from people, QR scans, and bot clicks; Breakdowns by link, referrer, channel, UTM parameter, location, language, device,.
+
+**Risk:** `read`
+
+```ts
+await corsair.rebrandly.api.analytics.query({
+	metrics: ['clicks'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `string` | No | Workspace ID. The response covers this workspace only. |
+| `period` | `last_24_hours \| last_7_days \| last_30_days \| last_3_months \| last_6_months \| last_12_months` | No | Required unless `start_date` and `end_date` are sent. The span to count, in UTC. Day periods end today, today included. Month periods are whole calendar months ending with the current one. `last_24_hours` runs from the start of the current hour minus 24 hours to the end of the current hour, so it has 25 hourly points and the last one is partial. A period longer than the plan's analytics history gets `403`. The response's `range` shows the exact span, which can start a few days later than the first day of a month period when the plan's history is shorter. |
+| `start_date` | `string` | No | First day of a custom range, used instead of `period`. Send it with `end_date`, and not with `period`. A date (`2026-11-01`) or a date-time with a time zone, counted as its UTC day. Send a `+` offset as `%2B`. Refused with `403` when it is after today, after `end_date`, or before the plan's analytics history. |
+| `end_date` | `string` | No | Last day of a custom range, included. Same format as `start_date`. A date after today counts as today. The range can be at most 730 days. |
+| `metrics` | `(clicks \| human_clicks \| human_qr \| bot_clicks)[]` | Yes | Counts to return, as a comma-separated list or repeated as `metrics[]`. - `clicks`: all clicks. - `human_clicks`: clicks from people. - `human_qr`: QR code scans from people. - `bot_clicks`: clicks from bots. |
+| `dimension` | `link_id \| referrer_host \| source_channel \| utm_campaign \| utm_source \| utm_medium \| utm_content \| utm_term \| country_code \| region_name \| city_name \| user_language_tag \| device_type \| device_platform \| browser` | No | Splits the counts into one row per value. Leave it out for one row covering the whole workspace. Cannot be combined with `granularity`. - `link_id` rows carry `link` (`shortUrl`, `destination`) for links of this workspace; any other ID is labeled "Deleted link". Some workspaces have no per-link data; see the `per_link_excluded` caveat. - `referrer_host` rows carry `channel`: `social`, `direct`, `email`, `search`, or `referral`. `unknown` counts clicks with no referrer. - `source_channel` rows are those channel classes. - `country_code` rows are labeled with the country name, `user_language_tag` rows with the English language name, `device_type` rows with "Desktop" or "Other devices". |
+| `granularity` | `hour \| day \| month` | No | Returns a `series` of counts per period. Only without `dimension`; `hour` only with `last_24_hours`, `last_7_days`, `last_30_days`, or a custom range of 31 days or less. |
+| `filters` | `Record<string, string[]>` | No | Limits the counts to the given values. Keys are the `dimension` values above. Send several values by repeating the key: `filters[country_code][]=US&filters[country_code][]=PL`. Commas are not separators. A single value can be sent without `[]`. Values of one key match any of them; different keys must all match. `device_type` takes `desktop` or `other`; `source_channel` takes `social`, `direct`, `email`, `search`, or `referral`. Keep the URL short: for many links, split the IDs across requests. |
+| `sort` | `object` | No | `sort[metric]` (one of the requested metrics) and `sort[direction]`. Defaults to the first metric, descending. Only with `dimension`. |
+| `limit` | `number` | No | Rows per page. Only with `dimension`. |
+| `offset` | `number` | No | Rows to skip, for the next page. Only with `dimension`. |
+
+<AccordionGroup>
+<Accordion title="sort full type">
+
+```text
+{
+  metric?: string,
+  direction?: asc | desc
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `range` | `object \| null` | No | The span counted. `to` is exclusive. |
+| `granularity` | `string \| null \| null` | No | — |
+| `total` | `Record<string, number> \| null` | No | The requested metrics over the whole workspace, filters applied. |
+| `unknown` | `Record<string, number> \| null` | No | Only with `dimension`. Clicks whose value is not known. |
+| `totalRows` | `number \| null` | No | Only with `dimension`. Rows across all pages. |
+| `rows` | `object[] \| null` | No | — |
+| `coverage` | `object \| null` | No | The span the counts cover, and any part of it with no data. |
+| `caveats` | `object[] \| null` | No | Notes on the answer: - `per_link_excluded`: this workspace has no per-link data. A `link_id` breakdown returns no rows and `unknown` equals `total`. With a `link_id` filter, treat the counts as unavailable, not as zero. - `breakdown_truncated`: `source_channel` and `referrer_host` breakdowns read at most 10,000 rows, so the rows can add up to less than `total`. Other codes can appear. Show `message` for a code you don't recognize. |
+| `freshnessBoundary` | `string \| null` | No | The last instant the counts cover. Clicks after it are not counted yet. |
+
+<AccordionGroup>
+<Accordion title="range full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="rows full type">
+
+```text
+{
+  key?: string | null | null,
+  label?: string | null | null,
+  link?: {
+    shortUrl?: string | null,
+    destination?: string | null
+  } | null,
+  channel?: string | null,
+  metrics?: Record<string, number> | null,
+  series?: {
+    period?: string | null,
+    metrics?: Record<string, number> | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="coverage full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null,
+  complete?: boolean | null,
+  missing?: {
+    from?: string | null,
+    to?: string | null,
+    reason?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="caveats full type">
+
+```text
+{
+  code?: string | null,
+  workspaceIds?: string[] | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

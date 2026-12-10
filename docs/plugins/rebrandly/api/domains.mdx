@@ -1,0 +1,215 @@
+---
+title: "Rebrandly API: Domains"
+sidebarTitle: "Domains"
+description: "Rebrandly API reference for Domains: 6 `rebrandly.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Rebrandly API reference](/plugins/rebrandly/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`domains.count`
+
+Get count of domains shared with the workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.rebrandly.api.domains.count({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `string` | No | Workspace public ID |
+| `active` | `boolean` | No | Filter by active status |
+| `verified` | `boolean` | No | Filter by verification status |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Number of domains matching criteria |
+
+
+
+---
+
+## get
+
+`domains.get`
+
+Get details of a specific domain shared with the workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.rebrandly.api.domains.get({ domain_id: '9a5ae320f3e247ef8c9b6061131bb517' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `string` | No | Workspace public ID |
+| `domain_id` | `string` | Yes | Domain public ID (32 characters) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Domain public ID |
+| `fullName` | `string \| null` | No | Full domain name |
+| `topLevelDomain` | `string \| null` | No | TLD |
+| `type` | `string \| null` | No | — |
+| `status` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  dns?: string | null,
+  subscription?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRegistrantData
+
+`domains.getRegistrantData`
+
+Get stored WHOIS data for the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.rebrandly.api.domains.getRegistrantData({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** _empty object_
+
+
+---
+
+## list
+
+`domains.list`
+
+List all domains shared with the workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.rebrandly.api.domains.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `string` | No | Workspace public ID |
+| `limit` | `number` | No | Maximum number of results (default 25, max 25) |
+| `orderBy` | `string` | No | Field to sort by |
+| `orderDir` | `asc \| desc` | No | Sort direction |
+| `last` | `string` | No | Cursor for pagination (last item ID from previous page) |
+| `active` | `boolean` | No | Filter by active status |
+| `verified` | `boolean` | No | Filter by verification status |
+| `type` | `user \| service` | No | Filter by domain type |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  fullName?: string | null,
+  topLevelDomain?: string | null,
+  type?: string | null,
+  status?: {
+    dns?: string | null,
+    subscription?: string | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## share
+
+`domains.share`
+
+Add/share an existing account domain to the workspace. Blocked by: Revoked domain; System domains in extended workspaces. Lets the workspace create links on the domain.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rebrandly.api.domains.share({ domain_id: '9a5ae320f3e247ef8c9b6061131bb517' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `string` | No | Workspace public ID |
+| `domain_id` | `string` | Yes | Domain public ID to share |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## unshare
+
+`domains.unshare`
+
+Unshare a domain from the workspace. The domain will no longer be. available for creating links, but existing links are not affected. The workspace can no longer create links on the domain.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rebrandly.api.domains.unshare({ domain_id: '9a5ae320f3e247ef8c9b6061131bb517' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace` | `string` | No | Workspace public ID |
+| `domain_id` | `string` | Yes | Domain public ID to unshare |
+
+
+
+**Output:** _empty object_
+
+
+---
+

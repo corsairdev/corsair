@@ -1,0 +1,986 @@
+---
+title: "Rebrandly API: Workspaces"
+sidebarTitle: "Workspaces"
+description: "Rebrandly API reference for Workspaces: 23 `rebrandly.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Rebrandly API reference](/plugins/rebrandly/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`workspaces.count`
+
+Get total count of workspaces matching filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.rebrandly.api.workspaces.count({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `term` | `string` | No | Search term |
+| `type` | `string` | No | — |
+| `revoked` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+
+
+
+---
+
+## countDomains
+
+`workspaces.countDomains`
+
+Count Workspace Domains.
+
+**Risk:** `read`
+
+```ts
+await corsair.rebrandly.api.workspaces.countDomains({ workspace_id: 'd88bfe5fgd14b2ghb44538b9aekpw89' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string` | Yes | — |
+| `type` | `string` | No | — |
+| `status` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+
+
+
+---
+
+## countInvites
+
+`workspaces.countInvites`
+
+Count invites for a workspace filtered by status.
+
+**Risk:** `read`
+
+```ts
+await corsair.rebrandly.api.workspaces.countInvites({ workspace_id: 'd88bfe5fgd14b2ghb44538b9aekpw89' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string` | Yes | — |
+| `status` | `pending \| accepted \| expired` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+
+
+
+---
+
+## countTeammates
+
+`workspaces.countTeammates`
+
+Count teammates in a workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.rebrandly.api.workspaces.countTeammates({ workspace_id: 'd88bfe5fgd14b2ghb44538b9aekpw89' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `term` | `string` | No | Search term |
+| `workspace_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+
+
+
+---
+
+## create
+
+`workspaces.create`
+
+Create a new workspace. Feature Flags: `links.expiration`: Required if expiration.ttl provided; `links.extended`: Required if type is "extended".
+
+**Risk:** `write`
+
+```ts
+await corsair.rebrandly.api.workspaces.create({ name: 'Spring sale' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Workspace name |
+| `type` | `classic \| extended \| gallery` | No | — |
+| `notes` | `string` | No | Workspace description |
+| `avatarUrl` | `string` | No | Workspace avatar URL |
+| `expiration` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="expiration full type">
+
+```text
+{
+  ttl?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Workspace public ID |
+| `name` | `string \| null` | No | Workspace name |
+| `avatarUrl` | `string \| null` | No | Workspace avatar URL |
+| `links` | `number \| null` | No | Number of links in workspace |
+| `teammates` | `number \| null` | No | Number of teammates in workspace |
+| `domains` | `number \| null` | No | Number of domains in workspace |
+| `owner` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `default` | `boolean \| null` | No | — |
+| `revoked` | `boolean \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `clicks` | `number \| null` | No | — |
+| `sessions` | `number \| null` | No | — |
+| `expiration` | `object \| null` | No | — |
+| `conversionTracking` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="expiration full type">
+
+```text
+{
+  ttl?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="conversionTracking full type">
+
+```text
+{
+  enabled?: boolean | null,
+  attributionWindow?: number | null | null,
+  apiKeyCreatedByOwner?: boolean | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`workspaces.delete`
+
+Delete workspace (if owner) or leave workspace (if non-owner). Behavior: If owner: Deletes entire workspace (soft delete if `trash=true`); If non-owner: Detaches user as teammate from workspace. For the owner it deletes the workspace and its links (to the trash with `trash=true`); for a teammate it leaves the workspace.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.rebrandly.api.workspaces.delete({ workspace_id: 'd88bfe5fgd14b2ghb44538b9aekpw89' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string` | Yes | — |
+| `trash` | `boolean` | No | Move to trash (soft delete) instead of permanent delete |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`workspaces.get`
+
+Get single workspace details with click/session statistics.
+
+**Risk:** `read`
+
+```ts
+await corsair.rebrandly.api.workspaces.get({ workspace_id: 'd88bfe5fgd14b2ghb44538b9aekpw89' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Workspace public ID |
+| `name` | `string \| null` | No | Workspace name |
+| `avatarUrl` | `string \| null` | No | Workspace avatar URL |
+| `links` | `number \| null` | No | Number of links in workspace |
+| `teammates` | `number \| null` | No | Number of teammates in workspace |
+| `domains` | `number \| null` | No | Number of domains in workspace |
+| `owner` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `default` | `boolean \| null` | No | — |
+| `revoked` | `boolean \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `clicks` | `number \| null` | No | — |
+| `sessions` | `number \| null` | No | — |
+| `expiration` | `object \| null` | No | — |
+| `conversionTracking` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="expiration full type">
+
+```text
+{
+  ttl?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="conversionTracking full type">
+
+```text
+{
+  enabled?: boolean | null,
+  attributionWindow?: number | null | null,
+  apiKeyCreatedByOwner?: boolean | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getConversionTracking
+
+`workspaces.getConversionTracking`
+
+Get conversion tracking configuration for a workspace. Requires Feature: `extra.conversion_tracking`. Returns the current conversion tracking settings. If conversion tracking. has not been configured for this workspace, returns the default disabled state.
+
+**Risk:** `read`
+
+```ts
+await corsair.rebrandly.api.workspaces.getConversionTracking({ workspace_id: 'd88bfe5fgd14b2ghb44538b9aekpw89' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string` | Yes | The public ID of the workspace |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | Whether conversion tracking is enabled for this workspace |
+| `attributionWindow` | `number \| null \| null` | No | Attribution window in days. `null` when conversion tracking is not configured or disabled. Defaults to 30 when enabled without specifying a value. |
+| `apiKeyCreatedByOwner` | `boolean \| null \| null` | No | Whether the workspace Owner has created a conversion tracking API key. API keys are account-level resources always created by the account they belong to, so existence implies the Owner created it. The key value itself is never exposed. On the dedicated `/workspaces/{workspace_id}/conversion-tracking` endpoint this is always a boolean (the endpoint is restricted to owner/admin). On the workspaces list (`include=conversionTracking`) it is a boolean for workspaces where the caller has the `owner` or `admin` role, and `null` for lower roles (the field is always present). |
+
+
+
+---
+
+## getDomain
+
+`workspaces.getDomain`
+
+Get Workspace Domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.rebrandly.api.workspaces.getDomain({ workspace_id: 'd88bfe5fgd14b2ghb44538b9aekpw89', domain_id: '9a5ae320f3e247ef8c9b6061131bb517' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string` | Yes | — |
+| `domain_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Domain public ID |
+| `fullName` | `string \| null` | No | Full domain name |
+| `topLevelDomain` | `string \| null` | No | TLD |
+| `type` | `string \| null` | No | — |
+| `status` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  dns?: string | null,
+  subscription?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFeatures
+
+`workspaces.getFeatures`
+
+List features available to the workspace owner's account. Includes standard features, profile features, and revoked features.
+
+**Risk:** `read`
+
+```ts
+await corsair.rebrandly.api.workspaces.getFeatures({ workspace_id: 'd88bfe5fgd14b2ghb44538b9aekpw89' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string` | Yes | — |
+| `revoked` | `boolean` | No | Filter by revoked status |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  config?: {
+  } | null,
+  revoked?: boolean | null,
+  isAddon?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getTeammate
+
+`workspaces.getTeammate`
+
+Get details of a specific teammate in a workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.rebrandly.api.workspaces.getTeammate({ workspace_id: 'd88bfe5fgd14b2ghb44538b9aekpw89', teammate_id: 'wf09bfww4eb9jkw2844555e1ce9af4f2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string` | Yes | — |
+| `teammate_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Teammate public ID |
+| `email` | `string \| null` | No | Teammate's email address |
+| `fullName` | `string \| null` | No | Teammate's full name |
+| `avatarUrl` | `string \| null` | No | Avatar image URL |
+| `role` | `string \| null` | No | Role within the account |
+| `createdAt` | `string \| null` | No | — |
+| `status` | `string \| null` | No | Teammate status |
+
+
+
+---
+
+## invite
+
+`workspaces.invite`
+
+Send invites to multiple users for a workspace. Limits: 100 invites per day. Emails an invitation to each address (Rebrandly allows 100 invites a day).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rebrandly.api.workspaces.invite({ workspace_id: 'd88bfe5fgd14b2ghb44538b9aekpw89' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string` | Yes | — |
+| `emails` | `string[]` | No | — |
+| `message` | `string` | No | — |
+| `role` | `owner \| admin \| user \| guest \| viewer` | No | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## list
+
+`workspaces.list`
+
+List workspaces the authenticated user has access to.
+
+**Risk:** `read`
+
+```ts
+await corsair.rebrandly.api.workspaces.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderBy` | `name \| createdAt` | No | Sorting criteria |
+| `orderDir` | `asc \| desc` | No | Sorting direction |
+| `offset` | `number` | No | Pagination offset |
+| `limit` | `number` | No | Pagination limit |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  default?: boolean | null,
+  type?: string | null,
+  createdAt?: string | null,
+  owner?: {
+    id?: string | null,
+    username?: string | null
+  } | null,
+  role?: string | null,
+  subscription?: {
+    category?: string | null,
+    limits?: {
+      domains?: {
+        used?: number | null,
+        included?: number | null
+      } | null
+    } | null,
+    billing?: {
+      extra?: {
+      } | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listDomains
+
+`workspaces.listDomains`
+
+List all domains available in the workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.rebrandly.api.workspaces.listDomains({ workspace_id: 'd88bfe5fgd14b2ghb44538b9aekpw89' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string` | Yes | — |
+| `limit` | `number` | No | Maximum number of results (default 25, max 25) |
+| `orderBy` | `string` | No | Field to sort by |
+| `orderDir` | `asc \| desc` | No | Sort direction |
+| `last` | `string` | No | Cursor for pagination (last item ID from previous page) |
+| `type` | `user \| system` | No | — |
+| `status` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  fullName?: string | null,
+  topLevelDomain?: string | null,
+  type?: string | null,
+  status?: {
+    dns?: string | null,
+    subscription?: string | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listInvites
+
+`workspaces.listInvites`
+
+List all pending invites for the workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.rebrandly.api.workspaces.listInvites({ workspace_id: 'd88bfe5fgd14b2ghb44538b9aekpw89' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string` | Yes | — |
+| `limit` | `number` | No | Maximum number of results (default 25, max 25) |
+| `orderBy` | `string` | No | Field to sort by |
+| `orderDir` | `asc \| desc` | No | Sort direction |
+| `last` | `string` | No | Cursor for pagination (last item ID from previous page) |
+| `status` | `pending \| accepted \| expired` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null,
+  role?: string | null,
+  status?: string | null,
+  createdAt?: string | null,
+  expiresAt?: string | null,
+  workspaces?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTeammates
+
+`workspaces.listTeammates`
+
+List all teammates in a workspace with their roles and account info.
+
+**Risk:** `read`
+
+```ts
+await corsair.rebrandly.api.workspaces.listTeammates({ workspace_id: 'd88bfe5fgd14b2ghb44538b9aekpw89' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of results (default 25, max 25) |
+| `orderBy` | `string` | No | Field to sort by |
+| `orderDir` | `asc \| desc` | No | Sort direction |
+| `last` | `string` | No | Cursor for pagination (last item ID from previous page) |
+| `term` | `string` | No | Search term |
+| `workspace_id` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null,
+  fullName?: string | null,
+  avatarUrl?: string | null,
+  role?: string | null,
+  createdAt?: string | null,
+  status?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeTeammate
+
+`workspaces.removeTeammate`
+
+Remove a teammate from the workspace. Blocked by: Workspace revoked. Takes the person's access to the workspace away.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rebrandly.api.workspaces.removeTeammate({ workspace_id: 'd88bfe5fgd14b2ghb44538b9aekpw89', teammate_id: 'wf09bfww4eb9jkw2844555e1ce9af4f2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string` | Yes | — |
+| `teammate_id` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## removeTtl
+
+`workspaces.removeTtl`
+
+Remove the default TTL (time-to-live) setting from a workspace. Blocked by: Workspace revoked.
+
+**Risk:** `write`
+
+```ts
+await corsair.rebrandly.api.workspaces.removeTtl({ workspace_id: 'd88bfe5fgd14b2ghb44538b9aekpw89' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## setTeammate
+
+`workspaces.setTeammate`
+
+Add a new teammate to workspace or update existing teammate's role. Blocked by: Workspace revoked. Adds a person to the workspace or changes their role.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rebrandly.api.workspaces.setTeammate({ workspace_id: 'd88bfe5fgd14b2ghb44538b9aekpw89', teammate_id: 'wf09bfww4eb9jkw2844555e1ce9af4f2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string` | Yes | — |
+| `teammate_id` | `string` | Yes | — |
+| `role` | `admin \| user \| guest \| viewer` | No | Role to assign to the teammate |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## shareDomain
+
+`workspaces.shareDomain`
+
+Add a domain to the workspace so it can be used for creating links. Restrictions: System domains cannot be added to extended workspaces. Lets the workspace create links on the domain.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rebrandly.api.workspaces.shareDomain({ workspace_id: 'd88bfe5fgd14b2ghb44538b9aekpw89', domain_id: '9a5ae320f3e247ef8c9b6061131bb517' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string` | Yes | — |
+| `domain_id` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## unshareDomain
+
+`workspaces.unshareDomain`
+
+Remove a domain from the workspace. The workspace can no longer create links on the domain.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rebrandly.api.workspaces.unshareDomain({ workspace_id: 'd88bfe5fgd14b2ghb44538b9aekpw89', domain_id: '9a5ae320f3e247ef8c9b6061131bb517' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string` | Yes | — |
+| `domain_id` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## update
+
+`workspaces.update`
+
+Update workspace details. Blocked by: Workspace revoked.
+
+**Risk:** `write`
+
+```ts
+await corsair.rebrandly.api.workspaces.update({ workspace_id: 'd88bfe5fgd14b2ghb44538b9aekpw89', name: 'Spring sale' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `notes` | `string` | No | — |
+| `avatarUrl` | `string` | No | — |
+| `expiration` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="expiration full type">
+
+```text
+{
+  ttl?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Workspace public ID |
+| `name` | `string \| null` | No | Workspace name |
+| `avatarUrl` | `string \| null` | No | Workspace avatar URL |
+| `links` | `number \| null` | No | Number of links in workspace |
+| `teammates` | `number \| null` | No | Number of teammates in workspace |
+| `domains` | `number \| null` | No | Number of domains in workspace |
+| `owner` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `default` | `boolean \| null` | No | — |
+| `revoked` | `boolean \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `clicks` | `number \| null` | No | — |
+| `sessions` | `number \| null` | No | — |
+| `expiration` | `object \| null` | No | — |
+| `conversionTracking` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="expiration full type">
+
+```text
+{
+  ttl?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="conversionTracking full type">
+
+```text
+{
+  enabled?: boolean | null,
+  attributionWindow?: number | null | null,
+  apiKeyCreatedByOwner?: boolean | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateConversionTracking
+
+`workspaces.updateConversionTracking`
+
+Enable or disable conversion tracking and configure the attribution window for a workspace. Requires Feature: `extra.conversion_tracking`. Behavior: When `enabled=true`: Activates conversion tracking. If `attributionWindow` is not provided,. defaults to 30 days; When `enabled=false`: Disables conversion tracking. The `attributionWindow` is preserved. (from body if provided, otherwise from the previous DB value, otherwise `null`).
+
+**Risk:** `write`
+
+```ts
+await corsair.rebrandly.api.workspaces.updateConversionTracking({ workspace_id: 'd88bfe5fgd14b2ghb44538b9aekpw89', enabled: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string` | Yes | The public ID of the workspace |
+| `enabled` | `boolean` | Yes | Whether conversion tracking is enabled for this workspace |
+| `attributionWindow` | `number` | No | Attribution window in days. Defaults to 30 when enabling without specifying a value. When disabling, the previous value is preserved (from DB if not provided in body). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | Whether conversion tracking is enabled for this workspace |
+| `attributionWindow` | `number \| null \| null` | No | Attribution window in days. `null` when conversion tracking is not configured or disabled. Defaults to 30 when enabled without specifying a value. |
+| `apiKeyCreatedByOwner` | `boolean \| null \| null` | No | Whether the workspace Owner has created a conversion tracking API key. API keys are account-level resources always created by the account they belong to, so existence implies the Owner created it. The key value itself is never exposed. On the dedicated `/workspaces/{workspace_id}/conversion-tracking` endpoint this is always a boolean (the endpoint is restricted to owner/admin). On the workspaces list (`include=conversionTracking`) it is a boolean for workspaces where the caller has the `owner` or `admin` role, and `null` for lower roles (the field is always present). |
+
+
+
+---
+

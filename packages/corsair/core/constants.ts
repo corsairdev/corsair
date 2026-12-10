@@ -797,6 +797,7 @@ export const BaseProviders = [
 	'readwise',
 	'realphonevalidation',
 	'reamaze',
+	'rebrandly',
 	'recallai',
 	'recruitee',
 	'redcircle',
@@ -1894,6 +1895,7 @@ export const ProviderDisplayNames = {
 	readwise: 'Readwise',
 	realphonevalidation: 'RealPhoneValidation',
 	reamaze: 'Re:amaze',
+	rebrandly: 'Rebrandly',
 	recallai: 'Recall.ai',
 	recruitee: 'Recruitee',
 	redcircle: 'RedCircle API',
@@ -2998,6 +3000,7 @@ export type AllProviders =
 	| 'readwise'
 	| 'realphonevalidation'
 	| 'reamaze'
+	| 'rebrandly'
 	| 'recallai'
 	| 'recruitee'
 	| 'redcircle'
