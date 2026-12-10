@@ -576,6 +576,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		const fields = recordOf(value);
 		if (!fields) return;
 		for (const [keyword, child] of Object.entries(fields)) {
+			if (['enum', 'const', '$ref', '$id'].includes(keyword)) continue;
 			if (['title', 'description', 'examples', 'default'].includes(keyword)) {
 				visit(child, [], depth + 1, false);
 			} else if (

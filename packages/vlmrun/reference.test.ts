@@ -471,7 +471,8 @@ it('preserves the language and model in a multipart transcription error', async 
 });
 
 it('preserves caller JSON Schema enum and const values in the complete error', async () => {
-	const message = 'Status must be paid or due with account state active.';
+	const message =
+		'Status must be paid or due and the title must be active-account.';
 	jest
 		.spyOn(globalThis, 'fetch')
 		.mockResolvedValueOnce(Response.json({ detail: message }, { status: 422 }));
@@ -485,7 +486,7 @@ it('preserves caller JSON Schema enum and const values in the complete error', a
 				type: 'object',
 				properties: {
 					status: { enum: ['paid', 'due'] },
-					account: { const: 'active' },
+					account: { const: { title: 'active-account' } },
 				},
 			},
 		}),
