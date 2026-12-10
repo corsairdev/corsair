@@ -485,10 +485,13 @@ function schemaFromOpenApi(
 							: propertySchema.nullish();
 			}
 			// A request object refuses unknown keys at every depth unless the spec opens
-			// it (`additionalProperties: true`): the vendor would get them, or they'd be
-			// dropped. Responses keep unknown keys (see SchemaMode).
+			// it (`additionalProperties: true`) or names no fields at all (a free-form
+			// object the vendor documents as carried verbatim): the vendor would get
+			// them, or they'd be dropped. Responses keep unknown keys (see SchemaMode).
 			let objectSchema =
-				strict && value.additionalProperties !== true
+				strict &&
+				value.additionalProperties !== true &&
+				Object.keys(properties).length > 0
 					? z.object(shape).strict()
 					: z.object(shape).passthrough();
 			// `anyOf: [{required: [a]}, {required: [b]}]` on a request: at least one
@@ -547,9 +550,11 @@ export function billcomOperationFor(id: string): BillcomOperationDefinition {
 }
 
 function buildInputSchema(operation: BillcomOperationDefinition): z.ZodType {
-	// Request objects are strict (schemaFromOpenApi), so the top level refuses a
-	// key no field takes instead of dropping it or sending it on (Y18, Y36).
-	return schemaFromOpenApi(operation.input, 'request', new Map());
+	// Request objects are strict (schemaFromOpenApi), and so is the top level, even
+	// for a route that takes no fields: a key no field takes is refused instead of
+	// dropped or sent on (Y18, Y36).
+	const schema = schemaFromOpenApi(operation.input, 'request', new Map());
+	return schema instanceof z.ZodObject ? schema.strict() : schema;
 }
 
 // `unknown` is necessary because each operation's input has its own fields.
@@ -670,6 +675,97 @@ export function billcomInputFields(id: string): readonly BillcomInputField[] {
 	});
 	fieldCache.set(id, fields);
 	return fields;
+}
+
+/**
+ * The fields the object at `path` declares (every union member's), for an
+ * unknown-key error: names from the spec, never the keys the caller sent.
+ */
+export function billcomFieldsAt(
+	id: string,
+	path: readonly PropertyKey[],
+	mode: 'input' | 'output',
+): string[] {
+	const operation = billcomOperationFor(id);
+	// `unknown` is necessary because the walk covers raw JSON Schema documents.
+	let current: unknown = mode === 'input' ? operation.input : operation.output;
+	for (const segment of path) {
+		const options = alternatives(current);
+		if (typeof segment === 'number') {
+			current = options.find((option) => option.items !== undefined)?.items;
+			continue;
+		}
+		const key = String(segment);
+		const declared = options.find(
+			(option) => isRecord(option.properties) && key in option.properties,
+		);
+		current =
+			declared && isRecord(declared.properties)
+				? declared.properties[key]
+				: options.find((option) => isRecord(option.additionalProperties))
+						?.additionalProperties;
+	}
+	const names = new Set<string>();
+	for (const option of alternatives(current)) {
+		if (!isRecord(option.properties)) continue;
+		for (const name of Object.keys(option.properties)) names.add(name);
+	}
+	return [...names];
+}
+
+/** Input fields whose values are field names or sort orders the vendor quotes back. */
+const FIELD_NAME_KEY =
+	/^\$?(sort|sortBy|sort_by|order|orderBy|order_by|include|fields|expand|select|groupBy|group_by|direction)$/i;
+
+/**
+ * Values the caller sent that are not customer data: members of a declared
+ * enum and values of field-name inputs (sort, include...). The error scrub
+ * leaves these, so the vendor's reason ("must be one of ...") survives (Y49).
+ */
+// `unknown` because the walk pairs a validated value with its raw JSON Schema.
+export function plainSentValues(
+	schema: unknown,
+	value: unknown,
+	depth = 0,
+	fieldName = false,
+): string[] {
+	if (depth > 12 || value === null || value === undefined) return [];
+	const options = alternatives(schema);
+	if (typeof value === 'string') {
+		const listed = options.some(
+			(option) =>
+				(Array.isArray(option.enum) && option.enum.includes(value)) ||
+				option.const === value,
+		);
+		return listed || fieldName ? [value] : [];
+	}
+	if (Array.isArray(value)) {
+		const items = options.find((option) => option.items !== undefined)?.items;
+		const found = value.flatMap((item) =>
+			plainSentValues(items, item, depth + 1, fieldName),
+		);
+		// A joined list goes out as one query value.
+		if (fieldName && value.every((item) => typeof item === 'string')) {
+			found.push(value.join(','));
+		}
+		return found;
+	}
+	if (typeof value !== 'object') return [];
+	const found: string[] = [];
+	for (const [key, inner] of Object.entries(value)) {
+		const declared = options.find(
+			(option) => isRecord(option.properties) && key in option.properties,
+		);
+		if (!declared || !isRecord(declared.properties)) continue;
+		for (const item of plainSentValues(
+			declared.properties[key],
+			inner,
+			depth + 1,
+			FIELD_NAME_KEY.test(key),
+		))
+			found.push(item);
+	}
+	return found;
 }
 
 /** Shown in place of a map key (a metadata key, a header name) in an issue path. */

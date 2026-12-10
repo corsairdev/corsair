@@ -1054,9 +1054,9 @@ export const billcomEndpointMeta = {
 			'Get a list of bills that are pending approval by a user. In the response, you get the list of bills that are pending approval for the currently signed-in user.',
 	},
 	'billingStatements.get': {
-		riskLevel: 'read',
+		riskLevel: 'destructive',
 		description:
-			'Get details about a billing statement for the organization. BILL generates a monthly billing invoice statement for all the billing activities in the organization. From the response, use `downloadLink` in a GET request to download a billing statement.',
+			'Get details about a billing statement for the organization. BILL generates a monthly billing invoice statement for all the billing activities in the organization. From the response, use `downloadLink` in a GET request to download a billing statement. The download links may open the statement for anyone who has them, so the call needs approval.',
 	},
 	'billingStatements.list': {
 		riskLevel: 'read',

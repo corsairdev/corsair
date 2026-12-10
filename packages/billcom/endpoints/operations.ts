@@ -10,17 +10,20 @@ import {
 	tryGetStoredKey,
 } from '../client';
 import type { BillcomContext } from '../index';
+import { BILLCOM_KEEP_LINKS, withoutAnyLinkCredentials } from '../links';
 import { maskBillcomAnswer } from '../mask';
 import {
 	withBillcomSigningKey,
 	withoutBillcomSigningKey,
 } from '../webhooks/keys';
 import {
+	billcomFieldsAt,
 	billcomInputFields,
 	billcomOperationFor,
 	getBillcomInputSchema,
 	getBillcomOutputSchema,
 	maskedIssuePath,
+	plainSentValues,
 } from './openapi-schema';
 import type {
 	BillcomOperationId,
@@ -44,8 +47,9 @@ type Issue = {
 
 /**
  * Issue paths and zod's messages, which name what was expected rather than the
- * value sent. Map keys (metadata keys) are masked, and so is every unknown key
- * the caller sent; the message lists the fields the operation takes instead.
+ * value sent ("Invalid input: expected string, received number"). Map keys
+ * (metadata keys) are masked, and so is every unknown key the caller sent; the
+ * message lists the fields that object takes instead (Y47).
  */
 export function describeIssues(
 	id: string,
@@ -60,18 +64,19 @@ export function describeIssues(
 				maskedIssuePath(id, issue.path, mode) ||
 				(mode === 'input' ? 'input' : 'response');
 			const unknown = issue.keys?.length ?? 0;
+			const fields = (names: readonly string[]) =>
+				names.length > 40
+					? `${names.slice(0, 40).join(', ')} and ${names.length - 40} more`
+					: names.join(', ') || 'no fields';
 			const message =
 				issue.code === 'unrecognized_keys'
-					? `${unknown} unknown field${unknown === 1 ? '' : 's'}${
+					? `${unknown} unknown field${unknown === 1 ? '' : 's'}; ${
 							issue.path.length === 0 && mode === 'input'
-								? `; this operation takes ${
-										billcomInputFields(id)
-											.map((field) => field.name)
-											.join(', ') || 'no fields'
-									}`
-								: ''
+								? `this operation takes ${fields(billcomInputFields(id).map((field) => field.name))}`
+								: `this object takes ${fields(billcomFieldsAt(id, issue.path, mode))}`
 						}`
-					: (issue.code ?? 'invalid value').replaceAll('_', ' ');
+					: issue.message ||
+						(issue.code ?? 'invalid value').replaceAll('_', ' ');
 			return `${where}: ${message}`;
 		})
 		.join('; ');
@@ -254,6 +259,7 @@ export function createBillcomOperation<Id extends BillcomOperationId>(
 		}
 
 		const request: BillcomRequest = {
+			plain: plainSentValues(operation.input, parsedInput.data),
 			method: operation.method,
 			path: operation.path,
 			pathParameters,
@@ -324,6 +330,10 @@ export function createBillcomOperation<Id extends BillcomOperationId>(
 		if (id === 'webhookSubscriptions.delete') {
 			await forgetSecurityKey(ctx, subscriptionId);
 		}
+
+		// Y50: links lose user info and signing parameters (links.ts).
+		if (!BILLCOM_KEEP_LINKS.has(id))
+			response = withoutAnyLinkCredentials(response);
 
 		// The output schema is built from the documented response; a body that
 		// doesn't match it is an error, never replaced with a default.

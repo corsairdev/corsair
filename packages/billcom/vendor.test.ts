@@ -6,6 +6,7 @@
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { createBillcomOperation } from './endpoints';
+import { billcomEndpointMeta } from './endpoints/catalog';
 import { errorHandlers } from './error-handlers';
 import type { BillcomContext } from './index';
 import { billcom } from './index';
@@ -499,5 +500,166 @@ describe('tenants (rule 13)', () => {
 			'https://bill-proxy.harborcoffee.co/connect/v3/bills',
 		);
 		expect(sent[1]?.url).toBe('https://gateway.prod.bill.com/connect/v3/bills');
+	});
+});
+
+/** The error a call fails with; a call that succeeds fails the test. */
+async function failure(call: Promise<unknown>): Promise<Error> {
+	try {
+		await call;
+	} catch (caught) {
+		return caught as Error;
+	}
+	throw new Error('expected the call to fail');
+}
+
+describe('review 3 rules (Y43, Y47, Y49, Y50, Y54)', () => {
+	it('fails closed when a test sends a call it did not queue (Y43)', async () => {
+		const error = await failure(
+			createBillcomOperation('vendors.get')(context(ACCESS_TOKEN), {
+				vendorId: VENDOR_ID,
+			}),
+		);
+		expect(error.message).toContain('unmocked fetch');
+	});
+
+	it("keeps zod's reason for a wrong type (Y47)", async () => {
+		const error = await failure(
+			createBillcomOperation('bills.list')(context(ACCESS_TOKEN), {
+				max: 'twenty',
+			} as never),
+		);
+		expect(error.message).toContain('max: Invalid input: expected number');
+		expect(error.message).not.toContain('twenty');
+		expect(sent).toHaveLength(0);
+	});
+
+	it('names the fields a nested object takes when a key is unknown (Y47)', async () => {
+		const error = await failure(
+			createBillcomOperation('vendors.create')(context(ACCESS_TOKEN), {
+				name: 'Harbor Coffee Roasters',
+				address: {
+					line1: '12 Pier Rd',
+					city: 'Portland',
+					zipOrPostalCode: '04101',
+					country: 'US',
+					suite: 'Dana Okafor',
+				},
+			} as never),
+		);
+		expect(error.message).toContain(
+			'address: 1 unknown field; this object takes line1, line2, city, stateOrProvince, zipOrPostalCode, country',
+		);
+		expect(error.message).not.toContain('Dana Okafor');
+		expect(error.message).not.toContain('suite');
+	});
+
+	it('keeps the enum and sort values BILL quotes back (Y49)', async () => {
+		respond([
+			[
+				400,
+				[
+					{
+						timestamp: '2026-12-25T00:00:00.000+00:00',
+						code: 'BDC_1001',
+						severity: 'ERROR',
+						category: 'DOWNSTREAM',
+						message:
+							'accountType BUSINESS is not allowed for vendor Harbor Coffee Roasters',
+					},
+				],
+			],
+		]);
+		const error = await failure(
+			createBillcomOperation('vendors.create')(context(ACCESS_TOKEN), {
+				name: 'Harbor Coffee Roasters',
+				accountType: 'BUSINESS',
+				address: {
+					line1: '12 Pier Rd',
+					city: 'Portland',
+					zipOrPostalCode: '04101',
+					country: 'US',
+				},
+			}),
+		);
+		expect(error.message).toContain('accountType BUSINESS is not allowed');
+		expect(error.message).not.toContain('Harbor Coffee Roasters');
+
+		sent = [];
+		respond([
+			[
+				400,
+				[
+					{
+						timestamp: '2026-12-25T00:00:00.000+00:00',
+						code: 'BDC_1001',
+						severity: 'ERROR',
+						category: 'DOWNSTREAM',
+						message: 'Invalid sort dueDate:asc',
+					},
+				],
+			],
+		]);
+		const sortError = await failure(
+			createBillcomOperation('bills.list')(context(ACCESS_TOKEN), {
+				sort: 'dueDate:asc',
+			}),
+		);
+		expect(sortError.message).toContain('Invalid sort dueDate:asc');
+	});
+
+	it('strips signing parameters from links in answers, except the links it gates (Y50, Y54)', async () => {
+		const signed =
+			'https://bill-statements.s3.amazonaws.com/0S0/statement.pdf?X-Amz-Signature=abc&X-Amz-Credential=def';
+		respond([
+			[
+				200,
+				{
+					id: '0dc01JNHWMHHHZIJ0e27',
+					name: 'invoice-1042.pdf',
+					createdTime: '2026-12-01T17:04:11.000+00:00',
+					downloadLink: signed,
+					numOfPages: 1,
+					scanStatus: 'COMPLETE',
+				},
+			],
+			[
+				200,
+				{
+					id: '0S001JNHWMHHHZIJ0e27',
+					invoiceNumber: 'BS-2026-11',
+					invoiceDate: '2026-12-01',
+					description: 'BILL subscription, November 2026',
+					billingPeriod: { startDate: '2026-11-01', endDate: '2026-11-30' },
+					paymentStatus: 'PAID',
+					amount: 79,
+					downloadLink: { pdf: signed, csv: signed.replace('.pdf', '.csv') },
+				},
+			],
+			[200, { downloadLink: signed }],
+		]);
+		const document = await createBillcomOperation('documents.get')(
+			context(ACCESS_TOKEN),
+			{ documentId: '0dc01JNHWMHHHZIJ0e27' },
+		);
+		expect(document.downloadLink).toBe(
+			'https://bill-statements.s3.amazonaws.com/0S0/statement.pdf',
+		);
+		expect(JSON.stringify(document)).not.toContain('X-Amz');
+		// Y54: the statement's links are the only way to its files, so they stay
+		// whole and the read needs approval, like the export link.
+		const statement = await createBillcomOperation('billingStatements.get')(
+			context(ACCESS_TOKEN),
+			{ organizationId: ORG_ID, billingStatementId: '0S001JNHWMHHHZIJ0e27' },
+		);
+		expect(statement.downloadLink?.pdf).toBe(signed);
+		expect(billcomEndpointMeta['billingStatements.get'].riskLevel).toBe(
+			'destructive',
+		);
+		const exported = await createBillcomOperation('exports.getDownloadLink')(
+			context(ACCESS_TOKEN),
+			{ exportId: 4012 },
+		);
+		expect(exported.downloadLink).toBe(signed);
 	});
 });

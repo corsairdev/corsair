@@ -84,6 +84,8 @@ export type BillcomRequest = {
 	mediaType?: string;
 	/** `binary`: the success comes back as `{ bytes, contentType }`. */
 	responseType?: 'binary';
+	/** Enum values and field names the caller sent: left in error bodies, so the vendor's reason survives (Y49). */
+	plain?: string[];
 };
 
 /** The API base: the plugin's `baseUrl` option (a proxy), else the gateway of the account's environment. */
@@ -261,7 +263,13 @@ export async function makeBillcomRequest(
 				continue;
 			}
 			if (error instanceof ApiError) {
-				throw withoutRequestData(error, undefined, base, secrets);
+				throw withoutRequestData(
+					error,
+					undefined,
+					base,
+					secrets,
+					options.plain,
+				);
 			}
 			throw error;
 		}
@@ -288,13 +296,15 @@ export function withoutRequestData(
 	key?: string,
 	base: string = BILLCOM_API_BASE,
 	sensitive: readonly string[] = [],
+	plain: readonly string[] = [],
 ): ApiError {
+	const plainValues = new Set(plain);
 	const sent = [
 		...(key ? [{ text: key, wholeWord: false }] : []),
 		...sensitive
 			.filter((text) => text.length >= 1)
 			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
-		...sentStrings(error.request),
+		...sentStrings(error.request).filter((item) => !plainValues.has(item.text)),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubSent(withoutEchoedValues(error.body), sent);
 	const message = billcomErrorMessage(

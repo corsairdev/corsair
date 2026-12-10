@@ -52,6 +52,7 @@ module.exports = {
 	},
 	transformIgnorePatterns: ['node_modules/(?!.*uuid.*)'],
 	extensionsToTreatAsEsm: ['.ts'],
+	setupFilesAfterEnv: ['<rootDir>/jest-setup.ts'],
 	testTimeout: 30000,
 	verbose: true,
 };

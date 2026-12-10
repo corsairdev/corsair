@@ -82,6 +82,9 @@ async function twoTenants() {
 		await scoped.billcom.keys.set_webhook_signature(
 			`${tenant.subscriptionId}=${tenant.key}`,
 		);
+		// The routing id a delivery names (metadata.organizationId), stored the way
+		// the connect page stores it, so the real tenant lookup runs (Y53).
+		await scoped.billcom.keys.set_organization_id(tenant.organizationId);
 	}
 	return { corsair, testDb };
 }
@@ -125,6 +128,33 @@ it("refuses one tenant's delivery sent to the other tenant", async () => {
 				tenantId: 'harbor',
 			}),
 		).resolves.toMatchObject({
+			response: { success: false, statusCode: 401 },
+		});
+	} finally {
+		testDb.cleanup();
+	}
+});
+
+it('routes a delivery to its tenant by organizationId, with no tenantId (Y53)', async () => {
+	const { corsair, testDb } = await twoTenants();
+	try {
+		for (const tenant of Object.values(TENANTS)) {
+			const { headers, body } = delivery(tenant, tenant.key);
+			await expect(
+				processWebhook(corsair, headers, body),
+			).resolves.toMatchObject({
+				plugin: 'billcom',
+				action: 'bill.created',
+				response: { success: true },
+			});
+		}
+		// Harbor's organization and subscription, signed with northside's key:
+		// routed to harbor, checked with harbor's key, refused.
+		const forged = delivery(TENANTS.harbor, TENANTS.northside.key);
+		await expect(
+			processWebhook(corsair, forged.headers, forged.body),
+		).resolves.toMatchObject({
+			plugin: 'billcom',
 			response: { success: false, statusCode: 401 },
 		});
 	} finally {

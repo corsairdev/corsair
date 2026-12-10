@@ -164,13 +164,14 @@ describe('risk levels (R8)', () => {
 			'exports.getDownloadLink',
 			'payments.getCheckImage',
 			'spend.cards.getPanToken',
+			'billingStatements.get',
 		];
 		expect(
 			secretGets.map(
 				(id) =>
 					billcomEndpointMeta[id as keyof typeof billcomEndpointMeta].riskLevel,
 			),
-		).toEqual(['destructive', 'destructive', 'destructive']);
+		).toEqual(['destructive', 'destructive', 'destructive', 'destructive']);
 	});
 
 	it('rates every non-GET operation above read, except the listed POST reads', () => {
