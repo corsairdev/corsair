@@ -1,6 +1,10 @@
 import { createCorsair } from 'corsair/core';
 import type { HtmlCssToImageEndpointInputs } from './index';
-import { getHtmlCssToImageOutputSchema, htmlcsstoimage } from './index';
+import {
+	getHtmlCssToImageInputSchema,
+	getHtmlCssToImageOutputSchema,
+	htmlcsstoimage,
+} from './index';
 import examples from './response-examples.json';
 
 const key = Buffer.from('mock-api-id:mock-api-key').toString('base64');
@@ -8,6 +12,14 @@ const api = () =>
 	createCorsair({ plugins: [htmlcsstoimage({ key })] }).htmlcsstoimage.api;
 const image = examples['images.create'][0]!;
 const recording = examples['recordings.create'][0]!;
+
+function mockFetch() {
+	return jest
+		.spyOn(globalThis, 'fetch')
+		.mockRejectedValue(
+			new Error('Unexpected HTML/CSS to Image request in a mocked test'),
+		);
+}
 
 afterEach(() => jest.restoreAllMocks());
 
@@ -20,7 +32,7 @@ it.each(
 );
 
 it('creates an image with Basic auth and returns the provider’s credit counters', async () => {
-	const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+	const fetch = mockFetch().mockResolvedValueOnce(
 		Response.json(image, {
 			headers: {
 				'x-renders-consumed': '2',
@@ -50,11 +62,9 @@ it('creates an image with Basic auth and returns the provider’s credit counter
 });
 
 it('sends templated variations and their nested variables as JSON', async () => {
-	const fetch = jest
-		.spyOn(globalThis, 'fetch')
-		.mockResolvedValueOnce(
-			Response.json(examples['images.createTemplateBatch'][0]),
-		);
+	const fetch = mockFetch().mockResolvedValueOnce(
+		Response.json(examples['images.createTemplateBatch'][0]),
+	);
 	const input: HtmlCssToImageEndpointInputs['images.createTemplateBatch'] = {
 		default_options: {
 			template_id: 't-product-card',
@@ -74,9 +84,7 @@ it('sends templated variations and their nested variables as JSON', async () => 
 });
 
 it('sends recording duration and actions in the documented JSON body', async () => {
-	const fetch = jest
-		.spyOn(globalThis, 'fetch')
-		.mockResolvedValueOnce(Response.json(recording));
+	const fetch = mockFetch().mockResolvedValueOnce(Response.json(recording));
 	const input = {
 		url: 'https://example.com/',
 		viewport_width: 1280,
@@ -93,9 +101,9 @@ it('sends recording duration and actions in the documented JSON body', async () 
 
 it('supports a pending HTTP 202 poll and removes media links', async () => {
 	const status = examples['recordings.status'][0]!;
-	const fetch = jest
-		.spyOn(globalThis, 'fetch')
-		.mockResolvedValueOnce(Response.json(status, { status: 202 }));
+	const fetch = mockFetch().mockResolvedValueOnce(
+		Response.json(status, { status: 202 }),
+	);
 	const result = await api().recordings.status({ id: status.id });
 	expect(fetch.mock.calls[0]?.[0]).toBe(
 		`https://hcti.io/v1/recordings/${status.id}/status`,
@@ -108,11 +116,9 @@ it.each(['upload', 'replace'] as const)(
 	'sends an asset %s as binary multipart',
 	async (kind) => {
 		const id = 'asset_01a135fb21fa70279b8270acc0e1fd16';
-		const fetch = jest
-			.spyOn(globalThis, 'fetch')
-			.mockResolvedValueOnce(
-				Response.json({ id, asset_path: 'brand/logo.svg' }),
-			);
+		const fetch = mockFetch().mockResolvedValueOnce(
+			Response.json({ id, asset_path: 'brand/logo.svg' }),
+		);
 		const file = {
 			filename: 'logo.svg',
 			mimeType: 'image/svg+xml',
@@ -141,7 +147,7 @@ it.each(['upload', 'replace'] as const)(
 );
 
 it('caps bulk inputs and rejects unknown nested setting names before fetch', async () => {
-	const fetch = jest.spyOn(globalThis, 'fetch');
+	const fetch = mockFetch();
 	await expect(
 		api().images.createBatch({
 			variations: Array.from({ length: 11 }, () => ({
@@ -153,13 +159,13 @@ it('caps bulk inputs and rejects unknown nested setting names before fetch', asy
 		variations: [{ html: '<div>Image</div>', unexpectedOption: true }],
 	};
 	await expect(api().images.createBatch(input)).rejects.toThrow(
-		'variations.0: Invalid input',
+		'unknown field',
 	);
 	expect(fetch).not.toHaveBeenCalled();
 });
 
 it('returns the plan quota error without retrying creation', async () => {
-	const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+	const fetch = mockFetch().mockResolvedValueOnce(
 		Response.json(
 			{
 				error: 'Plan limit exceeded',
@@ -177,6 +183,76 @@ it('returns the plan quota error without retrying creation', async () => {
 		message: expect.stringContaining(
 			"You've used 3055 of your 3000 image credits",
 		),
+	});
+	expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+it('uses shared image settings for a partial batch variation', async () => {
+	const fetch = mockFetch().mockResolvedValueOnce(
+		Response.json(examples['images.createBatch'][0]),
+	);
+	const input = {
+		default_options: { html: '<p>Card</p>' },
+		variations: [{ css: 'p { color: red }' }],
+	};
+	const result = await api().images.createBatch(input);
+	expect(result.images?.[0]?.id).toBeDefined();
+	expect(JSON.parse(String(fetch.mock.calls[0]?.[1]?.body))).toEqual(input);
+	await expect(
+		api().images.createBatch({ variations: input.variations }),
+	).rejects.toThrow('Supply HTML or a URL');
+	expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+it('keeps shared audio options and rejects recording audio with two sources', async () => {
+	const fetch = mockFetch().mockResolvedValueOnce(Response.json(recording));
+	const audio = { asset_id: 'sound', url: null, delay_ms: 250 };
+	const input = { html: '<p>Recording</p>', duration_ms: 1000, audio };
+	await api().recordings.create(input);
+	expect(JSON.parse(String(fetch.mock.calls[0]?.[1]?.body))).toMatchObject({
+		audio,
+	});
+	const both = {
+		...input,
+		audio: { ...audio, url: 'https://example.com/sound.mp3' },
+	};
+	expect(
+		getHtmlCssToImageInputSchema('recordings.create').safeParse(both).success,
+	).toBe(false);
+	expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+it('validates only the matching recursive action and bounds its nesting', () => {
+	const schema = getHtmlCssToImageInputSchema('recordings.create');
+	const action = (levels: number): unknown =>
+		levels === 0
+			? { type: 'click', selector: '#recording' }
+			: {
+					type: 'click',
+					selector: '#recording',
+					if_not_found: [action(levels - 1)],
+				};
+	const base = { html: '<p>Recording</p>', duration_ms: 1000 };
+	expect(schema.safeParse({ ...base, actions: [action(16)] }).success).toBe(
+		true,
+	);
+	expect(schema.safeParse({ ...base, actions: [action(17)] }).success).toBe(
+		false,
+	);
+});
+
+it('does not replay a destructive public render after a server error', async () => {
+	const fetch = mockFetch().mockResolvedValue(
+		Response.json(
+			{
+				error: 'Unavailable',
+				message: 'Rendering service unavailable',
+			},
+			{ status: 503 },
+		),
+	);
+	await expect(api().images.render({ id: image.id })).rejects.toMatchObject({
+		status: 503,
 	});
 	expect(fetch).toHaveBeenCalledTimes(1);
 });

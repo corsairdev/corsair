@@ -709,7 +709,7 @@
             "minItems": 1,
             "type": "array",
             "items": {
-              "$ref": "ImageRequest"
+              "$ref": "BaseImageRequest"
             },
             "description": "One variation per image. Supply at least one variation, within your plan's batch limit. Each merged request must provide HTML or a URL. Results preserve this order.",
             "maxItems": 10
@@ -6079,49 +6079,67 @@
           "required": ["asset_id"],
           "type": "object",
           "properties": {
+            "source_start_ms": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": ["integer", "string"],
+              "description": "Start reading this many milliseconds into the source. Defaults to 0."
+            },
+            "delay_ms": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": ["integer", "string"],
+              "description": "Wait this many milliseconds from the start of the finished video before playing audio. For at_most (the default), fixed, and target, the delay must be shorter than duration_ms."
+            },
+            "when_audio_ends": {
+              "description": "When the track ends, keep the video playing silently (default), loop from source_start_ms, or trim the video.",
+              "$ref": "AudioEndBehavior"
+            },
+            "error_on_source_invalid": {
+              "type": ["null", "boolean"],
+              "description": "Applies only at render time. Invalid requests still fail at creation, even when this is false. If the audio is unavailable, cannot be decoded, or the requested timing leaves no audio to play, the render fails by default (true). Set false to return the full video without audio."
+            },
             "asset_id": {
-              "type": "string"
+              "type": "string",
+              "minLength": 1
+            },
+            "url": {
+              "type": "null"
             }
-          }
+          },
+          "additionalProperties": false
         },
         {
           "required": ["url"],
           "type": "object",
           "properties": {
+            "source_start_ms": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": ["integer", "string"],
+              "description": "Start reading this many milliseconds into the source. Defaults to 0."
+            },
+            "delay_ms": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": ["integer", "string"],
+              "description": "Wait this many milliseconds from the start of the finished video before playing audio. For at_most (the default), fixed, and target, the delay must be shorter than duration_ms."
+            },
+            "when_audio_ends": {
+              "description": "When the track ends, keep the video playing silently (default), loop from source_start_ms, or trim the video.",
+              "$ref": "AudioEndBehavior"
+            },
+            "error_on_source_invalid": {
+              "type": ["null", "boolean"],
+              "description": "Applies only at render time. Invalid requests still fail at creation, even when this is false. If the audio is unavailable, cannot be decoded, or the requested timing leaves no audio to play, the render fails by default (true). Set false to return the full video without audio."
+            },
             "url": {
-              "type": "string"
+              "type": "string",
+              "minLength": 1
+            },
+            "asset_id": {
+              "type": "null"
             }
-          }
+          },
+          "additionalProperties": false
         }
       ],
-      "properties": {
-        "asset_id": {
-          "type": ["null", "string"],
-          "description": "ID of an audio file in your organization's asset library. Supply this or url."
-        },
-        "url": {
-          "type": ["null", "string"],
-          "description": "Public HTTP or HTTPS URL of the audio file. Supply this or asset_id."
-        },
-        "source_start_ms": {
-          "pattern": "^-?(?:0|[1-9]\\d*)$",
-          "type": ["integer", "string"],
-          "description": "Start reading this many milliseconds into the source. Defaults to 0."
-        },
-        "delay_ms": {
-          "pattern": "^-?(?:0|[1-9]\\d*)$",
-          "type": ["integer", "string"],
-          "description": "Wait this many milliseconds from the start of the finished video before playing audio. For at_most (the default), fixed, and target, the delay must be shorter than duration_ms."
-        },
-        "when_audio_ends": {
-          "description": "When the track ends, keep the video playing silently (default), loop from source_start_ms, or trim the video.",
-          "$ref": "AudioEndBehavior"
-        },
-        "error_on_source_invalid": {
-          "type": ["null", "boolean"],
-          "description": "Applies only at render time. Invalid requests still fail at creation, even when this is false. If the audio is unavailable, cannot be decoded, or the requested timing leaves no audio to play, the render fails by default (true). Set false to return the full video without audio."
-        }
-      },
       "description": "Supply exactly one source, asset_id or url."
     },
     "RecordingBase": {

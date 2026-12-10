@@ -556,13 +556,15 @@ export type HtmlCssToImageRecordingActionStallActionInput = {
 };
 
 /** Supply exactly one source, asset_id or url. */
-export type HtmlCssToImageRecordingAudioInputInput =
-	| {
-			asset_id: string;
-	  }
-	| {
-			url: string;
-	  };
+export type HtmlCssToImageRecordingAudioInputInput = (
+	| { asset_id: string; url?: null }
+	| { url: string; asset_id?: null }
+) & {
+	source_start_ms?: number | string;
+	delay_ms?: number | string;
+	when_audio_ends?: 'silence' | 'loop' | 'trim_video';
+	error_on_source_invalid?: boolean | null;
+};
 
 export type HtmlCssToImageRecordingDurationModeInput =
 	| 'fixed'
@@ -3089,7 +3091,7 @@ export type HtmlCssToImageOperationInputs = {
 	'images.createBatch': {
 		default_options?: HtmlCssToImageBaseImageRequestInput | null;
 		/** One variation per image. Supply at least one variation, within your plan's batch limit. Each merged request must provide HTML or a URL. Results preserve this order. */
-		variations: Array<HtmlCssToImageImageRequestInput>;
+		variations: Array<HtmlCssToImageBaseImageRequestInput>;
 	};
 	'images.createTemplateBatch': {
 		default_options?: HtmlCssToImageImageRequestTemplatedBatchOptionsInput | null;

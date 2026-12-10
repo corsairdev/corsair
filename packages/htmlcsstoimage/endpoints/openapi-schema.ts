@@ -181,6 +181,63 @@ function mergeAllOf(members: unknown[]): OpenApiDocument | undefined {
 	return { type: 'object', properties, required };
 }
 
+/** Choose a known action before validating any recursively nested branches. */
+function recordingActionSchema(
+	mode: SchemaMode,
+	cache: Map<string, z.ZodType>,
+): z.ZodType {
+	const definition = htmlcsstoimageDefinitions.RecordingAction;
+	const variants = new Map<string, z.ZodType>();
+	for (const member of Array.isArray(definition?.anyOf)
+		? definition.anyOf
+		: []) {
+		const resolved = resolve(member);
+		const properties =
+			isRecord(resolved) && isRecord(resolved.properties)
+				? resolved.properties
+				: undefined;
+		const type = properties?.type;
+		const tag =
+			isRecord(type) && Array.isArray(type.enum) ? type.enum[0] : undefined;
+		if (typeof tag === 'string')
+			variants.set(tag, schemaFromOpenApi(member, mode, cache));
+	}
+	// Validation is synchronous. Every recursive branch resolves this same
+	// schema, so depth is shared by that branch and restored for its siblings.
+	let depth = 0;
+	return z.unknown().transform((input, context) => {
+		if (depth > 16) {
+			context.addIssue({
+				code: 'custom',
+				message: 'Recording action nesting cannot exceed 16 levels',
+			});
+			return z.NEVER;
+		}
+		const variant =
+			isRecord(input) && typeof input.type === 'string'
+				? variants.get(input.type)
+				: undefined;
+		if (!variant) {
+			if (mode === 'response' && isRecord(input)) return input;
+			context.addIssue({
+				code: 'custom',
+				path: ['type'],
+				message: 'Expected a documented recording action type',
+			});
+			return z.NEVER;
+		}
+		depth++;
+		try {
+			const result = variant.safeParse(input);
+			if (result.success) return result.data;
+			for (const issue of result.error.issues) context.addIssue({ ...issue });
+			return z.NEVER;
+		} finally {
+			depth--;
+		}
+	});
+}
+
 /** References being built right now (conversion is synchronous). */
 const building = new Set<string>();
 
@@ -221,11 +278,14 @@ function schemaFromOpenApi(
 			// fields) would show as a disabled field.
 			building.add(cacheKey);
 			try {
-				schema = schemaFromOpenApi(
-					htmlcsstoimageDefinitions[reference],
-					mode,
-					cache,
-				);
+				schema =
+					reference === 'RecordingAction'
+						? recordingActionSchema(mode, cache)
+						: schemaFromOpenApi(
+								htmlcsstoimageDefinitions[reference],
+								mode,
+								cache,
+							);
 			} finally {
 				building.delete(cacheKey);
 			}
@@ -478,6 +538,30 @@ function buildInputSchema(
 	operation: HtmlCssToImageOperationDefinition,
 ): z.ZodType {
 	const schema = schemaFromOpenApi(operation.input, 'request', new Map());
+	if (operation.id === 'images.createBatch') {
+		return schema.superRefine((input, context) => {
+			if (!isRecord(input) || !Array.isArray(input.variations)) return;
+			const defaults = isRecord(input.default_options)
+				? input.default_options
+				: {};
+			input.variations.forEach((variation, index) => {
+				if (!isRecord(variation)) return;
+				const merged = { ...defaults, ...variation };
+				if (
+					[merged.url, merged.html].some(
+						(value) => typeof value === 'string' && value.trim(),
+					)
+				)
+					return;
+				context.addIssue({
+					code: 'custom',
+					path: ['variations', index],
+					message: 'Supply HTML or a URL directly or in default_options',
+				});
+			});
+		});
+	}
+
 	// With no body every field is a path, query or header parameter, so an
 	// unknown key can only be a mistake (it would be dropped silently).
 	return operation.request === 'none' && schema instanceof z.ZodObject

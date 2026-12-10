@@ -125,3 +125,21 @@ it('verifies each tenant’s secret through processWebhook', async () => {
 		response: { success: false, statusCode: 401 },
 	});
 });
+
+it('accepts a signed default-storage image with null location details', async () => {
+	const instance = createCorsair({
+		plugins: [htmlcsstoimage({ webhookSecret: secretFor('default') })],
+	});
+	const event = envelope('image_stored');
+	const body = JSON.stringify({
+		...event,
+		data: { ...event.data, location: 'hcti_storage', location_details: null },
+	});
+	expect(
+		await processWebhook(instance, headers('default', body), body),
+	).toMatchObject({
+		action: 'imageStored',
+		body: { data: { location: 'hcti_storage', location_details: null } },
+		response: { success: true },
+	});
+});

@@ -50,7 +50,7 @@ await corsair.htmlcsstoimage.api.recordings.create({
 | `request_overrides` | `object[] \| null` | No | Rules that override browser network requests. The block action blocks requests matching a URL wildcard pattern and/or resource types. When both matchers are supplied, both must match. A request is blocked if any block rule matches. Omitted, null, or an empty array adds no overrides. Requires a paid plan. Supply a JSON array with at most 100 rules. URL patterns have a maximum of 512 characters. Each block rule requires a nonempty URL pattern or at least one resource type; supplied matchers cannot be empty. |
 | `duration_ms` | `number \| string` | Yes | Requested recording duration in milliseconds, measured after the trigger fires and interpreted by duration_mode. Minimum: 500. Maximum: 30000, or 90000 in target mode. |
 | `trigger` | `object \| null` | No | Controls when capture and actions start, after page preparation. Select a trigger with the type discriminator. |
-| `actions` | `object[] \| null` | No | Optional ordered actions to execute while recording. Omitted, null, or empty actions record the page for duration_ms without interactions. Supports simple_scroll, scroll, stall, click, locate_selector, execute_javascript, and error. Branches return to the parent sequence when complete. Branch nesting is limited to 16 levels. An error action must be last in its array. |
+| `actions` | `any[] \| null` | No | Optional ordered actions to execute while recording. Omitted, null, or empty actions record the page for duration_ms without interactions. Supports simple_scroll, scroll, stall, click, locate_selector, execute_javascript, and error. Branches return to the parent sequence when complete. Branch nesting is limited to 16 levels. An error action must be last in its array. |
 | `output` | `object \| null` | No | Output format, frame rate, and scaling for a recording. |
 | `duration_mode` | `fixed \| target \| at_least \| at_most \| null \| null` | No | — |
 | `defer_render` | `boolean \| null` | No | When true, a new recording waits for an explicit media or store request before rendering. Defaults to false. Does not reset recordings reused through deduplication. |
@@ -62,6 +62,8 @@ await corsair.htmlcsstoimage.api.recordings.create({
 | `headers` | `Record<string, string> \| null` | No | HTTP headers to include on top-level page navigations to the requested URL's origin and any additional_header_origins. Supports up to 20 headers with names up to 512 ASCII characters and values up to 8192 UTF-8 bytes. |
 | `additional_header_origins` | `string[] \| null` | No | Additional exact HTTP or HTTPS origins allowed to receive custom headers. Supports up to 20 unique origins of up to 512 UTF-8 bytes each. Origins must use the format scheme://host[:port] without a path; duplicates are ignored. |
 | `include_headers_on_subrequests` | `boolean \| null` | No | Include custom headers on subrequests to the requested URL's origin and any additional_header_origins. Defaults to false. Requires at least one header. |
+
+The actions array takes the documented recording action types and allows up to sixteen nested branch levels. See https://docs.htmlcsstoimage.com/parameters/actions/ for details.
 
 <AccordionGroup>
 <Accordion title="request_overrides full type">
@@ -91,70 +93,6 @@ await corsair.htmlcsstoimage.api.recordings.create({
 ```
 </Accordion>
 
-<Accordion title="actions full type">
-
-```text
-(
-  {
-    type?: scroll,
-    container_selector?: string | null,
-    steps: {
-      to: {
-        type?: position,
-        position?: top | bottom | left | right
-      } | {
-        type?: coordinates,
-        x?: number | string,
-        y?: number | string
-      } | {
-        type?: selector,
-        selector: string,
-        offset_x?: number | string,
-        offset_y?: number | string,
-        if_not_found?: any[] | null
-      },
-      duration_ms?: number | string,
-      easing?: linear | ease_in_cubic | ease_out_cubic | ease_in_out_cubic | ease_in_quad | ease_out_quad | ease_in_out_quad | ease_in_quart | ease_out_quart | ease_in_out_quart | ease_in_quint | ease_out_quint | ease_in_out_quint | ease_in_sine | ease_out_sine | ease_in_out_sine | ease_in_expo | ease_out_expo | ease_in_out_expo | ease_in_circ | ease_out_circ | ease_in_out_circ | ease_in_back | ease_out_back | ease_in_out_back | ease_in_elastic | ease_out_elastic | ease_in_out_elastic | ease_in_bounce | ease_out_bounce | ease_in_out_bounce
-    }[],
-    if_not_found?: any[] | null
-  } | {
-    type?: stall,
-    duration_ms?: number | string
-  } | {
-    type?: locate_selector,
-    selector: string,
-    timeout_ms?: number | string,
-    if_found?: any[] | null,
-    if_not_found?: any[] | null
-  } | {
-    type?: click,
-    selector: string,
-    timeout_ms?: number | string,
-    if_not_found?: any[] | null,
-    button?: left | right | middle | back | forward | null | null,
-    count?: number | string | null,
-    delay_ms?: number | string | null,
-    offset_x?: number | string | null,
-    offset_y?: number | string | null
-  } | {
-    type?: error
-  } | {
-    type?: simple_scroll,
-    scroll_duration_ms?: number | string | null,
-    ms_between_scrolls?: number | string | null,
-    scroll_distance?: any,
-    easing?: linear | ease_in_cubic | ease_out_cubic | ease_in_out_cubic | ease_in_quad | ease_out_quad | ease_in_out_quad | ease_in_quart | ease_out_quart | ease_in_out_quart | ease_in_quint | ease_out_quint | ease_in_out_quint | ease_in_sine | ease_out_sine | ease_in_out_sine | ease_in_expo | ease_out_expo | ease_in_out_expo | ease_in_circ | ease_out_circ | ease_in_out_circ | ease_in_back | ease_out_back | ease_in_out_back | ease_in_elastic | ease_out_elastic | ease_in_out_elastic | ease_in_bounce | ease_out_bounce | ease_in_out_bounce | null,
-    stall_at_end_ms?: number | string | null
-  } | {
-    type?: execute_javascript,
-    script: string,
-    timeout_ms?: number | string,
-    if_error?: any[] | null
-  }
-)[] | null
-```
-</Accordion>
-
 <Accordion title="output full type">
 
 ```text
@@ -170,9 +108,19 @@ await corsair.htmlcsstoimage.api.recordings.create({
 
 ```text
 {
-  asset_id: string
+  source_start_ms?: number | string,
+  delay_ms?: number | string,
+  when_audio_ends?: silence | loop | trim_video,
+  error_on_source_invalid?: boolean | null,
+  asset_id: string,
+  url?: null
 } | {
-  url: string
+  source_start_ms?: number | string,
+  delay_ms?: number | string,
+  when_audio_ends?: silence | loop | trim_video,
+  error_on_source_invalid?: boolean | null,
+  url: string,
+  asset_id?: null
 } | null
 ```
 </Accordion>
@@ -224,6 +172,8 @@ await corsair.htmlcsstoimage.api.recordings.createBatch({
 | `default_options` | `object \| null` | No | — |
 | `variations` | `object[]` | Yes | One variation per recording, within your plan's batch limit. An omitted or zero duration_ms inherits the shared duration. Each merged request needs HTML or a URL and a valid duration. Results preserve this order. |
 
+Each requested recording can use the shared default actions or supply its own action array. See https://docs.htmlcsstoimage.com/parameters/actions/ for the supported action types.
+
 <AccordionGroup>
 <Accordion title="default_options full type">
 
@@ -267,64 +217,7 @@ await corsair.htmlcsstoimage.api.recordings.createBatch({
     type?: function_call,
     timeout_ms?: number | string
   } | null,
-  actions?: (
-    {
-      type?: scroll,
-      container_selector?: string | null,
-      steps: {
-        to: {
-          type?: position,
-          position?: top | bottom | left | right
-        } | {
-          type?: coordinates,
-          x?: number | string,
-          y?: number | string
-        } | {
-          type?: selector,
-          selector: string,
-          offset_x?: number | string,
-          offset_y?: number | string,
-          if_not_found?: any[] | null
-        },
-        duration_ms?: number | string,
-        easing?: linear | ease_in_cubic | ease_out_cubic | ease_in_out_cubic | ease_in_quad | ease_out_quad | ease_in_out_quad | ease_in_quart | ease_out_quart | ease_in_out_quart | ease_in_quint | ease_out_quint | ease_in_out_quint | ease_in_sine | ease_out_sine | ease_in_out_sine | ease_in_expo | ease_out_expo | ease_in_out_expo | ease_in_circ | ease_out_circ | ease_in_out_circ | ease_in_back | ease_out_back | ease_in_out_back | ease_in_elastic | ease_out_elastic | ease_in_out_elastic | ease_in_bounce | ease_out_bounce | ease_in_out_bounce
-      }[],
-      if_not_found?: any[] | null
-    } | {
-      type?: stall,
-      duration_ms?: number | string
-    } | {
-      type?: locate_selector,
-      selector: string,
-      timeout_ms?: number | string,
-      if_found?: any[] | null,
-      if_not_found?: any[] | null
-    } | {
-      type?: click,
-      selector: string,
-      timeout_ms?: number | string,
-      if_not_found?: any[] | null,
-      button?: left | right | middle | back | forward | null | null,
-      count?: number | string | null,
-      delay_ms?: number | string | null,
-      offset_x?: number | string | null,
-      offset_y?: number | string | null
-    } | {
-      type?: error
-    } | {
-      type?: simple_scroll,
-      scroll_duration_ms?: number | string | null,
-      ms_between_scrolls?: number | string | null,
-      scroll_distance?: any,
-      easing?: linear | ease_in_cubic | ease_out_cubic | ease_in_out_cubic | ease_in_quad | ease_out_quad | ease_in_out_quad | ease_in_quart | ease_out_quart | ease_in_out_quart | ease_in_quint | ease_out_quint | ease_in_out_quint | ease_in_sine | ease_out_sine | ease_in_out_sine | ease_in_expo | ease_out_expo | ease_in_out_expo | ease_in_circ | ease_out_circ | ease_in_out_circ | ease_in_back | ease_out_back | ease_in_out_back | ease_in_elastic | ease_out_elastic | ease_in_out_elastic | ease_in_bounce | ease_out_bounce | ease_in_out_bounce | null,
-      stall_at_end_ms?: number | string | null
-    } | {
-      type?: execute_javascript,
-      script: string,
-      timeout_ms?: number | string,
-      if_error?: any[] | null
-    }
-  )[] | null,
+  actions?: any[] | null,
   output?: {
     format?: mp4 | webm | gif | null | null,
     fps?: number | string | null,
@@ -334,9 +227,19 @@ await corsair.htmlcsstoimage.api.recordings.createBatch({
   defer_render?: boolean | null,
   skip_scroll_preload?: boolean | null,
   audio?: {
-    asset_id: string
+    source_start_ms?: number | string,
+    delay_ms?: number | string,
+    when_audio_ends?: silence | loop | trim_video,
+    error_on_source_invalid?: boolean | null,
+    asset_id: string,
+    url?: null
   } | {
-    url: string
+    source_start_ms?: number | string,
+    delay_ms?: number | string,
+    when_audio_ends?: silence | loop | trim_video,
+    error_on_source_invalid?: boolean | null,
+    url: string,
+    asset_id?: null
   } | null
 } | null
 ```
@@ -384,64 +287,7 @@ await corsair.htmlcsstoimage.api.recordings.createBatch({
     type?: function_call,
     timeout_ms?: number | string
   } | null,
-  actions?: (
-    {
-      type?: scroll,
-      container_selector?: string | null,
-      steps: {
-        to: {
-          type?: position,
-          position?: top | bottom | left | right
-        } | {
-          type?: coordinates,
-          x?: number | string,
-          y?: number | string
-        } | {
-          type?: selector,
-          selector: string,
-          offset_x?: number | string,
-          offset_y?: number | string,
-          if_not_found?: any[] | null
-        },
-        duration_ms?: number | string,
-        easing?: linear | ease_in_cubic | ease_out_cubic | ease_in_out_cubic | ease_in_quad | ease_out_quad | ease_in_out_quad | ease_in_quart | ease_out_quart | ease_in_out_quart | ease_in_quint | ease_out_quint | ease_in_out_quint | ease_in_sine | ease_out_sine | ease_in_out_sine | ease_in_expo | ease_out_expo | ease_in_out_expo | ease_in_circ | ease_out_circ | ease_in_out_circ | ease_in_back | ease_out_back | ease_in_out_back | ease_in_elastic | ease_out_elastic | ease_in_out_elastic | ease_in_bounce | ease_out_bounce | ease_in_out_bounce
-      }[],
-      if_not_found?: any[] | null
-    } | {
-      type?: stall,
-      duration_ms?: number | string
-    } | {
-      type?: locate_selector,
-      selector: string,
-      timeout_ms?: number | string,
-      if_found?: any[] | null,
-      if_not_found?: any[] | null
-    } | {
-      type?: click,
-      selector: string,
-      timeout_ms?: number | string,
-      if_not_found?: any[] | null,
-      button?: left | right | middle | back | forward | null | null,
-      count?: number | string | null,
-      delay_ms?: number | string | null,
-      offset_x?: number | string | null,
-      offset_y?: number | string | null
-    } | {
-      type?: error
-    } | {
-      type?: simple_scroll,
-      scroll_duration_ms?: number | string | null,
-      ms_between_scrolls?: number | string | null,
-      scroll_distance?: any,
-      easing?: linear | ease_in_cubic | ease_out_cubic | ease_in_out_cubic | ease_in_quad | ease_out_quad | ease_in_out_quad | ease_in_quart | ease_out_quart | ease_in_out_quart | ease_in_quint | ease_out_quint | ease_in_out_quint | ease_in_sine | ease_out_sine | ease_in_out_sine | ease_in_expo | ease_out_expo | ease_in_out_expo | ease_in_circ | ease_out_circ | ease_in_out_circ | ease_in_back | ease_out_back | ease_in_out_back | ease_in_elastic | ease_out_elastic | ease_in_out_elastic | ease_in_bounce | ease_out_bounce | ease_in_out_bounce | null,
-      stall_at_end_ms?: number | string | null
-    } | {
-      type?: execute_javascript,
-      script: string,
-      timeout_ms?: number | string,
-      if_error?: any[] | null
-    }
-  )[] | null,
+  actions?: any[] | null,
   output?: {
     format?: mp4 | webm | gif | null | null,
     fps?: number | string | null,
@@ -451,9 +297,19 @@ await corsair.htmlcsstoimage.api.recordings.createBatch({
   defer_render?: boolean | null,
   skip_scroll_preload?: boolean | null,
   audio?: {
-    asset_id: string
+    source_start_ms?: number | string,
+    delay_ms?: number | string,
+    when_audio_ends?: silence | loop | trim_video,
+    error_on_source_invalid?: boolean | null,
+    asset_id: string,
+    url?: null
   } | {
-    url: string
+    source_start_ms?: number | string,
+    delay_ms?: number | string,
+    when_audio_ends?: silence | loop | trim_video,
+    error_on_source_invalid?: boolean | null,
+    url: string,
+    asset_id?: null
   } | null
 }[]
 ```
@@ -610,64 +466,7 @@ await corsair.htmlcsstoimage.api.recordings.get({ id: '01a1b2c3-d4e5-7f60-8a9b-0
     type?: string | null,
     timeout_ms?: number | string | null
   } | null | null,
-  actions?: (
-    {
-      type?: string | null,
-      container_selector?: string | null | null,
-      steps?: {
-        to?: {
-          type?: string | null,
-          position?: string | null
-        } | {
-          type?: string | null,
-          x?: number | string | null,
-          y?: number | string | null
-        } | {
-          type?: string | null,
-          selector?: string | null,
-          offset_x?: number | string | null,
-          offset_y?: number | string | null,
-          if_not_found?: any[] | null | null
-        } | null,
-        duration_ms?: number | string | null,
-        easing?: string | null
-      }[] | null,
-      if_not_found?: any[] | null | null
-    } | {
-      type?: string | null,
-      duration_ms?: number | string | null
-    } | {
-      type?: string | null,
-      selector?: string | null,
-      timeout_ms?: number | string | null,
-      if_found?: any[] | null | null,
-      if_not_found?: any[] | null | null
-    } | {
-      type?: string | null,
-      selector?: string | null,
-      timeout_ms?: number | string | null,
-      if_not_found?: any[] | null | null,
-      button?: string | null | null | null,
-      count?: number | string | null | null,
-      delay_ms?: number | string | null | null,
-      offset_x?: number | string | null | null,
-      offset_y?: number | string | null | null
-    } | {
-      type?: string | null
-    } | {
-      type?: string | null,
-      scroll_duration_ms?: number | string | null | null,
-      ms_between_scrolls?: number | string | null | null,
-      scroll_distance?: any | null,
-      easing?: string | null | null,
-      stall_at_end_ms?: number | string | null | null
-    } | {
-      type?: string | null,
-      script?: string | null,
-      timeout_ms?: number | string | null,
-      if_error?: any[] | null | null
-    }
-  )[] | null | null,
+  actions?: any[] | null | null,
   output?: {
     format?: string | null | null | null,
     fps?: number | string | null | null,
@@ -676,9 +475,19 @@ await corsair.htmlcsstoimage.api.recordings.get({ id: '01a1b2c3-d4e5-7f60-8a9b-0
   duration_mode?: string | null | null | null,
   skip_scroll_preload?: boolean | null | null,
   audio?: {
-    asset_id?: string | null
+    source_start_ms?: number | string | null,
+    delay_ms?: number | string | null,
+    when_audio_ends?: string | null,
+    error_on_source_invalid?: boolean | null | null,
+    asset_id?: string | null,
+    url?: null | null
   } | {
-    url?: string | null
+    source_start_ms?: number | string | null,
+    delay_ms?: number | string | null,
+    when_audio_ends?: string | null,
+    error_on_source_invalid?: boolean | null | null,
+    url?: string | null,
+    asset_id?: null | null
   } | null | null,
   recording_url?: string | null,
   id?: string | null,
@@ -737,64 +546,7 @@ await corsair.htmlcsstoimage.api.recordings.get({ id: '01a1b2c3-d4e5-7f60-8a9b-0
     type?: string | null,
     timeout_ms?: number | string | null
   } | null | null,
-  actions?: (
-    {
-      type?: string | null,
-      container_selector?: string | null | null,
-      steps?: {
-        to?: {
-          type?: string | null,
-          position?: string | null
-        } | {
-          type?: string | null,
-          x?: number | string | null,
-          y?: number | string | null
-        } | {
-          type?: string | null,
-          selector?: string | null,
-          offset_x?: number | string | null,
-          offset_y?: number | string | null,
-          if_not_found?: any[] | null | null
-        } | null,
-        duration_ms?: number | string | null,
-        easing?: string | null
-      }[] | null,
-      if_not_found?: any[] | null | null
-    } | {
-      type?: string | null,
-      duration_ms?: number | string | null
-    } | {
-      type?: string | null,
-      selector?: string | null,
-      timeout_ms?: number | string | null,
-      if_found?: any[] | null | null,
-      if_not_found?: any[] | null | null
-    } | {
-      type?: string | null,
-      selector?: string | null,
-      timeout_ms?: number | string | null,
-      if_not_found?: any[] | null | null,
-      button?: string | null | null | null,
-      count?: number | string | null | null,
-      delay_ms?: number | string | null | null,
-      offset_x?: number | string | null | null,
-      offset_y?: number | string | null | null
-    } | {
-      type?: string | null
-    } | {
-      type?: string | null,
-      scroll_duration_ms?: number | string | null | null,
-      ms_between_scrolls?: number | string | null | null,
-      scroll_distance?: any | null,
-      easing?: string | null | null,
-      stall_at_end_ms?: number | string | null | null
-    } | {
-      type?: string | null,
-      script?: string | null,
-      timeout_ms?: number | string | null,
-      if_error?: any[] | null | null
-    }
-  )[] | null | null,
+  actions?: any[] | null | null,
   output?: {
     format?: string | null | null | null,
     fps?: number | string | null | null,
@@ -803,9 +555,19 @@ await corsair.htmlcsstoimage.api.recordings.get({ id: '01a1b2c3-d4e5-7f60-8a9b-0
   duration_mode?: string | null | null | null,
   skip_scroll_preload?: boolean | null | null,
   audio?: {
-    asset_id?: string | null
+    source_start_ms?: number | string | null,
+    delay_ms?: number | string | null,
+    when_audio_ends?: string | null,
+    error_on_source_invalid?: boolean | null | null,
+    asset_id?: string | null,
+    url?: null | null
   } | {
-    url?: string | null
+    source_start_ms?: number | string | null,
+    delay_ms?: number | string | null,
+    when_audio_ends?: string | null,
+    error_on_source_invalid?: boolean | null | null,
+    url?: string | null,
+    asset_id?: null | null
   } | null | null,
   recording_url?: string | null,
   id?: string | null,
