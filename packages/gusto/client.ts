@@ -590,6 +590,12 @@ const WHOLE_WORD_BELOW = 6;
  */
 const SHORT_TEXT_BELOW = 3;
 
+/**
+ * A sent value is scrubbed only if it has a letter or digit: a blank or
+ * punctuation-only value (` `, `-`, `""`) would match all over the reason (Y106).
+ */
+const WORD_CHARACTER = /[\p{L}\p{N}]/u;
+
 /** A number written as text: `40000.00`, `-74.006`, `40,000`. */
 const NUMERIC_TEXT = /^[-+]?\d[\d,]*(?:\.\d+)?$/;
 
@@ -762,7 +768,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 			// caller data than the number itself (Y98).
 			if (!secret && NUMERIC_TEXT.test(value)) return;
 			if (
-				value.length > 0 &&
+				WORD_CHARACTER.test(value) &&
 				(secret || value.length >= SHORT_TEXT_BELOW) &&
 				!found.has(value)
 			) {
@@ -774,7 +780,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 				for (const item of value.split(',')) {
 					const part = item.trim();
 					if (
-						part.length > 0 &&
+						WORD_CHARACTER.test(part) &&
 						(secret || part.length >= SHORT_TEXT_BELOW) &&
 						!found.has(part)
 					) {
@@ -896,8 +902,10 @@ function scrubText(text: string, sent: SentString[]): string {
 	const inOwn = (start: number, end: number) =>
 		own.some((span) => start >= span.start && end <= span.end);
 	for (const item of sent) {
-		// An empty string matches at every index and never advances (Y91).
-		if (!item.text) continue;
+		// An empty string matches at every index and never advances (Y91); a
+		// value with no letter or digit (` `, `-`, `,`) matches all over the
+		// reason (Y106).
+		if (!WORD_CHARACTER.test(item.text)) continue;
 		if (item.wholeWord) {
 			const pattern = new RegExp(
 				`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,

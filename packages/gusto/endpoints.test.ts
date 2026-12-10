@@ -374,3 +374,56 @@ describe('a landed write (Y90)', () => {
 		expect(noteOf(text)).toMatch(/documented without one/);
 	});
 });
+
+describe('an empty 2xx answer (Y105)', () => {
+	const read = gustoOperations.find(
+		(o) =>
+			!o.emptyOk &&
+			o.method === 'GET' &&
+			o.response === 'json' &&
+			resolveSchema(o.output).type === 'object',
+	);
+	const write = gustoOperations.find(
+		(o) =>
+			!o.emptyOk &&
+			isWrite(o.id) &&
+			o.method !== 'GET' &&
+			o.response === 'json' &&
+			!o.id.startsWith('webhook') &&
+			resolveSchema(o.output).type === 'object',
+	);
+
+	it.each([204, 200])(
+		'returns ok on a read answered %i with no body',
+		async (status) => {
+			assert.ok(read);
+			reply(status, undefined);
+			const result = await endpointFor(read.id)(
+				ctx(),
+				docs.apiExamples[read.id]?.args ?? {},
+			);
+			expect(result).toEqual({
+				ok: true,
+				status: '2xx',
+				note: `Gusto answered ${read.id} with a 2xx and no body.`,
+			});
+		},
+	);
+
+	it.each([204, 200])(
+		'returns the landed answer on a write answered %i with no body',
+		async (status) => {
+			assert.ok(write);
+			reply(status, undefined);
+			const result = await endpointFor(write.id)(
+				ctx(),
+				docs.apiExamples[write.id]?.args ?? {},
+			);
+			expect(result).toMatchObject({
+				landed: true,
+				status: '2xx',
+				answer: null,
+			});
+		},
+	);
+});

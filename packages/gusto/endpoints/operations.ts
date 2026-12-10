@@ -136,6 +136,18 @@ const READ_POSTS: ReadonlySet<string> = new Set([
 ]);
 
 /**
+ * Y105: a 2xx with no body is a success, on a read too. The answer says so,
+ * instead of an error that invites the call again.
+ */
+function emptyAnswer(id: string): Record<string, unknown> {
+	return {
+		ok: true,
+		status: '2xx',
+		note: `Gusto answered ${id} with a 2xx and no body.`,
+	};
+}
+
+/**
  * Y90: a write Gusto answered with a 2xx has landed. When its answer is not
  * the documented shape (no body, a body where none is documented, an HTML
  * page, other fields), it comes back as it came, masked, with a note: never
@@ -269,6 +281,10 @@ export function createGustoOperation<Id extends GustoOperationId>(
 				}
 				unexpected ??= 'an HTML page, not JSON';
 			}
+			if (page.body === undefined && !write) {
+				// Y105: an empty 2xx answer is a success, on a read too.
+				return emptyAnswer(id) as GustoOperationOutputs[Id];
+			}
 			if (page.body === undefined || typeof page.body === 'string') {
 				if (!write) {
 					throw new Error(`Gusto ${id} answered without a valid JSON body`);
@@ -290,9 +306,8 @@ export function createGustoOperation<Id extends GustoOperationId>(
 				result = decodeLanded(write, id, result);
 			}
 			if (result === undefined) {
-				if (!write) {
-					throw new Error(`Gusto ${id} answered without a valid JSON body`);
-				}
+				// Y105: an empty 2xx answer is a success, on a read too.
+				if (!write) return emptyAnswer(id) as GustoOperationOutputs[Id];
 				unexpected ??= 'no JSON body';
 			}
 			bodyOnly = operation.emptyOk === true && result !== EMPTY;

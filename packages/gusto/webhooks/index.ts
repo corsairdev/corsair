@@ -324,21 +324,34 @@ function isVerification(request: BodySource) {
 }
 
 /**
+ * Core's messages for a tenant that has stored nothing yet: no account row
+ * (the default tenant set up from options) or an account without its key.
+ */
+const NOTHING_STORED =
+	/^(No DEK found for account|Account not found for tenant)/;
+
+/**
  * The company this tenant connected (`company_uuid`, stored at sign-in), or
- * undefined when none is stored (the default tenant set up from options).
+ * undefined when none is stored. Any other failure to read it is thrown
+ * (Y96): the delivery is then answered 5xx for Gusto to retry, never taken
+ * as "no company stored", which would accept any company's event.
  */
 async function storedCompany(ctx: GustoContext): Promise<string | undefined> {
 	const keys = ctx.keys as
 		| { get_company_uuid?: () => Promise<string | null | undefined> }
 		| undefined;
+	let company: string | null | undefined;
 	try {
-		const company = await keys?.get_company_uuid?.();
-		return typeof company === 'string' && company.length > 0
-			? company
-			: undefined;
-	} catch {
-		return undefined;
+		company = await keys?.get_company_uuid?.();
+	} catch (error) {
+		if (error instanceof Error && NOTHING_STORED.test(error.message)) {
+			return undefined;
+		}
+		throw error;
 	}
+	return typeof company === 'string' && company.length > 0
+		? company
+		: undefined;
 }
 
 function eventWebhook(
@@ -373,7 +386,18 @@ function eventWebhook(
 			}
 			// Every tenant checks signatures with the app's one key, so a delivery
 			// sent to a named tenant must also name that tenant's company.
-			const company = await storedCompany(ctx);
+			let company: string | undefined;
+			try {
+				company = await storedCompany(ctx);
+			} catch {
+				// Our storage failed, not the delivery: Gusto retries a 5xx (Y96).
+				return {
+					success: false,
+					statusCode: 503,
+					error:
+						"The tenant's stored Gusto company could not be read; the event was not taken, so Gusto can send it again",
+				};
+			}
 			if (company !== undefined && company !== parsed.data.resource_uuid) {
 				return {
 					success: false,

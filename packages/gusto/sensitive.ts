@@ -44,6 +44,21 @@ export function withoutFullTaxIds(
 	depth = 0,
 	parent?: string,
 ): unknown {
+	// JSON sent as text (a landed write's text answer, a payload kept as a
+	// string) is checked like the rest and written back as text (Y66, Y110).
+	if (typeof value === 'string') {
+		const inner = jsonInside(value);
+		if (inner === undefined || depth > MAX_DEPTH) return value;
+		const cleaned = withoutFullTaxIds(
+			inner,
+			keepCaseNumbers,
+			depth + 1,
+			parent,
+		);
+		return JSON.stringify(cleaned) === JSON.stringify(inner)
+			? value
+			: JSON.stringify(cleaned);
+	}
 	if (typeof value !== 'object' || value === null) return value;
 	if (depth > MAX_DEPTH) {
 		throw new Error(
@@ -95,4 +110,17 @@ function scrubCaseNumbers(
 		}
 	}
 	result.description = description;
+}
+
+/** The object or list a string holds as JSON, else undefined. */
+// `unknown` because the text is untrusted provider JSON.
+function jsonInside(text: string): unknown {
+	const trimmed = text.trim();
+	if (!trimmed.startsWith('{') && !trimmed.startsWith('[')) return undefined;
+	try {
+		const parsed: unknown = JSON.parse(trimmed);
+		return typeof parsed === 'object' && parsed !== null ? parsed : undefined;
+	} catch {
+		return undefined;
+	}
 }

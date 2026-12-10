@@ -397,7 +397,7 @@ export const gustoEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			"Update a company. `contractor_only` can only change from true to false: false starts onboarding the company for W-2 employees and can't be undone, so the call is rated destructive: with a permission policy set, it waits for approval. Gusto scope: companies:write.",
+			"Update a company. `contractor_only` can only change from true to false: false starts onboarding the company for W-2 employees and can't be undone, so the call is rated destructive. Gusto scope: companies:write.",
 	},
 	'companyBenefits.create': {
 		riskLevel: 'write',
@@ -438,7 +438,7 @@ export const gustoEndpointMeta = {
 	'companyBenefits.update': {
 		riskLevel: 'destructive',
 		description:
-			'Company benefits represent the benefits that a company is offering to employees. This ties together a particular supported benefit with the company-specific information for the offering of that benefit. Note that company benefits can be deactivated only when no employees are enrolled. When the application has the `company_benefits:write:benefit_type_limited` data scope, the application can only update company benefits for benefit types that are permitted for the application. `active: false` deactivates the benefit, which Gusto allows only once no employee is enrolled (end each enrollment with employeeBenefits first). The employer-tax and W-2 settings change how it is taxed, so the call is rated destructive: with a permission policy set, it waits for approval. Gusto scope: company_benefits:write.',
+			'Company benefits represent the benefits that a company is offering to employees. This ties together a particular supported benefit with the company-specific information for the offering of that benefit. Note that company benefits can be deactivated only when no employees are enrolled. When the application has the `company_benefits:write:benefit_type_limited` data scope, the application can only update company benefits for benefit types that are permitted for the application. `active: false` deactivates the benefit, which Gusto allows only once no employee is enrolled (end each enrollment with employeeBenefits first). The employer-tax and W-2 settings change how it is taxed, so the call is rated destructive. Gusto scope: company_benefits:write.',
 	},
 	'companyBenefits.updateContributionExclusions': {
 		riskLevel: 'destructive',
@@ -489,7 +489,7 @@ export const gustoEndpointMeta = {
 	'contractors.create': {
 		riskLevel: 'destructive',
 		description:
-			'Create an individual or business contractor. With `self_onboarding: true` Gusto emails the contractor an invitation, `file_new_hire_report: true` files a new-hire report with the state, and `wage_type` and `hourly_rate` set their pay, so the call is rated destructive: with a permission policy set, it waits for approval. Gusto scope: contractors:manage.',
+			'Create an individual or business contractor. With `self_onboarding: true` Gusto emails the contractor an invitation, `file_new_hire_report: true` files a new-hire report with the state, and `wage_type` and `hourly_rate` set their pay, so the call is rated destructive. Gusto scope: contractors:manage.',
 	},
 	'contractors.get': {
 		riskLevel: 'read',
@@ -503,7 +503,7 @@ export const gustoEndpointMeta = {
 	'contractors.update': {
 		riskLevel: 'destructive',
 		description:
-			"Update a contractor. Watch out when changing a contractor's type (when the contractor is finished onboarding). Specifically, changing contractor type can be dangerous since Gusto won't recognize and file two separate 1099s if they simply change from business to individual. With `self_onboarding: true` Gusto emails the contractor an invitation, `file_new_hire_report: true` files a new-hire report with the state, and `wage_type` and `hourly_rate` set their pay, so the call is rated destructive: with a permission policy set, it waits for approval. Gusto scope: contractors:write.",
+			"Update a contractor. Watch out when changing a contractor's type (when the contractor is finished onboarding). Specifically, changing contractor type can be dangerous since Gusto won't recognize and file two separate 1099s if they simply change from business to individual. With `self_onboarding: true` Gusto emails the contractor an invitation, `file_new_hire_report: true` files a new-hire report with the state, and `wage_type` and `hourly_rate` set their pay, so the call is rated destructive. Gusto scope: contractors:write.",
 	},
 	'departments.addPeople': {
 		riskLevel: 'write',
@@ -556,7 +556,7 @@ export const gustoEndpointMeta = {
 	'earningTypes.update': {
 		riskLevel: 'destructive',
 		description:
-			'Update an earning type. `included_in_overtime_pay` changes overtime pay in every payroll that uses this earning type, so the call is rated destructive: with a permission policy set, it waits for approval. Gusto scope: payrolls:write.',
+			'Update an earning type. `included_in_overtime_pay` changes overtime pay in every payroll that uses this earning type, so the call is rated destructive. Gusto scope: payrolls:write.',
 	},
 	'employeeBenefits.create': {
 		riskLevel: 'destructive',
@@ -587,7 +587,7 @@ export const gustoEndpointMeta = {
 	'employees.create': {
 		riskLevel: 'destructive',
 		description:
-			'Create an employee. With `self_onboarding: true` Gusto emails the person an invitation to finish onboarding, so the call is rated destructive: with a permission policy set, it waits for approval. Gusto scope: employees:manage.',
+			'Create an employee. With `self_onboarding: true` Gusto emails the person an invitation to finish onboarding, so the call is rated destructive. Gusto scope: employees:manage.',
 	},
 	'employees.delete': {
 		riskLevel: 'destructive',
@@ -623,7 +623,7 @@ export const gustoEndpointMeta = {
 	'employees.update': {
 		riskLevel: 'destructive',
 		description:
-			"Update an employee. `email` is the person's Gusto sign-in email, and `ssn` and `date_of_birth` go on tax filings, so the call is rated destructive: with a permission policy set, it waits for approval. Gusto scope: employees:write.",
+			"Update an employee. `email` is the person's Gusto sign-in email, and `ssn` and `date_of_birth` go on tax filings, so the call is rated destructive. Gusto scope: employees:write.",
 	},
 	'garnishments.create': {
 		riskLevel: 'destructive',
@@ -653,7 +653,7 @@ export const gustoEndpointMeta = {
 	'homeAddresses.create': {
 		riskLevel: 'destructive',
 		description:
-			"The home address of an employee is used to determine certain tax information about them. Addresses are geocoded on create and update to ensure validity. Supports home address effective dating and courtesy withholding. The address sets which state and local taxes are withheld from the employee's pay, so the call is rated destructive: with a permission policy set, it waits for approval. `courtesy_withholding: true` withholds and pays the employee's home-state taxes. Gusto scope: employees:write.",
+			"The home address of an employee is used to determine certain tax information about them. Addresses are geocoded on create and update to ensure validity. Supports home address effective dating and courtesy withholding. The address sets which state and local taxes are withheld from the employee's pay, so the call is rated destructive. `courtesy_withholding: true` withholds and pays the employee's home-state taxes. Gusto scope: employees:write.",
 	},
 	'homeAddresses.delete': {
 		riskLevel: 'destructive',
@@ -674,12 +674,12 @@ export const gustoEndpointMeta = {
 	'homeAddresses.update': {
 		riskLevel: 'destructive',
 		description:
-			"The home address of an employee is used to determine certain tax information about them. Addresses are geocoded on create and update to ensure validity. Supports home address effective dating and courtesy withholding. The address sets which state and local taxes are withheld from the employee's pay, so the call is rated destructive: with a permission policy set, it waits for approval. `courtesy_withholding: true` withholds and pays the employee's home-state taxes. Gusto scope: employees:write.",
+			"The home address of an employee is used to determine certain tax information about them. Addresses are geocoded on create and update to ensure validity. Supports home address effective dating and courtesy withholding. The address sets which state and local taxes are withheld from the employee's pay, so the call is rated destructive. `courtesy_withholding: true` withholds and pays the employee's home-state taxes. Gusto scope: employees:write.",
 	},
 	'locations.create': {
 		riskLevel: 'destructive',
 		description:
-			"Create a company location, which represents any address associated with a company: mailing addresses, filing addresses, or work locations. A single address may serve multiple, or all, purposes. Since all company locations are subsets of locations, use the Locations endpoints to get or update an individual record. `filing_address: true` makes this the company's address on tax filings, and a work location sets the state taxes of the employees who work there, so the call is rated destructive: with a permission policy set, it waits for approval. Gusto scope: companies:write.",
+			"Create a company location, which represents any address associated with a company: mailing addresses, filing addresses, or work locations. A single address may serve multiple, or all, purposes. Since all company locations are subsets of locations, use the Locations endpoints to get or update an individual record. `filing_address: true` makes this the company's address on tax filings, and a work location sets the state taxes of the employees who work there, so the call is rated destructive. Gusto scope: companies:write.",
 	},
 	'locations.get': {
 		riskLevel: 'read',
@@ -698,7 +698,7 @@ export const gustoEndpointMeta = {
 	'locations.update': {
 		riskLevel: 'destructive',
 		description:
-			"Update a location. `filing_address: true` makes this the company's address on tax filings, and a work location sets the state taxes of the employees who work there, so the call is rated destructive: with a permission policy set, it waits for approval. Gusto scope: companies:write.",
+			"Update a location. `filing_address: true` makes this the company's address on tax filings, and a work location sets the state taxes of the employees who work there, so the call is rated destructive. Gusto scope: companies:write.",
 	},
 	'notifications.list': {
 		riskLevel: 'read',
@@ -763,7 +763,7 @@ export const gustoEndpointMeta = {
 	'payrolls.prepare': {
 		riskLevel: 'destructive',
 		description:
-			'Prepares an unprocessed payroll for update, including: adding eligible employees to off-cycle payrolls that support multiple employees (`Bonus`, `Correction`, and `Adhoc`), and updating `check_date`, `payroll_deadline`, and `payroll_status_meta` dates and times. Use this endpoint before calling PUT /v1/companies/{company_id}/payrolls/{payroll_id}. Notes * Nullifies `calculated_at` and `totals` if the payroll was previously calculated * Returns the `version` parameter required for updating the payroll * `employees:read` scope is required to include employee compensations data in the response. * Results are paginated, with a maximum page size of 100 employee compensations. Preparing discards the totals of a calculated payroll, can move its check date and deadline, and adds eligible employees, so the call is rated destructive: with a permission policy set, it waits for approval. Gusto scope: payrolls:write employees:read.',
+			'Prepares an unprocessed payroll for update, including: adding eligible employees to off-cycle payrolls that support multiple employees (`Bonus`, `Correction`, and `Adhoc`), and updating `check_date`, `payroll_deadline`, and `payroll_status_meta` dates and times. Use this endpoint before calling PUT /v1/companies/{company_id}/payrolls/{payroll_id}. Notes * Nullifies `calculated_at` and `totals` if the payroll was previously calculated * Returns the `version` parameter required for updating the payroll * `employees:read` scope is required to include employee compensations data in the response. * Results are paginated, with a maximum page size of 100 employee compensations. Preparing discards the totals of a calculated payroll, can move its check date and deadline, and adds eligible employees, so the call is rated destructive. Gusto scope: payrolls:write employees:read.',
 	},
 	'payrolls.update': {
 		riskLevel: 'destructive',
@@ -823,7 +823,7 @@ export const gustoEndpointMeta = {
 	'reports.get': {
 		riskLevel: 'destructive',
 		description:
-			"Get a company's report given the `request_uuid`. The response will include the report request's status and, if complete, the report URL. Reports containing PHI are inaccessible with `company_reports:read:tier_2_only` data scope. `report_urls` are download links to the finished report (payroll and pay data); Gusto doesn't document whether a link needs a sign-in or expires, so this read is rated destructive: with a permission policy set, it waits for approval. Gusto scope: company_reports:read.",
+			"Get a company's report given the `request_uuid`. The response will include the report request's status and, if complete, the report URL. Reports containing PHI are inaccessible with `company_reports:read:tier_2_only` data scope. `report_urls` are download links to the finished report (payroll and pay data); Gusto doesn't document whether a link needs a sign-in or expires, so this read is rated destructive. Gusto scope: company_reports:read.",
 	},
 	'salaryEstimates.accept': {
 		riskLevel: 'destructive',
@@ -894,7 +894,7 @@ export const gustoEndpointMeta = {
 	'timeOffPolicies.addEmployees': {
 		riskLevel: 'destructive',
 		description:
-			"Add employees to a time off policy. Employees are required to have at least one job to be added to a time off policy. Accepts starting balances for non-unlimited policies. `balance` sets each employee's starting balance, and paid time off has a cash value, so the call is rated destructive: with a permission policy set, it waits for approval. Gusto scope: time_off_policies:write.",
+			"Add employees to a time off policy. Employees are required to have at least one job to be added to a time off policy. Accepts starting balances for non-unlimited policies. `balance` sets each employee's starting balance, and paid time off has a cash value, so the call is rated destructive. Gusto scope: time_off_policies:write.",
 	},
 	'timeOffPolicies.get': {
 		riskLevel: 'read',
@@ -913,7 +913,7 @@ export const gustoEndpointMeta = {
 	'timeSheetBatches.create': {
 		riskLevel: 'destructive',
 		description:
-			'Create or update up to 500 time sheets for a company in one request. Set `batch_action` to `create` to create new time sheets, or to `update` to update existing time sheets. One action applies to the whole batch. Gusto validates every time sheet when it receives the request. If one time sheet is invalid, Gusto rejects the whole batch with a 422 response and processes no time sheets. Gusto also rejects the batch if two time sheets for the same employee or contractor have overlapping shifts. Asynchronous processing: This endpoint triggers an asynchronous operation—the response will return immediately with a status of `pending` while the batch processes in the background. A batch can mark time sheets approved, and approved hours are what payrollSyncs.create syncs into payroll, so the call is rated destructive: with a permission policy set, it waits for approval. The single time sheet routes take no status. Gusto scope: time_sheet:write.',
+			'Create or update up to 500 time sheets for a company in one request. Set `batch_action` to `create` to create new time sheets, or to `update` to update existing time sheets. One action applies to the whole batch. Gusto validates every time sheet when it receives the request. If one time sheet is invalid, Gusto rejects the whole batch with a 422 response and processes no time sheets. Gusto also rejects the batch if two time sheets for the same employee or contractor have overlapping shifts. Asynchronous processing: This endpoint triggers an asynchronous operation—the response will return immediately with a status of `pending` while the batch processes in the background. A batch can mark time sheets approved, and approved hours are what payrollSyncs.create syncs into payroll, so the call is rated destructive. The single time sheet routes take no status. Gusto scope: time_sheet:write.',
 	},
 	'timeSheetBatches.get': {
 		riskLevel: 'read',
@@ -954,7 +954,7 @@ export const gustoEndpointMeta = {
 	'workAddresses.create': {
 		riskLevel: 'destructive',
 		description:
-			"The work address of an employee describes when an employee began working at an associated company location. The address sets which state and local taxes are withheld from the employee's pay, so the call is rated destructive: with a permission policy set, it waits for approval. Gusto scope: employees:manage.",
+			"The work address of an employee describes when an employee began working at an associated company location. The address sets which state and local taxes are withheld from the employee's pay, so the call is rated destructive. Gusto scope: employees:manage.",
 	},
 	'workAddresses.delete': {
 		riskLevel: 'destructive',
@@ -975,7 +975,7 @@ export const gustoEndpointMeta = {
 	'workAddresses.update': {
 		riskLevel: 'destructive',
 		description:
-			"The work address of an employee is used for payroll tax purposes. The address sets which state and local taxes are withheld from the employee's pay, so the call is rated destructive: with a permission policy set, it waits for approval. Gusto scope: employees:manage.",
+			"The work address of an employee is used for payroll tax purposes. The address sets which state and local taxes are withheld from the employee's pay, so the call is rated destructive. Gusto scope: employees:manage.",
 	},
 	'ytdBenefitAmounts.create': {
 		riskLevel: 'destructive',

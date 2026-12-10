@@ -132,17 +132,21 @@ describe('secret field names go by whole name segments (Y78)', () => {
 	});
 });
 
-/** The case body with every `message` text swapped for `text`. */
+/**
+ * The case body with its reason (each text holding the free text, whatever
+ * field or list it sits in) swapped for `text`.
+ */
 // `unknown` because the error body is the vendor's free-form JSON.
 function replaceText(body: unknown, text: string): unknown {
+	if (typeof body === 'string') {
+		return body.includes(COLLIDING.freeText) ? text : body;
+	}
 	if (Array.isArray(body)) return body.map((item) => replaceText(item, text));
 	if (body && typeof body === 'object') {
 		return Object.fromEntries(
 			Object.entries(body).map(([name, value]) => [
 				name,
-				name === 'message' && typeof value === 'string'
-					? text
-					: replaceText(value, text),
+				replaceText(value, text),
 			]),
 		);
 	}
