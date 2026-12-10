@@ -1115,7 +1115,7 @@ export type EnrichLayerOperationInputs = {
 		geo_id?: string;
 		/** The keyword to search for. */
 		keyword?: string;
-		/** The `search_id` of the company. Get this ID from companies.findByName. */
+		/** The `search_id` of the company. Get this ID from companies.get. */
 		search_id?: string;
 	};
 	'jobs.get': {
@@ -1135,7 +1135,7 @@ export type EnrichLayerOperationInputs = {
 		geo_id?: string;
 		/** The keyword to search for. */
 		keyword?: string;
-		/** The `search_id` of the company. Get this ID from companies.findByName. */
+		/** The `search_id` of the company. Get this ID from companies.get. */
 		search_id?: string;
 		/** The token for fetching the next page of results. Take the value of the `pagination` query parameter from the `next_page_api_url` of the previous response. */
 		pagination?: string;
