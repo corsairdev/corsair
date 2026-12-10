@@ -199,7 +199,8 @@ function configFor(base: string, key: string) {
  * full, however long (an hourly or daily reset), so it sends each request once
  * (`maxRetries: 0`) and `makeSnykRequest` retries a 429 itself: up to three
  * times, after `Retry-After` (seconds) or 1, 2 and 4 seconds, and never when
- * the wait would pass a minute. That 429 reaches the caller at once with its
+ * the wait, alone or with the waits before it, would pass a minute. That 429
+ * reaches the caller at once with its
  * `retryAfter`.
  */
 export const SNYK_RATE_LIMIT_CONFIG: RateLimitConfig = {
@@ -220,15 +221,18 @@ export const SNYK_MAX_RETRY_WAIT_MS = 60_000;
 
 /**
  * The wait before retrying a failed call, or undefined when it must not be
- * retried: not a 429, out of retries, a wait past a minute.
+ * retried: not a 429, out of retries, a wait past a minute (alone or with
+ * the waits before it).
  */
 export function snykRetryWaitMs(
 	error: ApiError,
 	attempt: number,
+	waited = 0,
 ): number | undefined {
 	if (error.status !== 429 || attempt > SNYK_MAX_RETRIES) return undefined;
 	const wait = error.retryAfter ?? 1000 * 2 ** (attempt - 1);
-	return wait > SNYK_MAX_RETRY_WAIT_MS ? undefined : wait;
+	// All the waits of one call together stay within the minute too (Y64).
+	return waited + wait > SNYK_MAX_RETRY_WAIT_MS ? undefined : wait;
 }
 
 function mediaTypeFor(options: SnykRequest): string | undefined {
@@ -269,6 +273,7 @@ export async function makeSnykRequest(
 				// are application/vnd.api+json.
 				{ requireJsonResponse: true }),
 	};
+	let waited = 0;
 	for (let attempt = 1; ; attempt++) {
 		try {
 			return await request<unknown>(config, requestOptions, {
@@ -276,8 +281,11 @@ export async function makeSnykRequest(
 			});
 		} catch (error) {
 			const wait =
-				error instanceof ApiError ? snykRetryWaitMs(error, attempt) : undefined;
+				error instanceof ApiError
+					? snykRetryWaitMs(error, attempt, waited)
+					: undefined;
 			if (wait !== undefined) {
+				waited += wait;
 				await new Promise((done) => setTimeout(done, wait));
 				continue;
 			}
@@ -288,6 +296,13 @@ export async function makeSnykRequest(
 					base,
 					options.sensitive,
 					options.kept,
+					{
+						sent: {
+							body: options.body,
+							query: options.query,
+							path: options.pathParameters,
+						},
+					},
 				);
 			}
 			throw error;
@@ -316,6 +331,21 @@ export function jsonBody(body: unknown): unknown {
 /** How deep into an error body values are checked; anything deeper is replaced. */
 const MAX_ERROR_DEPTH = 6;
 
+/** What the call sent, before core redacted the copy it keeps on the error. */
+export type SnykSentRequest = {
+	body?: unknown;
+	query?: unknown;
+	path?: unknown;
+};
+
+/** What the transport knows beyond the error itself. */
+export type SnykErrorExtra = {
+	/** The request as sent: its strings are scrubbed from the error body. */
+	sent?: SnykSentRequest;
+	/** Snyk's id for the request (`snyk-request-id`), for its support team. */
+	requestId?: string;
+};
+
 /**
  * Core keeps the sent body on `ApiError.request`. Snyk requests and responses carry private security data (vulnerabilities, repositories, users and emails) so the error
  * is rebuilt without it (and without request headers, which carry the API
@@ -332,22 +362,27 @@ export function withoutRequestData(
 	base: string = SNYK_API_BASE,
 	sensitive: readonly string[] = [],
 	kept: readonly string[] = [],
+	extra: SnykErrorExtra = {},
 ): ApiError {
 	const sent = [
 		...(key ? [{ text: key, wholeWord: false }] : []),
 		...sensitive
 			.filter((text) => text.length >= 1)
 			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
-		...sentStrings(error.request).filter(
+		...sentStrings(extra.sent ?? error.request).filter(
 			(sent) => sent.text === key || !kept.includes(sent.text),
 		),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubSent(withoutEchoedValues(jsonBody(error.body)), sent);
-	const message = snykErrorMessage(
+	const reason = snykErrorMessage(
 		error.status,
 		statusDescription(error.status),
 		body,
 	);
+	// Snyk's request id holds no request data and lets its support find the call.
+	const message = extra.requestId
+		? `${reason} (snyk-request-id ${extra.requestId})`
+		: reason;
 	return new ApiError(
 		{
 			...error.request,
@@ -414,7 +449,12 @@ function textOf(value: unknown): string | undefined {
 	if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
 		// `unknown` because the nested error object's fields are narrowed one by one.
 		const inner = value as Record<string, unknown>;
-		return textOf(inner.message) ?? textOf(inner.msg) ?? textOf(inner.detail);
+		return (
+			textOf(inner.message) ??
+			textOf(inner.msg) ??
+			textOf(inner.detail) ??
+			textOf(inner.details)
+		);
 	}
 	if (Array.isArray(value)) {
 		const parts = value
@@ -427,6 +467,7 @@ function textOf(value: unknown): string | undefined {
 					textOf(entry.msg) ??
 					textOf(entry.message) ??
 					textOf(entry.detail) ??
+					textOf(entry.details) ??
 					textOf(entry.title);
 				// A JSON:API entry's code (`entity-not-found`) says which rule failed.
 				const code =
@@ -502,7 +543,7 @@ export function snykErrorMessage(
  * inside other words.
  */
 const WHOLE_WORD_BELOW = 6;
-/** Numbers under keys like these (a phone number, a code) are scrubbed at any size. */
+/** Numbers under keys like these (a phone number, a code) are scrubbed. */
 const SECRET_KEY =
 	/pass|secret|token|credential|key$|otp|code$|phone|number|email|address|to$|from$/i;
 
@@ -515,15 +556,10 @@ type SentString = { text: string; wholeWord: boolean };
  * one; short ones are matched as whole words, so they can't take out letters
  * or digits inside other words.
  */
-function sentStrings(request: ApiError['request']): SentString[] {
+function sentStrings(request: SnykSentRequest): SentString[] {
 	const found = new Map<string, boolean>();
 	// `unknown` because the sent values are any validated JSON.
-	const visit = (
-		value: unknown,
-		depth: number,
-		secret: boolean,
-		sentBody = false,
-	) => {
+	const visit = (value: unknown, depth: number, secret: boolean) => {
 		// Deep enough for any request body a route takes; still bounded.
 		if (depth > 64 || value === undefined || value === null) return;
 		if (typeof value === 'string') {
@@ -532,27 +568,24 @@ function sentStrings(request: ApiError['request']): SentString[] {
 			}
 			return;
 		}
-		// Any number in the body is customer data (a field value of 7500); in the query
-		// (page sizes, limits) only five digits or more, or under a secret-looking key.
-		if (
-			typeof value === 'number' &&
-			(secret || sentBody || Math.abs(value) >= 10_000)
-		) {
+		// A number is a limit, a page size or a score unless it sits under a
+		// secret-looking key or in the path (an id); only those are scrubbed.
+		if (typeof value === 'number') {
 			const text = String(value);
-			if (!found.has(text)) found.set(text, true);
+			if (secret && !found.has(text)) found.set(text, true);
 			return;
 		}
 		if (Array.isArray(value)) {
-			for (const item of value) visit(item, depth + 1, secret, sentBody);
+			for (const item of value) visit(item, depth + 1, secret);
 			return;
 		}
 		if (typeof FormData !== 'undefined' && value instanceof FormData) {
-			// Text fields and file names; file contents are never read.
-			value.forEach((entry) => {
-				if (typeof entry === 'string')
-					visit(entry, depth + 1, secret, sentBody);
+			// Part names (upload file paths) and file names; file contents are never read.
+			value.forEach((entry, name) => {
+				visit(name, depth + 1, secret);
+				if (typeof entry === 'string') visit(entry, depth + 1, secret);
 				else if (typeof File !== 'undefined' && entry instanceof File) {
-					visit(entry.name, depth + 1, secret, sentBody);
+					visit(entry.name, depth + 1, secret);
 				}
 			});
 			return;
@@ -560,11 +593,11 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		if (value instanceof Uint8Array || value instanceof ArrayBuffer) return;
 		if (typeof value === 'object') {
 			for (const [key, inner] of Object.entries(value)) {
-				visit(inner, depth + 1, secret || SECRET_KEY.test(key), sentBody);
+				visit(inner, depth + 1, secret || SECRET_KEY.test(key));
 			}
 		}
 	};
-	visit(request.body, 0, false, true);
+	visit(request.body, 0, false);
 	visit(request.query, 0, false);
 	visit(request.path, 0, true);
 	return [...found]

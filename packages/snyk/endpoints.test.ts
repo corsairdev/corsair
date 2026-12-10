@@ -24,6 +24,7 @@ function reply(
 	// `unknown` because each case answers its own JSON body.
 	body: unknown,
 	contentType = 'application/json',
+	extraHeaders: Record<string, string> = {},
 ) {
 	jest.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
 		const headers: Record<string, string> = {};
@@ -46,7 +47,10 @@ function reply(
 						: JSON.stringify(body);
 		return new Response(payload, {
 			status,
-			headers: body === undefined ? {} : { 'content-type': contentType },
+			headers: {
+				...(body === undefined ? {} : { 'content-type': contentType }),
+				...extraHeaders,
+			},
 		});
 	});
 }
@@ -58,6 +62,42 @@ const docs = require('./plugin-docs.yaml') as {
 };
 
 const KEY = 'snyk-test-token-5c1e9a';
+
+/** How Snyk answers each async route (status and Location), from the spec. */
+const ASYNC_ANSWERS: Record<string, [number, string]> = {
+	'inventoryAssets.createSearch': [
+		302,
+		'/rest/orgs/b3f1c2d4-7a9e-4c1b-9f2e-1a2b3c4d5e6f/inventory/assets/searches/0b9d7e3c-5a1f-4c2e-8d6b-3f4a5b6c7d8e/results?version=2026-09-09~beta',
+	],
+	'groups.inventoryAssets.createSearch': [
+		302,
+		'/rest/groups/b3f1c2d4-7a9e-4c1b-9f2e-1a2b3c4d5e6f/inventory/assets/searches/0b9d7e3c-5a1f-4c2e-8d6b-3f4a5b6c7d8e/results?version=2026-09-09~beta',
+	],
+	'tenants.inventoryAssets.createSearch': [
+		302,
+		'/rest/tenants/b3f1c2d4-7a9e-4c1b-9f2e-1a2b3c4d5e6f/inventory/assets/searches/0b9d7e3c-5a1f-4c2e-8d6b-3f4a5b6c7d8e/results?version=2026-09-09~beta',
+	],
+	'integrations.importTargets': [
+		201,
+		'https://api.snyk.io/api/v1/org/b3f1c2d4-7a9e-4c1b-9f2e-1a2b3c4d5e6f/integrations/9c4e2b7a-1f3d-4a8e-b6c5-0d2f1e3a4b5c/import/2f6c1d9e-7b3a-4e8f-a5c2-6d1b9e0f3a7c',
+	],
+	'tests.getJob': [
+		303,
+		'/orgs/b3f1c2d4-7a9e-4c1b-9f2e-1a2b3c4d5e6f/tests/5e8a2c7f-1d4b-4f9e-b3a6-0c7d2e9f4b1a?version=2026-09-09~beta',
+	],
+	'aiBoms.getJob': [
+		303,
+		'/orgs/b3f1c2d4-7a9e-4c1b-9f2e-1a2b3c4d5e6f/ai_boms/8d2f6a1c-3e7b-4c9d-a5f0-2b6e8c1d4f7a?version=2026-09-09~beta',
+	],
+	'findingsDocuments.getJob': [
+		303,
+		'/orgs/b3f1c2d4-7a9e-4c1b-9f2e-1a2b3c4d5e6f/documents/1a7c3e9f-5b2d-4f8a-9c6e-0d3b7f1a5e2c?version=2026-09-09~beta',
+	],
+	'groups.sastRuleExtensions.getTest': [
+		303,
+		'/groups/b3f1c2d4-7a9e-4c1b-9f2e-1a2b3c4d5e6f/sast/rule_extensions/tests/6f3b9d2e-8a1c-4e7f-b5d0-3c9a6e2f8b1d/results?version=2026-09-09~beta',
+	],
+};
 
 function ctx(options: Record<string, string> = {}): SnykContext {
 	return {
@@ -109,7 +149,12 @@ describe('every operation', () => {
 		'%s sends its documented method, route and auth',
 		async (id, operation) => {
 			const output = resolveSchema(operation.output);
-			if (operation.response === 'file') {
+			const asyncAnswer = ASYNC_ANSWERS[id];
+			if (asyncAnswer) {
+				reply(asyncAnswer[0], undefined, 'application/json', {
+					location: asyncAnswer[1],
+				});
+			} else if (operation.response === 'file') {
 				reply(200, new Uint8Array([80, 75, 3, 4]), 'application/octet-stream');
 			} else if (operation.response === 'empty') {
 				reply(204, undefined);

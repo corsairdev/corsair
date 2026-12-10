@@ -1216,7 +1216,7 @@ export const snykEndpointMeta = {
 	'aiBoms.create': {
 		riskLevel: 'write',
 		description:
-			'Triggers the creation of a new AI-BOM. The AI-BOM will be created in a background job. Users should query the background job status by using the getAiBomJob endpoint (/orgs/{org_id}/ai_bom_jobs/{job_id}). The response will contain a content-location header pointing to the getAiBomJob endpoint. (Beta: Snyk may change it without a new version.)',
+			"Triggers the creation of a new AI-BOM. The AI-BOM will be created in a background job. Users should query the background job status by using the getAiBomJob endpoint (/orgs/{org_id}/ai_bom_jobs/{job_id}). (Beta: Snyk may change it without a new version.) The answer's `data.id` is the job id: poll it with aiBoms.getJob.",
 	},
 	'aiBoms.get': {
 		riskLevel: 'read',
@@ -1231,7 +1231,7 @@ export const snykEndpointMeta = {
 	'aiBoms.upload': {
 		riskLevel: 'write',
 		description:
-			'Creates an AI-BOM from a file bundle and persists it to the database. Unlike the standard createAiBom endpoint, this endpoint requires a repo_name and will store the AI-BOM for later retrieval and testing. The AI-BOM will be created in a background job. Users should query the background job status by using the getAiBomJob endpoint. (Beta: Snyk may change it without a new version.)',
+			"Creates an AI-BOM from a file bundle and persists it to the database. Unlike the standard createAiBom endpoint, this endpoint requires a repo_name and will store the AI-BOM for later retrieval and testing. The AI-BOM will be created in a background job. Users should query the background job status by using the getAiBomJob endpoint. (Beta: Snyk may change it without a new version.) The answer's `data.id` is the job id: poll it with aiBoms.getJob.",
 	},
 	'appInstalls.create': {
 		riskLevel: 'destructive',
@@ -1392,7 +1392,7 @@ export const snykEndpointMeta = {
 	'containerImportPolicies.create': {
 		riskLevel: 'write',
 		description:
-			"Create a container registry import policy. Snyk's public docs do not list the component policy types (`import_policy.type`); copy them from a policy the organization already has (containerImportPolicies.list).",
+			"Create a container registry import policy. Snyk's public docs do not list the component policy types (`import_policy.type`); copy them from a policy the organization already has (containerImportPolicies.get).",
 	},
 	'containerImportPolicies.delete': {
 		riskLevel: 'destructive',
@@ -1401,7 +1401,7 @@ export const snykEndpointMeta = {
 	'containerImportPolicies.dryRun': {
 		riskLevel: 'read',
 		description:
-			"Create a dry run job for a container registry import policy. Creates an asynchronous dry run job to test a container registry import policy. Snyk's public docs do not list the component policy types (`import_policy.type`); copy them from a policy the organization already has (containerImportPolicies.list).",
+			"Create a dry run job for a container registry import policy. Creates an asynchronous dry run job to test a container registry import policy. Snyk's public docs do not list the component policy types (`import_policy.type`); copy them from a policy the organization already has (containerImportPolicies.get). The answer's `data.id` is the job id: poll it with containerImportPolicies.getDryRun.",
 	},
 	'containerImportPolicies.get': {
 		riskLevel: 'read',
@@ -1415,7 +1415,7 @@ export const snykEndpointMeta = {
 	'containerImportPolicies.update': {
 		riskLevel: 'write',
 		description:
-			"Update a container registry import policy. Snyk's public docs do not list the component policy types (`import_policy.type`); copy them from a policy the organization already has (containerImportPolicies.list).",
+			"Update a container registry import policy. Snyk's public docs do not list the component policy types (`import_policy.type`); copy them from a policy the organization already has (containerImportPolicies.get).",
 	},
 	'customBaseImages.create': {
 		riskLevel: 'write',
@@ -1492,7 +1492,7 @@ export const snykEndpointMeta = {
 	'findingsDocuments.create': {
 		riskLevel: 'read',
 		description:
-			"Create a new findings document using a TestID and non-required ComponentID. Provide a test ID to start the process for converting this test's findings (or a component's findings with an additional component ID)into a document of a given format (SARIF or CycloneDX). A Job ID is returned that can be used to poll for the completion of the document conversion via GetFindingsDocumentJob. (Beta: Snyk may change it without a new version.)",
+			"Create a new findings document using a TestID and non-required ComponentID. Provide a test ID to start the process for converting this test's findings (or a component's findings with an additional component ID)into a document of a given format (SARIF or CycloneDX). A Job ID is returned that can be used to poll for the completion of the document conversion via GetFindingsDocumentJob. (Beta: Snyk may change it without a new version.) The answer's `data.id` is the job id: poll it with findingsDocuments.getJob.",
 	},
 	'findingsDocuments.get': {
 		riskLevel: 'read',
@@ -1554,9 +1554,9 @@ export const snykEndpointMeta = {
 			'Search audit logs for a Group. "api.access" events are omitted from results unless explicitly requested using the events parameter.',
 	},
 	'groups.brokerSettings.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Enable opensource broker for group. Enables the opensource broker setting for a group by installing the Snyk App.',
+			'Enable opensource broker for group. Enables the opensource broker setting for a group by installing the Snyk App. Needs approval: Turns on Snyk Broker for open source by installing the Snyk App on the group.',
 	},
 	'groups.brokerSettings.delete': {
 		riskLevel: 'destructive',
@@ -1709,9 +1709,9 @@ export const snykEndpointMeta = {
 			'Get a paginated list of all the organizations belonging to the group. By default, this endpoint returns the organizations in alphabetical order of their name.',
 	},
 	'groups.policies.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create one new group level policy. Needs the "use-group-policy-apis" feature flag, which Snyk turns on per account (403 without it). (Beta: Snyk may change it without a new version.)',
+			'Create one new group level policy. Needs the "use-group-policy-apis" feature flag, which Snyk turns on per account (403 without it). (Beta: Snyk may change it without a new version.) Needs approval: Creates a policy that hides matching findings in every organization of the group.',
 	},
 	'groups.policies.delete': {
 		riskLevel: 'destructive',
@@ -1725,9 +1725,9 @@ export const snykEndpointMeta = {
 			'Get all policies for the requested group. Needs the "use-group-policy-apis" feature flag, which Snyk turns on per account (403 without it). (Beta: Snyk may change it without a new version.)',
 	},
 	'groups.policies.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update the group-level policy. Needs the "use-group-policy-apis" feature flag, which Snyk turns on per account (403 without it). (Beta: Snyk may change it without a new version.)',
+			'Update the group-level policy. Needs the "use-group-policy-apis" feature flag, which Snyk turns on per account (403 without it). (Beta: Snyk may change it without a new version.) Needs approval: Changes which findings the group policy hides in every organization of the group.',
 	},
 	'groups.pullRequestTemplate.create': {
 		riskLevel: 'write',
@@ -1921,29 +1921,29 @@ export const snykEndpointMeta = {
 			"Update a user's membership of the group. To remove a user's membership, provide 'null' as the membership parameter (see example). At present, only removing memberships is supported by this endpoint. To update a user's group membership, please use the UI or legacy API. (Beta: Snyk may change it without a new version.) Needs approval: Changes a user's membership role in the group.",
 	},
 	'ignores.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'It is possible to modify/retrieve ignored vulnerability or license issues for a given organization and project. Ignores from `.snyk` files are not included here.',
+			"Ignore an issue in a project: Snyk stops reporting it in tests, reports and pull request checks for the paths given, until `expires` when one is set. Ignores in `.snyk` files are not changed. Needs approval: Hides the issue from the project's test results, reports and pull request checks.",
 	},
 	'ignores.delete': {
 		riskLevel: 'destructive',
 		description:
-			'It is possible to modify/retrieve ignored vulnerability or license issues for a given organization and project. Ignores from `.snyk` files are not included here.',
+			'Delete the ignore rules on one issue of a project, so Snyk reports it again. Ignores in `.snyk` files are not changed.',
 	},
 	'ignores.get': {
 		riskLevel: 'read',
 		description:
-			'It is possible to modify/retrieve ignored vulnerability or license issues for a given organization and project. Ignores from `.snyk` files are not included here.',
+			'Get the ignore rules on one issue of a project. Ignores from `.snyk` files are not included.',
 	},
 	'ignores.list': {
 		riskLevel: 'read',
 		description:
-			'Ignores from `.snyk` files are not included here. Ignores from Policies are not included here. Temporary ignores include an `expires` attribute, while permanent ignores do not.',
+			'List the ignored issues of a project, by issue id. Temporary ignores have an `expires` date. Ignores from `.snyk` files and from policies are not included.',
 	},
 	'ignores.replace': {
 		riskLevel: 'destructive',
 		description:
-			'It is possible to modify/retrieve ignored vulnerability or license issues for a given organization and project. Ignores from `.snyk` files are not included here. Needs approval: Replaces every ignore rule on the issue; rules not sent are removed.',
+			'Replace the ignore rules on one issue of a project with the rules sent. Ignores in `.snyk` files are not changed. Needs approval: Replaces every ignore rule on the issue; rules not sent are removed.',
 	},
 	'integrations.clone': {
 		riskLevel: 'destructive',
@@ -2109,8 +2109,7 @@ export const snykEndpointMeta = {
 	'memberships.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
-		description:
-			"Remove user's org membership. Remove a user's membership of the group.",
+		description: "Remove a user's membership of the organization.",
 	},
 	'memberships.list': {
 		riskLevel: 'read',
@@ -2133,15 +2132,15 @@ export const snykEndpointMeta = {
 			'List the REST API versions Snyk serves: dates, some with a `~beta` or `~experimental` suffix.',
 	},
 	'orgs.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'An organization can be created as part of a group, or independently. If the groupId is not provided, a Personal Org will be created independent of a group.',
+			"An organization can be created as part of a group, or independently. If the groupId is not provided, a Personal Org will be created independent of a group. Needs approval: With `sourceOrgId`, copies that organization's integrations (with their stored credentials), policies and ignore settings into the new one.",
 	},
 	'orgs.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Remove organization. Needs approval: Deletes the organization with all its projects.',
+			'Remove an organization, with its settings and integrations. Needs approval: Deletes the organization with its settings and integrations (Snyk deletes only an organization with no projects).',
 	},
 	'orgs.get': {
 		riskLevel: 'read',
@@ -2266,9 +2265,9 @@ export const snykEndpointMeta = {
 			'This endpoint is currently restricted and is not available to all customers. Query issues for a batch of packages identified by Package URL (purl). Only direct vulnerabilities are returned; transitive vulnerabilities (from dependencies) are not included as they can vary depending on the context.',
 	},
 	'policies.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create a new org-level policy. Needs Snyk Code consistent ignores on the organization (docs.snyk.io: "Consistent Ignores for Snyk Code").',
+			'Create a new org-level policy. Needs Snyk Code consistent ignores on the organization (docs.snyk.io: "Consistent Ignores for Snyk Code"). Needs approval: Creates an ignore policy that hides every matching finding in the organization.',
 	},
 	'policies.delete': {
 		riskLevel: 'destructive',
@@ -2292,14 +2291,14 @@ export const snykEndpointMeta = {
 			'Retrieve the event history for the given policy. Needs Snyk Code or Snyk Open Source consistent ignores on the organization (403 without them). (Beta: Snyk may change it without a new version.)',
 	},
 	'policies.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update the org-level policy. Needs Snyk Code consistent ignores on the organization (docs.snyk.io: "Consistent Ignores for Snyk Code").',
+			'Update the org-level policy. Needs Snyk Code consistent ignores on the organization (docs.snyk.io: "Consistent Ignores for Snyk Code"). Needs approval: Changes which findings the ignore policy hides.',
 	},
 	'projects.activate': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Activating a project will: add a repository webhook for supported integrations; enable pull request tests for new vulnerabilities; open Fix pull request for newly disclosed vulnerabilities; enable recurring tests, sending email alerts about newly disclosed vulnerabilities.',
+			"Activating a project will: add a repository webhook for supported integrations; enable pull request tests for new vulnerabilities; open Fix pull request for newly disclosed vulnerabilities; enable recurring tests, sending email alerts about newly disclosed vulnerabilities. Needs approval: Turns the project's recurring tests, pull request checks and alerts back on.",
 	},
 	'projects.addTag': {
 		riskLevel: 'write',
@@ -2316,9 +2315,9 @@ export const snykEndpointMeta = {
 			'If you have configured an integration with Jira, it is possible to create Jira issues for project vulnerabilities or license issues directly from the Snyk API. The Jira integration is available to customers on the pro or enterprise plan. At the moment, the usage of the Jira integration via the API is not supported for Snyk Infrastructure as Code. Needs approval: Creates an issue in the connected Jira project (Jira notifies its watchers).',
 	},
 	'projects.deactivate': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Deactivating a project will: disable pull request tests for new vulnerabilities; disable Fix pull request from being opened for newly disclosed vulnerabilities; disable recurring tests - email alerts about newly disclosed vulnerabilities will be turned off; if the repository has no other active projects, then remove any webhooks related to the project.',
+			"Deactivating a project will: disable pull request tests for new vulnerabilities; disable Fix pull request from being opened for newly disclosed vulnerabilities; disable recurring tests - email alerts about newly disclosed vulnerabilities will be turned off; if the repository has no other active projects, then remove any webhooks related to the project. Needs approval: Stops the project's recurring tests, pull request checks and alerts, and removes its webhooks when the repository has no other active project.",
 	},
 	'projects.delete': {
 		riskLevel: 'destructive',
@@ -2395,9 +2394,9 @@ export const snykEndpointMeta = {
 		description: 'Remove a tag from a project. Needs the Group Admin role.',
 	},
 	'projects.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Updates project by project ID. Updates one project of the organization by project ID.',
+			"Updates project by project ID. Updates one project of the organization by project ID. Needs approval: Can set `test_frequency` to `never`, which stops the project's recurring tests and automatic pull requests.",
 	},
 	'projects.updateSettings': {
 		riskLevel: 'destructive',
@@ -2412,7 +2411,7 @@ export const snykEndpointMeta = {
 	'provisions.delete': {
 		riskLevel: 'destructive',
 		description:
-			'This endpoint allows Snyk Admins to provision user access to Snyk Orgs prior to the user login to the Snyk platform, and does not send out invitation emails to the Snyk platform. When the provisioned user logs into Snyk for the first time, the user will automatically be granted the appropriate Snyk org access and role permissions specified in the API call. This endpoint can be called multiple times to provision a user to multiple Snyk orgs. The API token used requires Org Admin permisisons, and must be part of a Snyk group with a valid SSO connection. Service accounts are restricted from invoking this API.',
+			'Delete a pending provision of a user to the organization (made with provisions.create): the user no longer gets that access when they first sign in.',
 	},
 	'provisions.list': {
 		riskLevel: 'read',
@@ -2583,9 +2582,9 @@ export const snykEndpointMeta = {
 			'Update an organization service account. Update the name of an organization-level service account by its ID. Credential fields (api_key, client_secret, access_token) are removed from the answer.',
 	},
 	'settings.broker.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Enables the opensource broker setting for an organization by installing the Snyk App.',
+			'Enables the opensource broker setting for an organization by installing the Snyk App. Needs approval: Turns on Snyk Broker for open source by installing the Snyk App on the organization.',
 	},
 	'settings.broker.delete': {
 		riskLevel: 'destructive',
@@ -2603,9 +2602,9 @@ export const snykEndpointMeta = {
 			'Retrieves all Broker settings of a specific Open Source Ecosystem for an Organization.',
 	},
 	'settings.ecosystemBroker.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Updates all Broker settings of a specific Open Source Ecosystem for an Organization. This endpoint has JSON-PATCH semantics: only provided Broker integrations are updated. Provide an empty value for `urls` to remove a Broker integration.',
+			'Updates all Broker settings of a specific Open Source Ecosystem for an Organization. This endpoint has JSON-PATCH semantics: only provided Broker integrations are updated. Provide an empty value for `urls` to remove a Broker integration. Needs approval: An empty `urls` value removes that Broker integration.',
 	},
 	'settings.iac.get': {
 		riskLevel: 'read',
@@ -2636,9 +2635,9 @@ export const snykEndpointMeta = {
 			'Retrieves the publicly-accessible private registry settings of a specific Open Source Ecosystem for an Organization. These are registries (e.g. JFrog Artifactory, Sonatype Nexus) hosted on a public URL and reached directly with credentials, without the Snyk Broker.',
 	},
 	'settings.privateRegistries.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Updates the publicly-accessible private registry settings of a specific Open Source Ecosystem for an Organization. This endpoint has JSON-PATCH semantics: only provided integrations are updated. Provide an empty value for `urls` to remove an integration.',
+			'Updates the publicly-accessible private registry settings of a specific Open Source Ecosystem for an Organization. This endpoint has JSON-PATCH semantics: only provided integrations are updated. Provide an empty value for `urls` to remove an integration. Needs approval: An empty `urls` value removes that private registry integration.',
 	},
 	'settings.sast.get': {
 		riskLevel: 'read',
@@ -2745,9 +2744,9 @@ export const snykEndpointMeta = {
 			'Creates Broker connection. Creates a new Broker connection for an deployment. Needs approval: Stores broker connection secrets. The encrypted connection secrets are removed from the answer; their expiry dates stay.',
 	},
 	'tenants.brokerConnections.createIntegration': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Creates Broker connection Integration Configuration. Configures integrations to use the Broker connection for an deployment.',
+			"Creates Broker connection Integration Configuration. Configures integrations to use the Broker connection for an deployment. Needs approval: Routes an organization's integration through this Universal Broker connection and its credentials.",
 	},
 	'tenants.brokerConnections.delete': {
 		riskLevel: 'destructive',
@@ -2764,7 +2763,7 @@ export const snykEndpointMeta = {
 	'tenants.brokerConnections.deleteIntegration': {
 		riskLevel: 'destructive',
 		description:
-			'Deletes an Integration for a Broker connection. Deletes an existing Broker connection for an deployment.',
+			"Disconnect an organization's integration from a Universal Broker connection. The connection itself stays.",
 	},
 	'tenants.brokerConnections.get': {
 		riskLevel: 'read',
@@ -3023,7 +3022,7 @@ export const snykEndpointMeta = {
 	'tests.create': {
 		riskLevel: 'read',
 		description:
-			"Create a new test. Provide the items to be tested by Snyk as well as any configuration parameters for the test to be run. Currently, scans on SCM repositories using the Open Source (SCA); code Analysis (SAST); secrets. scanners can be run using the Test API. Tests begun through the Test API yield lists of Findings when finished. These Findings can be retrieved using the Findings API, which provides the option to either paginate through the Findings or export all of them as a document. Successfully creating a new Test will yield a Job ID that can be used to poll for the Test's completion via the GetJob endpoint. (Beta: Snyk may change it without a new version.)",
+			"Create a new test. Provide the items to be tested by Snyk as well as any configuration parameters for the test to be run. Currently, scans on SCM repositories using the Open Source (SCA); code Analysis (SAST); secrets. scanners can be run using the Test API. Tests begun through the Test API yield lists of Findings when finished. These Findings can be retrieved using the Findings API, which provides the option to either paginate through the Findings or export all of them as a document. Successfully creating a new Test will yield a Job ID that can be used to poll for the Test's completion via the GetJob endpoint. (Beta: Snyk may change it without a new version.) The answer's `data.id` is the job id: poll it with tests.getJob.",
 	},
 	'tests.get': {
 		riskLevel: 'read',
@@ -3072,7 +3071,7 @@ export const snykEndpointMeta = {
 	'webhooks.create': {
 		riskLevel: 'destructive',
 		description:
-			"Snyk sends a `ping` event to the newly configured webhook so you can check you're able to receive the transports. Needs approval: Sends this organization's project events to the URL you give, signed with the account's stored webhook secret. The plugin fills `secret` from the webhook secret stored on the account (webhook_signature), so the secret never passes through the agent; every webhook of the account shares it.",
+			"Snyk sends a `ping` event to the newly configured webhook so you can check you're able to receive the transports. Needs approval: Sends this organization's project events to the URL you give, signed with the account's stored webhook secret. The plugin fills `secret` from the webhook secret stored on the account (webhook_signature), so the secret never passes through the agent; every webhook of the account shares it. Only deliveries for the organization stored as the account's `org_id` are routed to it; a webhook on another organization needs its own account.",
 	},
 	'webhooks.delete': {
 		riskLevel: 'destructive',

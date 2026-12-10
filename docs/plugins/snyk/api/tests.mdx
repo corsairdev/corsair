@@ -12,7 +12,7 @@ Part of the [Snyk API reference](/plugins/snyk/api), which lists every operation
 
 `tests.create`
 
-Create a new test. Provide the items to be tested by Snyk as well as any configuration parameters for the test to be run. Currently, scans on SCM repositories using the Open Source (SCA); code Analysis (SAST); secrets. scanners can be run using the Test API. Tests begun through the Test API yield lists of Findings when finished. These Findings can be retrieved using the Findings API, which provides the option to either paginate through the Findings or export all of them as a document. Successfully creating a new Test will yield a Job ID that can be used to poll for the Test's completion via the GetJob endpoint. (Beta: Snyk may change it without a new version.)
+Create a new test. Provide the items to be tested by Snyk as well as any configuration parameters for the test to be run. Currently, scans on SCM repositories using the Open Source (SCA); code Analysis (SAST); secrets. scanners can be run using the Test API. Tests begun through the Test API yield lists of Findings when finished. These Findings can be retrieved using the Findings API, which provides the option to either paginate through the Findings or export all of them as a document. Successfully creating a new Test will yield a Job ID that can be used to poll for the Test's completion via the GetJob endpoint. (Beta: Snyk may change it without a new version.) The answer's `data.id` is the job id: poll it with tests.getJob.
 
 **Risk:** `read`
 
@@ -389,6 +389,9 @@ await corsair.snyk.api.tests.getJob({ org_id: '4a18d42f-0706-4ad0-b127-24078731f
 | `jsonapi` | `object \| null` | No | — |
 | `links` | `object \| null` | No | — |
 | `meta` | `Record<string, any> \| null` | No | Free-form object that may contain non-standard information. |
+| `result_ready` | `boolean \| null` | No | true when Snyk answered 303 See Other: the job is done and `location` points at the test (tests.get). false while the job runs (poll again) or after it failed (see the job status). |
+| `location` | `string \| null` | No | The result URL Snyk sent in `Location` (only when `result_ready` is true). |
+| `test_id` | `string \| null` | No | The id from `location` (only when `result_ready` is true). |
 
 <AccordionGroup>
 <Accordion title="data full type">

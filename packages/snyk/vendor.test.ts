@@ -598,7 +598,9 @@ describe('auth and region', () => {
 				} as never,
 				'endpoint',
 			),
-		).resolves.toBe('globex-token');
+		).resolves.toBe(
+			JSON.stringify({ key: 'globex-token', region: 'SNYK-US-01' }),
+		);
 		const fetch = jest
 			.spyOn(globalThis, 'fetch')
 			.mockResolvedValueOnce(answer(200, orgsPage(['Globex'])));
@@ -613,6 +615,38 @@ describe('auth and region', () => {
 		expect(urlOf(fetch.mock.calls[0])).toBe(
 			'https://api.snyk.io/rest/orgs?version=2026-09-09',
 		);
+	});
+
+	it('pairs the key option with the region option, never with a stored region (Y37)', async () => {
+		// A US token in the options and an EU region stored on the account: the
+		// token goes to its own host, not to the stored region's.
+		await expect(
+			keyBuilderOf(snyk({ key: 'option-token' }))(
+				{
+					tenantId: 'default',
+					keys: {
+						get_api_key: async () => KEY,
+						get_region: async () => 'SNYK-EU-01',
+					},
+				} as never,
+				'endpoint',
+			),
+		).resolves.toBe(
+			JSON.stringify({ key: 'option-token', region: 'SNYK-US-01' }),
+		);
+		// The stored token keeps the stored region even when a region option is set.
+		await expect(
+			keyBuilderOf(snyk({ region: 'SNYK-AU-01' }))(
+				{
+					tenantId: 'default',
+					keys: {
+						get_api_key: async () => KEY,
+						get_region: async () => 'SNYK-EU-01',
+					},
+				} as never,
+				'endpoint',
+			),
+		).resolves.toBe(JSON.stringify({ key: KEY, region: 'SNYK-EU-01' }));
 	});
 
 	it('refuses a region that is not a Snyk region', async () => {

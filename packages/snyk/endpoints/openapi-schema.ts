@@ -148,12 +148,20 @@ function mergeAllOf(members: unknown[]): OpenApiDocument | undefined {
 	// `unknown` is necessary because merged property schemas are provider JSON Schema values.
 	const properties: Record<string, unknown> = {};
 	const required: string[] = [];
+	// The most open `additionalProperties` of the members: any key (true), else
+	// the extra keys one member describes.
+	// `unknown` because a member's additionalProperties is a boolean or a JSON Schema.
+	let extra: unknown;
 	for (const member of members) {
 		let part = resolve(member);
 		if (isRecord(part) && Array.isArray(part.allOf)) {
 			part = mergeAllOf(part.allOf);
 		}
 		if (!isRecord(part)) return undefined;
+		if (part.additionalProperties === true) extra = true;
+		else if (isRecord(part.additionalProperties) && extra !== true) {
+			extra = part.additionalProperties;
+		}
 		if (Array.isArray(part.oneOf) || Array.isArray(part.anyOf)) {
 			return undefined;
 		}
@@ -189,7 +197,12 @@ function mergeAllOf(members: unknown[]): OpenApiDocument | undefined {
 			}
 		}
 	}
-	return { type: 'object', properties, required };
+	return {
+		type: 'object',
+		properties,
+		required,
+		...(extra === undefined ? {} : { additionalProperties: extra }),
+	};
 }
 
 // `unknown` because a property schema is raw provider JSON Schema.
@@ -335,6 +348,11 @@ function schemaFromOpenApi(
 							...(isRecord(merged.properties) ? merged.properties : {}),
 							...(isRecord(value.properties) ? value.properties : {}),
 						},
+						...(value.additionalProperties === true ||
+						(isRecord(value.additionalProperties) &&
+							merged.additionalProperties !== true)
+							? { additionalProperties: value.additionalProperties }
+							: {}),
 					},
 					mode,
 					cache,
@@ -717,7 +735,9 @@ export function customerMapKeys(
 	value: unknown,
 	depth = 0,
 ): string[] {
-	if (depth > 10 || value === null || typeof value !== 'object') return [];
+	if (value === null || typeof value !== 'object') return [];
+	// Past this depth nothing declared is known: every key is collected.
+	if (depth > 10) return everyKey(value, depth);
 	const options = alternatives(schema);
 	if (Array.isArray(value)) {
 		const items = options.find((option) => option.items !== undefined)?.items;
@@ -745,6 +765,19 @@ export function customerMapKeys(
 			keys.push(found);
 	}
 	return keys;
+}
+
+/** Every object key in a value, as deep as the transport's scrub reaches. */
+// `unknown` because the value is validated JSON of any shape.
+function everyKey(value: unknown, depth: number): string[] {
+	if (depth > 64 || value === null || typeof value !== 'object') return [];
+	if (Array.isArray(value)) {
+		return value.flatMap((item) => everyKey(item, depth + 1));
+	}
+	return Object.entries(value).flatMap(([key, inner]) => [
+		key,
+		...everyKey(inner, depth + 1),
+	]);
 }
 
 /** Shown in place of a map key (a metadata key, a header name) in an issue path. */

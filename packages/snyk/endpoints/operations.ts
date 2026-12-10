@@ -1,16 +1,15 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import { AuthMissingError, logEventFromContext } from 'corsair/core';
-import type { BinaryResponse, FileInput } from 'corsair/http';
-import { resolveFileInput, toFileOutput } from 'corsair/http';
+import type { BinaryResponse } from 'corsair/http';
+import { toFileOutput } from 'corsair/http';
+import { makeSnykAsyncRequest, SNYK_ASYNC_ROUTES } from '../async-answers';
 import type { SnykRequest } from '../client';
-import {
-	makeSnykRequest,
-	SNYK_UPLOAD_MAX_BYTES,
-	tryGetStoredKey,
-} from '../client';
+import { makeSnykRequest, tryGetStoredKey } from '../client';
 import type { SnykContext } from '../index';
 import { makeSnykLinkPagedRequest, SNYK_LINK_PAGED } from '../link-paging';
 import { withoutSnykSecrets } from '../secrets';
+import type { SnykUploadFile } from '../upload-files';
+import { snykUploadForm } from '../upload-files';
 import type { SnykOperationDefinition } from './manifest';
 import {
 	customerMapKeys,
@@ -74,85 +73,6 @@ export function describeIssues(
 			return `${where}: ${message}`;
 		})
 		.join('; ');
-}
-
-// `unknown` because a form value is a validated scalar, file, list or object.
-function isFileValue(value: unknown): value is FileInput | Blob {
-	if (typeof Blob !== 'undefined' && value instanceof Blob) return true;
-	if (typeof value === 'string') return false;
-	return (
-		typeof value === 'object' &&
-		value !== null &&
-		!Array.isArray(value) &&
-		('base64' in value || 'url' in value)
-	);
-}
-
-/** Top-level input fields that hold a file. */
-export function fileFields(operation: SnykOperationDefinition): Set<string> {
-	const names = new Set<string>();
-	const properties = operation.input.properties;
-	if (typeof properties !== 'object' || properties === null) return names;
-	for (const [name, schema] of Object.entries(properties)) {
-		if (typeof schema !== 'object' || schema === null) continue;
-		// `unknown` because a property schema is raw provider JSON Schema.
-		const record = schema as Record<string, unknown>;
-		const items = record.items as Record<string, unknown> | undefined;
-		if (record.format === 'binary' || items?.format === 'binary') {
-			names.add(name);
-		}
-	}
-	return names;
-}
-
-// `unknown` because the value is a validated file input of any accepted form.
-async function bytesOf(value: unknown) {
-	return resolveFileInput(value as FileInput, {
-		maxBytes: SNYK_UPLOAD_MAX_BYTES,
-		fallbackName: 'file',
-	});
-}
-
-/**
- * The multipart form for an upload route. Each file field is turned into bytes
- * with core's `resolveFileInput` (a public URL is downloaded, base64 is
- * decoded) before the form is built; a bare string in a file field is a URL.
- * Other values go as text (objects and lists as JSON).
- */
-async function buildForm(
-	operation: SnykOperationDefinition,
-	// `unknown` because the body fields are validated per operation.
-	body: Record<string, unknown>,
-	wire: (name: string) => string,
-): Promise<FormData> {
-	const files = fileFields(operation);
-	const form = new FormData();
-	for (const [name, value] of Object.entries(body)) {
-		if (value === undefined || value === null) continue;
-		const key = wire(name);
-		if (files.has(name)) {
-			const list = Array.isArray(value) ? value : [value];
-			for (const item of list) {
-				if (isFileValue(item) || typeof item === 'string') {
-					const resolved = await bytesOf(item);
-					form.append(key, resolved.file, resolved.filename);
-				}
-			}
-		} else if (Array.isArray(value)) {
-			for (const item of value) {
-				form.append(
-					key,
-					typeof item === 'object' ? JSON.stringify(item) : String(item),
-				);
-			}
-		} else {
-			form.append(
-				key,
-				typeof value === 'object' ? JSON.stringify(value) : String(value),
-			);
-		}
-	}
-	return form;
 }
 
 /** File extensions for the content types downloads come back as. */
@@ -304,6 +224,9 @@ export function createSnykOperation<Id extends SnykOperationId>(
 		const query: Record<string, unknown> = {};
 		// `unknown` because a raw body is a validated JSON value or a file.
 		let rawBody: unknown;
+		// Items of lists sent as one joined query value (`names=a,b`): Snyk can
+		// quote one alone in an error, so each is scrubbed on its own.
+		const joined: string[] = [];
 		for (const field of fields) {
 			if (field.in === 'body') continue;
 			const value = valid[field.name];
@@ -320,6 +243,9 @@ export function createSnykOperation<Id extends SnykOperationId>(
 					break;
 				case 'query':
 					query[field.wire] = queryValue(value, field.join);
+					if (field.join !== undefined && Array.isArray(value)) {
+						for (const item of value) joined.push(String(item));
+					}
 					break;
 			}
 		}
@@ -327,6 +253,7 @@ export function createSnykOperation<Id extends SnykOperationId>(
 		// Every REST route needs its pinned version; v1 routes take none.
 		if (operation.apiVersion) query.version = operation.apiVersion;
 
+		const kept = listedValuesSent(operation.input, parsedInput.data);
 		const request: SnykRequest = {
 			method: operation.method,
 			path: operation.path,
@@ -338,8 +265,11 @@ export function createSnykOperation<Id extends SnykOperationId>(
 			...(operation.emptyOk || operation.response === 'empty'
 				? { responseType: 'binary' as const }
 				: {}),
-			sensitive: customerMapKeys(operation.input, parsedInput.data),
-			kept: listedValuesSent(operation.input, parsedInput.data),
+			sensitive: [
+				...customerMapKeys(operation.input, parsedInput.data),
+				...joined.filter((text) => !kept.includes(text)),
+			],
+			kept,
 		};
 		// `unknown` because each body field keeps its validated type.
 		const body: Record<string, unknown> = {};
@@ -361,14 +291,21 @@ export function createSnykOperation<Id extends SnykOperationId>(
 			request.body = operation.bodyField ? rawBody : body;
 			if (operation.bodyMediaType) request.mediaType = operation.bodyMediaType;
 		} else if (operation.request === 'multipart') {
-			request.body = await buildForm(operation, valid, wire);
+			// uploadRevisions.uploadFiles: one form part per file, named by its path.
+			request.body = snykUploadForm(
+				(valid.files ?? []) as readonly SnykUploadFile[],
+			);
 		}
 
 		// `unknown` because the response is untrusted until the output schema parses it.
 		let response: unknown;
 		// A body came back on a route that may answer without one.
 		let bodyOnly = false;
-		if (operation.response === 'file') {
+		if (SNYK_ASYNC_ROUTES[id]) {
+			// A redirect or Location answer (async-answers.ts): core would follow
+			// the redirect or drop the header.
+			response = await makeSnykAsyncRequest(ctx, request, id);
+		} else if (operation.response === 'file') {
 			request.responseType = 'binary';
 			const binary = await makeSnykRequest(ctx, request);
 			if (!isBinaryResponse(binary)) throw new Error('Snyk returned no file');

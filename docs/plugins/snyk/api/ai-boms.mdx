@@ -12,7 +12,7 @@ Part of the [Snyk API reference](/plugins/snyk/api), which lists every operation
 
 `aiBoms.create`
 
-Triggers the creation of a new AI-BOM. The AI-BOM will be created in a background job. Users should query the background job status by using the getAiBomJob endpoint (/orgs/&#123;org_id&#125;/ai_bom_jobs/&#123;job_id&#125;). The response will contain a content-location header pointing to the getAiBomJob endpoint. (Beta: Snyk may change it without a new version.)
+Triggers the creation of a new AI-BOM. The AI-BOM will be created in a background job. Users should query the background job status by using the getAiBomJob endpoint (/orgs/&#123;org_id&#125;/ai_bom_jobs/&#123;job_id&#125;). (Beta: Snyk may change it without a new version.) The answer's `data.id` is the job id: poll it with aiBoms.getJob.
 
 **Risk:** `write`
 
@@ -255,6 +255,9 @@ await corsair.snyk.api.aiBoms.getJob({ org_id: '4a18d42f-0706-4ad0-b127-24078731
 | `data` | `object \| null` | No | — |
 | `jsonapi` | `object \| null` | No | — |
 | `links` | `object \| null` | No | — |
+| `result_ready` | `boolean \| null` | No | true when Snyk answered 303 See Other: the job is done and `location` points at the AI-BOM (aiBoms.get). false while the job runs (poll again) or after it failed (see the job status). |
+| `location` | `string \| null` | No | The result URL Snyk sent in `Location` (only when `result_ready` is true). |
+| `ai_bom_id` | `string \| null` | No | The id from `location` (only when `result_ready` is true). |
 
 <AccordionGroup>
 <Accordion title="data full type">
@@ -329,7 +332,7 @@ await corsair.snyk.api.aiBoms.getJob({ org_id: '4a18d42f-0706-4ad0-b127-24078731
 
 `aiBoms.upload`
 
-Creates an AI-BOM from a file bundle and persists it to the database. Unlike the standard createAiBom endpoint, this endpoint requires a repo_name and will store the AI-BOM for later retrieval and testing. The AI-BOM will be created in a background job. Users should query the background job status by using the getAiBomJob endpoint. (Beta: Snyk may change it without a new version.)
+Creates an AI-BOM from a file bundle and persists it to the database. Unlike the standard createAiBom endpoint, this endpoint requires a repo_name and will store the AI-BOM for later retrieval and testing. The AI-BOM will be created in a background job. Users should query the background job status by using the getAiBomJob endpoint. (Beta: Snyk may change it without a new version.) The answer's `data.id` is the job id: poll it with aiBoms.getJob.
 
 **Risk:** `write`
 

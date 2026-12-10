@@ -12,9 +12,9 @@ Part of the [Snyk API reference](/plugins/snyk/api), which lists every operation
 
 `orgs.create`
 
-An organization can be created as part of a group, or independently. If the groupId is not provided, a Personal Org will be created independent of a group.
+An organization can be created as part of a group, or independently. If the groupId is not provided, a Personal Org will be created independent of a group. Needs approval: With `sourceOrgId`, copies that organization's integrations (with their stored credentials), policies and ignore settings into the new one.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.snyk.api.orgs.create({ name: 'new-org', groupId: '4a18d42f-0706-4ad0-b127-24078731fbed', sourceOrgId: '6b4a3261-b68f-43a0-9218-1f082e77f879' });
@@ -26,7 +26,7 @@ await corsair.snyk.api.orgs.create({ name: 'new-org', groupId: '4a18d42f-0706-4a
 |------|------|----------|-------------|
 | `name` | `string` | Yes | The name of the new organization |
 | `groupId` | `string` | No | The group ID. The `API_KEY` must have access to this group. |
-| `sourceOrgId` | `string` | No | The id of an organization to copy settings from. If provided, this organization must be associated with the same group. The items that will be copied are: Source control integrations (GitHub, GitLab, BitBucket) \\+ Container registries integrations (ACR, Docker Hub, ECR, GCR) \\+ Container orchestrators integrations (Kubernetes) \\+ PaaS and Serverless Integrations (Heroku, AWS Lambda) \\+ Notification integrations (Slack, Jira) \\+ Policies \\+ Ignore settings \\+ Language settings \\+ Infrastructure as Code settings \\+ Snyk Code settings The following will not be copied across: Service accounts \\+ Members \\+ Projects \\+ Notification preferences |
+| `sourceOrgId` | `string` | No | The id of an organization to copy settings from. If provided, this organization must be associated with the same group. The items that will be copied are: Source control integrations (GitHub, GitLab, BitBucket); Container registries integrations (ACR, Docker Hub, ECR, GCR); Container orchestrators integrations (Kubernetes); PaaS and Serverless Integrations (Heroku, AWS Lambda); Notification integrations (Slack, Jira); Policies; Ignore settings; Language settings; Infrastructure as Code settings; Snyk Code settings The following will not be copied across: Service accounts; Members; Projects; Notification preferences |
 
 
 
@@ -61,7 +61,7 @@ await corsair.snyk.api.orgs.create({ name: 'new-org', groupId: '4a18d42f-0706-4a
 
 `orgs.delete`
 
-Remove organization. Needs approval: Deletes the organization with all its projects.
+Remove an organization, with its settings and integrations. Needs approval: Deletes the organization with its settings and integrations (Snyk deletes only an organization with no projects).
 
 **Risk:** `destructive` · **Irreversible**
 

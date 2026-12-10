@@ -99,7 +99,31 @@
 				]
 			},
 			"output": {
-				"$ref": "GetAiBomResponseJobBody"
+				"additionalProperties": false,
+				"properties": {
+					"data": {
+						"$ref": "JobData"
+					},
+					"jsonapi": {
+						"$ref": "JsonApi"
+					},
+					"links": {
+						"$ref": "PaginatedLinks"
+					},
+					"result_ready": {
+						"type": "boolean",
+						"description": "true when Snyk answered 303 See Other: the job is done and `location` points at the AI-BOM (aiBoms.get). false while the job runs (poll again) or after it failed (see the job status)."
+					},
+					"location": {
+						"type": "string",
+						"description": "The result URL Snyk sent in `Location` (only when `result_ready` is true)."
+					},
+					"ai_bom_id": {
+						"type": "string",
+						"description": "The id from `location` (only when `result_ready` is true)."
+					}
+				},
+				"type": "object"
 			},
 			"apiVersion": "2026-09-09~beta"
 		},
@@ -4048,13 +4072,20 @@
 					},
 					"meta": {
 						"$ref": "io.snyk.api.common.Meta"
+					},
+					"result_ready": {
+						"type": "boolean",
+						"description": "true when Snyk answered 303 See Other: the job is done and `location` points at the findings document (findingsDocuments.get). false while the job runs (poll again) or after it failed (see the job status)."
+					},
+					"location": {
+						"type": "string",
+						"description": "The result URL Snyk sent in `Location` (only when `result_ready` is true)."
+					},
+					"document_id": {
+						"type": "string",
+						"description": "The id from `location` (only when `result_ready` is true)."
 					}
 				},
-				"required": [
-					"data",
-					"jsonapi",
-					"links"
-				],
 				"type": "object"
 			},
 			"apiVersion": "2026-09-09~beta"
@@ -5317,7 +5348,7 @@
 			"tag": "Inventory Assets",
 			"summary": "Create an asset search (asynchronous) - Group scope (Early Access)",
 			"request": "json",
-			"response": "empty",
+			"response": "json",
 			"bodyMediaType": "application/vnd.api+json",
 			"input": {
 				"type": "object",
@@ -5372,6 +5403,23 @@
 				"required": [
 					"group_id"
 				]
+			},
+			"output": {
+				"type": "object",
+				"required": [
+					"location",
+					"search_id"
+				],
+				"properties": {
+					"location": {
+						"type": "string",
+						"description": "The search results URL Snyk sent in `Location`."
+					},
+					"search_id": {
+						"type": "string",
+						"description": "The search id from that URL: pass it to listSearchResults in the same scope."
+					}
+				}
 			},
 			"apiVersion": "2026-09-09~beta"
 		},
@@ -7792,7 +7840,27 @@
 				]
 			},
 			"output": {
-				"$ref": "SastTestResponseBody"
+				"additionalProperties": false,
+				"properties": {
+					"data": {
+						"$ref": "TestResource"
+					},
+					"jsonapi": {
+						"$ref": "JsonApi"
+					},
+					"links": {
+						"$ref": "SelfLink"
+					},
+					"result_ready": {
+						"type": "boolean",
+						"description": "true when Snyk answered 303 See Other: the job is done and `location` points at the test results (groups.sastRuleExtensions.listTestResults). false while the job runs (poll again) or after it failed (see the job status)."
+					},
+					"location": {
+						"type": "string",
+						"description": "The result URL Snyk sent in `Location` (only when `result_ready` is true)."
+					}
+				},
+				"type": "object"
 			},
 			"apiVersion": "2026-09-09"
 		},
@@ -8282,13 +8350,416 @@
 				"additionalProperties": false,
 				"properties": {
 					"data": {
-						"$ref": "ServiceAccount"
+						"additionalProperties": false,
+						"properties": {
+							"attributes": {
+								"additionalProperties": false,
+								"properties": {
+									"access_token_expires_at": {
+										"description": "The expiry date of the access token. Only provided when auth_type is access_token.",
+										"type": "string"
+									},
+									"access_token_ttl_seconds": {
+										"description": "The time, in seconds, that an oauth access token will be valid for. Defaults to 1hr if unset. Only provided when auth_type is oauth_client_secret or oauth_private_key_jwt.",
+										"type": "number"
+									},
+									"auth_type": {
+										"description": "The authentication strategy for the service account: * api_key - Regular Snyk API Key. * oauth_client_secret - OAuth2 client_credentials grant, which returns a client secret that can be used to retrieve an oauth access token. * oauth_private_key_jwt - OAuth2 client_credentials grant, using private_key_jwt client_assertion as laid out in OIDC Connect Core 1.0, section 9. * access_token - Access tokens are long-lived, can be used more than once for increased flexibility, and have expiries for enhanced security.",
+										"enum": [
+											"api_key",
+											"oauth_client_secret",
+											"oauth_private_key_jwt",
+											"access_token"
+										],
+										"type": "string"
+									},
+									"client_id": {
+										"description": "The service account's attached client-id. Used to request an access-token. Only provided when auth_type is oauth_client_secret or oauth_private_key_jwt.",
+										"type": "string"
+									},
+									"created_at": {
+										"description": "The time at which the service account was created.",
+										"type": "string"
+									},
+									"jwks_url": {
+										"description": "A JWKs URL used to verify signed JWT requests against. Must be https. Only provided when auth_type is oauth_private_key_jwt.",
+										"type": "string"
+									},
+									"level": {
+										"description": "The level of access for the service account: * Group - the service account was created at the Group level. * Org - the service account was created at the Org level.",
+										"enum": [
+											"Group",
+											"Org"
+										],
+										"type": "string"
+									},
+									"name": {
+										"description": "A human-friendly name of the service account.",
+										"type": "string"
+									},
+									"role_id": {
+										"description": "The ID of the role which the Service Account is associated with.",
+										"type": "string"
+									}
+								},
+								"required": [
+									"name",
+									"auth_type",
+									"role_id"
+								],
+								"type": "object"
+							},
+							"id": {
+								"type": "string"
+							},
+							"links": {
+								"additionalProperties": false,
+								"properties": {
+									"first": {
+										"oneOf": [
+											{
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											{
+												"additionalProperties": false,
+												"properties": {
+													"href": {
+														"description": "A string containing the link’s URL.",
+														"type": "string"
+													},
+													"meta": {
+														"additionalProperties": true,
+														"description": "Free-form object that may contain non-standard information.",
+														"type": "object"
+													}
+												},
+												"required": [
+													"href"
+												],
+												"type": "object"
+											}
+										]
+									},
+									"last": {
+										"oneOf": [
+											{
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											{
+												"additionalProperties": false,
+												"properties": {
+													"href": {
+														"description": "A string containing the link’s URL.",
+														"type": "string"
+													},
+													"meta": {
+														"additionalProperties": true,
+														"description": "Free-form object that may contain non-standard information.",
+														"type": "object"
+													}
+												},
+												"required": [
+													"href"
+												],
+												"type": "object"
+											}
+										]
+									},
+									"next": {
+										"oneOf": [
+											{
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											{
+												"additionalProperties": false,
+												"properties": {
+													"href": {
+														"description": "A string containing the link’s URL.",
+														"type": "string"
+													},
+													"meta": {
+														"additionalProperties": true,
+														"description": "Free-form object that may contain non-standard information.",
+														"type": "object"
+													}
+												},
+												"required": [
+													"href"
+												],
+												"type": "object"
+											}
+										]
+									},
+									"prev": {
+										"oneOf": [
+											{
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											{
+												"additionalProperties": false,
+												"properties": {
+													"href": {
+														"description": "A string containing the link’s URL.",
+														"type": "string"
+													},
+													"meta": {
+														"additionalProperties": true,
+														"description": "Free-form object that may contain non-standard information.",
+														"type": "object"
+													}
+												},
+												"required": [
+													"href"
+												],
+												"type": "object"
+											}
+										]
+									},
+									"related": {
+										"oneOf": [
+											{
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											{
+												"additionalProperties": false,
+												"properties": {
+													"href": {
+														"description": "A string containing the link’s URL.",
+														"type": "string"
+													},
+													"meta": {
+														"additionalProperties": true,
+														"description": "Free-form object that may contain non-standard information.",
+														"type": "object"
+													}
+												},
+												"required": [
+													"href"
+												],
+												"type": "object"
+											}
+										]
+									},
+									"self": {
+										"oneOf": [
+											{
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											{
+												"additionalProperties": false,
+												"properties": {
+													"href": {
+														"description": "A string containing the link’s URL.",
+														"type": "string"
+													},
+													"meta": {
+														"additionalProperties": true,
+														"description": "Free-form object that may contain non-standard information.",
+														"type": "object"
+													}
+												},
+												"required": [
+													"href"
+												],
+												"type": "object"
+											}
+										]
+									}
+								},
+								"type": "object"
+							},
+							"type": {
+								"type": "string"
+							}
+						},
+						"required": [
+							"type",
+							"id",
+							"attributes"
+						],
+						"type": "object"
 					},
 					"jsonapi": {
-						"$ref": "JsonApi"
+						"additionalProperties": false,
+						"properties": {
+							"version": {
+								"description": "Version of the JSON API specification this server supports.",
+								"pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$",
+								"type": "string"
+							}
+						},
+						"required": [
+							"version"
+						],
+						"type": "object"
 					},
 					"links": {
-						"$ref": "Links"
+						"additionalProperties": false,
+						"properties": {
+							"first": {
+								"oneOf": [
+									{
+										"description": "A string containing the link’s URL.",
+										"type": "string"
+									},
+									{
+										"additionalProperties": false,
+										"properties": {
+											"href": {
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											"meta": {
+												"additionalProperties": true,
+												"description": "Free-form object that may contain non-standard information.",
+												"type": "object"
+											}
+										},
+										"required": [
+											"href"
+										],
+										"type": "object"
+									}
+								]
+							},
+							"last": {
+								"oneOf": [
+									{
+										"description": "A string containing the link’s URL.",
+										"type": "string"
+									},
+									{
+										"additionalProperties": false,
+										"properties": {
+											"href": {
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											"meta": {
+												"additionalProperties": true,
+												"description": "Free-form object that may contain non-standard information.",
+												"type": "object"
+											}
+										},
+										"required": [
+											"href"
+										],
+										"type": "object"
+									}
+								]
+							},
+							"next": {
+								"oneOf": [
+									{
+										"description": "A string containing the link’s URL.",
+										"type": "string"
+									},
+									{
+										"additionalProperties": false,
+										"properties": {
+											"href": {
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											"meta": {
+												"additionalProperties": true,
+												"description": "Free-form object that may contain non-standard information.",
+												"type": "object"
+											}
+										},
+										"required": [
+											"href"
+										],
+										"type": "object"
+									}
+								]
+							},
+							"prev": {
+								"oneOf": [
+									{
+										"description": "A string containing the link’s URL.",
+										"type": "string"
+									},
+									{
+										"additionalProperties": false,
+										"properties": {
+											"href": {
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											"meta": {
+												"additionalProperties": true,
+												"description": "Free-form object that may contain non-standard information.",
+												"type": "object"
+											}
+										},
+										"required": [
+											"href"
+										],
+										"type": "object"
+									}
+								]
+							},
+							"related": {
+								"oneOf": [
+									{
+										"description": "A string containing the link’s URL.",
+										"type": "string"
+									},
+									{
+										"additionalProperties": false,
+										"properties": {
+											"href": {
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											"meta": {
+												"additionalProperties": true,
+												"description": "Free-form object that may contain non-standard information.",
+												"type": "object"
+											}
+										},
+										"required": [
+											"href"
+										],
+										"type": "object"
+									}
+								]
+							},
+							"self": {
+								"oneOf": [
+									{
+										"description": "A string containing the link’s URL.",
+										"type": "string"
+									},
+									{
+										"additionalProperties": false,
+										"properties": {
+											"href": {
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											"meta": {
+												"additionalProperties": true,
+												"description": "Free-form object that may contain non-standard information.",
+												"type": "object"
+											}
+										},
+										"required": [
+											"href"
+										],
+										"type": "object"
+									}
+								]
+							}
+						},
+						"type": "object"
 					}
 				},
 				"required": [
@@ -8344,15 +8815,418 @@
 				"properties": {
 					"data": {
 						"items": {
-							"$ref": "ServiceAccount"
+							"additionalProperties": false,
+							"properties": {
+								"attributes": {
+									"additionalProperties": false,
+									"properties": {
+										"access_token_expires_at": {
+											"description": "The expiry date of the access token. Only provided when auth_type is access_token.",
+											"type": "string"
+										},
+										"access_token_ttl_seconds": {
+											"description": "The time, in seconds, that an oauth access token will be valid for. Defaults to 1hr if unset. Only provided when auth_type is oauth_client_secret or oauth_private_key_jwt.",
+											"type": "number"
+										},
+										"auth_type": {
+											"description": "The authentication strategy for the service account: * api_key - Regular Snyk API Key. * oauth_client_secret - OAuth2 client_credentials grant, which returns a client secret that can be used to retrieve an oauth access token. * oauth_private_key_jwt - OAuth2 client_credentials grant, using private_key_jwt client_assertion as laid out in OIDC Connect Core 1.0, section 9. * access_token - Access tokens are long-lived, can be used more than once for increased flexibility, and have expiries for enhanced security.",
+											"enum": [
+												"api_key",
+												"oauth_client_secret",
+												"oauth_private_key_jwt",
+												"access_token"
+											],
+											"type": "string"
+										},
+										"client_id": {
+											"description": "The service account's attached client-id. Used to request an access-token. Only provided when auth_type is oauth_client_secret or oauth_private_key_jwt.",
+											"type": "string"
+										},
+										"created_at": {
+											"description": "The time at which the service account was created.",
+											"type": "string"
+										},
+										"jwks_url": {
+											"description": "A JWKs URL used to verify signed JWT requests against. Must be https. Only provided when auth_type is oauth_private_key_jwt.",
+											"type": "string"
+										},
+										"level": {
+											"description": "The level of access for the service account: * Group - the service account was created at the Group level. * Org - the service account was created at the Org level.",
+											"enum": [
+												"Group",
+												"Org"
+											],
+											"type": "string"
+										},
+										"name": {
+											"description": "A human-friendly name of the service account.",
+											"type": "string"
+										},
+										"role_id": {
+											"description": "The ID of the role which the Service Account is associated with.",
+											"type": "string"
+										}
+									},
+									"required": [
+										"name",
+										"auth_type",
+										"role_id"
+									],
+									"type": "object"
+								},
+								"id": {
+									"type": "string"
+								},
+								"links": {
+									"additionalProperties": false,
+									"properties": {
+										"first": {
+											"oneOf": [
+												{
+													"description": "A string containing the link’s URL.",
+													"type": "string"
+												},
+												{
+													"additionalProperties": false,
+													"properties": {
+														"href": {
+															"description": "A string containing the link’s URL.",
+															"type": "string"
+														},
+														"meta": {
+															"additionalProperties": true,
+															"description": "Free-form object that may contain non-standard information.",
+															"type": "object"
+														}
+													},
+													"required": [
+														"href"
+													],
+													"type": "object"
+												}
+											]
+										},
+										"last": {
+											"oneOf": [
+												{
+													"description": "A string containing the link’s URL.",
+													"type": "string"
+												},
+												{
+													"additionalProperties": false,
+													"properties": {
+														"href": {
+															"description": "A string containing the link’s URL.",
+															"type": "string"
+														},
+														"meta": {
+															"additionalProperties": true,
+															"description": "Free-form object that may contain non-standard information.",
+															"type": "object"
+														}
+													},
+													"required": [
+														"href"
+													],
+													"type": "object"
+												}
+											]
+										},
+										"next": {
+											"oneOf": [
+												{
+													"description": "A string containing the link’s URL.",
+													"type": "string"
+												},
+												{
+													"additionalProperties": false,
+													"properties": {
+														"href": {
+															"description": "A string containing the link’s URL.",
+															"type": "string"
+														},
+														"meta": {
+															"additionalProperties": true,
+															"description": "Free-form object that may contain non-standard information.",
+															"type": "object"
+														}
+													},
+													"required": [
+														"href"
+													],
+													"type": "object"
+												}
+											]
+										},
+										"prev": {
+											"oneOf": [
+												{
+													"description": "A string containing the link’s URL.",
+													"type": "string"
+												},
+												{
+													"additionalProperties": false,
+													"properties": {
+														"href": {
+															"description": "A string containing the link’s URL.",
+															"type": "string"
+														},
+														"meta": {
+															"additionalProperties": true,
+															"description": "Free-form object that may contain non-standard information.",
+															"type": "object"
+														}
+													},
+													"required": [
+														"href"
+													],
+													"type": "object"
+												}
+											]
+										},
+										"related": {
+											"oneOf": [
+												{
+													"description": "A string containing the link’s URL.",
+													"type": "string"
+												},
+												{
+													"additionalProperties": false,
+													"properties": {
+														"href": {
+															"description": "A string containing the link’s URL.",
+															"type": "string"
+														},
+														"meta": {
+															"additionalProperties": true,
+															"description": "Free-form object that may contain non-standard information.",
+															"type": "object"
+														}
+													},
+													"required": [
+														"href"
+													],
+													"type": "object"
+												}
+											]
+										},
+										"self": {
+											"oneOf": [
+												{
+													"description": "A string containing the link’s URL.",
+													"type": "string"
+												},
+												{
+													"additionalProperties": false,
+													"properties": {
+														"href": {
+															"description": "A string containing the link’s URL.",
+															"type": "string"
+														},
+														"meta": {
+															"additionalProperties": true,
+															"description": "Free-form object that may contain non-standard information.",
+															"type": "object"
+														}
+													},
+													"required": [
+														"href"
+													],
+													"type": "object"
+												}
+											]
+										}
+									},
+									"type": "object"
+								},
+								"type": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"type",
+								"id",
+								"attributes"
+							],
+							"type": "object"
 						},
 						"type": "array"
 					},
 					"jsonapi": {
-						"$ref": "JsonApi"
+						"additionalProperties": false,
+						"properties": {
+							"version": {
+								"description": "Version of the JSON API specification this server supports.",
+								"pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$",
+								"type": "string"
+							}
+						},
+						"required": [
+							"version"
+						],
+						"type": "object"
 					},
 					"links": {
-						"$ref": "Links"
+						"additionalProperties": false,
+						"properties": {
+							"first": {
+								"oneOf": [
+									{
+										"description": "A string containing the link’s URL.",
+										"type": "string"
+									},
+									{
+										"additionalProperties": false,
+										"properties": {
+											"href": {
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											"meta": {
+												"additionalProperties": true,
+												"description": "Free-form object that may contain non-standard information.",
+												"type": "object"
+											}
+										},
+										"required": [
+											"href"
+										],
+										"type": "object"
+									}
+								]
+							},
+							"last": {
+								"oneOf": [
+									{
+										"description": "A string containing the link’s URL.",
+										"type": "string"
+									},
+									{
+										"additionalProperties": false,
+										"properties": {
+											"href": {
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											"meta": {
+												"additionalProperties": true,
+												"description": "Free-form object that may contain non-standard information.",
+												"type": "object"
+											}
+										},
+										"required": [
+											"href"
+										],
+										"type": "object"
+									}
+								]
+							},
+							"next": {
+								"oneOf": [
+									{
+										"description": "A string containing the link’s URL.",
+										"type": "string"
+									},
+									{
+										"additionalProperties": false,
+										"properties": {
+											"href": {
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											"meta": {
+												"additionalProperties": true,
+												"description": "Free-form object that may contain non-standard information.",
+												"type": "object"
+											}
+										},
+										"required": [
+											"href"
+										],
+										"type": "object"
+									}
+								]
+							},
+							"prev": {
+								"oneOf": [
+									{
+										"description": "A string containing the link’s URL.",
+										"type": "string"
+									},
+									{
+										"additionalProperties": false,
+										"properties": {
+											"href": {
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											"meta": {
+												"additionalProperties": true,
+												"description": "Free-form object that may contain non-standard information.",
+												"type": "object"
+											}
+										},
+										"required": [
+											"href"
+										],
+										"type": "object"
+									}
+								]
+							},
+							"related": {
+								"oneOf": [
+									{
+										"description": "A string containing the link’s URL.",
+										"type": "string"
+									},
+									{
+										"additionalProperties": false,
+										"properties": {
+											"href": {
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											"meta": {
+												"additionalProperties": true,
+												"description": "Free-form object that may contain non-standard information.",
+												"type": "object"
+											}
+										},
+										"required": [
+											"href"
+										],
+										"type": "object"
+									}
+								]
+							},
+							"self": {
+								"oneOf": [
+									{
+										"description": "A string containing the link’s URL.",
+										"type": "string"
+									},
+									{
+										"additionalProperties": false,
+										"properties": {
+											"href": {
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											"meta": {
+												"additionalProperties": true,
+												"description": "Free-form object that may contain non-standard information.",
+												"type": "object"
+											}
+										},
+										"required": [
+											"href"
+										],
+										"type": "object"
+									}
+								]
+							}
+						},
+						"type": "object"
 					},
 					"meta": {
 						"properties": {
@@ -8543,13 +9417,416 @@
 				"additionalProperties": false,
 				"properties": {
 					"data": {
-						"$ref": "ServiceAccount"
+						"additionalProperties": false,
+						"properties": {
+							"attributes": {
+								"additionalProperties": false,
+								"properties": {
+									"access_token_expires_at": {
+										"description": "The expiry date of the access token. Only provided when auth_type is access_token.",
+										"type": "string"
+									},
+									"access_token_ttl_seconds": {
+										"description": "The time, in seconds, that an oauth access token will be valid for. Defaults to 1hr if unset. Only provided when auth_type is oauth_client_secret or oauth_private_key_jwt.",
+										"type": "number"
+									},
+									"auth_type": {
+										"description": "The authentication strategy for the service account: * api_key - Regular Snyk API Key. * oauth_client_secret - OAuth2 client_credentials grant, which returns a client secret that can be used to retrieve an oauth access token. * oauth_private_key_jwt - OAuth2 client_credentials grant, using private_key_jwt client_assertion as laid out in OIDC Connect Core 1.0, section 9. * access_token - Access tokens are long-lived, can be used more than once for increased flexibility, and have expiries for enhanced security.",
+										"enum": [
+											"api_key",
+											"oauth_client_secret",
+											"oauth_private_key_jwt",
+											"access_token"
+										],
+										"type": "string"
+									},
+									"client_id": {
+										"description": "The service account's attached client-id. Used to request an access-token. Only provided when auth_type is oauth_client_secret or oauth_private_key_jwt.",
+										"type": "string"
+									},
+									"created_at": {
+										"description": "The time at which the service account was created.",
+										"type": "string"
+									},
+									"jwks_url": {
+										"description": "A JWKs URL used to verify signed JWT requests against. Must be https. Only provided when auth_type is oauth_private_key_jwt.",
+										"type": "string"
+									},
+									"level": {
+										"description": "The level of access for the service account: * Group - the service account was created at the Group level. * Org - the service account was created at the Org level.",
+										"enum": [
+											"Group",
+											"Org"
+										],
+										"type": "string"
+									},
+									"name": {
+										"description": "A human-friendly name of the service account.",
+										"type": "string"
+									},
+									"role_id": {
+										"description": "The ID of the role which the Service Account is associated with.",
+										"type": "string"
+									}
+								},
+								"required": [
+									"name",
+									"auth_type",
+									"role_id"
+								],
+								"type": "object"
+							},
+							"id": {
+								"type": "string"
+							},
+							"links": {
+								"additionalProperties": false,
+								"properties": {
+									"first": {
+										"oneOf": [
+											{
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											{
+												"additionalProperties": false,
+												"properties": {
+													"href": {
+														"description": "A string containing the link’s URL.",
+														"type": "string"
+													},
+													"meta": {
+														"additionalProperties": true,
+														"description": "Free-form object that may contain non-standard information.",
+														"type": "object"
+													}
+												},
+												"required": [
+													"href"
+												],
+												"type": "object"
+											}
+										]
+									},
+									"last": {
+										"oneOf": [
+											{
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											{
+												"additionalProperties": false,
+												"properties": {
+													"href": {
+														"description": "A string containing the link’s URL.",
+														"type": "string"
+													},
+													"meta": {
+														"additionalProperties": true,
+														"description": "Free-form object that may contain non-standard information.",
+														"type": "object"
+													}
+												},
+												"required": [
+													"href"
+												],
+												"type": "object"
+											}
+										]
+									},
+									"next": {
+										"oneOf": [
+											{
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											{
+												"additionalProperties": false,
+												"properties": {
+													"href": {
+														"description": "A string containing the link’s URL.",
+														"type": "string"
+													},
+													"meta": {
+														"additionalProperties": true,
+														"description": "Free-form object that may contain non-standard information.",
+														"type": "object"
+													}
+												},
+												"required": [
+													"href"
+												],
+												"type": "object"
+											}
+										]
+									},
+									"prev": {
+										"oneOf": [
+											{
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											{
+												"additionalProperties": false,
+												"properties": {
+													"href": {
+														"description": "A string containing the link’s URL.",
+														"type": "string"
+													},
+													"meta": {
+														"additionalProperties": true,
+														"description": "Free-form object that may contain non-standard information.",
+														"type": "object"
+													}
+												},
+												"required": [
+													"href"
+												],
+												"type": "object"
+											}
+										]
+									},
+									"related": {
+										"oneOf": [
+											{
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											{
+												"additionalProperties": false,
+												"properties": {
+													"href": {
+														"description": "A string containing the link’s URL.",
+														"type": "string"
+													},
+													"meta": {
+														"additionalProperties": true,
+														"description": "Free-form object that may contain non-standard information.",
+														"type": "object"
+													}
+												},
+												"required": [
+													"href"
+												],
+												"type": "object"
+											}
+										]
+									},
+									"self": {
+										"oneOf": [
+											{
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											{
+												"additionalProperties": false,
+												"properties": {
+													"href": {
+														"description": "A string containing the link’s URL.",
+														"type": "string"
+													},
+													"meta": {
+														"additionalProperties": true,
+														"description": "Free-form object that may contain non-standard information.",
+														"type": "object"
+													}
+												},
+												"required": [
+													"href"
+												],
+												"type": "object"
+											}
+										]
+									}
+								},
+								"type": "object"
+							},
+							"type": {
+								"type": "string"
+							}
+						},
+						"required": [
+							"type",
+							"id",
+							"attributes"
+						],
+						"type": "object"
 					},
 					"jsonapi": {
-						"$ref": "JsonApi"
+						"additionalProperties": false,
+						"properties": {
+							"version": {
+								"description": "Version of the JSON API specification this server supports.",
+								"pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$",
+								"type": "string"
+							}
+						},
+						"required": [
+							"version"
+						],
+						"type": "object"
 					},
 					"links": {
-						"$ref": "Links"
+						"additionalProperties": false,
+						"properties": {
+							"first": {
+								"oneOf": [
+									{
+										"description": "A string containing the link’s URL.",
+										"type": "string"
+									},
+									{
+										"additionalProperties": false,
+										"properties": {
+											"href": {
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											"meta": {
+												"additionalProperties": true,
+												"description": "Free-form object that may contain non-standard information.",
+												"type": "object"
+											}
+										},
+										"required": [
+											"href"
+										],
+										"type": "object"
+									}
+								]
+							},
+							"last": {
+								"oneOf": [
+									{
+										"description": "A string containing the link’s URL.",
+										"type": "string"
+									},
+									{
+										"additionalProperties": false,
+										"properties": {
+											"href": {
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											"meta": {
+												"additionalProperties": true,
+												"description": "Free-form object that may contain non-standard information.",
+												"type": "object"
+											}
+										},
+										"required": [
+											"href"
+										],
+										"type": "object"
+									}
+								]
+							},
+							"next": {
+								"oneOf": [
+									{
+										"description": "A string containing the link’s URL.",
+										"type": "string"
+									},
+									{
+										"additionalProperties": false,
+										"properties": {
+											"href": {
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											"meta": {
+												"additionalProperties": true,
+												"description": "Free-form object that may contain non-standard information.",
+												"type": "object"
+											}
+										},
+										"required": [
+											"href"
+										],
+										"type": "object"
+									}
+								]
+							},
+							"prev": {
+								"oneOf": [
+									{
+										"description": "A string containing the link’s URL.",
+										"type": "string"
+									},
+									{
+										"additionalProperties": false,
+										"properties": {
+											"href": {
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											"meta": {
+												"additionalProperties": true,
+												"description": "Free-form object that may contain non-standard information.",
+												"type": "object"
+											}
+										},
+										"required": [
+											"href"
+										],
+										"type": "object"
+									}
+								]
+							},
+							"related": {
+								"oneOf": [
+									{
+										"description": "A string containing the link’s URL.",
+										"type": "string"
+									},
+									{
+										"additionalProperties": false,
+										"properties": {
+											"href": {
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											"meta": {
+												"additionalProperties": true,
+												"description": "Free-form object that may contain non-standard information.",
+												"type": "object"
+											}
+										},
+										"required": [
+											"href"
+										],
+										"type": "object"
+									}
+								]
+							},
+							"self": {
+								"oneOf": [
+									{
+										"description": "A string containing the link’s URL.",
+										"type": "string"
+									},
+									{
+										"additionalProperties": false,
+										"properties": {
+											"href": {
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											"meta": {
+												"additionalProperties": true,
+												"description": "Free-form object that may contain non-standard information.",
+												"type": "object"
+											}
+										},
+										"required": [
+											"href"
+										],
+										"type": "object"
+									}
+								]
+							}
+						},
+						"type": "object"
 					}
 				},
 				"required": [
@@ -9358,7 +10635,7 @@
 			"tag": "Import Projects",
 			"summary": "Import targets",
 			"request": "json",
-			"response": "empty",
+			"response": "json",
 			"input": {
 				"type": "object",
 				"properties": {
@@ -9433,6 +10710,19 @@
 					"orgId",
 					"integrationId"
 				]
+			},
+			"output": {
+				"type": "object",
+				"properties": {
+					"location": {
+						"type": "string",
+						"description": "The import job URL Snyk sent in `Location` (missing only if Snyk sent none)."
+					},
+					"job_id": {
+						"type": "string",
+						"description": "The import job id from that URL: pass it to integrations.getImportJob."
+					}
+				}
 			}
 		},
 		{
@@ -9697,7 +10987,7 @@
 			"tag": "Inventory Assets",
 			"summary": "Create an asset search (asynchronous) - Org scope (Early Access)",
 			"request": "json",
-			"response": "empty",
+			"response": "json",
 			"bodyMediaType": "application/vnd.api+json",
 			"input": {
 				"type": "object",
@@ -9752,6 +11042,23 @@
 				"required": [
 					"org_id"
 				]
+			},
+			"output": {
+				"type": "object",
+				"required": [
+					"location",
+					"search_id"
+				],
+				"properties": {
+					"location": {
+						"type": "string",
+						"description": "The search results URL Snyk sent in `Location`."
+					},
+					"search_id": {
+						"type": "string",
+						"description": "The search id from that URL: pass it to listSearchResults in the same scope."
+					}
+				}
 			},
 			"apiVersion": "2026-09-09~beta"
 		},
@@ -11407,7 +12714,7 @@
 					},
 					"sourceOrgId": {
 						"type": "string",
-						"description": "The id of an organization to copy settings from. If provided, this organization must be associated with the same group. The items that will be copied are: Source control integrations (GitHub, GitLab, BitBucket) \\+ Container registries integrations (ACR, Docker Hub, ECR, GCR) \\+ Container orchestrators integrations (Kubernetes) \\+ PaaS and Serverless Integrations (Heroku, AWS Lambda) \\+ Notification integrations (Slack, Jira) \\+ Policies \\+ Ignore settings \\+ Language settings \\+ Infrastructure as Code settings \\+ Snyk Code settings The following will not be copied across: Service accounts \\+ Members \\+ Projects \\+ Notification preferences"
+						"description": "The id of an organization to copy settings from. If provided, this organization must be associated with the same group. The items that will be copied are: Source control integrations (GitHub, GitLab, BitBucket); Container registries integrations (ACR, Docker Hub, ECR, GCR); Container orchestrators integrations (Kubernetes); PaaS and Serverless Integrations (Heroku, AWS Lambda); Notification integrations (Slack, Jira); Policies; Ignore settings; Language settings; Infrastructure as Code settings; Snyk Code settings The following will not be copied across: Service accounts; Members; Projects; Notification preferences"
 					}
 				},
 				"required": [
@@ -16193,13 +17500,416 @@
 				"additionalProperties": false,
 				"properties": {
 					"data": {
-						"$ref": "ServiceAccount"
+						"additionalProperties": false,
+						"properties": {
+							"attributes": {
+								"additionalProperties": false,
+								"properties": {
+									"access_token_expires_at": {
+										"description": "The expiry date of the access token. Only provided when auth_type is access_token.",
+										"type": "string"
+									},
+									"access_token_ttl_seconds": {
+										"description": "The time, in seconds, that an oauth access token will be valid for. Defaults to 1hr if unset. Only provided when auth_type is oauth_client_secret or oauth_private_key_jwt.",
+										"type": "number"
+									},
+									"auth_type": {
+										"description": "The authentication strategy for the service account: * api_key - Regular Snyk API Key. * oauth_client_secret - OAuth2 client_credentials grant, which returns a client secret that can be used to retrieve an oauth access token. * oauth_private_key_jwt - OAuth2 client_credentials grant, using private_key_jwt client_assertion as laid out in OIDC Connect Core 1.0, section 9. * access_token - Access tokens are long-lived, can be used more than once for increased flexibility, and have expiries for enhanced security.",
+										"enum": [
+											"api_key",
+											"oauth_client_secret",
+											"oauth_private_key_jwt",
+											"access_token"
+										],
+										"type": "string"
+									},
+									"client_id": {
+										"description": "The service account's attached client-id. Used to request an access-token. Only provided when auth_type is oauth_client_secret or oauth_private_key_jwt.",
+										"type": "string"
+									},
+									"created_at": {
+										"description": "The time at which the service account was created.",
+										"type": "string"
+									},
+									"jwks_url": {
+										"description": "A JWKs URL used to verify signed JWT requests against. Must be https. Only provided when auth_type is oauth_private_key_jwt.",
+										"type": "string"
+									},
+									"level": {
+										"description": "The level of access for the service account: * Group - the service account was created at the Group level. * Org - the service account was created at the Org level.",
+										"enum": [
+											"Group",
+											"Org"
+										],
+										"type": "string"
+									},
+									"name": {
+										"description": "A human-friendly name of the service account.",
+										"type": "string"
+									},
+									"role_id": {
+										"description": "The ID of the role which the Service Account is associated with.",
+										"type": "string"
+									}
+								},
+								"required": [
+									"name",
+									"auth_type",
+									"role_id"
+								],
+								"type": "object"
+							},
+							"id": {
+								"type": "string"
+							},
+							"links": {
+								"additionalProperties": false,
+								"properties": {
+									"first": {
+										"oneOf": [
+											{
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											{
+												"additionalProperties": false,
+												"properties": {
+													"href": {
+														"description": "A string containing the link’s URL.",
+														"type": "string"
+													},
+													"meta": {
+														"additionalProperties": true,
+														"description": "Free-form object that may contain non-standard information.",
+														"type": "object"
+													}
+												},
+												"required": [
+													"href"
+												],
+												"type": "object"
+											}
+										]
+									},
+									"last": {
+										"oneOf": [
+											{
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											{
+												"additionalProperties": false,
+												"properties": {
+													"href": {
+														"description": "A string containing the link’s URL.",
+														"type": "string"
+													},
+													"meta": {
+														"additionalProperties": true,
+														"description": "Free-form object that may contain non-standard information.",
+														"type": "object"
+													}
+												},
+												"required": [
+													"href"
+												],
+												"type": "object"
+											}
+										]
+									},
+									"next": {
+										"oneOf": [
+											{
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											{
+												"additionalProperties": false,
+												"properties": {
+													"href": {
+														"description": "A string containing the link’s URL.",
+														"type": "string"
+													},
+													"meta": {
+														"additionalProperties": true,
+														"description": "Free-form object that may contain non-standard information.",
+														"type": "object"
+													}
+												},
+												"required": [
+													"href"
+												],
+												"type": "object"
+											}
+										]
+									},
+									"prev": {
+										"oneOf": [
+											{
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											{
+												"additionalProperties": false,
+												"properties": {
+													"href": {
+														"description": "A string containing the link’s URL.",
+														"type": "string"
+													},
+													"meta": {
+														"additionalProperties": true,
+														"description": "Free-form object that may contain non-standard information.",
+														"type": "object"
+													}
+												},
+												"required": [
+													"href"
+												],
+												"type": "object"
+											}
+										]
+									},
+									"related": {
+										"oneOf": [
+											{
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											{
+												"additionalProperties": false,
+												"properties": {
+													"href": {
+														"description": "A string containing the link’s URL.",
+														"type": "string"
+													},
+													"meta": {
+														"additionalProperties": true,
+														"description": "Free-form object that may contain non-standard information.",
+														"type": "object"
+													}
+												},
+												"required": [
+													"href"
+												],
+												"type": "object"
+											}
+										]
+									},
+									"self": {
+										"oneOf": [
+											{
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											{
+												"additionalProperties": false,
+												"properties": {
+													"href": {
+														"description": "A string containing the link’s URL.",
+														"type": "string"
+													},
+													"meta": {
+														"additionalProperties": true,
+														"description": "Free-form object that may contain non-standard information.",
+														"type": "object"
+													}
+												},
+												"required": [
+													"href"
+												],
+												"type": "object"
+											}
+										]
+									}
+								},
+								"type": "object"
+							},
+							"type": {
+								"type": "string"
+							}
+						},
+						"required": [
+							"type",
+							"id",
+							"attributes"
+						],
+						"type": "object"
 					},
 					"jsonapi": {
-						"$ref": "JsonApi"
+						"additionalProperties": false,
+						"properties": {
+							"version": {
+								"description": "Version of the JSON API specification this server supports.",
+								"pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$",
+								"type": "string"
+							}
+						},
+						"required": [
+							"version"
+						],
+						"type": "object"
 					},
 					"links": {
-						"$ref": "Links"
+						"additionalProperties": false,
+						"properties": {
+							"first": {
+								"oneOf": [
+									{
+										"description": "A string containing the link’s URL.",
+										"type": "string"
+									},
+									{
+										"additionalProperties": false,
+										"properties": {
+											"href": {
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											"meta": {
+												"additionalProperties": true,
+												"description": "Free-form object that may contain non-standard information.",
+												"type": "object"
+											}
+										},
+										"required": [
+											"href"
+										],
+										"type": "object"
+									}
+								]
+							},
+							"last": {
+								"oneOf": [
+									{
+										"description": "A string containing the link’s URL.",
+										"type": "string"
+									},
+									{
+										"additionalProperties": false,
+										"properties": {
+											"href": {
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											"meta": {
+												"additionalProperties": true,
+												"description": "Free-form object that may contain non-standard information.",
+												"type": "object"
+											}
+										},
+										"required": [
+											"href"
+										],
+										"type": "object"
+									}
+								]
+							},
+							"next": {
+								"oneOf": [
+									{
+										"description": "A string containing the link’s URL.",
+										"type": "string"
+									},
+									{
+										"additionalProperties": false,
+										"properties": {
+											"href": {
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											"meta": {
+												"additionalProperties": true,
+												"description": "Free-form object that may contain non-standard information.",
+												"type": "object"
+											}
+										},
+										"required": [
+											"href"
+										],
+										"type": "object"
+									}
+								]
+							},
+							"prev": {
+								"oneOf": [
+									{
+										"description": "A string containing the link’s URL.",
+										"type": "string"
+									},
+									{
+										"additionalProperties": false,
+										"properties": {
+											"href": {
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											"meta": {
+												"additionalProperties": true,
+												"description": "Free-form object that may contain non-standard information.",
+												"type": "object"
+											}
+										},
+										"required": [
+											"href"
+										],
+										"type": "object"
+									}
+								]
+							},
+							"related": {
+								"oneOf": [
+									{
+										"description": "A string containing the link’s URL.",
+										"type": "string"
+									},
+									{
+										"additionalProperties": false,
+										"properties": {
+											"href": {
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											"meta": {
+												"additionalProperties": true,
+												"description": "Free-form object that may contain non-standard information.",
+												"type": "object"
+											}
+										},
+										"required": [
+											"href"
+										],
+										"type": "object"
+									}
+								]
+							},
+							"self": {
+								"oneOf": [
+									{
+										"description": "A string containing the link’s URL.",
+										"type": "string"
+									},
+									{
+										"additionalProperties": false,
+										"properties": {
+											"href": {
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											"meta": {
+												"additionalProperties": true,
+												"description": "Free-form object that may contain non-standard information.",
+												"type": "object"
+											}
+										},
+										"required": [
+											"href"
+										],
+										"type": "object"
+									}
+								]
+							}
+						},
+						"type": "object"
 					}
 				},
 				"required": [
@@ -16255,15 +17965,418 @@
 				"properties": {
 					"data": {
 						"items": {
-							"$ref": "ServiceAccount"
+							"additionalProperties": false,
+							"properties": {
+								"attributes": {
+									"additionalProperties": false,
+									"properties": {
+										"access_token_expires_at": {
+											"description": "The expiry date of the access token. Only provided when auth_type is access_token.",
+											"type": "string"
+										},
+										"access_token_ttl_seconds": {
+											"description": "The time, in seconds, that an oauth access token will be valid for. Defaults to 1hr if unset. Only provided when auth_type is oauth_client_secret or oauth_private_key_jwt.",
+											"type": "number"
+										},
+										"auth_type": {
+											"description": "The authentication strategy for the service account: * api_key - Regular Snyk API Key. * oauth_client_secret - OAuth2 client_credentials grant, which returns a client secret that can be used to retrieve an oauth access token. * oauth_private_key_jwt - OAuth2 client_credentials grant, using private_key_jwt client_assertion as laid out in OIDC Connect Core 1.0, section 9. * access_token - Access tokens are long-lived, can be used more than once for increased flexibility, and have expiries for enhanced security.",
+											"enum": [
+												"api_key",
+												"oauth_client_secret",
+												"oauth_private_key_jwt",
+												"access_token"
+											],
+											"type": "string"
+										},
+										"client_id": {
+											"description": "The service account's attached client-id. Used to request an access-token. Only provided when auth_type is oauth_client_secret or oauth_private_key_jwt.",
+											"type": "string"
+										},
+										"created_at": {
+											"description": "The time at which the service account was created.",
+											"type": "string"
+										},
+										"jwks_url": {
+											"description": "A JWKs URL used to verify signed JWT requests against. Must be https. Only provided when auth_type is oauth_private_key_jwt.",
+											"type": "string"
+										},
+										"level": {
+											"description": "The level of access for the service account: * Group - the service account was created at the Group level. * Org - the service account was created at the Org level.",
+											"enum": [
+												"Group",
+												"Org"
+											],
+											"type": "string"
+										},
+										"name": {
+											"description": "A human-friendly name of the service account.",
+											"type": "string"
+										},
+										"role_id": {
+											"description": "The ID of the role which the Service Account is associated with.",
+											"type": "string"
+										}
+									},
+									"required": [
+										"name",
+										"auth_type",
+										"role_id"
+									],
+									"type": "object"
+								},
+								"id": {
+									"type": "string"
+								},
+								"links": {
+									"additionalProperties": false,
+									"properties": {
+										"first": {
+											"oneOf": [
+												{
+													"description": "A string containing the link’s URL.",
+													"type": "string"
+												},
+												{
+													"additionalProperties": false,
+													"properties": {
+														"href": {
+															"description": "A string containing the link’s URL.",
+															"type": "string"
+														},
+														"meta": {
+															"additionalProperties": true,
+															"description": "Free-form object that may contain non-standard information.",
+															"type": "object"
+														}
+													},
+													"required": [
+														"href"
+													],
+													"type": "object"
+												}
+											]
+										},
+										"last": {
+											"oneOf": [
+												{
+													"description": "A string containing the link’s URL.",
+													"type": "string"
+												},
+												{
+													"additionalProperties": false,
+													"properties": {
+														"href": {
+															"description": "A string containing the link’s URL.",
+															"type": "string"
+														},
+														"meta": {
+															"additionalProperties": true,
+															"description": "Free-form object that may contain non-standard information.",
+															"type": "object"
+														}
+													},
+													"required": [
+														"href"
+													],
+													"type": "object"
+												}
+											]
+										},
+										"next": {
+											"oneOf": [
+												{
+													"description": "A string containing the link’s URL.",
+													"type": "string"
+												},
+												{
+													"additionalProperties": false,
+													"properties": {
+														"href": {
+															"description": "A string containing the link’s URL.",
+															"type": "string"
+														},
+														"meta": {
+															"additionalProperties": true,
+															"description": "Free-form object that may contain non-standard information.",
+															"type": "object"
+														}
+													},
+													"required": [
+														"href"
+													],
+													"type": "object"
+												}
+											]
+										},
+										"prev": {
+											"oneOf": [
+												{
+													"description": "A string containing the link’s URL.",
+													"type": "string"
+												},
+												{
+													"additionalProperties": false,
+													"properties": {
+														"href": {
+															"description": "A string containing the link’s URL.",
+															"type": "string"
+														},
+														"meta": {
+															"additionalProperties": true,
+															"description": "Free-form object that may contain non-standard information.",
+															"type": "object"
+														}
+													},
+													"required": [
+														"href"
+													],
+													"type": "object"
+												}
+											]
+										},
+										"related": {
+											"oneOf": [
+												{
+													"description": "A string containing the link’s URL.",
+													"type": "string"
+												},
+												{
+													"additionalProperties": false,
+													"properties": {
+														"href": {
+															"description": "A string containing the link’s URL.",
+															"type": "string"
+														},
+														"meta": {
+															"additionalProperties": true,
+															"description": "Free-form object that may contain non-standard information.",
+															"type": "object"
+														}
+													},
+													"required": [
+														"href"
+													],
+													"type": "object"
+												}
+											]
+										},
+										"self": {
+											"oneOf": [
+												{
+													"description": "A string containing the link’s URL.",
+													"type": "string"
+												},
+												{
+													"additionalProperties": false,
+													"properties": {
+														"href": {
+															"description": "A string containing the link’s URL.",
+															"type": "string"
+														},
+														"meta": {
+															"additionalProperties": true,
+															"description": "Free-form object that may contain non-standard information.",
+															"type": "object"
+														}
+													},
+													"required": [
+														"href"
+													],
+													"type": "object"
+												}
+											]
+										}
+									},
+									"type": "object"
+								},
+								"type": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"type",
+								"id",
+								"attributes"
+							],
+							"type": "object"
 						},
 						"type": "array"
 					},
 					"jsonapi": {
-						"$ref": "JsonApi"
+						"additionalProperties": false,
+						"properties": {
+							"version": {
+								"description": "Version of the JSON API specification this server supports.",
+								"pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$",
+								"type": "string"
+							}
+						},
+						"required": [
+							"version"
+						],
+						"type": "object"
 					},
 					"links": {
-						"$ref": "Links"
+						"additionalProperties": false,
+						"properties": {
+							"first": {
+								"oneOf": [
+									{
+										"description": "A string containing the link’s URL.",
+										"type": "string"
+									},
+									{
+										"additionalProperties": false,
+										"properties": {
+											"href": {
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											"meta": {
+												"additionalProperties": true,
+												"description": "Free-form object that may contain non-standard information.",
+												"type": "object"
+											}
+										},
+										"required": [
+											"href"
+										],
+										"type": "object"
+									}
+								]
+							},
+							"last": {
+								"oneOf": [
+									{
+										"description": "A string containing the link’s URL.",
+										"type": "string"
+									},
+									{
+										"additionalProperties": false,
+										"properties": {
+											"href": {
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											"meta": {
+												"additionalProperties": true,
+												"description": "Free-form object that may contain non-standard information.",
+												"type": "object"
+											}
+										},
+										"required": [
+											"href"
+										],
+										"type": "object"
+									}
+								]
+							},
+							"next": {
+								"oneOf": [
+									{
+										"description": "A string containing the link’s URL.",
+										"type": "string"
+									},
+									{
+										"additionalProperties": false,
+										"properties": {
+											"href": {
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											"meta": {
+												"additionalProperties": true,
+												"description": "Free-form object that may contain non-standard information.",
+												"type": "object"
+											}
+										},
+										"required": [
+											"href"
+										],
+										"type": "object"
+									}
+								]
+							},
+							"prev": {
+								"oneOf": [
+									{
+										"description": "A string containing the link’s URL.",
+										"type": "string"
+									},
+									{
+										"additionalProperties": false,
+										"properties": {
+											"href": {
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											"meta": {
+												"additionalProperties": true,
+												"description": "Free-form object that may contain non-standard information.",
+												"type": "object"
+											}
+										},
+										"required": [
+											"href"
+										],
+										"type": "object"
+									}
+								]
+							},
+							"related": {
+								"oneOf": [
+									{
+										"description": "A string containing the link’s URL.",
+										"type": "string"
+									},
+									{
+										"additionalProperties": false,
+										"properties": {
+											"href": {
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											"meta": {
+												"additionalProperties": true,
+												"description": "Free-form object that may contain non-standard information.",
+												"type": "object"
+											}
+										},
+										"required": [
+											"href"
+										],
+										"type": "object"
+									}
+								]
+							},
+							"self": {
+								"oneOf": [
+									{
+										"description": "A string containing the link’s URL.",
+										"type": "string"
+									},
+									{
+										"additionalProperties": false,
+										"properties": {
+											"href": {
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											"meta": {
+												"additionalProperties": true,
+												"description": "Free-form object that may contain non-standard information.",
+												"type": "object"
+											}
+										},
+										"required": [
+											"href"
+										],
+										"type": "object"
+									}
+								]
+							}
+						},
+						"type": "object"
 					}
 				},
 				"required": [
@@ -16434,13 +18547,416 @@
 				"additionalProperties": false,
 				"properties": {
 					"data": {
-						"$ref": "ServiceAccount"
+						"additionalProperties": false,
+						"properties": {
+							"attributes": {
+								"additionalProperties": false,
+								"properties": {
+									"access_token_expires_at": {
+										"description": "The expiry date of the access token. Only provided when auth_type is access_token.",
+										"type": "string"
+									},
+									"access_token_ttl_seconds": {
+										"description": "The time, in seconds, that an oauth access token will be valid for. Defaults to 1hr if unset. Only provided when auth_type is oauth_client_secret or oauth_private_key_jwt.",
+										"type": "number"
+									},
+									"auth_type": {
+										"description": "The authentication strategy for the service account: * api_key - Regular Snyk API Key. * oauth_client_secret - OAuth2 client_credentials grant, which returns a client secret that can be used to retrieve an oauth access token. * oauth_private_key_jwt - OAuth2 client_credentials grant, using private_key_jwt client_assertion as laid out in OIDC Connect Core 1.0, section 9. * access_token - Access tokens are long-lived, can be used more than once for increased flexibility, and have expiries for enhanced security.",
+										"enum": [
+											"api_key",
+											"oauth_client_secret",
+											"oauth_private_key_jwt",
+											"access_token"
+										],
+										"type": "string"
+									},
+									"client_id": {
+										"description": "The service account's attached client-id. Used to request an access-token. Only provided when auth_type is oauth_client_secret or oauth_private_key_jwt.",
+										"type": "string"
+									},
+									"created_at": {
+										"description": "The time at which the service account was created.",
+										"type": "string"
+									},
+									"jwks_url": {
+										"description": "A JWKs URL used to verify signed JWT requests against. Must be https. Only provided when auth_type is oauth_private_key_jwt.",
+										"type": "string"
+									},
+									"level": {
+										"description": "The level of access for the service account: * Group - the service account was created at the Group level. * Org - the service account was created at the Org level.",
+										"enum": [
+											"Group",
+											"Org"
+										],
+										"type": "string"
+									},
+									"name": {
+										"description": "A human-friendly name of the service account.",
+										"type": "string"
+									},
+									"role_id": {
+										"description": "The ID of the role which the Service Account is associated with.",
+										"type": "string"
+									}
+								},
+								"required": [
+									"name",
+									"auth_type",
+									"role_id"
+								],
+								"type": "object"
+							},
+							"id": {
+								"type": "string"
+							},
+							"links": {
+								"additionalProperties": false,
+								"properties": {
+									"first": {
+										"oneOf": [
+											{
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											{
+												"additionalProperties": false,
+												"properties": {
+													"href": {
+														"description": "A string containing the link’s URL.",
+														"type": "string"
+													},
+													"meta": {
+														"additionalProperties": true,
+														"description": "Free-form object that may contain non-standard information.",
+														"type": "object"
+													}
+												},
+												"required": [
+													"href"
+												],
+												"type": "object"
+											}
+										]
+									},
+									"last": {
+										"oneOf": [
+											{
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											{
+												"additionalProperties": false,
+												"properties": {
+													"href": {
+														"description": "A string containing the link’s URL.",
+														"type": "string"
+													},
+													"meta": {
+														"additionalProperties": true,
+														"description": "Free-form object that may contain non-standard information.",
+														"type": "object"
+													}
+												},
+												"required": [
+													"href"
+												],
+												"type": "object"
+											}
+										]
+									},
+									"next": {
+										"oneOf": [
+											{
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											{
+												"additionalProperties": false,
+												"properties": {
+													"href": {
+														"description": "A string containing the link’s URL.",
+														"type": "string"
+													},
+													"meta": {
+														"additionalProperties": true,
+														"description": "Free-form object that may contain non-standard information.",
+														"type": "object"
+													}
+												},
+												"required": [
+													"href"
+												],
+												"type": "object"
+											}
+										]
+									},
+									"prev": {
+										"oneOf": [
+											{
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											{
+												"additionalProperties": false,
+												"properties": {
+													"href": {
+														"description": "A string containing the link’s URL.",
+														"type": "string"
+													},
+													"meta": {
+														"additionalProperties": true,
+														"description": "Free-form object that may contain non-standard information.",
+														"type": "object"
+													}
+												},
+												"required": [
+													"href"
+												],
+												"type": "object"
+											}
+										]
+									},
+									"related": {
+										"oneOf": [
+											{
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											{
+												"additionalProperties": false,
+												"properties": {
+													"href": {
+														"description": "A string containing the link’s URL.",
+														"type": "string"
+													},
+													"meta": {
+														"additionalProperties": true,
+														"description": "Free-form object that may contain non-standard information.",
+														"type": "object"
+													}
+												},
+												"required": [
+													"href"
+												],
+												"type": "object"
+											}
+										]
+									},
+									"self": {
+										"oneOf": [
+											{
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											{
+												"additionalProperties": false,
+												"properties": {
+													"href": {
+														"description": "A string containing the link’s URL.",
+														"type": "string"
+													},
+													"meta": {
+														"additionalProperties": true,
+														"description": "Free-form object that may contain non-standard information.",
+														"type": "object"
+													}
+												},
+												"required": [
+													"href"
+												],
+												"type": "object"
+											}
+										]
+									}
+								},
+								"type": "object"
+							},
+							"type": {
+								"type": "string"
+							}
+						},
+						"required": [
+							"type",
+							"id",
+							"attributes"
+						],
+						"type": "object"
 					},
 					"jsonapi": {
-						"$ref": "JsonApi"
+						"additionalProperties": false,
+						"properties": {
+							"version": {
+								"description": "Version of the JSON API specification this server supports.",
+								"pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$",
+								"type": "string"
+							}
+						},
+						"required": [
+							"version"
+						],
+						"type": "object"
 					},
 					"links": {
-						"$ref": "Links"
+						"additionalProperties": false,
+						"properties": {
+							"first": {
+								"oneOf": [
+									{
+										"description": "A string containing the link’s URL.",
+										"type": "string"
+									},
+									{
+										"additionalProperties": false,
+										"properties": {
+											"href": {
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											"meta": {
+												"additionalProperties": true,
+												"description": "Free-form object that may contain non-standard information.",
+												"type": "object"
+											}
+										},
+										"required": [
+											"href"
+										],
+										"type": "object"
+									}
+								]
+							},
+							"last": {
+								"oneOf": [
+									{
+										"description": "A string containing the link’s URL.",
+										"type": "string"
+									},
+									{
+										"additionalProperties": false,
+										"properties": {
+											"href": {
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											"meta": {
+												"additionalProperties": true,
+												"description": "Free-form object that may contain non-standard information.",
+												"type": "object"
+											}
+										},
+										"required": [
+											"href"
+										],
+										"type": "object"
+									}
+								]
+							},
+							"next": {
+								"oneOf": [
+									{
+										"description": "A string containing the link’s URL.",
+										"type": "string"
+									},
+									{
+										"additionalProperties": false,
+										"properties": {
+											"href": {
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											"meta": {
+												"additionalProperties": true,
+												"description": "Free-form object that may contain non-standard information.",
+												"type": "object"
+											}
+										},
+										"required": [
+											"href"
+										],
+										"type": "object"
+									}
+								]
+							},
+							"prev": {
+								"oneOf": [
+									{
+										"description": "A string containing the link’s URL.",
+										"type": "string"
+									},
+									{
+										"additionalProperties": false,
+										"properties": {
+											"href": {
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											"meta": {
+												"additionalProperties": true,
+												"description": "Free-form object that may contain non-standard information.",
+												"type": "object"
+											}
+										},
+										"required": [
+											"href"
+										],
+										"type": "object"
+									}
+								]
+							},
+							"related": {
+								"oneOf": [
+									{
+										"description": "A string containing the link’s URL.",
+										"type": "string"
+									},
+									{
+										"additionalProperties": false,
+										"properties": {
+											"href": {
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											"meta": {
+												"additionalProperties": true,
+												"description": "Free-form object that may contain non-standard information.",
+												"type": "object"
+											}
+										},
+										"required": [
+											"href"
+										],
+										"type": "object"
+									}
+								]
+							},
+							"self": {
+								"oneOf": [
+									{
+										"description": "A string containing the link’s URL.",
+										"type": "string"
+									},
+									{
+										"additionalProperties": false,
+										"properties": {
+											"href": {
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											"meta": {
+												"additionalProperties": true,
+												"description": "Free-form object that may contain non-standard information.",
+												"type": "object"
+											}
+										},
+										"required": [
+											"href"
+										],
+										"type": "object"
+									}
+								]
+							}
+						},
+						"type": "object"
 					}
 				},
 				"required": [
@@ -17609,11 +20125,6 @@
 						"description": "Return the page of results immediately after this cursor",
 						"x-corsair-in": "query"
 					},
-					"ending_before": {
-						"type": "string",
-						"description": "Return the page of results immediately before this cursor",
-						"x-corsair-in": "query"
-					},
 					"limit": {
 						"default": 1000,
 						"maximum": 1000,
@@ -18365,7 +20876,702 @@
 				]
 			},
 			"output": {
-				"$ref": "GetBrokerConnectionResponse"
+				"additionalProperties": false,
+				"properties": {
+					"data": {
+						"additionalProperties": false,
+						"properties": {
+							"attributes": {
+								"allOf": [
+									{
+										"properties": {
+											"deployment_id": {
+												"description": "Associated Deployment ID",
+												"type": "string"
+											},
+											"identifier": {
+												"description": "Broker identifier",
+												"type": "string"
+											},
+											"name": {
+												"description": "Associated name",
+												"type": "string"
+											},
+											"secrets": {
+												"properties": {
+													"primary": {
+														"additionalProperties": false,
+														"properties": {
+															"expires_at": {
+																"type": "string"
+															}
+														},
+														"required": [
+															"expires_at"
+														],
+														"type": "object"
+													},
+													"secondary": {
+														"additionalProperties": false,
+														"properties": {
+															"expires_at": {
+																"type": "string"
+															}
+														},
+														"required": [
+															"expires_at"
+														],
+														"type": "object"
+													}
+												},
+												"required": [
+													"primary",
+													"secondary"
+												],
+												"type": "object"
+											}
+										},
+										"required": [
+											"deployment_id",
+											"name"
+										],
+										"type": "object"
+									},
+									{
+										"allOf": [
+											{
+												"properties": {
+													"configuration": {
+														"properties": {
+															"required": {
+																"additionalProperties": {
+																	"type": "string"
+																},
+																"type": "object"
+															},
+															"type": {
+																"type": "string"
+															},
+															"validations": {
+																"items": {
+																	"type": "object"
+																},
+																"type": "array"
+															}
+														},
+														"required": [
+															"type",
+															"required"
+														],
+														"type": "object"
+													}
+												},
+												"required": [
+													"configuration"
+												],
+												"type": "object"
+											}
+										]
+									}
+								]
+							},
+							"id": {
+								"readOnly": true,
+								"type": "string"
+							},
+							"relationships": {
+								"items": {
+									"additionalProperties": true,
+									"properties": {
+										"attributes": {
+											"additionalProperties": false,
+											"properties": {
+												"context": {
+													"additionalProperties": {
+														"type": "string"
+													},
+													"type": "object"
+												}
+											},
+											"required": [
+												"context"
+											],
+											"type": "object"
+										},
+										"id": {
+											"readOnly": true,
+											"type": "string"
+										},
+										"relationships": {
+											"allOf": [
+												{
+													"additionalProperties": true,
+													"properties": {
+														"broker_connections": {
+															"items": {
+																"additionalProperties": false,
+																"properties": {
+																	"data": {
+																		"properties": {
+																			"id": {
+																				"description": "Associated item id",
+																				"type": "string"
+																			},
+																			"type": {
+																				"description": "Associated item type",
+																				"type": "string"
+																			}
+																		},
+																		"required": [
+																			"id",
+																			"type"
+																		],
+																		"type": "object"
+																	}
+																},
+																"required": [
+																	"data"
+																],
+																"type": "object"
+															},
+															"type": "array"
+														},
+														"jsonapi": {
+															"additionalProperties": false,
+															"properties": {
+																"version": {
+																	"description": "Version of the JSON API specification this server supports.",
+																	"pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$",
+																	"type": "string"
+																}
+															},
+															"required": [
+																"version"
+															],
+															"type": "object"
+														},
+														"links": {
+															"additionalProperties": false,
+															"properties": {
+																"first": {
+																	"oneOf": [
+																		{
+																			"description": "A string containing the link’s URL.",
+																			"type": "string"
+																		},
+																		{
+																			"additionalProperties": false,
+																			"properties": {
+																				"href": {
+																					"description": "A string containing the link’s URL.",
+																					"type": "string"
+																				},
+																				"meta": {
+																					"additionalProperties": true,
+																					"description": "Free-form object that may contain non-standard information.",
+																					"type": "object"
+																				}
+																			},
+																			"required": [
+																				"href"
+																			],
+																			"type": "object"
+																		}
+																	]
+																},
+																"last": {
+																	"oneOf": [
+																		{
+																			"description": "A string containing the link’s URL.",
+																			"type": "string"
+																		},
+																		{
+																			"additionalProperties": false,
+																			"properties": {
+																				"href": {
+																					"description": "A string containing the link’s URL.",
+																					"type": "string"
+																				},
+																				"meta": {
+																					"additionalProperties": true,
+																					"description": "Free-form object that may contain non-standard information.",
+																					"type": "object"
+																				}
+																			},
+																			"required": [
+																				"href"
+																			],
+																			"type": "object"
+																		}
+																	]
+																},
+																"next": {
+																	"oneOf": [
+																		{
+																			"description": "A string containing the link’s URL.",
+																			"type": "string"
+																		},
+																		{
+																			"additionalProperties": false,
+																			"properties": {
+																				"href": {
+																					"description": "A string containing the link’s URL.",
+																					"type": "string"
+																				},
+																				"meta": {
+																					"additionalProperties": true,
+																					"description": "Free-form object that may contain non-standard information.",
+																					"type": "object"
+																				}
+																			},
+																			"required": [
+																				"href"
+																			],
+																			"type": "object"
+																		}
+																	]
+																},
+																"prev": {
+																	"oneOf": [
+																		{
+																			"description": "A string containing the link’s URL.",
+																			"type": "string"
+																		},
+																		{
+																			"additionalProperties": false,
+																			"properties": {
+																				"href": {
+																					"description": "A string containing the link’s URL.",
+																					"type": "string"
+																				},
+																				"meta": {
+																					"additionalProperties": true,
+																					"description": "Free-form object that may contain non-standard information.",
+																					"type": "object"
+																				}
+																			},
+																			"required": [
+																				"href"
+																			],
+																			"type": "object"
+																		}
+																	]
+																},
+																"self": {
+																	"oneOf": [
+																		{
+																			"description": "A string containing the link’s URL.",
+																			"type": "string"
+																		},
+																		{
+																			"additionalProperties": false,
+																			"properties": {
+																				"href": {
+																					"description": "A string containing the link’s URL.",
+																					"type": "string"
+																				},
+																				"meta": {
+																					"additionalProperties": true,
+																					"description": "Free-form object that may contain non-standard information.",
+																					"type": "object"
+																				}
+																			},
+																			"required": [
+																				"href"
+																			],
+																			"type": "object"
+																		}
+																	]
+																}
+															},
+															"type": "object"
+														}
+													},
+													"required": [
+														"broker_connections"
+													],
+													"type": "object"
+												},
+												{
+													"additionalProperties": true,
+													"properties": {
+														"applied_integrations": {
+															"items": {
+																"additionalProperties": false,
+																"properties": {
+																	"data": {
+																		"properties": {
+																			"id": {
+																				"description": "Associated item id",
+																				"type": "string"
+																			},
+																			"org_id": {
+																				"description": "Associated org id",
+																				"type": "string"
+																			},
+																			"type": {
+																				"description": "Associated item type",
+																				"type": "string"
+																			}
+																		},
+																		"required": [
+																			"id",
+																			"org_id",
+																			"type"
+																		],
+																		"type": "object"
+																	}
+																},
+																"required": [
+																	"data"
+																],
+																"type": "object"
+															},
+															"type": "array"
+														},
+														"jsonapi": {
+															"additionalProperties": false,
+															"properties": {
+																"version": {
+																	"description": "Version of the JSON API specification this server supports.",
+																	"pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$",
+																	"type": "string"
+																}
+															},
+															"required": [
+																"version"
+															],
+															"type": "object"
+														},
+														"links": {
+															"additionalProperties": false,
+															"properties": {
+																"first": {
+																	"oneOf": [
+																		{
+																			"description": "A string containing the link’s URL.",
+																			"type": "string"
+																		},
+																		{
+																			"additionalProperties": false,
+																			"properties": {
+																				"href": {
+																					"description": "A string containing the link’s URL.",
+																					"type": "string"
+																				},
+																				"meta": {
+																					"additionalProperties": true,
+																					"description": "Free-form object that may contain non-standard information.",
+																					"type": "object"
+																				}
+																			},
+																			"required": [
+																				"href"
+																			],
+																			"type": "object"
+																		}
+																	]
+																},
+																"last": {
+																	"oneOf": [
+																		{
+																			"description": "A string containing the link’s URL.",
+																			"type": "string"
+																		},
+																		{
+																			"additionalProperties": false,
+																			"properties": {
+																				"href": {
+																					"description": "A string containing the link’s URL.",
+																					"type": "string"
+																				},
+																				"meta": {
+																					"additionalProperties": true,
+																					"description": "Free-form object that may contain non-standard information.",
+																					"type": "object"
+																				}
+																			},
+																			"required": [
+																				"href"
+																			],
+																			"type": "object"
+																		}
+																	]
+																},
+																"next": {
+																	"oneOf": [
+																		{
+																			"description": "A string containing the link’s URL.",
+																			"type": "string"
+																		},
+																		{
+																			"additionalProperties": false,
+																			"properties": {
+																				"href": {
+																					"description": "A string containing the link’s URL.",
+																					"type": "string"
+																				},
+																				"meta": {
+																					"additionalProperties": true,
+																					"description": "Free-form object that may contain non-standard information.",
+																					"type": "object"
+																				}
+																			},
+																			"required": [
+																				"href"
+																			],
+																			"type": "object"
+																		}
+																	]
+																},
+																"prev": {
+																	"oneOf": [
+																		{
+																			"description": "A string containing the link’s URL.",
+																			"type": "string"
+																		},
+																		{
+																			"additionalProperties": false,
+																			"properties": {
+																				"href": {
+																					"description": "A string containing the link’s URL.",
+																					"type": "string"
+																				},
+																				"meta": {
+																					"additionalProperties": true,
+																					"description": "Free-form object that may contain non-standard information.",
+																					"type": "object"
+																				}
+																			},
+																			"required": [
+																				"href"
+																			],
+																			"type": "object"
+																		}
+																	]
+																},
+																"self": {
+																	"oneOf": [
+																		{
+																			"description": "A string containing the link’s URL.",
+																			"type": "string"
+																		},
+																		{
+																			"additionalProperties": false,
+																			"properties": {
+																				"href": {
+																					"description": "A string containing the link’s URL.",
+																					"type": "string"
+																				},
+																				"meta": {
+																					"additionalProperties": true,
+																					"description": "Free-form object that may contain non-standard information.",
+																					"type": "object"
+																				}
+																			},
+																			"required": [
+																				"href"
+																			],
+																			"type": "object"
+																		}
+																	]
+																}
+															},
+															"type": "object"
+														}
+													},
+													"required": [
+														"applied_integrations"
+													],
+													"type": "object"
+												}
+											]
+										},
+										"type": {
+											"enum": [
+												"broker_context"
+											],
+											"type": "string"
+										}
+									},
+									"required": [
+										"attributes",
+										"id",
+										"type"
+									],
+									"type": "object"
+								},
+								"type": "array"
+							},
+							"type": {
+								"enum": [
+									"broker_connection"
+								],
+								"type": "string"
+							}
+						},
+						"required": [
+							"attributes",
+							"id",
+							"type"
+						],
+						"type": "object"
+					},
+					"jsonapi": {
+						"additionalProperties": false,
+						"properties": {
+							"version": {
+								"description": "Version of the JSON API specification this server supports.",
+								"pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$",
+								"type": "string"
+							}
+						},
+						"required": [
+							"version"
+						],
+						"type": "object"
+					},
+					"links": {
+						"additionalProperties": false,
+						"properties": {
+							"first": {
+								"oneOf": [
+									{
+										"description": "A string containing the link’s URL.",
+										"type": "string"
+									},
+									{
+										"additionalProperties": false,
+										"properties": {
+											"href": {
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											"meta": {
+												"additionalProperties": true,
+												"description": "Free-form object that may contain non-standard information.",
+												"type": "object"
+											}
+										},
+										"required": [
+											"href"
+										],
+										"type": "object"
+									}
+								]
+							},
+							"last": {
+								"oneOf": [
+									{
+										"description": "A string containing the link’s URL.",
+										"type": "string"
+									},
+									{
+										"additionalProperties": false,
+										"properties": {
+											"href": {
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											"meta": {
+												"additionalProperties": true,
+												"description": "Free-form object that may contain non-standard information.",
+												"type": "object"
+											}
+										},
+										"required": [
+											"href"
+										],
+										"type": "object"
+									}
+								]
+							},
+							"next": {
+								"oneOf": [
+									{
+										"description": "A string containing the link’s URL.",
+										"type": "string"
+									},
+									{
+										"additionalProperties": false,
+										"properties": {
+											"href": {
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											"meta": {
+												"additionalProperties": true,
+												"description": "Free-form object that may contain non-standard information.",
+												"type": "object"
+											}
+										},
+										"required": [
+											"href"
+										],
+										"type": "object"
+									}
+								]
+							},
+							"prev": {
+								"oneOf": [
+									{
+										"description": "A string containing the link’s URL.",
+										"type": "string"
+									},
+									{
+										"additionalProperties": false,
+										"properties": {
+											"href": {
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											"meta": {
+												"additionalProperties": true,
+												"description": "Free-form object that may contain non-standard information.",
+												"type": "object"
+											}
+										},
+										"required": [
+											"href"
+										],
+										"type": "object"
+									}
+								]
+							},
+							"self": {
+								"oneOf": [
+									{
+										"description": "A string containing the link’s URL.",
+										"type": "string"
+									},
+									{
+										"additionalProperties": false,
+										"properties": {
+											"href": {
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											"meta": {
+												"additionalProperties": true,
+												"description": "Free-form object that may contain non-standard information.",
+												"type": "object"
+											}
+										},
+										"required": [
+											"href"
+										],
+										"type": "object"
+									}
+								]
+							}
+						},
+						"type": "object"
+					}
+				},
+				"required": [
+					"data"
+				],
+				"type": "object"
 			},
 			"apiVersion": "2026-09-09"
 		},
@@ -18588,7 +21794,702 @@
 				]
 			},
 			"output": {
-				"$ref": "GetBrokerConnectionResponse"
+				"additionalProperties": false,
+				"properties": {
+					"data": {
+						"additionalProperties": false,
+						"properties": {
+							"attributes": {
+								"allOf": [
+									{
+										"properties": {
+											"deployment_id": {
+												"description": "Associated Deployment ID",
+												"type": "string"
+											},
+											"identifier": {
+												"description": "Broker identifier",
+												"type": "string"
+											},
+											"name": {
+												"description": "Associated name",
+												"type": "string"
+											},
+											"secrets": {
+												"properties": {
+													"primary": {
+														"additionalProperties": false,
+														"properties": {
+															"expires_at": {
+																"type": "string"
+															}
+														},
+														"required": [
+															"expires_at"
+														],
+														"type": "object"
+													},
+													"secondary": {
+														"additionalProperties": false,
+														"properties": {
+															"expires_at": {
+																"type": "string"
+															}
+														},
+														"required": [
+															"expires_at"
+														],
+														"type": "object"
+													}
+												},
+												"required": [
+													"primary",
+													"secondary"
+												],
+												"type": "object"
+											}
+										},
+										"required": [
+											"deployment_id",
+											"name"
+										],
+										"type": "object"
+									},
+									{
+										"allOf": [
+											{
+												"properties": {
+													"configuration": {
+														"properties": {
+															"required": {
+																"additionalProperties": {
+																	"type": "string"
+																},
+																"type": "object"
+															},
+															"type": {
+																"type": "string"
+															},
+															"validations": {
+																"items": {
+																	"type": "object"
+																},
+																"type": "array"
+															}
+														},
+														"required": [
+															"type",
+															"required"
+														],
+														"type": "object"
+													}
+												},
+												"required": [
+													"configuration"
+												],
+												"type": "object"
+											}
+										]
+									}
+								]
+							},
+							"id": {
+								"readOnly": true,
+								"type": "string"
+							},
+							"relationships": {
+								"items": {
+									"additionalProperties": true,
+									"properties": {
+										"attributes": {
+											"additionalProperties": false,
+											"properties": {
+												"context": {
+													"additionalProperties": {
+														"type": "string"
+													},
+													"type": "object"
+												}
+											},
+											"required": [
+												"context"
+											],
+											"type": "object"
+										},
+										"id": {
+											"readOnly": true,
+											"type": "string"
+										},
+										"relationships": {
+											"allOf": [
+												{
+													"additionalProperties": true,
+													"properties": {
+														"broker_connections": {
+															"items": {
+																"additionalProperties": false,
+																"properties": {
+																	"data": {
+																		"properties": {
+																			"id": {
+																				"description": "Associated item id",
+																				"type": "string"
+																			},
+																			"type": {
+																				"description": "Associated item type",
+																				"type": "string"
+																			}
+																		},
+																		"required": [
+																			"id",
+																			"type"
+																		],
+																		"type": "object"
+																	}
+																},
+																"required": [
+																	"data"
+																],
+																"type": "object"
+															},
+															"type": "array"
+														},
+														"jsonapi": {
+															"additionalProperties": false,
+															"properties": {
+																"version": {
+																	"description": "Version of the JSON API specification this server supports.",
+																	"pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$",
+																	"type": "string"
+																}
+															},
+															"required": [
+																"version"
+															],
+															"type": "object"
+														},
+														"links": {
+															"additionalProperties": false,
+															"properties": {
+																"first": {
+																	"oneOf": [
+																		{
+																			"description": "A string containing the link’s URL.",
+																			"type": "string"
+																		},
+																		{
+																			"additionalProperties": false,
+																			"properties": {
+																				"href": {
+																					"description": "A string containing the link’s URL.",
+																					"type": "string"
+																				},
+																				"meta": {
+																					"additionalProperties": true,
+																					"description": "Free-form object that may contain non-standard information.",
+																					"type": "object"
+																				}
+																			},
+																			"required": [
+																				"href"
+																			],
+																			"type": "object"
+																		}
+																	]
+																},
+																"last": {
+																	"oneOf": [
+																		{
+																			"description": "A string containing the link’s URL.",
+																			"type": "string"
+																		},
+																		{
+																			"additionalProperties": false,
+																			"properties": {
+																				"href": {
+																					"description": "A string containing the link’s URL.",
+																					"type": "string"
+																				},
+																				"meta": {
+																					"additionalProperties": true,
+																					"description": "Free-form object that may contain non-standard information.",
+																					"type": "object"
+																				}
+																			},
+																			"required": [
+																				"href"
+																			],
+																			"type": "object"
+																		}
+																	]
+																},
+																"next": {
+																	"oneOf": [
+																		{
+																			"description": "A string containing the link’s URL.",
+																			"type": "string"
+																		},
+																		{
+																			"additionalProperties": false,
+																			"properties": {
+																				"href": {
+																					"description": "A string containing the link’s URL.",
+																					"type": "string"
+																				},
+																				"meta": {
+																					"additionalProperties": true,
+																					"description": "Free-form object that may contain non-standard information.",
+																					"type": "object"
+																				}
+																			},
+																			"required": [
+																				"href"
+																			],
+																			"type": "object"
+																		}
+																	]
+																},
+																"prev": {
+																	"oneOf": [
+																		{
+																			"description": "A string containing the link’s URL.",
+																			"type": "string"
+																		},
+																		{
+																			"additionalProperties": false,
+																			"properties": {
+																				"href": {
+																					"description": "A string containing the link’s URL.",
+																					"type": "string"
+																				},
+																				"meta": {
+																					"additionalProperties": true,
+																					"description": "Free-form object that may contain non-standard information.",
+																					"type": "object"
+																				}
+																			},
+																			"required": [
+																				"href"
+																			],
+																			"type": "object"
+																		}
+																	]
+																},
+																"self": {
+																	"oneOf": [
+																		{
+																			"description": "A string containing the link’s URL.",
+																			"type": "string"
+																		},
+																		{
+																			"additionalProperties": false,
+																			"properties": {
+																				"href": {
+																					"description": "A string containing the link’s URL.",
+																					"type": "string"
+																				},
+																				"meta": {
+																					"additionalProperties": true,
+																					"description": "Free-form object that may contain non-standard information.",
+																					"type": "object"
+																				}
+																			},
+																			"required": [
+																				"href"
+																			],
+																			"type": "object"
+																		}
+																	]
+																}
+															},
+															"type": "object"
+														}
+													},
+													"required": [
+														"broker_connections"
+													],
+													"type": "object"
+												},
+												{
+													"additionalProperties": true,
+													"properties": {
+														"applied_integrations": {
+															"items": {
+																"additionalProperties": false,
+																"properties": {
+																	"data": {
+																		"properties": {
+																			"id": {
+																				"description": "Associated item id",
+																				"type": "string"
+																			},
+																			"org_id": {
+																				"description": "Associated org id",
+																				"type": "string"
+																			},
+																			"type": {
+																				"description": "Associated item type",
+																				"type": "string"
+																			}
+																		},
+																		"required": [
+																			"id",
+																			"org_id",
+																			"type"
+																		],
+																		"type": "object"
+																	}
+																},
+																"required": [
+																	"data"
+																],
+																"type": "object"
+															},
+															"type": "array"
+														},
+														"jsonapi": {
+															"additionalProperties": false,
+															"properties": {
+																"version": {
+																	"description": "Version of the JSON API specification this server supports.",
+																	"pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$",
+																	"type": "string"
+																}
+															},
+															"required": [
+																"version"
+															],
+															"type": "object"
+														},
+														"links": {
+															"additionalProperties": false,
+															"properties": {
+																"first": {
+																	"oneOf": [
+																		{
+																			"description": "A string containing the link’s URL.",
+																			"type": "string"
+																		},
+																		{
+																			"additionalProperties": false,
+																			"properties": {
+																				"href": {
+																					"description": "A string containing the link’s URL.",
+																					"type": "string"
+																				},
+																				"meta": {
+																					"additionalProperties": true,
+																					"description": "Free-form object that may contain non-standard information.",
+																					"type": "object"
+																				}
+																			},
+																			"required": [
+																				"href"
+																			],
+																			"type": "object"
+																		}
+																	]
+																},
+																"last": {
+																	"oneOf": [
+																		{
+																			"description": "A string containing the link’s URL.",
+																			"type": "string"
+																		},
+																		{
+																			"additionalProperties": false,
+																			"properties": {
+																				"href": {
+																					"description": "A string containing the link’s URL.",
+																					"type": "string"
+																				},
+																				"meta": {
+																					"additionalProperties": true,
+																					"description": "Free-form object that may contain non-standard information.",
+																					"type": "object"
+																				}
+																			},
+																			"required": [
+																				"href"
+																			],
+																			"type": "object"
+																		}
+																	]
+																},
+																"next": {
+																	"oneOf": [
+																		{
+																			"description": "A string containing the link’s URL.",
+																			"type": "string"
+																		},
+																		{
+																			"additionalProperties": false,
+																			"properties": {
+																				"href": {
+																					"description": "A string containing the link’s URL.",
+																					"type": "string"
+																				},
+																				"meta": {
+																					"additionalProperties": true,
+																					"description": "Free-form object that may contain non-standard information.",
+																					"type": "object"
+																				}
+																			},
+																			"required": [
+																				"href"
+																			],
+																			"type": "object"
+																		}
+																	]
+																},
+																"prev": {
+																	"oneOf": [
+																		{
+																			"description": "A string containing the link’s URL.",
+																			"type": "string"
+																		},
+																		{
+																			"additionalProperties": false,
+																			"properties": {
+																				"href": {
+																					"description": "A string containing the link’s URL.",
+																					"type": "string"
+																				},
+																				"meta": {
+																					"additionalProperties": true,
+																					"description": "Free-form object that may contain non-standard information.",
+																					"type": "object"
+																				}
+																			},
+																			"required": [
+																				"href"
+																			],
+																			"type": "object"
+																		}
+																	]
+																},
+																"self": {
+																	"oneOf": [
+																		{
+																			"description": "A string containing the link’s URL.",
+																			"type": "string"
+																		},
+																		{
+																			"additionalProperties": false,
+																			"properties": {
+																				"href": {
+																					"description": "A string containing the link’s URL.",
+																					"type": "string"
+																				},
+																				"meta": {
+																					"additionalProperties": true,
+																					"description": "Free-form object that may contain non-standard information.",
+																					"type": "object"
+																				}
+																			},
+																			"required": [
+																				"href"
+																			],
+																			"type": "object"
+																		}
+																	]
+																}
+															},
+															"type": "object"
+														}
+													},
+													"required": [
+														"applied_integrations"
+													],
+													"type": "object"
+												}
+											]
+										},
+										"type": {
+											"enum": [
+												"broker_context"
+											],
+											"type": "string"
+										}
+									},
+									"required": [
+										"attributes",
+										"id",
+										"type"
+									],
+									"type": "object"
+								},
+								"type": "array"
+							},
+							"type": {
+								"enum": [
+									"broker_connection"
+								],
+								"type": "string"
+							}
+						},
+						"required": [
+							"attributes",
+							"id",
+							"type"
+						],
+						"type": "object"
+					},
+					"jsonapi": {
+						"additionalProperties": false,
+						"properties": {
+							"version": {
+								"description": "Version of the JSON API specification this server supports.",
+								"pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$",
+								"type": "string"
+							}
+						},
+						"required": [
+							"version"
+						],
+						"type": "object"
+					},
+					"links": {
+						"additionalProperties": false,
+						"properties": {
+							"first": {
+								"oneOf": [
+									{
+										"description": "A string containing the link’s URL.",
+										"type": "string"
+									},
+									{
+										"additionalProperties": false,
+										"properties": {
+											"href": {
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											"meta": {
+												"additionalProperties": true,
+												"description": "Free-form object that may contain non-standard information.",
+												"type": "object"
+											}
+										},
+										"required": [
+											"href"
+										],
+										"type": "object"
+									}
+								]
+							},
+							"last": {
+								"oneOf": [
+									{
+										"description": "A string containing the link’s URL.",
+										"type": "string"
+									},
+									{
+										"additionalProperties": false,
+										"properties": {
+											"href": {
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											"meta": {
+												"additionalProperties": true,
+												"description": "Free-form object that may contain non-standard information.",
+												"type": "object"
+											}
+										},
+										"required": [
+											"href"
+										],
+										"type": "object"
+									}
+								]
+							},
+							"next": {
+								"oneOf": [
+									{
+										"description": "A string containing the link’s URL.",
+										"type": "string"
+									},
+									{
+										"additionalProperties": false,
+										"properties": {
+											"href": {
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											"meta": {
+												"additionalProperties": true,
+												"description": "Free-form object that may contain non-standard information.",
+												"type": "object"
+											}
+										},
+										"required": [
+											"href"
+										],
+										"type": "object"
+									}
+								]
+							},
+							"prev": {
+								"oneOf": [
+									{
+										"description": "A string containing the link’s URL.",
+										"type": "string"
+									},
+									{
+										"additionalProperties": false,
+										"properties": {
+											"href": {
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											"meta": {
+												"additionalProperties": true,
+												"description": "Free-form object that may contain non-standard information.",
+												"type": "object"
+											}
+										},
+										"required": [
+											"href"
+										],
+										"type": "object"
+									}
+								]
+							},
+							"self": {
+								"oneOf": [
+									{
+										"description": "A string containing the link’s URL.",
+										"type": "string"
+									},
+									{
+										"additionalProperties": false,
+										"properties": {
+											"href": {
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											"meta": {
+												"additionalProperties": true,
+												"description": "Free-form object that may contain non-standard information.",
+												"type": "object"
+											}
+										},
+										"required": [
+											"href"
+										],
+										"type": "object"
+									}
+								]
+							}
+						},
+						"type": "object"
+					}
+				},
+				"required": [
+					"data"
+				],
+				"type": "object"
 			},
 			"apiVersion": "2026-09-09"
 		},
@@ -18644,7 +22545,705 @@
 				]
 			},
 			"output": {
-				"$ref": "ListBrokerConnectionsResponse"
+				"additionalProperties": false,
+				"properties": {
+					"data": {
+						"items": {
+							"additionalProperties": false,
+							"properties": {
+								"attributes": {
+									"allOf": [
+										{
+											"properties": {
+												"deployment_id": {
+													"description": "Associated Deployment ID",
+													"type": "string"
+												},
+												"identifier": {
+													"description": "Broker identifier",
+													"type": "string"
+												},
+												"name": {
+													"description": "Associated name",
+													"type": "string"
+												},
+												"secrets": {
+													"properties": {
+														"primary": {
+															"additionalProperties": false,
+															"properties": {
+																"expires_at": {
+																	"type": "string"
+																}
+															},
+															"required": [
+																"expires_at"
+															],
+															"type": "object"
+														},
+														"secondary": {
+															"additionalProperties": false,
+															"properties": {
+																"expires_at": {
+																	"type": "string"
+																}
+															},
+															"required": [
+																"expires_at"
+															],
+															"type": "object"
+														}
+													},
+													"required": [
+														"primary",
+														"secondary"
+													],
+													"type": "object"
+												}
+											},
+											"required": [
+												"deployment_id",
+												"name"
+											],
+											"type": "object"
+										},
+										{
+											"allOf": [
+												{
+													"properties": {
+														"configuration": {
+															"properties": {
+																"required": {
+																	"additionalProperties": {
+																		"type": "string"
+																	},
+																	"type": "object"
+																},
+																"type": {
+																	"type": "string"
+																},
+																"validations": {
+																	"items": {
+																		"type": "object"
+																	},
+																	"type": "array"
+																}
+															},
+															"required": [
+																"type",
+																"required"
+															],
+															"type": "object"
+														}
+													},
+													"required": [
+														"configuration"
+													],
+													"type": "object"
+												}
+											]
+										}
+									]
+								},
+								"id": {
+									"readOnly": true,
+									"type": "string"
+								},
+								"relationships": {
+									"items": {
+										"additionalProperties": true,
+										"properties": {
+											"attributes": {
+												"additionalProperties": false,
+												"properties": {
+													"context": {
+														"additionalProperties": {
+															"type": "string"
+														},
+														"type": "object"
+													}
+												},
+												"required": [
+													"context"
+												],
+												"type": "object"
+											},
+											"id": {
+												"readOnly": true,
+												"type": "string"
+											},
+											"relationships": {
+												"allOf": [
+													{
+														"additionalProperties": true,
+														"properties": {
+															"broker_connections": {
+																"items": {
+																	"additionalProperties": false,
+																	"properties": {
+																		"data": {
+																			"properties": {
+																				"id": {
+																					"description": "Associated item id",
+																					"type": "string"
+																				},
+																				"type": {
+																					"description": "Associated item type",
+																					"type": "string"
+																				}
+																			},
+																			"required": [
+																				"id",
+																				"type"
+																			],
+																			"type": "object"
+																		}
+																	},
+																	"required": [
+																		"data"
+																	],
+																	"type": "object"
+																},
+																"type": "array"
+															},
+															"jsonapi": {
+																"additionalProperties": false,
+																"properties": {
+																	"version": {
+																		"description": "Version of the JSON API specification this server supports.",
+																		"pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$",
+																		"type": "string"
+																	}
+																},
+																"required": [
+																	"version"
+																],
+																"type": "object"
+															},
+															"links": {
+																"additionalProperties": false,
+																"properties": {
+																	"first": {
+																		"oneOf": [
+																			{
+																				"description": "A string containing the link’s URL.",
+																				"type": "string"
+																			},
+																			{
+																				"additionalProperties": false,
+																				"properties": {
+																					"href": {
+																						"description": "A string containing the link’s URL.",
+																						"type": "string"
+																					},
+																					"meta": {
+																						"additionalProperties": true,
+																						"description": "Free-form object that may contain non-standard information.",
+																						"type": "object"
+																					}
+																				},
+																				"required": [
+																					"href"
+																				],
+																				"type": "object"
+																			}
+																		]
+																	},
+																	"last": {
+																		"oneOf": [
+																			{
+																				"description": "A string containing the link’s URL.",
+																				"type": "string"
+																			},
+																			{
+																				"additionalProperties": false,
+																				"properties": {
+																					"href": {
+																						"description": "A string containing the link’s URL.",
+																						"type": "string"
+																					},
+																					"meta": {
+																						"additionalProperties": true,
+																						"description": "Free-form object that may contain non-standard information.",
+																						"type": "object"
+																					}
+																				},
+																				"required": [
+																					"href"
+																				],
+																				"type": "object"
+																			}
+																		]
+																	},
+																	"next": {
+																		"oneOf": [
+																			{
+																				"description": "A string containing the link’s URL.",
+																				"type": "string"
+																			},
+																			{
+																				"additionalProperties": false,
+																				"properties": {
+																					"href": {
+																						"description": "A string containing the link’s URL.",
+																						"type": "string"
+																					},
+																					"meta": {
+																						"additionalProperties": true,
+																						"description": "Free-form object that may contain non-standard information.",
+																						"type": "object"
+																					}
+																				},
+																				"required": [
+																					"href"
+																				],
+																				"type": "object"
+																			}
+																		]
+																	},
+																	"prev": {
+																		"oneOf": [
+																			{
+																				"description": "A string containing the link’s URL.",
+																				"type": "string"
+																			},
+																			{
+																				"additionalProperties": false,
+																				"properties": {
+																					"href": {
+																						"description": "A string containing the link’s URL.",
+																						"type": "string"
+																					},
+																					"meta": {
+																						"additionalProperties": true,
+																						"description": "Free-form object that may contain non-standard information.",
+																						"type": "object"
+																					}
+																				},
+																				"required": [
+																					"href"
+																				],
+																				"type": "object"
+																			}
+																		]
+																	},
+																	"self": {
+																		"oneOf": [
+																			{
+																				"description": "A string containing the link’s URL.",
+																				"type": "string"
+																			},
+																			{
+																				"additionalProperties": false,
+																				"properties": {
+																					"href": {
+																						"description": "A string containing the link’s URL.",
+																						"type": "string"
+																					},
+																					"meta": {
+																						"additionalProperties": true,
+																						"description": "Free-form object that may contain non-standard information.",
+																						"type": "object"
+																					}
+																				},
+																				"required": [
+																					"href"
+																				],
+																				"type": "object"
+																			}
+																		]
+																	}
+																},
+																"type": "object"
+															}
+														},
+														"required": [
+															"broker_connections"
+														],
+														"type": "object"
+													},
+													{
+														"additionalProperties": true,
+														"properties": {
+															"applied_integrations": {
+																"items": {
+																	"additionalProperties": false,
+																	"properties": {
+																		"data": {
+																			"properties": {
+																				"id": {
+																					"description": "Associated item id",
+																					"type": "string"
+																				},
+																				"org_id": {
+																					"description": "Associated org id",
+																					"type": "string"
+																				},
+																				"type": {
+																					"description": "Associated item type",
+																					"type": "string"
+																				}
+																			},
+																			"required": [
+																				"id",
+																				"org_id",
+																				"type"
+																			],
+																			"type": "object"
+																		}
+																	},
+																	"required": [
+																		"data"
+																	],
+																	"type": "object"
+																},
+																"type": "array"
+															},
+															"jsonapi": {
+																"additionalProperties": false,
+																"properties": {
+																	"version": {
+																		"description": "Version of the JSON API specification this server supports.",
+																		"pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$",
+																		"type": "string"
+																	}
+																},
+																"required": [
+																	"version"
+																],
+																"type": "object"
+															},
+															"links": {
+																"additionalProperties": false,
+																"properties": {
+																	"first": {
+																		"oneOf": [
+																			{
+																				"description": "A string containing the link’s URL.",
+																				"type": "string"
+																			},
+																			{
+																				"additionalProperties": false,
+																				"properties": {
+																					"href": {
+																						"description": "A string containing the link’s URL.",
+																						"type": "string"
+																					},
+																					"meta": {
+																						"additionalProperties": true,
+																						"description": "Free-form object that may contain non-standard information.",
+																						"type": "object"
+																					}
+																				},
+																				"required": [
+																					"href"
+																				],
+																				"type": "object"
+																			}
+																		]
+																	},
+																	"last": {
+																		"oneOf": [
+																			{
+																				"description": "A string containing the link’s URL.",
+																				"type": "string"
+																			},
+																			{
+																				"additionalProperties": false,
+																				"properties": {
+																					"href": {
+																						"description": "A string containing the link’s URL.",
+																						"type": "string"
+																					},
+																					"meta": {
+																						"additionalProperties": true,
+																						"description": "Free-form object that may contain non-standard information.",
+																						"type": "object"
+																					}
+																				},
+																				"required": [
+																					"href"
+																				],
+																				"type": "object"
+																			}
+																		]
+																	},
+																	"next": {
+																		"oneOf": [
+																			{
+																				"description": "A string containing the link’s URL.",
+																				"type": "string"
+																			},
+																			{
+																				"additionalProperties": false,
+																				"properties": {
+																					"href": {
+																						"description": "A string containing the link’s URL.",
+																						"type": "string"
+																					},
+																					"meta": {
+																						"additionalProperties": true,
+																						"description": "Free-form object that may contain non-standard information.",
+																						"type": "object"
+																					}
+																				},
+																				"required": [
+																					"href"
+																				],
+																				"type": "object"
+																			}
+																		]
+																	},
+																	"prev": {
+																		"oneOf": [
+																			{
+																				"description": "A string containing the link’s URL.",
+																				"type": "string"
+																			},
+																			{
+																				"additionalProperties": false,
+																				"properties": {
+																					"href": {
+																						"description": "A string containing the link’s URL.",
+																						"type": "string"
+																					},
+																					"meta": {
+																						"additionalProperties": true,
+																						"description": "Free-form object that may contain non-standard information.",
+																						"type": "object"
+																					}
+																				},
+																				"required": [
+																					"href"
+																				],
+																				"type": "object"
+																			}
+																		]
+																	},
+																	"self": {
+																		"oneOf": [
+																			{
+																				"description": "A string containing the link’s URL.",
+																				"type": "string"
+																			},
+																			{
+																				"additionalProperties": false,
+																				"properties": {
+																					"href": {
+																						"description": "A string containing the link’s URL.",
+																						"type": "string"
+																					},
+																					"meta": {
+																						"additionalProperties": true,
+																						"description": "Free-form object that may contain non-standard information.",
+																						"type": "object"
+																					}
+																				},
+																				"required": [
+																					"href"
+																				],
+																				"type": "object"
+																			}
+																		]
+																	}
+																},
+																"type": "object"
+															}
+														},
+														"required": [
+															"applied_integrations"
+														],
+														"type": "object"
+													}
+												]
+											},
+											"type": {
+												"enum": [
+													"broker_context"
+												],
+												"type": "string"
+											}
+										},
+										"required": [
+											"attributes",
+											"id",
+											"type"
+										],
+										"type": "object"
+									},
+									"type": "array"
+								},
+								"type": {
+									"enum": [
+										"broker_connection"
+									],
+									"type": "string"
+								}
+							},
+							"required": [
+								"attributes",
+								"id",
+								"type"
+							],
+							"type": "object"
+						},
+						"type": "array"
+					},
+					"jsonapi": {
+						"additionalProperties": false,
+						"properties": {
+							"version": {
+								"description": "Version of the JSON API specification this server supports.",
+								"pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$",
+								"type": "string"
+							}
+						},
+						"required": [
+							"version"
+						],
+						"type": "object"
+					},
+					"links": {
+						"additionalProperties": false,
+						"properties": {
+							"first": {
+								"oneOf": [
+									{
+										"description": "A string containing the link’s URL.",
+										"type": "string"
+									},
+									{
+										"additionalProperties": false,
+										"properties": {
+											"href": {
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											"meta": {
+												"additionalProperties": true,
+												"description": "Free-form object that may contain non-standard information.",
+												"type": "object"
+											}
+										},
+										"required": [
+											"href"
+										],
+										"type": "object"
+									}
+								]
+							},
+							"last": {
+								"oneOf": [
+									{
+										"description": "A string containing the link’s URL.",
+										"type": "string"
+									},
+									{
+										"additionalProperties": false,
+										"properties": {
+											"href": {
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											"meta": {
+												"additionalProperties": true,
+												"description": "Free-form object that may contain non-standard information.",
+												"type": "object"
+											}
+										},
+										"required": [
+											"href"
+										],
+										"type": "object"
+									}
+								]
+							},
+							"next": {
+								"oneOf": [
+									{
+										"description": "A string containing the link’s URL.",
+										"type": "string"
+									},
+									{
+										"additionalProperties": false,
+										"properties": {
+											"href": {
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											"meta": {
+												"additionalProperties": true,
+												"description": "Free-form object that may contain non-standard information.",
+												"type": "object"
+											}
+										},
+										"required": [
+											"href"
+										],
+										"type": "object"
+									}
+								]
+							},
+							"prev": {
+								"oneOf": [
+									{
+										"description": "A string containing the link’s URL.",
+										"type": "string"
+									},
+									{
+										"additionalProperties": false,
+										"properties": {
+											"href": {
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											"meta": {
+												"additionalProperties": true,
+												"description": "Free-form object that may contain non-standard information.",
+												"type": "object"
+											}
+										},
+										"required": [
+											"href"
+										],
+										"type": "object"
+									}
+								]
+							},
+							"self": {
+								"oneOf": [
+									{
+										"description": "A string containing the link’s URL.",
+										"type": "string"
+									},
+									{
+										"additionalProperties": false,
+										"properties": {
+											"href": {
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											"meta": {
+												"additionalProperties": true,
+												"description": "Free-form object that may contain non-standard information.",
+												"type": "object"
+											}
+										},
+										"required": [
+											"href"
+										],
+										"type": "object"
+									}
+								]
+							}
+						},
+						"type": "object"
+					}
+				},
+				"required": [
+					"data"
+				],
+				"type": "object"
 			},
 			"apiVersion": "2026-09-09"
 		},
@@ -18887,7 +23486,702 @@
 				]
 			},
 			"output": {
-				"$ref": "GetBrokerConnectionResponse"
+				"additionalProperties": false,
+				"properties": {
+					"data": {
+						"additionalProperties": false,
+						"properties": {
+							"attributes": {
+								"allOf": [
+									{
+										"properties": {
+											"deployment_id": {
+												"description": "Associated Deployment ID",
+												"type": "string"
+											},
+											"identifier": {
+												"description": "Broker identifier",
+												"type": "string"
+											},
+											"name": {
+												"description": "Associated name",
+												"type": "string"
+											},
+											"secrets": {
+												"properties": {
+													"primary": {
+														"additionalProperties": false,
+														"properties": {
+															"expires_at": {
+																"type": "string"
+															}
+														},
+														"required": [
+															"expires_at"
+														],
+														"type": "object"
+													},
+													"secondary": {
+														"additionalProperties": false,
+														"properties": {
+															"expires_at": {
+																"type": "string"
+															}
+														},
+														"required": [
+															"expires_at"
+														],
+														"type": "object"
+													}
+												},
+												"required": [
+													"primary",
+													"secondary"
+												],
+												"type": "object"
+											}
+										},
+										"required": [
+											"deployment_id",
+											"name"
+										],
+										"type": "object"
+									},
+									{
+										"allOf": [
+											{
+												"properties": {
+													"configuration": {
+														"properties": {
+															"required": {
+																"additionalProperties": {
+																	"type": "string"
+																},
+																"type": "object"
+															},
+															"type": {
+																"type": "string"
+															},
+															"validations": {
+																"items": {
+																	"type": "object"
+																},
+																"type": "array"
+															}
+														},
+														"required": [
+															"type",
+															"required"
+														],
+														"type": "object"
+													}
+												},
+												"required": [
+													"configuration"
+												],
+												"type": "object"
+											}
+										]
+									}
+								]
+							},
+							"id": {
+								"readOnly": true,
+								"type": "string"
+							},
+							"relationships": {
+								"items": {
+									"additionalProperties": true,
+									"properties": {
+										"attributes": {
+											"additionalProperties": false,
+											"properties": {
+												"context": {
+													"additionalProperties": {
+														"type": "string"
+													},
+													"type": "object"
+												}
+											},
+											"required": [
+												"context"
+											],
+											"type": "object"
+										},
+										"id": {
+											"readOnly": true,
+											"type": "string"
+										},
+										"relationships": {
+											"allOf": [
+												{
+													"additionalProperties": true,
+													"properties": {
+														"broker_connections": {
+															"items": {
+																"additionalProperties": false,
+																"properties": {
+																	"data": {
+																		"properties": {
+																			"id": {
+																				"description": "Associated item id",
+																				"type": "string"
+																			},
+																			"type": {
+																				"description": "Associated item type",
+																				"type": "string"
+																			}
+																		},
+																		"required": [
+																			"id",
+																			"type"
+																		],
+																		"type": "object"
+																	}
+																},
+																"required": [
+																	"data"
+																],
+																"type": "object"
+															},
+															"type": "array"
+														},
+														"jsonapi": {
+															"additionalProperties": false,
+															"properties": {
+																"version": {
+																	"description": "Version of the JSON API specification this server supports.",
+																	"pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$",
+																	"type": "string"
+																}
+															},
+															"required": [
+																"version"
+															],
+															"type": "object"
+														},
+														"links": {
+															"additionalProperties": false,
+															"properties": {
+																"first": {
+																	"oneOf": [
+																		{
+																			"description": "A string containing the link’s URL.",
+																			"type": "string"
+																		},
+																		{
+																			"additionalProperties": false,
+																			"properties": {
+																				"href": {
+																					"description": "A string containing the link’s URL.",
+																					"type": "string"
+																				},
+																				"meta": {
+																					"additionalProperties": true,
+																					"description": "Free-form object that may contain non-standard information.",
+																					"type": "object"
+																				}
+																			},
+																			"required": [
+																				"href"
+																			],
+																			"type": "object"
+																		}
+																	]
+																},
+																"last": {
+																	"oneOf": [
+																		{
+																			"description": "A string containing the link’s URL.",
+																			"type": "string"
+																		},
+																		{
+																			"additionalProperties": false,
+																			"properties": {
+																				"href": {
+																					"description": "A string containing the link’s URL.",
+																					"type": "string"
+																				},
+																				"meta": {
+																					"additionalProperties": true,
+																					"description": "Free-form object that may contain non-standard information.",
+																					"type": "object"
+																				}
+																			},
+																			"required": [
+																				"href"
+																			],
+																			"type": "object"
+																		}
+																	]
+																},
+																"next": {
+																	"oneOf": [
+																		{
+																			"description": "A string containing the link’s URL.",
+																			"type": "string"
+																		},
+																		{
+																			"additionalProperties": false,
+																			"properties": {
+																				"href": {
+																					"description": "A string containing the link’s URL.",
+																					"type": "string"
+																				},
+																				"meta": {
+																					"additionalProperties": true,
+																					"description": "Free-form object that may contain non-standard information.",
+																					"type": "object"
+																				}
+																			},
+																			"required": [
+																				"href"
+																			],
+																			"type": "object"
+																		}
+																	]
+																},
+																"prev": {
+																	"oneOf": [
+																		{
+																			"description": "A string containing the link’s URL.",
+																			"type": "string"
+																		},
+																		{
+																			"additionalProperties": false,
+																			"properties": {
+																				"href": {
+																					"description": "A string containing the link’s URL.",
+																					"type": "string"
+																				},
+																				"meta": {
+																					"additionalProperties": true,
+																					"description": "Free-form object that may contain non-standard information.",
+																					"type": "object"
+																				}
+																			},
+																			"required": [
+																				"href"
+																			],
+																			"type": "object"
+																		}
+																	]
+																},
+																"self": {
+																	"oneOf": [
+																		{
+																			"description": "A string containing the link’s URL.",
+																			"type": "string"
+																		},
+																		{
+																			"additionalProperties": false,
+																			"properties": {
+																				"href": {
+																					"description": "A string containing the link’s URL.",
+																					"type": "string"
+																				},
+																				"meta": {
+																					"additionalProperties": true,
+																					"description": "Free-form object that may contain non-standard information.",
+																					"type": "object"
+																				}
+																			},
+																			"required": [
+																				"href"
+																			],
+																			"type": "object"
+																		}
+																	]
+																}
+															},
+															"type": "object"
+														}
+													},
+													"required": [
+														"broker_connections"
+													],
+													"type": "object"
+												},
+												{
+													"additionalProperties": true,
+													"properties": {
+														"applied_integrations": {
+															"items": {
+																"additionalProperties": false,
+																"properties": {
+																	"data": {
+																		"properties": {
+																			"id": {
+																				"description": "Associated item id",
+																				"type": "string"
+																			},
+																			"org_id": {
+																				"description": "Associated org id",
+																				"type": "string"
+																			},
+																			"type": {
+																				"description": "Associated item type",
+																				"type": "string"
+																			}
+																		},
+																		"required": [
+																			"id",
+																			"org_id",
+																			"type"
+																		],
+																		"type": "object"
+																	}
+																},
+																"required": [
+																	"data"
+																],
+																"type": "object"
+															},
+															"type": "array"
+														},
+														"jsonapi": {
+															"additionalProperties": false,
+															"properties": {
+																"version": {
+																	"description": "Version of the JSON API specification this server supports.",
+																	"pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$",
+																	"type": "string"
+																}
+															},
+															"required": [
+																"version"
+															],
+															"type": "object"
+														},
+														"links": {
+															"additionalProperties": false,
+															"properties": {
+																"first": {
+																	"oneOf": [
+																		{
+																			"description": "A string containing the link’s URL.",
+																			"type": "string"
+																		},
+																		{
+																			"additionalProperties": false,
+																			"properties": {
+																				"href": {
+																					"description": "A string containing the link’s URL.",
+																					"type": "string"
+																				},
+																				"meta": {
+																					"additionalProperties": true,
+																					"description": "Free-form object that may contain non-standard information.",
+																					"type": "object"
+																				}
+																			},
+																			"required": [
+																				"href"
+																			],
+																			"type": "object"
+																		}
+																	]
+																},
+																"last": {
+																	"oneOf": [
+																		{
+																			"description": "A string containing the link’s URL.",
+																			"type": "string"
+																		},
+																		{
+																			"additionalProperties": false,
+																			"properties": {
+																				"href": {
+																					"description": "A string containing the link’s URL.",
+																					"type": "string"
+																				},
+																				"meta": {
+																					"additionalProperties": true,
+																					"description": "Free-form object that may contain non-standard information.",
+																					"type": "object"
+																				}
+																			},
+																			"required": [
+																				"href"
+																			],
+																			"type": "object"
+																		}
+																	]
+																},
+																"next": {
+																	"oneOf": [
+																		{
+																			"description": "A string containing the link’s URL.",
+																			"type": "string"
+																		},
+																		{
+																			"additionalProperties": false,
+																			"properties": {
+																				"href": {
+																					"description": "A string containing the link’s URL.",
+																					"type": "string"
+																				},
+																				"meta": {
+																					"additionalProperties": true,
+																					"description": "Free-form object that may contain non-standard information.",
+																					"type": "object"
+																				}
+																			},
+																			"required": [
+																				"href"
+																			],
+																			"type": "object"
+																		}
+																	]
+																},
+																"prev": {
+																	"oneOf": [
+																		{
+																			"description": "A string containing the link’s URL.",
+																			"type": "string"
+																		},
+																		{
+																			"additionalProperties": false,
+																			"properties": {
+																				"href": {
+																					"description": "A string containing the link’s URL.",
+																					"type": "string"
+																				},
+																				"meta": {
+																					"additionalProperties": true,
+																					"description": "Free-form object that may contain non-standard information.",
+																					"type": "object"
+																				}
+																			},
+																			"required": [
+																				"href"
+																			],
+																			"type": "object"
+																		}
+																	]
+																},
+																"self": {
+																	"oneOf": [
+																		{
+																			"description": "A string containing the link’s URL.",
+																			"type": "string"
+																		},
+																		{
+																			"additionalProperties": false,
+																			"properties": {
+																				"href": {
+																					"description": "A string containing the link’s URL.",
+																					"type": "string"
+																				},
+																				"meta": {
+																					"additionalProperties": true,
+																					"description": "Free-form object that may contain non-standard information.",
+																					"type": "object"
+																				}
+																			},
+																			"required": [
+																				"href"
+																			],
+																			"type": "object"
+																		}
+																	]
+																}
+															},
+															"type": "object"
+														}
+													},
+													"required": [
+														"applied_integrations"
+													],
+													"type": "object"
+												}
+											]
+										},
+										"type": {
+											"enum": [
+												"broker_context"
+											],
+											"type": "string"
+										}
+									},
+									"required": [
+										"attributes",
+										"id",
+										"type"
+									],
+									"type": "object"
+								},
+								"type": "array"
+							},
+							"type": {
+								"enum": [
+									"broker_connection"
+								],
+								"type": "string"
+							}
+						},
+						"required": [
+							"attributes",
+							"id",
+							"type"
+						],
+						"type": "object"
+					},
+					"jsonapi": {
+						"additionalProperties": false,
+						"properties": {
+							"version": {
+								"description": "Version of the JSON API specification this server supports.",
+								"pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$",
+								"type": "string"
+							}
+						},
+						"required": [
+							"version"
+						],
+						"type": "object"
+					},
+					"links": {
+						"additionalProperties": false,
+						"properties": {
+							"first": {
+								"oneOf": [
+									{
+										"description": "A string containing the link’s URL.",
+										"type": "string"
+									},
+									{
+										"additionalProperties": false,
+										"properties": {
+											"href": {
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											"meta": {
+												"additionalProperties": true,
+												"description": "Free-form object that may contain non-standard information.",
+												"type": "object"
+											}
+										},
+										"required": [
+											"href"
+										],
+										"type": "object"
+									}
+								]
+							},
+							"last": {
+								"oneOf": [
+									{
+										"description": "A string containing the link’s URL.",
+										"type": "string"
+									},
+									{
+										"additionalProperties": false,
+										"properties": {
+											"href": {
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											"meta": {
+												"additionalProperties": true,
+												"description": "Free-form object that may contain non-standard information.",
+												"type": "object"
+											}
+										},
+										"required": [
+											"href"
+										],
+										"type": "object"
+									}
+								]
+							},
+							"next": {
+								"oneOf": [
+									{
+										"description": "A string containing the link’s URL.",
+										"type": "string"
+									},
+									{
+										"additionalProperties": false,
+										"properties": {
+											"href": {
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											"meta": {
+												"additionalProperties": true,
+												"description": "Free-form object that may contain non-standard information.",
+												"type": "object"
+											}
+										},
+										"required": [
+											"href"
+										],
+										"type": "object"
+									}
+								]
+							},
+							"prev": {
+								"oneOf": [
+									{
+										"description": "A string containing the link’s URL.",
+										"type": "string"
+									},
+									{
+										"additionalProperties": false,
+										"properties": {
+											"href": {
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											"meta": {
+												"additionalProperties": true,
+												"description": "Free-form object that may contain non-standard information.",
+												"type": "object"
+											}
+										},
+										"required": [
+											"href"
+										],
+										"type": "object"
+									}
+								]
+							},
+							"self": {
+								"oneOf": [
+									{
+										"description": "A string containing the link’s URL.",
+										"type": "string"
+									},
+									{
+										"additionalProperties": false,
+										"properties": {
+											"href": {
+												"description": "A string containing the link’s URL.",
+												"type": "string"
+											},
+											"meta": {
+												"additionalProperties": true,
+												"description": "Free-form object that may contain non-standard information.",
+												"type": "object"
+											}
+										},
+										"required": [
+											"href"
+										],
+										"type": "object"
+									}
+								]
+							}
+						},
+						"type": "object"
+					}
+				},
+				"required": [
+					"data"
+				],
+				"type": "object"
 			},
 			"apiVersion": "2026-09-09"
 		},
@@ -19852,7 +25146,7 @@
 			"tag": "Inventory Assets",
 			"summary": "Create an asset search (asynchronous) (Early Access)",
 			"request": "json",
-			"response": "empty",
+			"response": "json",
 			"bodyMediaType": "application/vnd.api+json",
 			"input": {
 				"type": "object",
@@ -19907,6 +25201,23 @@
 				"required": [
 					"tenant_id"
 				]
+			},
+			"output": {
+				"type": "object",
+				"required": [
+					"location",
+					"search_id"
+				],
+				"properties": {
+					"location": {
+						"type": "string",
+						"description": "The search results URL Snyk sent in `Location`."
+					},
+					"search_id": {
+						"type": "string",
+						"description": "The search id from that URL: pass it to listSearchResults in the same scope."
+					}
+				}
 			},
 			"apiVersion": "2026-09-09~beta"
 		},
@@ -21812,13 +27123,20 @@
 					},
 					"meta": {
 						"$ref": "io.snyk.api.common.Meta"
+					},
+					"result_ready": {
+						"type": "boolean",
+						"description": "true when Snyk answered 303 See Other: the job is done and `location` points at the test (tests.get). false while the job runs (poll again) or after it failed (see the job status)."
+					},
+					"location": {
+						"type": "string",
+						"description": "The result URL Snyk sent in `Location` (only when `result_ready` is true)."
+					},
+					"test_id": {
+						"type": "string",
+						"description": "The id from `location` (only when `result_ready` is true)."
 					}
 				},
-				"required": [
-					"data",
-					"jsonapi",
-					"links"
-				],
 				"type": "object"
 			},
 			"apiVersion": "2026-09-09~beta"
@@ -22121,11 +27439,47 @@
 						"type": "string",
 						"description": "Upload Revision ID",
 						"x-corsair-in": "path"
+					},
+					"files": {
+						"type": "array",
+						"minItems": 1,
+						"description": "The files to upload, each sent as one form part named by its path. Up to 50 MB in all per call; uploading a path again replaces the earlier file.",
+						"items": {
+							"type": "object",
+							"required": [
+								"path",
+								"content"
+							],
+							"additionalProperties": false,
+							"properties": {
+								"path": {
+									"type": "string",
+									"minLength": 1,
+									"maxLength": 256,
+									"pattern": "^[^\\r\\n\"\\\\]+$",
+									"description": "The file path in the revision, with `/` between directories (`src/app.js`). Up to 256 bytes; no carriage return, newline, `\"` or backslash."
+								},
+								"content": {
+									"type": "string",
+									"description": "The file content: text, or base64 when `encoding` is `base64`."
+								},
+								"encoding": {
+									"type": "string",
+									"enum": [
+										"utf8",
+										"base64"
+									],
+									"description": "`utf8` (the default) for text, `base64` for binary content."
+								}
+							}
+						}
 					}
 				},
+				"additionalProperties": false,
 				"required": [
 					"org_id",
-					"upload_revision_id"
+					"upload_revision_id",
+					"files"
 				]
 			},
 			"apiVersion": "2026-09-09"
@@ -22217,7 +27571,7 @@
 				"properties": {
 					"orgId": {
 						"type": "string",
-						"description": "The organization ID to list projects for.",
+						"description": "The organization ID the webhooks belong to.",
 						"x-corsair-in": "path"
 					},
 					"url": {
@@ -22252,7 +27606,7 @@
 				"properties": {
 					"orgId": {
 						"type": "string",
-						"description": "The organization ID the project belongs to.",
+						"description": "The organization ID the webhooks belong to.",
 						"x-corsair-in": "path"
 					},
 					"webhookId": {
@@ -22280,7 +27634,7 @@
 				"properties": {
 					"orgId": {
 						"type": "string",
-						"description": "The organization ID the project belongs to.",
+						"description": "The organization ID the webhooks belong to.",
 						"x-corsair-in": "path"
 					},
 					"webhookId": {
@@ -22316,7 +27670,7 @@
 				"properties": {
 					"orgId": {
 						"type": "string",
-						"description": "The organization ID to list projects for.",
+						"description": "The organization ID the webhooks belong to.",
 						"x-corsair-in": "path"
 					}
 				},
@@ -22346,7 +27700,7 @@
 				"properties": {
 					"orgId": {
 						"type": "string",
-						"description": "The organization ID the project belongs to.",
+						"description": "The organization ID the webhooks belong to.",
 						"x-corsair-in": "path"
 					},
 					"webhookId": {
@@ -24505,36 +29859,6 @@
 			],
 			"type": "object"
 		},
-		"BrokerConnectionResponseResource": {
-			"additionalProperties": false,
-			"properties": {
-				"attributes": {
-					"$ref": "CommonConnectionResponseAttributes"
-				},
-				"id": {
-					"readOnly": true,
-					"type": "string"
-				},
-				"relationships": {
-					"items": {
-						"$ref": "BrokerContextResource"
-					},
-					"type": "array"
-				},
-				"type": {
-					"enum": [
-						"broker_connection"
-					],
-					"type": "string"
-				}
-			},
-			"required": [
-				"attributes",
-				"id",
-				"type"
-			],
-			"type": "object"
-		},
 		"BrokerConnectionSummaryResponseResource": {
 			"additionalProperties": false,
 			"properties": {
@@ -25311,16 +30635,6 @@
 				}
 			]
 		},
-		"CommonConnectionResponseAttributes": {
-			"allOf": [
-				{
-					"$ref": "ConnectionAttributes"
-				},
-				{
-					"$ref": "ConfigurationResponseAttributes"
-				}
-			]
-		},
 		"CommonIssueModelVThree": {
 			"properties": {
 				"attributes": {
@@ -25602,13 +30916,6 @@
 				"configuration"
 			],
 			"type": "object"
-		},
-		"ConfigurationResponseAttributes": {
-			"allOf": [
-				{
-					"$ref": "GenericConfigurationAttributes"
-				}
-			]
 		},
 		"ConnectionAttributes": {
 			"properties": {
@@ -29635,38 +34942,6 @@
 			],
 			"type": "object"
 		},
-		"GenericConfigurationAttributes": {
-			"properties": {
-				"configuration": {
-					"properties": {
-						"required": {
-							"additionalProperties": {
-								"type": "string"
-							},
-							"type": "object"
-						},
-						"type": {
-							"type": "string"
-						},
-						"validations": {
-							"items": {
-								"type": "object"
-							},
-							"type": "array"
-						}
-					},
-					"required": [
-						"type",
-						"required"
-					],
-					"type": "object"
-				}
-			},
-			"required": [
-				"configuration"
-			],
-			"type": "object"
-		},
 		"GetAiBomResponseBody": {
 			"additionalProperties": false,
 			"properties": {
@@ -29709,26 +34984,6 @@
 			],
 			"type": "object"
 		},
-		"GetAiBomResponseJobBody": {
-			"additionalProperties": false,
-			"properties": {
-				"data": {
-					"$ref": "JobData"
-				},
-				"jsonapi": {
-					"$ref": "JsonApi"
-				},
-				"links": {
-					"$ref": "PaginatedLinks"
-				}
-			},
-			"required": [
-				"data",
-				"jsonapi",
-				"links"
-			],
-			"type": "object"
-		},
 		"GetBrokerConnectionIntegrationResponse": {
 			"additionalProperties": false,
 			"properties": {
@@ -29755,24 +35010,6 @@
 						"$ref": "OrgIntegrationResource"
 					},
 					"type": "array"
-				},
-				"jsonapi": {
-					"$ref": "JsonApi"
-				},
-				"links": {
-					"$ref": "PaginatedLinks"
-				}
-			},
-			"required": [
-				"data"
-			],
-			"type": "object"
-		},
-		"GetBrokerConnectionResponse": {
-			"additionalProperties": false,
-			"properties": {
-				"data": {
-					"$ref": "BrokerConnectionResponseResource"
 				},
 				"jsonapi": {
 					"$ref": "JsonApi"
@@ -33689,27 +38926,6 @@
 					"$ref": "LinkProperty"
 				}
 			},
-			"type": "object"
-		},
-		"ListBrokerConnectionsResponse": {
-			"additionalProperties": false,
-			"properties": {
-				"data": {
-					"items": {
-						"$ref": "BrokerConnectionResponseResource"
-					},
-					"type": "array"
-				},
-				"jsonapi": {
-					"$ref": "JsonApi"
-				},
-				"links": {
-					"$ref": "PaginatedLinks"
-				}
-			},
-			"required": [
-				"data"
-			],
 			"type": "object"
 		},
 		"ListBrokerConnectionsSummaryResponse": {

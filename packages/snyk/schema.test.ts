@@ -125,7 +125,7 @@ describe('schemas', () => {
 				resolved(o.output).type === 'object' &&
 				Boolean(resolved(o.output).properties),
 		);
-		expect(objects).toHaveLength(249);
+		expect(objects).toHaveLength(253);
 		for (const operation of objects) {
 			const parsed = getSnykOutputSchema(operation.id).safeParse({
 				__added_later__: { nested: true },

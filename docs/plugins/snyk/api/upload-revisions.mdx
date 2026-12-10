@@ -199,7 +199,11 @@ Upload files to an upload revision using `multipart/form-data` requests. Each re
 **Risk:** `write`
 
 ```ts
-await corsair.snyk.api.uploadRevisions.uploadFiles({ org_id: '4a18d42f-0706-4ad0-b127-24078731fbed', upload_revision_id: '7d3773f7-56a3-58dd-9434-38b0799e8315' });
+await corsair.snyk.api.uploadRevisions.uploadFiles({
+	org_id: '4a18d42f-0706-4ad0-b127-24078731fbed',
+	upload_revision_id: '7d3773f7-56a3-58dd-9434-38b0799e8315',
+	files: [{ path: 'package.json', content: '{"name": "payments-ledger", "dependencies": {"qs": "6.5.2"}}' }, { path: 'src/ledger.js', content: 'const qs = require(\'qs\');\nmodule.exports = (q) => qs.parse(q);\n' }],
+});
 ```
 
 **Input**
@@ -208,6 +212,20 @@ await corsair.snyk.api.uploadRevisions.uploadFiles({ org_id: '4a18d42f-0706-4ad0
 |------|------|----------|-------------|
 | `org_id` | `string` | Yes | Org ID |
 | `upload_revision_id` | `string` | Yes | Upload Revision ID |
+| `files` | `object[]` | Yes | The files to upload, each sent as one form part named by its path. Up to 50 MB in all per call; uploading a path again replaces the earlier file. |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  path: string,
+  content: string,
+  encoding?: utf8 | base64
+}[]
+```
+</Accordion>
+</AccordionGroup>
 
 
 

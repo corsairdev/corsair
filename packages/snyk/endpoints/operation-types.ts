@@ -1491,6 +1491,8 @@ export type SnykNexusCrAttributesInput = {
 
 export type SnykNodePackageRegistryInput = SnykPackageRepositoryInput & {
 	scope?: string;
+	/** Snyk takes registry fields beyond the ones listed (`additionalProperties: true`). */
+	[field: string]: unknown;
 };
 
 export type SnykNodeSettingsInput = {
@@ -3588,13 +3590,6 @@ export type SnykBrokerConnectionIntegrationWithContextResource = {
 	type?: string | null;
 };
 
-export type SnykBrokerConnectionResponseResource = {
-	attributes?: SnykCommonConnectionResponseAttributes | null;
-	id?: string | null;
-	relationships?: Array<SnykBrokerContextResource> | null;
-	type?: string | null;
-};
-
 export type SnykBrokerConnectionSummaryResponseResource = {
 	attributes?: SnykConnectionSummaryAttributes | null;
 	id?: string | null;
@@ -3784,9 +3779,6 @@ export type SnykCollectionResponse = {
 	type?: SnykTypes | null;
 };
 
-export type SnykCommonConnectionResponseAttributes = SnykConnectionAttributes &
-	SnykConfigurationResponseAttributes;
-
 export type SnykCommonIssueModelVThree = {
 	attributes?: {
 		coordinates?: Array<SnykCoordinate> | null;
@@ -3855,22 +3847,6 @@ export type SnykComponent = {
 
 export type SnykComposerSettings = {
 	include_dev_dependencies?: boolean | null;
-};
-
-export type SnykConfigurationResponseAttributes =
-	SnykGenericConfigurationAttributes;
-
-export type SnykConnectionAttributes = {
-	/** Associated Deployment ID */
-	deployment_id?: string | null;
-	/** Broker identifier */
-	identifier?: string | null;
-	/** Associated name */
-	name?: string | null;
-	secrets?: {
-		primary?: SnykSecretAttributes | null;
-		secondary?: SnykSecretAttributes | null;
-	} | null;
 };
 
 export type SnykConnectionRelationship = {
@@ -4914,14 +4890,6 @@ export type SnykFixAttributes = {
 	outcome?: SnykFixAppliedOutcome | null;
 };
 
-export type SnykGenericConfigurationAttributes = {
-	configuration?: {
-		required?: Record<string, string> | null;
-		type?: string | null;
-		validations?: Array<Record<string, SnykJsonValue>> | null;
-	} | null;
-};
-
 export type SnykGetAiBomResponseBody = {
 	data?: SnykGetAiBomResponseData | null;
 	jsonapi?: SnykJsonApi | null;
@@ -4934,12 +4902,6 @@ export type SnykGetAiBomResponseData = {
 	type?: string | null;
 };
 
-export type SnykGetAiBomResponseJobBody = {
-	data?: SnykJobData | null;
-	jsonapi?: SnykJsonApi | null;
-	links?: SnykPaginatedLinks | null;
-};
-
 export type SnykGetBrokerConnectionIntegrationResponse = {
 	data?: SnykOrgIntegrationResource | null;
 	jsonapi?: SnykJsonApi | null;
@@ -4948,12 +4910,6 @@ export type SnykGetBrokerConnectionIntegrationResponse = {
 
 export type SnykGetBrokerConnectionIntegrationsResponse = {
 	data?: Array<SnykOrgIntegrationResource> | null;
-	jsonapi?: SnykJsonApi | null;
-	links?: SnykPaginatedLinks | null;
-};
-
-export type SnykGetBrokerConnectionResponse = {
-	data?: SnykBrokerConnectionResponseResource | null;
 	jsonapi?: SnykJsonApi | null;
 	links?: SnykPaginatedLinks | null;
 };
@@ -5987,12 +5943,6 @@ export type SnykLinks = {
 	prev?: SnykLinkProperty | null;
 	related?: SnykLinkProperty | null;
 	self?: SnykLinkProperty | null;
-};
-
-export type SnykListBrokerConnectionsResponse = {
-	data?: Array<SnykBrokerConnectionResponseResource> | null;
-	jsonapi?: SnykJsonApi | null;
-	links?: SnykPaginatedLinks | null;
 };
 
 export type SnykListBrokerConnectionsSummaryResponse = {
@@ -7860,12 +7810,6 @@ export type SnykScopes = Array<string>;
 
 /** SDLC stage where the test was initiated. */
 export type SnykSdlcStage = string;
-
-export type SnykSecretAttributes = {
-	encrypted?: string | null;
-	expires_at?: string | null;
-	nonce?: string | null;
-};
 
 export type SnykSecretsConfiguration = {
 	type?: string | null;
@@ -12262,7 +12206,7 @@ export type SnykOperationInputs = {
 		name: string;
 		/** The group ID. The `API_KEY` must have access to this group. */
 		groupId?: string;
-		/** The id of an organization to copy settings from. If provided, this organization must be associated with the same group. The items that will be copied are: Source control integrations (GitHub, GitLab, BitBucket) \+ Container registries integrations (ACR, Docker Hub, ECR, GCR) \+ Container… */
+		/** The id of an organization to copy settings from. If provided, this organization must be associated with the same group. The items that will be copied are: Source control integrations (GitHub, GitLab, BitBucket); Container registries integrations (ACR, Docker Hub, ECR, GCR); Container… */
 		sourceOrgId?: string;
 	};
 	'orgs.delete': {
@@ -13339,8 +13283,6 @@ export type SnykOperationInputs = {
 	'slack.listChannels': {
 		/** Return the page of results immediately after this cursor */
 		starting_after?: string;
-		/** Return the page of results immediately before this cursor */
-		ending_before?: string;
 		/** Number of results to return per page */
 		limit?: number;
 		/** Org ID */
@@ -14271,6 +14213,15 @@ export type SnykOperationInputs = {
 		org_id: string;
 		/** Upload Revision ID */
 		upload_revision_id: string;
+		/** The files to upload, each sent as one form part named by its path. Up to 50 MB in all per call; uploading a path again replaces the earlier file. */
+		files: Array<{
+			/** The file path in the revision, with `/` between directories (`src/app.js`). Up to 256 bytes; no carriage return, newline, `"` or backslash. */
+			path: string;
+			/** The file content: text, or base64 when `encoding` is `base64`. */
+			content: string;
+			/** `utf8` (the default) for text, `base64` for binary content. */
+			encoding?: 'utf8' | 'base64';
+		}>;
 	};
 	'users.get': {
 		/** The id of the org */
@@ -14283,29 +14234,29 @@ export type SnykOperationInputs = {
 		userId: string;
 	};
 	'webhooks.create': {
-		/** The organization ID to list projects for. */
+		/** The organization ID the webhooks belong to. */
 		orgId: string;
 		/** Webhooks can only be configured for URLs using the `https` protocol. `http` is not allowed. */
 		url?: string;
 	};
 	'webhooks.delete': {
-		/** The organization ID the project belongs to. */
+		/** The organization ID the webhooks belong to. */
 		orgId: string;
 		/** The webhook ID. */
 		webhookId: string;
 	};
 	'webhooks.get': {
-		/** The organization ID the project belongs to. */
+		/** The organization ID the webhooks belong to. */
 		orgId: string;
 		/** The webhook ID. */
 		webhookId: string;
 	};
 	'webhooks.list': {
-		/** The organization ID to list projects for. */
+		/** The organization ID the webhooks belong to. */
 		orgId: string;
 	};
 	'webhooks.ping': {
-		/** The organization ID the project belongs to. */
+		/** The organization ID the webhooks belong to. */
 		orgId: string;
 		/** The webhook ID. */
 		webhookId: string;
@@ -14315,7 +14266,17 @@ export type SnykOperationInputs = {
 export type SnykOperationOutputs = {
 	'aiBoms.create': SnykCreateAiBomResponseBody;
 	'aiBoms.get': SnykGetAiBomResponseBody;
-	'aiBoms.getJob': SnykGetAiBomResponseJobBody;
+	'aiBoms.getJob': {
+		data?: SnykJobData | null;
+		jsonapi?: SnykJsonApi | null;
+		links?: SnykPaginatedLinks | null;
+		/** true when Snyk answered 303 See Other: the job is done and `location` points at the AI-BOM (aiBoms.get). false while the job runs (poll again) or after it failed (see the job status). */
+		result_ready?: boolean | null;
+		/** The result URL Snyk sent in `Location` (only when `result_ready` is true). */
+		location?: string | null;
+		/** The id from `location` (only when `result_ready` is true). */
+		ai_bom_id?: string | null;
+	};
 	'aiBoms.upload': SnykCreateAiBomResponseBody;
 	'appInstalls.create': {
 		data?: SnykAppInstallWithClient | null;
@@ -14701,6 +14662,12 @@ export type SnykOperationOutputs = {
 			self?: SnykIoSnykApiCommonLinkProperty | null;
 		} | null;
 		meta?: SnykIoSnykApiCommonMeta | null;
+		/** true when Snyk answered 303 See Other: the job is done and `location` points at the findings document (findingsDocuments.get). false while the job runs (poll again) or after it failed (see the job status). */
+		result_ready?: boolean | null;
+		/** The result URL Snyk sent in `Location` (only when `result_ready` is true). */
+		location?: string | null;
+		/** The id from `location` (only when `result_ready` is true). */
+		document_id?: string | null;
 	};
 	'groups.appInstalls.create': {
 		data?: SnykAppInstallWithClient | null;
@@ -14851,8 +14818,10 @@ export type SnykOperationOutputs = {
 		links?: SnykLinks | null;
 	};
 	'groups.inventoryAssets.createSearch': {
-		/** Snyk accepted the call; it answered with no body. */
-		success: true;
+		/** The search results URL Snyk sent in `Location`. */
+		location?: string | null;
+		/** The search id from that URL: pass it to listSearchResults in the same scope. */
+		search_id?: string | null;
 	};
 	'groups.inventoryAssets.get': {
 		data?: SnykPolymorphicAssetData | null;
@@ -15005,7 +14974,15 @@ export type SnykOperationOutputs = {
 		success: true;
 	};
 	'groups.sastRuleExtensions.get': SnykSastRuleExtensionResponseBody;
-	'groups.sastRuleExtensions.getTest': SnykSastTestResponseBody;
+	'groups.sastRuleExtensions.getTest': {
+		data?: SnykTestResource | null;
+		jsonapi?: SnykJsonApi | null;
+		links?: SnykSelfLink | null;
+		/** true when Snyk answered 303 See Other: the job is done and `location` points at the test results (groups.sastRuleExtensions.listTestResults). false while the job runs (poll again) or after it failed (see the job status). */
+		result_ready?: boolean | null;
+		/** The result URL Snyk sent in `Location` (only when `result_ready` is true). */
+		location?: string | null;
+	};
 	'groups.sastRuleExtensions.list': SnykSastRuleExtensionsResponseBody;
 	'groups.sastRuleExtensions.listTestResults': SnykSastTestResultsResponseBody;
 	'groups.sastRuleExtensions.runTest': SnykSastTestResponseBody;
@@ -15028,14 +15005,336 @@ export type SnykOperationOutputs = {
 		success: true;
 	};
 	'groups.serviceAccounts.get': {
-		data?: SnykServiceAccount | null;
-		jsonapi?: SnykJsonApi | null;
-		links?: SnykLinks | null;
+		data?: {
+			attributes?: {
+				/** The expiry date of the access token. Only provided when auth_type is access_token. */
+				access_token_expires_at?: string | null;
+				/** The time, in seconds, that an oauth access token will be valid for. Defaults to 1hr if unset. Only provided when auth_type is oauth_client_secret or oauth_private_key_jwt. */
+				access_token_ttl_seconds?: number | null;
+				/** The authentication strategy for the service account: * api_key - Regular Snyk API Key. * oauth_client_secret - OAuth2 client_credentials grant, which returns a client secret that can be used to retrieve an oauth access token. * oauth_private_key_jwt - OAuth2 client_credentials grant, using… */
+				auth_type?: string | null;
+				/** The service account's attached client-id. Used to request an access-token. Only provided when auth_type is oauth_client_secret or oauth_private_key_jwt. */
+				client_id?: string | null;
+				/** The time at which the service account was created. */
+				created_at?: string | null;
+				/** A JWKs URL used to verify signed JWT requests against. Must be https. Only provided when auth_type is oauth_private_key_jwt. */
+				jwks_url?: string | null;
+				/** The level of access for the service account: * Group - the service account was created at the Group level. * Org - the service account was created at the Org level. */
+				level?: string | null;
+				/** A human-friendly name of the service account. */
+				name?: string | null;
+				/** The ID of the role which the Service Account is associated with. */
+				role_id?: string | null;
+			} | null;
+			id?: string | null;
+			links?: {
+				first?:
+					| (
+							| string
+							| {
+									/** A string containing the link’s URL. */
+									href?: string | null;
+									/** Free-form object that may contain non-standard information. */
+									meta?: Record<string, SnykJsonValue> | null;
+							  }
+					  )
+					| null;
+				last?:
+					| (
+							| string
+							| {
+									/** A string containing the link’s URL. */
+									href?: string | null;
+									/** Free-form object that may contain non-standard information. */
+									meta?: Record<string, SnykJsonValue> | null;
+							  }
+					  )
+					| null;
+				next?:
+					| (
+							| string
+							| {
+									/** A string containing the link’s URL. */
+									href?: string | null;
+									/** Free-form object that may contain non-standard information. */
+									meta?: Record<string, SnykJsonValue> | null;
+							  }
+					  )
+					| null;
+				prev?:
+					| (
+							| string
+							| {
+									/** A string containing the link’s URL. */
+									href?: string | null;
+									/** Free-form object that may contain non-standard information. */
+									meta?: Record<string, SnykJsonValue> | null;
+							  }
+					  )
+					| null;
+				related?:
+					| (
+							| string
+							| {
+									/** A string containing the link’s URL. */
+									href?: string | null;
+									/** Free-form object that may contain non-standard information. */
+									meta?: Record<string, SnykJsonValue> | null;
+							  }
+					  )
+					| null;
+				self?:
+					| (
+							| string
+							| {
+									/** A string containing the link’s URL. */
+									href?: string | null;
+									/** Free-form object that may contain non-standard information. */
+									meta?: Record<string, SnykJsonValue> | null;
+							  }
+					  )
+					| null;
+			} | null;
+			type?: string | null;
+		} | null;
+		jsonapi?: {
+			/** Version of the JSON API specification this server supports. */
+			version?: string | null;
+		} | null;
+		links?: {
+			first?:
+				| (
+						| string
+						| {
+								/** A string containing the link’s URL. */
+								href?: string | null;
+								/** Free-form object that may contain non-standard information. */
+								meta?: Record<string, SnykJsonValue> | null;
+						  }
+				  )
+				| null;
+			last?:
+				| (
+						| string
+						| {
+								/** A string containing the link’s URL. */
+								href?: string | null;
+								/** Free-form object that may contain non-standard information. */
+								meta?: Record<string, SnykJsonValue> | null;
+						  }
+				  )
+				| null;
+			next?:
+				| (
+						| string
+						| {
+								/** A string containing the link’s URL. */
+								href?: string | null;
+								/** Free-form object that may contain non-standard information. */
+								meta?: Record<string, SnykJsonValue> | null;
+						  }
+				  )
+				| null;
+			prev?:
+				| (
+						| string
+						| {
+								/** A string containing the link’s URL. */
+								href?: string | null;
+								/** Free-form object that may contain non-standard information. */
+								meta?: Record<string, SnykJsonValue> | null;
+						  }
+				  )
+				| null;
+			related?:
+				| (
+						| string
+						| {
+								/** A string containing the link’s URL. */
+								href?: string | null;
+								/** Free-form object that may contain non-standard information. */
+								meta?: Record<string, SnykJsonValue> | null;
+						  }
+				  )
+				| null;
+			self?:
+				| (
+						| string
+						| {
+								/** A string containing the link’s URL. */
+								href?: string | null;
+								/** Free-form object that may contain non-standard information. */
+								meta?: Record<string, SnykJsonValue> | null;
+						  }
+				  )
+				| null;
+		} | null;
 	};
 	'groups.serviceAccounts.list': {
-		data?: Array<SnykServiceAccount> | null;
-		jsonapi?: SnykJsonApi | null;
-		links?: SnykLinks | null;
+		data?: Array<{
+			attributes?: {
+				/** The expiry date of the access token. Only provided when auth_type is access_token. */
+				access_token_expires_at?: string | null;
+				/** The time, in seconds, that an oauth access token will be valid for. Defaults to 1hr if unset. Only provided when auth_type is oauth_client_secret or oauth_private_key_jwt. */
+				access_token_ttl_seconds?: number | null;
+				/** The authentication strategy for the service account: * api_key - Regular Snyk API Key. * oauth_client_secret - OAuth2 client_credentials grant, which returns a client secret that can be used to retrieve an oauth access token. * oauth_private_key_jwt - OAuth2 client_credentials grant, using… */
+				auth_type?: string | null;
+				/** The service account's attached client-id. Used to request an access-token. Only provided when auth_type is oauth_client_secret or oauth_private_key_jwt. */
+				client_id?: string | null;
+				/** The time at which the service account was created. */
+				created_at?: string | null;
+				/** A JWKs URL used to verify signed JWT requests against. Must be https. Only provided when auth_type is oauth_private_key_jwt. */
+				jwks_url?: string | null;
+				/** The level of access for the service account: * Group - the service account was created at the Group level. * Org - the service account was created at the Org level. */
+				level?: string | null;
+				/** A human-friendly name of the service account. */
+				name?: string | null;
+				/** The ID of the role which the Service Account is associated with. */
+				role_id?: string | null;
+			} | null;
+			id?: string | null;
+			links?: {
+				first?:
+					| (
+							| string
+							| {
+									/** A string containing the link’s URL. */
+									href?: string | null;
+									/** Free-form object that may contain non-standard information. */
+									meta?: Record<string, SnykJsonValue> | null;
+							  }
+					  )
+					| null;
+				last?:
+					| (
+							| string
+							| {
+									/** A string containing the link’s URL. */
+									href?: string | null;
+									/** Free-form object that may contain non-standard information. */
+									meta?: Record<string, SnykJsonValue> | null;
+							  }
+					  )
+					| null;
+				next?:
+					| (
+							| string
+							| {
+									/** A string containing the link’s URL. */
+									href?: string | null;
+									/** Free-form object that may contain non-standard information. */
+									meta?: Record<string, SnykJsonValue> | null;
+							  }
+					  )
+					| null;
+				prev?:
+					| (
+							| string
+							| {
+									/** A string containing the link’s URL. */
+									href?: string | null;
+									/** Free-form object that may contain non-standard information. */
+									meta?: Record<string, SnykJsonValue> | null;
+							  }
+					  )
+					| null;
+				related?:
+					| (
+							| string
+							| {
+									/** A string containing the link’s URL. */
+									href?: string | null;
+									/** Free-form object that may contain non-standard information. */
+									meta?: Record<string, SnykJsonValue> | null;
+							  }
+					  )
+					| null;
+				self?:
+					| (
+							| string
+							| {
+									/** A string containing the link’s URL. */
+									href?: string | null;
+									/** Free-form object that may contain non-standard information. */
+									meta?: Record<string, SnykJsonValue> | null;
+							  }
+					  )
+					| null;
+			} | null;
+			type?: string | null;
+		}> | null;
+		jsonapi?: {
+			/** Version of the JSON API specification this server supports. */
+			version?: string | null;
+		} | null;
+		links?: {
+			first?:
+				| (
+						| string
+						| {
+								/** A string containing the link’s URL. */
+								href?: string | null;
+								/** Free-form object that may contain non-standard information. */
+								meta?: Record<string, SnykJsonValue> | null;
+						  }
+				  )
+				| null;
+			last?:
+				| (
+						| string
+						| {
+								/** A string containing the link’s URL. */
+								href?: string | null;
+								/** Free-form object that may contain non-standard information. */
+								meta?: Record<string, SnykJsonValue> | null;
+						  }
+				  )
+				| null;
+			next?:
+				| (
+						| string
+						| {
+								/** A string containing the link’s URL. */
+								href?: string | null;
+								/** Free-form object that may contain non-standard information. */
+								meta?: Record<string, SnykJsonValue> | null;
+						  }
+				  )
+				| null;
+			prev?:
+				| (
+						| string
+						| {
+								/** A string containing the link’s URL. */
+								href?: string | null;
+								/** Free-form object that may contain non-standard information. */
+								meta?: Record<string, SnykJsonValue> | null;
+						  }
+				  )
+				| null;
+			related?:
+				| (
+						| string
+						| {
+								/** A string containing the link’s URL. */
+								href?: string | null;
+								/** Free-form object that may contain non-standard information. */
+								meta?: Record<string, SnykJsonValue> | null;
+						  }
+				  )
+				| null;
+			self?:
+				| (
+						| string
+						| {
+								/** A string containing the link’s URL. */
+								href?: string | null;
+								/** Free-form object that may contain non-standard information. */
+								meta?: Record<string, SnykJsonValue> | null;
+						  }
+				  )
+				| null;
+		} | null;
 		meta?: {
 			access_tokens?: {
 				max_active_tokens?: number | null;
@@ -15049,9 +15348,170 @@ export type SnykOperationOutputs = {
 		links?: SnykLinks | null;
 	};
 	'groups.serviceAccounts.update': {
-		data?: SnykServiceAccount | null;
-		jsonapi?: SnykJsonApi | null;
-		links?: SnykLinks | null;
+		data?: {
+			attributes?: {
+				/** The expiry date of the access token. Only provided when auth_type is access_token. */
+				access_token_expires_at?: string | null;
+				/** The time, in seconds, that an oauth access token will be valid for. Defaults to 1hr if unset. Only provided when auth_type is oauth_client_secret or oauth_private_key_jwt. */
+				access_token_ttl_seconds?: number | null;
+				/** The authentication strategy for the service account: * api_key - Regular Snyk API Key. * oauth_client_secret - OAuth2 client_credentials grant, which returns a client secret that can be used to retrieve an oauth access token. * oauth_private_key_jwt - OAuth2 client_credentials grant, using… */
+				auth_type?: string | null;
+				/** The service account's attached client-id. Used to request an access-token. Only provided when auth_type is oauth_client_secret or oauth_private_key_jwt. */
+				client_id?: string | null;
+				/** The time at which the service account was created. */
+				created_at?: string | null;
+				/** A JWKs URL used to verify signed JWT requests against. Must be https. Only provided when auth_type is oauth_private_key_jwt. */
+				jwks_url?: string | null;
+				/** The level of access for the service account: * Group - the service account was created at the Group level. * Org - the service account was created at the Org level. */
+				level?: string | null;
+				/** A human-friendly name of the service account. */
+				name?: string | null;
+				/** The ID of the role which the Service Account is associated with. */
+				role_id?: string | null;
+			} | null;
+			id?: string | null;
+			links?: {
+				first?:
+					| (
+							| string
+							| {
+									/** A string containing the link’s URL. */
+									href?: string | null;
+									/** Free-form object that may contain non-standard information. */
+									meta?: Record<string, SnykJsonValue> | null;
+							  }
+					  )
+					| null;
+				last?:
+					| (
+							| string
+							| {
+									/** A string containing the link’s URL. */
+									href?: string | null;
+									/** Free-form object that may contain non-standard information. */
+									meta?: Record<string, SnykJsonValue> | null;
+							  }
+					  )
+					| null;
+				next?:
+					| (
+							| string
+							| {
+									/** A string containing the link’s URL. */
+									href?: string | null;
+									/** Free-form object that may contain non-standard information. */
+									meta?: Record<string, SnykJsonValue> | null;
+							  }
+					  )
+					| null;
+				prev?:
+					| (
+							| string
+							| {
+									/** A string containing the link’s URL. */
+									href?: string | null;
+									/** Free-form object that may contain non-standard information. */
+									meta?: Record<string, SnykJsonValue> | null;
+							  }
+					  )
+					| null;
+				related?:
+					| (
+							| string
+							| {
+									/** A string containing the link’s URL. */
+									href?: string | null;
+									/** Free-form object that may contain non-standard information. */
+									meta?: Record<string, SnykJsonValue> | null;
+							  }
+					  )
+					| null;
+				self?:
+					| (
+							| string
+							| {
+									/** A string containing the link’s URL. */
+									href?: string | null;
+									/** Free-form object that may contain non-standard information. */
+									meta?: Record<string, SnykJsonValue> | null;
+							  }
+					  )
+					| null;
+			} | null;
+			type?: string | null;
+		} | null;
+		jsonapi?: {
+			/** Version of the JSON API specification this server supports. */
+			version?: string | null;
+		} | null;
+		links?: {
+			first?:
+				| (
+						| string
+						| {
+								/** A string containing the link’s URL. */
+								href?: string | null;
+								/** Free-form object that may contain non-standard information. */
+								meta?: Record<string, SnykJsonValue> | null;
+						  }
+				  )
+				| null;
+			last?:
+				| (
+						| string
+						| {
+								/** A string containing the link’s URL. */
+								href?: string | null;
+								/** Free-form object that may contain non-standard information. */
+								meta?: Record<string, SnykJsonValue> | null;
+						  }
+				  )
+				| null;
+			next?:
+				| (
+						| string
+						| {
+								/** A string containing the link’s URL. */
+								href?: string | null;
+								/** Free-form object that may contain non-standard information. */
+								meta?: Record<string, SnykJsonValue> | null;
+						  }
+				  )
+				| null;
+			prev?:
+				| (
+						| string
+						| {
+								/** A string containing the link’s URL. */
+								href?: string | null;
+								/** Free-form object that may contain non-standard information. */
+								meta?: Record<string, SnykJsonValue> | null;
+						  }
+				  )
+				| null;
+			related?:
+				| (
+						| string
+						| {
+								/** A string containing the link’s URL. */
+								href?: string | null;
+								/** Free-form object that may contain non-standard information. */
+								meta?: Record<string, SnykJsonValue> | null;
+						  }
+				  )
+				| null;
+			self?:
+				| (
+						| string
+						| {
+								/** A string containing the link’s URL. */
+								href?: string | null;
+								/** Free-form object that may contain non-standard information. */
+								meta?: Record<string, SnykJsonValue> | null;
+						  }
+				  )
+				| null;
+		} | null;
 	};
 	'groups.settings.get': SnykV1Groupsettings;
 	'groups.settings.update': SnykV1Groupsettings & SnykJsonValue;
@@ -15102,8 +15562,10 @@ export type SnykOperationOutputs = {
 	'integrations.getImportJob': SnykV1Getimportjobdetailsresponse;
 	'integrations.getSettings': SnykV1Integrationsettings;
 	'integrations.importTargets': {
-		/** Snyk accepted the call; it answered with no body. */
-		success: true;
+		/** The import job URL Snyk sent in `Location` (missing only if Snyk sent none). */
+		location?: string | null;
+		/** The import job id from that URL: pass it to integrations.getImportJob. */
+		job_id?: string | null;
 	};
 	'integrations.list': {
 		github?: string | null;
@@ -15119,8 +15581,10 @@ export type SnykOperationOutputs = {
 		SnykJsonValue;
 	'integrations.updateSettings': SnykV1Integrationsettings;
 	'inventoryAssets.createSearch': {
-		/** Snyk accepted the call; it answered with no body. */
-		success: true;
+		/** The search results URL Snyk sent in `Location`. */
+		location?: string | null;
+		/** The search id from that URL: pass it to listSearchResults in the same scope. */
+		search_id?: string | null;
 	};
 	'inventoryAssets.get': {
 		data?: SnykPolymorphicAssetData | null;
@@ -15524,14 +15988,336 @@ export type SnykOperationOutputs = {
 		success: true;
 	};
 	'serviceAccounts.get': {
-		data?: SnykServiceAccount | null;
-		jsonapi?: SnykJsonApi | null;
-		links?: SnykLinks | null;
+		data?: {
+			attributes?: {
+				/** The expiry date of the access token. Only provided when auth_type is access_token. */
+				access_token_expires_at?: string | null;
+				/** The time, in seconds, that an oauth access token will be valid for. Defaults to 1hr if unset. Only provided when auth_type is oauth_client_secret or oauth_private_key_jwt. */
+				access_token_ttl_seconds?: number | null;
+				/** The authentication strategy for the service account: * api_key - Regular Snyk API Key. * oauth_client_secret - OAuth2 client_credentials grant, which returns a client secret that can be used to retrieve an oauth access token. * oauth_private_key_jwt - OAuth2 client_credentials grant, using… */
+				auth_type?: string | null;
+				/** The service account's attached client-id. Used to request an access-token. Only provided when auth_type is oauth_client_secret or oauth_private_key_jwt. */
+				client_id?: string | null;
+				/** The time at which the service account was created. */
+				created_at?: string | null;
+				/** A JWKs URL used to verify signed JWT requests against. Must be https. Only provided when auth_type is oauth_private_key_jwt. */
+				jwks_url?: string | null;
+				/** The level of access for the service account: * Group - the service account was created at the Group level. * Org - the service account was created at the Org level. */
+				level?: string | null;
+				/** A human-friendly name of the service account. */
+				name?: string | null;
+				/** The ID of the role which the Service Account is associated with. */
+				role_id?: string | null;
+			} | null;
+			id?: string | null;
+			links?: {
+				first?:
+					| (
+							| string
+							| {
+									/** A string containing the link’s URL. */
+									href?: string | null;
+									/** Free-form object that may contain non-standard information. */
+									meta?: Record<string, SnykJsonValue> | null;
+							  }
+					  )
+					| null;
+				last?:
+					| (
+							| string
+							| {
+									/** A string containing the link’s URL. */
+									href?: string | null;
+									/** Free-form object that may contain non-standard information. */
+									meta?: Record<string, SnykJsonValue> | null;
+							  }
+					  )
+					| null;
+				next?:
+					| (
+							| string
+							| {
+									/** A string containing the link’s URL. */
+									href?: string | null;
+									/** Free-form object that may contain non-standard information. */
+									meta?: Record<string, SnykJsonValue> | null;
+							  }
+					  )
+					| null;
+				prev?:
+					| (
+							| string
+							| {
+									/** A string containing the link’s URL. */
+									href?: string | null;
+									/** Free-form object that may contain non-standard information. */
+									meta?: Record<string, SnykJsonValue> | null;
+							  }
+					  )
+					| null;
+				related?:
+					| (
+							| string
+							| {
+									/** A string containing the link’s URL. */
+									href?: string | null;
+									/** Free-form object that may contain non-standard information. */
+									meta?: Record<string, SnykJsonValue> | null;
+							  }
+					  )
+					| null;
+				self?:
+					| (
+							| string
+							| {
+									/** A string containing the link’s URL. */
+									href?: string | null;
+									/** Free-form object that may contain non-standard information. */
+									meta?: Record<string, SnykJsonValue> | null;
+							  }
+					  )
+					| null;
+			} | null;
+			type?: string | null;
+		} | null;
+		jsonapi?: {
+			/** Version of the JSON API specification this server supports. */
+			version?: string | null;
+		} | null;
+		links?: {
+			first?:
+				| (
+						| string
+						| {
+								/** A string containing the link’s URL. */
+								href?: string | null;
+								/** Free-form object that may contain non-standard information. */
+								meta?: Record<string, SnykJsonValue> | null;
+						  }
+				  )
+				| null;
+			last?:
+				| (
+						| string
+						| {
+								/** A string containing the link’s URL. */
+								href?: string | null;
+								/** Free-form object that may contain non-standard information. */
+								meta?: Record<string, SnykJsonValue> | null;
+						  }
+				  )
+				| null;
+			next?:
+				| (
+						| string
+						| {
+								/** A string containing the link’s URL. */
+								href?: string | null;
+								/** Free-form object that may contain non-standard information. */
+								meta?: Record<string, SnykJsonValue> | null;
+						  }
+				  )
+				| null;
+			prev?:
+				| (
+						| string
+						| {
+								/** A string containing the link’s URL. */
+								href?: string | null;
+								/** Free-form object that may contain non-standard information. */
+								meta?: Record<string, SnykJsonValue> | null;
+						  }
+				  )
+				| null;
+			related?:
+				| (
+						| string
+						| {
+								/** A string containing the link’s URL. */
+								href?: string | null;
+								/** Free-form object that may contain non-standard information. */
+								meta?: Record<string, SnykJsonValue> | null;
+						  }
+				  )
+				| null;
+			self?:
+				| (
+						| string
+						| {
+								/** A string containing the link’s URL. */
+								href?: string | null;
+								/** Free-form object that may contain non-standard information. */
+								meta?: Record<string, SnykJsonValue> | null;
+						  }
+				  )
+				| null;
+		} | null;
 	};
 	'serviceAccounts.list': {
-		data?: Array<SnykServiceAccount> | null;
-		jsonapi?: SnykJsonApi | null;
-		links?: SnykLinks | null;
+		data?: Array<{
+			attributes?: {
+				/** The expiry date of the access token. Only provided when auth_type is access_token. */
+				access_token_expires_at?: string | null;
+				/** The time, in seconds, that an oauth access token will be valid for. Defaults to 1hr if unset. Only provided when auth_type is oauth_client_secret or oauth_private_key_jwt. */
+				access_token_ttl_seconds?: number | null;
+				/** The authentication strategy for the service account: * api_key - Regular Snyk API Key. * oauth_client_secret - OAuth2 client_credentials grant, which returns a client secret that can be used to retrieve an oauth access token. * oauth_private_key_jwt - OAuth2 client_credentials grant, using… */
+				auth_type?: string | null;
+				/** The service account's attached client-id. Used to request an access-token. Only provided when auth_type is oauth_client_secret or oauth_private_key_jwt. */
+				client_id?: string | null;
+				/** The time at which the service account was created. */
+				created_at?: string | null;
+				/** A JWKs URL used to verify signed JWT requests against. Must be https. Only provided when auth_type is oauth_private_key_jwt. */
+				jwks_url?: string | null;
+				/** The level of access for the service account: * Group - the service account was created at the Group level. * Org - the service account was created at the Org level. */
+				level?: string | null;
+				/** A human-friendly name of the service account. */
+				name?: string | null;
+				/** The ID of the role which the Service Account is associated with. */
+				role_id?: string | null;
+			} | null;
+			id?: string | null;
+			links?: {
+				first?:
+					| (
+							| string
+							| {
+									/** A string containing the link’s URL. */
+									href?: string | null;
+									/** Free-form object that may contain non-standard information. */
+									meta?: Record<string, SnykJsonValue> | null;
+							  }
+					  )
+					| null;
+				last?:
+					| (
+							| string
+							| {
+									/** A string containing the link’s URL. */
+									href?: string | null;
+									/** Free-form object that may contain non-standard information. */
+									meta?: Record<string, SnykJsonValue> | null;
+							  }
+					  )
+					| null;
+				next?:
+					| (
+							| string
+							| {
+									/** A string containing the link’s URL. */
+									href?: string | null;
+									/** Free-form object that may contain non-standard information. */
+									meta?: Record<string, SnykJsonValue> | null;
+							  }
+					  )
+					| null;
+				prev?:
+					| (
+							| string
+							| {
+									/** A string containing the link’s URL. */
+									href?: string | null;
+									/** Free-form object that may contain non-standard information. */
+									meta?: Record<string, SnykJsonValue> | null;
+							  }
+					  )
+					| null;
+				related?:
+					| (
+							| string
+							| {
+									/** A string containing the link’s URL. */
+									href?: string | null;
+									/** Free-form object that may contain non-standard information. */
+									meta?: Record<string, SnykJsonValue> | null;
+							  }
+					  )
+					| null;
+				self?:
+					| (
+							| string
+							| {
+									/** A string containing the link’s URL. */
+									href?: string | null;
+									/** Free-form object that may contain non-standard information. */
+									meta?: Record<string, SnykJsonValue> | null;
+							  }
+					  )
+					| null;
+			} | null;
+			type?: string | null;
+		}> | null;
+		jsonapi?: {
+			/** Version of the JSON API specification this server supports. */
+			version?: string | null;
+		} | null;
+		links?: {
+			first?:
+				| (
+						| string
+						| {
+								/** A string containing the link’s URL. */
+								href?: string | null;
+								/** Free-form object that may contain non-standard information. */
+								meta?: Record<string, SnykJsonValue> | null;
+						  }
+				  )
+				| null;
+			last?:
+				| (
+						| string
+						| {
+								/** A string containing the link’s URL. */
+								href?: string | null;
+								/** Free-form object that may contain non-standard information. */
+								meta?: Record<string, SnykJsonValue> | null;
+						  }
+				  )
+				| null;
+			next?:
+				| (
+						| string
+						| {
+								/** A string containing the link’s URL. */
+								href?: string | null;
+								/** Free-form object that may contain non-standard information. */
+								meta?: Record<string, SnykJsonValue> | null;
+						  }
+				  )
+				| null;
+			prev?:
+				| (
+						| string
+						| {
+								/** A string containing the link’s URL. */
+								href?: string | null;
+								/** Free-form object that may contain non-standard information. */
+								meta?: Record<string, SnykJsonValue> | null;
+						  }
+				  )
+				| null;
+			related?:
+				| (
+						| string
+						| {
+								/** A string containing the link’s URL. */
+								href?: string | null;
+								/** Free-form object that may contain non-standard information. */
+								meta?: Record<string, SnykJsonValue> | null;
+						  }
+				  )
+				| null;
+			self?:
+				| (
+						| string
+						| {
+								/** A string containing the link’s URL. */
+								href?: string | null;
+								/** Free-form object that may contain non-standard information. */
+								meta?: Record<string, SnykJsonValue> | null;
+						  }
+				  )
+				| null;
+		} | null;
 	};
 	'serviceAccounts.manageSecret': {
 		data?: SnykServiceAccount | null;
@@ -15539,9 +16325,170 @@ export type SnykOperationOutputs = {
 		links?: SnykLinks | null;
 	};
 	'serviceAccounts.update': {
-		data?: SnykServiceAccount | null;
-		jsonapi?: SnykJsonApi | null;
-		links?: SnykLinks | null;
+		data?: {
+			attributes?: {
+				/** The expiry date of the access token. Only provided when auth_type is access_token. */
+				access_token_expires_at?: string | null;
+				/** The time, in seconds, that an oauth access token will be valid for. Defaults to 1hr if unset. Only provided when auth_type is oauth_client_secret or oauth_private_key_jwt. */
+				access_token_ttl_seconds?: number | null;
+				/** The authentication strategy for the service account: * api_key - Regular Snyk API Key. * oauth_client_secret - OAuth2 client_credentials grant, which returns a client secret that can be used to retrieve an oauth access token. * oauth_private_key_jwt - OAuth2 client_credentials grant, using… */
+				auth_type?: string | null;
+				/** The service account's attached client-id. Used to request an access-token. Only provided when auth_type is oauth_client_secret or oauth_private_key_jwt. */
+				client_id?: string | null;
+				/** The time at which the service account was created. */
+				created_at?: string | null;
+				/** A JWKs URL used to verify signed JWT requests against. Must be https. Only provided when auth_type is oauth_private_key_jwt. */
+				jwks_url?: string | null;
+				/** The level of access for the service account: * Group - the service account was created at the Group level. * Org - the service account was created at the Org level. */
+				level?: string | null;
+				/** A human-friendly name of the service account. */
+				name?: string | null;
+				/** The ID of the role which the Service Account is associated with. */
+				role_id?: string | null;
+			} | null;
+			id?: string | null;
+			links?: {
+				first?:
+					| (
+							| string
+							| {
+									/** A string containing the link’s URL. */
+									href?: string | null;
+									/** Free-form object that may contain non-standard information. */
+									meta?: Record<string, SnykJsonValue> | null;
+							  }
+					  )
+					| null;
+				last?:
+					| (
+							| string
+							| {
+									/** A string containing the link’s URL. */
+									href?: string | null;
+									/** Free-form object that may contain non-standard information. */
+									meta?: Record<string, SnykJsonValue> | null;
+							  }
+					  )
+					| null;
+				next?:
+					| (
+							| string
+							| {
+									/** A string containing the link’s URL. */
+									href?: string | null;
+									/** Free-form object that may contain non-standard information. */
+									meta?: Record<string, SnykJsonValue> | null;
+							  }
+					  )
+					| null;
+				prev?:
+					| (
+							| string
+							| {
+									/** A string containing the link’s URL. */
+									href?: string | null;
+									/** Free-form object that may contain non-standard information. */
+									meta?: Record<string, SnykJsonValue> | null;
+							  }
+					  )
+					| null;
+				related?:
+					| (
+							| string
+							| {
+									/** A string containing the link’s URL. */
+									href?: string | null;
+									/** Free-form object that may contain non-standard information. */
+									meta?: Record<string, SnykJsonValue> | null;
+							  }
+					  )
+					| null;
+				self?:
+					| (
+							| string
+							| {
+									/** A string containing the link’s URL. */
+									href?: string | null;
+									/** Free-form object that may contain non-standard information. */
+									meta?: Record<string, SnykJsonValue> | null;
+							  }
+					  )
+					| null;
+			} | null;
+			type?: string | null;
+		} | null;
+		jsonapi?: {
+			/** Version of the JSON API specification this server supports. */
+			version?: string | null;
+		} | null;
+		links?: {
+			first?:
+				| (
+						| string
+						| {
+								/** A string containing the link’s URL. */
+								href?: string | null;
+								/** Free-form object that may contain non-standard information. */
+								meta?: Record<string, SnykJsonValue> | null;
+						  }
+				  )
+				| null;
+			last?:
+				| (
+						| string
+						| {
+								/** A string containing the link’s URL. */
+								href?: string | null;
+								/** Free-form object that may contain non-standard information. */
+								meta?: Record<string, SnykJsonValue> | null;
+						  }
+				  )
+				| null;
+			next?:
+				| (
+						| string
+						| {
+								/** A string containing the link’s URL. */
+								href?: string | null;
+								/** Free-form object that may contain non-standard information. */
+								meta?: Record<string, SnykJsonValue> | null;
+						  }
+				  )
+				| null;
+			prev?:
+				| (
+						| string
+						| {
+								/** A string containing the link’s URL. */
+								href?: string | null;
+								/** Free-form object that may contain non-standard information. */
+								meta?: Record<string, SnykJsonValue> | null;
+						  }
+				  )
+				| null;
+			related?:
+				| (
+						| string
+						| {
+								/** A string containing the link’s URL. */
+								href?: string | null;
+								/** Free-form object that may contain non-standard information. */
+								meta?: Record<string, SnykJsonValue> | null;
+						  }
+				  )
+				| null;
+			self?:
+				| (
+						| string
+						| {
+								/** A string containing the link’s URL. */
+								href?: string | null;
+								/** Free-form object that may contain non-standard information. */
+								meta?: Record<string, SnykJsonValue> | null;
+						  }
+				  )
+				| null;
+		} | null;
 	};
 	'settings.broker.create': {
 		/** enable result */
@@ -15717,7 +16664,249 @@ export type SnykOperationOutputs = {
 		jsonapi?: SnykJsonApi | null;
 		links?: SnykSelfLink | null;
 	};
-	'tenants.brokerConnections.create': SnykGetBrokerConnectionResponse;
+	'tenants.brokerConnections.create': {
+		data?: {
+			attributes?:
+				| ({
+						/** Associated Deployment ID */
+						deployment_id?: string | null;
+						/** Broker identifier */
+						identifier?: string | null;
+						/** Associated name */
+						name?: string | null;
+						secrets?: {
+							primary?: {
+								expires_at?: string | null;
+							} | null;
+							secondary?: {
+								expires_at?: string | null;
+							} | null;
+						} | null;
+				  } & {
+						configuration?: {
+							required?: Record<string, string> | null;
+							type?: string | null;
+							validations?: Array<Record<string, SnykJsonValue>> | null;
+						} | null;
+				  })
+				| null;
+			id?: string | null;
+			relationships?: Array<{
+				attributes?: {
+					context?: Record<string, string> | null;
+				} | null;
+				id?: string | null;
+				relationships?:
+					| ({
+							broker_connections?: Array<{
+								data?: {
+									/** Associated item id */
+									id?: string | null;
+									/** Associated item type */
+									type?: string | null;
+								} | null;
+							}> | null;
+							jsonapi?: {
+								/** Version of the JSON API specification this server supports. */
+								version?: string | null;
+							} | null;
+							links?: {
+								first?:
+									| (
+											| string
+											| {
+													/** A string containing the link’s URL. */
+													href?: string | null;
+													/** Free-form object that may contain non-standard information. */
+													meta?: Record<string, SnykJsonValue> | null;
+											  }
+									  )
+									| null;
+								last?:
+									| (
+											| string
+											| {
+													/** A string containing the link’s URL. */
+													href?: string | null;
+													/** Free-form object that may contain non-standard information. */
+													meta?: Record<string, SnykJsonValue> | null;
+											  }
+									  )
+									| null;
+								next?:
+									| (
+											| string
+											| {
+													/** A string containing the link’s URL. */
+													href?: string | null;
+													/** Free-form object that may contain non-standard information. */
+													meta?: Record<string, SnykJsonValue> | null;
+											  }
+									  )
+									| null;
+								prev?:
+									| (
+											| string
+											| {
+													/** A string containing the link’s URL. */
+													href?: string | null;
+													/** Free-form object that may contain non-standard information. */
+													meta?: Record<string, SnykJsonValue> | null;
+											  }
+									  )
+									| null;
+								self?:
+									| (
+											| string
+											| {
+													/** A string containing the link’s URL. */
+													href?: string | null;
+													/** Free-form object that may contain non-standard information. */
+													meta?: Record<string, SnykJsonValue> | null;
+											  }
+									  )
+									| null;
+							} | null;
+					  } & {
+							applied_integrations?: Array<{
+								data?: {
+									/** Associated item id */
+									id?: string | null;
+									/** Associated org id */
+									org_id?: string | null;
+									/** Associated item type */
+									type?: string | null;
+								} | null;
+							}> | null;
+							jsonapi?: {
+								/** Version of the JSON API specification this server supports. */
+								version?: string | null;
+							} | null;
+							links?: {
+								first?:
+									| (
+											| string
+											| {
+													/** A string containing the link’s URL. */
+													href?: string | null;
+													/** Free-form object that may contain non-standard information. */
+													meta?: Record<string, SnykJsonValue> | null;
+											  }
+									  )
+									| null;
+								last?:
+									| (
+											| string
+											| {
+													/** A string containing the link’s URL. */
+													href?: string | null;
+													/** Free-form object that may contain non-standard information. */
+													meta?: Record<string, SnykJsonValue> | null;
+											  }
+									  )
+									| null;
+								next?:
+									| (
+											| string
+											| {
+													/** A string containing the link’s URL. */
+													href?: string | null;
+													/** Free-form object that may contain non-standard information. */
+													meta?: Record<string, SnykJsonValue> | null;
+											  }
+									  )
+									| null;
+								prev?:
+									| (
+											| string
+											| {
+													/** A string containing the link’s URL. */
+													href?: string | null;
+													/** Free-form object that may contain non-standard information. */
+													meta?: Record<string, SnykJsonValue> | null;
+											  }
+									  )
+									| null;
+								self?:
+									| (
+											| string
+											| {
+													/** A string containing the link’s URL. */
+													href?: string | null;
+													/** Free-form object that may contain non-standard information. */
+													meta?: Record<string, SnykJsonValue> | null;
+											  }
+									  )
+									| null;
+							} | null;
+					  })
+					| null;
+				type?: string | null;
+			}> | null;
+			type?: string | null;
+		} | null;
+		jsonapi?: {
+			/** Version of the JSON API specification this server supports. */
+			version?: string | null;
+		} | null;
+		links?: {
+			first?:
+				| (
+						| string
+						| {
+								/** A string containing the link’s URL. */
+								href?: string | null;
+								/** Free-form object that may contain non-standard information. */
+								meta?: Record<string, SnykJsonValue> | null;
+						  }
+				  )
+				| null;
+			last?:
+				| (
+						| string
+						| {
+								/** A string containing the link’s URL. */
+								href?: string | null;
+								/** Free-form object that may contain non-standard information. */
+								meta?: Record<string, SnykJsonValue> | null;
+						  }
+				  )
+				| null;
+			next?:
+				| (
+						| string
+						| {
+								/** A string containing the link’s URL. */
+								href?: string | null;
+								/** Free-form object that may contain non-standard information. */
+								meta?: Record<string, SnykJsonValue> | null;
+						  }
+				  )
+				| null;
+			prev?:
+				| (
+						| string
+						| {
+								/** A string containing the link’s URL. */
+								href?: string | null;
+								/** Free-form object that may contain non-standard information. */
+								meta?: Record<string, SnykJsonValue> | null;
+						  }
+				  )
+				| null;
+			self?:
+				| (
+						| string
+						| {
+								/** A string containing the link’s URL. */
+								href?: string | null;
+								/** Free-form object that may contain non-standard information. */
+								meta?: Record<string, SnykJsonValue> | null;
+						  }
+				  )
+				| null;
+		} | null;
+	};
 	'tenants.brokerConnections.createIntegration': SnykGetBrokerConnectionIntegrationResponse;
 	'tenants.brokerConnections.delete': {
 		/** Snyk accepted the call; it answered with no body. */
@@ -15731,12 +16920,738 @@ export type SnykOperationOutputs = {
 		/** Snyk accepted the call; it answered with no body. */
 		success: true;
 	};
-	'tenants.brokerConnections.get': SnykGetBrokerConnectionResponse;
-	'tenants.brokerConnections.list': SnykListBrokerConnectionsResponse;
+	'tenants.brokerConnections.get': {
+		data?: {
+			attributes?:
+				| ({
+						/** Associated Deployment ID */
+						deployment_id?: string | null;
+						/** Broker identifier */
+						identifier?: string | null;
+						/** Associated name */
+						name?: string | null;
+						secrets?: {
+							primary?: {
+								expires_at?: string | null;
+							} | null;
+							secondary?: {
+								expires_at?: string | null;
+							} | null;
+						} | null;
+				  } & {
+						configuration?: {
+							required?: Record<string, string> | null;
+							type?: string | null;
+							validations?: Array<Record<string, SnykJsonValue>> | null;
+						} | null;
+				  })
+				| null;
+			id?: string | null;
+			relationships?: Array<{
+				attributes?: {
+					context?: Record<string, string> | null;
+				} | null;
+				id?: string | null;
+				relationships?:
+					| ({
+							broker_connections?: Array<{
+								data?: {
+									/** Associated item id */
+									id?: string | null;
+									/** Associated item type */
+									type?: string | null;
+								} | null;
+							}> | null;
+							jsonapi?: {
+								/** Version of the JSON API specification this server supports. */
+								version?: string | null;
+							} | null;
+							links?: {
+								first?:
+									| (
+											| string
+											| {
+													/** A string containing the link’s URL. */
+													href?: string | null;
+													/** Free-form object that may contain non-standard information. */
+													meta?: Record<string, SnykJsonValue> | null;
+											  }
+									  )
+									| null;
+								last?:
+									| (
+											| string
+											| {
+													/** A string containing the link’s URL. */
+													href?: string | null;
+													/** Free-form object that may contain non-standard information. */
+													meta?: Record<string, SnykJsonValue> | null;
+											  }
+									  )
+									| null;
+								next?:
+									| (
+											| string
+											| {
+													/** A string containing the link’s URL. */
+													href?: string | null;
+													/** Free-form object that may contain non-standard information. */
+													meta?: Record<string, SnykJsonValue> | null;
+											  }
+									  )
+									| null;
+								prev?:
+									| (
+											| string
+											| {
+													/** A string containing the link’s URL. */
+													href?: string | null;
+													/** Free-form object that may contain non-standard information. */
+													meta?: Record<string, SnykJsonValue> | null;
+											  }
+									  )
+									| null;
+								self?:
+									| (
+											| string
+											| {
+													/** A string containing the link’s URL. */
+													href?: string | null;
+													/** Free-form object that may contain non-standard information. */
+													meta?: Record<string, SnykJsonValue> | null;
+											  }
+									  )
+									| null;
+							} | null;
+					  } & {
+							applied_integrations?: Array<{
+								data?: {
+									/** Associated item id */
+									id?: string | null;
+									/** Associated org id */
+									org_id?: string | null;
+									/** Associated item type */
+									type?: string | null;
+								} | null;
+							}> | null;
+							jsonapi?: {
+								/** Version of the JSON API specification this server supports. */
+								version?: string | null;
+							} | null;
+							links?: {
+								first?:
+									| (
+											| string
+											| {
+													/** A string containing the link’s URL. */
+													href?: string | null;
+													/** Free-form object that may contain non-standard information. */
+													meta?: Record<string, SnykJsonValue> | null;
+											  }
+									  )
+									| null;
+								last?:
+									| (
+											| string
+											| {
+													/** A string containing the link’s URL. */
+													href?: string | null;
+													/** Free-form object that may contain non-standard information. */
+													meta?: Record<string, SnykJsonValue> | null;
+											  }
+									  )
+									| null;
+								next?:
+									| (
+											| string
+											| {
+													/** A string containing the link’s URL. */
+													href?: string | null;
+													/** Free-form object that may contain non-standard information. */
+													meta?: Record<string, SnykJsonValue> | null;
+											  }
+									  )
+									| null;
+								prev?:
+									| (
+											| string
+											| {
+													/** A string containing the link’s URL. */
+													href?: string | null;
+													/** Free-form object that may contain non-standard information. */
+													meta?: Record<string, SnykJsonValue> | null;
+											  }
+									  )
+									| null;
+								self?:
+									| (
+											| string
+											| {
+													/** A string containing the link’s URL. */
+													href?: string | null;
+													/** Free-form object that may contain non-standard information. */
+													meta?: Record<string, SnykJsonValue> | null;
+											  }
+									  )
+									| null;
+							} | null;
+					  })
+					| null;
+				type?: string | null;
+			}> | null;
+			type?: string | null;
+		} | null;
+		jsonapi?: {
+			/** Version of the JSON API specification this server supports. */
+			version?: string | null;
+		} | null;
+		links?: {
+			first?:
+				| (
+						| string
+						| {
+								/** A string containing the link’s URL. */
+								href?: string | null;
+								/** Free-form object that may contain non-standard information. */
+								meta?: Record<string, SnykJsonValue> | null;
+						  }
+				  )
+				| null;
+			last?:
+				| (
+						| string
+						| {
+								/** A string containing the link’s URL. */
+								href?: string | null;
+								/** Free-form object that may contain non-standard information. */
+								meta?: Record<string, SnykJsonValue> | null;
+						  }
+				  )
+				| null;
+			next?:
+				| (
+						| string
+						| {
+								/** A string containing the link’s URL. */
+								href?: string | null;
+								/** Free-form object that may contain non-standard information. */
+								meta?: Record<string, SnykJsonValue> | null;
+						  }
+				  )
+				| null;
+			prev?:
+				| (
+						| string
+						| {
+								/** A string containing the link’s URL. */
+								href?: string | null;
+								/** Free-form object that may contain non-standard information. */
+								meta?: Record<string, SnykJsonValue> | null;
+						  }
+				  )
+				| null;
+			self?:
+				| (
+						| string
+						| {
+								/** A string containing the link’s URL. */
+								href?: string | null;
+								/** Free-form object that may contain non-standard information. */
+								meta?: Record<string, SnykJsonValue> | null;
+						  }
+				  )
+				| null;
+		} | null;
+	};
+	'tenants.brokerConnections.list': {
+		data?: Array<{
+			attributes?:
+				| ({
+						/** Associated Deployment ID */
+						deployment_id?: string | null;
+						/** Broker identifier */
+						identifier?: string | null;
+						/** Associated name */
+						name?: string | null;
+						secrets?: {
+							primary?: {
+								expires_at?: string | null;
+							} | null;
+							secondary?: {
+								expires_at?: string | null;
+							} | null;
+						} | null;
+				  } & {
+						configuration?: {
+							required?: Record<string, string> | null;
+							type?: string | null;
+							validations?: Array<Record<string, SnykJsonValue>> | null;
+						} | null;
+				  })
+				| null;
+			id?: string | null;
+			relationships?: Array<{
+				attributes?: {
+					context?: Record<string, string> | null;
+				} | null;
+				id?: string | null;
+				relationships?:
+					| ({
+							broker_connections?: Array<{
+								data?: {
+									/** Associated item id */
+									id?: string | null;
+									/** Associated item type */
+									type?: string | null;
+								} | null;
+							}> | null;
+							jsonapi?: {
+								/** Version of the JSON API specification this server supports. */
+								version?: string | null;
+							} | null;
+							links?: {
+								first?:
+									| (
+											| string
+											| {
+													/** A string containing the link’s URL. */
+													href?: string | null;
+													/** Free-form object that may contain non-standard information. */
+													meta?: Record<string, SnykJsonValue> | null;
+											  }
+									  )
+									| null;
+								last?:
+									| (
+											| string
+											| {
+													/** A string containing the link’s URL. */
+													href?: string | null;
+													/** Free-form object that may contain non-standard information. */
+													meta?: Record<string, SnykJsonValue> | null;
+											  }
+									  )
+									| null;
+								next?:
+									| (
+											| string
+											| {
+													/** A string containing the link’s URL. */
+													href?: string | null;
+													/** Free-form object that may contain non-standard information. */
+													meta?: Record<string, SnykJsonValue> | null;
+											  }
+									  )
+									| null;
+								prev?:
+									| (
+											| string
+											| {
+													/** A string containing the link’s URL. */
+													href?: string | null;
+													/** Free-form object that may contain non-standard information. */
+													meta?: Record<string, SnykJsonValue> | null;
+											  }
+									  )
+									| null;
+								self?:
+									| (
+											| string
+											| {
+													/** A string containing the link’s URL. */
+													href?: string | null;
+													/** Free-form object that may contain non-standard information. */
+													meta?: Record<string, SnykJsonValue> | null;
+											  }
+									  )
+									| null;
+							} | null;
+					  } & {
+							applied_integrations?: Array<{
+								data?: {
+									/** Associated item id */
+									id?: string | null;
+									/** Associated org id */
+									org_id?: string | null;
+									/** Associated item type */
+									type?: string | null;
+								} | null;
+							}> | null;
+							jsonapi?: {
+								/** Version of the JSON API specification this server supports. */
+								version?: string | null;
+							} | null;
+							links?: {
+								first?:
+									| (
+											| string
+											| {
+													/** A string containing the link’s URL. */
+													href?: string | null;
+													/** Free-form object that may contain non-standard information. */
+													meta?: Record<string, SnykJsonValue> | null;
+											  }
+									  )
+									| null;
+								last?:
+									| (
+											| string
+											| {
+													/** A string containing the link’s URL. */
+													href?: string | null;
+													/** Free-form object that may contain non-standard information. */
+													meta?: Record<string, SnykJsonValue> | null;
+											  }
+									  )
+									| null;
+								next?:
+									| (
+											| string
+											| {
+													/** A string containing the link’s URL. */
+													href?: string | null;
+													/** Free-form object that may contain non-standard information. */
+													meta?: Record<string, SnykJsonValue> | null;
+											  }
+									  )
+									| null;
+								prev?:
+									| (
+											| string
+											| {
+													/** A string containing the link’s URL. */
+													href?: string | null;
+													/** Free-form object that may contain non-standard information. */
+													meta?: Record<string, SnykJsonValue> | null;
+											  }
+									  )
+									| null;
+								self?:
+									| (
+											| string
+											| {
+													/** A string containing the link’s URL. */
+													href?: string | null;
+													/** Free-form object that may contain non-standard information. */
+													meta?: Record<string, SnykJsonValue> | null;
+											  }
+									  )
+									| null;
+							} | null;
+					  })
+					| null;
+				type?: string | null;
+			}> | null;
+			type?: string | null;
+		}> | null;
+		jsonapi?: {
+			/** Version of the JSON API specification this server supports. */
+			version?: string | null;
+		} | null;
+		links?: {
+			first?:
+				| (
+						| string
+						| {
+								/** A string containing the link’s URL. */
+								href?: string | null;
+								/** Free-form object that may contain non-standard information. */
+								meta?: Record<string, SnykJsonValue> | null;
+						  }
+				  )
+				| null;
+			last?:
+				| (
+						| string
+						| {
+								/** A string containing the link’s URL. */
+								href?: string | null;
+								/** Free-form object that may contain non-standard information. */
+								meta?: Record<string, SnykJsonValue> | null;
+						  }
+				  )
+				| null;
+			next?:
+				| (
+						| string
+						| {
+								/** A string containing the link’s URL. */
+								href?: string | null;
+								/** Free-form object that may contain non-standard information. */
+								meta?: Record<string, SnykJsonValue> | null;
+						  }
+				  )
+				| null;
+			prev?:
+				| (
+						| string
+						| {
+								/** A string containing the link’s URL. */
+								href?: string | null;
+								/** Free-form object that may contain non-standard information. */
+								meta?: Record<string, SnykJsonValue> | null;
+						  }
+				  )
+				| null;
+			self?:
+				| (
+						| string
+						| {
+								/** A string containing the link’s URL. */
+								href?: string | null;
+								/** Free-form object that may contain non-standard information. */
+								meta?: Record<string, SnykJsonValue> | null;
+						  }
+				  )
+				| null;
+		} | null;
+	};
 	'tenants.brokerConnections.listIntegrations': SnykGetBrokerConnectionIntegrationsResponse;
 	'tenants.brokerConnections.listMigrationOrgs': SnykGetBrokerOrganizationsForBulkMigrationResponse;
 	'tenants.brokerConnections.migrate': SnykBulkMigrationCreateResponse;
-	'tenants.brokerConnections.update': SnykGetBrokerConnectionResponse;
+	'tenants.brokerConnections.update': {
+		data?: {
+			attributes?:
+				| ({
+						/** Associated Deployment ID */
+						deployment_id?: string | null;
+						/** Broker identifier */
+						identifier?: string | null;
+						/** Associated name */
+						name?: string | null;
+						secrets?: {
+							primary?: {
+								expires_at?: string | null;
+							} | null;
+							secondary?: {
+								expires_at?: string | null;
+							} | null;
+						} | null;
+				  } & {
+						configuration?: {
+							required?: Record<string, string> | null;
+							type?: string | null;
+							validations?: Array<Record<string, SnykJsonValue>> | null;
+						} | null;
+				  })
+				| null;
+			id?: string | null;
+			relationships?: Array<{
+				attributes?: {
+					context?: Record<string, string> | null;
+				} | null;
+				id?: string | null;
+				relationships?:
+					| ({
+							broker_connections?: Array<{
+								data?: {
+									/** Associated item id */
+									id?: string | null;
+									/** Associated item type */
+									type?: string | null;
+								} | null;
+							}> | null;
+							jsonapi?: {
+								/** Version of the JSON API specification this server supports. */
+								version?: string | null;
+							} | null;
+							links?: {
+								first?:
+									| (
+											| string
+											| {
+													/** A string containing the link’s URL. */
+													href?: string | null;
+													/** Free-form object that may contain non-standard information. */
+													meta?: Record<string, SnykJsonValue> | null;
+											  }
+									  )
+									| null;
+								last?:
+									| (
+											| string
+											| {
+													/** A string containing the link’s URL. */
+													href?: string | null;
+													/** Free-form object that may contain non-standard information. */
+													meta?: Record<string, SnykJsonValue> | null;
+											  }
+									  )
+									| null;
+								next?:
+									| (
+											| string
+											| {
+													/** A string containing the link’s URL. */
+													href?: string | null;
+													/** Free-form object that may contain non-standard information. */
+													meta?: Record<string, SnykJsonValue> | null;
+											  }
+									  )
+									| null;
+								prev?:
+									| (
+											| string
+											| {
+													/** A string containing the link’s URL. */
+													href?: string | null;
+													/** Free-form object that may contain non-standard information. */
+													meta?: Record<string, SnykJsonValue> | null;
+											  }
+									  )
+									| null;
+								self?:
+									| (
+											| string
+											| {
+													/** A string containing the link’s URL. */
+													href?: string | null;
+													/** Free-form object that may contain non-standard information. */
+													meta?: Record<string, SnykJsonValue> | null;
+											  }
+									  )
+									| null;
+							} | null;
+					  } & {
+							applied_integrations?: Array<{
+								data?: {
+									/** Associated item id */
+									id?: string | null;
+									/** Associated org id */
+									org_id?: string | null;
+									/** Associated item type */
+									type?: string | null;
+								} | null;
+							}> | null;
+							jsonapi?: {
+								/** Version of the JSON API specification this server supports. */
+								version?: string | null;
+							} | null;
+							links?: {
+								first?:
+									| (
+											| string
+											| {
+													/** A string containing the link’s URL. */
+													href?: string | null;
+													/** Free-form object that may contain non-standard information. */
+													meta?: Record<string, SnykJsonValue> | null;
+											  }
+									  )
+									| null;
+								last?:
+									| (
+											| string
+											| {
+													/** A string containing the link’s URL. */
+													href?: string | null;
+													/** Free-form object that may contain non-standard information. */
+													meta?: Record<string, SnykJsonValue> | null;
+											  }
+									  )
+									| null;
+								next?:
+									| (
+											| string
+											| {
+													/** A string containing the link’s URL. */
+													href?: string | null;
+													/** Free-form object that may contain non-standard information. */
+													meta?: Record<string, SnykJsonValue> | null;
+											  }
+									  )
+									| null;
+								prev?:
+									| (
+											| string
+											| {
+													/** A string containing the link’s URL. */
+													href?: string | null;
+													/** Free-form object that may contain non-standard information. */
+													meta?: Record<string, SnykJsonValue> | null;
+											  }
+									  )
+									| null;
+								self?:
+									| (
+											| string
+											| {
+													/** A string containing the link’s URL. */
+													href?: string | null;
+													/** Free-form object that may contain non-standard information. */
+													meta?: Record<string, SnykJsonValue> | null;
+											  }
+									  )
+									| null;
+							} | null;
+					  })
+					| null;
+				type?: string | null;
+			}> | null;
+			type?: string | null;
+		} | null;
+		jsonapi?: {
+			/** Version of the JSON API specification this server supports. */
+			version?: string | null;
+		} | null;
+		links?: {
+			first?:
+				| (
+						| string
+						| {
+								/** A string containing the link’s URL. */
+								href?: string | null;
+								/** Free-form object that may contain non-standard information. */
+								meta?: Record<string, SnykJsonValue> | null;
+						  }
+				  )
+				| null;
+			last?:
+				| (
+						| string
+						| {
+								/** A string containing the link’s URL. */
+								href?: string | null;
+								/** Free-form object that may contain non-standard information. */
+								meta?: Record<string, SnykJsonValue> | null;
+						  }
+				  )
+				| null;
+			next?:
+				| (
+						| string
+						| {
+								/** A string containing the link’s URL. */
+								href?: string | null;
+								/** Free-form object that may contain non-standard information. */
+								meta?: Record<string, SnykJsonValue> | null;
+						  }
+				  )
+				| null;
+			prev?:
+				| (
+						| string
+						| {
+								/** A string containing the link’s URL. */
+								href?: string | null;
+								/** Free-form object that may contain non-standard information. */
+								meta?: Record<string, SnykJsonValue> | null;
+						  }
+				  )
+				| null;
+			self?:
+				| (
+						| string
+						| {
+								/** A string containing the link’s URL. */
+								href?: string | null;
+								/** Free-form object that may contain non-standard information. */
+								meta?: Record<string, SnykJsonValue> | null;
+						  }
+				  )
+				| null;
+		} | null;
+	};
 	'tenants.brokerContexts.create': SnykGetBrokerContextResponse;
 	'tenants.brokerContexts.delete': {
 		/** Snyk accepted the call; it answered with no body. */
@@ -15773,8 +17688,10 @@ export type SnykOperationOutputs = {
 		links?: SnykSelfLink | null;
 	};
 	'tenants.inventoryAssets.createSearch': {
-		/** Snyk accepted the call; it answered with no body. */
-		success: true;
+		/** The search results URL Snyk sent in `Location`. */
+		location?: string | null;
+		/** The search id from that URL: pass it to listSearchResults in the same scope. */
+		search_id?: string | null;
 	};
 	'tenants.inventoryAssets.get': {
 		data?: SnykPolymorphicAssetData | null;
@@ -15927,6 +17844,12 @@ export type SnykOperationOutputs = {
 			self?: SnykIoSnykApiCommonLinkProperty | null;
 		} | null;
 		meta?: SnykIoSnykApiCommonMeta | null;
+		/** true when Snyk answered 303 See Other: the job is done and `location` points at the test (tests.get). false while the job runs (poll again) or after it failed (see the job status). */
+		result_ready?: boolean | null;
+		/** The result URL Snyk sent in `Location` (only when `result_ready` is true). */
+		location?: string | null;
+		/** The id from `location` (only when `result_ready` is true). */
+		test_id?: string | null;
 	};
 	'tests.listComponentFindings': {
 		data?: Array<SnykFindingData> | null;

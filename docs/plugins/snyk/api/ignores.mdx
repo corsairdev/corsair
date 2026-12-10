@@ -12,9 +12,9 @@ Part of the [Snyk API reference](/plugins/snyk/api), which lists every operation
 
 `ignores.create`
 
-It is possible to modify/retrieve ignored vulnerability or license issues for a given organization and project. Ignores from `.snyk` files are not included here.
+Ignore an issue in a project: Snyk stops reporting it in tests, reports and pull request checks for the paths given, until `expires` when one is set. Ignores in `.snyk` files are not changed. Needs approval: Hides the issue from the project's test results, reports and pull request checks.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.snyk.api.ignores.create({
@@ -71,7 +71,7 @@ Record<string, {
 
 `ignores.delete`
 
-It is possible to modify/retrieve ignored vulnerability or license issues for a given organization and project. Ignores from `.snyk` files are not included here.
+Delete the ignore rules on one issue of a project, so Snyk reports it again. Ignores in `.snyk` files are not changed.
 
 **Risk:** `destructive`
 
@@ -103,7 +103,7 @@ await corsair.snyk.api.ignores.delete({ orgId: '4a18d42f-0706-4ad0-b127-24078731
 
 `ignores.get`
 
-It is possible to modify/retrieve ignored vulnerability or license issues for a given organization and project. Ignores from `.snyk` files are not included here.
+Get the ignore rules on one issue of a project. Ignores from `.snyk` files are not included.
 
 **Risk:** `read`
 
@@ -150,7 +150,7 @@ Record<string, {
 
 `ignores.list`
 
-Ignores from `.snyk` files are not included here. Ignores from Policies are not included here. Temporary ignores include an `expires` attribute, while permanent ignores do not.
+List the ignored issues of a project, by issue id. Temporary ignores have an `expires` date. Ignores from `.snyk` files and from policies are not included.
 
 **Risk:** `read`
 
@@ -196,7 +196,7 @@ Record<string, Record<string, {
 
 `ignores.replace`
 
-It is possible to modify/retrieve ignored vulnerability or license issues for a given organization and project. Ignores from `.snyk` files are not included here. Needs approval: Replaces every ignore rule on the issue; rules not sent are removed.
+Replace the ignore rules on one issue of a project with the rules sent. Ignores in `.snyk` files are not changed. Needs approval: Replaces every ignore rule on the issue; rules not sent are removed.
 
 **Risk:** `destructive`
 
@@ -206,11 +206,11 @@ await corsair.snyk.api.ignores.replace({
 	projectId: 'af137b96-6966-46c1-826b-2e79ac49bbd9',
 	issueId: 'SNYK-JS-QS-10019',
 	rules: [{
-		ignorePath: '',
-		reason: '',
+		ignorePath: '*',
+		reason: 'Only parses trusted config files',
 		reasonType: 'not-vulnerable',
 		disregardIfFixable: false,
-		expires: '',
+		expires: '2027-06-30T00:00:00.000Z',
 	}],
 });
 ```

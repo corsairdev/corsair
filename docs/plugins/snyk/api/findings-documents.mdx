@@ -12,7 +12,7 @@ Part of the [Snyk API reference](/plugins/snyk/api), which lists every operation
 
 `findingsDocuments.create`
 
-Create a new findings document using a TestID and non-required ComponentID. Provide a test ID to start the process for converting this test's findings (or a component's findings with an additional component ID)into a document of a given format (SARIF or CycloneDX). A Job ID is returned that can be used to poll for the completion of the document conversion via GetFindingsDocumentJob. (Beta: Snyk may change it without a new version.)
+Create a new findings document using a TestID and non-required ComponentID. Provide a test ID to start the process for converting this test's findings (or a component's findings with an additional component ID)into a document of a given format (SARIF or CycloneDX). A Job ID is returned that can be used to poll for the completion of the document conversion via GetFindingsDocumentJob. (Beta: Snyk may change it without a new version.) The answer's `data.id` is the job id: poll it with findingsDocuments.getJob.
 
 **Risk:** `read`
 
@@ -175,6 +175,9 @@ await corsair.snyk.api.findingsDocuments.getJob({ org_id: '4a18d42f-0706-4ad0-b1
 | `jsonapi` | `object \| null` | No | — |
 | `links` | `object \| null` | No | — |
 | `meta` | `Record<string, any> \| null` | No | Free-form object that may contain non-standard information. |
+| `result_ready` | `boolean \| null` | No | true when Snyk answered 303 See Other: the job is done and `location` points at the findings document (findingsDocuments.get). false while the job runs (poll again) or after it failed (see the job status). |
+| `location` | `string \| null` | No | The result URL Snyk sent in `Location` (only when `result_ready` is true). |
+| `document_id` | `string \| null` | No | The id from `location` (only when `result_ready` is true). |
 
 <AccordionGroup>
 <Accordion title="data full type">

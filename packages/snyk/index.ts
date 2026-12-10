@@ -11,7 +11,7 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
-import { snykRegion, tryGetStoredKey } from './client';
+import { SNYK_DEFAULT_REGION, snykRegion, tryGetStoredKey } from './client';
 import {
 	snykEndpointMeta as generatedEndpointMeta,
 	snykEndpointSchemas,
@@ -39,9 +39,10 @@ export type SnykPluginOptions = {
 	 */
 	key?: string;
 	/**
-	 * The account's Snyk region: `SNYK-US-01` (api.snyk.io, the default),
-	 * `SNYK-US-02`, `SNYK-EU-01` or `SNYK-AU-01`. Default tenant only; a stored
-	 * `region` wins.
+	 * The Snyk region of the `key` option: `SNYK-US-01` (api.snyk.io, the
+	 * default), `SNYK-US-02`, `SNYK-EU-01` or `SNYK-AU-01`. Default tenant only.
+	 * A stored api_key goes with the stored `region` instead, so a token is
+	 * never sent to another region's host.
 	 */
 	region?: string;
 	/**
@@ -170,20 +171,23 @@ export function snyk<const T extends SnykPluginOptions>(
 				return secret;
 			}
 			if (source !== 'endpoint') return '';
-			const storedRegion = await tryGetStoredKey(() =>
-				ctx.keys?.get_region?.(),
-			);
-			const regionValue = storedRegion ?? local?.region;
-			const region = regionValue ? snykRegion(regionValue) : undefined;
 			// The token and its region travel together as one value, so the
-			// transport never resolves them separately.
-			const bind = (key: string) =>
-				region ? JSON.stringify({ key, region }) : key;
-			if (local?.key) return bind(local.key);
+			// transport never resolves them separately. Both come from the same
+			// place: the `key` option with the `region` option, a stored key with
+			// the stored region. A token sent to another region's host is refused.
+			const bind = (key: string, region: string | null | undefined) =>
+				JSON.stringify({
+					key,
+					region: region ? snykRegion(region) : SNYK_DEFAULT_REGION,
+				});
+			if (local?.key) return bind(local.key, local.region);
 			// No key configured: AuthMissingError makes core ask the tenant to connect.
 			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());
 			if (!storedKey) throw new AuthMissingError('snyk', 'api_key');
-			return bind(storedKey);
+			return bind(
+				storedKey,
+				await tryGetStoredKey(() => ctx.keys?.get_region?.()),
+			);
 		},
 	} satisfies InternalSnykPlugin;
 }

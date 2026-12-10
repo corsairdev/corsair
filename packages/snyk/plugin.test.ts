@@ -47,7 +47,7 @@ describe('snyk plugin', () => {
 	it('prefers the key from options', async () => {
 		const plugin = snyk({ key: 'from-options' });
 		await expect(keyBuilderOf(plugin)({ keys: {} }, 'endpoint')).resolves.toBe(
-			'from-options',
+			JSON.stringify({ key: 'from-options', region: 'SNYK-US-01' }),
 		);
 	});
 
@@ -58,7 +58,7 @@ describe('snyk plugin', () => {
 				{ keys: { get_api_key: () => Promise.resolve('stored') } },
 				'endpoint',
 			),
-		).resolves.toBe('stored');
+		).resolves.toBe(JSON.stringify({ key: 'stored', region: 'SNYK-US-01' }));
 	});
 
 	it('asks for a connection when no key is stored', async () => {
