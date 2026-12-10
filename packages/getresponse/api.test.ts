@@ -12,6 +12,12 @@ if (!key) {
 	);
 }
 
+// The package's jest setup makes every fetch reject unless a test queues one
+// (Y43); this suite calls GetResponse for real, so it restores fetch first.
+beforeEach(() => {
+	jest.restoreAllMocks();
+});
+
 function context(): GetResponseContext {
 	return {
 		key: key as string,
@@ -33,12 +39,14 @@ function context(): GetResponseContext {
 			context(),
 			{ perPage: 1 },
 		);
-		expect(Array.isArray(lists)).toBe(true);
+		// A list answers one page: `{ items, currentPage, totalPages, totalCount }`.
+		expect(Array.isArray(lists.items)).toBe(true);
+		expect(lists.currentPage).toBe(1);
 		const contacts = await createGetResponseOperation('contacts.list')(
 			context(),
 			{ perPage: 1 },
 		);
-		expect(Array.isArray(contacts)).toBe(true);
+		expect(Array.isArray(contacts.items)).toBe(true);
 	},
 	30_000,
 );

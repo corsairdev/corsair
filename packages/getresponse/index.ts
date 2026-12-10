@@ -32,7 +32,9 @@ import { GetResponseSchema } from './schema';
 import {
 	getresponseWebhookSchemas,
 	getresponseWebhooksNested,
+	matchGetResponseTenantWebhook,
 	matchGetResponseWebhook,
+	resolveGetResponseTenantLink,
 } from './webhooks';
 
 export type GetResponsePluginOptions = {
@@ -74,11 +76,13 @@ export type GetResponsePluginOptions = {
  * account's environment and, for GetResponse MAX, its domain; or OAuth 2 with
  * your own GetResponse app (standard accounts). Declaring
  * `account: ['environment', 'domain']` generates `ctx.keys.get_environment()`
- * and `ctx.keys.get_domain()`.
+ * and `ctx.keys.get_domain()`. `account_id` is the GetResponse account id
+ * webhook deliveries name (`account.accountId`): read after an OAuth sign-in,
+ * set with `keys.set_account_id` for an API key.
  */
 export const getresponseAuthConfig = {
-	api_key: { account: ['environment', 'domain'] as const },
-	oauth_2: {},
+	api_key: { account: ['environment', 'domain', 'account_id'] as const },
+	oauth_2: { account: ['account_id'] as const },
 } as const satisfies PluginAuthConfig;
 
 export type GetResponseContext = CorsairPluginContext<
@@ -170,6 +174,8 @@ export function getresponse<const T extends GetResponsePluginOptions>(
 		endpointMeta: getresponseEndpointMeta,
 		endpointSchemas: getresponseEndpointSchemas,
 		pluginWebhookMatcher: matchGetResponseWebhook,
+		pluginTenantWebhookMatcher: matchGetResponseTenantWebhook,
+		oauthWebhookTenantLinkResolver: resolveGetResponseTenantLink,
 		errorHandlers: (() => {
 			// Core uses the first handler whose matcher accepts the error, and
 			// DEFAULT matches everything, so DEFAULT always goes last; otherwise
@@ -279,12 +285,16 @@ export {
 	GetResponseEndpointOutputSchemas,
 } from './endpoints/types';
 export {
+	GETRESPONSE_TENANT_LINK,
 	GetResponseBatchSchema,
 	GetResponseEventSchema,
+	getresponseAccountIdOf,
 	getresponseWebhookEvents,
 	getresponseWebhookSchemas,
 	getresponseWebhooksNested,
+	matchGetResponseTenantWebhook,
 	matchGetResponseWebhook,
+	resolveGetResponseTenantLink,
 	secretsOf,
 	verifyGetResponseSecret,
 } from './webhooks';

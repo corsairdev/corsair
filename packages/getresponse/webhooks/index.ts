@@ -3,9 +3,12 @@ import type {
 	CorsairWebhook,
 	RawWebhookRequest,
 	RequiredPluginWebhookSchemas,
+	TokenResponse,
 	WebhookRequest,
+	WebhookTenantMatch,
 } from 'corsair/core';
 import { z } from 'zod';
+import { GETRESPONSE_API_BASE } from '../client';
 import type { GetResponseContext } from '../index';
 
 // GetResponse webhooks (apidocs.getresponse.com/v3/webhooks and /v3/payloads):
@@ -22,9 +25,12 @@ import type { GetResponseContext } from '../index';
 // - the receiver must answer 2xx with the JSON body `{"status": "OK"}` within
 //   5 seconds, or GetResponse retries 3 more times; handlers return
 //   `returnToSender: { status: 'OK' }` for that.
-// - a delivery reaches a tenant through the per-tenant webhook URL
-//   (`?tenantId=` beside `secret`); the body's `account.accountId` is checked
-//   by nothing and only returned.
+// - a delivery reaches a tenant through `?tenantId=` on the webhook URL, or,
+//   without one, through the body's `account.accountId`: each account stores
+//   its GetResponse account id as `account_id` (read after an OAuth sign-in,
+//   set with `keys.set_account_id` for an API key), and core picks the tenant
+//   whose `account_id` matches. The secret is then checked against that
+//   tenant's own.
 
 /** The plugin's names for GetResponse's event types (the body's `type`). */
 export const getresponseWebhookEvents = {
@@ -510,4 +516,70 @@ export function matchGetResponseWebhook(request: RawWebhookRequest): boolean {
 	const body = bodyOf(request.body);
 	if (Array.isArray(body)) return body.length > 0 && body.every(isEvent);
 	return isEvent(body);
+}
+
+/** The account field webhook deliveries route by: GetResponse's `accountId`. */
+export const GETRESPONSE_TENANT_LINK = 'account_id';
+
+/** GetResponse account ids are short letters-and-digits strings (`9IJAD`). */
+const ACCOUNT_ID = /^[A-Za-z0-9]{1,64}$/;
+
+/** The account id from a GetResponse body, when it is one. */
+// `unknown` because the value comes from an untrusted body or API answer.
+export function getresponseAccountIdOf(value: unknown): string | undefined {
+	return typeof value === 'string' && ACCOUNT_ID.test(value)
+		? value
+		: undefined;
+}
+
+/**
+ * The tenant a delivery belongs to, by its `account.accountId` (every event of
+ * a batch must name the same account). Core reads it only when the URL names
+ * no tenant (`processWebhook` without `tenantId`).
+ */
+export function matchGetResponseTenantWebhook(
+	request: RawWebhookRequest,
+): WebhookTenantMatch | null {
+	const body = bodyOf(request.body);
+	const events = Array.isArray(body) ? body : [body];
+	if (events.length === 0 || !events.every(isEvent)) return null;
+	const ids = new Set(
+		events.map((event) =>
+			getresponseAccountIdOf(
+				(event as { account?: { accountId?: unknown } }).account?.accountId,
+			),
+		),
+	);
+	const [id] = [...ids];
+	return ids.size === 1 && id
+		? { linkType: GETRESPONSE_TENANT_LINK, externalId: id }
+		: null;
+}
+
+/**
+ * After an OAuth sign-in, reads the connected account's id (`GET /accounts`)
+ * and stores it as the account's `account_id`, the id every delivery names in
+ * `account.accountId`. OAuth covers standard accounts (api.getresponse.com).
+ */
+export async function resolveGetResponseTenantLink(
+	tokens: TokenResponse,
+): Promise<WebhookTenantMatch | null> {
+	const accessToken = tokens.access_token;
+	if (!accessToken) return null;
+	try {
+		const response = await fetch(`${GETRESPONSE_API_BASE}/accounts`, {
+			headers: {
+				Accept: 'application/json',
+				Authorization: `Bearer ${accessToken}`,
+			},
+			credentials: 'omit',
+			signal: AbortSignal.timeout(10_000),
+		});
+		if (!response.ok) return null;
+		const body = (await response.json()) as { accountId?: unknown };
+		const id = getresponseAccountIdOf(body?.accountId);
+		return id ? { linkType: GETRESPONSE_TENANT_LINK, externalId: id } : null;
+	} catch {
+		return null;
+	}
 }

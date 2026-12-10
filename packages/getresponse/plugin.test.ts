@@ -40,8 +40,8 @@ describe('getresponse plugin', () => {
 		expect(Object.keys(plugin.endpointSchemas ?? {}).sort()).toEqual(ids);
 		expect(plugin.options?.authType).toBe('api_key');
 		expect(plugin.authConfig).toEqual({
-			api_key: { account: ['environment', 'domain'] },
-			oauth_2: {},
+			api_key: { account: ['environment', 'domain', 'account_id'] },
+			oauth_2: { account: ['account_id'] },
 		});
 	});
 

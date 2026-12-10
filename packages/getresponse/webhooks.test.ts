@@ -4,7 +4,9 @@ import type { GetResponseContext } from './index';
 import { getresponse } from './index';
 import {
 	getresponseWebhooksNested,
+	matchGetResponseTenantWebhook,
 	matchGetResponseWebhook,
+	resolveGetResponseTenantLink,
 	secretsOf,
 	verifyGetResponseSecret,
 } from './webhooks';
@@ -403,5 +405,78 @@ describe('processWebhook', () => {
 		);
 		expect(missing.action).toBe('contacts.added');
 		expect(missing.response?.statusCode).toBe(401);
+	});
+});
+
+describe('tenant routing by account id', () => {
+	const event = (accountId: unknown) => ({
+		type: 'contact_added',
+		account: { accountId },
+		contact: { contactId: 'abc123' },
+		event: { occurredAt: '2026-12-01T10:00:00+0000' },
+	});
+
+	it("names the delivery's account, one event or a batch from one account", () => {
+		expect(
+			matchGetResponseTenantWebhook({
+				headers: {},
+				body: JSON.stringify(event('9IJAD')),
+			}),
+		).toEqual({ linkType: 'account_id', externalId: '9IJAD' });
+		expect(
+			matchGetResponseTenantWebhook({
+				headers: {},
+				body: [event('9IJAD'), event('9IJAD')],
+			}),
+		).toEqual({ linkType: 'account_id', externalId: '9IJAD' });
+	});
+
+	it('names no tenant for a batch from two accounts, an odd id or a non-event', () => {
+		for (const body of [
+			[event('9IJAD'), event('Q7x2P')],
+			event('not an id!'),
+			event(42),
+			[],
+			{ hello: 'world' },
+			'not json',
+		]) {
+			expect(matchGetResponseTenantWebhook({ headers: {}, body })).toBeNull();
+		}
+	});
+
+	it('reads the account id after an OAuth sign-in (GET /accounts)', async () => {
+		const fetchMock = jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+			new Response(
+				JSON.stringify({ accountId: '9IJAD', email: 'x@contoso.com' }),
+				{
+					status: 200,
+					headers: { 'content-type': 'application/json' },
+				},
+			),
+		);
+		await expect(
+			resolveGetResponseTenantLink({ access_token: 'oauth-token' }),
+		).resolves.toEqual({ linkType: 'account_id', externalId: '9IJAD' });
+		const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+		expect(url).toBe('https://api.getresponse.com/v3/accounts');
+		expect(new Headers(init.headers).get('authorization')).toBe(
+			'Bearer oauth-token',
+		);
+	});
+
+	it('stores nothing without a token, on an error or without an id', async () => {
+		await expect(resolveGetResponseTenantLink({})).resolves.toBeNull();
+		jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(new Response('{}', { status: 401 }))
+			.mockResolvedValueOnce(
+				new Response(JSON.stringify({ accountId: '' }), { status: 200 }),
+			)
+			.mockRejectedValueOnce(new Error('offline'));
+		for (let i = 0; i < 3; i++) {
+			await expect(
+				resolveGetResponseTenantLink({ access_token: 'oauth-token' }),
+			).resolves.toBeNull();
+		}
 	});
 });

@@ -74,7 +74,19 @@ describe('documented payloads', () => {
 	);
 });
 
-async function twoTenants() {
+// Each tenant's GetResponse account id, as `account.accountId` names it.
+const ACCOUNT_IDS = { acme: 'AcMe7', globex: 'GlBx9' } as const;
+
+/** The documented contact_added delivery, from the tenant's account. */
+function addedFor(tenant: keyof typeof ACCOUNT_IDS): string {
+	const body = structuredClone(documented.contact_added) as {
+		account: { accountId: string };
+	};
+	body.account.accountId = ACCOUNT_IDS[tenant];
+	return JSON.stringify(body);
+}
+
+async function twoTenants(seen: string[] = []) {
 	const testDb = createTestDatabase();
 	await createIntegrationAndAccount(testDb.db, 'getresponse', 'acme');
 	const now = new Date();
@@ -91,7 +103,19 @@ async function twoTenants() {
 		} as never)
 		.execute();
 	const corsair = createCorsair({
-		plugins: [getresponse()],
+		plugins: [
+			getresponse({
+				webhookHooks: {
+					contacts: {
+						added: {
+							after: async (ctx: unknown) => {
+								seen.push(String((ctx as { tenantId?: string }).tenantId));
+							},
+						},
+					},
+				},
+			}),
+		],
 		database: testDb.db,
 		kek: KEK,
 		multiTenancy: true,
@@ -100,6 +124,9 @@ async function twoTenants() {
 		const scoped = corsair.withTenant(tenantId);
 		await scoped.getresponse.keys.issue_new_dek();
 		await scoped.getresponse.keys.set_webhook_signature(secret);
+		await scoped.getresponse.keys.set_account_id(
+			ACCOUNT_IDS[tenantId as keyof typeof ACCOUNT_IDS],
+		);
 	}
 	return { corsair, testDb };
 }
@@ -137,6 +164,48 @@ describe('two tenants on one endpoint (X55)', () => {
 				action: 'contacts.added',
 				response: { success: false, statusCode: 401 },
 			});
+		} finally {
+			testDb.cleanup();
+		}
+	});
+});
+
+describe('two tenants on one URL with no tenantId (Y53)', () => {
+	it("routes each delivery by its account id and checks that tenant's secret", async () => {
+		const seen: string[] = [];
+		const { corsair, testDb } = await twoTenants(seen);
+		try {
+			for (const tenant of ['globex', 'acme'] as const) {
+				await expect(
+					processWebhook(corsair, HEADERS, addedFor(tenant), {
+						secret: SECRETS[tenant],
+					}),
+				).resolves.toMatchObject({
+					plugin: 'getresponse',
+					action: 'contacts.added',
+					response: { success: true, status: 'OK' },
+				});
+			}
+			expect(seen).toEqual(['globex', 'acme']);
+		} finally {
+			testDb.cleanup();
+		}
+	});
+
+	it("refuses a delivery from one tenant's account carrying the other tenant's secret", async () => {
+		const seen: string[] = [];
+		const { corsair, testDb } = await twoTenants(seen);
+		try {
+			await expect(
+				processWebhook(corsair, HEADERS, addedFor('globex'), {
+					secret: SECRETS.acme,
+				}),
+			).resolves.toMatchObject({
+				plugin: 'getresponse',
+				action: 'contacts.added',
+				response: { success: false, statusCode: 401 },
+			});
+			expect(seen).toEqual([]);
 		} finally {
 			testDb.cleanup();
 		}

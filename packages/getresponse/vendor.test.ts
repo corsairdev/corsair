@@ -628,6 +628,45 @@ describe('GetResponse inputs and OAuth errors', () => {
 		expect(sent).toHaveLength(0);
 	});
 
+	it("names zod's reason for a value outside an enum, never the value (Y47)", async () => {
+		await expect(
+			createGetResponseOperation('contacts.list')(context(), {
+				'sort[createdOn]': 'newest-first',
+			} as never),
+		).rejects.toThrow(
+			/^Invalid input for getresponse contacts\.list: sort\[createdOn\]: Invalid option: expected one of "ASC"\|"DESC"$/,
+		);
+		expect(sent).toHaveLength(0);
+	});
+
+	it("keeps the enum values it sent in GetResponse's reason and scrubs the free text (Y49)", async () => {
+		respond([
+			400,
+			{
+				...VALIDATION,
+				context: {
+					validationType: 'searchFilter[sort]',
+					fieldName: 'createdOn',
+					originalName: 'DESC',
+					errorDescription:
+						'Sort DESC is not allowed with query[name] spring-banner',
+				},
+			},
+		]);
+		const error = await failure(
+			createGetResponseOperation('contacts.list')(context(), {
+				'query[name]': 'spring-banner',
+				'sort[createdOn]': 'DESC',
+				fields: 'name',
+			}),
+		);
+		expect(error.message).toContain(
+			'(createdOn: Sort DESC is not allowed with query[name] [REDACTED])',
+		);
+		expect(error.message).not.toContain('spring-banner');
+		expect(sent[0]?.url.searchParams.get('fields')).toBe('name');
+	});
+
 	it('keeps the description of an OAuth 2 error body (RFC 6749 shape)', async () => {
 		respond([
 			401,
@@ -650,8 +689,8 @@ describe('GetResponse risk levels', () => {
 		{ riskLevel: string; irreversible?: boolean }
 	>;
 
-	it("asks before reading callbacks: their URL can carry the receiver's secret (X6)", () => {
-		expect(meta['callbacks.get']?.riskLevel).toBe('destructive');
+	it("reads callbacks as a read: the receiver's secret on the URL comes back redacted (Y50)", () => {
+		expect(meta['callbacks.get']?.riskLevel).toBe('read');
 	});
 
 	it('rates suppression lists like the blocklists: both stop mail to addresses (X46)', () => {
@@ -677,6 +716,64 @@ describe('GetResponse risk levels', () => {
 		expect(meta['abTests.cancel']).toMatchObject({
 			riskLevel: 'destructive',
 			irreversible: true,
+		});
+	});
+});
+
+describe('GetResponse callbacks: the URL secret is a key (Y50)', () => {
+	const ACTIONS = {
+		open: true,
+		click: true,
+		subscribe: true,
+		unsubscribe: true,
+		survey: false,
+	};
+	const URL_WITH_SECRET =
+		'https://hooks.contoso.com/getresponse?tenantId=acme&secret=f4c2-receiver-secret';
+	const REDACTED_URL =
+		'https://hooks.contoso.com/getresponse?tenantId=acme&secret=[REDACTED]';
+
+	it("reads the callback URL with the receiver's secret redacted, the rest of the link kept", async () => {
+		respond([200, { url: URL_WITH_SECRET, actions: ACTIONS }]);
+		const callbacks = await createGetResponseOperation('callbacks.get')(
+			context(),
+			{},
+		);
+		expect(sent[0]?.method).toBe('GET');
+		expect(sent[0]?.url.href).toBe(
+			'https://api.getresponse.com/v3/accounts/callbacks',
+		);
+		expect(callbacks).toEqual({ url: REDACTED_URL, actions: ACTIONS });
+		expect(JSON.stringify(callbacks)).not.toContain('f4c2-receiver-secret');
+	});
+
+	it('redacts it in the answer to an update too (same object, same mask, Y44)', async () => {
+		respond([200, { url: URL_WITH_SECRET, actions: ACTIONS }]);
+		const callbacks = await createGetResponseOperation('callbacks.update')(
+			context(),
+			{ url: URL_WITH_SECRET, actions: ACTIONS },
+		);
+		expect(sent[0]?.method).toBe('POST');
+		expect(JSON.parse(String(sent[0]?.body))).toEqual({
+			url: URL_WITH_SECRET,
+			actions: ACTIONS,
+		});
+		expect(callbacks).toEqual({ url: REDACTED_URL, actions: ACTIONS });
+	});
+
+	it('leaves a link without a key parameter as it is', async () => {
+		respond([
+			200,
+			{
+				url: 'https://hooks.contoso.com/getresponse?tenantId=acme',
+				actions: ACTIONS,
+			},
+		]);
+		await expect(
+			createGetResponseOperation('callbacks.get')(context(), {}),
+		).resolves.toEqual({
+			url: 'https://hooks.contoso.com/getresponse?tenantId=acme',
+			actions: ACTIONS,
 		});
 	});
 });

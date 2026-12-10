@@ -511,6 +511,50 @@ const operationsById = new Map(
 	getresponseOperations.map((operation) => [operation.id, operation]),
 );
 
+const plainValueCache = new Map<string, readonly string[]>();
+
+/**
+ * The values a caller picks from a list the spec fixes (enum members) and the
+ * `true`/`false` a form body spells out: the vendor's own words, never user
+ * data. The client leaves them in error text, so a reason that names the
+ * allowed values survives the scrub.
+ */
+export function getresponsePlainValues(id: string): readonly string[] {
+	let found = plainValueCache.get(id);
+	if (!found) {
+		const values = new Set<string>(['true', 'false']);
+		const seen = new Set<unknown>();
+		// `unknown` because the walk covers raw JSON Schema documents.
+		const visit = (node: unknown, depth: number) => {
+			const schema = resolve(node);
+			if (depth > 30 || !isRecord(schema) || seen.has(schema)) return;
+			seen.add(schema);
+			if (Array.isArray(schema.enum)) {
+				for (const member of schema.enum) {
+					if (typeof member === 'string' || typeof member === 'number') {
+						values.add(String(member));
+					}
+				}
+			}
+			if (typeof schema.const === 'string') values.add(schema.const);
+			for (const [key, inner] of Object.entries(schema)) {
+				if (key === 'example' || key === 'examples' || key === 'default') {
+					continue;
+				}
+				if (Array.isArray(inner)) {
+					for (const item of inner) visit(item, depth + 1);
+				} else if (isRecord(inner)) {
+					visit(inner, depth + 1);
+				}
+			}
+		};
+		visit(getresponseOperationFor(id).input, 0);
+		found = [...values];
+		plainValueCache.set(id, found);
+	}
+	return found;
+}
+
 export function getresponseOperationFor(
 	id: string,
 ): GetResponseOperationDefinition {

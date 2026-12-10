@@ -6349,7 +6349,7 @@ export type GetResponseOperationInputs = {
 	'splitTests.get': {
 		/** List of fields that should be returned. Id is always returned. Fields should be separated by comma */
 		fields?: string;
-		/** The send settings for the A/B test */
+		/** The A/B test ID. */
 		splittestId: string;
 	};
 	'splitTests.list': {

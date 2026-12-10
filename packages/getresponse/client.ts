@@ -82,6 +82,11 @@ export type GetResponseRequest = {
 	 * is spent (R8), where waiting out Retry-After would hold the call for hours.
 	 */
 	singleAttempt?: boolean;
+	/**
+	 * Sent values that are GetResponse's own words (enum members, `true`/`false`,
+	 * field names): left in error text, so a reason that names them survives.
+	 */
+	plain?: readonly string[];
 };
 
 /**
@@ -322,7 +327,7 @@ export async function makeGetResponseRequest(
 				continue;
 			}
 			if (error instanceof ApiError) {
-				throw withoutRequestData(error, credential.key, base);
+				throw withoutRequestData(error, credential.key, base, options.plain);
 			}
 			throw error;
 		}
@@ -468,7 +473,7 @@ export async function makeGetResponsePagedRequest(
 			await new Promise((done) => setTimeout(done, wait));
 			continue;
 		}
-		throw withoutRequestData(error, credential.key, base);
+		throw withoutRequestData(error, credential.key, base, options.plain);
 	}
 }
 
@@ -491,10 +496,12 @@ export function withoutRequestData(
 	error: ApiError,
 	key?: string,
 	base: string = GETRESPONSE_API_BASE,
+	plain: readonly string[] = [],
 ): ApiError {
+	const vendorWords = new Set(plain);
 	const sent = [
 		...(key ? [{ text: key, wholeWord: false }] : []),
-		...sentStrings(error.request),
+		...sentStrings(error.request).filter((item) => !vendorWords.has(item.text)),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubSent(withoutEchoedValues(error.body), sent);
 	const message = getresponseErrorMessage(

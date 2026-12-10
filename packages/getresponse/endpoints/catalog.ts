@@ -770,14 +770,14 @@ export const getresponseEndpointMeta = {
 			'Disable callbacks. Stops callback deliveries for the whole account.',
 	},
 	'callbacks.get': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
-			"Get callbacks configuration. Its URL can hold the receiving server's secret, so the call needs approval.",
+			'Get callbacks configuration. A key on the URL (`secret`, `token`, `signature` and the like) comes back as `[REDACTED]`.',
 	},
 	'callbacks.update': {
 		riskLevel: 'destructive',
 		description:
-			'Enable or update callbacks configuration. Takes `url`, `actions`. Sends contact events (subscribe, open, click, unsubscribe) to the URL you set.',
+			'Enable or update callbacks configuration. Takes `url`, `actions`. Sends contact events (subscribe, open, click, unsubscribe) to the URL you set. A key on the URL (`secret`, `token`, `signature` and the like) comes back as `[REDACTED]` in the answer.',
 	},
 	'campaigns.create': {
 		riskLevel: 'write',
@@ -838,12 +838,12 @@ export const getresponseEndpointMeta = {
 	'campaigns.update': {
 		riskLevel: 'write',
 		description:
-			'Update a campaign. Takes `campaignId`, `name`, `languageCode`, `isDefault`, `postal`, `confirmation`, `optinTypes`, `subscriptionNotifications` and more; fields you leave out keep their values.',
+			'Update a campaign. Takes `campaignId`, `name`, `languageCode`, `isDefault`, `postal`, `confirmation`, `optinTypes`, `subscriptionNotifications` and more; `name` is required.',
 	},
 	'campaigns.updateBlocklist': {
 		riskLevel: 'destructive',
 		description:
-			'Updates campaign blocklist masks. Takes `masks`; fields you leave out keep their values. Adds or removes blocked addresses and domains for one list.',
+			'Updates campaign blocklist masks. Takes `masks`; `masks` is required. Adds or removes blocked addresses and domains for one list.',
 	},
 	'carts.create': {
 		riskLevel: 'destructive',
@@ -983,7 +983,7 @@ export const getresponseEndpointMeta = {
 	'customEvents.update': {
 		riskLevel: 'write',
 		description:
-			'Update custom event details. Takes `name`, `attributes`; fields you leave out keep their values.',
+			'Update custom event details. Takes `name`, `attributes`; `name` is required.',
 	},
 	'customFields.create': {
 		riskLevel: 'write',
@@ -1008,7 +1008,7 @@ export const getresponseEndpointMeta = {
 	'customFields.update': {
 		riskLevel: 'write',
 		description:
-			'Update the custom field definition. Takes `hidden`, `values`; fields you leave out keep their values.',
+			'Update the custom field definition. Takes `hidden`, `values`; `hidden` and `values` are required.',
 	},
 	'customReports.create': {
 		riskLevel: 'write',
@@ -1302,7 +1302,7 @@ export const getresponseEndpointMeta = {
 	'predefinedFields.update': {
 		riskLevel: 'write',
 		description:
-			'Update a predefined field. Takes `value`; fields you leave out keep their values.',
+			'Update a predefined field. Takes `value`; `value` is required.',
 	},
 	'productVariants.create': {
 		riskLevel: 'write',
@@ -1532,7 +1532,7 @@ export const getresponseEndpointMeta = {
 	'suppressions.update': {
 		riskLevel: 'destructive',
 		description:
-			'Update a suppression list by ID. Takes `name`, `masks`; fields you leave out keep their values. Changes which addresses and domains messages sent with this suppression list skip.',
+			'Update a suppression list by ID. Takes `name`, `masks`; `name` and `masks` are required. Changes which addresses and domains messages sent with this suppression list skip.',
 	},
 	'tags.create': {
 		riskLevel: 'write',

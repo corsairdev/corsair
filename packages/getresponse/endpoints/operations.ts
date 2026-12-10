@@ -15,6 +15,7 @@ import {
 	getGetResponseOutputSchema,
 	getresponseInputFields,
 	getresponseOperationFor,
+	getresponsePlainValues,
 	maskedIssuePath,
 } from './openapi-schema';
 import type {
@@ -39,8 +40,8 @@ type Issue = {
 };
 
 /**
- * Issue paths and zod's messages, which name what was expected rather than the
- * value sent. Map keys (metadata keys) are masked, and so is every unknown key
+ * Issue paths and zod's messages, which name what was expected (a type, the
+ * allowed values, a limit) rather than the value sent. Map keys (metadata keys) are masked, and so is every unknown key
  * the caller sent; the message lists the fields the operation takes instead.
  */
 export function describeIssues(
@@ -67,7 +68,7 @@ export function describeIssues(
 									}`
 								: ''
 						}`
-					: (issue.code ?? 'invalid value').replaceAll('_', ' ');
+					: issue.message;
 			return `${where}: ${message}`;
 		})
 		.join('; ');
@@ -194,9 +195,23 @@ export function fileNameFor(id: string, contentType?: string | null): string {
  */
 const SECRET_FIELDS: ReadonlySet<string> = new Set(['dataSourceToken']);
 
-/** A JSON answer without the SECRET_FIELDS, at any depth. */
+/**
+ * Query parameters that make a link a key (Y50): the `secret` a callback URL
+ * carries for its receiver, tokens and signatures on signed links.
+ */
+const LINK_KEY =
+	/([?&](?:secret|token|access_?token|access_?key|api_?key|key|signature|sig|x-amz-[a-z-]+)=)[^&#]*/gi;
+
+/** A whole http(s) link with the values of its key parameters replaced. */
+export function withoutLinkKeys(value: string): string {
+	if (!/^https?:\/\/\S+$/i.test(value)) return value;
+	return value.replace(LINK_KEY, '$1[REDACTED]');
+}
+
+/** A JSON answer without the SECRET_FIELDS or link keys, at any depth. */
 // `unknown` because the answer was parsed by its output schema and has any shape.
 export function withoutSecretFields(value: unknown, depth = 0): unknown {
+	if (typeof value === 'string') return withoutLinkKeys(value);
 	if (depth > 32 || value === null || typeof value !== 'object') return value;
 	if (Array.isArray(value)) {
 		return value.map((item) => withoutSecretFields(item, depth + 1));
@@ -328,6 +343,11 @@ export function createGetResponseOperation<Id extends GetResponseOperationId>(
 				? { responseType: 'binary' as const }
 				: {}),
 			...(operation.singleAttempt ? { singleAttempt: true } : {}),
+			plain: [
+				...getresponsePlainValues(id),
+				// `fields` names answer fields: GetResponse's words, not user data.
+				...(typeof query.fields === 'string' ? [query.fields] : []),
+			],
 		};
 		// `unknown` because each body field keeps its validated type.
 		const body: Record<string, unknown> = {};
