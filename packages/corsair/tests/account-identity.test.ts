@@ -209,6 +209,18 @@ describe('listAccounts / resolveAccount', () => {
 		expect((await resolveAccount(input(t, '@corsairdev')))?.id).toBe('b');
 	});
 
+	test('a very long label is read in linear time', async () => {
+		const label = `<${'a@'.repeat(50_000)}`;
+		await seedAccount(t, 'long', '2026-01-01', { ref: 'r-long', label });
+		await seedAccount(t, 'other', '2026-01-02', {
+			ref: 'r-other',
+			label: 'x@y.com',
+		});
+		const started = performance.now();
+		expect((await resolveAccount(input(t, 'x')))?.id).toBe('other');
+		expect(performance.now() - started).toBeLessThan(1_000);
+	});
+
 	test('a short name two accounts share is refused, naming both in full', async () => {
 		await seedAccount(t, 'w', '2026-01-01', { ref: 'pranay@corsair.dev' });
 		await seedAccount(t, 'p', '2026-01-02', { ref: 'pranay@gmail.com' });
