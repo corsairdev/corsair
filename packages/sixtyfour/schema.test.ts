@@ -44,3 +44,21 @@ it('caps a contact job before it can spend on 26 rows', () => {
 		}).success,
 	).toBe(false);
 });
+
+it('rejects blank idempotency headers in the public schema and accepts nullable values', () => {
+	const schema = getSixtyfourInputSchema('contacts.find');
+	const body = {
+		person: { name: 'Alex Morgan', company: 'Acme' },
+		find: ['work_email'],
+	};
+	expect(schema.safeParse({ ...body, idempotencyKey: ' ' }).success).toBe(
+		false,
+	);
+	expect(
+		schema.safeParse({ ...body, idempotencyKey: 'lookup-1' }).success,
+	).toBe(true);
+	expect(schema.safeParse({ ...body, idempotencyKey: null }).success).toBe(
+		true,
+	);
+	expect(schema.safeParse(body).success).toBe(true);
+});

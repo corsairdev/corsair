@@ -47,6 +47,7 @@ export function createSixtyfourOperation<Id extends SixtyfourOperationId>(
 			const value = values[field.name];
 			if (value === undefined) continue;
 			if (field.in === 'header') {
+				if (value === null) continue;
 				if (
 					typeof value !== 'string' ||
 					!value.trim() ||

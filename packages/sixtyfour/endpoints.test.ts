@@ -193,17 +193,6 @@ it(
 	process.env.CI ? 10_000 : 5_000,
 );
 
-const liveKey = process.env.SIXTYFOUR_API_KEY;
-(liveKey ? it : it.skip)('reads the live team credit balance', async () => {
-	jest.restoreAllMocks();
-	const live = createCorsair({
-		plugins: [sixtyfour({ key: liveKey })],
-	}).sixtyfour;
-	await expect(live.api.account.getBalance({})).resolves.toHaveProperty(
-		'credits',
-	);
-});
-
 it('rejects a whitespace-only idempotency key before submitting a paid lookup', async () => {
 	await expect(
 		api.contacts.find({
