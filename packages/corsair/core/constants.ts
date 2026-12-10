@@ -283,6 +283,7 @@ export const BaseProviders = [
 	'datagma',
 	'datarobot',
 	'daytona',
+	'deel',
 	'deepgram',
 	'deepl',
 	'deepline',
@@ -1423,6 +1424,7 @@ export const ProviderDisplayNames = {
 	datagma: 'Datagma',
 	datarobot: 'DataRobot',
 	daytona: 'Daytona',
+	deel: 'Deel',
 	deepgram: 'Deepgram',
 	deepl: 'DeepL',
 	deepline: 'Deepline',
@@ -2570,6 +2572,7 @@ export type AllProviders =
 	| 'datagma'
 	| 'datarobot'
 	| 'daytona'
+	| 'deel'
 	| 'deepgram'
 	| 'deepl'
 	| 'deepline'
