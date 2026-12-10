@@ -476,10 +476,16 @@ describe('Polar API', () => {
 		});
 	});
 
-	it('refuses a 2xx that is not JSON on a JSON route; a JSON body passes', async () => {
+	it('refuses a 2xx that is not JSON on a JSON read; a write that landed hands it back (Y90)', async () => {
 		const ORDER = '6f1c3b0e-4a8d-4c3e-9b1a-2f0e7d5c8a14';
 		jest
 			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				new Response('Service unavailable', {
+					status: 200,
+					headers: { 'content-type': 'text/plain' },
+				}),
+			)
 			.mockResolvedValueOnce(
 				new Response('Service unavailable', {
 					status: 202,
@@ -493,10 +499,13 @@ describe('Polar API', () => {
 				}),
 			);
 		await expect(
+			createPolarOperation('orders.get')(context(), { id: ORDER }),
+		).rejects.toThrow('Polar orders.get answered without a valid JSON body');
+		// The invoice is being made once Polar answers 202: an error here would
+		// invite the agent to ask again.
+		await expect(
 			createPolarOperation('orders.generateInvoice')(context(), { id: ORDER }),
-		).rejects.toThrow(
-			'Polar orders.generateInvoice answered without a valid JSON body',
-		);
+		).resolves.toBe('Service unavailable');
 		await expect(
 			createPolarOperation('orders.generateInvoice')(context(), { id: ORDER }),
 		).resolves.toBeNull();
