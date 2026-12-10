@@ -1,0 +1,115 @@
+---
+title: "Alpaca API: Assets"
+sidebarTitle: "Assets"
+description: "Alpaca API reference for Assets: 2 `alpaca.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Alpaca API reference](/plugins/alpaca/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`assets.get`
+
+Get the asset model for a given symbol or asset_id. The symbol or asset_id should be passed in as a path parameter. Note: For crypto, the symbol has to follow old symbology, e.g. BTCUSD. Note: For coin pairs, the symbol should be separated by a slash (/), e.g. BTC/USDT. Since the slash is a special character in HTTP, use the URL encoded version instead, e.g. /v2/assets/BTC%2FUSDT.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.assets.get({ symbol_or_asset_id: 'AAPL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `symbol_or_asset_id` | `string` | Yes | symbol or assetId. CUSIP is also accepted for US equities. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attributes` | `string[] \| null` | No | — |
+| `borrow_status` | `string \| null` | No | Borrow status for US equity assets. This field is omitted for non-US-equity assets. |
+| `class` | `string \| null` | No | This represents the category to which the asset belongs to. It serves to identify the nature of the financial instrument, with options including "us_equity" for U.S. equities, "us_option" for U.S. options, "crypto" for cryptocurrencies, "event_contract" for prediction-market event contracts (currently available for paper trading only), and "ipo" for IPO indications of interest/orders. This `asset_class: ipo` value is distinct from the assets API `attributes: ["ipo"]` flag. |
+| `cusip` | `string \| null \| null` | No | The CUSIP identifier for the asset (US Equities only). To request a specific CUSIP, please reach out to Alpaca support. |
+| `exchange` | `string \| null` | No | Represents the current exchanges Alpaca supports. List is currently: US equities: AMEX. ARCA. BATS. NYSE. NASDAQ. NYSEARCA. OTC. TXSE. Event contracts: kalshi. Crypto: CRYPTO. ERSX. CRXL. Crypto perpetuals: ASCX. Index symbols: INDEX. INDEX is the artificial exchange for index symbols such as SPX. Can be empty if not applicable (e.g., for options contracts in a watchlist) |
+| `fractionable` | `boolean \| null` | No | Asset is fractionable or not |
+| `id` | `string \| null` | No | Asset ID. In a watchlist, an item with class `us_option` is an option contract and this is the contract ID; look it up with `GET /v2/options/contracts/{symbol_or_id}`. |
+| `maintenance_margin_requirement` | `number \| null` | No | deprecated: Please use margin_requirement_long or margin_requirement_short instead. Note that these fields are of type string. Shows the margin requirement percentage for the asset (equities only). |
+| `margin_requirement_long` | `string \| null` | No | The margin requirement percentage for the asset's long positions (equities only), encoded as a decimal string. |
+| `margin_requirement_short` | `string \| null` | No | The margin requirement percentage for the asset's short positions (equities only), encoded as a decimal string. |
+| `marginable` | `boolean \| null` | No | Asset is marginable or not |
+| `min_order_size` | `string \| null` | No | Minimum order size. Field available for crypto only. |
+| `min_trade_increment` | `string \| null` | No | Amount a trade quantity can be incremented by. Field available for crypto only. |
+| `name` | `string \| null` | No | The official name of the asset |
+| `price_increment` | `string \| null` | No | Amount the price can be incremented by. Field available for crypto only. |
+| `shortable` | `boolean \| null` | No | Asset is shortable or not |
+| `status` | `string \| null` | No | active or inactive |
+| `symbol` | `string \| null` | No | The symbol of the asset |
+| `tradable` | `boolean \| null` | No | Asset is tradable on Alpaca or not |
+
+
+
+---
+
+## list
+
+`assets.list`
+
+The assets API serves as the master list of assets available for trade and data consumption from Alpaca. Assets are sorted by asset class, exchange and symbol.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.assets.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | No | e.g. "active". By default, all statuses are included. |
+| `asset_class` | `string` | No | Defaults to us_equity. |
+| `exchange` | `string` | No | Optional comma-separated exchanges to filter `us_equity` and `us_index` assets by: AMEX, ARCA, BATS, NYSE, NASDAQ, NYSEARCA, OTC, TXSE, or INDEX. `INDEX` requires `asset_class=us_index`. Crypto and crypto perpetual assets are not filtered by exchange; set `asset_class` to exclude them. |
+| `attributes` | `(ptp_no_exception \| ptp_with_exception \| ipo \| has_options \| options_late_close \| fractional_eh_enabled \| overnight_tradable \| overnight_halted)[]` | No | Comma separated values to query for more than one attribute. Assets which have any of the given attributes will be included. Supported values: `ptp_no_exception`: Asset is a Publicly Traded Partnership (PTP) without a qualified notice; non-U.S. customers may incur 10% withholding on gross proceeds as per IRS guidance, and are blocked from being purchased by default. `ptp_with_exception`: Users can open positions in these PTPs without general restrictions. `ipo`: Accepting limit orders only before the stock begins trading on the secondary market. `has_options`: The underlying equity has listed options available on the platform. Note: if the equity had inactive/expired contracts in the past, this will still show up. `options_late_close`: Indicates the underlying asset's options contracts close at 4:15pm ET instead of the standard 4:00pm ET. `fractional_eh_enabled`: Indicates the asset accepts fractional orders during extended hours sessions (pre-market, post-market, and overnight if enabled). `overnight_tradable`: Asset is eligible for overnight (24x5) trading in supported venues on the platform. `overnight_halted`: Asset is eligible for overnight trading but is currently halted/blocked for overnight sessions due to risk, corporate action, compliance, or venue constraints. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  attributes?: string[] | null,
+  borrow_status?: string | null,
+  class?: string | null,
+  cusip?: string | null | null,
+  exchange?: string | null,
+  fractionable?: boolean | null,
+  id?: string | null,
+  maintenance_margin_requirement?: number | null,
+  margin_requirement_long?: string | null,
+  margin_requirement_short?: string | null,
+  marginable?: boolean | null,
+  min_order_size?: string | null,
+  min_trade_increment?: string | null,
+  name?: string | null,
+  price_increment?: string | null,
+  shortable?: boolean | null,
+  status?: string | null,
+  symbol?: string | null,
+  tradable?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

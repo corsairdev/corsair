@@ -1,0 +1,697 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from Clio's OpenAPI spec;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: Clio
+domain: clio.com
+category: other
+description: "Read and manage a Clio Manage law firm account: matters, contacts, activities and time entries, bills and payments, trust and bank accounts, calendars, tasks, documents, communications, custom fields and webhooks (334 operations)."
+recommendedAuth: api_key
+overviewNote: |
+  Clio Manage API v4 (docs.developers.clio.com), built from Clio's published OpenAPI spec.
+
+  - **OAuth 2 (`oauth_2`, default):** a Clio developer application (`client_id`/`client_secret` on the integration). Clio runs a separate developer account and application per region, so the plugin's `region` option (`us`, `eu`, `ca` or `au`) sets the host for every tenant: app.clio.com, eu.app.clio.com, ca.app.clio.com or au.app.clio.com (sign-in, token exchange, refresh and API calls). The application's permissions are chosen in Clio's developer portal; the sign-in link asks for no scopes.
+  - **Access token (`api_key`):** an OAuth access token obtained elsewhere, stored as the account's key with the account's `region`.
+
+  Clio returns only `id` and `etag` for each record unless `fields` names more (a comma-separated list; nested records as `matter{id,display_number}`); each operation's description lists the fields it can return. Lists return up to 200 records; follow `meta.paging.next` with `page_token`, or use `offset` for custom orders (10,000 records at most). Updates take `if_match` with a record's `etag` and answer 412 when the record changed.
+
+  Rate limits: 50 requests a minute per token at peak hours (more off-peak); a 429 carries `Retry-After`, which the plugin waits out (a minute in all at most) before retrying.
+
+  Webhooks: Clio sends a handshake with an `X-Hook-Secret` header, then signs each delivery with `X-Hook-Signature`, the HMAC-SHA256 of the body keyed by the webhook's shared secret. `webhooks.create` reads the new webhook's `shared_secret`, adds it to the account's `webhook_signature` (one secret per line) and activates the webhook, so the secret never passes through the agent; `webhooks.*` answers mask it. A webhook expires after 3 days unless `expires_at` sets up to 31. Clio's deliveries name no account, so a multi-tenant app passes the tenant id to `processWebhook` (one webhook URL per tenant).
+examples:
+  read:
+    path: matters.list
+    title: List open matters
+    args: {"status": "open", "fields": "id,display_number,description,status", "limit": 50}
+  write:
+    path: contacts.create
+    title: Create a contact
+    args: {"data": {"name": "Contact A", "type": "Person"}}
+apiExamples:
+  activities.create:
+    args: {"data": {"type": "TimeEntry", "date": "2026-04-09"}}
+  activities.delete:
+    args: {"id": 26132}
+  activities.get:
+    args: {"id": 26132, "fields": "id,type,date,quantity_in_hours"}
+  activities.list:
+    args: {"fields": "id,type,date,quantity_in_hours"}
+  activities.update:
+    args: {"id": 26132, "data": {"activity_description": {"id": 1}}}
+  activityDescriptions.create:
+    args: {"data": {"name": "Activity description A"}}
+  activityDescriptions.delete:
+    args: {"id": 304868}
+  activityDescriptions.get:
+    args: {"id": 304868, "fields": "id,name,description,visible_to_co_counsel"}
+  activityDescriptions.list:
+    args: {"fields": "id,name,description,visible_to_co_counsel"}
+  activityDescriptions.update:
+    args: {"id": 304868, "data": {"all_currencies": true}}
+  activityRates.create:
+    args: {"data": {"co_counsel_contact_id": 790851}}
+  activityRates.delete:
+    args: {"id": 477054}
+  activityRates.get:
+    args: {"id": 477054, "fields": "id,rate,flat_rate,created_at"}
+  activityRates.list:
+    args: {"fields": "id,rate,flat_rate,created_at"}
+  activityRates.update:
+    args: {"id": 477054, "data": {"co_counsel_contact_id": 790851}}
+  allocations.get:
+    args: {"id": 595671, "fields": "id,date,amount,interest"}
+  allocations.list:
+    args: {"fields": "id,date,amount,interest"}
+  bankAccounts.create:
+    args: {"data": {"currency": "Bank account currency", "type": "Operating"}}
+  bankAccounts.delete:
+    args: {"id": 861235}
+  bankAccounts.get:
+    args: {"id": 861235, "fields": "account_number,balance,bank_transactions_count,clio_payment_page_link"}
+  bankAccounts.list:
+    args: {"fields": "account_number,balance,bank_transactions_count,clio_payment_page_link"}
+  bankAccounts.update:
+    args: {"id": 861235, "data": {"account_number": "Bank account account number"}}
+  bankTransactions.create:
+    args: {"data": {"amount": 1, "bank_account": {"id": 1}, "date": "2026-04-09"}}
+  bankTransactions.delete:
+    args: {"id": 630253}
+  bankTransactions.get:
+    args: {"id": 630253, "fields": "id,type,created_at,updated_at"}
+  bankTransactions.list:
+    args: {"fields": "id,type,created_at,updated_at"}
+  bankTransactions.update:
+    args: {"id": 630253, "data": {"amount": 1}}
+  bankTransfers.get:
+    args: {"id": 658870, "fields": "id,amount,date,description"}
+  billThemes.list:
+    args: {"fields": "id,created_at,updated_at,account_id"}
+  billThemes.update:
+    args: {"id": 32252, "data": {"config": "Bill theme config"}}
+  billableClients.list:
+    args: {"fields": "id,unbilled_hours,unbilled_amount,amount_in_trust"}
+  billableMatters.list:
+    args: {"fields": "currency_code,currency_id,id,unbilled_hours"}
+  billableMatters.listIds:
+    args: {"fields": "currency_code,currency_id,id,unbilled_hours"}
+  billingSettings.get:
+    args: {"fields": "id,rounded_duration,rounding,use_decimal_rounding"}
+  bills.delete:
+    args: {"id": 272684}
+  bills.get:
+    args: {"id": 272684, "fields": "id,number,issued_at,created_at"}
+  bills.list:
+    args: {"fields": "id,number,issued_at,created_at"}
+  bills.markAsSent:
+    args: {"id": 272684}
+  bills.preview:
+    args: {"id": 272684}
+  bills.update:
+    args: {"id": 272684, "data": {"bill_theme": {"id": 1}}}
+  calendarEntries.create:
+    args: {"data": {"summary": "Calendar entry summary", "start_at": "2026-04-09T10:00:00Z", "end_at": "2026-04-09T10:00:00Z", "calendar_owner": {"id": 1}}}
+  calendarEntries.delete:
+    args: {"id": 284359}
+  calendarEntries.get:
+    args: {"id": 284359, "fields": "id,summary,description,location"}
+  calendarEntries.list:
+    args: {"fields": "id,summary,description,location"}
+  calendarEntries.update:
+    args: {"id": 284359, "data": {"_deleted": "single"}}
+  calendarEntryEventTypes.create:
+    args: {"data": {"color": "#367B9C", "name": "Calendar entry event type A"}}
+  calendarEntryEventTypes.delete:
+    args: {"id": 626341}
+  calendarEntryEventTypes.get:
+    args: {"id": 626341}
+  calendarEntryEventTypes.list:
+    args: {}
+  calendarEntryEventTypes.update:
+    args: {"id": 626341, "data": {"color": "#367B9C"}}
+  calendarVisibilities.get:
+    args: {"id": 205617, "fields": "id,color,light_color,visible"}
+  calendarVisibilities.list:
+    args: {"fields": "id,color,light_color,visible"}
+  calendarVisibilities.update:
+    args: {"id": 205617, "data": {"color": "#367B9C"}}
+  calendars.create:
+    args: {"data": {"name": "Calendar A"}}
+  calendars.delete:
+    args: {"id": 199157}
+  calendars.get:
+    args: {"id": 199157, "fields": "id,color,light_color,court_rules_default_calendar"}
+  calendars.list:
+    args: {"fields": "id,color,light_color,court_rules_default_calendar"}
+  calendars.update:
+    args: {"id": 199157, "data": {"color": "#367B9C"}}
+  clients.get:
+    args: {"matter_id": 77972, "fields": "id,name,first_name,middle_name"}
+  clioPaymentsLinks.create:
+    args: {"data": {"currency": "Clio payments link currency", "description": "Clio payments link: checked on site 2026-04-09", "destination_account": {"id": 1}, "duration": 1, "subject": {"id": 1, "type": "BankAccount"}}}
+  clioPaymentsLinks.get:
+    args: {"id": 597871, "fields": "active,amount,created_at,currency"}
+  clioPaymentsLinks.list:
+    args: {"fields": "active,amount,created_at,currency"}
+  clioPaymentsLinks.update:
+    args: {"id": 597871, "data": {"expired": true}}
+  clioPaymentsPayments.get:
+    args: {"id": 328099, "fields": "amount,confirmation_number,created_at,currency"}
+  clioPaymentsPayments.list:
+    args: {"fields": "amount,confirmation_number,created_at,currency"}
+  comments.create:
+    args: {"data": {"message": "Comment message", "item": {"id": 1}}}
+  comments.delete:
+    args: {"id": 423323}
+  comments.get:
+    args: {"id": 423323, "fields": "id,message,created_at,updated_at"}
+  comments.list:
+    args: {"fields": "id,message,created_at,updated_at"}
+  comments.update:
+    args: {"id": 423323, "data": {"item": {"id": 1}}}
+  communications.create:
+    args: {"data": {"body": "Communication body", "received_at": "Communication received at", "subject": "Communication subject", "type": "PhoneCommunication"}}
+  communications.delete:
+    args: {"id": 614280}
+  communications.get:
+    args: {"id": 614280, "fields": "id,subject,body,type"}
+  communications.list:
+    args: {"fields": "id,subject,body,type"}
+  communications.update:
+    args: {"id": 614280, "data": {"body": "Communication body"}}
+  contacts.create:
+    args: {"data": {"name": "Contact A", "type": "Person"}}
+  contacts.delete:
+    args: {"id": 307432}
+  contacts.get:
+    args: {"id": 307432, "fields": "id,name,first_name,middle_name"}
+  contacts.list:
+    args: {"fields": "id,name,first_name,middle_name"}
+  contacts.update:
+    args: {"id": 307432, "data": {"addresses": [{"name": "Work"}]}}
+  conversationMessages.create:
+    args: {"data": {"body": "Conversation message body", "subject": "Conversation message subject", "receivers": [{"id": 1, "type": "Contact"}]}}
+  conversationMessages.get:
+    args: {"id": 398273, "fields": "id,date,body,created_at"}
+  conversationMessages.list:
+    args: {"conversation_id": 147154, "fields": "id,date,body,created_at"}
+  conversations.get:
+    args: {"id": 267353, "fields": "id,archived,read_only,current_user_is_member"}
+  conversations.list:
+    args: {"fields": "id,archived,read_only,current_user_is_member"}
+  conversations.update:
+    args: {"id": 267353, "data": {"archived": true}}
+  creditMemos.get:
+    args: {"id": 763208, "fields": "id,date,amount,description"}
+  creditMemos.list:
+    args: {"fields": "id,date,amount,description"}
+  currencies.list:
+    args: {"fields": "id,code,sign,created_at"}
+  customActions.create:
+    args: {"data": {"label": "Custom action label", "target_url": "https://www.acme.com/procore", "ui_reference": "activities/show"}}
+  customActions.delete:
+    args: {"id": 403980}
+  customActions.get:
+    args: {"id": 403980, "fields": "id,created_at,updated_at,label"}
+  customActions.list:
+    args: {"fields": "id,created_at,updated_at,label"}
+  customActions.update:
+    args: {"id": 403980, "data": {"label": "Custom action label"}}
+  customFieldSets.create:
+    args: {"data": {"name": "Custom field set A"}}
+  customFieldSets.delete:
+    args: {"id": 582297}
+  customFieldSets.get:
+    args: {"id": 582297, "fields": "id,name,parent_type,displayed"}
+  customFieldSets.list:
+    args: {"fields": "id,name,parent_type,displayed"}
+  customFieldSets.update:
+    args: {"id": 582297, "data": {"custom_field_ids": [504365]}}
+  customFields.create:
+    args: {"data": {"name": "Custom field A", "parent_type": "Contact", "field_type": "checkbox"}}
+  customFields.delete:
+    args: {"id": 891501}
+  customFields.get:
+    args: {"id": 891501, "fields": "id,created_at,updated_at,name"}
+  customFields.list:
+    args: {"fields": "id,created_at,updated_at,name"}
+  customFields.update:
+    args: {"id": 891501, "data": {"display_order": 1}}
+  damages.create:
+    args: {"data": {"amount": 1, "damage_type": "special", "description": "Damage: checked on site 2026-04-09", "matter_id": 77972}}
+  damages.delete:
+    args: {"id": 261973}
+  damages.get:
+    args: {"id": 261973, "fields": "id,amount,damage_type,description"}
+  damages.list:
+    args: {"fields": "id,amount,damage_type,description"}
+  damages.update:
+    args: {"id": 261973, "data": {"amount": 1}}
+  documentArchives.create:
+    args: {"data": {"items": [{"id": 1, "type": 1}]}}
+  documentArchives.download:
+    args: {"id": 112067}
+  documentArchives.get:
+    args: {"id": 112067, "fields": "id,created_at,updated_at,size"}
+  documentAutomations.create:
+    args: {"data": {"matter": {"id": 1}, "filename": "Document automation filename", "document_template": {"id": 1}, "formats": ["pdf"]}}
+  documentAutomations.get:
+    args: {"id": 889748, "fields": "id,state,export_formats,filename"}
+  documentAutomations.list:
+    args: {"fields": "id,state,export_formats,filename"}
+  documentCategories.create:
+    args: {"data": {"name": "Document category A"}}
+  documentCategories.delete:
+    args: {"id": 140819}
+  documentCategories.get:
+    args: {"id": 140819, "fields": "id,name,created_at,updated_at"}
+  documentCategories.list:
+    args: {"fields": "id,name,created_at,updated_at"}
+  documentCategories.update:
+    args: {"id": 140819, "data": {"name": "Document category A"}}
+  documentTemplates.create:
+    args: {"data": {"file": "Document template file"}}
+  documentTemplates.delete:
+    args: {"id": 706482}
+  documentTemplates.download:
+    args: {"id": 706482}
+  documentTemplates.get:
+    args: {"id": 706482, "fields": "id,size,content_type,filename"}
+  documentTemplates.list:
+    args: {"fields": "id,size,content_type,filename"}
+  documentTemplates.update:
+    args: {"id": 706482, "data": {"document_category": {"id": 1}}}
+  documentVersions.list:
+    args: {"id": 259000, "fields": "id,document_id,uuid,created_at"}
+  documentVersions.saveAsLatestVersion:
+    args: {"document_version_id": 207408, "id": 259000}
+  documents.copy:
+    args: {"id": 496429, "data": {"parent": {"id": 1, "type": "Document"}}}
+  documents.create:
+    args: {"data": {"name": "Document A", "parent": {"id": 1, "type": "Document"}}}
+  documents.delete:
+    args: {"id": 496429}
+  documents.download:
+    args: {"id": 496429}
+  documents.get:
+    args: {"id": 496429, "fields": "id,created_at,updated_at,deleted_at"}
+  documents.list:
+    args: {"fields": "id,created_at,updated_at,deleted_at"}
+  documents.update:
+    args: {"id": 496429, "data": {"communication_id": 872420}}
+  emailAddresses.list:
+    args: {"contact_id": 240271, "fields": "id,address,name,primary"}
+  eventMetrics.list:
+    args: {"fields": "unread_mobile_events,unread_web_events,unread_secure_messages,unread_client_portal_messages"}
+  expenseCategories.create:
+    args: {"data": {"name": "Expense category A"}}
+  expenseCategories.delete:
+    args: {"id": 281139}
+  expenseCategories.get:
+    args: {"id": 281139, "fields": "id,name,description,rate"}
+  expenseCategories.list:
+    args: {"fields": "id,name,description,rate"}
+  expenseCategories.update:
+    args: {"id": 281139, "data": {"currency": {"note": "Expense category note"}}}
+  fixedFeeCategories.create:
+    args: {"data": {"name": "Fixed fee category A", "amount": 1}}
+  fixedFeeCategories.delete:
+    args: {"id": 576878}
+  fixedFeeCategories.get:
+    args: {"id": 576878, "fields": "id,name,description,amount"}
+  fixedFeeCategories.list:
+    args: {"fields": "id,name,description,amount"}
+  fixedFeeCategories.update:
+    args: {"id": 576878, "data": {"amount": 1}}
+  folders.create:
+    args: {"data": {"name": "Folder A", "parent": {"id": 1, "type": "Folder"}}}
+  folders.delete:
+    args: {"id": 724304}
+  folders.get:
+    args: {"id": 724304, "fields": "id,created_at,updated_at,deleted_at"}
+  folders.list:
+    args: {"fields": "id,created_at,updated_at,deleted_at"}
+  folders.listContents:
+    args: {"fields": "id,created_at,updated_at,deleted_at"}
+  folders.update:
+    args: {"id": 724304, "data": {"document_category": {"id": 1}}}
+  grantFundingSources.create:
+    args: {"data": {"name": "Grant funding source A"}}
+  grantFundingSources.delete:
+    args: {"id": 889865, "data": {"name": "Grant funding source A"}}
+  grantFundingSources.list:
+    args: {"fields": "id,name,created_at,updated_at"}
+  grantFundingSources.update:
+    args: {"id": 889865, "data": {"name": "Grant funding source A"}}
+  grants.create:
+    args: {"data": {"name": "Grant A"}}
+  grants.delete:
+    args: {"id": 729196}
+  grants.get:
+    args: {"id": 729196, "fields": "id,name,funding_code,funding_code_and_name"}
+  grants.list:
+    args: {"fields": "id,name,funding_code,funding_code_and_name"}
+  grants.update:
+    args: {"id": 729196, "data": {"name": "Grant A"}}
+  groups.create:
+    args: {"data": {"name": "Group A"}}
+  groups.delete:
+    args: {"id": 842132}
+  groups.get:
+    args: {"id": 842132, "fields": "archived,client_connect_user,created_at,description"}
+  groups.list:
+    args: {"fields": "archived,client_connect_user,created_at,description"}
+  groups.update:
+    args: {"id": 842132, "data": {"name": "Group A"}}
+  interestCharges.delete:
+    args: {"id": 41245}
+  interestCharges.list:
+    args: {"fields": "id,date,description,total"}
+  jurisdictions.get:
+    args: {"id": 288746, "fields": "id,created_at,updated_at,system_id"}
+  jurisdictions.list:
+    args: {"fields": "id,created_at,updated_at,system_id"}
+  jurisdictionsToTriggers.get:
+    args: {"id": 460741, "jurisdiction_id": 487848, "fields": "id,system_id,description,do_not_recalculate"}
+  jurisdictionsToTriggers.list:
+    args: {"jurisdiction_id": 487848, "fields": "id,system_id,description,do_not_recalculate"}
+  laukCivilCertificatedRates.list:
+    args: {"fields": "id,activity,activity_sub_category,activity_type"}
+  laukCivilControlledRates.list:
+    args: {"fields": "id,activity,activity_type,category_of_law"}
+  laukCriminalControlledRates.list:
+    args: {"fields": "id,activity,activity_type,category_of_law"}
+  laukExpenseCategories.list:
+    args: {"region": "Expense category region", "fields": "certificated,civil,created_at,criminal"}
+  lineItems.delete:
+    args: {"id": 326431}
+  lineItems.list:
+    args: {"fields": "id,type,description,date"}
+  lineItems.update:
+    args: {"id": 326431, "data": {"activity": {"id": 1}}}
+  logEntries.list:
+    args: {"fields": "id,type,accessed_at,created_at"}
+  matterContacts.list:
+    args: {"matter_id": 77972, "fields": "contact_created_at,contact_updated_at,created_at,description"}
+  matterDockets.create:
+    args: {"data": {"jurisdiction": {"id": 1}, "matter": {"id": 1}, "name": "Matter docket A", "start_date": "2026-04-09", "trigger": {"id": 1}}}
+  matterDockets.delete:
+    args: {"id": 182369}
+  matterDockets.get:
+    args: {"id": 182369, "fields": "id,name,start_date,start_time"}
+  matterDockets.list:
+    args: {"fields": "id,name,start_date,start_time"}
+  matterDockets.preview:
+    args: {"jurisdiction[id]": 1, "start_date": "2026-04-09", "trigger[id]": 1}
+  matterProtectedFunds.list:
+    args: {"id": 597290, "fields": "amount,bank_account_id,created_at,currency_id"}
+  matterProtectedFunds.listForAccount:
+    args: {"fields": "amount,bank_account_id,created_at,currency_id"}
+  matterStages.list:
+    args: {"fields": "id,practice_area_id,name,order"}
+  matterTransfers.create:
+    args: {"data": {"id": 1, "etag": "Matter transfer etag", "amount": 1, "date": "2026-04-09", "source_matter": {"id": 1}, "destination_matter": {"id": 1}, "client": {"id": 1}, "bank_account": {"id": 1}}}
+  matterTransfers.get:
+    args: {"id": 243435, "fields": "id,description,amount,type"}
+  matterTransfers.update:
+    args: {"id": 243435, "data": {"amount": 1}}
+  matters.create:
+    args: {"data": {"client": {"id": 1}, "description": "Matter: checked on site 2026-04-09"}}
+  matters.delete:
+    args: {"id": 148497}
+  matters.get:
+    args: {"id": 148497, "fields": "id,number,display_number,custom_number"}
+  matters.list:
+    args: {"fields": "id,number,display_number,custom_number"}
+  matters.update:
+    args: {"id": 148497, "data": {"billable": true}}
+  medicalBills.delete:
+    args: {"id": 767706}
+  medicalBills.update:
+    args: {"id": 767706, "data": {"adjustment": 1}}
+  medicalRecords.delete:
+    args: {"id": 773652}
+  medicalRecords.update:
+    args: {"id": 773652, "data": {"end_date": "2026-04-09T10:00:00Z"}}
+  medicalRecordsRequests.create:
+    args: {"data": {"bills_status": "not_yet_requested", "in_treatment": true, "matter_id": 77972, "medical_provider_id": 632859, "records_status": "not_yet_requested"}}
+  medicalRecordsRequests.delete:
+    args: {"id": 646402}
+  medicalRecordsRequests.get:
+    args: {"id": 646402, "fields": "id,bills_follow_up_date,bills_request_date,bills_status"}
+  medicalRecordsRequests.list:
+    args: {"fields": "id,bills_follow_up_date,bills_request_date,bills_status"}
+  medicalRecordsRequests.update:
+    args: {"id": 646402, "data": {"bills_follow_up_date": "2026-04-09T10:00:00Z"}}
+  myEvents.delete:
+    args: {"id": 372363}
+  myEvents.list:
+    args: {"fields": "event"}
+  myEvents.update:
+    args: {"id": 372363, "data": {"marked_as_read": true}}
+  notes.create:
+    args: {"data": {"contact": {"id": 1}, "matter": {"id": 1}, "type": "Matter"}}
+  notes.delete:
+    args: {"id": 155552}
+  notes.get:
+    args: {"id": 155552, "fields": "id,type,subject,detail"}
+  notes.list:
+    args: {"type": "Matter", "fields": "id,type,subject,detail"}
+  notes.update:
+    args: {"id": 155552, "data": {"date": "2026-04-09"}}
+  outstandingClientBalances.list:
+    args: {"fields": "associated_matter_ids,id,last_payment_date,last_shared_date"}
+  phoneNumbers.list:
+    args: {"contact_id": 240271, "fields": "id,number,name,primary"}
+  practiceAreaSettings.create:
+    args: {"data": {"practice_area_id": 874435}}
+  practiceAreaSettings.delete:
+    args: {"id": 295194}
+  practiceAreaSettings.get:
+    args: {"id": 295194, "fields": "id,created_at,updated_at,rounding_in_minutes"}
+  practiceAreaSettings.list:
+    args: {"fields": "id,created_at,updated_at,rounding_in_minutes"}
+  practiceAreaSettings.update:
+    args: {"id": 295194, "data": {"practice_area_id": 874435}}
+  practiceAreas.create:
+    args: {"data": {"name": "Practice area A"}}
+  practiceAreas.delete:
+    args: {"id": 869451}
+  practiceAreas.get:
+    args: {"id": 869451, "fields": "id,created_at,updated_at,name"}
+  practiceAreas.list:
+    args: {"fields": "id,created_at,updated_at,name"}
+  practiceAreas.update:
+    args: {"id": 869451, "data": {"category": "administrative"}}
+  rateTableAssignments.list:
+    args: {"fields": "id,rate_table_id,rate_table_category_id,rate_table_name"}
+  rateTableCategories.adjustRates:
+    args: {"id": 331478, "data": {"direction": "increase", "adjustment_type": "percent", "amount": 1}}
+  rateTableCategories.create:
+    args: {"data": {"name": "Rate table category A", "rate_table": {"id": 1}}}
+  rateTableCategories.delete:
+    args: {"id": 331478}
+  rateTableCategories.update:
+    args: {"id": 331478, "data": {"name": "Rate table category A"}}
+  rateTableRates.create:
+    args: {"data": {"rate_table": {"id": 1}, "rate_table_category": {"id": 1}, "timekeeper": {"id": 1}, "rate": 1}}
+  rateTableTimekeepers.adjustRates:
+    args: {"data": {"rate_table": {"id": 1}, "timekeepers": [{"id": 1}], "direction": "increase", "adjustment_type": "percent", "amount": 1}}
+  rateTableTimekeepers.create:
+    args: {"data": {"rate_table": {"id": 1}, "timekeeper": {"id": 1}}}
+  rateTableTimekeepers.delete:
+    args: {"id": 487187, "rate_table_id": 632867}
+  rateTableTimekeepers.list:
+    args: {"rate_table_id": 632867, "fields": "rate_table_id,as_of_date,type,timekeeper"}
+  rateTableTimekeepers.reassign:
+    args: {"data": {"rate_table": {"id": 1}, "old_timekeeper": {"id": 1}, "new_timekeeper": {"id": 1}}}
+  rateTables.activate:
+    args: {"id": 110133}
+  rateTables.archive:
+    args: {"id": 110133}
+  rateTables.copy:
+    args: {"id": 110133, "data": {"description": "Rate table: checked on site 2026-04-09"}}
+  rateTables.create:
+    args: {"data": {"name": "Rate table A", "currency_id": 617532}}
+  rateTables.deactivate:
+    args: {"id": 110133}
+  rateTables.delete:
+    args: {"id": 110133}
+  rateTables.get:
+    args: {"id": 110133, "fields": "id,name,description,currency_id"}
+  rateTables.list:
+    args: {"fields": "id,name,description,currency_id"}
+  rateTables.unarchive:
+    args: {"id": 110133}
+  rateTables.update:
+    args: {"id": 110133, "data": {"currency_id": 617532}}
+  relatedContacts.list:
+    args: {"matter_id": 77972, "fields": "id,contact_id,name,first_name"}
+  relationships.create:
+    args: {"data": {"contact": {"id": 1}}}
+  relationships.delete:
+    args: {"id": 587162}
+  relationships.get:
+    args: {"id": 587162, "fields": "id,description,created_at,updated_at"}
+  relationships.list:
+    args: {"fields": "id,description,created_at,updated_at"}
+  relationships.update:
+    args: {"id": 587162, "data": {"contact": {"id": 1}}}
+  reminders.create:
+    args: {"data": {"subject": {"id": 1, "type": "CalendarEntry"}, "notification_method": {"id": 1}}}
+  reminders.delete:
+    args: {"id": 12728}
+  reminders.get:
+    args: {"id": 12728, "fields": "id,duration,next_delivery_at,state"}
+  reminders.list:
+    args: {"fields": "id,duration,next_delivery_at,state"}
+  reminders.update:
+    args: {"id": 12728, "data": {"duration_unit": "weeks"}}
+  reportPresets.create:
+    args: {"data": {"name": "Report preset A", "format": "csv", "kind": "accounts_receivable", "options": "Report preset options"}}
+  reportPresets.delete:
+    args: {"id": 60212}
+  reportPresets.generateReport:
+    args: {"id": 60212}
+  reportPresets.get:
+    args: {"id": 60212, "fields": "id,name,kind,format"}
+  reportPresets.list:
+    args: {"fields": "id,name,kind,format"}
+  reportPresets.update:
+    args: {"id": 60212, "data": {"format": "csv"}}
+  reportSchedules.create:
+    args: {"data": {"frequency": "daily", "report_preset_id": 870976, "time_of_day": "2026-04-09T10:00:00Z", "time_zone": "Africa/Abidjan"}}
+  reportSchedules.delete:
+    args: {"id": 431960}
+  reportSchedules.get:
+    args: {"id": 431960, "fields": "id,time_of_day,frequency,days_of_week"}
+  reportSchedules.list:
+    args: {"fields": "id,time_of_day,frequency,days_of_week"}
+  reportSchedules.update:
+    args: {"id": 431960, "data": {"day_of_month": 1}}
+  reports.create:
+    args: {"data": {"format": "csv", "kind": "accounts_receivable"}}
+  reports.download:
+    args: {"id": 770975}
+  reports.get:
+    args: {"id": 770975, "fields": "id,name,state,kind"}
+  reports.list:
+    args: {"fields": "id,name,state,kind"}
+  safeCustodyPacketLocations.create:
+    args: {"data": {"name": "Safe custody packet location A"}}
+  safeCustodyPacketLocations.list:
+    args: {"fields": "created_at,id,name,updated_at"}
+  safeCustodyPackets.create:
+    args: {"data": {"contact_id": 240271, "safe_custody_location_id": 813459}}
+  safeCustodyPackets.get:
+    args: {"id": 653576, "fields": "created_at,created_on,custom_number,description"}
+  safeCustodyPackets.list:
+    args: {"fields": "created_at,created_on,custom_number,description"}
+  safeCustodyPackets.update:
+    args: {"id": 653576, "data": {"contact_id": 240271}}
+  safeCustodyRecords.changeState:
+    args: {"id": 853756, "data": {"state": "held", "actor_id": 830366, "actor_type": 1}}
+  safeCustodyRecords.create:
+    args: {"data": {"safe_custody_packet_id": 77460, "title": "Safe custody record A"}}
+  safeCustodyRecords.get:
+    args: {"id": 853756, "fields": "created_at,date,description,document_type_name"}
+  safeCustodyRecords.list:
+    args: {"fields": "created_at,date,description,document_type_name"}
+  safeCustodyRecords.update:
+    args: {"id": 853756, "data": {"date": "2026-04-09"}}
+  serviceTypes.get:
+    args: {"id": 124745, "fields": "id,created_at,updated_at,system_id"}
+  serviceTypes.list:
+    args: {"fields": "id,created_at,updated_at,system_id"}
+  taskTemplateLists.copy:
+    args: {"id": 171529, "data": {"description": "Task template list: checked on site 2026-04-09"}}
+  taskTemplateLists.create:
+    args: {"data": {"name": "Task template list A", "description": "Task template list: checked on site 2026-04-09"}}
+  taskTemplateLists.delete:
+    args: {"id": 171529}
+  taskTemplateLists.get:
+    args: {"id": 171529, "fields": "created_at,description,id,name"}
+  taskTemplateLists.list:
+    args: {"fields": "created_at,description,id,name"}
+  taskTemplateLists.update:
+    args: {"id": 171529, "data": {"description": "Task template list: checked on site 2026-04-09"}}
+  taskTemplates.create:
+    args: {"data": {"name": "Task template A"}}
+  taskTemplates.delete:
+    args: {"id": 530486}
+  taskTemplates.get:
+    args: {"id": 530486, "fields": "id,name,description,description_text_type"}
+  taskTemplates.list:
+    args: {"fields": "id,name,description,description_text_type"}
+  taskTemplates.update:
+    args: {"id": 530486, "data": {"cascading": true}}
+  taskTypes.create:
+    args: {"data": {"name": "Task type A"}}
+  taskTypes.get:
+    args: {"id": 654728, "fields": "id,name,deleted_at,created_at"}
+  taskTypes.list:
+    args: {"fields": "id,name,deleted_at,created_at"}
+  taskTypes.update:
+    args: {"id": 654728, "data": {"deleted_at": "2026-04-09"}}
+  tasks.create:
+    args: {"data": {"name": "Task A", "description": "<a>"}}
+  tasks.delete:
+    args: {"id": 717656}
+  tasks.get:
+    args: {"id": 717656, "fields": "id,name,status,description"}
+  tasks.list:
+    args: {"fields": "id,name,status,description"}
+  tasks.update:
+    args: {"id": 717656, "data": {"assigned_group_id": 470071}}
+  taxRateConfigurations.create:
+    args: {"data": {"name": "Tax rate configuration A", "rate": 1, "country": "Tax rate configuration country"}}
+  taxRateConfigurations.delete:
+    args: {"id": 391252}
+  taxRateConfigurations.get:
+    args: {"id": 391252, "fields": "id,name,rate,rate_as_percentage"}
+  taxRateConfigurations.list:
+    args: {"fields": "id,name,rate,rate_as_percentage"}
+  taxRateConfigurations.update:
+    args: {"id": 391252, "data": {"country": "Tax rate configuration country"}}
+  textSnippets.create:
+    args: {"data": {"snippet": "Text snippet snippet", "phrase": "Text snippet phrase"}}
+  textSnippets.delete:
+    args: {"id": 25516}
+  textSnippets.get:
+    args: {"id": 25516, "fields": "id,created_at,updated_at,snippet"}
+  textSnippets.list:
+    args: {"fields": "id,created_at,updated_at,snippet"}
+  textSnippets.update:
+    args: {"id": 25516, "data": {"phrase": "Text snippet phrase"}}
+  timers.create:
+    args: {"data": {"activity": {"id": 1}}}
+  timers.delete:
+    args: {}
+  timers.get:
+    args: {"fields": "id,start_time,elapsed_time,created_at"}
+  trustLineItems.list:
+    args: {"fields": "id,date,total,note"}
+  trustLineItems.update:
+    args: {"id": 751546, "data": {"date": "2026-04-09"}}
+  trustRequests.create:
+    args: {"data": {"trust_type": "client", "client_id": 468499, "issue_date": "2026-04-09", "due_date": "2026-04-09", "approved": true, "trust_amount": 1}}
+  users.get:
+    args: {"id": 771238, "fields": "account_owner,clio_connect,court_rules_default_attendee,created_at"}
+  users.list:
+    args: {"fields": "account_owner,clio_connect,court_rules_default_attendee,created_at"}
+  users.whoAmI:
+    args: {"fields": "account_owner,clio_connect,court_rules_default_attendee,created_at"}
+  utbmsCodes.get:
+    args: {"id": 700165, "fields": "id,name,code,description"}
+  utbmsCodes.list:
+    args: {"fields": "id,name,code,description"}
+  utbmsSets.list:
+    args: {"fields": "id,name,enabled,created_at"}
+  webhooks.create:
+    args: {"data": {"url": "https://www.acme.com/procore", "model": "activity", "fields": "Webhook fields"}}
+  webhooks.delete:
+    args: {"id": 823427}
+  webhooks.get:
+    args: {"id": 823427, "fields": "id,url,fields,shared_secret"}
+  webhooks.list:
+    args: {"fields": "id,url,fields,shared_secret"}
+  webhooks.update:
+    args: {"id": 823427, "data": {"events": ["created"]}}

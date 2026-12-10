@@ -1,0 +1,397 @@
+---
+title: "Outreach API: Custom Objects"
+sidebarTitle: "Custom Objects"
+description: "Outreach API reference for Custom Objects: 5 `outreach.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Outreach API reference](/plugins/outreach/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customObjects.create`
+
+Create a record of one custom object from its field values and references.
+
+**Risk:** `write`
+
+```ts
+await corsair.outreach.api.customObjects.create({
+	objectName: 'vehicles',
+	attributes: { vehicle_name: 'Ford T', speed: '45mph' },
+	relationships: {
+		main_driver: {
+			data: { type: 'prospect', id: 4321 },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objectName` | `string` | Yes | The custom object's internal name (e.g. `vehicles`), chosen by your Outreach admin; `schema.get` lists every custom object with its fields. |
+| `attributes` | `Record<string, any>` | No | Field values by internal name (e.g. `{"vehicle_name": "Ford T", "speed": "45mph"}`). |
+| `relationships` | `object` | No | Reference fields by internal name, each `{data: {type, id}}` (e.g. `{"main_driver": {"data": {"type": "prospect", "id": 4321}}}`); `data: null` clears one. |
+
+<AccordionGroup>
+<Accordion title="relationships full type">
+
+```text
+Record<string, {
+  data: {
+    type: string,
+    id: number
+  } | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A custom object record: its type is the custom object's internal name. |
+| `included` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null,
+  links?: {
+    self?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null,
+  links?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`customObjects.delete`
+
+Delete one custom object record.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.outreach.api.customObjects.delete({ objectName: 'vehicles', id: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objectName` | `string` | Yes | The custom object's internal name (e.g. `vehicles`), chosen by your Outreach admin; `schema.get` lists every custom object with its fields. |
+| `id` | `number` | Yes | The record id. |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`customObjects.get`
+
+Get one custom object record by id.
+
+**Risk:** `read`
+
+```ts
+await corsair.outreach.api.customObjects.get({ objectName: 'vehicles', id: 123456, include: 'main_driver' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objectName` | `string` | Yes | The custom object's internal name (e.g. `vehicles`), chosen by your Outreach admin; `schema.get` lists every custom object with its fields. |
+| `id` | `number` | Yes | The record id. |
+| `include` | `string` | No | Comma-separated relationships to return in `included` (e.g. `account,owner`). |
+| `fields` | `Record<string, string>` | No | Sparse fieldsets: resource type to comma-separated fields (e.g. `{"prospect": "firstName,lastName"}`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A custom object record: its type is the custom object's internal name. |
+| `included` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null,
+  links?: {
+    self?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null,
+  links?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`customObjects.list`
+
+List the records of one custom object, with filters, sorting and cursor pages as for standard resources.
+
+**Risk:** `read`
+
+```ts
+await corsair.outreach.api.customObjects.list({
+	objectName: 'vehicles',
+	filter: {
+		main_driver: { id: 123 },
+	},
+	sort: '-vehicle_name',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objectName` | `string` | Yes | The custom object's internal name (e.g. `vehicles`), chosen by your Outreach admin; `schema.get` lists every custom object with its fields. |
+| `filter` | `Record<string, string \| number \| boolean \| (string \| number)[] \| Record<string, string \| number \| boolean \| (string \| number)[]>>` | No | Filters on the custom object's fields, as for standard resources: `{"age": "0..10"}`, `{"main_driver": {"id": 123}}`; a reference to another custom object also filters on that object's display-name field (`{"brand": {"name": "DMC"}}`). A list or `{gte, lte}` object switches the request to the new filter syntax. |
+| `sort` | `string` | No | Comma-separated fields, `-` for descending (e.g. `-vehicle_name`). |
+| `include` | `string` | No | Comma-separated relationships to return in `included` (e.g. `account,owner`). |
+| `fields` | `Record<string, string>` | No | Sparse fieldsets: resource type to comma-separated fields (e.g. `{"prospect": "firstName,lastName"}`). |
+| `pageSize` | `number` | No | Page size, 1 to 1000 (Outreach answers 50 by default). |
+| `pageAfter` | `string` | No | The cursor from the `page[after]` value of `links.next` of the previous page. |
+| `pageBefore` | `string` | No | The cursor from the `page[before]` value of `links.prev`. |
+| `count` | `boolean` | No | true adds `meta.count` (the total matching records; stops at 2,000,000). false is faster. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `included` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | Cursor links: pass the `page[after]` value of `next` as `pageAfter` to read the next page. |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null,
+  links?: {
+    self?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null,
+  links?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null | null,
+  prev?: string | null | null,
+  next?: string | null | null,
+  last?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  count?: number | null,
+  count_truncated?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`customObjects.update`
+
+Change fields or references of one custom object record.
+
+**Risk:** `write`
+
+```ts
+await corsair.outreach.api.customObjects.update({
+	objectName: 'vehicles',
+	id: 123456,
+	attributes: { speed: '117mph' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objectName` | `string` | Yes | The custom object's internal name (e.g. `vehicles`), chosen by your Outreach admin; `schema.get` lists every custom object with its fields. |
+| `id` | `number` | Yes | The record id. |
+| `attributes` | `Record<string, any>` | No | Field values by internal name (e.g. `{"vehicle_name": "Ford T", "speed": "45mph"}`). |
+| `relationships` | `object` | No | Reference fields by internal name, each `{data: {type, id}}` (e.g. `{"main_driver": {"data": {"type": "prospect", "id": 4321}}}`); `data: null` clears one. |
+
+<AccordionGroup>
+<Accordion title="relationships full type">
+
+```text
+Record<string, {
+  data: {
+    type: string,
+    id: number
+  } | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A custom object record: its type is the custom object's internal name. |
+| `included` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null,
+  links?: {
+    self?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | null,
+  attributes?: {
+  } | null,
+  relationships?: {
+  } | null,
+  links?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

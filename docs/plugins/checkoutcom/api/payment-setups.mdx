@@ -1,0 +1,5440 @@
+---
+title: "Checkout.com API: Payment Setups"
+sidebarTitle: "Payment Setups"
+description: "Checkout.com API reference for Payment Setups: 4 `checkoutcom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Checkout.com API reference](/plugins/checkoutcom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## confirm
+
+`paymentSetups.confirm`
+
+Beta Confirm a Payment Setup to begin processing the payment request with your chosen payment method. Confirms a payment setup with the chosen payment method; it takes the payment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.checkoutcom.api.paymentSetups.confirm({ id: 'pset_r7fcyhdx3qbunk7ucmgo3ykvf4', payment_method_name: 'card' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotency_key` | `string` | No | An optional idempotency key for safely retrying payment requests |
+| `id` | `string` | Yes | The unique identifier of the Payment Setup. |
+| `payment_method_name` | `string` | Yes | The name of the payment method to process the payment with (For example, `tabby`, `klarna`, `card`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `processing_channel_id` | `string \| null` | No | The processing channel to use for the payment. |
+| `amount` | `number \| null` | No | The payment amount, in the minor currency unit. |
+| `currency` | `string \| null` | No | The currency of the payment, as a three-letter ISO currency code. |
+| `presentment_details` | `object \| null` | No | The amount and currency to present to the customer, when the settlement currency differs from the customer-facing currency. |
+| `payment_type` | `string \| null` | No | The type of payment. You must provide this field for card payments in which the cardholder is not present. For example, if the transaction is a recurring payment, or a mail order/telephone order (MOTO) payment. |
+| `reference` | `string \| null` | No | A reference you can use to identify the payment. For example, an order number. |
+| `description` | `string \| null` | No | A description of the payment. Most payment methods accept up to 100 characters, but check the payment method's documentation for its limits and whether it's required. |
+| `payment_methods` | `object \| null` | No | The payment methods that are enabled on your account and available for use. |
+| `available_payment_methods` | `string[] \| null` | No | An ordered list of available payment method names. The order indicates the recommended presentation priority, with the first item being the highest priority. |
+| `settings` | `object \| null` | No | Settings for the Payment Setup. |
+| `risk` | `object \| null` | No | Risk assessment settings for the Payment Setup. |
+| `customer` | `object \| null` | No | The customer's details. |
+| `order` | `object \| null` | No | The customer's order details. |
+| `billing` | `object \| null` | No | The billing details for the payment. |
+| `payment_plan` | `object \| null` | No | The instalment or payment plan selected for a Buy Now, Pay Later payment method. The allowed plan values are specific to each payment method. |
+| `industry` | `object \| null` | No | Industry-specific information. |
+| `account_funding_transaction` | `object \| null` | No | — |
+| `terminal` | `object \| null` | No | — |
+| `billing_descriptor` | `object \| null` | No | The billing descriptor for payment. |
+| `metadata` | `Record<string, string \| number \| boolean> \| null` | No | A set of key/value pairs you can attach to a payment. It can be useful for storing additional information about the payment. |
+| `latest_payment` | `object \| null` | No | The latest payment for this setup. Returned after a successful confirmation, including auto-confirm during setup creation. |
+
+<AccordionGroup>
+<Accordion title="presentment_details full type">
+
+```text
+{
+  amount?: number | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payment_methods full type">
+
+```text
+{
+  auto_confirm?: string | null,
+  instrument?: {
+    status?: string | null,
+    flags?: string[] | null,
+    id?: string | null,
+    type?: string | null,
+    action?: {
+      type?: string | null
+    } | null
+  } | null,
+  klarna?: {
+    status?: string | null,
+    flags?: string[] | null,
+    initialization?: string | null,
+    await_risk_check?: boolean | null,
+    action?: {
+      type?: string | null,
+      client_token?: string | null,
+      session_id?: string | null
+    } | null,
+    account_holder?: {
+      name?: string | null
+    } | null,
+    iban?: string | null
+  } | null,
+  stcpay?: {
+    status?: string | null,
+    flags?: string[] | null,
+    initialization?: string | null,
+    otp?: string | null,
+    action?: {
+      type?: string | null
+    } | null
+  } | null,
+  tabby?: {
+    status?: string | null,
+    flags?: string[] | null,
+    initialization?: string | null,
+    payment_types?: string[] | null
+  } | null,
+  bizum?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  paynow?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  qpay?: {
+    status?: string | null,
+    flags?: string[] | null,
+    national_id?: string | null
+  } | null,
+  eps?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  ideal?: {
+    status?: string | null,
+    flags?: string[] | null,
+    description?: string | null
+  } | null,
+  knet?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  bancontact?: {
+    status?: string | null,
+    flags?: string[] | null,
+    account_holder_name?: string | null
+  } | null,
+  benefit?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  blik?: {
+    status?: string | null,
+    flags?: string[] | null,
+    partner_code?: string | null
+  } | null,
+  vipps?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  twint?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  alipay_cn?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  alipay_hk?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  gcash?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  tng?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  dana?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  mobilepay?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  tamara?: {
+    status?: string | null,
+    flags?: string[] | null,
+    initialization?: string | null,
+    risk_assessment?: {
+      premium_customer?: boolean | null,
+      risk_score?: number | null,
+      order_count_last24h?: number | null,
+      linked_device_count?: number | null
+    } | null
+  } | null,
+  mbway?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  multibanco?: {
+    status?: string | null,
+    flags?: string[] | null,
+    account_holder_name?: string | null
+  } | null,
+  wechatpay?: {
+    status?: string | null,
+    flags?: string[] | null,
+    product_type?: string | null,
+    open_id?: string | null
+  } | null,
+  kakaopay?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  truemoney?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  octopus?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  p24?: {
+    status?: string | null,
+    flags?: string[] | null,
+    account_holder?: {
+      name?: string | null,
+      email?: string | null
+    } | null
+  } | null,
+  alma?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  swish?: {
+    status?: string | null,
+    flags?: string[] | null,
+    account_holder?: {
+      first_name?: string | null,
+      last_name?: string | null
+    } | null
+  } | null,
+  sequra?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  ach?: {
+    status?: string | null,
+    flags?: string[] | null,
+    account_type?: string | null,
+    account_holder?: {
+      type?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      company_name?: string | null,
+      date_of_birth?: string | null,
+      identification?: {
+        type?: string | null,
+        issuing_country?: string | null,
+        number?: string | null
+      } | null
+    } | null,
+    account_number?: string | null,
+    bank_code?: string | null,
+    country?: string | null
+  } | null,
+  sepa?: {
+    status?: string | null,
+    flags?: string[] | null,
+    account_holder?: {
+      type?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      company_name?: string | null
+    } | null,
+    account_number?: string | null,
+    country?: string | null,
+    currency?: string | null,
+    mandate?: {
+      id?: string | null,
+      type?: string | null,
+      date_of_signature?: string | null
+    } | null
+  } | null,
+  bacs?: {
+    status?: string | null,
+    flags?: string[] | null,
+    initialization?: string | null,
+    instrument_id?: string | null,
+    account_holder?: {
+      type?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      company_name?: string | null,
+      email?: string | null
+    } | null,
+    account_number?: string | null,
+    bank_code?: string | null,
+    country?: string | null,
+    currency?: string | null,
+    allow_partial_match?: boolean | null
+  } | null,
+  paybybank?: {
+    status?: string | null,
+    flags?: string[] | null,
+    initialization?: string | null,
+    bank_id?: string | null,
+    search_query?: string | null,
+    action?: {
+      type?: string | null,
+      banks?: {
+        bank_id?: string | null,
+        display_name?: string | null,
+        logo_url?: string | null,
+        available?: boolean | null
+      }[] | null
+    } | null
+  } | null,
+  paypal?: {
+    status?: string | null,
+    flags?: string[] | null,
+    initialization?: string | null,
+    user_action?: string | null,
+    brand_name?: string | null,
+    shipping_preference?: string | null,
+    billing_type?: string | null,
+    action?: {
+      type?: string | null,
+      order_id?: string | null
+    } | null
+  } | null,
+  cashapp?: {
+    status?: string | null,
+    flags?: string[] | null,
+    initialization?: string | null,
+    customer_profile_sharing?: boolean | null,
+    customer_profile?: {
+      customer_id?: string | null,
+      cashtag?: string | null,
+      reference_id?: string | null,
+      full_name?: string | null,
+      given_name?: string | null,
+      middle_name?: string | null,
+      family_name?: string | null,
+      suffix?: string | null,
+      birth_date?: string | null,
+      address?: {
+        address_line_1?: string | null,
+        address_line_2?: string | null,
+        address_line_3?: string | null,
+        locality?: string | null,
+        sublocality?: string | null,
+        administrative_district_level_1?: string | null,
+        postal_code?: string | null,
+        country?: string | null
+      } | null,
+      phone_number?: string | null,
+      email_address?: string | null,
+      customer_since?: string | null
+    } | null,
+    reference?: string | null,
+    action?: {
+      type?: string | null,
+      redirect_url?: string | null,
+      qr_image_url?: string | null,
+      qr_svg_url?: string | null,
+      refreshes_on?: string | null
+    } | null
+  } | null,
+  googlepay?: {
+    status?: string | null,
+    flags?: string[] | null,
+    token_data?: {
+      protocol_version?: string | null,
+      signature?: string | null,
+      signed_message?: string | null,
+      tokenization_key?: string | null
+    } | null,
+    token?: {
+      id?: string | null,
+      expires_on?: string | null
+    } | null,
+    network_token?: {
+      number?: string | null,
+      expiry_month?: number | null,
+      expiry_year?: number | null,
+      cryptogram?: string | null,
+      eci?: string | null,
+      type?: string | null
+    } | null,
+    store_for_future_use?: boolean | null,
+    phone?: {
+      country_code?: string | null,
+      number?: string | null,
+      verified?: boolean | null
+    } | null,
+    account_holder?: {
+      type?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      middle_name?: string | null,
+      company_name?: string | null,
+      account_name_inquiry?: boolean | null
+    } | null,
+    schemes?: string[] | null,
+    preferred_scheme?: string | null
+  } | null,
+  applepay?: {
+    status?: string | null,
+    flags?: string[] | null,
+    token_data?: {
+      version?: string | null,
+      data?: string | null,
+      signature?: string | null,
+      header?: {
+        ephemeral_public_key?: string | null,
+        public_key_hash?: string | null,
+        transaction_id?: string | null
+      } | null
+    } | null,
+    token?: {
+      id?: string | null,
+      expires_on?: string | null
+    } | null,
+    network_token?: {
+      number?: string | null,
+      expiry_month?: number | null,
+      expiry_year?: number | null,
+      cryptogram?: string | null,
+      eci?: string | null,
+      type?: string | null
+    } | null,
+    store_for_future_use?: boolean | null,
+    phone?: {
+      country_code?: string | null,
+      number?: string | null,
+      verified?: boolean | null
+    } | null,
+    account_holder?: {
+      type?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      middle_name?: string | null,
+      company_name?: string | null,
+      account_name_inquiry?: boolean | null
+    } | null,
+    schemes?: string[] | null,
+    preferred_scheme?: string | null
+  } | null,
+  samsungpay?: {
+    status?: string | null,
+    flags?: string[] | null,
+    token?: {
+      id?: string | null,
+      expires_on?: string | null
+    } | null,
+    network_token?: {
+      number?: string | null,
+      expiry_month?: number | null,
+      expiry_year?: number | null,
+      cryptogram?: string | null,
+      eci?: string | null,
+      type?: string | null
+    } | null,
+    store_for_future_use?: boolean | null,
+    account_holder?: {
+      type?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      middle_name?: string | null,
+      company_name?: string | null,
+      account_name_inquiry?: boolean | null
+    } | null,
+    schemes?: string[] | null
+  } | null,
+  card?: {
+    status?: string | null,
+    flags?: string[] | null,
+    token?: {
+      id?: string | null
+    } | null,
+    details?: {
+      last4?: string | null,
+      bin?: string | null,
+      scheme?: string | null,
+      expiry_month?: number | null,
+      expiry_year?: number | null,
+      name?: string | null,
+      stored?: boolean | null,
+      expires_on?: string | null,
+      allow_update?: boolean | null
+    } | null,
+    network_token?: {
+      number?: string | null,
+      expiry_month?: number | null,
+      expiry_year?: number | null,
+      cryptogram?: string | null,
+      eci?: string | null,
+      type?: string | null
+    } | null,
+    store_for_future_use?: boolean | null,
+    phone?: {
+      country_code?: string | null,
+      number?: string | null,
+      verified?: boolean | null
+    } | null,
+    account_holder?: {
+      type?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      middle_name?: string | null,
+      company_name?: string | null,
+      account_name_inquiry?: boolean | null
+    } | null,
+    schemes?: string[] | null,
+    preferred_scheme?: string | null
+  } | null,
+  card_present?: {
+    status?: string | null,
+    flags?: string[] | null,
+    track2?: string | null,
+    emv?: string | null,
+    entry_mode?: string | null,
+    entry_mode_fallback?: string | null,
+    pin?: {
+      key_serial_number?: string | null,
+      block?: string | null,
+      block_format?: string | null
+    } | null,
+    store_for_future_use?: boolean | null,
+    name?: string | null
+  } | null,
+  stablecoin?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  success_url?: string | null,
+  failure_url?: string | null,
+  capture?: boolean | null,
+  excluded_payment_methods?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="risk full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  country?: string | null,
+  language?: string | null,
+  id?: string | null,
+  email?: {
+    address?: string | null,
+    verified?: boolean | null
+  } | null,
+  name?: string | null,
+  tax_number?: string | null,
+  phone?: {
+    country_code?: string | null,
+    number?: string | null,
+    verified?: boolean | null
+  } | null,
+  device?: {
+    locale?: string | null,
+    fingerprint?: string | null,
+    ipv4?: string | null,
+    ipv6?: string | null,
+    client?: string | null,
+    os?: string | null
+  } | null,
+  merchant_account?: {
+    id?: string | null,
+    registration_date?: string | null,
+    last_modified?: string | null,
+    returning_customer?: boolean | null,
+    first_transaction_date?: string | null,
+    last_transaction_date?: string | null,
+    total_order_count?: number | null,
+    last_payment_amount?: number | null,
+    last_login_date?: string | null,
+    last_credential_change_date?: string | null,
+    last_authentication_method?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="order full type">
+
+```text
+{
+  items?: {
+    name?: string | null,
+    quantity?: number | null,
+    unit_price?: number | null,
+    total_amount?: number | null,
+    reference?: string | null,
+    discount_amount?: number | null,
+    url?: string | null,
+    image_url?: string | null,
+    type?: string | null,
+    category?: string | null
+  }[] | null,
+  shipping?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    phone?: {
+      country_code?: string | null,
+      number?: string | null,
+      verified?: boolean | null
+    } | null,
+    address?: {
+      address_line1?: string | null,
+      address_line2?: string | null,
+      city?: string | null,
+      state?: string | null,
+      zip?: string | null,
+      country?: string | null
+    } | null,
+    method?: string | null,
+    delay?: number | null,
+    expected_shipment_date?: string | null
+  } | null,
+  sub_merchants?: {
+    id?: string | null,
+    product_category?: string | null,
+    number_of_sales?: number | null,
+    registration_date?: string | null,
+    name?: string | null,
+    tier?: string | null,
+    rating?: number | null,
+    gross_merchandise_volume?: number | null,
+    website?: string | null,
+    phone?: {
+      country_code?: string | null,
+      number?: string | null,
+      verified?: boolean | null
+    } | null,
+    company_registration_number?: string | null
+  }[] | null,
+  invoice_id?: string | null,
+  shipping_amount?: number | null,
+  discount_amount?: number | null,
+  tax_amount?: number | null,
+  tipping_amount?: number | null,
+  surcharge_amount?: number | null,
+  amount_allocations?: {
+    id?: string | null,
+    amount?: number | null,
+    reference?: string | null,
+    commission?: {
+      amount?: number | null,
+      percentage?: number | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billing full type">
+
+```text
+{
+  address?: {
+    address_line1?: string | null,
+    address_line2?: string | null,
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    country?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payment_plan full type">
+
+```text
+{
+  type?: string | null,
+  name?: string | null,
+  amount_variability?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="industry full type">
+
+```text
+{
+  airline?: {
+    ticket?: {
+      number?: string | null,
+      issue_date?: string | null,
+      issuing_carrier_code?: string | null,
+      travel_package_indicator?: string | null,
+      travel_agency_name?: string | null,
+      travel_agency_code?: string | null
+    } | null,
+    passengers?: {
+      first_name?: string | null,
+      last_name?: string | null,
+      date_of_birth?: string | null,
+      address?: {
+        country?: string | null
+      } | null
+    }[] | null,
+    flight_leg_details?: {
+      flight_number?: string | null,
+      carrier_code?: string | null,
+      class_of_travelling?: string | null,
+      departure_airport?: string | null,
+      departure_date?: string | null,
+      departure_time?: string | null,
+      arrival_airport?: string | null,
+      stop_over_code?: string | null,
+      fare_basis_code?: string | null
+    }[] | null,
+    total_number_of_passengers?: number | null,
+    travel_type?: string | null,
+    trip_type?: string | null,
+    refundable?: boolean | null,
+    delivery_recipient?: string | null,
+    ancillaries?: string | null,
+    insurance?: {
+      type?: string | null,
+      company?: string | null,
+      price?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null
+    } | null
+  }[] | null,
+  accommodation?: {
+    name?: string | null,
+    booking_reference?: string | null,
+    check_in_date?: string | null,
+    check_out_date?: string | null,
+    address?: {
+      address_line1?: string | null,
+      city?: string | null,
+      state?: string | null,
+      country?: string | null,
+      zip?: string | null
+    } | null,
+    number_of_rooms?: number | null,
+    guests?: {
+      first_name?: string | null,
+      last_name?: string | null,
+      date_of_birth?: string | null
+    }[] | null,
+    room?: {
+      rate?: number | null,
+      number_of_nights?: number | null,
+      type?: string | null
+    }[] | null,
+    total_number_of_guests?: number | null,
+    refundable?: boolean | null,
+    delivery_recipient?: string | null,
+    host?: {
+      registration_date?: string | null,
+      total_reservation_count?: number | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="account_funding_transaction full type">
+
+```text
+{
+  enabled?: boolean | null,
+  purpose?: string | null,
+  sender?: {
+    date_of_birth?: string | null,
+    reference?: string | null,
+    identification?: {
+      type?: string | null,
+      number?: string | null,
+      issuing_country?: string | null
+    } | null
+  } | null,
+  recipient?: {
+    date_of_birth?: string | null,
+    account_number?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    address?: {
+      address_line1?: string | null,
+      address_line2?: string | null,
+      city?: string | null,
+      state?: string | null,
+      zip?: string | null,
+      country?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="terminal full type">
+
+```text
+{
+  id?: string | null,
+  local_date_time?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billing_descriptor full type">
+
+```text
+{
+  name?: string | null,
+  city?: string | null,
+  reference?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="latest_payment full type">
+
+```text
+{
+  id?: string | null,
+  action_id?: string | null,
+  amount?: number | null,
+  amount_requested?: number | null,
+  currency?: string | null,
+  approved?: boolean | null,
+  status?: string | null,
+  auth_code?: string | null,
+  response_code?: string | null,
+  response_summary?: string | null,
+  expires_on?: string | null,
+  3ds?: {
+    downgraded?: boolean | null,
+    enrolled?: string | null,
+    upgrade_reason?: string | null
+  } | null,
+  risk?: {
+    flagged?: boolean | null,
+    score?: number | null
+  } | null,
+  source?: {
+    type?: string | null,
+    id?: string | null,
+    billing_address?: {
+      address_line1?: string | null,
+      address_line2?: string | null,
+      city?: string | null,
+      state?: string | null,
+      zip?: string | null,
+      country?: string | null
+    } | null,
+    phone?: {
+      country_code?: string | null,
+      number?: string | null
+    } | null,
+    expiry_month?: number | null,
+    expiry_year?: number | null,
+    name?: string | null,
+    scheme?: string | null,
+    scheme_local?: string | null,
+    local_schemes?: string[] | null,
+    last4?: string | null,
+    fingerprint?: string | null,
+    bin?: string | null,
+    card_type?: string | null,
+    card_category?: string | null,
+    card_wallet_type?: string | null,
+    issuer?: string | null,
+    issuer_country?: string | null,
+    product_id?: string | null,
+    product_type?: string | null,
+    avs_check?: string | null,
+    cvv_check?: string | null,
+    payment_account_reference?: string | null,
+    encrypted_card_number?: string | null,
+    account_update_status?: string | null,
+    account_update_failure_code?: string | null,
+    account_holder?: {
+    } | null,
+    card_eligibility?: {
+      domestic_non_money_transfer?: string | null,
+      cross_border_non_money_transfer?: string | null,
+      domestic_gambling?: string | null,
+      cross_border_gambling?: string | null,
+      domestic_money_transfer?: string | null,
+      cross_border_money_transfer?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    type?: string | null
+  } | null,
+  customer?: {
+    id?: string | null,
+    email?: string | null,
+    name?: string | null,
+    phone?: {
+      country_code?: string | null,
+      number?: string | null
+    } | null,
+    summary?: {
+      registration_date?: string | null,
+      first_transaction_date?: string | null,
+      last_payment_date?: string | null,
+      total_order_count?: number | null,
+      last_payment_amount?: number | null,
+      is_premium_customer?: boolean | null,
+      is_returning_customer?: boolean | null,
+      lifetime_value?: number | null
+    } | null
+  } | null,
+  balances?: {
+    total_authorized?: number | null,
+    total_voided?: number | null,
+    available_to_void?: number | null,
+    total_captured?: number | null,
+    available_to_capture?: number | null,
+    total_refunded?: number | null,
+    available_to_refund?: number | null
+  } | null,
+  processed_on?: string | null,
+  reference?: string | null,
+  subscription?: {
+    id?: string | null
+  } | null,
+  processing?: {
+    retrieval_reference_number?: string | null,
+    acquirer_transaction_id?: string | null,
+    recommendation_code?: string | null,
+    scheme?: string | null,
+    partner_merchant_advice_code?: string | null,
+    partner_response_code?: string | null,
+    partner_order_id?: string | null,
+    partner_payment_id?: string | null,
+    partner_status?: string | null,
+    partner_transaction_id?: string | null,
+    partner_error_codes?: string[] | null,
+    partner_error_message?: string | null,
+    partner_authorization_code?: string | null,
+    partner_authorization_response_code?: string | null,
+    surcharge_amount?: number | null,
+    pan_type_processed?: string | null,
+    fallback_source_used?: boolean | null,
+    cko_network_token_available?: boolean | null,
+    purchase_country?: string | null,
+    foreign_retailer_amount?: number | null,
+    scheme_merchant_id?: string | null,
+    reconciliation_id?: string | null,
+    aggregator?: {
+      sub_merchant_id?: string | null,
+      aggregator_id_visa?: string | null,
+      aggregator_id_mc?: string | null
+    } | null,
+    scheme_transaction_link_id?: string | null
+  } | null,
+  eci?: string | null,
+  scheme_id?: string | null,
+  retry?: {
+    enabled?: boolean | null,
+    max_attempts?: number | null,
+    ends_on?: string | null,
+    next_attempt_on?: string | null
+  } | null,
+  _links?: {
+    self?: {
+      href?: string | null
+    } | null,
+    actions?: {
+      href?: string | null
+    } | null,
+    authorize?: {
+      href?: string | null
+    } | null,
+    void?: {
+      href?: string | null
+    } | null,
+    capture?: {
+      href?: string | null
+    } | null,
+    refund?: {
+      href?: string | null
+    } | null,
+    cancel?: {
+      href?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`paymentSetups.create`
+
+Beta Creates a Payment Setup. To maximize the information available to the payment setup, create a Payment Setup as early as possible in the customer's journey. For example, create it the first time they land on the basket page.
+
+**Risk:** `write`
+
+```ts
+await corsair.checkoutcom.api.paymentSetups.create({
+	processing_channel_id: 'pc_ovo75iz4hdyudnx6tu74mum3fq',
+	amount: 6540,
+	currency: 'GBP',
+	reference: 'ORD-5023-4E89',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotency_key` | `string` | No | An optional idempotency key for safely retrying payment requests |
+| `processing_channel_id` | `string` | Yes | The processing channel to use for the payment. |
+| `amount` | `number` | Yes | The payment amount, in the minor currency unit. |
+| `currency` | `string` | Yes | The currency of the payment, as a three-letter ISO currency code. |
+| `presentment_details` | `object` | No | The amount and currency to present to the customer, when the settlement currency differs from the customer-facing currency. |
+| `payment_type` | `regular \| recurring \| moto \| installment \| pay_later \| unscheduled` | No | The type of payment. You must provide this field for card payments in which the cardholder is not present. For example, if the transaction is a recurring payment, or a mail order/telephone order (MOTO) payment. |
+| `reference` | `string` | No | A reference you can use to identify the payment. For example, an order number. |
+| `description` | `string` | No | A description of the payment. Most payment methods accept up to 100 characters, but check the payment method's documentation for its limits and whether it's required. |
+| `payment_methods` | `object` | No | The payment methods that are enabled on your account and available for use. |
+| `settings` | `object` | No | Settings for the Payment Setup. |
+| `risk` | `object` | No | Risk assessment settings for the Payment Setup. |
+| `customer` | `object` | No | The customer's details. |
+| `order` | `object` | No | The customer's order details. |
+| `billing` | `object` | No | The billing details for the payment. |
+| `payment_plan` | `object` | No | The instalment or payment plan selected for a Buy Now, Pay Later payment method. The allowed plan values are specific to each payment method. |
+| `industry` | `object` | No | Industry-specific information. |
+| `account_funding_transaction` | `object` | No | — |
+| `terminal` | `object` | No | — |
+| `billing_descriptor` | `object` | No | The billing descriptor for payment. |
+| `metadata` | `Record<string, string \| number \| boolean>` | No | A set of key/value pairs you can attach to a payment. It can be useful for storing additional information about the payment. |
+
+<AccordionGroup>
+<Accordion title="presentment_details full type">
+
+```text
+{
+  amount?: number,
+  currency?: string
+}
+```
+</Accordion>
+
+<Accordion title="payment_methods full type">
+
+```text
+{
+  auto_confirm?: string,
+  instrument?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[],
+    id?: string
+  },
+  klarna?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[],
+    initialization?: disabled | enabled,
+    await_risk_check?: boolean
+  },
+  stcpay?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[],
+    initialization?: disabled | enabled,
+    otp?: string
+  },
+  tabby?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[],
+    initialization?: disabled | enabled,
+    payment_types?: string[]
+  },
+  qpay?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[],
+    national_id?: string
+  },
+  ideal?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[],
+    description?: string
+  },
+  bancontact?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[],
+    account_holder_name?: string
+  },
+  blik?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[],
+    partner_code?: string
+  },
+  alipay_cn?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[]
+  },
+  alipay_hk?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[]
+  },
+  gcash?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[]
+  },
+  tng?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[]
+  },
+  dana?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[]
+  },
+  tamara?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[],
+    initialization?: disabled | enabled,
+    risk_assessment?: {
+      premium_customer?: boolean,
+      risk_score?: number,
+      order_count_last24h?: number,
+      linked_device_count?: number
+    }
+  },
+  multibanco?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[],
+    account_holder_name?: string
+  },
+  wechatpay?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[],
+    product_type?: string,
+    open_id?: string
+  },
+  kakaopay?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[]
+  },
+  truemoney?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[]
+  },
+  p24?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[],
+    account_holder?: {
+      name?: string,
+      email?: string
+    }
+  },
+  alma?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[]
+  },
+  swish?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[],
+    account_holder?: {
+      first_name?: string,
+      last_name?: string
+    }
+  },
+  sequra?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[]
+  },
+  ach?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[],
+    account_type?: savings | current | cash,
+    account_holder?: {
+      type?: individual | corporate | government,
+      first_name?: string,
+      last_name?: string,
+      company_name?: string,
+      date_of_birth?: string,
+      identification?: {
+        type?: string,
+        issuing_country?: string,
+        number?: string
+      }
+    },
+    account_number?: string,
+    bank_code?: string,
+    country?: string
+  },
+  sepa?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[],
+    account_holder?: {
+      type?: individual | corporate,
+      first_name?: string,
+      last_name?: string,
+      company_name?: string
+    },
+    account_number?: string,
+    country?: string,
+    currency?: string,
+    mandate?: {
+      id?: string,
+      type?: core | b2b,
+      date_of_signature?: string
+    }
+  },
+  bacs?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[],
+    initialization?: disabled | enabled,
+    account_holder?: {
+      type?: individual | corporate,
+      first_name?: string,
+      last_name?: string,
+      company_name?: string,
+      email?: string
+    },
+    account_number?: string,
+    bank_code?: string,
+    country?: string,
+    currency?: string,
+    allow_partial_match?: boolean
+  },
+  paybybank?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[],
+    initialization?: disabled | enabled,
+    bank_id?: string,
+    search_query?: string
+  },
+  paypal?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[],
+    initialization?: disabled | enabled,
+    user_action?: pay_now | continue,
+    brand_name?: string,
+    shipping_preference?: no_shipping | get_from_file | set_provided_address,
+    billing_type?: string
+  },
+  cashapp?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[],
+    initialization?: disabled | enabled,
+    customer_profile_sharing?: boolean
+  },
+  googlepay?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[],
+    token_data?: {
+      protocol_version?: string,
+      signature?: string,
+      signed_message?: string,
+      tokenization_key?: string
+    },
+    token?: {
+      id: string,
+      expires_on?: string
+    },
+    network_token?: {
+      number: string,
+      expiry_month: number,
+      expiry_year: number,
+      cryptogram?: string,
+      eci?: string,
+      type?: string
+    },
+    store_for_future_use?: boolean,
+    phone?: {
+      country_code?: string,
+      number?: string,
+      verified?: boolean
+    },
+    account_holder?: {
+      type?: individual | government | corporate,
+      first_name?: string,
+      last_name?: string,
+      middle_name?: string,
+      company_name?: string,
+      account_name_inquiry?: boolean
+    },
+    preferred_scheme?: visa | mastercard
+  },
+  applepay?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[],
+    token_data?: {
+      version?: string,
+      data?: string,
+      signature?: string,
+      header?: {
+        ephemeral_public_key?: string,
+        public_key_hash?: string,
+        transaction_id?: string
+      }
+    },
+    token?: {
+      id: string,
+      expires_on?: string
+    },
+    network_token?: {
+      number: string,
+      expiry_month: number,
+      expiry_year: number,
+      cryptogram?: string,
+      eci?: string,
+      type?: string
+    },
+    store_for_future_use?: boolean,
+    phone?: {
+      country_code?: string,
+      number?: string,
+      verified?: boolean
+    },
+    account_holder?: {
+      type?: individual | government | corporate,
+      first_name?: string,
+      last_name?: string,
+      middle_name?: string,
+      company_name?: string,
+      account_name_inquiry?: boolean
+    },
+    preferred_scheme?: visa | mastercard | cartes_bancaires
+  },
+  samsungpay?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[],
+    token?: {
+      id: string,
+      expires_on?: string
+    },
+    network_token?: {
+      number: string,
+      expiry_month: number,
+      expiry_year: number,
+      cryptogram?: string,
+      eci?: string,
+      type?: string
+    },
+    store_for_future_use?: boolean,
+    account_holder?: {
+      type?: individual | government | corporate,
+      first_name?: string,
+      last_name?: string,
+      middle_name?: string,
+      company_name?: string,
+      account_name_inquiry?: boolean
+    }
+  },
+  card?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[],
+    token?: {
+      id?: string
+    },
+    details?: {
+      expiry_month?: number,
+      expiry_year?: number,
+      name?: string,
+      stored?: boolean,
+      allow_update?: boolean
+    },
+    network_token?: {
+      number: string,
+      expiry_month: number,
+      expiry_year: number,
+      cryptogram?: string,
+      eci?: string,
+      type?: string
+    },
+    store_for_future_use?: boolean,
+    phone?: {
+      country_code?: string,
+      number?: string,
+      verified?: boolean
+    },
+    account_holder?: {
+      type?: individual | government | corporate,
+      first_name?: string,
+      last_name?: string,
+      middle_name?: string,
+      company_name?: string,
+      account_name_inquiry?: boolean
+    },
+    preferred_scheme?: visa | mastercard | cartes_bancaires
+  },
+  card_present?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[],
+    track2?: string,
+    emv?: string,
+    entry_mode?: chip | contactless_chip | manual | magnetic_stripe,
+    entry_mode_fallback?: tap_to_pin | contactless_to_chip | chip_to_magnetic_stripe,
+    pin?: {
+      key_serial_number: string,
+      block: string,
+      block_format: string
+    },
+    store_for_future_use?: boolean,
+    name?: string
+  },
+  stablecoin?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[]
+  }
+}
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  success_url?: string,
+  failure_url?: string,
+  capture?: boolean,
+  excluded_payment_methods?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="risk full type">
+
+```text
+{
+  enabled?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  country?: string,
+  language?: string,
+  id?: string,
+  email?: {
+    address?: string,
+    verified?: boolean
+  },
+  name?: string,
+  tax_number?: string,
+  phone?: {
+    country_code?: string,
+    number?: string,
+    verified?: boolean
+  },
+  device?: {
+    locale?: string,
+    fingerprint?: string,
+    ipv4?: string,
+    ipv6?: string,
+    client?: web | mobile_web | app,
+    os?: android | ios
+  },
+  merchant_account?: {
+    id?: string,
+    registration_date?: string,
+    last_modified?: string,
+    returning_customer?: boolean,
+    first_transaction_date?: string,
+    last_transaction_date?: string,
+    total_order_count?: number,
+    last_payment_amount?: number,
+    last_login_date?: string,
+    last_credential_change_date?: string,
+    last_authentication_method?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="order full type">
+
+```text
+{
+  items?: {
+    name?: string,
+    quantity?: number,
+    unit_price?: number,
+    total_amount?: number,
+    reference?: string,
+    discount_amount?: number,
+    url?: string,
+    image_url?: string,
+    type?: string,
+    category?: string
+  }[],
+  shipping?: {
+    first_name?: string,
+    last_name?: string,
+    email?: string,
+    phone?: {
+      country_code?: string,
+      number?: string,
+      verified?: boolean
+    },
+    address?: {
+      address_line1?: string,
+      address_line2?: string,
+      city?: string,
+      state?: string,
+      zip?: string,
+      country?: string
+    },
+    method?: string,
+    delay?: number,
+    expected_shipment_date?: string
+  },
+  sub_merchants?: {
+    id?: string,
+    product_category?: string,
+    number_of_sales?: number,
+    registration_date?: string,
+    name?: string,
+    tier?: string,
+    rating?: number,
+    gross_merchandise_volume?: number,
+    website?: string,
+    phone?: {
+      country_code?: string,
+      number?: string,
+      verified?: boolean
+    },
+    company_registration_number?: string
+  }[],
+  invoice_id?: string,
+  shipping_amount?: number,
+  discount_amount?: number,
+  tax_amount?: number,
+  tipping_amount?: number,
+  surcharge_amount?: number,
+  amount_allocations?: {
+    id: string,
+    amount: number,
+    reference?: string,
+    commission?: {
+      amount?: number,
+      percentage?: number
+    }
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="billing full type">
+
+```text
+{
+  address?: {
+    address_line1?: string,
+    address_line2?: string,
+    city?: string,
+    state?: string,
+    zip?: string,
+    country?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="payment_plan full type">
+
+```text
+{
+  type?: string,
+  name?: string,
+  amount_variability?: fixed | variable
+}
+```
+</Accordion>
+
+<Accordion title="industry full type">
+
+```text
+{
+  airline?: {
+    ticket?: {
+      number?: string,
+      issue_date?: string,
+      issuing_carrier_code?: string,
+      travel_package_indicator?: string,
+      travel_agency_name?: string,
+      travel_agency_code?: string
+    },
+    passengers?: {
+      first_name?: string,
+      last_name?: string,
+      date_of_birth?: string,
+      address?: {
+        country?: string
+      }
+    }[],
+    flight_leg_details?: {
+      flight_number?: string,
+      carrier_code?: string,
+      class_of_travelling?: string,
+      departure_airport?: string,
+      departure_date?: string,
+      departure_time?: string,
+      arrival_airport?: string,
+      stop_over_code?: string,
+      fare_basis_code?: string
+    }[],
+    total_number_of_passengers?: number,
+    travel_type?: string,
+    trip_type?: string,
+    refundable?: boolean,
+    delivery_recipient?: string,
+    ancillaries?: string,
+    insurance?: {
+      type?: string,
+      company?: string,
+      price?: {
+        amount?: number,
+        currency?: string
+      }
+    }
+  }[],
+  accommodation?: {
+    name?: string,
+    booking_reference?: string,
+    check_in_date?: string,
+    check_out_date?: string,
+    address?: {
+      address_line1?: string,
+      city?: string,
+      state?: string,
+      country?: string,
+      zip?: string
+    },
+    number_of_rooms?: number,
+    guests?: {
+      first_name?: string,
+      last_name?: string,
+      date_of_birth?: string
+    }[],
+    room?: {
+      rate?: number,
+      number_of_nights?: number,
+      type?: string
+    }[],
+    total_number_of_guests?: number,
+    refundable?: boolean,
+    delivery_recipient?: string,
+    host?: {
+      registration_date?: string,
+      total_reservation_count?: number
+    }
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="account_funding_transaction full type">
+
+```text
+{
+  enabled?: boolean,
+  purpose?: donations | education | emergency_need | expatriation | family_support | financial_services | gifts | income | insurance | investment | it_services | leisure | loan_payment | medical_treatment | other | pension | royalties | savings | travel_and_tourism,
+  sender?: {
+    date_of_birth?: string,
+    reference?: string,
+    identification?: {
+      type?: passport | driving_licence | national_id,
+      number?: string,
+      issuing_country?: string
+    }
+  },
+  recipient?: {
+    date_of_birth?: string,
+    account_number?: string,
+    first_name?: string,
+    last_name?: string,
+    address?: {
+      address_line1?: string,
+      address_line2?: string,
+      city?: string,
+      state?: string,
+      zip?: string,
+      country?: string
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="terminal full type">
+
+```text
+{
+  id?: string,
+  local_date_time?: string
+}
+```
+</Accordion>
+
+<Accordion title="billing_descriptor full type">
+
+```text
+{
+  name?: string,
+  city?: string,
+  reference?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `processing_channel_id` | `string \| null` | No | The processing channel to use for the payment. |
+| `amount` | `number \| null` | No | The payment amount, in the minor currency unit. |
+| `currency` | `string \| null` | No | The currency of the payment, as a three-letter ISO currency code. |
+| `presentment_details` | `object \| null` | No | The amount and currency to present to the customer, when the settlement currency differs from the customer-facing currency. |
+| `payment_type` | `string \| null` | No | The type of payment. You must provide this field for card payments in which the cardholder is not present. For example, if the transaction is a recurring payment, or a mail order/telephone order (MOTO) payment. |
+| `reference` | `string \| null` | No | A reference you can use to identify the payment. For example, an order number. |
+| `description` | `string \| null` | No | A description of the payment. Most payment methods accept up to 100 characters, but check the payment method's documentation for its limits and whether it's required. |
+| `payment_methods` | `object \| null` | No | The payment methods that are enabled on your account and available for use. |
+| `available_payment_methods` | `string[] \| null` | No | An ordered list of available payment method names. The order indicates the recommended presentation priority, with the first item being the highest priority. |
+| `settings` | `object \| null` | No | Settings for the Payment Setup. |
+| `risk` | `object \| null` | No | Risk assessment settings for the Payment Setup. |
+| `customer` | `object \| null` | No | The customer's details. |
+| `order` | `object \| null` | No | The customer's order details. |
+| `billing` | `object \| null` | No | The billing details for the payment. |
+| `payment_plan` | `object \| null` | No | The instalment or payment plan selected for a Buy Now, Pay Later payment method. The allowed plan values are specific to each payment method. |
+| `industry` | `object \| null` | No | Industry-specific information. |
+| `account_funding_transaction` | `object \| null` | No | — |
+| `terminal` | `object \| null` | No | — |
+| `billing_descriptor` | `object \| null` | No | The billing descriptor for payment. |
+| `metadata` | `Record<string, string \| number \| boolean> \| null` | No | A set of key/value pairs you can attach to a payment. It can be useful for storing additional information about the payment. |
+| `latest_payment` | `object \| null` | No | The latest payment for this setup. Returned after a successful confirmation, including auto-confirm during setup creation. |
+
+<AccordionGroup>
+<Accordion title="presentment_details full type">
+
+```text
+{
+  amount?: number | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payment_methods full type">
+
+```text
+{
+  auto_confirm?: string | null,
+  instrument?: {
+    status?: string | null,
+    flags?: string[] | null,
+    id?: string | null,
+    type?: string | null,
+    action?: {
+      type?: string | null
+    } | null
+  } | null,
+  klarna?: {
+    status?: string | null,
+    flags?: string[] | null,
+    initialization?: string | null,
+    await_risk_check?: boolean | null,
+    action?: {
+      type?: string | null,
+      client_token?: string | null,
+      session_id?: string | null
+    } | null,
+    account_holder?: {
+      name?: string | null
+    } | null,
+    iban?: string | null
+  } | null,
+  stcpay?: {
+    status?: string | null,
+    flags?: string[] | null,
+    initialization?: string | null,
+    otp?: string | null,
+    action?: {
+      type?: string | null
+    } | null
+  } | null,
+  tabby?: {
+    status?: string | null,
+    flags?: string[] | null,
+    initialization?: string | null,
+    payment_types?: string[] | null
+  } | null,
+  bizum?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  paynow?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  qpay?: {
+    status?: string | null,
+    flags?: string[] | null,
+    national_id?: string | null
+  } | null,
+  eps?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  ideal?: {
+    status?: string | null,
+    flags?: string[] | null,
+    description?: string | null
+  } | null,
+  knet?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  bancontact?: {
+    status?: string | null,
+    flags?: string[] | null,
+    account_holder_name?: string | null
+  } | null,
+  benefit?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  blik?: {
+    status?: string | null,
+    flags?: string[] | null,
+    partner_code?: string | null
+  } | null,
+  vipps?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  twint?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  alipay_cn?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  alipay_hk?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  gcash?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  tng?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  dana?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  mobilepay?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  tamara?: {
+    status?: string | null,
+    flags?: string[] | null,
+    initialization?: string | null,
+    risk_assessment?: {
+      premium_customer?: boolean | null,
+      risk_score?: number | null,
+      order_count_last24h?: number | null,
+      linked_device_count?: number | null
+    } | null
+  } | null,
+  mbway?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  multibanco?: {
+    status?: string | null,
+    flags?: string[] | null,
+    account_holder_name?: string | null
+  } | null,
+  wechatpay?: {
+    status?: string | null,
+    flags?: string[] | null,
+    product_type?: string | null,
+    open_id?: string | null
+  } | null,
+  kakaopay?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  truemoney?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  octopus?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  p24?: {
+    status?: string | null,
+    flags?: string[] | null,
+    account_holder?: {
+      name?: string | null,
+      email?: string | null
+    } | null
+  } | null,
+  alma?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  swish?: {
+    status?: string | null,
+    flags?: string[] | null,
+    account_holder?: {
+      first_name?: string | null,
+      last_name?: string | null
+    } | null
+  } | null,
+  sequra?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  ach?: {
+    status?: string | null,
+    flags?: string[] | null,
+    account_type?: string | null,
+    account_holder?: {
+      type?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      company_name?: string | null,
+      date_of_birth?: string | null,
+      identification?: {
+        type?: string | null,
+        issuing_country?: string | null,
+        number?: string | null
+      } | null
+    } | null,
+    account_number?: string | null,
+    bank_code?: string | null,
+    country?: string | null
+  } | null,
+  sepa?: {
+    status?: string | null,
+    flags?: string[] | null,
+    account_holder?: {
+      type?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      company_name?: string | null
+    } | null,
+    account_number?: string | null,
+    country?: string | null,
+    currency?: string | null,
+    mandate?: {
+      id?: string | null,
+      type?: string | null,
+      date_of_signature?: string | null
+    } | null
+  } | null,
+  bacs?: {
+    status?: string | null,
+    flags?: string[] | null,
+    initialization?: string | null,
+    instrument_id?: string | null,
+    account_holder?: {
+      type?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      company_name?: string | null,
+      email?: string | null
+    } | null,
+    account_number?: string | null,
+    bank_code?: string | null,
+    country?: string | null,
+    currency?: string | null,
+    allow_partial_match?: boolean | null
+  } | null,
+  paybybank?: {
+    status?: string | null,
+    flags?: string[] | null,
+    initialization?: string | null,
+    bank_id?: string | null,
+    search_query?: string | null,
+    action?: {
+      type?: string | null,
+      banks?: {
+        bank_id?: string | null,
+        display_name?: string | null,
+        logo_url?: string | null,
+        available?: boolean | null
+      }[] | null
+    } | null
+  } | null,
+  paypal?: {
+    status?: string | null,
+    flags?: string[] | null,
+    initialization?: string | null,
+    user_action?: string | null,
+    brand_name?: string | null,
+    shipping_preference?: string | null,
+    billing_type?: string | null,
+    action?: {
+      type?: string | null,
+      order_id?: string | null
+    } | null
+  } | null,
+  cashapp?: {
+    status?: string | null,
+    flags?: string[] | null,
+    initialization?: string | null,
+    customer_profile_sharing?: boolean | null,
+    customer_profile?: {
+      customer_id?: string | null,
+      cashtag?: string | null,
+      reference_id?: string | null,
+      full_name?: string | null,
+      given_name?: string | null,
+      middle_name?: string | null,
+      family_name?: string | null,
+      suffix?: string | null,
+      birth_date?: string | null,
+      address?: {
+        address_line_1?: string | null,
+        address_line_2?: string | null,
+        address_line_3?: string | null,
+        locality?: string | null,
+        sublocality?: string | null,
+        administrative_district_level_1?: string | null,
+        postal_code?: string | null,
+        country?: string | null
+      } | null,
+      phone_number?: string | null,
+      email_address?: string | null,
+      customer_since?: string | null
+    } | null,
+    reference?: string | null,
+    action?: {
+      type?: string | null,
+      redirect_url?: string | null,
+      qr_image_url?: string | null,
+      qr_svg_url?: string | null,
+      refreshes_on?: string | null
+    } | null
+  } | null,
+  googlepay?: {
+    status?: string | null,
+    flags?: string[] | null,
+    token_data?: {
+      protocol_version?: string | null,
+      signature?: string | null,
+      signed_message?: string | null,
+      tokenization_key?: string | null
+    } | null,
+    token?: {
+      id?: string | null,
+      expires_on?: string | null
+    } | null,
+    network_token?: {
+      number?: string | null,
+      expiry_month?: number | null,
+      expiry_year?: number | null,
+      cryptogram?: string | null,
+      eci?: string | null,
+      type?: string | null
+    } | null,
+    store_for_future_use?: boolean | null,
+    phone?: {
+      country_code?: string | null,
+      number?: string | null,
+      verified?: boolean | null
+    } | null,
+    account_holder?: {
+      type?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      middle_name?: string | null,
+      company_name?: string | null,
+      account_name_inquiry?: boolean | null
+    } | null,
+    schemes?: string[] | null,
+    preferred_scheme?: string | null
+  } | null,
+  applepay?: {
+    status?: string | null,
+    flags?: string[] | null,
+    token_data?: {
+      version?: string | null,
+      data?: string | null,
+      signature?: string | null,
+      header?: {
+        ephemeral_public_key?: string | null,
+        public_key_hash?: string | null,
+        transaction_id?: string | null
+      } | null
+    } | null,
+    token?: {
+      id?: string | null,
+      expires_on?: string | null
+    } | null,
+    network_token?: {
+      number?: string | null,
+      expiry_month?: number | null,
+      expiry_year?: number | null,
+      cryptogram?: string | null,
+      eci?: string | null,
+      type?: string | null
+    } | null,
+    store_for_future_use?: boolean | null,
+    phone?: {
+      country_code?: string | null,
+      number?: string | null,
+      verified?: boolean | null
+    } | null,
+    account_holder?: {
+      type?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      middle_name?: string | null,
+      company_name?: string | null,
+      account_name_inquiry?: boolean | null
+    } | null,
+    schemes?: string[] | null,
+    preferred_scheme?: string | null
+  } | null,
+  samsungpay?: {
+    status?: string | null,
+    flags?: string[] | null,
+    token?: {
+      id?: string | null,
+      expires_on?: string | null
+    } | null,
+    network_token?: {
+      number?: string | null,
+      expiry_month?: number | null,
+      expiry_year?: number | null,
+      cryptogram?: string | null,
+      eci?: string | null,
+      type?: string | null
+    } | null,
+    store_for_future_use?: boolean | null,
+    account_holder?: {
+      type?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      middle_name?: string | null,
+      company_name?: string | null,
+      account_name_inquiry?: boolean | null
+    } | null,
+    schemes?: string[] | null
+  } | null,
+  card?: {
+    status?: string | null,
+    flags?: string[] | null,
+    token?: {
+      id?: string | null
+    } | null,
+    details?: {
+      last4?: string | null,
+      bin?: string | null,
+      scheme?: string | null,
+      expiry_month?: number | null,
+      expiry_year?: number | null,
+      name?: string | null,
+      stored?: boolean | null,
+      expires_on?: string | null,
+      allow_update?: boolean | null
+    } | null,
+    network_token?: {
+      number?: string | null,
+      expiry_month?: number | null,
+      expiry_year?: number | null,
+      cryptogram?: string | null,
+      eci?: string | null,
+      type?: string | null
+    } | null,
+    store_for_future_use?: boolean | null,
+    phone?: {
+      country_code?: string | null,
+      number?: string | null,
+      verified?: boolean | null
+    } | null,
+    account_holder?: {
+      type?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      middle_name?: string | null,
+      company_name?: string | null,
+      account_name_inquiry?: boolean | null
+    } | null,
+    schemes?: string[] | null,
+    preferred_scheme?: string | null
+  } | null,
+  card_present?: {
+    status?: string | null,
+    flags?: string[] | null,
+    track2?: string | null,
+    emv?: string | null,
+    entry_mode?: string | null,
+    entry_mode_fallback?: string | null,
+    pin?: {
+      key_serial_number?: string | null,
+      block?: string | null,
+      block_format?: string | null
+    } | null,
+    store_for_future_use?: boolean | null,
+    name?: string | null
+  } | null,
+  stablecoin?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  success_url?: string | null,
+  failure_url?: string | null,
+  capture?: boolean | null,
+  excluded_payment_methods?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="risk full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  country?: string | null,
+  language?: string | null,
+  id?: string | null,
+  email?: {
+    address?: string | null,
+    verified?: boolean | null
+  } | null,
+  name?: string | null,
+  tax_number?: string | null,
+  phone?: {
+    country_code?: string | null,
+    number?: string | null,
+    verified?: boolean | null
+  } | null,
+  device?: {
+    locale?: string | null,
+    fingerprint?: string | null,
+    ipv4?: string | null,
+    ipv6?: string | null,
+    client?: string | null,
+    os?: string | null
+  } | null,
+  merchant_account?: {
+    id?: string | null,
+    registration_date?: string | null,
+    last_modified?: string | null,
+    returning_customer?: boolean | null,
+    first_transaction_date?: string | null,
+    last_transaction_date?: string | null,
+    total_order_count?: number | null,
+    last_payment_amount?: number | null,
+    last_login_date?: string | null,
+    last_credential_change_date?: string | null,
+    last_authentication_method?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="order full type">
+
+```text
+{
+  items?: {
+    name?: string | null,
+    quantity?: number | null,
+    unit_price?: number | null,
+    total_amount?: number | null,
+    reference?: string | null,
+    discount_amount?: number | null,
+    url?: string | null,
+    image_url?: string | null,
+    type?: string | null,
+    category?: string | null
+  }[] | null,
+  shipping?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    phone?: {
+      country_code?: string | null,
+      number?: string | null,
+      verified?: boolean | null
+    } | null,
+    address?: {
+      address_line1?: string | null,
+      address_line2?: string | null,
+      city?: string | null,
+      state?: string | null,
+      zip?: string | null,
+      country?: string | null
+    } | null,
+    method?: string | null,
+    delay?: number | null,
+    expected_shipment_date?: string | null
+  } | null,
+  sub_merchants?: {
+    id?: string | null,
+    product_category?: string | null,
+    number_of_sales?: number | null,
+    registration_date?: string | null,
+    name?: string | null,
+    tier?: string | null,
+    rating?: number | null,
+    gross_merchandise_volume?: number | null,
+    website?: string | null,
+    phone?: {
+      country_code?: string | null,
+      number?: string | null,
+      verified?: boolean | null
+    } | null,
+    company_registration_number?: string | null
+  }[] | null,
+  invoice_id?: string | null,
+  shipping_amount?: number | null,
+  discount_amount?: number | null,
+  tax_amount?: number | null,
+  tipping_amount?: number | null,
+  surcharge_amount?: number | null,
+  amount_allocations?: {
+    id?: string | null,
+    amount?: number | null,
+    reference?: string | null,
+    commission?: {
+      amount?: number | null,
+      percentage?: number | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billing full type">
+
+```text
+{
+  address?: {
+    address_line1?: string | null,
+    address_line2?: string | null,
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    country?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payment_plan full type">
+
+```text
+{
+  type?: string | null,
+  name?: string | null,
+  amount_variability?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="industry full type">
+
+```text
+{
+  airline?: {
+    ticket?: {
+      number?: string | null,
+      issue_date?: string | null,
+      issuing_carrier_code?: string | null,
+      travel_package_indicator?: string | null,
+      travel_agency_name?: string | null,
+      travel_agency_code?: string | null
+    } | null,
+    passengers?: {
+      first_name?: string | null,
+      last_name?: string | null,
+      date_of_birth?: string | null,
+      address?: {
+        country?: string | null
+      } | null
+    }[] | null,
+    flight_leg_details?: {
+      flight_number?: string | null,
+      carrier_code?: string | null,
+      class_of_travelling?: string | null,
+      departure_airport?: string | null,
+      departure_date?: string | null,
+      departure_time?: string | null,
+      arrival_airport?: string | null,
+      stop_over_code?: string | null,
+      fare_basis_code?: string | null
+    }[] | null,
+    total_number_of_passengers?: number | null,
+    travel_type?: string | null,
+    trip_type?: string | null,
+    refundable?: boolean | null,
+    delivery_recipient?: string | null,
+    ancillaries?: string | null,
+    insurance?: {
+      type?: string | null,
+      company?: string | null,
+      price?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null
+    } | null
+  }[] | null,
+  accommodation?: {
+    name?: string | null,
+    booking_reference?: string | null,
+    check_in_date?: string | null,
+    check_out_date?: string | null,
+    address?: {
+      address_line1?: string | null,
+      city?: string | null,
+      state?: string | null,
+      country?: string | null,
+      zip?: string | null
+    } | null,
+    number_of_rooms?: number | null,
+    guests?: {
+      first_name?: string | null,
+      last_name?: string | null,
+      date_of_birth?: string | null
+    }[] | null,
+    room?: {
+      rate?: number | null,
+      number_of_nights?: number | null,
+      type?: string | null
+    }[] | null,
+    total_number_of_guests?: number | null,
+    refundable?: boolean | null,
+    delivery_recipient?: string | null,
+    host?: {
+      registration_date?: string | null,
+      total_reservation_count?: number | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="account_funding_transaction full type">
+
+```text
+{
+  enabled?: boolean | null,
+  purpose?: string | null,
+  sender?: {
+    date_of_birth?: string | null,
+    reference?: string | null,
+    identification?: {
+      type?: string | null,
+      number?: string | null,
+      issuing_country?: string | null
+    } | null
+  } | null,
+  recipient?: {
+    date_of_birth?: string | null,
+    account_number?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    address?: {
+      address_line1?: string | null,
+      address_line2?: string | null,
+      city?: string | null,
+      state?: string | null,
+      zip?: string | null,
+      country?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="terminal full type">
+
+```text
+{
+  id?: string | null,
+  local_date_time?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billing_descriptor full type">
+
+```text
+{
+  name?: string | null,
+  city?: string | null,
+  reference?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="latest_payment full type">
+
+```text
+{
+  id?: string | null,
+  action_id?: string | null,
+  amount?: number | null,
+  amount_requested?: number | null,
+  currency?: string | null,
+  approved?: boolean | null,
+  status?: string | null,
+  auth_code?: string | null,
+  response_code?: string | null,
+  response_summary?: string | null,
+  expires_on?: string | null,
+  3ds?: {
+    downgraded?: boolean | null,
+    enrolled?: string | null,
+    upgrade_reason?: string | null
+  } | null,
+  risk?: {
+    flagged?: boolean | null,
+    score?: number | null
+  } | null,
+  source?: {
+    type?: string | null,
+    id?: string | null,
+    billing_address?: {
+      address_line1?: string | null,
+      address_line2?: string | null,
+      city?: string | null,
+      state?: string | null,
+      zip?: string | null,
+      country?: string | null
+    } | null,
+    phone?: {
+      country_code?: string | null,
+      number?: string | null
+    } | null,
+    expiry_month?: number | null,
+    expiry_year?: number | null,
+    name?: string | null,
+    scheme?: string | null,
+    scheme_local?: string | null,
+    local_schemes?: string[] | null,
+    last4?: string | null,
+    fingerprint?: string | null,
+    bin?: string | null,
+    card_type?: string | null,
+    card_category?: string | null,
+    card_wallet_type?: string | null,
+    issuer?: string | null,
+    issuer_country?: string | null,
+    product_id?: string | null,
+    product_type?: string | null,
+    avs_check?: string | null,
+    cvv_check?: string | null,
+    payment_account_reference?: string | null,
+    encrypted_card_number?: string | null,
+    account_update_status?: string | null,
+    account_update_failure_code?: string | null,
+    account_holder?: {
+    } | null,
+    card_eligibility?: {
+      domestic_non_money_transfer?: string | null,
+      cross_border_non_money_transfer?: string | null,
+      domestic_gambling?: string | null,
+      cross_border_gambling?: string | null,
+      domestic_money_transfer?: string | null,
+      cross_border_money_transfer?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    type?: string | null
+  } | null,
+  customer?: {
+    id?: string | null,
+    email?: string | null,
+    name?: string | null,
+    phone?: {
+      country_code?: string | null,
+      number?: string | null
+    } | null,
+    summary?: {
+      registration_date?: string | null,
+      first_transaction_date?: string | null,
+      last_payment_date?: string | null,
+      total_order_count?: number | null,
+      last_payment_amount?: number | null,
+      is_premium_customer?: boolean | null,
+      is_returning_customer?: boolean | null,
+      lifetime_value?: number | null
+    } | null
+  } | null,
+  balances?: {
+    total_authorized?: number | null,
+    total_voided?: number | null,
+    available_to_void?: number | null,
+    total_captured?: number | null,
+    available_to_capture?: number | null,
+    total_refunded?: number | null,
+    available_to_refund?: number | null
+  } | null,
+  processed_on?: string | null,
+  reference?: string | null,
+  subscription?: {
+    id?: string | null
+  } | null,
+  processing?: {
+    retrieval_reference_number?: string | null,
+    acquirer_transaction_id?: string | null,
+    recommendation_code?: string | null,
+    scheme?: string | null,
+    partner_merchant_advice_code?: string | null,
+    partner_response_code?: string | null,
+    partner_order_id?: string | null,
+    partner_payment_id?: string | null,
+    partner_status?: string | null,
+    partner_transaction_id?: string | null,
+    partner_error_codes?: string[] | null,
+    partner_error_message?: string | null,
+    partner_authorization_code?: string | null,
+    partner_authorization_response_code?: string | null,
+    surcharge_amount?: number | null,
+    pan_type_processed?: string | null,
+    fallback_source_used?: boolean | null,
+    cko_network_token_available?: boolean | null,
+    purchase_country?: string | null,
+    foreign_retailer_amount?: number | null,
+    scheme_merchant_id?: string | null,
+    reconciliation_id?: string | null,
+    aggregator?: {
+      sub_merchant_id?: string | null,
+      aggregator_id_visa?: string | null,
+      aggregator_id_mc?: string | null
+    } | null,
+    scheme_transaction_link_id?: string | null
+  } | null,
+  eci?: string | null,
+  scheme_id?: string | null,
+  retry?: {
+    enabled?: boolean | null,
+    max_attempts?: number | null,
+    ends_on?: string | null,
+    next_attempt_on?: string | null
+  } | null,
+  _links?: {
+    self?: {
+      href?: string | null
+    } | null,
+    actions?: {
+      href?: string | null
+    } | null,
+    authorize?: {
+      href?: string | null
+    } | null,
+    void?: {
+      href?: string | null
+    } | null,
+    capture?: {
+      href?: string | null
+    } | null,
+    refund?: {
+      href?: string | null
+    } | null,
+    cancel?: {
+      href?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`paymentSetups.get`
+
+Beta Retrieves a Payment Setup by its unique identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkoutcom.api.paymentSetups.get({ id: 'pay_mbabizu24mvu3mela5njyhpit4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the Payment Setup to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `processing_channel_id` | `string \| null` | No | The processing channel to use for the payment. |
+| `amount` | `number \| null` | No | The payment amount, in the minor currency unit. |
+| `currency` | `string \| null` | No | The currency of the payment, as a three-letter ISO currency code. |
+| `presentment_details` | `object \| null` | No | The amount and currency to present to the customer, when the settlement currency differs from the customer-facing currency. |
+| `payment_type` | `string \| null` | No | The type of payment. You must provide this field for card payments in which the cardholder is not present. For example, if the transaction is a recurring payment, or a mail order/telephone order (MOTO) payment. |
+| `reference` | `string \| null` | No | A reference you can use to identify the payment. For example, an order number. |
+| `description` | `string \| null` | No | A description of the payment. Most payment methods accept up to 100 characters, but check the payment method's documentation for its limits and whether it's required. |
+| `payment_methods` | `object \| null` | No | The payment methods that are enabled on your account and available for use. |
+| `available_payment_methods` | `string[] \| null` | No | An ordered list of available payment method names. The order indicates the recommended presentation priority, with the first item being the highest priority. |
+| `settings` | `object \| null` | No | Settings for the Payment Setup. |
+| `risk` | `object \| null` | No | Risk assessment settings for the Payment Setup. |
+| `customer` | `object \| null` | No | The customer's details. |
+| `order` | `object \| null` | No | The customer's order details. |
+| `billing` | `object \| null` | No | The billing details for the payment. |
+| `payment_plan` | `object \| null` | No | The instalment or payment plan selected for a Buy Now, Pay Later payment method. The allowed plan values are specific to each payment method. |
+| `industry` | `object \| null` | No | Industry-specific information. |
+| `account_funding_transaction` | `object \| null` | No | — |
+| `terminal` | `object \| null` | No | — |
+| `billing_descriptor` | `object \| null` | No | The billing descriptor for payment. |
+| `metadata` | `Record<string, string \| number \| boolean> \| null` | No | A set of key/value pairs you can attach to a payment. It can be useful for storing additional information about the payment. |
+| `latest_payment` | `object \| null` | No | The latest payment for this setup. Returned after a successful confirmation, including auto-confirm during setup creation. |
+
+<AccordionGroup>
+<Accordion title="presentment_details full type">
+
+```text
+{
+  amount?: number | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payment_methods full type">
+
+```text
+{
+  auto_confirm?: string | null,
+  instrument?: {
+    status?: string | null,
+    flags?: string[] | null,
+    id?: string | null,
+    type?: string | null,
+    action?: {
+      type?: string | null
+    } | null
+  } | null,
+  klarna?: {
+    status?: string | null,
+    flags?: string[] | null,
+    initialization?: string | null,
+    await_risk_check?: boolean | null,
+    action?: {
+      type?: string | null,
+      client_token?: string | null,
+      session_id?: string | null
+    } | null,
+    account_holder?: {
+      name?: string | null
+    } | null,
+    iban?: string | null
+  } | null,
+  stcpay?: {
+    status?: string | null,
+    flags?: string[] | null,
+    initialization?: string | null,
+    otp?: string | null,
+    action?: {
+      type?: string | null
+    } | null
+  } | null,
+  tabby?: {
+    status?: string | null,
+    flags?: string[] | null,
+    initialization?: string | null,
+    payment_types?: string[] | null
+  } | null,
+  bizum?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  paynow?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  qpay?: {
+    status?: string | null,
+    flags?: string[] | null,
+    national_id?: string | null
+  } | null,
+  eps?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  ideal?: {
+    status?: string | null,
+    flags?: string[] | null,
+    description?: string | null
+  } | null,
+  knet?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  bancontact?: {
+    status?: string | null,
+    flags?: string[] | null,
+    account_holder_name?: string | null
+  } | null,
+  benefit?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  blik?: {
+    status?: string | null,
+    flags?: string[] | null,
+    partner_code?: string | null
+  } | null,
+  vipps?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  twint?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  alipay_cn?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  alipay_hk?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  gcash?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  tng?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  dana?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  mobilepay?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  tamara?: {
+    status?: string | null,
+    flags?: string[] | null,
+    initialization?: string | null,
+    risk_assessment?: {
+      premium_customer?: boolean | null,
+      risk_score?: number | null,
+      order_count_last24h?: number | null,
+      linked_device_count?: number | null
+    } | null
+  } | null,
+  mbway?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  multibanco?: {
+    status?: string | null,
+    flags?: string[] | null,
+    account_holder_name?: string | null
+  } | null,
+  wechatpay?: {
+    status?: string | null,
+    flags?: string[] | null,
+    product_type?: string | null,
+    open_id?: string | null
+  } | null,
+  kakaopay?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  truemoney?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  octopus?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  p24?: {
+    status?: string | null,
+    flags?: string[] | null,
+    account_holder?: {
+      name?: string | null,
+      email?: string | null
+    } | null
+  } | null,
+  alma?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  swish?: {
+    status?: string | null,
+    flags?: string[] | null,
+    account_holder?: {
+      first_name?: string | null,
+      last_name?: string | null
+    } | null
+  } | null,
+  sequra?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  ach?: {
+    status?: string | null,
+    flags?: string[] | null,
+    account_type?: string | null,
+    account_holder?: {
+      type?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      company_name?: string | null,
+      date_of_birth?: string | null,
+      identification?: {
+        type?: string | null,
+        issuing_country?: string | null,
+        number?: string | null
+      } | null
+    } | null,
+    account_number?: string | null,
+    bank_code?: string | null,
+    country?: string | null
+  } | null,
+  sepa?: {
+    status?: string | null,
+    flags?: string[] | null,
+    account_holder?: {
+      type?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      company_name?: string | null
+    } | null,
+    account_number?: string | null,
+    country?: string | null,
+    currency?: string | null,
+    mandate?: {
+      id?: string | null,
+      type?: string | null,
+      date_of_signature?: string | null
+    } | null
+  } | null,
+  bacs?: {
+    status?: string | null,
+    flags?: string[] | null,
+    initialization?: string | null,
+    instrument_id?: string | null,
+    account_holder?: {
+      type?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      company_name?: string | null,
+      email?: string | null
+    } | null,
+    account_number?: string | null,
+    bank_code?: string | null,
+    country?: string | null,
+    currency?: string | null,
+    allow_partial_match?: boolean | null
+  } | null,
+  paybybank?: {
+    status?: string | null,
+    flags?: string[] | null,
+    initialization?: string | null,
+    bank_id?: string | null,
+    search_query?: string | null,
+    action?: {
+      type?: string | null,
+      banks?: {
+        bank_id?: string | null,
+        display_name?: string | null,
+        logo_url?: string | null,
+        available?: boolean | null
+      }[] | null
+    } | null
+  } | null,
+  paypal?: {
+    status?: string | null,
+    flags?: string[] | null,
+    initialization?: string | null,
+    user_action?: string | null,
+    brand_name?: string | null,
+    shipping_preference?: string | null,
+    billing_type?: string | null,
+    action?: {
+      type?: string | null,
+      order_id?: string | null
+    } | null
+  } | null,
+  cashapp?: {
+    status?: string | null,
+    flags?: string[] | null,
+    initialization?: string | null,
+    customer_profile_sharing?: boolean | null,
+    customer_profile?: {
+      customer_id?: string | null,
+      cashtag?: string | null,
+      reference_id?: string | null,
+      full_name?: string | null,
+      given_name?: string | null,
+      middle_name?: string | null,
+      family_name?: string | null,
+      suffix?: string | null,
+      birth_date?: string | null,
+      address?: {
+        address_line_1?: string | null,
+        address_line_2?: string | null,
+        address_line_3?: string | null,
+        locality?: string | null,
+        sublocality?: string | null,
+        administrative_district_level_1?: string | null,
+        postal_code?: string | null,
+        country?: string | null
+      } | null,
+      phone_number?: string | null,
+      email_address?: string | null,
+      customer_since?: string | null
+    } | null,
+    reference?: string | null,
+    action?: {
+      type?: string | null,
+      redirect_url?: string | null,
+      qr_image_url?: string | null,
+      qr_svg_url?: string | null,
+      refreshes_on?: string | null
+    } | null
+  } | null,
+  googlepay?: {
+    status?: string | null,
+    flags?: string[] | null,
+    token_data?: {
+      protocol_version?: string | null,
+      signature?: string | null,
+      signed_message?: string | null,
+      tokenization_key?: string | null
+    } | null,
+    token?: {
+      id?: string | null,
+      expires_on?: string | null
+    } | null,
+    network_token?: {
+      number?: string | null,
+      expiry_month?: number | null,
+      expiry_year?: number | null,
+      cryptogram?: string | null,
+      eci?: string | null,
+      type?: string | null
+    } | null,
+    store_for_future_use?: boolean | null,
+    phone?: {
+      country_code?: string | null,
+      number?: string | null,
+      verified?: boolean | null
+    } | null,
+    account_holder?: {
+      type?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      middle_name?: string | null,
+      company_name?: string | null,
+      account_name_inquiry?: boolean | null
+    } | null,
+    schemes?: string[] | null,
+    preferred_scheme?: string | null
+  } | null,
+  applepay?: {
+    status?: string | null,
+    flags?: string[] | null,
+    token_data?: {
+      version?: string | null,
+      data?: string | null,
+      signature?: string | null,
+      header?: {
+        ephemeral_public_key?: string | null,
+        public_key_hash?: string | null,
+        transaction_id?: string | null
+      } | null
+    } | null,
+    token?: {
+      id?: string | null,
+      expires_on?: string | null
+    } | null,
+    network_token?: {
+      number?: string | null,
+      expiry_month?: number | null,
+      expiry_year?: number | null,
+      cryptogram?: string | null,
+      eci?: string | null,
+      type?: string | null
+    } | null,
+    store_for_future_use?: boolean | null,
+    phone?: {
+      country_code?: string | null,
+      number?: string | null,
+      verified?: boolean | null
+    } | null,
+    account_holder?: {
+      type?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      middle_name?: string | null,
+      company_name?: string | null,
+      account_name_inquiry?: boolean | null
+    } | null,
+    schemes?: string[] | null,
+    preferred_scheme?: string | null
+  } | null,
+  samsungpay?: {
+    status?: string | null,
+    flags?: string[] | null,
+    token?: {
+      id?: string | null,
+      expires_on?: string | null
+    } | null,
+    network_token?: {
+      number?: string | null,
+      expiry_month?: number | null,
+      expiry_year?: number | null,
+      cryptogram?: string | null,
+      eci?: string | null,
+      type?: string | null
+    } | null,
+    store_for_future_use?: boolean | null,
+    account_holder?: {
+      type?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      middle_name?: string | null,
+      company_name?: string | null,
+      account_name_inquiry?: boolean | null
+    } | null,
+    schemes?: string[] | null
+  } | null,
+  card?: {
+    status?: string | null,
+    flags?: string[] | null,
+    token?: {
+      id?: string | null
+    } | null,
+    details?: {
+      last4?: string | null,
+      bin?: string | null,
+      scheme?: string | null,
+      expiry_month?: number | null,
+      expiry_year?: number | null,
+      name?: string | null,
+      stored?: boolean | null,
+      expires_on?: string | null,
+      allow_update?: boolean | null
+    } | null,
+    network_token?: {
+      number?: string | null,
+      expiry_month?: number | null,
+      expiry_year?: number | null,
+      cryptogram?: string | null,
+      eci?: string | null,
+      type?: string | null
+    } | null,
+    store_for_future_use?: boolean | null,
+    phone?: {
+      country_code?: string | null,
+      number?: string | null,
+      verified?: boolean | null
+    } | null,
+    account_holder?: {
+      type?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      middle_name?: string | null,
+      company_name?: string | null,
+      account_name_inquiry?: boolean | null
+    } | null,
+    schemes?: string[] | null,
+    preferred_scheme?: string | null
+  } | null,
+  card_present?: {
+    status?: string | null,
+    flags?: string[] | null,
+    track2?: string | null,
+    emv?: string | null,
+    entry_mode?: string | null,
+    entry_mode_fallback?: string | null,
+    pin?: {
+      key_serial_number?: string | null,
+      block?: string | null,
+      block_format?: string | null
+    } | null,
+    store_for_future_use?: boolean | null,
+    name?: string | null
+  } | null,
+  stablecoin?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  success_url?: string | null,
+  failure_url?: string | null,
+  capture?: boolean | null,
+  excluded_payment_methods?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="risk full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  country?: string | null,
+  language?: string | null,
+  id?: string | null,
+  email?: {
+    address?: string | null,
+    verified?: boolean | null
+  } | null,
+  name?: string | null,
+  tax_number?: string | null,
+  phone?: {
+    country_code?: string | null,
+    number?: string | null,
+    verified?: boolean | null
+  } | null,
+  device?: {
+    locale?: string | null,
+    fingerprint?: string | null,
+    ipv4?: string | null,
+    ipv6?: string | null,
+    client?: string | null,
+    os?: string | null
+  } | null,
+  merchant_account?: {
+    id?: string | null,
+    registration_date?: string | null,
+    last_modified?: string | null,
+    returning_customer?: boolean | null,
+    first_transaction_date?: string | null,
+    last_transaction_date?: string | null,
+    total_order_count?: number | null,
+    last_payment_amount?: number | null,
+    last_login_date?: string | null,
+    last_credential_change_date?: string | null,
+    last_authentication_method?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="order full type">
+
+```text
+{
+  items?: {
+    name?: string | null,
+    quantity?: number | null,
+    unit_price?: number | null,
+    total_amount?: number | null,
+    reference?: string | null,
+    discount_amount?: number | null,
+    url?: string | null,
+    image_url?: string | null,
+    type?: string | null,
+    category?: string | null
+  }[] | null,
+  shipping?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    phone?: {
+      country_code?: string | null,
+      number?: string | null,
+      verified?: boolean | null
+    } | null,
+    address?: {
+      address_line1?: string | null,
+      address_line2?: string | null,
+      city?: string | null,
+      state?: string | null,
+      zip?: string | null,
+      country?: string | null
+    } | null,
+    method?: string | null,
+    delay?: number | null,
+    expected_shipment_date?: string | null
+  } | null,
+  sub_merchants?: {
+    id?: string | null,
+    product_category?: string | null,
+    number_of_sales?: number | null,
+    registration_date?: string | null,
+    name?: string | null,
+    tier?: string | null,
+    rating?: number | null,
+    gross_merchandise_volume?: number | null,
+    website?: string | null,
+    phone?: {
+      country_code?: string | null,
+      number?: string | null,
+      verified?: boolean | null
+    } | null,
+    company_registration_number?: string | null
+  }[] | null,
+  invoice_id?: string | null,
+  shipping_amount?: number | null,
+  discount_amount?: number | null,
+  tax_amount?: number | null,
+  tipping_amount?: number | null,
+  surcharge_amount?: number | null,
+  amount_allocations?: {
+    id?: string | null,
+    amount?: number | null,
+    reference?: string | null,
+    commission?: {
+      amount?: number | null,
+      percentage?: number | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billing full type">
+
+```text
+{
+  address?: {
+    address_line1?: string | null,
+    address_line2?: string | null,
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    country?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payment_plan full type">
+
+```text
+{
+  type?: string | null,
+  name?: string | null,
+  amount_variability?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="industry full type">
+
+```text
+{
+  airline?: {
+    ticket?: {
+      number?: string | null,
+      issue_date?: string | null,
+      issuing_carrier_code?: string | null,
+      travel_package_indicator?: string | null,
+      travel_agency_name?: string | null,
+      travel_agency_code?: string | null
+    } | null,
+    passengers?: {
+      first_name?: string | null,
+      last_name?: string | null,
+      date_of_birth?: string | null,
+      address?: {
+        country?: string | null
+      } | null
+    }[] | null,
+    flight_leg_details?: {
+      flight_number?: string | null,
+      carrier_code?: string | null,
+      class_of_travelling?: string | null,
+      departure_airport?: string | null,
+      departure_date?: string | null,
+      departure_time?: string | null,
+      arrival_airport?: string | null,
+      stop_over_code?: string | null,
+      fare_basis_code?: string | null
+    }[] | null,
+    total_number_of_passengers?: number | null,
+    travel_type?: string | null,
+    trip_type?: string | null,
+    refundable?: boolean | null,
+    delivery_recipient?: string | null,
+    ancillaries?: string | null,
+    insurance?: {
+      type?: string | null,
+      company?: string | null,
+      price?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null
+    } | null
+  }[] | null,
+  accommodation?: {
+    name?: string | null,
+    booking_reference?: string | null,
+    check_in_date?: string | null,
+    check_out_date?: string | null,
+    address?: {
+      address_line1?: string | null,
+      city?: string | null,
+      state?: string | null,
+      country?: string | null,
+      zip?: string | null
+    } | null,
+    number_of_rooms?: number | null,
+    guests?: {
+      first_name?: string | null,
+      last_name?: string | null,
+      date_of_birth?: string | null
+    }[] | null,
+    room?: {
+      rate?: number | null,
+      number_of_nights?: number | null,
+      type?: string | null
+    }[] | null,
+    total_number_of_guests?: number | null,
+    refundable?: boolean | null,
+    delivery_recipient?: string | null,
+    host?: {
+      registration_date?: string | null,
+      total_reservation_count?: number | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="account_funding_transaction full type">
+
+```text
+{
+  enabled?: boolean | null,
+  purpose?: string | null,
+  sender?: {
+    date_of_birth?: string | null,
+    reference?: string | null,
+    identification?: {
+      type?: string | null,
+      number?: string | null,
+      issuing_country?: string | null
+    } | null
+  } | null,
+  recipient?: {
+    date_of_birth?: string | null,
+    account_number?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    address?: {
+      address_line1?: string | null,
+      address_line2?: string | null,
+      city?: string | null,
+      state?: string | null,
+      zip?: string | null,
+      country?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="terminal full type">
+
+```text
+{
+  id?: string | null,
+  local_date_time?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billing_descriptor full type">
+
+```text
+{
+  name?: string | null,
+  city?: string | null,
+  reference?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="latest_payment full type">
+
+```text
+{
+  id?: string | null,
+  action_id?: string | null,
+  amount?: number | null,
+  amount_requested?: number | null,
+  currency?: string | null,
+  approved?: boolean | null,
+  status?: string | null,
+  auth_code?: string | null,
+  response_code?: string | null,
+  response_summary?: string | null,
+  expires_on?: string | null,
+  3ds?: {
+    downgraded?: boolean | null,
+    enrolled?: string | null,
+    upgrade_reason?: string | null
+  } | null,
+  risk?: {
+    flagged?: boolean | null,
+    score?: number | null
+  } | null,
+  source?: {
+    type?: string | null,
+    id?: string | null,
+    billing_address?: {
+      address_line1?: string | null,
+      address_line2?: string | null,
+      city?: string | null,
+      state?: string | null,
+      zip?: string | null,
+      country?: string | null
+    } | null,
+    phone?: {
+      country_code?: string | null,
+      number?: string | null
+    } | null,
+    expiry_month?: number | null,
+    expiry_year?: number | null,
+    name?: string | null,
+    scheme?: string | null,
+    scheme_local?: string | null,
+    local_schemes?: string[] | null,
+    last4?: string | null,
+    fingerprint?: string | null,
+    bin?: string | null,
+    card_type?: string | null,
+    card_category?: string | null,
+    card_wallet_type?: string | null,
+    issuer?: string | null,
+    issuer_country?: string | null,
+    product_id?: string | null,
+    product_type?: string | null,
+    avs_check?: string | null,
+    cvv_check?: string | null,
+    payment_account_reference?: string | null,
+    encrypted_card_number?: string | null,
+    account_update_status?: string | null,
+    account_update_failure_code?: string | null,
+    account_holder?: {
+    } | null,
+    card_eligibility?: {
+      domestic_non_money_transfer?: string | null,
+      cross_border_non_money_transfer?: string | null,
+      domestic_gambling?: string | null,
+      cross_border_gambling?: string | null,
+      domestic_money_transfer?: string | null,
+      cross_border_money_transfer?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    type?: string | null
+  } | null,
+  customer?: {
+    id?: string | null,
+    email?: string | null,
+    name?: string | null,
+    phone?: {
+      country_code?: string | null,
+      number?: string | null
+    } | null,
+    summary?: {
+      registration_date?: string | null,
+      first_transaction_date?: string | null,
+      last_payment_date?: string | null,
+      total_order_count?: number | null,
+      last_payment_amount?: number | null,
+      is_premium_customer?: boolean | null,
+      is_returning_customer?: boolean | null,
+      lifetime_value?: number | null
+    } | null
+  } | null,
+  balances?: {
+    total_authorized?: number | null,
+    total_voided?: number | null,
+    available_to_void?: number | null,
+    total_captured?: number | null,
+    available_to_capture?: number | null,
+    total_refunded?: number | null,
+    available_to_refund?: number | null
+  } | null,
+  processed_on?: string | null,
+  reference?: string | null,
+  subscription?: {
+    id?: string | null
+  } | null,
+  processing?: {
+    retrieval_reference_number?: string | null,
+    acquirer_transaction_id?: string | null,
+    recommendation_code?: string | null,
+    scheme?: string | null,
+    partner_merchant_advice_code?: string | null,
+    partner_response_code?: string | null,
+    partner_order_id?: string | null,
+    partner_payment_id?: string | null,
+    partner_status?: string | null,
+    partner_transaction_id?: string | null,
+    partner_error_codes?: string[] | null,
+    partner_error_message?: string | null,
+    partner_authorization_code?: string | null,
+    partner_authorization_response_code?: string | null,
+    surcharge_amount?: number | null,
+    pan_type_processed?: string | null,
+    fallback_source_used?: boolean | null,
+    cko_network_token_available?: boolean | null,
+    purchase_country?: string | null,
+    foreign_retailer_amount?: number | null,
+    scheme_merchant_id?: string | null,
+    reconciliation_id?: string | null,
+    aggregator?: {
+      sub_merchant_id?: string | null,
+      aggregator_id_visa?: string | null,
+      aggregator_id_mc?: string | null
+    } | null,
+    scheme_transaction_link_id?: string | null
+  } | null,
+  eci?: string | null,
+  scheme_id?: string | null,
+  retry?: {
+    enabled?: boolean | null,
+    max_attempts?: number | null,
+    ends_on?: string | null,
+    next_attempt_on?: string | null
+  } | null,
+  _links?: {
+    self?: {
+      href?: string | null
+    } | null,
+    actions?: {
+      href?: string | null
+    } | null,
+    authorize?: {
+      href?: string | null
+    } | null,
+    void?: {
+      href?: string | null
+    } | null,
+    capture?: {
+      href?: string | null
+    } | null,
+    refund?: {
+      href?: string | null
+    } | null,
+    cancel?: {
+      href?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`paymentSetups.update`
+
+Beta Updates a Payment Setup. Update the Payment Setup whenever there are significant changes in the data relevant to the customer's transaction. For example, when the customer makes a change that impacts the total payment amount.
+
+**Risk:** `write`
+
+```ts
+await corsair.checkoutcom.api.paymentSetups.update({
+	id: 'pset_r7fcyhdx3qbunk7ucmgo3ykvf4',
+	processing_channel_id: 'pc_ovo75iz4hdyudnx6tu74mum3fq',
+	amount: 7000,
+	currency: 'GBP',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the Payment Setup to update. |
+| `processing_channel_id` | `string` | Yes | The processing channel to use for the payment. |
+| `amount` | `number` | Yes | The payment amount, in the minor currency unit. |
+| `currency` | `string` | Yes | The currency of the payment, as a three-letter ISO currency code. |
+| `presentment_details` | `object` | No | The amount and currency to present to the customer, when the settlement currency differs from the customer-facing currency. |
+| `payment_type` | `regular \| recurring \| moto \| installment \| pay_later \| unscheduled` | No | The type of payment. You must provide this field for card payments in which the cardholder is not present. For example, if the transaction is a recurring payment, or a mail order/telephone order (MOTO) payment. |
+| `reference` | `string` | No | A reference you can use to identify the payment. For example, an order number. |
+| `description` | `string` | No | A description of the payment. Most payment methods accept up to 100 characters, but check the payment method's documentation for its limits and whether it's required. |
+| `payment_methods` | `object` | No | The payment methods that are enabled on your account and available for use. |
+| `settings` | `object` | No | Settings for the Payment Setup. |
+| `risk` | `object` | No | Risk assessment settings for the Payment Setup. |
+| `customer` | `object` | No | The customer's details. |
+| `order` | `object` | No | The customer's order details. |
+| `billing` | `object` | No | The billing details for the payment. |
+| `payment_plan` | `object` | No | The instalment or payment plan selected for a Buy Now, Pay Later payment method. The allowed plan values are specific to each payment method. |
+| `industry` | `object` | No | Industry-specific information. |
+| `account_funding_transaction` | `object` | No | — |
+| `terminal` | `object` | No | — |
+| `billing_descriptor` | `object` | No | The billing descriptor for payment. |
+| `metadata` | `Record<string, string \| number \| boolean>` | No | A set of key/value pairs you can attach to a payment. It can be useful for storing additional information about the payment. |
+
+<AccordionGroup>
+<Accordion title="presentment_details full type">
+
+```text
+{
+  amount?: number,
+  currency?: string
+}
+```
+</Accordion>
+
+<Accordion title="payment_methods full type">
+
+```text
+{
+  auto_confirm?: string,
+  instrument?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[],
+    id?: string
+  },
+  klarna?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[],
+    initialization?: disabled | enabled,
+    await_risk_check?: boolean
+  },
+  stcpay?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[],
+    initialization?: disabled | enabled,
+    otp?: string
+  },
+  tabby?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[],
+    initialization?: disabled | enabled,
+    payment_types?: string[]
+  },
+  qpay?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[],
+    national_id?: string
+  },
+  ideal?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[],
+    description?: string
+  },
+  bancontact?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[],
+    account_holder_name?: string
+  },
+  blik?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[],
+    partner_code?: string
+  },
+  alipay_cn?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[]
+  },
+  alipay_hk?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[]
+  },
+  gcash?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[]
+  },
+  tng?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[]
+  },
+  dana?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[]
+  },
+  tamara?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[],
+    initialization?: disabled | enabled,
+    risk_assessment?: {
+      premium_customer?: boolean,
+      risk_score?: number,
+      order_count_last24h?: number,
+      linked_device_count?: number
+    }
+  },
+  multibanco?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[],
+    account_holder_name?: string
+  },
+  wechatpay?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[],
+    product_type?: string,
+    open_id?: string
+  },
+  kakaopay?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[]
+  },
+  truemoney?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[]
+  },
+  p24?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[],
+    account_holder?: {
+      name?: string,
+      email?: string
+    }
+  },
+  alma?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[]
+  },
+  swish?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[],
+    account_holder?: {
+      first_name?: string,
+      last_name?: string
+    }
+  },
+  sequra?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[]
+  },
+  ach?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[],
+    account_type?: savings | current | cash,
+    account_holder?: {
+      type?: individual | corporate | government,
+      first_name?: string,
+      last_name?: string,
+      company_name?: string,
+      date_of_birth?: string,
+      identification?: {
+        type?: string,
+        issuing_country?: string,
+        number?: string
+      }
+    },
+    account_number?: string,
+    bank_code?: string,
+    country?: string
+  },
+  sepa?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[],
+    account_holder?: {
+      type?: individual | corporate,
+      first_name?: string,
+      last_name?: string,
+      company_name?: string
+    },
+    account_number?: string,
+    country?: string,
+    currency?: string,
+    mandate?: {
+      id?: string,
+      type?: core | b2b,
+      date_of_signature?: string
+    }
+  },
+  bacs?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[],
+    initialization?: disabled | enabled,
+    account_holder?: {
+      type?: individual | corporate,
+      first_name?: string,
+      last_name?: string,
+      company_name?: string,
+      email?: string
+    },
+    account_number?: string,
+    bank_code?: string,
+    country?: string,
+    currency?: string,
+    allow_partial_match?: boolean
+  },
+  paybybank?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[],
+    initialization?: disabled | enabled,
+    bank_id?: string,
+    search_query?: string
+  },
+  paypal?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[],
+    initialization?: disabled | enabled,
+    user_action?: pay_now | continue,
+    brand_name?: string,
+    shipping_preference?: no_shipping | get_from_file | set_provided_address,
+    billing_type?: string
+  },
+  cashapp?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[],
+    initialization?: disabled | enabled,
+    customer_profile_sharing?: boolean
+  },
+  googlepay?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[],
+    token_data?: {
+      protocol_version?: string,
+      signature?: string,
+      signed_message?: string,
+      tokenization_key?: string
+    },
+    token?: {
+      id: string,
+      expires_on?: string
+    },
+    network_token?: {
+      number: string,
+      expiry_month: number,
+      expiry_year: number,
+      cryptogram?: string,
+      eci?: string,
+      type?: string
+    },
+    store_for_future_use?: boolean,
+    phone?: {
+      country_code?: string,
+      number?: string,
+      verified?: boolean
+    },
+    account_holder?: {
+      type?: individual | government | corporate,
+      first_name?: string,
+      last_name?: string,
+      middle_name?: string,
+      company_name?: string,
+      account_name_inquiry?: boolean
+    },
+    preferred_scheme?: visa | mastercard
+  },
+  applepay?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[],
+    token_data?: {
+      version?: string,
+      data?: string,
+      signature?: string,
+      header?: {
+        ephemeral_public_key?: string,
+        public_key_hash?: string,
+        transaction_id?: string
+      }
+    },
+    token?: {
+      id: string,
+      expires_on?: string
+    },
+    network_token?: {
+      number: string,
+      expiry_month: number,
+      expiry_year: number,
+      cryptogram?: string,
+      eci?: string,
+      type?: string
+    },
+    store_for_future_use?: boolean,
+    phone?: {
+      country_code?: string,
+      number?: string,
+      verified?: boolean
+    },
+    account_holder?: {
+      type?: individual | government | corporate,
+      first_name?: string,
+      last_name?: string,
+      middle_name?: string,
+      company_name?: string,
+      account_name_inquiry?: boolean
+    },
+    preferred_scheme?: visa | mastercard | cartes_bancaires
+  },
+  samsungpay?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[],
+    token?: {
+      id: string,
+      expires_on?: string
+    },
+    network_token?: {
+      number: string,
+      expiry_month: number,
+      expiry_year: number,
+      cryptogram?: string,
+      eci?: string,
+      type?: string
+    },
+    store_for_future_use?: boolean,
+    account_holder?: {
+      type?: individual | government | corporate,
+      first_name?: string,
+      last_name?: string,
+      middle_name?: string,
+      company_name?: string,
+      account_name_inquiry?: boolean
+    }
+  },
+  card?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[],
+    token?: {
+      id?: string
+    },
+    details?: {
+      expiry_month?: number,
+      expiry_year?: number,
+      name?: string,
+      stored?: boolean,
+      allow_update?: boolean
+    },
+    network_token?: {
+      number: string,
+      expiry_month: number,
+      expiry_year: number,
+      cryptogram?: string,
+      eci?: string,
+      type?: string
+    },
+    store_for_future_use?: boolean,
+    phone?: {
+      country_code?: string,
+      number?: string,
+      verified?: boolean
+    },
+    account_holder?: {
+      type?: individual | government | corporate,
+      first_name?: string,
+      last_name?: string,
+      middle_name?: string,
+      company_name?: string,
+      account_name_inquiry?: boolean
+    },
+    preferred_scheme?: visa | mastercard | cartes_bancaires
+  },
+  card_present?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[],
+    track2?: string,
+    emv?: string,
+    entry_mode?: chip | contactless_chip | manual | magnetic_stripe,
+    entry_mode_fallback?: tap_to_pin | contactless_to_chip | chip_to_magnetic_stripe,
+    pin?: {
+      key_serial_number: string,
+      block: string,
+      block_format: string
+    },
+    store_for_future_use?: boolean,
+    name?: string
+  },
+  stablecoin?: {
+    status?: unavailable | action_required | ready | initialization_required | invalid | pending,
+    flags?: string[]
+  }
+}
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  success_url?: string,
+  failure_url?: string,
+  capture?: boolean,
+  excluded_payment_methods?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="risk full type">
+
+```text
+{
+  enabled?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  country?: string,
+  language?: string,
+  id?: string,
+  email?: {
+    address?: string,
+    verified?: boolean
+  },
+  name?: string,
+  tax_number?: string,
+  phone?: {
+    country_code?: string,
+    number?: string,
+    verified?: boolean
+  },
+  device?: {
+    locale?: string,
+    fingerprint?: string,
+    ipv4?: string,
+    ipv6?: string,
+    client?: web | mobile_web | app,
+    os?: android | ios
+  },
+  merchant_account?: {
+    id?: string,
+    registration_date?: string,
+    last_modified?: string,
+    returning_customer?: boolean,
+    first_transaction_date?: string,
+    last_transaction_date?: string,
+    total_order_count?: number,
+    last_payment_amount?: number,
+    last_login_date?: string,
+    last_credential_change_date?: string,
+    last_authentication_method?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="order full type">
+
+```text
+{
+  items?: {
+    name?: string,
+    quantity?: number,
+    unit_price?: number,
+    total_amount?: number,
+    reference?: string,
+    discount_amount?: number,
+    url?: string,
+    image_url?: string,
+    type?: string,
+    category?: string
+  }[],
+  shipping?: {
+    first_name?: string,
+    last_name?: string,
+    email?: string,
+    phone?: {
+      country_code?: string,
+      number?: string,
+      verified?: boolean
+    },
+    address?: {
+      address_line1?: string,
+      address_line2?: string,
+      city?: string,
+      state?: string,
+      zip?: string,
+      country?: string
+    },
+    method?: string,
+    delay?: number,
+    expected_shipment_date?: string
+  },
+  sub_merchants?: {
+    id?: string,
+    product_category?: string,
+    number_of_sales?: number,
+    registration_date?: string,
+    name?: string,
+    tier?: string,
+    rating?: number,
+    gross_merchandise_volume?: number,
+    website?: string,
+    phone?: {
+      country_code?: string,
+      number?: string,
+      verified?: boolean
+    },
+    company_registration_number?: string
+  }[],
+  invoice_id?: string,
+  shipping_amount?: number,
+  discount_amount?: number,
+  tax_amount?: number,
+  tipping_amount?: number,
+  surcharge_amount?: number,
+  amount_allocations?: {
+    id: string,
+    amount: number,
+    reference?: string,
+    commission?: {
+      amount?: number,
+      percentage?: number
+    }
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="billing full type">
+
+```text
+{
+  address?: {
+    address_line1?: string,
+    address_line2?: string,
+    city?: string,
+    state?: string,
+    zip?: string,
+    country?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="payment_plan full type">
+
+```text
+{
+  type?: string,
+  name?: string,
+  amount_variability?: fixed | variable
+}
+```
+</Accordion>
+
+<Accordion title="industry full type">
+
+```text
+{
+  airline?: {
+    ticket?: {
+      number?: string,
+      issue_date?: string,
+      issuing_carrier_code?: string,
+      travel_package_indicator?: string,
+      travel_agency_name?: string,
+      travel_agency_code?: string
+    },
+    passengers?: {
+      first_name?: string,
+      last_name?: string,
+      date_of_birth?: string,
+      address?: {
+        country?: string
+      }
+    }[],
+    flight_leg_details?: {
+      flight_number?: string,
+      carrier_code?: string,
+      class_of_travelling?: string,
+      departure_airport?: string,
+      departure_date?: string,
+      departure_time?: string,
+      arrival_airport?: string,
+      stop_over_code?: string,
+      fare_basis_code?: string
+    }[],
+    total_number_of_passengers?: number,
+    travel_type?: string,
+    trip_type?: string,
+    refundable?: boolean,
+    delivery_recipient?: string,
+    ancillaries?: string,
+    insurance?: {
+      type?: string,
+      company?: string,
+      price?: {
+        amount?: number,
+        currency?: string
+      }
+    }
+  }[],
+  accommodation?: {
+    name?: string,
+    booking_reference?: string,
+    check_in_date?: string,
+    check_out_date?: string,
+    address?: {
+      address_line1?: string,
+      city?: string,
+      state?: string,
+      country?: string,
+      zip?: string
+    },
+    number_of_rooms?: number,
+    guests?: {
+      first_name?: string,
+      last_name?: string,
+      date_of_birth?: string
+    }[],
+    room?: {
+      rate?: number,
+      number_of_nights?: number,
+      type?: string
+    }[],
+    total_number_of_guests?: number,
+    refundable?: boolean,
+    delivery_recipient?: string,
+    host?: {
+      registration_date?: string,
+      total_reservation_count?: number
+    }
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="account_funding_transaction full type">
+
+```text
+{
+  enabled?: boolean,
+  purpose?: donations | education | emergency_need | expatriation | family_support | financial_services | gifts | income | insurance | investment | it_services | leisure | loan_payment | medical_treatment | other | pension | royalties | savings | travel_and_tourism,
+  sender?: {
+    date_of_birth?: string,
+    reference?: string,
+    identification?: {
+      type?: passport | driving_licence | national_id,
+      number?: string,
+      issuing_country?: string
+    }
+  },
+  recipient?: {
+    date_of_birth?: string,
+    account_number?: string,
+    first_name?: string,
+    last_name?: string,
+    address?: {
+      address_line1?: string,
+      address_line2?: string,
+      city?: string,
+      state?: string,
+      zip?: string,
+      country?: string
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="terminal full type">
+
+```text
+{
+  id?: string,
+  local_date_time?: string
+}
+```
+</Accordion>
+
+<Accordion title="billing_descriptor full type">
+
+```text
+{
+  name?: string,
+  city?: string,
+  reference?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `processing_channel_id` | `string \| null` | No | The processing channel to use for the payment. |
+| `amount` | `number \| null` | No | The payment amount, in the minor currency unit. |
+| `currency` | `string \| null` | No | The currency of the payment, as a three-letter ISO currency code. |
+| `presentment_details` | `object \| null` | No | The amount and currency to present to the customer, when the settlement currency differs from the customer-facing currency. |
+| `payment_type` | `string \| null` | No | The type of payment. You must provide this field for card payments in which the cardholder is not present. For example, if the transaction is a recurring payment, or a mail order/telephone order (MOTO) payment. |
+| `reference` | `string \| null` | No | A reference you can use to identify the payment. For example, an order number. |
+| `description` | `string \| null` | No | A description of the payment. Most payment methods accept up to 100 characters, but check the payment method's documentation for its limits and whether it's required. |
+| `payment_methods` | `object \| null` | No | The payment methods that are enabled on your account and available for use. |
+| `available_payment_methods` | `string[] \| null` | No | An ordered list of available payment method names. The order indicates the recommended presentation priority, with the first item being the highest priority. |
+| `settings` | `object \| null` | No | Settings for the Payment Setup. |
+| `risk` | `object \| null` | No | Risk assessment settings for the Payment Setup. |
+| `customer` | `object \| null` | No | The customer's details. |
+| `order` | `object \| null` | No | The customer's order details. |
+| `billing` | `object \| null` | No | The billing details for the payment. |
+| `payment_plan` | `object \| null` | No | The instalment or payment plan selected for a Buy Now, Pay Later payment method. The allowed plan values are specific to each payment method. |
+| `industry` | `object \| null` | No | Industry-specific information. |
+| `account_funding_transaction` | `object \| null` | No | — |
+| `terminal` | `object \| null` | No | — |
+| `billing_descriptor` | `object \| null` | No | The billing descriptor for payment. |
+| `metadata` | `Record<string, string \| number \| boolean> \| null` | No | A set of key/value pairs you can attach to a payment. It can be useful for storing additional information about the payment. |
+| `latest_payment` | `object \| null` | No | The latest payment for this setup. Returned after a successful confirmation, including auto-confirm during setup creation. |
+
+<AccordionGroup>
+<Accordion title="presentment_details full type">
+
+```text
+{
+  amount?: number | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payment_methods full type">
+
+```text
+{
+  auto_confirm?: string | null,
+  instrument?: {
+    status?: string | null,
+    flags?: string[] | null,
+    id?: string | null,
+    type?: string | null,
+    action?: {
+      type?: string | null
+    } | null
+  } | null,
+  klarna?: {
+    status?: string | null,
+    flags?: string[] | null,
+    initialization?: string | null,
+    await_risk_check?: boolean | null,
+    action?: {
+      type?: string | null,
+      client_token?: string | null,
+      session_id?: string | null
+    } | null,
+    account_holder?: {
+      name?: string | null
+    } | null,
+    iban?: string | null
+  } | null,
+  stcpay?: {
+    status?: string | null,
+    flags?: string[] | null,
+    initialization?: string | null,
+    otp?: string | null,
+    action?: {
+      type?: string | null
+    } | null
+  } | null,
+  tabby?: {
+    status?: string | null,
+    flags?: string[] | null,
+    initialization?: string | null,
+    payment_types?: string[] | null
+  } | null,
+  bizum?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  paynow?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  qpay?: {
+    status?: string | null,
+    flags?: string[] | null,
+    national_id?: string | null
+  } | null,
+  eps?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  ideal?: {
+    status?: string | null,
+    flags?: string[] | null,
+    description?: string | null
+  } | null,
+  knet?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  bancontact?: {
+    status?: string | null,
+    flags?: string[] | null,
+    account_holder_name?: string | null
+  } | null,
+  benefit?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  blik?: {
+    status?: string | null,
+    flags?: string[] | null,
+    partner_code?: string | null
+  } | null,
+  vipps?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  twint?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  alipay_cn?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  alipay_hk?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  gcash?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  tng?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  dana?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  mobilepay?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  tamara?: {
+    status?: string | null,
+    flags?: string[] | null,
+    initialization?: string | null,
+    risk_assessment?: {
+      premium_customer?: boolean | null,
+      risk_score?: number | null,
+      order_count_last24h?: number | null,
+      linked_device_count?: number | null
+    } | null
+  } | null,
+  mbway?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  multibanco?: {
+    status?: string | null,
+    flags?: string[] | null,
+    account_holder_name?: string | null
+  } | null,
+  wechatpay?: {
+    status?: string | null,
+    flags?: string[] | null,
+    product_type?: string | null,
+    open_id?: string | null
+  } | null,
+  kakaopay?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  truemoney?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  octopus?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  p24?: {
+    status?: string | null,
+    flags?: string[] | null,
+    account_holder?: {
+      name?: string | null,
+      email?: string | null
+    } | null
+  } | null,
+  alma?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  swish?: {
+    status?: string | null,
+    flags?: string[] | null,
+    account_holder?: {
+      first_name?: string | null,
+      last_name?: string | null
+    } | null
+  } | null,
+  sequra?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null,
+  ach?: {
+    status?: string | null,
+    flags?: string[] | null,
+    account_type?: string | null,
+    account_holder?: {
+      type?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      company_name?: string | null,
+      date_of_birth?: string | null,
+      identification?: {
+        type?: string | null,
+        issuing_country?: string | null,
+        number?: string | null
+      } | null
+    } | null,
+    account_number?: string | null,
+    bank_code?: string | null,
+    country?: string | null
+  } | null,
+  sepa?: {
+    status?: string | null,
+    flags?: string[] | null,
+    account_holder?: {
+      type?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      company_name?: string | null
+    } | null,
+    account_number?: string | null,
+    country?: string | null,
+    currency?: string | null,
+    mandate?: {
+      id?: string | null,
+      type?: string | null,
+      date_of_signature?: string | null
+    } | null
+  } | null,
+  bacs?: {
+    status?: string | null,
+    flags?: string[] | null,
+    initialization?: string | null,
+    instrument_id?: string | null,
+    account_holder?: {
+      type?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      company_name?: string | null,
+      email?: string | null
+    } | null,
+    account_number?: string | null,
+    bank_code?: string | null,
+    country?: string | null,
+    currency?: string | null,
+    allow_partial_match?: boolean | null
+  } | null,
+  paybybank?: {
+    status?: string | null,
+    flags?: string[] | null,
+    initialization?: string | null,
+    bank_id?: string | null,
+    search_query?: string | null,
+    action?: {
+      type?: string | null,
+      banks?: {
+        bank_id?: string | null,
+        display_name?: string | null,
+        logo_url?: string | null,
+        available?: boolean | null
+      }[] | null
+    } | null
+  } | null,
+  paypal?: {
+    status?: string | null,
+    flags?: string[] | null,
+    initialization?: string | null,
+    user_action?: string | null,
+    brand_name?: string | null,
+    shipping_preference?: string | null,
+    billing_type?: string | null,
+    action?: {
+      type?: string | null,
+      order_id?: string | null
+    } | null
+  } | null,
+  cashapp?: {
+    status?: string | null,
+    flags?: string[] | null,
+    initialization?: string | null,
+    customer_profile_sharing?: boolean | null,
+    customer_profile?: {
+      customer_id?: string | null,
+      cashtag?: string | null,
+      reference_id?: string | null,
+      full_name?: string | null,
+      given_name?: string | null,
+      middle_name?: string | null,
+      family_name?: string | null,
+      suffix?: string | null,
+      birth_date?: string | null,
+      address?: {
+        address_line_1?: string | null,
+        address_line_2?: string | null,
+        address_line_3?: string | null,
+        locality?: string | null,
+        sublocality?: string | null,
+        administrative_district_level_1?: string | null,
+        postal_code?: string | null,
+        country?: string | null
+      } | null,
+      phone_number?: string | null,
+      email_address?: string | null,
+      customer_since?: string | null
+    } | null,
+    reference?: string | null,
+    action?: {
+      type?: string | null,
+      redirect_url?: string | null,
+      qr_image_url?: string | null,
+      qr_svg_url?: string | null,
+      refreshes_on?: string | null
+    } | null
+  } | null,
+  googlepay?: {
+    status?: string | null,
+    flags?: string[] | null,
+    token_data?: {
+      protocol_version?: string | null,
+      signature?: string | null,
+      signed_message?: string | null,
+      tokenization_key?: string | null
+    } | null,
+    token?: {
+      id?: string | null,
+      expires_on?: string | null
+    } | null,
+    network_token?: {
+      number?: string | null,
+      expiry_month?: number | null,
+      expiry_year?: number | null,
+      cryptogram?: string | null,
+      eci?: string | null,
+      type?: string | null
+    } | null,
+    store_for_future_use?: boolean | null,
+    phone?: {
+      country_code?: string | null,
+      number?: string | null,
+      verified?: boolean | null
+    } | null,
+    account_holder?: {
+      type?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      middle_name?: string | null,
+      company_name?: string | null,
+      account_name_inquiry?: boolean | null
+    } | null,
+    schemes?: string[] | null,
+    preferred_scheme?: string | null
+  } | null,
+  applepay?: {
+    status?: string | null,
+    flags?: string[] | null,
+    token_data?: {
+      version?: string | null,
+      data?: string | null,
+      signature?: string | null,
+      header?: {
+        ephemeral_public_key?: string | null,
+        public_key_hash?: string | null,
+        transaction_id?: string | null
+      } | null
+    } | null,
+    token?: {
+      id?: string | null,
+      expires_on?: string | null
+    } | null,
+    network_token?: {
+      number?: string | null,
+      expiry_month?: number | null,
+      expiry_year?: number | null,
+      cryptogram?: string | null,
+      eci?: string | null,
+      type?: string | null
+    } | null,
+    store_for_future_use?: boolean | null,
+    phone?: {
+      country_code?: string | null,
+      number?: string | null,
+      verified?: boolean | null
+    } | null,
+    account_holder?: {
+      type?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      middle_name?: string | null,
+      company_name?: string | null,
+      account_name_inquiry?: boolean | null
+    } | null,
+    schemes?: string[] | null,
+    preferred_scheme?: string | null
+  } | null,
+  samsungpay?: {
+    status?: string | null,
+    flags?: string[] | null,
+    token?: {
+      id?: string | null,
+      expires_on?: string | null
+    } | null,
+    network_token?: {
+      number?: string | null,
+      expiry_month?: number | null,
+      expiry_year?: number | null,
+      cryptogram?: string | null,
+      eci?: string | null,
+      type?: string | null
+    } | null,
+    store_for_future_use?: boolean | null,
+    account_holder?: {
+      type?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      middle_name?: string | null,
+      company_name?: string | null,
+      account_name_inquiry?: boolean | null
+    } | null,
+    schemes?: string[] | null
+  } | null,
+  card?: {
+    status?: string | null,
+    flags?: string[] | null,
+    token?: {
+      id?: string | null
+    } | null,
+    details?: {
+      last4?: string | null,
+      bin?: string | null,
+      scheme?: string | null,
+      expiry_month?: number | null,
+      expiry_year?: number | null,
+      name?: string | null,
+      stored?: boolean | null,
+      expires_on?: string | null,
+      allow_update?: boolean | null
+    } | null,
+    network_token?: {
+      number?: string | null,
+      expiry_month?: number | null,
+      expiry_year?: number | null,
+      cryptogram?: string | null,
+      eci?: string | null,
+      type?: string | null
+    } | null,
+    store_for_future_use?: boolean | null,
+    phone?: {
+      country_code?: string | null,
+      number?: string | null,
+      verified?: boolean | null
+    } | null,
+    account_holder?: {
+      type?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      middle_name?: string | null,
+      company_name?: string | null,
+      account_name_inquiry?: boolean | null
+    } | null,
+    schemes?: string[] | null,
+    preferred_scheme?: string | null
+  } | null,
+  card_present?: {
+    status?: string | null,
+    flags?: string[] | null,
+    track2?: string | null,
+    emv?: string | null,
+    entry_mode?: string | null,
+    entry_mode_fallback?: string | null,
+    pin?: {
+      key_serial_number?: string | null,
+      block?: string | null,
+      block_format?: string | null
+    } | null,
+    store_for_future_use?: boolean | null,
+    name?: string | null
+  } | null,
+  stablecoin?: {
+    status?: string | null,
+    flags?: string[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  success_url?: string | null,
+  failure_url?: string | null,
+  capture?: boolean | null,
+  excluded_payment_methods?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="risk full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  country?: string | null,
+  language?: string | null,
+  id?: string | null,
+  email?: {
+    address?: string | null,
+    verified?: boolean | null
+  } | null,
+  name?: string | null,
+  tax_number?: string | null,
+  phone?: {
+    country_code?: string | null,
+    number?: string | null,
+    verified?: boolean | null
+  } | null,
+  device?: {
+    locale?: string | null,
+    fingerprint?: string | null,
+    ipv4?: string | null,
+    ipv6?: string | null,
+    client?: string | null,
+    os?: string | null
+  } | null,
+  merchant_account?: {
+    id?: string | null,
+    registration_date?: string | null,
+    last_modified?: string | null,
+    returning_customer?: boolean | null,
+    first_transaction_date?: string | null,
+    last_transaction_date?: string | null,
+    total_order_count?: number | null,
+    last_payment_amount?: number | null,
+    last_login_date?: string | null,
+    last_credential_change_date?: string | null,
+    last_authentication_method?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="order full type">
+
+```text
+{
+  items?: {
+    name?: string | null,
+    quantity?: number | null,
+    unit_price?: number | null,
+    total_amount?: number | null,
+    reference?: string | null,
+    discount_amount?: number | null,
+    url?: string | null,
+    image_url?: string | null,
+    type?: string | null,
+    category?: string | null
+  }[] | null,
+  shipping?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    phone?: {
+      country_code?: string | null,
+      number?: string | null,
+      verified?: boolean | null
+    } | null,
+    address?: {
+      address_line1?: string | null,
+      address_line2?: string | null,
+      city?: string | null,
+      state?: string | null,
+      zip?: string | null,
+      country?: string | null
+    } | null,
+    method?: string | null,
+    delay?: number | null,
+    expected_shipment_date?: string | null
+  } | null,
+  sub_merchants?: {
+    id?: string | null,
+    product_category?: string | null,
+    number_of_sales?: number | null,
+    registration_date?: string | null,
+    name?: string | null,
+    tier?: string | null,
+    rating?: number | null,
+    gross_merchandise_volume?: number | null,
+    website?: string | null,
+    phone?: {
+      country_code?: string | null,
+      number?: string | null,
+      verified?: boolean | null
+    } | null,
+    company_registration_number?: string | null
+  }[] | null,
+  invoice_id?: string | null,
+  shipping_amount?: number | null,
+  discount_amount?: number | null,
+  tax_amount?: number | null,
+  tipping_amount?: number | null,
+  surcharge_amount?: number | null,
+  amount_allocations?: {
+    id?: string | null,
+    amount?: number | null,
+    reference?: string | null,
+    commission?: {
+      amount?: number | null,
+      percentage?: number | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billing full type">
+
+```text
+{
+  address?: {
+    address_line1?: string | null,
+    address_line2?: string | null,
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    country?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payment_plan full type">
+
+```text
+{
+  type?: string | null,
+  name?: string | null,
+  amount_variability?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="industry full type">
+
+```text
+{
+  airline?: {
+    ticket?: {
+      number?: string | null,
+      issue_date?: string | null,
+      issuing_carrier_code?: string | null,
+      travel_package_indicator?: string | null,
+      travel_agency_name?: string | null,
+      travel_agency_code?: string | null
+    } | null,
+    passengers?: {
+      first_name?: string | null,
+      last_name?: string | null,
+      date_of_birth?: string | null,
+      address?: {
+        country?: string | null
+      } | null
+    }[] | null,
+    flight_leg_details?: {
+      flight_number?: string | null,
+      carrier_code?: string | null,
+      class_of_travelling?: string | null,
+      departure_airport?: string | null,
+      departure_date?: string | null,
+      departure_time?: string | null,
+      arrival_airport?: string | null,
+      stop_over_code?: string | null,
+      fare_basis_code?: string | null
+    }[] | null,
+    total_number_of_passengers?: number | null,
+    travel_type?: string | null,
+    trip_type?: string | null,
+    refundable?: boolean | null,
+    delivery_recipient?: string | null,
+    ancillaries?: string | null,
+    insurance?: {
+      type?: string | null,
+      company?: string | null,
+      price?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null
+    } | null
+  }[] | null,
+  accommodation?: {
+    name?: string | null,
+    booking_reference?: string | null,
+    check_in_date?: string | null,
+    check_out_date?: string | null,
+    address?: {
+      address_line1?: string | null,
+      city?: string | null,
+      state?: string | null,
+      country?: string | null,
+      zip?: string | null
+    } | null,
+    number_of_rooms?: number | null,
+    guests?: {
+      first_name?: string | null,
+      last_name?: string | null,
+      date_of_birth?: string | null
+    }[] | null,
+    room?: {
+      rate?: number | null,
+      number_of_nights?: number | null,
+      type?: string | null
+    }[] | null,
+    total_number_of_guests?: number | null,
+    refundable?: boolean | null,
+    delivery_recipient?: string | null,
+    host?: {
+      registration_date?: string | null,
+      total_reservation_count?: number | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="account_funding_transaction full type">
+
+```text
+{
+  enabled?: boolean | null,
+  purpose?: string | null,
+  sender?: {
+    date_of_birth?: string | null,
+    reference?: string | null,
+    identification?: {
+      type?: string | null,
+      number?: string | null,
+      issuing_country?: string | null
+    } | null
+  } | null,
+  recipient?: {
+    date_of_birth?: string | null,
+    account_number?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    address?: {
+      address_line1?: string | null,
+      address_line2?: string | null,
+      city?: string | null,
+      state?: string | null,
+      zip?: string | null,
+      country?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="terminal full type">
+
+```text
+{
+  id?: string | null,
+  local_date_time?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billing_descriptor full type">
+
+```text
+{
+  name?: string | null,
+  city?: string | null,
+  reference?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="latest_payment full type">
+
+```text
+{
+  id?: string | null,
+  action_id?: string | null,
+  amount?: number | null,
+  amount_requested?: number | null,
+  currency?: string | null,
+  approved?: boolean | null,
+  status?: string | null,
+  auth_code?: string | null,
+  response_code?: string | null,
+  response_summary?: string | null,
+  expires_on?: string | null,
+  3ds?: {
+    downgraded?: boolean | null,
+    enrolled?: string | null,
+    upgrade_reason?: string | null
+  } | null,
+  risk?: {
+    flagged?: boolean | null,
+    score?: number | null
+  } | null,
+  source?: {
+    type?: string | null,
+    id?: string | null,
+    billing_address?: {
+      address_line1?: string | null,
+      address_line2?: string | null,
+      city?: string | null,
+      state?: string | null,
+      zip?: string | null,
+      country?: string | null
+    } | null,
+    phone?: {
+      country_code?: string | null,
+      number?: string | null
+    } | null,
+    expiry_month?: number | null,
+    expiry_year?: number | null,
+    name?: string | null,
+    scheme?: string | null,
+    scheme_local?: string | null,
+    local_schemes?: string[] | null,
+    last4?: string | null,
+    fingerprint?: string | null,
+    bin?: string | null,
+    card_type?: string | null,
+    card_category?: string | null,
+    card_wallet_type?: string | null,
+    issuer?: string | null,
+    issuer_country?: string | null,
+    product_id?: string | null,
+    product_type?: string | null,
+    avs_check?: string | null,
+    cvv_check?: string | null,
+    payment_account_reference?: string | null,
+    encrypted_card_number?: string | null,
+    account_update_status?: string | null,
+    account_update_failure_code?: string | null,
+    account_holder?: {
+    } | null,
+    card_eligibility?: {
+      domestic_non_money_transfer?: string | null,
+      cross_border_non_money_transfer?: string | null,
+      domestic_gambling?: string | null,
+      cross_border_gambling?: string | null,
+      domestic_money_transfer?: string | null,
+      cross_border_money_transfer?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    type?: string | null
+  } | null,
+  customer?: {
+    id?: string | null,
+    email?: string | null,
+    name?: string | null,
+    phone?: {
+      country_code?: string | null,
+      number?: string | null
+    } | null,
+    summary?: {
+      registration_date?: string | null,
+      first_transaction_date?: string | null,
+      last_payment_date?: string | null,
+      total_order_count?: number | null,
+      last_payment_amount?: number | null,
+      is_premium_customer?: boolean | null,
+      is_returning_customer?: boolean | null,
+      lifetime_value?: number | null
+    } | null
+  } | null,
+  balances?: {
+    total_authorized?: number | null,
+    total_voided?: number | null,
+    available_to_void?: number | null,
+    total_captured?: number | null,
+    available_to_capture?: number | null,
+    total_refunded?: number | null,
+    available_to_refund?: number | null
+  } | null,
+  processed_on?: string | null,
+  reference?: string | null,
+  subscription?: {
+    id?: string | null
+  } | null,
+  processing?: {
+    retrieval_reference_number?: string | null,
+    acquirer_transaction_id?: string | null,
+    recommendation_code?: string | null,
+    scheme?: string | null,
+    partner_merchant_advice_code?: string | null,
+    partner_response_code?: string | null,
+    partner_order_id?: string | null,
+    partner_payment_id?: string | null,
+    partner_status?: string | null,
+    partner_transaction_id?: string | null,
+    partner_error_codes?: string[] | null,
+    partner_error_message?: string | null,
+    partner_authorization_code?: string | null,
+    partner_authorization_response_code?: string | null,
+    surcharge_amount?: number | null,
+    pan_type_processed?: string | null,
+    fallback_source_used?: boolean | null,
+    cko_network_token_available?: boolean | null,
+    purchase_country?: string | null,
+    foreign_retailer_amount?: number | null,
+    scheme_merchant_id?: string | null,
+    reconciliation_id?: string | null,
+    aggregator?: {
+      sub_merchant_id?: string | null,
+      aggregator_id_visa?: string | null,
+      aggregator_id_mc?: string | null
+    } | null,
+    scheme_transaction_link_id?: string | null
+  } | null,
+  eci?: string | null,
+  scheme_id?: string | null,
+  retry?: {
+    enabled?: boolean | null,
+    max_attempts?: number | null,
+    ends_on?: string | null,
+    next_attempt_on?: string | null
+  } | null,
+  _links?: {
+    self?: {
+      href?: string | null
+    } | null,
+    actions?: {
+      href?: string | null
+    } | null,
+    authorize?: {
+      href?: string | null
+    } | null,
+    void?: {
+      href?: string | null
+    } | null,
+    capture?: {
+      href?: string | null
+    } | null,
+    refund?: {
+      href?: string | null
+    } | null,
+    cancel?: {
+      href?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

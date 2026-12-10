@@ -1,0 +1,134 @@
+---
+title: "Garmin API: Hrv"
+sidebarTitle: "Hrv"
+description: "Garmin API reference for Hrv: 2 `garmin.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Garmin API reference](/plugins/garmin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`hrv.get`
+
+Get HRV data for a specific date. Answers `{ noData: true, reason }` when Garmin has no HRV data for the date (HTTP 204).
+
+**Risk:** `read`
+
+```ts
+await corsair.garmin.api.hrv.get({ calendarDate: '2026-08-24' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarDate` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  userProfilePk?: number | null,
+  hrvSummary?: {
+    calendarDate?: string | null,
+    weeklyAvg?: number | null,
+    lastNightAvg?: number | null,
+    lastNight5MinHigh?: number | null,
+    baseline?: {
+      lowUpper?: number | null,
+      balancedLow?: number | null,
+      balancedUpper?: number | null,
+      markerValue?: number | null
+    } | null,
+    status?: string | null,
+    feedbackPhrase?: string | null,
+    createTimeStamp?: string | null
+  } | null,
+  hrvReadings?: {
+    hrvValue?: number | null,
+    readingTimeGMT?: string | null,
+    readingTimeLocal?: string | null
+  }[] | null,
+  startTimestampGMT?: string | null,
+  endTimestampGMT?: string | null,
+  startTimestampLocal?: string | null,
+  endTimestampLocal?: string | null,
+  sleepStartTimestampGMT?: string | null,
+  sleepEndTimestampGMT?: string | null,
+  sleepStartTimestampLocal?: string | null,
+  sleepEndTimestampLocal?: string | null
+} | {
+  noData: true,
+  status?: number,
+  reason?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listDaily
+
+`hrv.listDaily`
+
+Get HRV daily summaries for a date range. Answers `{ noData: true, reason }` when Garmin has no HRV data for the range (HTTP 204).
+
+**Risk:** `read`
+
+```ts
+await corsair.garmin.api.hrv.listDaily({ fromDate: '2026-08-20', toDate: '2026-08-24' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fromDate` | `string` | Yes | — |
+| `toDate` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  hrvSummaries?: {
+    calendarDate?: string | null,
+    weeklyAvg?: number | null,
+    lastNightAvg?: number | null,
+    lastNight5MinHigh?: number | null,
+    baseline?: {
+      lowUpper?: number | null,
+      balancedLow?: number | null,
+      balancedUpper?: number | null,
+      markerValue?: number | null
+    } | null,
+    status?: string | null,
+    feedbackPhrase?: string | null,
+    createTimeStamp?: string | null
+  }[] | null,
+  userProfilePk?: number | null
+} | {
+  noData: true,
+  status?: number,
+  reason?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

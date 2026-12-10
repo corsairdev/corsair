@@ -1,0 +1,516 @@
+---
+title: "Checkout.com API: Payment Contexts"
+sidebarTitle: "Payment Contexts"
+description: "Checkout.com API reference for Payment Contexts: 2 `checkoutcom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Checkout.com API reference](/plugins/checkoutcom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`paymentContexts.create`
+
+Send a Payment Context request. Note: Successful Payment Context requests will always return a 201 response. Effective August 2026, Payment Context is no longer supported for new integrations. New integration requests return a `405 Method Not Allowed` response. For new integrations, call the `paymentSetups.create` endpoint instead.
+
+**Risk:** `write`
+
+```ts
+await corsair.checkoutcom.api.paymentContexts.create({
+	source: { type: 'paypal' },
+	currency: 'USD',
+	amount: 6540,
+	processing_channel_id: 'pc_ovo75iz4hdyudnx6tu74mum3fq',
+	reference: 'ORD-5023-4E89',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotency_key` | `string` | No | An optional idempotency key for safely retrying payment requests |
+| `source` | `object` | Yes | The source of the payment. |
+| `amount` | `number` | Yes | The Payment Context Payment amount. The amount must be provided in the minor currency unit. |
+| `currency` | `string` | Yes | The three-letter ISO currency code. |
+| `payment_type` | `Regular \| Recurring` | No | "Recurring" must be specified if the payment is paid in multiple installments. |
+| `capture` | `boolean` | No | Whether to capture the later payment (if applicable). |
+| `customer` | `object` | No | The customer details. Required if `source.type` is `StcPay` or `Tabby`. |
+| `shipping` | `object` | No | The shipping details. |
+| `processing` | `object` | No | Use the processing object to influence or override the data during the payment processing. |
+| `processing_channel_id` | `string` | No | The processing channel to be used for the payment. |
+| `reference` | `string` | No | A reference you can later use to identify this Payment Context, such as an order number. Can only be alphanumeric and must be unique for Benefit. For Amex, the string limit is 30 characters. |
+| `description` | `string` | No | A description of the Payment Context. |
+| `success_url` | `string` | No | For redirect payment methods, this overrides the default success redirect URL configured on your account. |
+| `failure_url` | `string` | No | For redirect payment methods, this overrides the default failure redirect URL configured on your account. |
+| `items` | `object[]` | No | The order's line items. Required for Klarna payments. |
+| `metadata` | `object` | No | A set of key-value pairs store additional information about a transaction. You can send custom fields and up to five user-defined fields, which can be used for reporting purposes. You can supply fields of type `string`; `number`; `boolean`. Arrays and objects are not supported. You can provide up to 20 metadata fields per API call, but the value of each field must not exceed 255 characters in length. You can also reference [`metadata` properties](https://www.checkout.com/docs/business-operations/prevent-fraud/understand-fraud-detection#Metadata) in your custom rules for Fraud Detection. |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  type: string,
+  account_holder: {
+    billing_address: {
+      country: string
+    }
+  }
+} | {
+  type: string
+} | {
+  type: string
+} | {
+  type: string
+}
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  phone?: {
+    country_code?: string,
+    number?: string,
+    phone_verified?: boolean
+  },
+  email?: string,
+  name?: string,
+  email_verified?: boolean,
+  summary?: {
+    registration_date?: string,
+    first_transaction_date?: string,
+    last_payment_date?: string,
+    total_order_count?: number,
+    last_payment_amount?: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="shipping full type">
+
+```text
+{
+  first_name?: string,
+  last_name?: string,
+  email?: string,
+  address?: {
+    address_line1?: string,
+    address_line2?: string,
+    city?: string,
+    state?: string,
+    zip?: string,
+    country?: string
+  },
+  phone?: {
+    country_code?: string,
+    number?: string
+  },
+  from_address_zip?: string,
+  timeframe?: ElectronicDelivery | SameDay | Overnight | TwoDayOrMore,
+  method?: Digital | PickUp | BillingAddress | OtherAddress,
+  delay?: number
+}
+```
+</Accordion>
+
+<Accordion title="processing full type">
+
+```text
+{
+  plan?: {
+    type: MERCHANT_INITIATED_BILLING | MERCHANT_INITIATED_BILLING_SINGLE_AGREEMENT | CHANNEL_INITIATED_BILLING | CHANNEL_INITIATED_BILLING_SINGLE_AGREEMENT | RECURRING_PAYMENTS | PRE_APPROVED_PAYMENTS,
+    skip_shipping_address: boolean,
+    immutable_shipping_address: boolean
+  },
+  discount_amount?: number,
+  shipping_amount?: number,
+  tax_amount?: number,
+  invoice_id?: string,
+  brand_name?: string,
+  locale?: string,
+  shipping_preference?: no_shipping | set_provided_address | get_from_file,
+  user_action?: pay_now | continue,
+  partner_customer_risk_data?: {
+    key?: string,
+    value?: string
+  },
+  custom_payment_method_ids?: string[],
+  airline_data?: {
+    ticket?: {
+      number?: string,
+      issue_date?: string,
+      issuing_carrier_code?: string,
+      travel_package_indicator?: string,
+      travel_agency_name?: string,
+      travel_agency_code?: string
+    },
+    passenger?: {
+      first_name?: string,
+      last_name?: string,
+      date_of_birth?: string,
+      address?: {
+        country?: string
+      }
+    }[],
+    flight_leg_details?: {
+      flight_number?: string,
+      carrier_code?: string,
+      class_of_travelling?: string,
+      departure_airport?: string,
+      departure_date?: string,
+      departure_time?: string,
+      arrival_airport?: string,
+      stop_over_code?: string,
+      fare_basis_code?: string
+    }[]
+  }[],
+  accommodation_data?: {
+    name?: string,
+    booking_reference?: string,
+    check_in_date?: string,
+    check_out_date?: string,
+    address?: {
+      address_line1?: string,
+      zip?: string
+    },
+    state?: string,
+    country?: string,
+    city?: string,
+    number_of_rooms?: number,
+    guests?: {
+      first_name?: string,
+      last_name?: string,
+      date_of_birth?: string
+    }[],
+    room?: {
+      rate?: string,
+      number_of_nights_at_room_rate?: string
+    }[],
+    property_phone?: {
+      country_code?: string,
+      number?: string
+    }[],
+    customer_service_phone?: {
+      country_code?: string,
+      number?: string
+    }[]
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  type?: string,
+  name?: string,
+  quantity?: number,
+  unit_price?: number,
+  reference?: string,
+  total_amount?: number,
+  tax_rate?: number,
+  tax_amount?: number,
+  discount_amount?: number,
+  url?: string,
+  image_url?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Payment Context's unique identifier. |
+| `amount` | `number \| null` | No | The payment amount. |
+| `processed_on` | `string \| null` | No | The date and time when the payment context was processed in UTC. |
+| `status` | `string \| null` | No | The status of the payment context. |
+| `response_code` | `string \| null` | No | The gateway response code. |
+| `response_summary` | `string \| null` | No | The gateway response summary. |
+| `available_payment_types` | `object[] \| null` | No | Contains information about the available payment type returned by the partner for this purchase. |
+| `unavailable_payment_types` | `object[] \| null` | No | Contains information about the unavailable payment type returned by the partner for this purchase. |
+| `partner_metadata` | `object \| null` | No | Processing object |
+| `_links` | `object \| null` | No | The links related to the payment. |
+
+<AccordionGroup>
+<Accordion title="available_payment_types full type">
+
+```text
+{
+  payment_type?: string | null,
+  payment_plan?: {
+    days_between_payments?: number | null,
+    total_number_of_payments?: number | null,
+    current_payment_number?: number | null,
+    expiry?: string | null,
+    name?: string | null,
+    start_date?: string | null,
+    amount?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="unavailable_payment_types full type">
+
+```text
+{
+  payment_type?: string | null,
+  rejection_reason?: string | null,
+  payment_plan?: {
+    days_between_payments?: number | null,
+    total_number_of_payments?: number | null,
+    current_payment_number?: number | null,
+    expiry?: string | null,
+    name?: string | null,
+    start_date?: string | null,
+    amount?: number | null
+  } | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="partner_metadata full type">
+
+```text
+{
+  order_id?: string | null,
+  customer_id?: string | null,
+  session_id?: string | null,
+  client_token?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`paymentContexts.get`
+
+Returns all the Payment Context details.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkoutcom.api.paymentContexts.get({ id: 'pct_y3oqhf46pyzuxjbcn2giaqnb44' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Payment Context's unique identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier of the payment context. |
+| `status` | `string \| null` | No | The status of the payment context. |
+| `payment_request` | `object \| null` | No | — |
+| `partner_metadata` | `object \| null` | No | Processing object |
+
+<AccordionGroup>
+<Accordion title="payment_request full type">
+
+```text
+{
+  source?: {
+    type?: string | null,
+    account_holder?: {
+      billing_address?: {
+        country?: string | null
+      } | null
+    } | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | null,
+  amount?: number | null,
+  currency?: string | null,
+  payment_type?: string | null,
+  capture?: boolean | null,
+  customer?: {
+    email?: string | null,
+    name?: string | null
+  } | null,
+  shipping?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    address?: {
+      address_line1?: string | null,
+      address_line2?: string | null,
+      city?: string | null,
+      state?: string | null,
+      zip?: string | null,
+      country?: string | null
+    } | null,
+    phone?: {
+      country_code?: string | null,
+      number?: string | null
+    } | null,
+    from_address_zip?: string | null,
+    timeframe?: string | null,
+    method?: string | null,
+    delay?: number | null
+  } | null,
+  processing?: {
+    plan?: {
+      type?: string | null,
+      skip_shipping_address?: boolean | null,
+      immutable_shipping_address?: boolean | null
+    } | null,
+    discount_amount?: number | null,
+    shipping_amount?: number | null,
+    tax_amount?: number | null,
+    invoice_id?: string | null,
+    brand_name?: string | null,
+    locale?: string | null,
+    shipping_preference?: string | null,
+    user_action?: string | null,
+    partner_customer_risk_data?: {
+      key?: string | null,
+      value?: string | null
+    } | null,
+    custom_payment_method_ids?: string[] | null,
+    airline_data?: {
+      ticket?: {
+        number?: string | null,
+        issue_date?: string | null,
+        issuing_carrier_code?: string | null,
+        travel_package_indicator?: string | null,
+        travel_agency_name?: string | null,
+        travel_agency_code?: string | null
+      } | null,
+      passenger?: {
+        first_name?: string | null,
+        last_name?: string | null,
+        date_of_birth?: string | null,
+        address?: {
+          country?: string | null
+        } | null
+      }[] | null,
+      flight_leg_details?: {
+        flight_number?: string | null,
+        carrier_code?: string | null,
+        class_of_travelling?: string | null,
+        departure_airport?: string | null,
+        departure_date?: string | null,
+        departure_time?: string | null,
+        arrival_airport?: string | null,
+        stop_over_code?: string | null,
+        fare_basis_code?: string | null
+      }[] | null
+    }[] | null,
+    accommodation_data?: {
+      name?: string | null,
+      booking_reference?: string | null,
+      check_in_date?: string | null,
+      check_out_date?: string | null,
+      address?: {
+        address_line1?: string | null,
+        zip?: string | null
+      } | null,
+      state?: string | null,
+      country?: string | null,
+      city?: string | null,
+      number_of_rooms?: number | null,
+      guests?: {
+        first_name?: string | null,
+        last_name?: string | null,
+        date_of_birth?: string | null
+      }[] | null,
+      room?: {
+        rate?: string | null,
+        number_of_nights_at_room_rate?: string | null
+      }[] | null,
+      property_phone?: {
+        country_code?: string | null,
+        number?: string | null
+      }[] | null,
+      customer_service_phone?: {
+        country_code?: string | null,
+        number?: string | null
+      }[] | null
+    }[] | null
+  } | null,
+  processing_channel_id?: string | null,
+  reference?: string | null,
+  description?: string | null,
+  success_url?: string | null,
+  failure_url?: string | null,
+  items?: {
+    type?: string | null,
+    name?: string | null,
+    quantity?: number | null,
+    unit_price?: number | null,
+    reference?: string | null,
+    total_amount?: number | null,
+    tax_rate?: number | null,
+    tax_amount?: number | null,
+    discount_amount?: number | null,
+    url?: string | null,
+    image_url?: string | null
+  }[] | null,
+  metadata?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="partner_metadata full type">
+
+```text
+{
+  order_id?: string | null,
+  customer_id?: string | null,
+  session_id?: string | null,
+  client_token?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

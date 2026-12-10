@@ -1,0 +1,75 @@
+---
+title: "Checkout.com API: Tokens"
+sidebarTitle: "Tokens"
+description: "Checkout.com API reference for Tokens: 1 `checkoutcom.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Checkout.com API reference](/plugins/checkoutcom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getMetadata
+
+`tokens.getMetadata`
+
+Returns the details for an active token without consuming it. The token remains usable after this call. Possible responses: `200` – Active and recently-used tokens (still within the 15-minute window). `410` – Expired tokens. `404` – Not found tokens, or of an unsupported type (for example, `cvv` or `pin`).
+
+**Risk:** `read`
+
+```ts
+await corsair.checkoutcom.api.tokens.getMetadata({ tokenId: 'tok_4gzeau5o2uqubbk6fudbloo47a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tokenId` | `string` | Yes | The token ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string \| null` | No | The token ID |
+| `type` | `string \| null` | No | The token type. |
+| `expires_on` | `string \| null` | No | The date/time the token will expire. |
+| `expiry_month` | `number \| null` | No | The card expiry month. |
+| `expiry_year` | `number \| null` | No | The card expiry year. |
+| `scheme` | `string \| null` | No | The card scheme. |
+| `last4` | `string \| null` | No | The last four digits of the card number. |
+| `bin` | `string \| null` | No | The card issuer BIN. |
+| `card_type` | `string \| null` | No | The card type. |
+| `card_category` | `string \| null` | No | The card category. |
+| `issuer` | `string \| null` | No | The name of the card issuer. |
+| `issuer_country` | `string \| null` | No | The card issuer's country (two-letter ISO code). |
+| `product_id` | `string \| null` | No | The issuer or card scheme's product identifier. |
+| `product_type` | `string \| null` | No | The issuer or card scheme's product type. |
+| `billing_address` | `object \| null` | No | Partial billing address — city and country only. |
+| `metadata` | `object \| null` | No | The `metadata` key-value pairs you attached when you created the card token. Only returned if the token has metadata. |
+
+<AccordionGroup>
+<Accordion title="billing_address full type">
+
+```text
+{
+  city?: string | null,
+  country?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

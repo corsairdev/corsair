@@ -1,0 +1,542 @@
+---
+title: "Clio API: Line Items"
+sidebarTitle: "Line Items"
+description: "Clio API reference for Line Items: 3 `clio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Clio API reference](/plugins/clio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`lineItems.delete`
+
+Delete a single LineItem. A LineItem can not be deleted if it's Bill is not editable.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clio.api.lineItems.delete({ id: 326431 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The unique identifier for the LineItem. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clio accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`lineItems.list`
+
+Return the data for all LineItems. Returns what Clio holds for it. Clio returns only `id` and `etag` unless `fields` names more: id, etag, type, description, date, price, taxable, kind, note, secondary_taxable, total, tax, secondary_tax, sub_total, quantity, group_ordering, created_at, updated_at, tax_settings, bill, activity, matter, user, discount, included_line_item_totals.
+
+**Risk:** `read`
+
+```ts
+await corsair.clio.api.lineItems.list({ fields: 'id,type,description,date' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activity_id` | `number` | No | The unique identifier for a single Activity. Use the keyword `null` to match those without a LineItem. The list will be filtered to include only the LineItem records with the matching property. |
+| `bill_id` | `number` | No | The unique identifier for a single Bill. The keyword `null` is not valid for this field. The list will be filtered to include only the LineItem records with the matching property. |
+| `created_since` | `string` | No | Filter LineItem records to those having the `created_at` field after a specific time. (Expects an ISO-8601 timestamp). |
+| `display` | `boolean` | No | Set this flag to true to return only LineItems displayed on the bill. |
+| `display_order` | `boolean` | No | When true, returns the line items in their saved display order. |
+| `exclude_ids` | `number[]` | No | Array containing LineItem identifiers that should be excluded from the query. |
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `group_ordering` | `number` | No | Filters LineItem records to match given group ordering. |
+| `ids` | `number[]` | No | Filter LineItem records to those having the specified unique identifiers. |
+| `kind` | `string` | No | The kind of LineItem. |
+| `limit` | `number` | No | A limit on the number of LineItem records to be returned. Limit can range between 1 and 200. Default: `200`. |
+| `matter_id` | `number` | No | The unique identifier for a single Matter. Use the keyword `null` to match those without a LineItem. The list will be filtered to include only the LineItem records with the matching property. |
+| `page_token` | `string` | No | A token specifying which page to return. |
+| `query` | `string` | No | Wildcard search for `description` or `note` matching a given string. |
+| `updated_since` | `string` | No | Filter LineItem records to those having the `updated_at` field after a specific time. (Expects an ISO-8601 timestamp). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | LineItem List Response |
+| `meta` | `object \| null` | No | Paging: follow `paging.next` (or pass its `page_token`) for the next page. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  type?: string | null,
+  description?: string | number | null,
+  date?: string | number | null,
+  price?: number | string | null,
+  taxable?: boolean | null,
+  kind?: string | null,
+  note?: string | number | null,
+  secondary_taxable?: boolean | null,
+  total?: number | string | null,
+  tax?: number | string | null,
+  secondary_tax?: number | string | null,
+  sub_total?: number | string | null,
+  quantity?: number | string | null,
+  group_ordering?: number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  tax_settings?: {
+  }[]& {
+    id?: number | string | null,
+    etag?: string | number | null,
+    tax_rate_configuration_id?: number | string | null,
+    name?: string | number | null,
+    rate?: number | string | null,
+    formatted_rate?: string | number | null,
+    rule?: string | number | null,
+    amount?: number | string | null,
+    order?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  bill?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    number?: string | number | null,
+    issued_at?: string | number | null,
+    created_at?: string | number | null,
+    due_at?: string | number | null,
+    tax_rate?: number | string | null,
+    secondary_tax_rate?: number | string | null,
+    updated_at?: string | number | null,
+    subject?: string | number | null,
+    purchase_order?: string | number | null,
+    type?: string | null,
+    memo?: string | number | null,
+    start_at?: string | number | null,
+    end_at?: string | number | null,
+    balance?: number | string | null,
+    state?: string | null,
+    kind?: string | null,
+    total?: number | string | null,
+    paid?: number | string | null,
+    paid_at?: string | number | null,
+    pending?: number | string | null,
+    due?: number | string | null,
+    discount_services_only?: boolean | null,
+    can_update?: boolean | null,
+    credits_issued?: number | string | null,
+    shared?: boolean | null,
+    last_sent_at?: string | number | null,
+    services_secondary_tax?: number | string | null,
+    services_sub_total?: number | string | null,
+    services_tax?: number | string | null,
+    services_taxable_sub_total?: number | string | null,
+    services_secondary_taxable_sub_total?: number | string | null,
+    taxable_sub_total?: number | string | null,
+    secondary_taxable_sub_total?: number | string | null,
+    sub_total?: number | string | null,
+    tax_sum?: number | string | null,
+    secondary_tax_sum?: number | string | null,
+    total_tax?: number | string | null,
+    available_state_transitions?: string[] | null,
+    effective_bill_template_id?: number | string | null
+  } | null,
+  activity?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    type?: string | null,
+    date?: string | number | null,
+    quantity_in_hours?: number | string | null,
+    rounded_quantity_in_hours?: number | string | null,
+    quantity?: number | string | null,
+    rounded_quantity?: number | string | null,
+    quantity_redacted?: boolean | null,
+    price?: number | string | null,
+    note?: string | number | null,
+    flat_rate?: boolean | null,
+    billed?: boolean | null,
+    on_bill?: boolean | null,
+    total?: number | string | null,
+    contingency_fee?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    reference?: string | number | null,
+    non_billable?: boolean | null,
+    non_billable_total?: number | string | null,
+    no_charge?: boolean | null,
+    tax_setting?: string | null,
+    tax_settings?: {
+    }[] | null,
+    input_tax_settings?: {
+    }[] | null,
+    input_tax_amount?: number | string | null,
+    tax_inclusive?: boolean | null,
+    tax_inclusive_total?: number | string | null,
+    currency?: {
+    } | null,
+    rate_table_lineage?: {
+    } | null
+  } | null,
+  matter?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    number?: number | string | null,
+    display_number?: string | number | null,
+    custom_number?: string | number | null,
+    currency?: {
+    } | null,
+    description?: string | number | null,
+    status?: string | null,
+    location?: string | number | null,
+    client_reference?: string | number | null,
+    client_id?: number | string | null,
+    billable?: boolean | null,
+    require_utbms_codes?: boolean | null,
+    maildrop_address?: string | number | null,
+    billing_method?: string | null,
+    open_date?: string | number | null,
+    close_date?: string | number | null,
+    pending_date?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    shared?: boolean | null,
+    has_tasks?: boolean | null,
+    last_activity_date?: string | number | null,
+    matter_stage_updated_at?: string | number | null
+  } | null,
+  user?: {
+    account_owner?: boolean | null,
+    clio_connect?: boolean | null,
+    court_rules_default_attendee?: boolean | null,
+    created_at?: string | number | null,
+    default_calendar_id?: number | string | null,
+    email?: string | number | null,
+    enabled?: boolean | null,
+    etag?: string | number | null,
+    first_name?: string | number | null,
+    id?: number | string | null,
+    initials?: string | number | null,
+    last_name?: string | number | null,
+    name?: string | number | null,
+    phone_number?: string | number | null,
+    rate?: number | string | null,
+    roles?: (string | number)[] | null,
+    subscription_type?: string | null,
+    time_zone?: string | number | null,
+    updated_at?: string | number | null,
+    locale?: string | number | null
+  } | null,
+  discount?: {
+    rate?: number | string | null,
+    type?: string | null,
+    note?: string | number | null,
+    early_payment_rate?: number | string | null,
+    early_payment_period?: number | string | null
+  } | null,
+  included_line_item_totals?: {
+    quantity?: number | string | null,
+    price?: number | string | null,
+    discount_percent?: number | string | null,
+    total?: number | string | null,
+    sub_total?: number | string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  paging?: {
+    previous?: string | number | null,
+    next?: string | number | null
+  } | null,
+  records?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`lineItems.update`
+
+Update a single LineItem. Changes only the fields given in `data`. Clio returns only `id` and `etag` unless `fields` names more: id, etag, type, description, date, price, taxable, kind, note, secondary_taxable, total, tax, secondary_tax, sub_total, quantity, group_ordering, created_at, updated_at, tax_settings, bill, activity, matter, user, discount, included_line_item_totals. Needs approval: it changes billing, rates, bank, payment or trust-account records.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clio.api.lineItems.update({
+	id: 326431,
+	data: {
+		activity: { id: 1 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `if_match` | `string` | No | The server will update the requested resource and send back a 200 status, but only if value in the header matches the existing resource's [ETag](#section/ETags). |
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `id` | `number` | Yes | The unique identifier for the LineItem. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  activity?: {
+    id?: number
+  },
+  bill?: {
+    id?: number
+  },
+  date?: string,
+  description?: string,
+  discount?: {
+    rate?: number,
+    type?: boolean
+  },
+  group_ordering?: number,
+  kind?: Expense | Service | Product | FixedFee,
+  matter?: {
+    id?: number
+  },
+  note?: string,
+  price?: number,
+  quantity?: number,
+  secondary_taxable?: boolean,
+  tax_settings?: {
+    tax_rate_configuration_id?: number,
+    order?: number,
+    rule?: Pre | Post
+  }[],
+  taxable?: boolean,
+  update_original_record?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  type?: string | null,
+  description?: string | number | null,
+  date?: string | number | null,
+  price?: number | string | null,
+  taxable?: boolean | null,
+  kind?: string | null,
+  note?: string | number | null,
+  secondary_taxable?: boolean | null,
+  total?: number | string | null,
+  tax?: number | string | null,
+  secondary_tax?: number | string | null,
+  sub_total?: number | string | null,
+  quantity?: number | string | null,
+  group_ordering?: number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  tax_settings?: {
+  }[]& {
+    id?: number | string | null,
+    etag?: string | number | null,
+    tax_rate_configuration_id?: number | string | null,
+    name?: string | number | null,
+    rate?: number | string | null,
+    formatted_rate?: string | number | null,
+    rule?: string | number | null,
+    amount?: number | string | null,
+    order?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  bill?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    number?: string | number | null,
+    issued_at?: string | number | null,
+    created_at?: string | number | null,
+    due_at?: string | number | null,
+    tax_rate?: number | string | null,
+    secondary_tax_rate?: number | string | null,
+    updated_at?: string | number | null,
+    subject?: string | number | null,
+    purchase_order?: string | number | null,
+    type?: string | null,
+    memo?: string | number | null,
+    start_at?: string | number | null,
+    end_at?: string | number | null,
+    balance?: number | string | null,
+    state?: string | null,
+    kind?: string | null,
+    total?: number | string | null,
+    paid?: number | string | null,
+    paid_at?: string | number | null,
+    pending?: number | string | null,
+    due?: number | string | null,
+    discount_services_only?: boolean | null,
+    can_update?: boolean | null,
+    credits_issued?: number | string | null,
+    shared?: boolean | null,
+    last_sent_at?: string | number | null,
+    services_secondary_tax?: number | string | null,
+    services_sub_total?: number | string | null,
+    services_tax?: number | string | null,
+    services_taxable_sub_total?: number | string | null,
+    services_secondary_taxable_sub_total?: number | string | null,
+    taxable_sub_total?: number | string | null,
+    secondary_taxable_sub_total?: number | string | null,
+    sub_total?: number | string | null,
+    tax_sum?: number | string | null,
+    secondary_tax_sum?: number | string | null,
+    total_tax?: number | string | null,
+    available_state_transitions?: string[] | null,
+    effective_bill_template_id?: number | string | null
+  } | null,
+  activity?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    type?: string | null,
+    date?: string | number | null,
+    quantity_in_hours?: number | string | null,
+    rounded_quantity_in_hours?: number | string | null,
+    quantity?: number | string | null,
+    rounded_quantity?: number | string | null,
+    quantity_redacted?: boolean | null,
+    price?: number | string | null,
+    note?: string | number | null,
+    flat_rate?: boolean | null,
+    billed?: boolean | null,
+    on_bill?: boolean | null,
+    total?: number | string | null,
+    contingency_fee?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    reference?: string | number | null,
+    non_billable?: boolean | null,
+    non_billable_total?: number | string | null,
+    no_charge?: boolean | null,
+    tax_setting?: string | null,
+    tax_settings?: {
+    }[] | null,
+    input_tax_settings?: {
+    }[] | null,
+    input_tax_amount?: number | string | null,
+    tax_inclusive?: boolean | null,
+    tax_inclusive_total?: number | string | null,
+    currency?: {
+    } | null,
+    rate_table_lineage?: {
+    } | null
+  } | null,
+  matter?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    number?: number | string | null,
+    display_number?: string | number | null,
+    custom_number?: string | number | null,
+    currency?: {
+    } | null,
+    description?: string | number | null,
+    status?: string | null,
+    location?: string | number | null,
+    client_reference?: string | number | null,
+    client_id?: number | string | null,
+    billable?: boolean | null,
+    require_utbms_codes?: boolean | null,
+    maildrop_address?: string | number | null,
+    billing_method?: string | null,
+    open_date?: string | number | null,
+    close_date?: string | number | null,
+    pending_date?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    shared?: boolean | null,
+    has_tasks?: boolean | null,
+    last_activity_date?: string | number | null,
+    matter_stage_updated_at?: string | number | null
+  } | null,
+  user?: {
+    account_owner?: boolean | null,
+    clio_connect?: boolean | null,
+    court_rules_default_attendee?: boolean | null,
+    created_at?: string | number | null,
+    default_calendar_id?: number | string | null,
+    email?: string | number | null,
+    enabled?: boolean | null,
+    etag?: string | number | null,
+    first_name?: string | number | null,
+    id?: number | string | null,
+    initials?: string | number | null,
+    last_name?: string | number | null,
+    name?: string | number | null,
+    phone_number?: string | number | null,
+    rate?: number | string | null,
+    roles?: (string | number)[] | null,
+    subscription_type?: string | null,
+    time_zone?: string | number | null,
+    updated_at?: string | number | null,
+    locale?: string | number | null
+  } | null,
+  discount?: {
+    rate?: number | string | null,
+    type?: string | null,
+    note?: string | number | null,
+    early_payment_rate?: number | string | null,
+    early_payment_period?: number | string | null
+  } | null,
+  included_line_item_totals?: {
+    quantity?: number | string | null,
+    price?: number | string | null,
+    discount_percent?: number | string | null,
+    total?: number | string | null,
+    sub_total?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

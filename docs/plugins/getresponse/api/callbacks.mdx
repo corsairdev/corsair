@@ -1,0 +1,138 @@
+---
+title: "GetResponse API: Callbacks"
+sidebarTitle: "Callbacks"
+description: "GetResponse API reference for Callbacks: 3 `getresponse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GetResponse API reference](/plugins/getresponse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## disable
+
+`callbacks.disable`
+
+Disable callbacks. Stops callback deliveries for the whole account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getresponse.api.callbacks.disable({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | GetResponse accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`callbacks.get`
+
+Get callbacks configuration. In the answer, a URL query parameter named for a credential (`secret`, `token`, `password`, `apiKey`, `access_token`), named `key` or `code`, with a `sig`, `auth` or `hmac` word, or an `X-Amz-*` one comes back as `[REDACTED]`; other parameters (`keyword`, `author`, `signup`) come back as stored.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.callbacks.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `any \| null` | No | URL to use to post notifications |
+| `actions` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="actions full type">
+
+```text
+{
+  open?: boolean | null,
+  click?: boolean | null,
+  subscribe?: boolean | null,
+  unsubscribe?: boolean | null,
+  survey?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`callbacks.update`
+
+Enable or update callbacks configuration. Takes `url`, `actions`. Sends contact events (subscribe, open, click, unsubscribe) to the URL you set. These legacy callbacks are GET query strings this plugin's webhooks don't parse (they take Tools &gt; Webhooks deliveries only), and GetResponse doesn't repeat a callback that fails. In the answer, a URL query parameter named for a credential (`secret`, `token`, `password`, `apiKey`, `access_token`), named `key` or `code`, with a `sig`, `auth` or `hmac` word, or an `X-Amz-*` one comes back as `[REDACTED]`; other parameters (`keyword`, `author`, `signup`) come back as stored.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getresponse.api.callbacks.update({ url: 'https://acme.com/callback' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | No | URL to use to post notifications, required if callbacks are not yet enabled |
+| `actions` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="actions full type">
+
+```text
+{
+  open?: boolean,
+  click?: boolean,
+  subscribe?: boolean,
+  unsubscribe?: boolean,
+  survey?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `any \| null` | No | URL to use to post notifications |
+| `actions` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="actions full type">
+
+```text
+{
+  open?: boolean | null,
+  click?: boolean | null,
+  subscribe?: boolean | null,
+  unsubscribe?: boolean | null,
+  survey?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

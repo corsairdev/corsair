@@ -1,0 +1,2784 @@
+---
+title: "Clio API: Matters"
+sidebarTitle: "Matters"
+description: "Clio API reference for Matters: 5 `clio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Clio API reference](/plugins/clio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`matters.create`
+
+Create a new Matter. Creates it from `data`. Clio returns only `id` and `etag` unless `fields` names more: id, etag, number, display_number, custom_number, currency, description, status, location, client_reference, client_id, billable, require_utbms_codes, maildrop_address, billing_method, open_date, close_date, pending_date, created_at, updated_at, shared, has_tasks, last_activity_date, matter_stage_updated_at, client, contingency_fee, custom_rate, evergreen_retainer, folder, group, matter_budget, matter_stage, originating_attorney, practice_area, responsible_attorney, responsible_staff, statute_of_limitations, user, legal_aid_uk_matter, rate_table_assignment.... Needs approval: it can email or notify people (notification_event_subscribers, notification_method, notify_users).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clio.api.matters.create({
+	data: {
+		client: { id: 1 },
+		description: 'Matter: checked on site 2026-04-09',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_field_ids` | `number[]` | No | Filter Matter's custom_field_values to only include values for the given custom field unique identifiers. |
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  billable?: boolean,
+  client: {
+    id: number
+  },
+  client_reference?: string,
+  close_date?: string,
+  currency?: {
+  },
+  custom_field_set_associations?: {
+    display_order?: number,
+    custom_field_set: {
+      id: number
+    }
+  }[],
+  custom_field_values?: {
+    value: string,
+    custom_field: {
+      id: number
+    }
+  }[],
+  custom_rate?: {
+    type: FlatRate | HourlyRate | ContingencyFee,
+    rates?: {
+      user: {
+        id: number
+      },
+      award?: number,
+      note?: string,
+      date?: string,
+      rate: number,
+      activity_description?: {
+        id?: number
+      },
+      group?: {
+        id?: number
+      }
+    }[]
+  },
+  description: string,
+  display_number?: string,
+  evergreen_retainer?: {
+    minimum_threshold?: number,
+    recipients?: {
+      id?: number,
+      _destroy?: boolean
+    }[]
+  },
+  group?: {
+    id?: number
+  },
+  kyc_field_values?: {
+    field_name: string,
+    field_type: date | text | picklist,
+    field_value: string
+  }[],
+  location?: string,
+  matter_budget?: {
+    _destroy?: boolean,
+    budget?: number,
+    include_expenses?: boolean,
+    notification_threshold?: number,
+    notify_users?: boolean
+  },
+  matter_stage?: {
+    id?: number
+  },
+  notification_event_subscribers?: {
+    user_id: string
+  }[],
+  open_date?: string,
+  originating_attorney?: {
+    id?: number
+  },
+  pending_date?: string,
+  practice_area?: {
+    id?: number
+  },
+  rate_table_assignment?: {
+    rate_table_id: number,
+    rate_table_category_id: number
+  },
+  relationships?: {
+    description: string,
+    contact: {
+      id: number
+    }
+  }[],
+  require_utbms_codes?: boolean,
+  reset_matter_number?: boolean,
+  responsible_attorney?: {
+    id?: number
+  },
+  responsible_staff?: {
+    id?: number
+  },
+  split_invoice_payers?: {
+    contact_id: number,
+    send_to_bill_recipients?: boolean,
+    split_portion: number
+  }[],
+  status?: open | closed | pending,
+  statute_of_limitations?: {
+    status?: pending | in_progress | in_review | complete | draft,
+    due_at?: string,
+    reminders?: {
+      duration_value: number,
+      duration_unit: string,
+      notification_method: {
+        id: number
+      }
+    }[]
+  },
+  task_template_list_instances?: {
+    task_template_list: {
+      id: number
+    },
+    assignee_id?: number,
+    notify_assignees?: boolean,
+    due_at?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  number?: number | string | null,
+  display_number?: string | number | null,
+  custom_number?: string | number | null,
+  currency?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    code?: string | number | null,
+    sign?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  description?: string | number | null,
+  status?: string | null,
+  location?: string | number | null,
+  client_reference?: string | number | null,
+  client_id?: number | string | null,
+  billable?: boolean | null,
+  require_utbms_codes?: boolean | null,
+  maildrop_address?: string | number | null,
+  billing_method?: string | null,
+  open_date?: string | number | null,
+  close_date?: string | number | null,
+  pending_date?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  shared?: boolean | null,
+  has_tasks?: boolean | null,
+  last_activity_date?: string | number | null,
+  matter_stage_updated_at?: string | number | null,
+  client?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    first_name?: string | number | null,
+    middle_name?: string | number | null,
+    last_name?: string | number | null,
+    date_of_birth?: string | number | null,
+    type?: string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    prefix?: string | number | null,
+    title?: string | number | null,
+    initials?: string | number | null,
+    clio_connect_email?: string | number | null,
+    locked_clio_connect_email?: boolean | null,
+    client_connect_user_id?: number | string | null,
+    primary_email_address?: string | number | null,
+    secondary_email_address?: string | number | null,
+    primary_phone_number?: string | number | null,
+    secondary_phone_number?: string | number | null,
+    ledes_client_id?: string | number | null,
+    has_clio_for_clients_permission?: boolean | null,
+    is_client?: boolean | null,
+    is_clio_for_client_user?: boolean | null,
+    is_co_counsel?: boolean | null,
+    is_bill_recipient?: boolean | null,
+    sales_tax_number?: string | number | null,
+    currency?: {
+    } | null,
+    require_utbms_codes?: boolean | null
+  } | null,
+  contingency_fee?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    show_contingency_award?: boolean | null
+  } | null,
+  custom_rate?: {
+    type?: string | null,
+    on_invoice?: boolean | null,
+    rates?: {
+      id?: number | string | null,
+      etag?: string | number | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      rate?: number | string | null,
+      award?: number | string | null,
+      note?: string | number | null,
+      date?: string | number | null,
+      user?: {
+        enabled?: boolean | null,
+        etag?: string | number | null,
+        id?: number | string | null,
+        name?: string | number | null
+      } | null,
+      group?: {
+        etag?: string | number | null,
+        id?: number | string | null,
+        name?: string | number | null
+      } | null,
+      activity_description?: {
+        id?: number | string | null,
+        etag?: string | number | null,
+        name?: string | number | null
+      } | null
+    }[] | null
+  } | null,
+  evergreen_retainer?: {
+    id?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    etag?: string | number | null,
+    minimum_threshold?: number | string | null
+  } | null,
+  folder?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    deleted_at?: string | number | null,
+    type?: string | null,
+    locked?: boolean | null,
+    name?: string | number | null,
+    root?: boolean | null
+  } | null,
+  group?: {
+    archived?: boolean | null,
+    client_connect_user?: boolean | null,
+    created_at?: string | number | null,
+    description?: string | number | null,
+    etag?: string | number | null,
+    id?: number | string | null,
+    last_edited_at?: string | number | null,
+    name?: string | number | null,
+    type?: string | null,
+    updated_at?: string | number | null
+  } | null,
+  matter_budget?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    budget?: number | string | null,
+    include_expenses?: boolean | null,
+    notification_threshold?: number | string | null,
+    notify_users?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  matter_stage?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    practice_area_id?: string | number | null,
+    name?: string | number | null,
+    order?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  originating_attorney?: {
+    account_owner?: boolean | null,
+    clio_connect?: boolean | null,
+    court_rules_default_attendee?: boolean | null,
+    created_at?: string | number | null,
+    default_calendar_id?: number | string | null,
+    email?: string | number | null,
+    enabled?: boolean | null,
+    etag?: string | number | null,
+    first_name?: string | number | null,
+    id?: number | string | null,
+    initials?: string | number | null,
+    last_name?: string | number | null,
+    name?: string | number | null,
+    phone_number?: string | number | null,
+    rate?: number | string | null,
+    roles?: (string | number)[] | null,
+    subscription_type?: string | null,
+    time_zone?: string | number | null,
+    updated_at?: string | number | null,
+    locale?: string | number | null
+  } | null,
+  practice_area?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    name?: string | number | null,
+    category?: string | null,
+    code?: string | number | null
+  } | null,
+  responsible_attorney?: {
+    account_owner?: boolean | null,
+    clio_connect?: boolean | null,
+    court_rules_default_attendee?: boolean | null,
+    created_at?: string | number | null,
+    default_calendar_id?: number | string | null,
+    email?: string | number | null,
+    enabled?: boolean | null,
+    etag?: string | number | null,
+    first_name?: string | number | null,
+    id?: number | string | null,
+    initials?: string | number | null,
+    last_name?: string | number | null,
+    name?: string | number | null,
+    phone_number?: string | number | null,
+    rate?: number | string | null,
+    roles?: (string | number)[] | null,
+    subscription_type?: string | null,
+    time_zone?: string | number | null,
+    updated_at?: string | number | null,
+    locale?: string | number | null
+  } | null,
+  responsible_staff?: {
+    account_owner?: boolean | null,
+    clio_connect?: boolean | null,
+    court_rules_default_attendee?: boolean | null,
+    created_at?: string | number | null,
+    default_calendar_id?: number | string | null,
+    email?: string | number | null,
+    enabled?: boolean | null,
+    etag?: string | number | null,
+    first_name?: string | number | null,
+    id?: number | string | null,
+    initials?: string | number | null,
+    last_name?: string | number | null,
+    name?: string | number | null,
+    phone_number?: string | number | null,
+    rate?: number | string | null,
+    roles?: (string | number)[] | null,
+    subscription_type?: string | null,
+    time_zone?: string | number | null,
+    updated_at?: string | number | null,
+    locale?: string | number | null
+  } | null,
+  statute_of_limitations?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    status?: string | null,
+    description?: string | number | null,
+    description_text_type?: string | null,
+    priority?: string | null,
+    due_at?: string | number | null,
+    permission?: string | number | null,
+    completed_at?: string | number | null,
+    notify_completion?: boolean | null,
+    statute_of_limitations?: boolean | null,
+    time_estimated?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    assigned_group_id?: number | string | null,
+    time_entries_count?: number | string | null
+  } | null,
+  user?: {
+    account_owner?: boolean | null,
+    clio_connect?: boolean | null,
+    court_rules_default_attendee?: boolean | null,
+    created_at?: string | number | null,
+    default_calendar_id?: number | string | null,
+    email?: string | number | null,
+    enabled?: boolean | null,
+    etag?: string | number | null,
+    first_name?: string | number | null,
+    id?: number | string | null,
+    initials?: string | number | null,
+    last_name?: string | number | null,
+    name?: string | number | null,
+    phone_number?: string | number | null,
+    rate?: number | string | null,
+    roles?: (string | number)[] | null,
+    subscription_type?: string | null,
+    time_zone?: string | number | null,
+    updated_at?: string | number | null,
+    locale?: string | number | null
+  } | null,
+  legal_aid_uk_matter?: {
+    access_point?: string | number | null,
+    laa_office_number?: string | number | null,
+    ait_hearing_centre?: number | string | null,
+    attended_several_hearings_acting_for_multiple_clients?: boolean | null,
+    bill_ho_ucn?: string | number | null,
+    bill_number_of_attendances?: number | string | null,
+    bill_outcome_for_the_client_code?: number | string | null,
+    bill_stage_reached_code?: number | string | null,
+    case_reference?: string | number | null,
+    case_start_date?: string | number | null,
+    category?: number | string | null,
+    category_as_string?: string | number | null,
+    certificate_effective_date?: string | number | null,
+    certificate_expiration_date?: string | number | null,
+    certificate_number?: string | number | null,
+    certificate_scope?: string | number | null,
+    certification_type?: number | string | null,
+    change_of_solicitor?: boolean | null,
+    client_equal_opportunity_monitoring?: string | number | null,
+    client_type?: number | string | null,
+    clr_start_date?: string | number | null,
+    clr_total_profit_costs?: string | number | null,
+    cost_limit?: string | number | null,
+    counsel?: number | string | null,
+    court?: number | string | null,
+    court_id?: number | string | null,
+    court_id_code?: string | number | null,
+    created_at?: string | number | null,
+    delivery_location?: string | number | null,
+    dscc_number?: string | number | null,
+    duty_solicitor?: boolean | null,
+    etag?: string | number | null,
+    exceptional_case_funding_reference?: string | number | null,
+    expense_limit?: string | number | null,
+    fee_scheme?: number | string | null,
+    first_conducting_solicitor?: boolean | null,
+    id?: number | string | null,
+    irc_surgery?: string | number | null,
+    legacy_case?: string | number | null,
+    legal_representation_number?: string | number | null,
+    lh_total_disbursements?: string | number | null,
+    lh_start_date?: string | number | null,
+    lh_total_profit_costs?: string | number | null,
+    linked_matter_id?: number | string | null,
+    local_authority_number?: string | number | null,
+    maat_id?: string | number | null,
+    matter_type?: number | string | null,
+    matter_type_code?: string | number | null,
+    matter_type_1?: number | string | null,
+    matter_type_1_code?: string | number | null,
+    matter_type_1_title?: string | number | null,
+    matter_type_2?: number | string | null,
+    matter_type_2_code?: string | number | null,
+    matter_type_2_title?: string | number | null,
+    matter_types_combined?: string | number | null,
+    number_of_clients_seen_at_surgery?: number | string | null,
+    number_of_clients?: number | string | null,
+    party?: number | string | null,
+    police_station?: string | number | null,
+    post_transfer_clients_represented?: number | string | null,
+    postal_application_accepted?: string | number | null,
+    prior_authority_reference?: string | number | null,
+    prison_id?: number | string | null,
+    prison_law_prior_approval_number?: string | number | null,
+    procurement_area?: string | number | null,
+    region?: number | string | null,
+    related_claims_number?: string | number | null,
+    representation_order_date?: string | number | null,
+    schedule_reference_number?: string | number | null,
+    scheme_id?: string | number | null,
+    session_type?: number | string | null,
+    solicitor_type?: number | string | null,
+    standard_fee_category?: number | string | null,
+    surgery_clients_resulting_in_a_legal_help_matter_opened?: number | string | null,
+    surgery_clients?: number | string | null,
+    surgery_date?: string | number | null,
+    transfer_date?: string | number | null,
+    type_of_advice?: number | string | null,
+    type_of_service?: string | number | null,
+    ucn?: string | number | null,
+    ufn?: string | number | null,
+    undesignated_area_court?: boolean | null,
+    updated_at?: string | number | null,
+    user_type?: number | string | null,
+    youth_court?: boolean | null
+  } | null,
+  rate_table_assignment?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    rate_table_id?: number | string | null,
+    rate_table_category_id?: number | string | null,
+    rate_table_name?: string | number | null,
+    rate_table_category_name?: string | number | null,
+    assignable_id?: number | string | null,
+    assignable_type?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  attorney_allocation?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    account_id?: number | string | null,
+    resource_id?: number | string | null,
+    resource_type?: string | number | null,
+    originating_attorney_allocation?: number | string | null,
+    responsible_attorney_allocation?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  account_balances?: {
+    id?: number | string | null,
+    balance?: number | string | null,
+    type?: string | number | null,
+    name?: string | number | null,
+    currency_id?: number | string | null
+  }[] | null,
+  custom_field_values?: {
+    id?: string | number | null,
+    etag?: string | number | null,
+    field_name?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    field_type?: string | null,
+    field_required?: boolean | null,
+    field_displayed?: boolean | null,
+    field_display_order?: number | string | null,
+    value?: string | number | null,
+    soft_deleted?: boolean | null,
+    custom_field?: {
+      id?: number | string | null,
+      etag?: string | number | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      name?: string | number | null,
+      parent_type?: string | null,
+      field_type?: string | null,
+      displayed?: boolean | null,
+      deleted?: boolean | null,
+      required?: boolean | null,
+      display_order?: number | string | null,
+      permission_level?: string | null,
+      picklist_options?: {
+        id?: number | string | null,
+        etag?: string | number | null,
+        created_at?: string | number | null,
+        updated_at?: string | number | null,
+        option?: string | number | null,
+        deleted_at?: string | number | null
+      }[] | null
+    } | null,
+    picklist_option?: {
+      id?: number | string | null,
+      etag?: string | number | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      option?: string | number | null,
+      deleted_at?: string | number | null
+    } | null,
+    matter?: {
+      id?: number | string | null,
+      display_number?: string | number | null
+    } | null,
+    contact?: {
+      id?: number | string | null,
+      etag?: string | number | null,
+      name?: string | number | null,
+      first_name?: string | number | null,
+      middle_name?: string | number | null,
+      last_name?: string | number | null,
+      date_of_birth?: string | number | null,
+      type?: string | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      prefix?: string | number | null,
+      title?: string | number | null,
+      initials?: string | number | null,
+      clio_connect_email?: string | number | null,
+      locked_clio_connect_email?: boolean | null,
+      client_connect_user_id?: number | string | null,
+      primary_email_address?: string | number | null,
+      secondary_email_address?: string | number | null,
+      primary_phone_number?: string | number | null,
+      secondary_phone_number?: string | number | null,
+      ledes_client_id?: string | number | null,
+      has_clio_for_clients_permission?: boolean | null,
+      is_client?: boolean | null,
+      is_clio_for_client_user?: boolean | null,
+      is_co_counsel?: boolean | null,
+      is_bill_recipient?: boolean | null,
+      sales_tax_number?: string | number | null,
+      currency?: {
+      } | null,
+      require_utbms_codes?: boolean | null
+    } | null
+  }[] | null,
+  custom_field_set_associations?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    display_order?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  matter_bill_recipients?: {
+    created_at?: string | number | null,
+    etag?: string | number | null,
+    id?: number | string | null,
+    updated_at?: string | number | null,
+    recipient?: {
+      id?: number | string | null,
+      etag?: string | number | null,
+      name?: string | number | null,
+      first_name?: string | number | null,
+      middle_name?: string | number | null,
+      last_name?: string | number | null,
+      date_of_birth?: string | number | null,
+      type?: string | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      prefix?: string | number | null,
+      title?: string | number | null,
+      initials?: string | number | null,
+      clio_connect_email?: string | number | null,
+      locked_clio_connect_email?: boolean | null,
+      client_connect_user_id?: number | string | null,
+      primary_email_address?: string | number | null,
+      secondary_email_address?: string | number | null,
+      primary_phone_number?: string | number | null,
+      secondary_phone_number?: string | number | null,
+      ledes_client_id?: string | number | null,
+      has_clio_for_clients_permission?: boolean | null,
+      is_client?: boolean | null,
+      is_clio_for_client_user?: boolean | null,
+      is_co_counsel?: boolean | null,
+      is_bill_recipient?: boolean | null,
+      sales_tax_number?: string | number | null,
+      currency?: {
+      } | null,
+      require_utbms_codes?: boolean | null
+    } | null
+  }[] | null,
+  relationships?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    description?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  task_template_list_instances?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  notification_event_subscribers?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    user_id?: number | string | null,
+    name?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  kyc_field_values?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    field_name?: string | number | null,
+    field_label?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    field_type?: string | null,
+    field_value?: string | number | null,
+    field_possible_values?: (string | number)[] | null,
+    group?: string | number | null
+  }[] | null,
+  split_invoice_payers?: {
+    id?: number | string | null,
+    contact_id?: number | string | null,
+    matter_id?: number | string | null,
+    send_to_bill_recipients?: boolean | null,
+    split_portion?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  user_allocations?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    user_id?: number | string | null,
+    role?: string | null,
+    allocation?: number | string | null,
+    use_firm_settings?: boolean | null,
+    principal?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`matters.delete`
+
+Delete a single Matter. Removes the record with this `id` from Clio.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clio.api.matters.delete({ id: 148497 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The unique identifier for the Matter. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clio accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`matters.get`
+
+Return the data for a single Matter. Returns what Clio holds for it. Clio returns only `id` and `etag` unless `fields` names more: id, etag, number, display_number, custom_number, currency, description, status, location, client_reference, client_id, billable, require_utbms_codes, maildrop_address, billing_method, open_date, close_date, pending_date, created_at, updated_at, shared, has_tasks, last_activity_date, matter_stage_updated_at, client, contingency_fee, custom_rate, evergreen_retainer, folder, group, matter_budget, matter_stage, originating_attorney, practice_area, responsible_attorney, responsible_staff, statute_of_limitations, user, legal_aid_uk_matter, rate_table_assignment....
+
+**Risk:** `read`
+
+```ts
+await corsair.clio.api.matters.get({ id: 148497, fields: 'id,number,display_number,custom_number' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_field_ids` | `number[]` | No | Filter Matter's custom_field_values to only include values for the given custom field unique identifiers. |
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `id` | `number` | Yes | The unique identifier for the Matter. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  number?: number | string | null,
+  display_number?: string | number | null,
+  custom_number?: string | number | null,
+  currency?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    code?: string | number | null,
+    sign?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  description?: string | number | null,
+  status?: string | null,
+  location?: string | number | null,
+  client_reference?: string | number | null,
+  client_id?: number | string | null,
+  billable?: boolean | null,
+  require_utbms_codes?: boolean | null,
+  maildrop_address?: string | number | null,
+  billing_method?: string | null,
+  open_date?: string | number | null,
+  close_date?: string | number | null,
+  pending_date?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  shared?: boolean | null,
+  has_tasks?: boolean | null,
+  last_activity_date?: string | number | null,
+  matter_stage_updated_at?: string | number | null,
+  client?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    first_name?: string | number | null,
+    middle_name?: string | number | null,
+    last_name?: string | number | null,
+    date_of_birth?: string | number | null,
+    type?: string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    prefix?: string | number | null,
+    title?: string | number | null,
+    initials?: string | number | null,
+    clio_connect_email?: string | number | null,
+    locked_clio_connect_email?: boolean | null,
+    client_connect_user_id?: number | string | null,
+    primary_email_address?: string | number | null,
+    secondary_email_address?: string | number | null,
+    primary_phone_number?: string | number | null,
+    secondary_phone_number?: string | number | null,
+    ledes_client_id?: string | number | null,
+    has_clio_for_clients_permission?: boolean | null,
+    is_client?: boolean | null,
+    is_clio_for_client_user?: boolean | null,
+    is_co_counsel?: boolean | null,
+    is_bill_recipient?: boolean | null,
+    sales_tax_number?: string | number | null,
+    currency?: {
+    } | null,
+    require_utbms_codes?: boolean | null
+  } | null,
+  contingency_fee?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    show_contingency_award?: boolean | null
+  } | null,
+  custom_rate?: {
+    type?: string | null,
+    on_invoice?: boolean | null,
+    rates?: {
+      id?: number | string | null,
+      etag?: string | number | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      rate?: number | string | null,
+      award?: number | string | null,
+      note?: string | number | null,
+      date?: string | number | null,
+      user?: {
+        enabled?: boolean | null,
+        etag?: string | number | null,
+        id?: number | string | null,
+        name?: string | number | null
+      } | null,
+      group?: {
+        etag?: string | number | null,
+        id?: number | string | null,
+        name?: string | number | null
+      } | null,
+      activity_description?: {
+        id?: number | string | null,
+        etag?: string | number | null,
+        name?: string | number | null
+      } | null
+    }[] | null
+  } | null,
+  evergreen_retainer?: {
+    id?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    etag?: string | number | null,
+    minimum_threshold?: number | string | null
+  } | null,
+  folder?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    deleted_at?: string | number | null,
+    type?: string | null,
+    locked?: boolean | null,
+    name?: string | number | null,
+    root?: boolean | null
+  } | null,
+  group?: {
+    archived?: boolean | null,
+    client_connect_user?: boolean | null,
+    created_at?: string | number | null,
+    description?: string | number | null,
+    etag?: string | number | null,
+    id?: number | string | null,
+    last_edited_at?: string | number | null,
+    name?: string | number | null,
+    type?: string | null,
+    updated_at?: string | number | null
+  } | null,
+  matter_budget?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    budget?: number | string | null,
+    include_expenses?: boolean | null,
+    notification_threshold?: number | string | null,
+    notify_users?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  matter_stage?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    practice_area_id?: string | number | null,
+    name?: string | number | null,
+    order?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  originating_attorney?: {
+    account_owner?: boolean | null,
+    clio_connect?: boolean | null,
+    court_rules_default_attendee?: boolean | null,
+    created_at?: string | number | null,
+    default_calendar_id?: number | string | null,
+    email?: string | number | null,
+    enabled?: boolean | null,
+    etag?: string | number | null,
+    first_name?: string | number | null,
+    id?: number | string | null,
+    initials?: string | number | null,
+    last_name?: string | number | null,
+    name?: string | number | null,
+    phone_number?: string | number | null,
+    rate?: number | string | null,
+    roles?: (string | number)[] | null,
+    subscription_type?: string | null,
+    time_zone?: string | number | null,
+    updated_at?: string | number | null,
+    locale?: string | number | null
+  } | null,
+  practice_area?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    name?: string | number | null,
+    category?: string | null,
+    code?: string | number | null
+  } | null,
+  responsible_attorney?: {
+    account_owner?: boolean | null,
+    clio_connect?: boolean | null,
+    court_rules_default_attendee?: boolean | null,
+    created_at?: string | number | null,
+    default_calendar_id?: number | string | null,
+    email?: string | number | null,
+    enabled?: boolean | null,
+    etag?: string | number | null,
+    first_name?: string | number | null,
+    id?: number | string | null,
+    initials?: string | number | null,
+    last_name?: string | number | null,
+    name?: string | number | null,
+    phone_number?: string | number | null,
+    rate?: number | string | null,
+    roles?: (string | number)[] | null,
+    subscription_type?: string | null,
+    time_zone?: string | number | null,
+    updated_at?: string | number | null,
+    locale?: string | number | null
+  } | null,
+  responsible_staff?: {
+    account_owner?: boolean | null,
+    clio_connect?: boolean | null,
+    court_rules_default_attendee?: boolean | null,
+    created_at?: string | number | null,
+    default_calendar_id?: number | string | null,
+    email?: string | number | null,
+    enabled?: boolean | null,
+    etag?: string | number | null,
+    first_name?: string | number | null,
+    id?: number | string | null,
+    initials?: string | number | null,
+    last_name?: string | number | null,
+    name?: string | number | null,
+    phone_number?: string | number | null,
+    rate?: number | string | null,
+    roles?: (string | number)[] | null,
+    subscription_type?: string | null,
+    time_zone?: string | number | null,
+    updated_at?: string | number | null,
+    locale?: string | number | null
+  } | null,
+  statute_of_limitations?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    status?: string | null,
+    description?: string | number | null,
+    description_text_type?: string | null,
+    priority?: string | null,
+    due_at?: string | number | null,
+    permission?: string | number | null,
+    completed_at?: string | number | null,
+    notify_completion?: boolean | null,
+    statute_of_limitations?: boolean | null,
+    time_estimated?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    assigned_group_id?: number | string | null,
+    time_entries_count?: number | string | null
+  } | null,
+  user?: {
+    account_owner?: boolean | null,
+    clio_connect?: boolean | null,
+    court_rules_default_attendee?: boolean | null,
+    created_at?: string | number | null,
+    default_calendar_id?: number | string | null,
+    email?: string | number | null,
+    enabled?: boolean | null,
+    etag?: string | number | null,
+    first_name?: string | number | null,
+    id?: number | string | null,
+    initials?: string | number | null,
+    last_name?: string | number | null,
+    name?: string | number | null,
+    phone_number?: string | number | null,
+    rate?: number | string | null,
+    roles?: (string | number)[] | null,
+    subscription_type?: string | null,
+    time_zone?: string | number | null,
+    updated_at?: string | number | null,
+    locale?: string | number | null
+  } | null,
+  legal_aid_uk_matter?: {
+    access_point?: string | number | null,
+    laa_office_number?: string | number | null,
+    ait_hearing_centre?: number | string | null,
+    attended_several_hearings_acting_for_multiple_clients?: boolean | null,
+    bill_ho_ucn?: string | number | null,
+    bill_number_of_attendances?: number | string | null,
+    bill_outcome_for_the_client_code?: number | string | null,
+    bill_stage_reached_code?: number | string | null,
+    case_reference?: string | number | null,
+    case_start_date?: string | number | null,
+    category?: number | string | null,
+    category_as_string?: string | number | null,
+    certificate_effective_date?: string | number | null,
+    certificate_expiration_date?: string | number | null,
+    certificate_number?: string | number | null,
+    certificate_scope?: string | number | null,
+    certification_type?: number | string | null,
+    change_of_solicitor?: boolean | null,
+    client_equal_opportunity_monitoring?: string | number | null,
+    client_type?: number | string | null,
+    clr_start_date?: string | number | null,
+    clr_total_profit_costs?: string | number | null,
+    cost_limit?: string | number | null,
+    counsel?: number | string | null,
+    court?: number | string | null,
+    court_id?: number | string | null,
+    court_id_code?: string | number | null,
+    created_at?: string | number | null,
+    delivery_location?: string | number | null,
+    dscc_number?: string | number | null,
+    duty_solicitor?: boolean | null,
+    etag?: string | number | null,
+    exceptional_case_funding_reference?: string | number | null,
+    expense_limit?: string | number | null,
+    fee_scheme?: number | string | null,
+    first_conducting_solicitor?: boolean | null,
+    id?: number | string | null,
+    irc_surgery?: string | number | null,
+    legacy_case?: string | number | null,
+    legal_representation_number?: string | number | null,
+    lh_total_disbursements?: string | number | null,
+    lh_start_date?: string | number | null,
+    lh_total_profit_costs?: string | number | null,
+    linked_matter_id?: number | string | null,
+    local_authority_number?: string | number | null,
+    maat_id?: string | number | null,
+    matter_type?: number | string | null,
+    matter_type_code?: string | number | null,
+    matter_type_1?: number | string | null,
+    matter_type_1_code?: string | number | null,
+    matter_type_1_title?: string | number | null,
+    matter_type_2?: number | string | null,
+    matter_type_2_code?: string | number | null,
+    matter_type_2_title?: string | number | null,
+    matter_types_combined?: string | number | null,
+    number_of_clients_seen_at_surgery?: number | string | null,
+    number_of_clients?: number | string | null,
+    party?: number | string | null,
+    police_station?: string | number | null,
+    post_transfer_clients_represented?: number | string | null,
+    postal_application_accepted?: string | number | null,
+    prior_authority_reference?: string | number | null,
+    prison_id?: number | string | null,
+    prison_law_prior_approval_number?: string | number | null,
+    procurement_area?: string | number | null,
+    region?: number | string | null,
+    related_claims_number?: string | number | null,
+    representation_order_date?: string | number | null,
+    schedule_reference_number?: string | number | null,
+    scheme_id?: string | number | null,
+    session_type?: number | string | null,
+    solicitor_type?: number | string | null,
+    standard_fee_category?: number | string | null,
+    surgery_clients_resulting_in_a_legal_help_matter_opened?: number | string | null,
+    surgery_clients?: number | string | null,
+    surgery_date?: string | number | null,
+    transfer_date?: string | number | null,
+    type_of_advice?: number | string | null,
+    type_of_service?: string | number | null,
+    ucn?: string | number | null,
+    ufn?: string | number | null,
+    undesignated_area_court?: boolean | null,
+    updated_at?: string | number | null,
+    user_type?: number | string | null,
+    youth_court?: boolean | null
+  } | null,
+  rate_table_assignment?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    rate_table_id?: number | string | null,
+    rate_table_category_id?: number | string | null,
+    rate_table_name?: string | number | null,
+    rate_table_category_name?: string | number | null,
+    assignable_id?: number | string | null,
+    assignable_type?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  attorney_allocation?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    account_id?: number | string | null,
+    resource_id?: number | string | null,
+    resource_type?: string | number | null,
+    originating_attorney_allocation?: number | string | null,
+    responsible_attorney_allocation?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  account_balances?: {
+    id?: number | string | null,
+    balance?: number | string | null,
+    type?: string | number | null,
+    name?: string | number | null,
+    currency_id?: number | string | null
+  }[] | null,
+  custom_field_values?: {
+    id?: string | number | null,
+    etag?: string | number | null,
+    field_name?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    field_type?: string | null,
+    field_required?: boolean | null,
+    field_displayed?: boolean | null,
+    field_display_order?: number | string | null,
+    value?: string | number | null,
+    soft_deleted?: boolean | null,
+    custom_field?: {
+      id?: number | string | null,
+      etag?: string | number | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      name?: string | number | null,
+      parent_type?: string | null,
+      field_type?: string | null,
+      displayed?: boolean | null,
+      deleted?: boolean | null,
+      required?: boolean | null,
+      display_order?: number | string | null,
+      permission_level?: string | null,
+      picklist_options?: {
+        id?: number | string | null,
+        etag?: string | number | null,
+        created_at?: string | number | null,
+        updated_at?: string | number | null,
+        option?: string | number | null,
+        deleted_at?: string | number | null
+      }[] | null
+    } | null,
+    picklist_option?: {
+      id?: number | string | null,
+      etag?: string | number | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      option?: string | number | null,
+      deleted_at?: string | number | null
+    } | null,
+    matter?: {
+      id?: number | string | null,
+      display_number?: string | number | null
+    } | null,
+    contact?: {
+      id?: number | string | null,
+      etag?: string | number | null,
+      name?: string | number | null,
+      first_name?: string | number | null,
+      middle_name?: string | number | null,
+      last_name?: string | number | null,
+      date_of_birth?: string | number | null,
+      type?: string | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      prefix?: string | number | null,
+      title?: string | number | null,
+      initials?: string | number | null,
+      clio_connect_email?: string | number | null,
+      locked_clio_connect_email?: boolean | null,
+      client_connect_user_id?: number | string | null,
+      primary_email_address?: string | number | null,
+      secondary_email_address?: string | number | null,
+      primary_phone_number?: string | number | null,
+      secondary_phone_number?: string | number | null,
+      ledes_client_id?: string | number | null,
+      has_clio_for_clients_permission?: boolean | null,
+      is_client?: boolean | null,
+      is_clio_for_client_user?: boolean | null,
+      is_co_counsel?: boolean | null,
+      is_bill_recipient?: boolean | null,
+      sales_tax_number?: string | number | null,
+      currency?: {
+      } | null,
+      require_utbms_codes?: boolean | null
+    } | null
+  }[] | null,
+  custom_field_set_associations?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    display_order?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  matter_bill_recipients?: {
+    created_at?: string | number | null,
+    etag?: string | number | null,
+    id?: number | string | null,
+    updated_at?: string | number | null,
+    recipient?: {
+      id?: number | string | null,
+      etag?: string | number | null,
+      name?: string | number | null,
+      first_name?: string | number | null,
+      middle_name?: string | number | null,
+      last_name?: string | number | null,
+      date_of_birth?: string | number | null,
+      type?: string | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      prefix?: string | number | null,
+      title?: string | number | null,
+      initials?: string | number | null,
+      clio_connect_email?: string | number | null,
+      locked_clio_connect_email?: boolean | null,
+      client_connect_user_id?: number | string | null,
+      primary_email_address?: string | number | null,
+      secondary_email_address?: string | number | null,
+      primary_phone_number?: string | number | null,
+      secondary_phone_number?: string | number | null,
+      ledes_client_id?: string | number | null,
+      has_clio_for_clients_permission?: boolean | null,
+      is_client?: boolean | null,
+      is_clio_for_client_user?: boolean | null,
+      is_co_counsel?: boolean | null,
+      is_bill_recipient?: boolean | null,
+      sales_tax_number?: string | number | null,
+      currency?: {
+      } | null,
+      require_utbms_codes?: boolean | null
+    } | null
+  }[] | null,
+  relationships?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    description?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  task_template_list_instances?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  notification_event_subscribers?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    user_id?: number | string | null,
+    name?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  kyc_field_values?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    field_name?: string | number | null,
+    field_label?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    field_type?: string | null,
+    field_value?: string | number | null,
+    field_possible_values?: (string | number)[] | null,
+    group?: string | number | null
+  }[] | null,
+  split_invoice_payers?: {
+    id?: number | string | null,
+    contact_id?: number | string | null,
+    matter_id?: number | string | null,
+    send_to_bill_recipients?: boolean | null,
+    split_portion?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  user_allocations?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    user_id?: number | string | null,
+    role?: string | null,
+    allocation?: number | string | null,
+    use_firm_settings?: boolean | null,
+    principal?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`matters.list`
+
+Return the data for all Matters. Returns what Clio holds for it. Clio returns only `id` and `etag` unless `fields` names more: id, etag, number, display_number, custom_number, currency, description, status, location, client_reference, client_id, billable, require_utbms_codes, maildrop_address, billing_method, open_date, close_date, pending_date, created_at, updated_at, shared, has_tasks, last_activity_date, matter_stage_updated_at, client, contingency_fee, custom_rate, evergreen_retainer, folder, group, matter_budget, matter_stage, originating_attorney, practice_area, responsible_attorney, responsible_staff, statute_of_limitations, user, legal_aid_uk_matter, rate_table_assignment....
+
+**Risk:** `read`
+
+```ts
+await corsair.clio.api.matters.list({ fields: 'id,number,display_number,custom_number' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billable` | `boolean` | No | Filter Matter records to those which are billable. |
+| `client_id` | `number` | No | The unique identifier for a single Contact. The keyword `null` is not valid for this field. The list will be filtered to include only the Matter records with the matching property. |
+| `close_date` | `string[]` | No | Filter Matter records by the close date. The date should be provided in the format YYYY-MM-DD. e.g. `?close_date==2020-01-01`, `?close_date=<=2021-12-31` You can provide more than one value to narrow the results of this filter. You can do so by passing several individual values and appending `[]` to the parameter name. e.g. `?close_date[]=>=2020-01-01&close_date[]=<=2021-12-31` Note that, when providing multiple values for this filter, only Matter records that meet *all* filter conditions will be returned. |
+| `created_since` | `string` | No | Filter Matter records to those having the `created_at` field after a specific time. (Expects an ISO-8601 timestamp). |
+| `currency_id` | `number` | No | Filter Matter records to those of a specific currency. |
+| `custom_field_ids` | `number[]` | No | Filter Matter's custom_field_values to only include values for the given custom field unique identifiers. |
+| `custom_field_values` | `object[]` | No | Custom field filters, sent as `custom_field_values[<id>]=<op><value>` (`{ id: 105, op: ">=", value: 105.4 }`). |
+| `evergreen_retainer_filter` | `boolean` | No | Filter Matter records by whether evergreen trust auto-generation is enabled. |
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `grant_id` | `number` | No | The unique identifier for a single Grant. Use the keyword `null` to match those without a Matter. The list will be filtered to include only the Matter records with the matching property. |
+| `group_id` | `number` | No | The unique identifier for a single Group. The keyword `null` is not valid for this field. The list will be filtered to include only the Matter records with the matching property. |
+| `ids` | `number[]` | No | Filter Matter records to those having the specified unique identifiers. |
+| `limit` | `number` | No | A limit on the number of Matter records to be returned. Limit can range between 1 and 200. Default: `200`. |
+| `notification_event_subscriber_user_id` | `number` | No | The unique identifier for a single NotificationEventSubscriber. Use the keyword `null` to match those without a Matter. The list will be filtered to include only the Matter records with the matching property. |
+| `open_date` | `string[]` | No | Filter Matter records by the open date. The date should be provided in the format YYYY-MM-DD. e.g. `?open_date==2020-01-01`, `?open_date=<=2021-12-31` You can provide more than one value to narrow the results of this filter. You can do so by passing several individual values and appending `[]` to the parameter name. e.g. `?open_date[]=>=2020-01-01&open_date[]=<=2021-12-31` Note that, when providing multiple values for this filter, only Matter records that meet *all* filter conditions will be returned. |
+| `order` | `display_number(asc) \| display_number(desc) \| custom_number(asc) \| custom_number(desc) \| id(asc) \| id(desc) \| client.name(asc) \| client.name(desc) \| clients(asc) \| clients(desc) \| open_date(asc) \| open_date(desc) \| practice_area.name(asc) \| practice_area.name(desc) \| matter_stage.name(asc) \| matter_stage.name(desc) \| responsible_attorney.name(asc) \| responsible_attorney.name(desc) \| close_date(asc) \| close_date(desc) \| pending_date(asc) \| pending_date(desc) \| updated_at(asc) \| updated_at(desc) \| created_at(asc) \| created_at(desc) \| statute_of_limitations.due_at(asc) \| statute_of_limitations.due_at(desc) \| originating_attorney.name(asc) \| originating_attorney.name(desc) \| grants(asc) \| grants(desc) \| matter_stage_updated_at(asc) \| matter_stage_updated_at(desc)` | No | Orders the Matter records by the given field. Default: `id(asc)`. |
+| `originating_attorney_id` | `number` | No | The unique identifier for a single User. Use the keyword `null` to match those without a Matter. The list will be filtered to include only the Matter records with the matching property. |
+| `page_token` | `string` | No | A token specifying which page to return. |
+| `pending_date` | `string[]` | No | Filter Matter records by the pending date. The date should be provided in the format YYYY-MM-DD. e.g. `?pending_date==2020-01-01`, `?pending_date=<=2021-12-31` You can provide more than one value to narrow the results of this filter. You can do so by passing several individual values and appending `[]` to the parameter name. e.g. `?pending_date[]=>=2020-01-01&pending_date[]=<=2021-12-31` Note that, when providing multiple values for this filter, only Matter records that meet *all* filter conditions will be returned. |
+| `practice_area_id` | `number` | No | The unique identifier for a single PracticeArea. The keyword `null` is not valid for this field. The list will be filtered to include only the Matter records with the matching property. |
+| `query` | `string` | No | Wildcard search for `display_number`, `number` or `description` matching a given string, as well as the `first_name`, `last_name` or `name` of the associated client. |
+| `responsible_attorney_id` | `number` | No | The unique identifier for a single User. Use the keyword `null` to match those without a Matter. The list will be filtered to include only the Matter records with the matching property. |
+| `responsible_staff_id` | `number` | No | The unique identifier for a single User. Use the keyword `null` to match those without a Matter. The list will be filtered to include only the Matter records with the matching property. |
+| `status` | `open \| closed \| pending` | No | Filter Matter records to those with a given status. It accepts comma-separated statuses, e.g. `open,pending`. |
+| `subscriber_user_id` | `number` | No | The unique identifier for a single NotificationEventSubscriber. Use the keyword `null` to match those without a Matter. The list will be filtered to include only the Matter records with the matching property. |
+| `updated_since` | `string` | No | Filter Matter records to those having the `updated_at` field after a specific time. (Expects an ISO-8601 timestamp). |
+
+<AccordionGroup>
+<Accordion title="custom_field_values full type">
+
+```text
+{
+  id: number,
+  op?: = | < |> | <= |>=,
+  value: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Matter List Response |
+| `meta` | `object \| null` | No | Paging: follow `paging.next` (or pass its `page_token`) for the next page. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  number?: number | string | null,
+  display_number?: string | number | null,
+  custom_number?: string | number | null,
+  currency?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    code?: string | number | null,
+    sign?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  description?: string | number | null,
+  status?: string | null,
+  location?: string | number | null,
+  client_reference?: string | number | null,
+  client_id?: number | string | null,
+  billable?: boolean | null,
+  require_utbms_codes?: boolean | null,
+  maildrop_address?: string | number | null,
+  billing_method?: string | null,
+  open_date?: string | number | null,
+  close_date?: string | number | null,
+  pending_date?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  shared?: boolean | null,
+  has_tasks?: boolean | null,
+  last_activity_date?: string | number | null,
+  matter_stage_updated_at?: string | number | null,
+  client?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    first_name?: string | number | null,
+    middle_name?: string | number | null,
+    last_name?: string | number | null,
+    date_of_birth?: string | number | null,
+    type?: string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    prefix?: string | number | null,
+    title?: string | number | null,
+    initials?: string | number | null,
+    clio_connect_email?: string | number | null,
+    locked_clio_connect_email?: boolean | null,
+    client_connect_user_id?: number | string | null,
+    primary_email_address?: string | number | null,
+    secondary_email_address?: string | number | null,
+    primary_phone_number?: string | number | null,
+    secondary_phone_number?: string | number | null,
+    ledes_client_id?: string | number | null,
+    has_clio_for_clients_permission?: boolean | null,
+    is_client?: boolean | null,
+    is_clio_for_client_user?: boolean | null,
+    is_co_counsel?: boolean | null,
+    is_bill_recipient?: boolean | null,
+    sales_tax_number?: string | number | null,
+    currency?: {
+    } | null,
+    require_utbms_codes?: boolean | null
+  } | null,
+  contingency_fee?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    show_contingency_award?: boolean | null
+  } | null,
+  custom_rate?: {
+    type?: string | null,
+    on_invoice?: boolean | null,
+    rates?: {
+      id?: number | string | null,
+      etag?: string | number | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      rate?: number | string | null,
+      award?: number | string | null,
+      note?: string | number | null,
+      date?: string | number | null,
+      user?: {
+        enabled?: boolean | null,
+        etag?: string | number | null,
+        id?: number | string | null,
+        name?: string | number | null
+      } | null,
+      group?: {
+        etag?: string | number | null,
+        id?: number | string | null,
+        name?: string | number | null
+      } | null,
+      activity_description?: {
+        id?: number | string | null,
+        etag?: string | number | null,
+        name?: string | number | null
+      } | null
+    }[] | null
+  } | null,
+  evergreen_retainer?: {
+    id?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    etag?: string | number | null,
+    minimum_threshold?: number | string | null
+  } | null,
+  folder?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    deleted_at?: string | number | null,
+    type?: string | null,
+    locked?: boolean | null,
+    name?: string | number | null,
+    root?: boolean | null
+  } | null,
+  group?: {
+    archived?: boolean | null,
+    client_connect_user?: boolean | null,
+    created_at?: string | number | null,
+    description?: string | number | null,
+    etag?: string | number | null,
+    id?: number | string | null,
+    last_edited_at?: string | number | null,
+    name?: string | number | null,
+    type?: string | null,
+    updated_at?: string | number | null
+  } | null,
+  matter_budget?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    budget?: number | string | null,
+    include_expenses?: boolean | null,
+    notification_threshold?: number | string | null,
+    notify_users?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  matter_stage?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    practice_area_id?: string | number | null,
+    name?: string | number | null,
+    order?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  originating_attorney?: {
+    account_owner?: boolean | null,
+    clio_connect?: boolean | null,
+    court_rules_default_attendee?: boolean | null,
+    created_at?: string | number | null,
+    default_calendar_id?: number | string | null,
+    email?: string | number | null,
+    enabled?: boolean | null,
+    etag?: string | number | null,
+    first_name?: string | number | null,
+    id?: number | string | null,
+    initials?: string | number | null,
+    last_name?: string | number | null,
+    name?: string | number | null,
+    phone_number?: string | number | null,
+    rate?: number | string | null,
+    roles?: (string | number)[] | null,
+    subscription_type?: string | null,
+    time_zone?: string | number | null,
+    updated_at?: string | number | null,
+    locale?: string | number | null
+  } | null,
+  practice_area?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    name?: string | number | null,
+    category?: string | null,
+    code?: string | number | null
+  } | null,
+  responsible_attorney?: {
+    account_owner?: boolean | null,
+    clio_connect?: boolean | null,
+    court_rules_default_attendee?: boolean | null,
+    created_at?: string | number | null,
+    default_calendar_id?: number | string | null,
+    email?: string | number | null,
+    enabled?: boolean | null,
+    etag?: string | number | null,
+    first_name?: string | number | null,
+    id?: number | string | null,
+    initials?: string | number | null,
+    last_name?: string | number | null,
+    name?: string | number | null,
+    phone_number?: string | number | null,
+    rate?: number | string | null,
+    roles?: (string | number)[] | null,
+    subscription_type?: string | null,
+    time_zone?: string | number | null,
+    updated_at?: string | number | null,
+    locale?: string | number | null
+  } | null,
+  responsible_staff?: {
+    account_owner?: boolean | null,
+    clio_connect?: boolean | null,
+    court_rules_default_attendee?: boolean | null,
+    created_at?: string | number | null,
+    default_calendar_id?: number | string | null,
+    email?: string | number | null,
+    enabled?: boolean | null,
+    etag?: string | number | null,
+    first_name?: string | number | null,
+    id?: number | string | null,
+    initials?: string | number | null,
+    last_name?: string | number | null,
+    name?: string | number | null,
+    phone_number?: string | number | null,
+    rate?: number | string | null,
+    roles?: (string | number)[] | null,
+    subscription_type?: string | null,
+    time_zone?: string | number | null,
+    updated_at?: string | number | null,
+    locale?: string | number | null
+  } | null,
+  statute_of_limitations?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    status?: string | null,
+    description?: string | number | null,
+    description_text_type?: string | null,
+    priority?: string | null,
+    due_at?: string | number | null,
+    permission?: string | number | null,
+    completed_at?: string | number | null,
+    notify_completion?: boolean | null,
+    statute_of_limitations?: boolean | null,
+    time_estimated?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    assigned_group_id?: number | string | null,
+    time_entries_count?: number | string | null
+  } | null,
+  user?: {
+    account_owner?: boolean | null,
+    clio_connect?: boolean | null,
+    court_rules_default_attendee?: boolean | null,
+    created_at?: string | number | null,
+    default_calendar_id?: number | string | null,
+    email?: string | number | null,
+    enabled?: boolean | null,
+    etag?: string | number | null,
+    first_name?: string | number | null,
+    id?: number | string | null,
+    initials?: string | number | null,
+    last_name?: string | number | null,
+    name?: string | number | null,
+    phone_number?: string | number | null,
+    rate?: number | string | null,
+    roles?: (string | number)[] | null,
+    subscription_type?: string | null,
+    time_zone?: string | number | null,
+    updated_at?: string | number | null,
+    locale?: string | number | null
+  } | null,
+  legal_aid_uk_matter?: {
+    access_point?: string | number | null,
+    laa_office_number?: string | number | null,
+    ait_hearing_centre?: number | string | null,
+    attended_several_hearings_acting_for_multiple_clients?: boolean | null,
+    bill_ho_ucn?: string | number | null,
+    bill_number_of_attendances?: number | string | null,
+    bill_outcome_for_the_client_code?: number | string | null,
+    bill_stage_reached_code?: number | string | null,
+    case_reference?: string | number | null,
+    case_start_date?: string | number | null,
+    category?: number | string | null,
+    category_as_string?: string | number | null,
+    certificate_effective_date?: string | number | null,
+    certificate_expiration_date?: string | number | null,
+    certificate_number?: string | number | null,
+    certificate_scope?: string | number | null,
+    certification_type?: number | string | null,
+    change_of_solicitor?: boolean | null,
+    client_equal_opportunity_monitoring?: string | number | null,
+    client_type?: number | string | null,
+    clr_start_date?: string | number | null,
+    clr_total_profit_costs?: string | number | null,
+    cost_limit?: string | number | null,
+    counsel?: number | string | null,
+    court?: number | string | null,
+    court_id?: number | string | null,
+    court_id_code?: string | number | null,
+    created_at?: string | number | null,
+    delivery_location?: string | number | null,
+    dscc_number?: string | number | null,
+    duty_solicitor?: boolean | null,
+    etag?: string | number | null,
+    exceptional_case_funding_reference?: string | number | null,
+    expense_limit?: string | number | null,
+    fee_scheme?: number | string | null,
+    first_conducting_solicitor?: boolean | null,
+    id?: number | string | null,
+    irc_surgery?: string | number | null,
+    legacy_case?: string | number | null,
+    legal_representation_number?: string | number | null,
+    lh_total_disbursements?: string | number | null,
+    lh_start_date?: string | number | null,
+    lh_total_profit_costs?: string | number | null,
+    linked_matter_id?: number | string | null,
+    local_authority_number?: string | number | null,
+    maat_id?: string | number | null,
+    matter_type?: number | string | null,
+    matter_type_code?: string | number | null,
+    matter_type_1?: number | string | null,
+    matter_type_1_code?: string | number | null,
+    matter_type_1_title?: string | number | null,
+    matter_type_2?: number | string | null,
+    matter_type_2_code?: string | number | null,
+    matter_type_2_title?: string | number | null,
+    matter_types_combined?: string | number | null,
+    number_of_clients_seen_at_surgery?: number | string | null,
+    number_of_clients?: number | string | null,
+    party?: number | string | null,
+    police_station?: string | number | null,
+    post_transfer_clients_represented?: number | string | null,
+    postal_application_accepted?: string | number | null,
+    prior_authority_reference?: string | number | null,
+    prison_id?: number | string | null,
+    prison_law_prior_approval_number?: string | number | null,
+    procurement_area?: string | number | null,
+    region?: number | string | null,
+    related_claims_number?: string | number | null,
+    representation_order_date?: string | number | null,
+    schedule_reference_number?: string | number | null,
+    scheme_id?: string | number | null,
+    session_type?: number | string | null,
+    solicitor_type?: number | string | null,
+    standard_fee_category?: number | string | null,
+    surgery_clients_resulting_in_a_legal_help_matter_opened?: number | string | null,
+    surgery_clients?: number | string | null,
+    surgery_date?: string | number | null,
+    transfer_date?: string | number | null,
+    type_of_advice?: number | string | null,
+    type_of_service?: string | number | null,
+    ucn?: string | number | null,
+    ufn?: string | number | null,
+    undesignated_area_court?: boolean | null,
+    updated_at?: string | number | null,
+    user_type?: number | string | null,
+    youth_court?: boolean | null
+  } | null,
+  rate_table_assignment?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    rate_table_id?: number | string | null,
+    rate_table_category_id?: number | string | null,
+    rate_table_name?: string | number | null,
+    rate_table_category_name?: string | number | null,
+    assignable_id?: number | string | null,
+    assignable_type?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  attorney_allocation?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    account_id?: number | string | null,
+    resource_id?: number | string | null,
+    resource_type?: string | number | null,
+    originating_attorney_allocation?: number | string | null,
+    responsible_attorney_allocation?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  account_balances?: {
+    id?: number | string | null,
+    balance?: number | string | null,
+    type?: string | number | null,
+    name?: string | number | null,
+    currency_id?: number | string | null
+  }[] | null,
+  custom_field_values?: {
+    id?: string | number | null,
+    etag?: string | number | null,
+    field_name?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    field_type?: string | null,
+    field_required?: boolean | null,
+    field_displayed?: boolean | null,
+    field_display_order?: number | string | null,
+    value?: string | number | null,
+    soft_deleted?: boolean | null,
+    custom_field?: {
+      id?: number | string | null,
+      etag?: string | number | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      name?: string | number | null,
+      parent_type?: string | null,
+      field_type?: string | null,
+      displayed?: boolean | null,
+      deleted?: boolean | null,
+      required?: boolean | null,
+      display_order?: number | string | null,
+      permission_level?: string | null,
+      picklist_options?: {
+        id?: number | string | null,
+        etag?: string | number | null,
+        created_at?: string | number | null,
+        updated_at?: string | number | null,
+        option?: string | number | null,
+        deleted_at?: string | number | null
+      }[] | null
+    } | null,
+    picklist_option?: {
+      id?: number | string | null,
+      etag?: string | number | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      option?: string | number | null,
+      deleted_at?: string | number | null
+    } | null,
+    matter?: {
+      id?: number | string | null,
+      display_number?: string | number | null
+    } | null,
+    contact?: {
+      id?: number | string | null,
+      etag?: string | number | null,
+      name?: string | number | null,
+      first_name?: string | number | null,
+      middle_name?: string | number | null,
+      last_name?: string | number | null,
+      date_of_birth?: string | number | null,
+      type?: string | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      prefix?: string | number | null,
+      title?: string | number | null,
+      initials?: string | number | null,
+      clio_connect_email?: string | number | null,
+      locked_clio_connect_email?: boolean | null,
+      client_connect_user_id?: number | string | null,
+      primary_email_address?: string | number | null,
+      secondary_email_address?: string | number | null,
+      primary_phone_number?: string | number | null,
+      secondary_phone_number?: string | number | null,
+      ledes_client_id?: string | number | null,
+      has_clio_for_clients_permission?: boolean | null,
+      is_client?: boolean | null,
+      is_clio_for_client_user?: boolean | null,
+      is_co_counsel?: boolean | null,
+      is_bill_recipient?: boolean | null,
+      sales_tax_number?: string | number | null,
+      currency?: {
+      } | null,
+      require_utbms_codes?: boolean | null
+    } | null
+  }[] | null,
+  custom_field_set_associations?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    display_order?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  matter_bill_recipients?: {
+    created_at?: string | number | null,
+    etag?: string | number | null,
+    id?: number | string | null,
+    updated_at?: string | number | null,
+    recipient?: {
+      id?: number | string | null,
+      etag?: string | number | null,
+      name?: string | number | null,
+      first_name?: string | number | null,
+      middle_name?: string | number | null,
+      last_name?: string | number | null,
+      date_of_birth?: string | number | null,
+      type?: string | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      prefix?: string | number | null,
+      title?: string | number | null,
+      initials?: string | number | null,
+      clio_connect_email?: string | number | null,
+      locked_clio_connect_email?: boolean | null,
+      client_connect_user_id?: number | string | null,
+      primary_email_address?: string | number | null,
+      secondary_email_address?: string | number | null,
+      primary_phone_number?: string | number | null,
+      secondary_phone_number?: string | number | null,
+      ledes_client_id?: string | number | null,
+      has_clio_for_clients_permission?: boolean | null,
+      is_client?: boolean | null,
+      is_clio_for_client_user?: boolean | null,
+      is_co_counsel?: boolean | null,
+      is_bill_recipient?: boolean | null,
+      sales_tax_number?: string | number | null,
+      currency?: {
+      } | null,
+      require_utbms_codes?: boolean | null
+    } | null
+  }[] | null,
+  relationships?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    description?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  task_template_list_instances?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  notification_event_subscribers?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    user_id?: number | string | null,
+    name?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  kyc_field_values?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    field_name?: string | number | null,
+    field_label?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    field_type?: string | null,
+    field_value?: string | number | null,
+    field_possible_values?: (string | number)[] | null,
+    group?: string | number | null
+  }[] | null,
+  split_invoice_payers?: {
+    id?: number | string | null,
+    contact_id?: number | string | null,
+    matter_id?: number | string | null,
+    send_to_bill_recipients?: boolean | null,
+    split_portion?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  user_allocations?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    user_id?: number | string | null,
+    role?: string | null,
+    allocation?: number | string | null,
+    use_firm_settings?: boolean | null,
+    principal?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  paging?: {
+    previous?: string | number | null,
+    next?: string | number | null
+  } | null,
+  records?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`matters.update`
+
+Update a single Matter. Changes only the fields given in `data`. Clio returns only `id` and `etag` unless `fields` names more: id, etag, number, display_number, custom_number, currency, description, status, location, client_reference, client_id, billable, require_utbms_codes, maildrop_address, billing_method, open_date, close_date, pending_date, created_at, updated_at, shared, has_tasks, last_activity_date, matter_stage_updated_at, client, contingency_fee, custom_rate, evergreen_retainer, folder, group, matter_budget, matter_stage, originating_attorney, practice_area, responsible_attorney, responsible_staff, statute_of_limitations, user, legal_aid_uk_matter, rate_table_assignment.... Needs approval: it can email or notify people (notification_event_subscribers, notification_method, notify_users).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clio.api.matters.update({
+	id: 148497,
+	data: { billable: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `if_match` | `string` | No | The server will update the requested resource and send back a 200 status, but only if value in the header matches the existing resource's [ETag](#section/ETags). |
+| `custom_field_ids` | `number[]` | No | Filter Matter's custom_field_values to only include values for the given custom field unique identifiers. |
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `id` | `number` | Yes | The unique identifier for the Matter. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  billable?: boolean,
+  client?: {
+    id?: number
+  },
+  client_reference?: string,
+  close_date?: string,
+  currency?: {
+  },
+  custom_field_set_associations?: {
+    id?: number,
+    display_order?: number,
+    custom_field_set?: {
+      id?: number
+    },
+    _destroy?: boolean
+  }[],
+  custom_field_values?: {
+    value?: string,
+    custom_field?: {
+      id?: number
+    },
+    id?: string,
+    _destroy?: boolean
+  }[],
+  custom_rate?: {
+    type?: FlatRate | HourlyRate | ContingencyFee,
+    rates?: {
+      user?: {
+        id?: number
+      },
+      award?: number,
+      note?: string,
+      date?: string,
+      rate?: number,
+      id?: number,
+      _destroy?: boolean,
+      activity_description?: {
+        id?: number
+      },
+      group?: {
+        id?: number
+      }
+    }[]
+  },
+  description?: string,
+  display_number?: string,
+  evergreen_retainer?: {
+    minimum_threshold?: number,
+    _destroy?: boolean,
+    recipients?: {
+      id?: number,
+      _destroy?: boolean
+    }[]
+  },
+  group?: {
+    id?: number
+  },
+  kyc_field_values?: {
+    id?: number,
+    field_name?: string,
+    field_type?: date | text | picklist,
+    field_value?: string
+  }[],
+  location?: string,
+  matter_budget?: {
+    _destroy?: boolean,
+    budget?: number,
+    include_expenses?: boolean,
+    notification_threshold?: number,
+    notify_users?: boolean
+  },
+  matter_stage?: {
+    id?: number
+  },
+  notification_event_subscribers?: {
+    user_id?: string,
+    id?: number,
+    _destroy?: boolean
+  }[],
+  open_date?: string,
+  originating_attorney?: {
+    id?: number
+  },
+  pending_date?: string,
+  practice_area?: {
+    id?: number
+  },
+  rate_table_assignment?: {
+    rate_table_id?: number,
+    rate_table_category_id?: number
+  },
+  relationships?: {
+    description?: string,
+    contact?: {
+      id?: number
+    },
+    id?: number,
+    _destroy?: boolean
+  }[],
+  require_utbms_codes?: boolean,
+  reset_matter_number?: boolean,
+  responsible_attorney?: {
+    id?: number
+  },
+  responsible_staff?: {
+    id?: number
+  },
+  split_invoice_payers?: {
+    contact_id?: number,
+    id?: number,
+    send_to_bill_recipients?: boolean,
+    split_portion?: number,
+    _destroy?: boolean
+  }[],
+  status?: open | closed | pending,
+  statute_of_limitations?: {
+    status?: pending | in_progress | in_review | complete | draft,
+    due_at?: string,
+    reminders?: {
+      duration_value?: number,
+      duration_unit?: string,
+      notification_method?: {
+        id?: number
+      },
+      id?: number,
+      _destroy?: boolean
+    }[]
+  },
+  task_template_list_instances?: {
+    task_template_list?: {
+      id?: number
+    },
+    assignee_id?: number,
+    notify_assignees?: boolean,
+    due_at?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  number?: number | string | null,
+  display_number?: string | number | null,
+  custom_number?: string | number | null,
+  currency?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    code?: string | number | null,
+    sign?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  description?: string | number | null,
+  status?: string | null,
+  location?: string | number | null,
+  client_reference?: string | number | null,
+  client_id?: number | string | null,
+  billable?: boolean | null,
+  require_utbms_codes?: boolean | null,
+  maildrop_address?: string | number | null,
+  billing_method?: string | null,
+  open_date?: string | number | null,
+  close_date?: string | number | null,
+  pending_date?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  shared?: boolean | null,
+  has_tasks?: boolean | null,
+  last_activity_date?: string | number | null,
+  matter_stage_updated_at?: string | number | null,
+  client?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    first_name?: string | number | null,
+    middle_name?: string | number | null,
+    last_name?: string | number | null,
+    date_of_birth?: string | number | null,
+    type?: string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    prefix?: string | number | null,
+    title?: string | number | null,
+    initials?: string | number | null,
+    clio_connect_email?: string | number | null,
+    locked_clio_connect_email?: boolean | null,
+    client_connect_user_id?: number | string | null,
+    primary_email_address?: string | number | null,
+    secondary_email_address?: string | number | null,
+    primary_phone_number?: string | number | null,
+    secondary_phone_number?: string | number | null,
+    ledes_client_id?: string | number | null,
+    has_clio_for_clients_permission?: boolean | null,
+    is_client?: boolean | null,
+    is_clio_for_client_user?: boolean | null,
+    is_co_counsel?: boolean | null,
+    is_bill_recipient?: boolean | null,
+    sales_tax_number?: string | number | null,
+    currency?: {
+    } | null,
+    require_utbms_codes?: boolean | null
+  } | null,
+  contingency_fee?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    show_contingency_award?: boolean | null
+  } | null,
+  custom_rate?: {
+    type?: string | null,
+    on_invoice?: boolean | null,
+    rates?: {
+      id?: number | string | null,
+      etag?: string | number | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      rate?: number | string | null,
+      award?: number | string | null,
+      note?: string | number | null,
+      date?: string | number | null,
+      user?: {
+        enabled?: boolean | null,
+        etag?: string | number | null,
+        id?: number | string | null,
+        name?: string | number | null
+      } | null,
+      group?: {
+        etag?: string | number | null,
+        id?: number | string | null,
+        name?: string | number | null
+      } | null,
+      activity_description?: {
+        id?: number | string | null,
+        etag?: string | number | null,
+        name?: string | number | null
+      } | null
+    }[] | null
+  } | null,
+  evergreen_retainer?: {
+    id?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    etag?: string | number | null,
+    minimum_threshold?: number | string | null
+  } | null,
+  folder?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    deleted_at?: string | number | null,
+    type?: string | null,
+    locked?: boolean | null,
+    name?: string | number | null,
+    root?: boolean | null
+  } | null,
+  group?: {
+    archived?: boolean | null,
+    client_connect_user?: boolean | null,
+    created_at?: string | number | null,
+    description?: string | number | null,
+    etag?: string | number | null,
+    id?: number | string | null,
+    last_edited_at?: string | number | null,
+    name?: string | number | null,
+    type?: string | null,
+    updated_at?: string | number | null
+  } | null,
+  matter_budget?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    budget?: number | string | null,
+    include_expenses?: boolean | null,
+    notification_threshold?: number | string | null,
+    notify_users?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  matter_stage?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    practice_area_id?: string | number | null,
+    name?: string | number | null,
+    order?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  originating_attorney?: {
+    account_owner?: boolean | null,
+    clio_connect?: boolean | null,
+    court_rules_default_attendee?: boolean | null,
+    created_at?: string | number | null,
+    default_calendar_id?: number | string | null,
+    email?: string | number | null,
+    enabled?: boolean | null,
+    etag?: string | number | null,
+    first_name?: string | number | null,
+    id?: number | string | null,
+    initials?: string | number | null,
+    last_name?: string | number | null,
+    name?: string | number | null,
+    phone_number?: string | number | null,
+    rate?: number | string | null,
+    roles?: (string | number)[] | null,
+    subscription_type?: string | null,
+    time_zone?: string | number | null,
+    updated_at?: string | number | null,
+    locale?: string | number | null
+  } | null,
+  practice_area?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    name?: string | number | null,
+    category?: string | null,
+    code?: string | number | null
+  } | null,
+  responsible_attorney?: {
+    account_owner?: boolean | null,
+    clio_connect?: boolean | null,
+    court_rules_default_attendee?: boolean | null,
+    created_at?: string | number | null,
+    default_calendar_id?: number | string | null,
+    email?: string | number | null,
+    enabled?: boolean | null,
+    etag?: string | number | null,
+    first_name?: string | number | null,
+    id?: number | string | null,
+    initials?: string | number | null,
+    last_name?: string | number | null,
+    name?: string | number | null,
+    phone_number?: string | number | null,
+    rate?: number | string | null,
+    roles?: (string | number)[] | null,
+    subscription_type?: string | null,
+    time_zone?: string | number | null,
+    updated_at?: string | number | null,
+    locale?: string | number | null
+  } | null,
+  responsible_staff?: {
+    account_owner?: boolean | null,
+    clio_connect?: boolean | null,
+    court_rules_default_attendee?: boolean | null,
+    created_at?: string | number | null,
+    default_calendar_id?: number | string | null,
+    email?: string | number | null,
+    enabled?: boolean | null,
+    etag?: string | number | null,
+    first_name?: string | number | null,
+    id?: number | string | null,
+    initials?: string | number | null,
+    last_name?: string | number | null,
+    name?: string | number | null,
+    phone_number?: string | number | null,
+    rate?: number | string | null,
+    roles?: (string | number)[] | null,
+    subscription_type?: string | null,
+    time_zone?: string | number | null,
+    updated_at?: string | number | null,
+    locale?: string | number | null
+  } | null,
+  statute_of_limitations?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    name?: string | number | null,
+    status?: string | null,
+    description?: string | number | null,
+    description_text_type?: string | null,
+    priority?: string | null,
+    due_at?: string | number | null,
+    permission?: string | number | null,
+    completed_at?: string | number | null,
+    notify_completion?: boolean | null,
+    statute_of_limitations?: boolean | null,
+    time_estimated?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    assigned_group_id?: number | string | null,
+    time_entries_count?: number | string | null
+  } | null,
+  user?: {
+    account_owner?: boolean | null,
+    clio_connect?: boolean | null,
+    court_rules_default_attendee?: boolean | null,
+    created_at?: string | number | null,
+    default_calendar_id?: number | string | null,
+    email?: string | number | null,
+    enabled?: boolean | null,
+    etag?: string | number | null,
+    first_name?: string | number | null,
+    id?: number | string | null,
+    initials?: string | number | null,
+    last_name?: string | number | null,
+    name?: string | number | null,
+    phone_number?: string | number | null,
+    rate?: number | string | null,
+    roles?: (string | number)[] | null,
+    subscription_type?: string | null,
+    time_zone?: string | number | null,
+    updated_at?: string | number | null,
+    locale?: string | number | null
+  } | null,
+  legal_aid_uk_matter?: {
+    access_point?: string | number | null,
+    laa_office_number?: string | number | null,
+    ait_hearing_centre?: number | string | null,
+    attended_several_hearings_acting_for_multiple_clients?: boolean | null,
+    bill_ho_ucn?: string | number | null,
+    bill_number_of_attendances?: number | string | null,
+    bill_outcome_for_the_client_code?: number | string | null,
+    bill_stage_reached_code?: number | string | null,
+    case_reference?: string | number | null,
+    case_start_date?: string | number | null,
+    category?: number | string | null,
+    category_as_string?: string | number | null,
+    certificate_effective_date?: string | number | null,
+    certificate_expiration_date?: string | number | null,
+    certificate_number?: string | number | null,
+    certificate_scope?: string | number | null,
+    certification_type?: number | string | null,
+    change_of_solicitor?: boolean | null,
+    client_equal_opportunity_monitoring?: string | number | null,
+    client_type?: number | string | null,
+    clr_start_date?: string | number | null,
+    clr_total_profit_costs?: string | number | null,
+    cost_limit?: string | number | null,
+    counsel?: number | string | null,
+    court?: number | string | null,
+    court_id?: number | string | null,
+    court_id_code?: string | number | null,
+    created_at?: string | number | null,
+    delivery_location?: string | number | null,
+    dscc_number?: string | number | null,
+    duty_solicitor?: boolean | null,
+    etag?: string | number | null,
+    exceptional_case_funding_reference?: string | number | null,
+    expense_limit?: string | number | null,
+    fee_scheme?: number | string | null,
+    first_conducting_solicitor?: boolean | null,
+    id?: number | string | null,
+    irc_surgery?: string | number | null,
+    legacy_case?: string | number | null,
+    legal_representation_number?: string | number | null,
+    lh_total_disbursements?: string | number | null,
+    lh_start_date?: string | number | null,
+    lh_total_profit_costs?: string | number | null,
+    linked_matter_id?: number | string | null,
+    local_authority_number?: string | number | null,
+    maat_id?: string | number | null,
+    matter_type?: number | string | null,
+    matter_type_code?: string | number | null,
+    matter_type_1?: number | string | null,
+    matter_type_1_code?: string | number | null,
+    matter_type_1_title?: string | number | null,
+    matter_type_2?: number | string | null,
+    matter_type_2_code?: string | number | null,
+    matter_type_2_title?: string | number | null,
+    matter_types_combined?: string | number | null,
+    number_of_clients_seen_at_surgery?: number | string | null,
+    number_of_clients?: number | string | null,
+    party?: number | string | null,
+    police_station?: string | number | null,
+    post_transfer_clients_represented?: number | string | null,
+    postal_application_accepted?: string | number | null,
+    prior_authority_reference?: string | number | null,
+    prison_id?: number | string | null,
+    prison_law_prior_approval_number?: string | number | null,
+    procurement_area?: string | number | null,
+    region?: number | string | null,
+    related_claims_number?: string | number | null,
+    representation_order_date?: string | number | null,
+    schedule_reference_number?: string | number | null,
+    scheme_id?: string | number | null,
+    session_type?: number | string | null,
+    solicitor_type?: number | string | null,
+    standard_fee_category?: number | string | null,
+    surgery_clients_resulting_in_a_legal_help_matter_opened?: number | string | null,
+    surgery_clients?: number | string | null,
+    surgery_date?: string | number | null,
+    transfer_date?: string | number | null,
+    type_of_advice?: number | string | null,
+    type_of_service?: string | number | null,
+    ucn?: string | number | null,
+    ufn?: string | number | null,
+    undesignated_area_court?: boolean | null,
+    updated_at?: string | number | null,
+    user_type?: number | string | null,
+    youth_court?: boolean | null
+  } | null,
+  rate_table_assignment?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    rate_table_id?: number | string | null,
+    rate_table_category_id?: number | string | null,
+    rate_table_name?: string | number | null,
+    rate_table_category_name?: string | number | null,
+    assignable_id?: number | string | null,
+    assignable_type?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  attorney_allocation?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    account_id?: number | string | null,
+    resource_id?: number | string | null,
+    resource_type?: string | number | null,
+    originating_attorney_allocation?: number | string | null,
+    responsible_attorney_allocation?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  account_balances?: {
+    id?: number | string | null,
+    balance?: number | string | null,
+    type?: string | number | null,
+    name?: string | number | null,
+    currency_id?: number | string | null
+  }[] | null,
+  custom_field_values?: {
+    id?: string | number | null,
+    etag?: string | number | null,
+    field_name?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    field_type?: string | null,
+    field_required?: boolean | null,
+    field_displayed?: boolean | null,
+    field_display_order?: number | string | null,
+    value?: string | number | null,
+    soft_deleted?: boolean | null,
+    custom_field?: {
+      id?: number | string | null,
+      etag?: string | number | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      name?: string | number | null,
+      parent_type?: string | null,
+      field_type?: string | null,
+      displayed?: boolean | null,
+      deleted?: boolean | null,
+      required?: boolean | null,
+      display_order?: number | string | null,
+      permission_level?: string | null,
+      picklist_options?: {
+        id?: number | string | null,
+        etag?: string | number | null,
+        created_at?: string | number | null,
+        updated_at?: string | number | null,
+        option?: string | number | null,
+        deleted_at?: string | number | null
+      }[] | null
+    } | null,
+    picklist_option?: {
+      id?: number | string | null,
+      etag?: string | number | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      option?: string | number | null,
+      deleted_at?: string | number | null
+    } | null,
+    matter?: {
+      id?: number | string | null,
+      display_number?: string | number | null
+    } | null,
+    contact?: {
+      id?: number | string | null,
+      etag?: string | number | null,
+      name?: string | number | null,
+      first_name?: string | number | null,
+      middle_name?: string | number | null,
+      last_name?: string | number | null,
+      date_of_birth?: string | number | null,
+      type?: string | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      prefix?: string | number | null,
+      title?: string | number | null,
+      initials?: string | number | null,
+      clio_connect_email?: string | number | null,
+      locked_clio_connect_email?: boolean | null,
+      client_connect_user_id?: number | string | null,
+      primary_email_address?: string | number | null,
+      secondary_email_address?: string | number | null,
+      primary_phone_number?: string | number | null,
+      secondary_phone_number?: string | number | null,
+      ledes_client_id?: string | number | null,
+      has_clio_for_clients_permission?: boolean | null,
+      is_client?: boolean | null,
+      is_clio_for_client_user?: boolean | null,
+      is_co_counsel?: boolean | null,
+      is_bill_recipient?: boolean | null,
+      sales_tax_number?: string | number | null,
+      currency?: {
+      } | null,
+      require_utbms_codes?: boolean | null
+    } | null
+  }[] | null,
+  custom_field_set_associations?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    display_order?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  matter_bill_recipients?: {
+    created_at?: string | number | null,
+    etag?: string | number | null,
+    id?: number | string | null,
+    updated_at?: string | number | null,
+    recipient?: {
+      id?: number | string | null,
+      etag?: string | number | null,
+      name?: string | number | null,
+      first_name?: string | number | null,
+      middle_name?: string | number | null,
+      last_name?: string | number | null,
+      date_of_birth?: string | number | null,
+      type?: string | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      prefix?: string | number | null,
+      title?: string | number | null,
+      initials?: string | number | null,
+      clio_connect_email?: string | number | null,
+      locked_clio_connect_email?: boolean | null,
+      client_connect_user_id?: number | string | null,
+      primary_email_address?: string | number | null,
+      secondary_email_address?: string | number | null,
+      primary_phone_number?: string | number | null,
+      secondary_phone_number?: string | number | null,
+      ledes_client_id?: string | number | null,
+      has_clio_for_clients_permission?: boolean | null,
+      is_client?: boolean | null,
+      is_clio_for_client_user?: boolean | null,
+      is_co_counsel?: boolean | null,
+      is_bill_recipient?: boolean | null,
+      sales_tax_number?: string | number | null,
+      currency?: {
+      } | null,
+      require_utbms_codes?: boolean | null
+    } | null
+  }[] | null,
+  relationships?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    description?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  task_template_list_instances?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  notification_event_subscribers?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    user_id?: number | string | null,
+    name?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  kyc_field_values?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    field_name?: string | number | null,
+    field_label?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    field_type?: string | null,
+    field_value?: string | number | null,
+    field_possible_values?: (string | number)[] | null,
+    group?: string | number | null
+  }[] | null,
+  split_invoice_payers?: {
+    id?: number | string | null,
+    contact_id?: number | string | null,
+    matter_id?: number | string | null,
+    send_to_bill_recipients?: boolean | null,
+    split_portion?: number | string | null,
+    etag?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  user_allocations?: {
+    id?: number | string | null,
+    etag?: string | number | null,
+    user_id?: number | string | null,
+    role?: string | null,
+    allocation?: number | string | null,
+    use_firm_settings?: boolean | null,
+    principal?: boolean | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
