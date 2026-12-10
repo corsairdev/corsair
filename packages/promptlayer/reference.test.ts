@@ -418,3 +418,38 @@ it('masks ENDPOINT column configurations without changing JSON cell values', asy
 		columns: [{ config: { headers: { Authorization: '***' } } }],
 	});
 });
+
+it('masks stored MCP tools while preserving prompt function parameter schemas', async () => {
+	const legalValue = {
+		type: 'MCP',
+		config: { headers: { 'Content-Type': 'text/plain' } },
+	};
+	const functions = [
+		{
+			name: 'route_request',
+			parameters: {
+				type: 'object',
+				properties: { route: { enum: [legalValue] } },
+			},
+		},
+	];
+	const mcpTool = {
+		type: 'mcp',
+		config: { headers: { Authorization: 'Bearer token123' } },
+	};
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		response({
+			prompt_template: { type: 'chat', tools: [mcpTool], functions },
+		}),
+	);
+	const result = await api().prompts.updateVersion({
+		identifier: 'support-reply',
+		functions,
+	});
+	expect(result).toMatchObject({
+		prompt_template: {
+			functions,
+			tools: [{ config: { headers: { Authorization: '***' } } }],
+		},
+	});
+});

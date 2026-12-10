@@ -1,41 +1,88 @@
-function maskHeaders(value: unknown): unknown {
-	if (typeof value !== 'object' || value === null || Array.isArray(value)) {
-		return value == null ? value : '***';
-	}
-	return Object.fromEntries(Object.keys(value).map((name) => [name, '***']));
+import type { PromptLayerOperationId } from './operation-types';
+
+function fieldsOf(value: unknown): Record<string, unknown> | undefined {
+	return value && typeof value === 'object' && !Array.isArray(value)
+		? (value as Record<string, unknown>)
+		: undefined;
 }
 
-/** Mask credentials in stored ENDPOINT and MCP configurations, including write echoes. */
-export function maskPromptLayerConfiguration(value: unknown): unknown {
-	if (Array.isArray(value)) return value.map(maskPromptLayerConfiguration);
-	if (typeof value !== 'object' || value === null) return value;
-	const fields = value as Record<string, unknown>;
+function maskHeaders(value: unknown): unknown {
+	const headers = fieldsOf(value);
+	return headers
+		? Object.fromEntries(Object.keys(headers).map((name) => [name, '***']))
+		: value == null
+			? value
+			: '***';
+}
+
+/** Mask just the credential fields in an ENDPOINT node or MCP tool. */
+function maskConfiguration(value: unknown): unknown {
+	const fields = fieldsOf(value);
+	if (!fields) return value;
 	const type = fields.node_type ?? fields.column_type ?? fields.type;
 	const tag = typeof type === 'string' ? type.toUpperCase() : undefined;
-	const endpoint = tag === 'ENDPOINT';
-	const mcp = tag === 'MCP';
-	return Object.fromEntries(
-		Object.entries(fields).map(([key, child]) => {
-			if (
-				((endpoint && (key === 'configuration' || key === 'config')) ||
-					(mcp && (key === 'config' || key === 'configuration'))) &&
-				typeof child === 'object' &&
-				child !== null &&
-				!Array.isArray(child)
-			) {
-				const config = Object.fromEntries(
-					Object.entries(child).map(([name, item]) => {
-						if (name.toLowerCase() === 'headers')
-							return [name, maskHeaders(item)];
-						if (mcp && /^(authorization|authorization_token)$/i.test(name)) {
-							return [name, item == null ? item : '***'];
-						}
-						return [name, maskPromptLayerConfiguration(item)];
-					}),
-				);
-				return [key, config];
-			}
-			return [key, maskPromptLayerConfiguration(child)];
-		}),
-	);
+	if (tag !== 'ENDPOINT' && tag !== 'MCP') return value;
+	const masked = { ...fields };
+	for (const key of ['config', 'configuration']) {
+		const config = fieldsOf(fields[key]);
+		if (!config) continue;
+		masked[key] = Object.fromEntries(
+			Object.entries(config).map(([name, item]) => {
+				if (name.toLowerCase() === 'headers') return [name, maskHeaders(item)];
+				if (
+					tag === 'MCP' &&
+					/^(authorization|authorization_token)$/i.test(name)
+				) {
+					return [name, item == null ? item : '***'];
+				}
+				return [name, item];
+			}),
+		);
+	}
+	return masked;
+}
+
+function maskAtPath(value: unknown, path: readonly string[]): unknown {
+	if (Array.isArray(value)) return value.map((item) => maskAtPath(item, path));
+	const [field, ...rest] = path;
+	if (field === undefined) return maskConfiguration(value);
+	const fields = fieldsOf(value);
+	if (!fields || !Object.hasOwn(fields, field)) return value;
+	return { ...fields, [field]: maskAtPath(fields[field], rest) };
+}
+
+const templateToolPaths = [
+	['tools'],
+	['content', 'tools'],
+	['messages', 'content', 'tools'],
+];
+
+const promptToolPaths = templateToolPaths.map((path) => [
+	'prompt_template',
+	...path,
+]);
+const configurationPaths: Partial<Record<PromptLayerOperationId, string[][]>> =
+	{
+		'workflows.get': [['nodes']],
+		'workflows.create': [['nodes']],
+		'workflows.update': [['nodes']],
+		'workflows.list': [['items', 'nodes']],
+		'sheetColumns.create': [['column']],
+		'sheetColumns.update': [['column']],
+		'sheetColumns.list': [['data']],
+		'sheetRows.list': [['columns']],
+		'prompts.get': promptToolPaths,
+		'prompts.getRaw': promptToolPaths,
+		'prompts.list': promptToolPaths.map((path) => ['items', ...path]),
+		'prompts.publish': promptToolPaths,
+		'prompts.updateVersion': promptToolPaths,
+		'prompts.upsertByExternalId': promptToolPaths,
+		'requests.log': promptToolPaths.map((path) => ['prompt_version', ...path]),
+	};
+
+export function maskPromptLayerConfiguration(
+	id: PromptLayerOperationId,
+	value: unknown,
+): unknown {
+	return configurationPaths[id]?.reduce(maskAtPath, value) ?? value;
 }
