@@ -1879,7 +1879,7 @@ export type CometApiOperationInputs = {
 		/** Prompt adherence strength. Higher values follow the prompt more closely. Range: 0–1. */
 		cfg_scale?: number;
 		/** Output video length in seconds. Use `5` or `10`; omit to use `5`. */
-		duration?: string;
+		duration?: '5' | '10';
 		/** Static brush mask image as a Base64 string or public URL. White areas are frozen in place during video generation. Must match the aspect ratio and resolution of the input image. */
 		static_mask?: string;
 		/** Optional motion masks. Each entry contains a mask image and an ordered trajectory list. */
@@ -1914,7 +1914,7 @@ export type CometApiOperationInputs = {
 		/** Generation mode. Use `std` or `pro`; omitted requests use `std`. */
 		mode?: 'std' | 'pro';
 		/** Output video length in seconds. Use `5` or `10`; omitted requests use `5`. */
-		duration?: string;
+		duration?: '5' | '10';
 		/** Requested frame aspect ratio when the model needs an explicit frame shape. */
 		aspect_ratio?: '16:9' | '9:16' | '1:1';
 		/** Webhook URL to receive task status updates. */
@@ -1945,7 +1945,7 @@ export type CometApiOperationInputs = {
 		/** Generation mode. `std` for standard (faster), `pro` for professional (higher quality). The default is `std`. */
 		mode?: 'std' | 'pro';
 		/** Output video length in seconds. Use `5` or `10`; omit to use `5`. */
-		duration?: string;
+		duration?: '5' | '10';
 		/** Camera motion preset or manual configuration. Omit for automatic camera movement. */
 		camera_control?: {
 			/** Preset camera motion type. */

@@ -5,8 +5,7 @@ import type {
 	CometApiOperationOutputs,
 } from './operation-types';
 
-// Inputs and outputs of every operation, keyed by its Corsair name
-// (`assetGroups.get.create`, `invoices.list`).
+// Inputs and outputs of each operation, keyed by its Corsair name.
 
 export type CometApiEndpointInputs = CometApiOperationInputs;
 export type CometApiEndpointOutputs = CometApiOperationOutputs;

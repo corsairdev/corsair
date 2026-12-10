@@ -373,7 +373,7 @@ export const cometapiEndpointMeta = {
 	'flux.generate': {
 		riskLevel: 'destructive',
 		description:
-			'Generate an image using Flux. The model charges per generation. A timed-out request may still be charged. Check usage.get.',
+			'Generate an image using Flux. Set async to false to wait up to five minutes for the result. Otherwise poll flux.get using the returned ID. A timed-out generation may still be charged. Check usage.get.',
 	},
 	'flux.get': {
 		riskLevel: 'destructive',
@@ -398,7 +398,7 @@ export const cometapiEndpointMeta = {
 	'grokVideos.get': {
 		riskLevel: 'destructive',
 		description:
-			'Use the `request_id` from a generation or edit request to query the top-level task status. The final video URL is temporary. The selected model charges per generation or second. Check usage.get for the balance.',
+			'Get the status of any Grok video generation or edit and return its temporary video URL when complete.',
 	},
 	'images.edit': {
 		riskLevel: 'destructive',
@@ -428,17 +428,17 @@ export const cometapiEndpointMeta = {
 	'klingAudio.synthesize': {
 		riskLevel: 'destructive',
 		description:
-			'Call Kling TTS via CometAPI POST /kling/v1/audio/tts to convert text to speech with multilingual voices, plus fixes for voice_id not found errors. The selected model charges per generation or second. Check usage.get for the balance.',
+			'Synthesize multilingual speech with Kling and return the audio generation task. The selected model charges per generation.',
 	},
 	'klingImages.expand': {
 		riskLevel: 'destructive',
 		description:
-			'Use Kling Image Expansion API via CometAPI to expand images beyond their original borders with controllable outpainting. The selected model charges per generation or second. Check usage.get for the balance.',
+			'Extend an image beyond its original borders with Kling. The selected model charges per generation.',
 	},
 	'klingImages.generate': {
 		riskLevel: 'destructive',
 		description:
-			'Generate images with Kling via CometAPI: POST /kling/v1/images/generations supports prompt-driven image creation and image-reference generation. The selected model charges per generation or second. Check usage.get for the balance.',
+			'Generate images from a prompt or reference image with Kling. The selected model charges per generation.',
 	},
 	'klingImages.generateFromImages': {
 		riskLevel: 'destructive',
@@ -638,7 +638,7 @@ export const cometapiEndpointMeta = {
 	'runway.get': {
 		riskLevel: 'destructive',
 		description:
-			'Retrieve a task created through /runwayml/v1 using an API key from the same CometAPI account. A newly created task may not yet include status. The selected model charges per generation or second. Check usage.get for the balance.',
+			'Get a Runway task and its status. Inspect cost.credits and estimatedCost.credits when the provider includes them.',
 	},
 	'runway.isolateVoice': {
 		riskLevel: 'destructive',

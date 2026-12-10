@@ -155,7 +155,7 @@ describe('every operation', () => {
 			expect(calls[0]?.headers['authorization']).toBe(
 				id === 'models.list' ? undefined : `Bearer ${KEY}`,
 			);
-			if (operation.request === 'json' && !operation.bodyField) {
+			if (operation.request === 'json') {
 				const body = JSON.parse(String(calls[0]?.body ?? '{}'));
 				for (const [name, value] of Object.entries(args)) {
 					const where = properties[name]?.['x-corsair-in'] ?? 'body';
@@ -169,10 +169,6 @@ describe('every operation', () => {
 						expect(body).not.toHaveProperty(name);
 					}
 				}
-			}
-			if (operation.request === 'json' && operation.bodyField) {
-				const body = JSON.parse(String(calls[0]?.body ?? 'null'));
-				expect(body).toEqual(args[operation.bodyField] ?? null);
 			}
 			if (operation.request === 'multipart') {
 				expect(calls[0]?.body).toBeInstanceOf(FormData);
@@ -304,14 +300,30 @@ describe('errors', () => {
 		expect(JSON.stringify(api.request)).not.toContain(KEY);
 	});
 
-	it('does not retry daily quota exhaustion', async () => {
-		reply(429, { message: 'daily limit reached' });
+	it('keeps the provider throttle reason and stops at the Retry-After cap', async () => {
+		const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+			Response.json(
+				{
+					error: {
+						message: 'Rate limit exceeded',
+						type: 'comet_api_error',
+						param: '',
+						code: '',
+					},
+				},
+				{ status: 429, headers: { 'Retry-After': '61' } },
+			),
+		);
 		const error = await makeCometApiRequest(
-			{ key: 'k', options: {} },
-			{ method: 'GET', path: '/api/usage/token' },
+			{ key: 'mock-key', options: {} },
+			{ method: 'GET', path: '/api/usage/token/' },
 		).catch((value: unknown) => value);
-		expect(error).toMatchObject({ status: 429 });
-		expect(calls).toHaveLength(1);
+		expect(error).toMatchObject({
+			status: 429,
+			retryAfter: 61_000,
+			message: 'CometApi 429: Rate limit exceeded',
+		});
+		expect(fetch).toHaveBeenCalledTimes(1);
 	});
 
 	it('reads the common error body shapes', () => {

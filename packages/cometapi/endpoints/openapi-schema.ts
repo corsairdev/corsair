@@ -453,6 +453,22 @@ export function cometapiOperationFor(id: string): CometApiOperationDefinition {
 
 function buildInputSchema(operation: CometApiOperationDefinition): z.ZodType {
 	const schema = schemaFromOpenApi(operation.input, 'request', new Map());
+	if (operation.id === 'assets.upload') {
+		return schema.superRefine((input, context) => {
+			if (!isRecord(input)) return;
+			const sources = [input.file, input.url, input.data].filter(
+				(value) => value !== undefined,
+			);
+			if (sources.length !== 1) {
+				context.addIssue({
+					code: 'custom',
+					path: ['file'],
+					message: 'Supply exactly one of file, url or data',
+				});
+			}
+		});
+	}
+
 	// With no body every field is a path, query or header parameter, so an
 	// unknown key can only be a mistake (it would be dropped silently).
 	return operation.request === 'none' && schema instanceof z.ZodObject
@@ -546,7 +562,7 @@ export type CometApiInputField = {
 	wire: string;
 	/** The HTTP header a header field is sent as. */
 	header?: string;
-	/** A query list sent as one joined value (`include=chunks,memories`). */
+	/** A query list sent as one joined value. */
 	join?: string;
 };
 
@@ -584,14 +600,6 @@ export function cometapiInputFields(id: string): readonly CometApiInputField[] {
 	fieldCache.set(id, fields);
 	return fields;
 }
-
-/**
- * The keys a caller chose inside map-shaped fields (metadata, filters by
- * key): customer data the transport can't tell from field names, so the
- * client scrubs them from error bodies too. Declared field names are not
- * collected.
- */
-// `unknown` because the walk pairs a validated value with its raw JSON Schema.
 
 export const MASKED_KEY = '<key>';
 

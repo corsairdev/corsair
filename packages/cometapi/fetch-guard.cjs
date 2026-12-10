@@ -1,10 +1,11 @@
+const { basename } = require('node:path');
 const nativeFetch = globalThis.fetch;
 let unexpectedFetch;
 
 beforeEach(() => {
 	unexpectedFetch = undefined;
 	if (
-		expect.getState().testPath.endsWith('/api.test.ts') &&
+		basename(expect.getState().testPath) === 'api.test.ts' &&
 		process.env.COMETAPI_API_KEY
 	) {
 		return;

@@ -460,14 +460,15 @@ export function cometapiErrorMessage(
 		if (text.length > 0 && !text.startsWith('<')) reason = text;
 	}
 	const errorFields = recordOf(fields.error) ?? {};
-	const code = textOf(errorFields.code ?? fields.code);
+	const code = textOf(errorFields.code ?? fields.code)?.slice(0, 80);
 	const diagnostics = [
 		code && code !== reason && `(${code})`,
 		textOf(fields.request_id ?? errorFields.request_id) &&
 			`request ID ${fields.request_id ?? errorFields.request_id}`,
 	]
 		.filter(Boolean)
-		.join(' ');
+		.join(' ')
+		.slice(0, 240);
 	const message = reason || statusText || 'request failed';
 	const allowedLength = Math.max(0, 480 - diagnostics.length);
 	const suffix = diagnostics ? ` ${diagnostics}` : '';
@@ -554,6 +555,9 @@ function sentStrings(request: ApiError['request']): SentString[] {
 					'const',
 					'examples',
 					'default',
+					'$id',
+					'$ref',
+					'$comment',
 				].includes(keyword)
 			) {
 				visit(child, [], depth + 1, false);
@@ -611,18 +615,37 @@ function sentStrings(request: ApiError['request']): SentString[] {
 				const child = nodes.flatMap((node) =>
 					schemaVariants(recordOf(node.properties)?.[key]),
 				);
+				const secretField = secret || SECRET_KEY.test(key);
 				visit(
 					typeof entry === 'string' ? entry : entry.name,
 					child,
 					depth + 1,
-					secret || SECRET_KEY.test(key),
+					secretField,
 				);
+				if (typeof entry === 'string' && /^\s*[{\[]/.test(entry)) {
+					try {
+						visit(JSON.parse(entry), child, depth + 1, secretField);
+					} catch {
+						// A plain text field beginning with a brace is valid multipart input.
+					}
+				}
 			});
 			return;
 		}
 		if (value instanceof Uint8Array || value instanceof ArrayBuffer) return;
 		const fields = recordOf(value);
 		if (!fields) return;
+		const tag = fields.type;
+		const matching = [...new Set(nodes)].filter((node) => {
+			if (typeof tag !== 'string') return true;
+			const discriminator = recordOf(recordOf(node.properties)?.type);
+			if (!discriminator) return true;
+			if (typeof discriminator.const === 'string')
+				return discriminator.const === tag;
+			return (
+				!Array.isArray(discriminator.enum) || discriminator.enum.includes(tag)
+			);
+		});
 		for (const [key, inner] of Object.entries(fields)) {
 			if (callerMap) add(key, false, true);
 			if (
@@ -653,7 +676,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 				continue;
 			}
 			if (key === 'model') continue;
-			const child = nodes.flatMap((node) =>
+			const child = matching.flatMap((node) =>
 				schemaVariants(
 					recordOf(node.properties)?.[key] ?? node.additionalProperties,
 				),
@@ -669,16 +692,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 	};
 
 	const root = [{ properties: wireFields }];
-	if (operation?.bodyField && inputFields[operation.bodyField]) {
-		visit(
-			request.body,
-			schemaVariants(inputFields[operation.bodyField]),
-			0,
-			false,
-		);
-	} else {
-		visit(request.body, root, 0, false);
-	}
+	visit(request.body, root, 0, false);
 	visit(request.formData, root, 0, false);
 	visit(request.headers, root, 0, true);
 	visit(request.query, root, 0, false);
@@ -736,7 +750,7 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 		return Object.fromEntries(
 			Object.entries(value).map(([field, child]) => [
 				field,
-				field === 'type' ? child : scrubSent(child, sent, depth + 1),
+				scrubSent(child, sent, depth + 1),
 			]),
 		);
 	}
