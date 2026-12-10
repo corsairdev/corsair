@@ -1641,7 +1641,87 @@
 					"type",
 					"workloadId"
 				],
-				"additionalProperties": false
+				"additionalProperties": false,
+				"x-corsair-union": {
+					"tag": "type",
+					"variants": {
+						"Capacity": {
+							"type": "object",
+							"description": "CreateWorkloadCapacityAssignmentRequest",
+							"properties": {
+								"type": {
+									"type": "string",
+									"enum": [
+										"Capacity"
+									]
+								},
+								"workloadId": {
+									"type": "string",
+									"description": "The unique identifier of the workload to assign."
+								},
+								"capacityId": {
+									"type": "string",
+									"format": "uuid",
+									"description": "The unique identifier of the capacity to assign the workload to."
+								}
+							},
+							"required": [
+								"capacityId",
+								"type",
+								"workloadId"
+							],
+							"additionalProperties": false
+						},
+						"Workspace": {
+							"type": "object",
+							"description": "CreateWorkloadWorkspaceAssignmentRequest",
+							"properties": {
+								"type": {
+									"type": "string",
+									"enum": [
+										"Workspace"
+									]
+								},
+								"workloadId": {
+									"type": "string",
+									"description": "The unique identifier of the workload to assign."
+								},
+								"workspaceId": {
+									"type": "string",
+									"format": "uuid",
+									"description": "The unique identifier of the workspace to assign the workload to."
+								}
+							},
+							"required": [
+								"type",
+								"workloadId",
+								"workspaceId"
+							],
+							"additionalProperties": false
+						},
+						"Tenant": {
+							"type": "object",
+							"description": "CreateWorkloadTenantAssignmentRequest",
+							"properties": {
+								"type": {
+									"type": "string",
+									"enum": [
+										"Tenant"
+									]
+								},
+								"workloadId": {
+									"type": "string",
+									"description": "The unique identifier of the workload to assign."
+								}
+							},
+							"required": [
+								"type",
+								"workloadId"
+							],
+							"additionalProperties": false
+						}
+					}
+				}
 			},
 			"output": {
 				"$ref": "BaseWorkloadAssignmentVariants"
@@ -4141,6 +4221,7 @@
 								"description": "The credential details of the connection."
 							}
 						],
+						"x-corsair-merged": true,
 						"x-corsair-in": "body"
 					},
 					"allowConnectionUsageInGateway": {
@@ -4161,7 +4242,179 @@
 					"credentialDetails",
 					"displayName"
 				],
-				"additionalProperties": false
+				"additionalProperties": false,
+				"x-corsair-union": {
+					"tag": "connectivityType",
+					"variants": {
+						"OnPremisesGateway": {
+							"type": "object",
+							"description": "CreateOnPremisesConnectionRequest",
+							"properties": {
+								"connectivityType": {
+									"type": "string",
+									"enum": [
+										"OnPremisesGateway"
+									]
+								},
+								"displayName": {
+									"description": "The display name of the connection. Maximum length is 200 characters.",
+									"type": "string"
+								},
+								"connectionDetails": {
+									"$ref": "CreateConnectionDetails",
+									"description": "The connection details of the connection."
+								},
+								"privacyLevel": {
+									"$ref": "PrivacyLevel",
+									"description": "(Optional) The privacy level of the connection. When no value is passed, this is set to 'Organizational'."
+								},
+								"gatewayId": {
+									"type": "string",
+									"description": "The object ID of the primary gateway of the on-premises gateway that the connection is created under.",
+									"format": "uuid"
+								},
+								"credentialDetails": {
+									"$ref": "CreateOnPremisesCredentialDetails",
+									"description": "The credential details of the connection."
+								}
+							},
+							"required": [
+								"connectionDetails",
+								"connectivityType",
+								"credentialDetails",
+								"displayName",
+								"gatewayId"
+							],
+							"additionalProperties": false
+						},
+						"VirtualNetworkGateway": {
+							"type": "object",
+							"description": "CreateVirtualNetworkGatewayConnectionRequest",
+							"properties": {
+								"connectivityType": {
+									"type": "string",
+									"enum": [
+										"VirtualNetworkGateway"
+									]
+								},
+								"displayName": {
+									"description": "The display name of the connection. Maximum length is 200 characters.",
+									"type": "string"
+								},
+								"connectionDetails": {
+									"$ref": "CreateConnectionDetails",
+									"description": "The connection details of the connection."
+								},
+								"privacyLevel": {
+									"$ref": "PrivacyLevel",
+									"description": "(Optional) The privacy level of the connection. When no value is passed, this is set to 'Organizational'."
+								},
+								"gatewayId": {
+									"type": "string",
+									"description": "The object ID of the virtual network gateway that the connection is created under.",
+									"format": "uuid"
+								},
+								"credentialDetails": {
+									"$ref": "CreateCredentialDetails",
+									"description": "The credential details of the connection."
+								}
+							},
+							"required": [
+								"connectionDetails",
+								"connectivityType",
+								"credentialDetails",
+								"displayName",
+								"gatewayId"
+							],
+							"additionalProperties": false
+						},
+						"StreamingVirtualNetworkGateway": {
+							"type": "object",
+							"description": "CreateStreamingVirtualNetworkGatewayConnectionRequest",
+							"properties": {
+								"connectivityType": {
+									"type": "string",
+									"enum": [
+										"StreamingVirtualNetworkGateway"
+									]
+								},
+								"displayName": {
+									"description": "The display name of the connection. Maximum length is 200 characters.",
+									"type": "string"
+								},
+								"connectionDetails": {
+									"$ref": "CreateConnectionDetails",
+									"description": "The connection details of the connection."
+								},
+								"privacyLevel": {
+									"$ref": "PrivacyLevel",
+									"description": "(Optional) The privacy level of the connection. When no value is passed, this is set to 'Organizational'."
+								},
+								"gatewayId": {
+									"type": "string",
+									"description": "The object ID of the streaming virtual network gateway that the connection is created under.",
+									"format": "uuid"
+								},
+								"credentialDetails": {
+									"$ref": "CreateCredentialDetails",
+									"description": "The credential details of the connection."
+								}
+							},
+							"required": [
+								"connectionDetails",
+								"connectivityType",
+								"credentialDetails",
+								"displayName",
+								"gatewayId"
+							],
+							"additionalProperties": false
+						},
+						"ShareableCloud": {
+							"type": "object",
+							"description": "CreateCloudConnectionRequest",
+							"properties": {
+								"connectivityType": {
+									"type": "string",
+									"enum": [
+										"ShareableCloud"
+									]
+								},
+								"displayName": {
+									"description": "The display name of the connection. Maximum length is 200 characters.",
+									"type": "string"
+								},
+								"connectionDetails": {
+									"$ref": "CreateConnectionDetails",
+									"description": "The connection details of the connection."
+								},
+								"privacyLevel": {
+									"$ref": "PrivacyLevel",
+									"description": "(Optional) The privacy level of the connection. When no value is passed, this is set to 'Organizational'."
+								},
+								"credentialDetails": {
+									"$ref": "CreateCredentialDetails",
+									"description": "The credential details of the connection."
+								},
+								"allowConnectionUsageInGateway": {
+									"description": "Allow this connection to be utilized with either on-premises data gateways or VNet data gateways.",
+									"type": "boolean"
+								},
+								"allowUsageInUserControlledCode": {
+									"type": "boolean",
+									"description": "Allow this connection to be used with items that allow user-controlled code such as Notebook",
+									"default": false
+								}
+							},
+							"required": [
+								"connectionDetails",
+								"connectivityType",
+								"credentialDetails",
+								"displayName"
+							],
+							"additionalProperties": false
+						}
+					}
+				}
 			},
 			"output": {
 				"$ref": "ConnectionVariants"
@@ -4456,6 +4709,7 @@
 								"description": "The credential details of the connection."
 							}
 						],
+						"x-corsair-merged": true,
 						"x-corsair-in": "body"
 					},
 					"allowConnectionUsageInGateway": {
@@ -4468,7 +4722,180 @@
 					"connectionId",
 					"connectivityType"
 				],
-				"additionalProperties": false
+				"additionalProperties": false,
+				"x-corsair-union": {
+					"tag": "connectivityType",
+					"variants": {
+						"OnPremisesGateway": {
+							"type": "object",
+							"description": "UpdateOnPremisesGatewayConnectionRequest",
+							"properties": {
+								"connectivityType": {
+									"type": "string",
+									"enum": [
+										"OnPremisesGateway"
+									]
+								},
+								"privacyLevel": {
+									"$ref": "PrivacyLevel",
+									"description": "The privacy level of the connection."
+								},
+								"displayName": {
+									"description": "The display name of the connection. Maximum length is 200 characters.",
+									"type": "string"
+								},
+								"credentialDetails": {
+									"$ref": "UpdateOnPremisesGatewayCredentialDetails",
+									"description": "The credential details of the connection."
+								}
+							},
+							"required": [
+								"connectivityType"
+							],
+							"additionalProperties": false
+						},
+						"OnPremisesGatewayPersonal": {
+							"type": "object",
+							"description": "UpdateOnPremisesGatewayPersonalConnectionRequest",
+							"properties": {
+								"connectivityType": {
+									"type": "string",
+									"enum": [
+										"OnPremisesGatewayPersonal"
+									]
+								},
+								"privacyLevel": {
+									"$ref": "PrivacyLevel",
+									"description": "The privacy level of the connection."
+								},
+								"credentialDetails": {
+									"$ref": "UpdateOnPremisesGatewayPersonalCredentialDetails",
+									"description": "The credential details of the connection."
+								}
+							},
+							"required": [
+								"connectivityType"
+							],
+							"additionalProperties": false
+						},
+						"VirtualNetworkGateway": {
+							"type": "object",
+							"description": "UpdateVirtualNetworkGatewayConnectionRequest",
+							"properties": {
+								"connectivityType": {
+									"type": "string",
+									"enum": [
+										"VirtualNetworkGateway"
+									]
+								},
+								"privacyLevel": {
+									"$ref": "PrivacyLevel",
+									"description": "The privacy level of the connection."
+								},
+								"displayName": {
+									"description": "The display name of the connection. Maximum length is 200 characters.",
+									"type": "string"
+								},
+								"credentialDetails": {
+									"$ref": "UpdateCredentialDetails",
+									"description": "The credential details of the connection."
+								}
+							},
+							"required": [
+								"connectivityType"
+							],
+							"additionalProperties": false
+						},
+						"StreamingVirtualNetworkGateway": {
+							"type": "object",
+							"description": "UpdateStreamingVirtualNetworkGatewayConnectionRequest",
+							"properties": {
+								"connectivityType": {
+									"type": "string",
+									"enum": [
+										"StreamingVirtualNetworkGateway"
+									]
+								},
+								"privacyLevel": {
+									"$ref": "PrivacyLevel",
+									"description": "The privacy level of the connection."
+								},
+								"displayName": {
+									"description": "The display name of the connection. Maximum length is 200 characters.",
+									"type": "string"
+								},
+								"credentialDetails": {
+									"$ref": "UpdateCredentialDetails",
+									"description": "The credential details of the connection."
+								}
+							},
+							"required": [
+								"connectivityType"
+							],
+							"additionalProperties": false
+						},
+						"ShareableCloud": {
+							"type": "object",
+							"description": "UpdateShareableCloudConnectionRequest",
+							"properties": {
+								"connectivityType": {
+									"type": "string",
+									"enum": [
+										"ShareableCloud"
+									]
+								},
+								"privacyLevel": {
+									"$ref": "PrivacyLevel",
+									"description": "The privacy level of the connection."
+								},
+								"displayName": {
+									"description": "The display name of the connection. Maximum length is 200 characters.",
+									"type": "string"
+								},
+								"credentialDetails": {
+									"$ref": "UpdateCredentialDetails",
+									"description": "The credential details of the connection."
+								},
+								"allowConnectionUsageInGateway": {
+									"description": "Allow this connection to be utilized with either on-premises data gateways or VNet data gateways.",
+									"type": "boolean"
+								}
+							},
+							"required": [
+								"connectivityType"
+							],
+							"additionalProperties": false
+						},
+						"PersonalCloud": {
+							"type": "object",
+							"description": "UpdatePersonalCloudConnectionRequest",
+							"properties": {
+								"connectivityType": {
+									"type": "string",
+									"enum": [
+										"PersonalCloud"
+									]
+								},
+								"privacyLevel": {
+									"$ref": "PrivacyLevel",
+									"description": "The privacy level of the connection."
+								},
+								"credentialDetails": {
+									"$ref": "UpdateCredentialDetails",
+									"description": "The credential details of the connection."
+								},
+								"allowConnectionUsageInGateway": {
+									"description": "Allow this connection to be utilized with either on-premises data gateways or VNet data gateways.",
+									"type": "boolean"
+								}
+							},
+							"required": [
+								"connectivityType"
+							],
+							"additionalProperties": false
+						}
+					}
+				}
 			},
 			"output": {
 				"$ref": "ConnectionVariants"
@@ -14635,7 +15062,90 @@
 					"type",
 					"virtualNetworkAzureResource"
 				],
-				"additionalProperties": false
+				"additionalProperties": false,
+				"x-corsair-union": {
+					"tag": "type",
+					"variants": {
+						"VirtualNetwork": {
+							"type": "object",
+							"description": "CreateVirtualNetworkGatewayRequest",
+							"properties": {
+								"type": {
+									"type": "string",
+									"enum": [
+										"VirtualNetwork"
+									]
+								},
+								"displayName": {
+									"type": "string",
+									"description": "The display name of the virtual network gateway. Maximum length is 200 characters."
+								},
+								"capacityId": {
+									"description": "The object ID of the Fabric license capacity.",
+									"type": "string",
+									"format": "uuid"
+								},
+								"virtualNetworkAzureResource": {
+									"$ref": "VirtualNetworkAzureResource",
+									"description": "The Azure virtual network resource."
+								},
+								"inactivityMinutesBeforeSleep": {
+									"description": "The minutes of inactivity before the virtual network gateway goes into auto-sleep. Must be one of the following values: 30, 60, 90, 120, 150, 240, 360, 480, 720, 1440.",
+									"type": "integer"
+								},
+								"numberOfMemberGateways": {
+									"description": "The number of member gateways. A number between 1 and 11. Cannot be used together with maxMemberGatewayCount and minMemberGatewayCount.",
+									"type": "integer",
+									"readOnly": false
+								},
+								"maxMemberGatewayCount": {
+									"description": "The maximum number of member gateways. A number between 1 and 11. Cannot be used together with numberOfMemberGateways. minMemberGatewayCount must also be specified. maxMemberGatewayCount value must be greater than or equal to minMemberGatewayCount value.",
+									"type": "integer",
+									"readOnly": false
+								},
+								"minMemberGatewayCount": {
+									"description": "The minimum number of member gateways. A number between 1 and 11. Cannot be used together with numberOfMemberGateways. maxMemberGatewayCount must also be specified. minMemberGatewayCount value must be less than or equal to maxMemberGatewayCount value.",
+									"type": "integer",
+									"readOnly": false
+								}
+							},
+							"required": [
+								"capacityId",
+								"displayName",
+								"inactivityMinutesBeforeSleep",
+								"type",
+								"virtualNetworkAzureResource"
+							],
+							"additionalProperties": false
+						},
+						"StreamingVirtualNetwork": {
+							"type": "object",
+							"description": "CreateStreamingVirtualNetworkGatewayRequest",
+							"properties": {
+								"type": {
+									"type": "string",
+									"enum": [
+										"StreamingVirtualNetwork"
+									]
+								},
+								"displayName": {
+									"type": "string",
+									"description": "The display name of the streaming virtual network gateway. Maximum length is 200 characters."
+								},
+								"virtualNetworkAzureResource": {
+									"$ref": "VirtualNetworkAzureResource",
+									"description": "The Azure virtual network resource."
+								}
+							},
+							"required": [
+								"displayName",
+								"type",
+								"virtualNetworkAzureResource"
+							],
+							"additionalProperties": false
+						}
+					}
+				}
 			},
 			"output": {
 				"$ref": "GatewayVariants"
@@ -15003,7 +15513,108 @@
 					"gatewayId",
 					"type"
 				],
-				"additionalProperties": false
+				"additionalProperties": false,
+				"x-corsair-union": {
+					"tag": "type",
+					"variants": {
+						"OnPremises": {
+							"type": "object",
+							"description": "UpdateOnPremisesGatewayRequest",
+							"properties": {
+								"type": {
+									"type": "string",
+									"enum": [
+										"OnPremises"
+									]
+								},
+								"displayName": {
+									"description": "The name of the gateway. Maximum length is 200 characters.",
+									"type": "string"
+								},
+								"loadBalancingSetting": {
+									"$ref": "LoadBalancingSetting",
+									"description": "The load balancing setting of the on-premises gateway."
+								},
+								"allowCloudConnectionRefresh": {
+									"type": "boolean",
+									"description": "Whether to allow cloud connections to refresh through this on-premises gateway. True - Allow, False - Do not allow."
+								},
+								"allowCustomConnectors": {
+									"type": "boolean",
+									"description": "Whether to allow custom connectors to be used with this on-premises gateway. True - Allow, False - Do not allow."
+								}
+							},
+							"required": [
+								"type"
+							],
+							"additionalProperties": false
+						},
+						"VirtualNetwork": {
+							"type": "object",
+							"description": "UpdateVirtualNetworkGatewayRequest",
+							"properties": {
+								"type": {
+									"type": "string",
+									"enum": [
+										"VirtualNetwork"
+									]
+								},
+								"displayName": {
+									"description": "The name of the gateway. Maximum length is 200 characters.",
+									"type": "string"
+								},
+								"capacityId": {
+									"description": "The object ID of the Fabric license capacity.",
+									"type": "string",
+									"format": "uuid"
+								},
+								"inactivityMinutesBeforeSleep": {
+									"description": "The minutes of inactivity before the virtual network gateway goes into auto-sleep. Must be one of the following values: 30, 60, 90, 120, 150, 240, 360, 480, 720, 1440.",
+									"type": "integer"
+								},
+								"numberOfMemberGateways": {
+									"description": "The number of member gateways. A number between 1 and 11. Cannot be used together with maxMemberGatewayCount and minMemberGatewayCount.",
+									"type": "integer",
+									"readOnly": false
+								},
+								"maxMemberGatewayCount": {
+									"description": "The maximum number of member gateways. A number between 1 and 11. Cannot be used together with numberOfMemberGateways. minMemberGatewayCount must also be specified. maxMemberGatewayCount value must be greater than or equal to minMemberGatewayCount value.",
+									"type": "integer",
+									"readOnly": false
+								},
+								"minMemberGatewayCount": {
+									"description": "The minimum number of member gateways. A number between 1 and 11. Cannot be used together with numberOfMemberGateways. maxMemberGatewayCount must also be specified. minMemberGatewayCount value must be less than or equal to maxMemberGatewayCount value.",
+									"type": "integer",
+									"readOnly": false
+								}
+							},
+							"required": [
+								"type"
+							],
+							"additionalProperties": false
+						},
+						"StreamingVirtualNetwork": {
+							"type": "object",
+							"description": "UpdateStreamingVirtualNetworkGatewayRequest",
+							"properties": {
+								"type": {
+									"type": "string",
+									"enum": [
+										"StreamingVirtualNetwork"
+									]
+								},
+								"displayName": {
+									"description": "The name of the gateway. Maximum length is 200 characters.",
+									"type": "string"
+								}
+							},
+							"required": [
+								"type"
+							],
+							"additionalProperties": false
+						}
+					}
+				}
 			},
 			"output": {
 				"$ref": "GatewayVariants"
@@ -15589,7 +16200,64 @@
 					"source",
 					"workspaceId"
 				],
-				"additionalProperties": false
+				"additionalProperties": false,
+				"x-corsair-union": {
+					"tag": "source",
+					"variants": {
+						"ConfiguredConnection": {
+							"type": "object",
+							"description": "UpdateGitCredentialsToConfiguredConnectionRequest",
+							"properties": {
+								"source": {
+									"type": "string",
+									"enum": [
+										"ConfiguredConnection"
+									]
+								},
+								"connectionId": {
+									"$ref": "ConnectionId"
+								}
+							},
+							"required": [
+								"connectionId",
+								"source"
+							],
+							"additionalProperties": false
+						},
+						"None": {
+							"type": "object",
+							"description": "UpdateGitCredentialsToNoneRequest",
+							"properties": {
+								"source": {
+									"type": "string",
+									"enum": [
+										"None"
+									]
+								}
+							},
+							"required": [
+								"source"
+							],
+							"additionalProperties": false
+						},
+						"Automatic": {
+							"type": "object",
+							"description": "UpdateGitCredentialsToAutomaticRequest",
+							"properties": {
+								"source": {
+									"type": "string",
+									"enum": [
+										"Automatic"
+									]
+								}
+							},
+							"required": [
+								"source"
+							],
+							"additionalProperties": false
+						}
+					}
+				}
 			},
 			"output": {
 				"$ref": "GitCredentialsConfigurationResponseVariants"
@@ -24286,7 +24954,53 @@
 					"status",
 					"workspaceId"
 				],
-				"additionalProperties": false
+				"additionalProperties": false,
+				"x-corsair-union": {
+					"tag": "status",
+					"variants": {
+						"Enabled": {
+							"type": "object",
+							"description": "EnableOneLakeFileSoftDeleteRequest",
+							"properties": {
+								"status": {
+									"type": "string",
+									"enum": [
+										"Enabled"
+									]
+								},
+								"retentionPeriodInDays": {
+									"description": "The number of days deleted files are retained before permanent deletion. Valid range is 1 to 365 days.",
+									"type": "integer",
+									"format": "int32",
+									"minimum": 1,
+									"maximum": 365,
+									"readOnly": false
+								}
+							},
+							"required": [
+								"retentionPeriodInDays",
+								"status"
+							],
+							"additionalProperties": false
+						},
+						"Disabled": {
+							"type": "object",
+							"description": "DisableOneLakeFileSoftDeleteRequest",
+							"properties": {
+								"status": {
+									"type": "string",
+									"enum": [
+										"Disabled"
+									]
+								}
+							},
+							"required": [
+								"status"
+							],
+							"additionalProperties": false
+						}
+					}
+				}
 			}
 		},
 		{
@@ -27657,7 +28371,35 @@
 					"scopeType",
 					"workspaceId"
 				],
-				"additionalProperties": false
+				"additionalProperties": false,
+				"x-corsair-union": {
+					"tag": "scopeType",
+					"variants": {
+						"Capacity": {
+							"type": "object",
+							"description": "ActivateInCapacityScopeRequest",
+							"properties": {
+								"scopeType": {
+									"type": "string",
+									"enum": [
+										"Capacity"
+									]
+								},
+								"capacityId": {
+									"description": "The capacity ID on which to activate the policy set.",
+									"type": "string",
+									"format": "uuid",
+									"readOnly": false
+								}
+							},
+							"required": [
+								"capacityId",
+								"scopeType"
+							],
+							"additionalProperties": false
+						}
+					}
+				}
 			}
 		},
 		{
@@ -31092,7 +31834,41 @@
 					"type",
 					"workspaceId"
 				],
-				"additionalProperties": false
+				"additionalProperties": false,
+				"x-corsair-union": {
+					"tag": "type",
+					"variants": {
+						"ShareExpiration": {
+							"type": "object",
+							"description": "UpdateShareExpirationPolicyRequest",
+							"properties": {
+								"id": {
+									"description": "The policy ID. This value must match the policy ID in the request path.",
+									"type": "string",
+									"format": "uuid",
+									"readOnly": false
+								},
+								"type": {
+									"type": "string",
+									"enum": [
+										"ShareExpiration"
+									]
+								},
+								"properties": {
+									"$ref": "ShareExpirationPolicyProperties",
+									"description": "The full explicit payload of the mutable expiration policy properties.",
+									"readOnly": false
+								}
+							},
+							"required": [
+								"id",
+								"properties",
+								"type"
+							],
+							"additionalProperties": false
+						}
+					}
+				}
 			},
 			"fixedQuery": {
 				"beta": "true"
@@ -39868,7 +40644,8 @@
 				},
 				"password": {
 					"type": "string",
-					"description": "The password. Use password or passwordReference. You can't use both at the same time"
+					"description": "The password. Use password or passwordReference. You can't use both at the same time",
+					"x-corsair-secret": true
 				},
 				"passwordReference": {
 					"$ref": "KeyVaultSecretReference",
@@ -52941,11 +53718,13 @@
 				},
 				"privateKey": {
 					"type": "string",
-					"description": "The private key based on PKCS #8 standard."
+					"description": "The private key based on PKCS #8 standard.",
+					"x-corsair-secret": true
 				},
 				"passphrase": {
 					"type": "string",
-					"description": "The passphrase for the private key if the private key is encrypted."
+					"description": "The passphrase for the private key if the private key is encrypted.",
+					"x-corsair-secret": true
 				}
 			}
 		},
@@ -66696,7 +67475,8 @@
 				},
 				"password": {
 					"type": "string",
-					"description": "The password."
+					"description": "The password.",
+					"x-corsair-secret": true
 				}
 			}
 		},

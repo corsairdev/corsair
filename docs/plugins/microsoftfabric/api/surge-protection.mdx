@@ -79,6 +79,10 @@ await corsair.microsoftfabric.api.surgeProtection.createActorAutoDetectionRule({
   } | null
 } | {
   success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
   status: number,
   note: string,
   body?: any
@@ -160,6 +164,10 @@ await corsair.microsoftfabric.api.surgeProtection.createBlockedActor({
   } | null
 } | {
   success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
   status: number,
   note: string,
   body?: any
@@ -221,6 +229,10 @@ await corsair.microsoftfabric.api.surgeProtection.createMissionCriticalActor({
   } | null
 } | {
   success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
   status: number,
   note: string,
   body?: any
@@ -261,6 +273,7 @@ await corsair.microsoftfabric.api.surgeProtection.deleteActorAutoDetectionRule({
 ```text
 {
   success: true,
+  status?: number,
   etag?: string
 } | {
   success: true,
@@ -304,6 +317,7 @@ await corsair.microsoftfabric.api.surgeProtection.deleteBlockedActor({ capacityI
 ```text
 {
   success: true,
+  status?: number,
   etag?: string
 } | {
   success: true,
@@ -347,6 +361,7 @@ await corsair.microsoftfabric.api.surgeProtection.deleteMissionCriticalActor({ c
 ```text
 {
   success: true,
+  status?: number,
   etag?: string
 } | {
   success: true,
@@ -381,14 +396,24 @@ await corsair.microsoftfabric.api.surgeProtection.get({ capacityId: '96f3f0ff-4f
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `state` | `string \| null` | No | The state of surge protection on a capacity. Additional `SurgeProtectionState` values may be added over time. Enabled: Surge protection is enabled and the configured thresholds are enforced; Disabled: Surge protection is disabled and no thresholds are enforced. |
-| `rejectionThreshold` | `number \| null` | No | The 24-hour background utilization percentage at which background operations are rejected. Present only when `state` is `Enabled`. Valid range: 15-100. |
-| `recoveryThreshold` | `number \| null` | No | The 24-hour background utilization percentage at which surge protection deactivates. Present only when `state` is `Enabled`. Must be greater than 5 and strictly less than `rejectionThreshold`. |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  state?: string | null,
+  rejectionThreshold?: number | null,
+  recoveryThreshold?: number | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -414,38 +439,32 @@ await corsair.microsoftfabric.api.surgeProtection.getActorAutoDetectionRule({ ca
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | The actor auto-detection rule ID. |
-| `actorsSubjectToRule` | `object \| null` | No | The base type that identifies which actors are subject to an actor auto-detection rule. |
-| `capacityUnitsConsumptionThresholdPercentage` | `number \| null` | No | The capacity unit consumption threshold per actor as a percentage of total capacity units over a rolling 24-hour window. |
-| `blockDuration` | `object \| null` | No | The base type that describes how long an automatically blocked actor remains blocked. |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="actorsSubjectToRule full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  type?: string & string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="blockDuration full type">
-
-```text
-{
-  type?: string & string | null
+  id?: string | null,
+  actorsSubjectToRule?: {
+    type?: string & string | null
+  } | null,
+  capacityUnitsConsumptionThresholdPercentage?: number | null,
+  blockDuration?: {
+    type?: string & string | null
+  } | {
+    type?: string & string | null,
+    hours?: number | null
+  } | null
 } | {
-  type?: string & string | null,
-  hours?: number | null
-} | null
+  success: true,
+  status?: number,
+  etag?: string
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -471,38 +490,32 @@ await corsair.microsoftfabric.api.surgeProtection.getBlockedActor({ capacityId: 
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | The blocked actor ID. |
-| `actorDetails` | `object \| null` | No | The details of the actor. |
-| `expirationPolicy` | `object \| null` | No | Defines when a blocked actor expires. |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="actorDetails full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  actorType?: string & string | null,
-  workspaceId?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="expirationPolicy full type">
-
-```text
-{
-  policyType?: string & string | null
+  id?: string | null,
+  actorDetails?: {
+    actorType?: string & string | null,
+    workspaceId?: string | null
+  } | null,
+  expirationPolicy?: {
+    policyType?: string & string | null
+  } | {
+    policyType?: string & string | null,
+    expireAfterDateTime?: string | null
+  } | null
 } | {
-  policyType?: string & string | null,
-  expireAfterDateTime?: string | null
-} | null
+  success: true,
+  status?: number,
+  etag?: string
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -528,25 +541,26 @@ await corsair.microsoftfabric.api.surgeProtection.getMissionCriticalActor({ capa
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | The mission critical actor ID. |
-| `actorDetails` | `object \| null` | No | The details of the actor. |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="actorDetails full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  actorType?: string & string | null,
-  workspaceId?: string | null
-} | null
+  id?: string | null,
+  actorDetails?: {
+    actorType?: string & string | null,
+    workspaceId?: string | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -572,35 +586,36 @@ await corsair.microsoftfabric.api.surgeProtection.listActorAutoDetectionRules({ 
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
-| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
-| `value` | `object[] \| null` | No | A list of actor auto-detection rules. |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="value full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  id?: string | null,
-  actorsSubjectToRule?: {
-    type?: string & string | null
-  } | null,
-  capacityUnitsConsumptionThresholdPercentage?: number | null,
-  blockDuration?: {
-    type?: string & string | null
-  } | {
-    type?: string & string | null,
-    hours?: number | null
-  } | null
-}[] | null
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  value?: {
+    id?: string | null,
+    actorsSubjectToRule?: {
+      type?: string & string | null
+    } | null,
+    capacityUnitsConsumptionThresholdPercentage?: number | null,
+    blockDuration?: {
+      type?: string & string | null
+    } | {
+      type?: string & string | null,
+      hours?: number | null
+    } | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -626,35 +641,36 @@ await corsair.microsoftfabric.api.surgeProtection.listBlockedActors({ capacityId
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
-| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
-| `value` | `object[] \| null` | No | A list of blocked actors. |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="value full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  id?: string | null,
-  actorDetails?: {
-    actorType?: string & string | null,
-    workspaceId?: string | null
-  } | null,
-  expirationPolicy?: {
-    policyType?: string & string | null
-  } | {
-    policyType?: string & string | null,
-    expireAfterDateTime?: string | null
-  } | null
-}[] | null
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  value?: {
+    id?: string | null,
+    actorDetails?: {
+      actorType?: string & string | null,
+      workspaceId?: string | null
+    } | null,
+    expirationPolicy?: {
+      policyType?: string & string | null
+    } | {
+      policyType?: string & string | null,
+      expireAfterDateTime?: string | null
+    } | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -680,29 +696,30 @@ await corsair.microsoftfabric.api.surgeProtection.listMissionCriticalActors({ ca
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
-| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
-| `value` | `object[] \| null` | No | A list of mission critical actors. |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="value full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  id?: string | null,
-  actorDetails?: {
-    actorType?: string & string | null,
-    workspaceId?: string | null
-  } | null
-}[] | null
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  value?: {
+    id?: string | null,
+    actorDetails?: {
+      actorType?: string & string | null,
+      workspaceId?: string | null
+    } | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -745,6 +762,10 @@ await corsair.microsoftfabric.api.surgeProtection.update({
   state?: string | null,
   rejectionThreshold?: number | null,
   recoveryThreshold?: number | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
 } | {
   success: true,
   status: number,
@@ -820,6 +841,10 @@ await corsair.microsoftfabric.api.surgeProtection.updateActorAutoDetectionRule({
   } | null
 } | {
   success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
   status: number,
   note: string,
   body?: any
@@ -889,6 +914,10 @@ await corsair.microsoftfabric.api.surgeProtection.updateBlockedActor({
     policyType?: string & string | null,
     expireAfterDateTime?: string | null
   } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
 } | {
   success: true,
   status: number,

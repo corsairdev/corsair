@@ -38,45 +38,59 @@ await corsair.microsoftfabric.api.deploymentPipelines.addRoleAssignment({
 ```text
 {
   id: string,
-  type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& User
+  displayName?: any,
+  type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& User,
+  userDetails?: any
 } | {
   id: string,
-  type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& ServicePrincipal
+  displayName?: any,
+  type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& ServicePrincipal,
+  servicePrincipalDetails?: any
 } | {
   id: string,
+  displayName?: any,
   type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& Group,
   groupDetails?: {
     groupType?: Unknown | SecurityGroup | DistributionList
   }
 } | {
   id: string,
+  displayName?: any,
   type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& ServicePrincipalProfile,
   servicePrincipalProfileDetails?: {
     parentPrincipal?: {
       id: string,
-      type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& User
+      displayName?: any,
+      type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& User,
+      userDetails?: any
     } | {
       id: string,
-      type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& ServicePrincipal
+      displayName?: any,
+      type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& ServicePrincipal,
+      servicePrincipalDetails?: any
     } | {
       id: string,
+      displayName?: any,
       type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& Group,
       groupDetails?: {
         groupType?: Unknown | SecurityGroup | DistributionList
       }
     } | {
       id: string,
+      displayName?: any,
       type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& ServicePrincipalProfile,
       servicePrincipalProfileDetails?: {
         parentPrincipal?: (recursive)
       }
     } | {
       id: string,
+      displayName?: any,
       type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& EntireTenant
     }
   }
 } | {
   id: string,
+  displayName?: any,
   type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& EntireTenant
 }
 ```
@@ -161,6 +175,10 @@ await corsair.microsoftfabric.api.deploymentPipelines.addRoleAssignment({
   role?: string | null
 } | {
   success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
   status: number,
   note: string,
   body?: any
@@ -202,6 +220,7 @@ await corsair.microsoftfabric.api.deploymentPipelines.assignWorkspaceToStage({ d
 ```text
 {
   success: true,
+  status?: number,
   etag?: string
 } | {
   success: true,
@@ -276,6 +295,10 @@ await corsair.microsoftfabric.api.deploymentPipelines.create({
   }[] | null
 } | {
   success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
   status: number,
   note: string,
   body?: any
@@ -315,6 +338,7 @@ await corsair.microsoftfabric.api.deploymentPipelines.delete({ deploymentPipelin
 ```text
 {
   success: true,
+  status?: number,
   etag?: string
 } | {
   success: true,
@@ -358,6 +382,7 @@ await corsair.microsoftfabric.api.deploymentPipelines.deleteRoleAssignment({ dep
 ```text
 {
   success: true,
+  status?: number,
   etag?: string
 } | {
   success: true,
@@ -587,6 +612,10 @@ await corsair.microsoftfabric.api.deploymentPipelines.deployStageContent({
   } | null
 } | {
   success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
   status: number,
   note: string,
   body?: any
@@ -618,32 +647,33 @@ await corsair.microsoftfabric.api.deploymentPipelines.get({ deploymentPipelineId
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | The deployment pipeline ID. |
-| `displayName` | `string \| null` | No | The deployment pipeline display name. |
-| `description` | `string \| null` | No | The deployment pipeline description. |
-| `stages` | `object[] \| null` | No | The collection of deployment pipeline stages. |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="stages full type">
+<Accordion title="Output full type">
 
 ```text
 {
   id?: string | null,
-  order?: number | null,
   displayName?: string | null,
   description?: string | null,
-  workspaceId?: string | null,
-  workspaceName?: string | null,
-  isPublic?: boolean | null
-}[] | null
+  stages?: {
+    id?: string | null,
+    order?: number | null,
+    displayName?: string | null,
+    description?: string | null,
+    workspaceId?: string | null,
+    workspaceName?: string | null,
+    isPublic?: boolean | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -669,283 +699,10 @@ await corsair.microsoftfabric.api.deploymentPipelines.getOperation({ deploymentP
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | The operation ID. |
-| `type` | `string \| null` | No | The operation type. Additional types may be added over time. Deploy: Deploy content between stages. |
-| `status` | `string \| null` | No | The deployment pipeline operation status. Additional statuses may be added over time. NotStarted: Operation not started; Running: Operation running; Succeeded: Operation succeeded; Failed: Operation failed. |
-| `lastUpdatedTime` | `string \| null` | No | The date and time that the operation was last updated. |
-| `executionStartTime` | `string \| null` | No | The date and time that the operation started. |
-| `executionEndTime` | `string \| null` | No | The date and time that the operation ended. |
-| `sourceStageId` | `string \| null` | No | The ID of a source deployment pipeline stage. |
-| `targetStageId` | `string \| null` | No | The ID of a target deployment pipeline stage. |
-| `performedBy` | `object \| null` | No | Represents an identity or a Microsoft Entra group. |
-| `preDeploymentDiffInformation` | `object \| null` | No | The number of new, different and identical deployed items before deployment. |
-| `note` | `object \| null` | No | A note describing the deployment. |
-| `executionPlan` | `object \| null` | No | A deployment execution plan. |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="performedBy full type">
-
-```text
-{
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null,
-  userDetails?: {
-    userPrincipalName?: string | null
-  } | null
-} | {
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null,
-  servicePrincipalDetails?: {
-    aadAppId?: string | null
-  } | null
-} | {
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null,
-  groupDetails?: {
-    groupType?: string | null
-  } | null
-} | {
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null,
-  servicePrincipalProfileDetails?: {
-    parentPrincipal?: {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null,
-      userDetails?: {
-        userPrincipalName?: string | null
-      } | null
-    } | {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null,
-      servicePrincipalDetails?: {
-        aadAppId?: string | null
-      } | null
-    } | {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null,
-      groupDetails?: {
-        groupType?: string | null
-      } | null
-    } | {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null,
-      servicePrincipalProfileDetails?: {
-        parentPrincipal?: (recursive) | null
-      } | null
-    } | {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null
-    } | null
-  } | null
-} | {
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="preDeploymentDiffInformation full type">
-
-```text
-{
-  newItemsCount?: number | null,
-  differentItemsCount?: number | null,
-  noDifferenceItemsCount?: number | null
-} | null
-```
-</Accordion>
-
-<Accordion title="note full type">
-
-```text
-{
-  content?: string | null,
-  isTruncated?: boolean | null
-} | null
-```
-</Accordion>
-
-<Accordion title="executionPlan full type">
-
-```text
-{
-  steps?: {
-    index?: number | null,
-    description?: string | null,
-    status?: string | null,
-    preDeploymentDiffState?: string | null,
-    sourceAndTarget?: {
-      sourceItemId?: string | null,
-      sourceItemDisplayName?: string | null,
-      targetItemId?: string | null,
-      targetItemDisplayName?: string | null,
-      itemType?: string | null
-    } | null,
-    error?: {
-      errorCode?: string | null,
-      message?: string | null,
-      relatedResource?: {
-        resourceId?: string | null,
-        resourceType?: string | null
-      } | null,
-      parameters?: {
-        name?: string | null,
-        value?: string | null,
-        message?: string | null
-      }[] | null,
-      requestId?: string | null,
-      moreDetails?: {
-        errorCode?: string | null,
-        message?: string | null,
-        relatedResource?: {
-          resourceId?: string | null,
-          resourceType?: string | null
-        } | null,
-        parameters?: {
-          name?: string | null,
-          value?: string | null,
-          message?: string | null
-        }[] | null
-      }[] | null,
-      isRetriable?: boolean | null
-    } | null
-  }[] | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## getStage
-
-`deploymentPipelines.getStage`
-
-Returns the specified deployment pipeline stage metadata.
-
-**Risk:** `read`
-
-```ts
-await corsair.microsoftfabric.api.deploymentPipelines.getStage({ deploymentPipelineId: 'a5ded933-57b7-41f4-b072-ed4c1f9d5824', stageId: '2e6f0272-e809-410a-be63-50e1d97ba75a' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `deploymentPipelineId` | `string` | Yes | The deployment pipeline ID. |
-| `stageId` | `string` | Yes | The deployment pipeline stage ID. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | The deployment pipeline stage ID. |
-| `order` | `number \| null` | No | The stage order, starting from zero. |
-| `displayName` | `string \| null` | No | The deployment pipeline stage display name. |
-| `description` | `string \| null` | No | The deployment pipeline stage description. |
-| `workspaceId` | `string \| null` | No | The assigned workspace ID. Only applicable when there's an assigned workspace. |
-| `workspaceName` | `string \| null` | No | The assigned workspace name. Only applicable when there's an assigned workspace and the user has access to the workspace. |
-| `isPublic` | `boolean \| null` | No | Indicates whether the deployment pipeline stage is public. True - the stage is public, False - the stage isn't public. |
-
-
-
----
-
-## list
-
-`deploymentPipelines.list`
-
-Returns a list of deployment pipelines the user can access.
-
-**Risk:** `read`
-
-```ts
-await corsair.microsoftfabric.api.deploymentPipelines.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
-| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
-| `value` | `object[] \| null` | No | A collection of deployment pipelines. |
-
-<AccordionGroup>
-<Accordion title="value full type">
-
-```text
-{
-  id?: string | null,
-  displayName?: string | null,
-  description?: string | null
-}[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## listOperations
-
-`deploymentPipelines.listOperations`
-
-Returns a list of the up-to-20 most recent deploy operations performed on the specified deployment pipeline.
-
-**Risk:** `read`
-
-```ts
-await corsair.microsoftfabric.api.deploymentPipelines.listOperations({ deploymentPipelineId: 'a5ded933-57b7-41f4-b072-ed4c1f9d5824' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `deploymentPipelineId` | `string` | Yes | The deployment pipeline ID. |
-| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
-| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
-| `value` | `object[] \| null` | No | The collection of deployment pipeline operations. |
-
-<AccordionGroup>
-<Accordion title="value full type">
+<Accordion title="Output full type">
 
 ```text
 {
@@ -1030,12 +787,277 @@ await corsair.microsoftfabric.api.deploymentPipelines.listOperations({ deploymen
   note?: {
     content?: string | null,
     isTruncated?: boolean | null
+  } | null,
+  executionPlan?: {
+    steps?: {
+      index?: number | null,
+      description?: string | null,
+      status?: string | null,
+      preDeploymentDiffState?: string | null,
+      sourceAndTarget?: {
+        sourceItemId?: string | null,
+        sourceItemDisplayName?: string | null,
+        targetItemId?: string | null,
+        targetItemDisplayName?: string | null,
+        itemType?: string | null
+      } | null,
+      error?: {
+        errorCode?: string | null,
+        message?: string | null,
+        relatedResource?: {
+          resourceId?: string | null,
+          resourceType?: string | null
+        } | null,
+        parameters?: {
+          name?: string | null,
+          value?: string | null,
+          message?: string | null
+        }[] | null,
+        requestId?: string | null,
+        moreDetails?: {
+          errorCode?: string | null,
+          message?: string | null,
+          relatedResource?: {
+            resourceId?: string | null,
+            resourceType?: string | null
+          } | null,
+          parameters?: {
+            name?: string | null,
+            value?: string | null,
+            message?: string | null
+          }[] | null
+        }[] | null,
+        isRetriable?: boolean | null
+      } | null
+    }[] | null
   } | null
-}[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
 ```
 </Accordion>
 </AccordionGroup>
 
+
+---
+
+## getStage
+
+`deploymentPipelines.getStage`
+
+Returns the specified deployment pipeline stage metadata.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.deploymentPipelines.getStage({ deploymentPipelineId: 'a5ded933-57b7-41f4-b072-ed4c1f9d5824', stageId: '2e6f0272-e809-410a-be63-50e1d97ba75a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deploymentPipelineId` | `string` | Yes | The deployment pipeline ID. |
+| `stageId` | `string` | Yes | The deployment pipeline stage ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  order?: number | null,
+  displayName?: string | null,
+  description?: string | null,
+  workspaceId?: string | null,
+  workspaceName?: string | null,
+  isPublic?: boolean | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`deploymentPipelines.list`
+
+Returns a list of deployment pipelines the user can access.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.deploymentPipelines.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  value?: {
+    id?: string | null,
+    displayName?: string | null,
+    description?: string | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listOperations
+
+`deploymentPipelines.listOperations`
+
+Returns a list of the up-to-20 most recent deploy operations performed on the specified deployment pipeline.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.deploymentPipelines.listOperations({ deploymentPipelineId: 'a5ded933-57b7-41f4-b072-ed4c1f9d5824' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deploymentPipelineId` | `string` | Yes | The deployment pipeline ID. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  value?: {
+    id?: string | null,
+    type?: string | null,
+    status?: string | null,
+    lastUpdatedTime?: string | null,
+    executionStartTime?: string | null,
+    executionEndTime?: string | null,
+    sourceStageId?: string | null,
+    targetStageId?: string | null,
+    performedBy?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          userDetails?: {
+            userPrincipalName?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalDetails?: {
+            aadAppId?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          groupDetails?: {
+            groupType?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalProfileDetails?: {
+            parentPrincipal?: (recursive) | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null
+        } | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null,
+    preDeploymentDiffInformation?: {
+      newItemsCount?: number | null,
+      differentItemsCount?: number | null,
+      noDifferenceItemsCount?: number | null
+    } | null,
+    note?: {
+      content?: string | null,
+      isTruncated?: boolean | null
+    } | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -1061,91 +1083,92 @@ await corsair.microsoftfabric.api.deploymentPipelines.listRoleAssignments({ depl
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
-| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
-| `value` | `object[] \| null` | No | — |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="value full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  id?: string | null,
-  principal?: {
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  value?: {
     id?: string | null,
-    displayName?: string | null,
-    type?: string & string | null,
-    userDetails?: {
-      userPrincipalName?: string | null
-    } | null
-  } | {
-    id?: string | null,
-    displayName?: string | null,
-    type?: string & string | null,
-    servicePrincipalDetails?: {
-      aadAppId?: string | null
-    } | null
-  } | {
-    id?: string | null,
-    displayName?: string | null,
-    type?: string & string | null,
-    groupDetails?: {
-      groupType?: string | null
-    } | null
-  } | {
-    id?: string | null,
-    displayName?: string | null,
-    type?: string & string | null,
-    servicePrincipalProfileDetails?: {
-      parentPrincipal?: {
-        id?: string | null,
-        displayName?: string | null,
-        type?: string & string | null,
-        userDetails?: {
-          userPrincipalName?: string | null
-        } | null
-      } | {
-        id?: string | null,
-        displayName?: string | null,
-        type?: string & string | null,
-        servicePrincipalDetails?: {
-          aadAppId?: string | null
-        } | null
-      } | {
-        id?: string | null,
-        displayName?: string | null,
-        type?: string & string | null,
-        groupDetails?: {
-          groupType?: string | null
-        } | null
-      } | {
-        id?: string | null,
-        displayName?: string | null,
-        type?: string & string | null,
-        servicePrincipalProfileDetails?: {
-          parentPrincipal?: (recursive) | null
-        } | null
-      } | {
-        id?: string | null,
-        displayName?: string | null,
-        type?: string & string | null
+    principal?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
       } | null
-    } | null
-  } | {
-    id?: string | null,
-    displayName?: string | null,
-    type?: string & string | null
-  } | null,
-  role?: string | null
-}[] | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          userDetails?: {
+            userPrincipalName?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalDetails?: {
+            aadAppId?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          groupDetails?: {
+            groupType?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalProfileDetails?: {
+            parentPrincipal?: (recursive) | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null
+        } | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null,
+    role?: string | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -1172,30 +1195,31 @@ await corsair.microsoftfabric.api.deploymentPipelines.listStageItems({ deploymen
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
-| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
-| `value` | `object[] \| null` | No | The items collection. |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="value full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  itemId?: string | null,
-  itemType?: string | null,
-  itemDisplayName?: string | null,
-  sourceItemId?: string | null,
-  targetItemId?: string | null,
-  lastDeploymentTime?: string | null
-}[] | null
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  value?: {
+    itemId?: string | null,
+    itemType?: string | null,
+    itemDisplayName?: string | null,
+    sourceItemId?: string | null,
+    targetItemId?: string | null,
+    lastDeploymentTime?: string | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -1221,31 +1245,32 @@ await corsair.microsoftfabric.api.deploymentPipelines.listStages({ deploymentPip
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
-| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
-| `value` | `object[] \| null` | No | The collection of deployment pipeline stages |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="value full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  id?: string | null,
-  order?: number | null,
-  displayName?: string | null,
-  description?: string | null,
-  workspaceId?: string | null,
-  workspaceName?: string | null,
-  isPublic?: boolean | null
-}[] | null
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  value?: {
+    id?: string | null,
+    order?: number | null,
+    displayName?: string | null,
+    description?: string | null,
+    workspaceId?: string | null,
+    workspaceName?: string | null,
+    isPublic?: boolean | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -1279,6 +1304,7 @@ await corsair.microsoftfabric.api.deploymentPipelines.unassignWorkspaceFromStage
 ```text
 {
   success: true,
+  status?: number,
   etag?: string
 } | {
   success: true,
@@ -1336,6 +1362,10 @@ await corsair.microsoftfabric.api.deploymentPipelines.update({ deploymentPipelin
   }[] | null
 } | {
   success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
   status: number,
   note: string,
   body?: any
@@ -1391,6 +1421,10 @@ await corsair.microsoftfabric.api.deploymentPipelines.updateStage({
   workspaceId?: string | null,
   workspaceName?: string | null,
   isPublic?: boolean | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
 } | {
   success: true,
   status: number,

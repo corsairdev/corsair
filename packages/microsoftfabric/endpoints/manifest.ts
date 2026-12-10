@@ -21,7 +21,7 @@ const OperationSchema = z
 	.object({
 		id: z.string().regex(/^[a-z][A-Za-z0-9]*(\.[a-z][A-Za-z0-9]*)+$/),
 		method: z.enum(['GET', 'POST', 'PUT', 'PATCH', 'DELETE']),
-		path: z.string().regex(/^\/[A-Za-z0-9_/{}.$-]*$/),
+		path: z.string().regex(/^\/[A-Za-z0-9_/{}.:$-]*$/),
 		tag: z.string(),
 		summary: z.string(),
 		/** `json`: a JSON body. `raw`: one field sent as the body (a file or text). `none`: no body. */

@@ -194,7 +194,11 @@ export function microsoftfabric<const T extends MicrosoftFabricPluginOptions>(
 			if (!clientSecret || !clientId || !directoryId) {
 				throw new AuthMissingError('microsoftfabric', 'api_key');
 			}
-			return resolveToken(tenant, { directoryId, clientId, clientSecret });
+			const credential = { directoryId, clientId, clientSecret };
+			// Core's one-time refresh after a 401 on a read mints a new token (Y63).
+			(ctx as Record<string, unknown>)._refreshAuth = () =>
+				resolveToken(tenant, credential, true);
+			return resolveToken(tenant, credential);
 		},
 	} satisfies InternalMicrosoftFabricPlugin;
 }

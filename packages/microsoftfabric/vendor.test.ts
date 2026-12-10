@@ -1181,3 +1181,150 @@ describe('review 5', () => {
 		);
 	});
 });
+
+describe('review 6 rules (Y63, Y101-Y106)', () => {
+	const WORKSPACE = '4b218778-e7a5-4d73-8187-f10824047715';
+
+	it("keeps a warehouse's SQL connection string, an address with no credential in it (Y101)", async () => {
+		respond([
+			[
+				200,
+				{
+					connectionString:
+						'x6eps4xrq2xudenlfv6naeo3i4-l27nd6wdk4oephe4gz4j7mdzka.datawarehouse.fabric.microsoft.com',
+				},
+			],
+		]);
+		await expect(
+			run('warehouses.getConnectionString', {
+				workspaceId: WORKSPACE,
+				warehouseId: '5b218778-e7a5-4d73-8187-f10824047715',
+			}),
+		).resolves.toEqual({
+			connectionString:
+				'x6eps4xrq2xudenlfv6naeo3i4-l27nd6wdk4oephe4gz4j7mdzka.datawarehouse.fabric.microsoft.com',
+		});
+	});
+
+	it('reports an empty 2xx as success, on a read and on a write (Y105)', async () => {
+		respond([[200, undefined]]);
+		await expect(
+			run('workspaces.get', { workspaceId: WORKSPACE }),
+		).resolves.toEqual({
+			success: true,
+			status: 200,
+		});
+		respond([[200, undefined]]);
+		await expect(
+			run('workspaces.update', {
+				workspaceId: WORKSPACE,
+				displayName: 'Sales',
+			}),
+		).resolves.toEqual({ success: true, status: 200 });
+	});
+
+	it('checks a uuid before anything is sent (Y103)', async () => {
+		respond([]);
+		await expect(
+			run('workspaces.get', { workspaceId: 'sales-team' }),
+		).rejects.toThrow('workspaceId: Expected a UUID');
+		expect(sent).toHaveLength(0);
+	});
+
+	it('checks a connection body against the connectivity type it names (Y102)', async () => {
+		respond([]);
+		const error = (await run('connections.create', {
+			connectivityType: 'ShareableCloud',
+			displayName: 'Contoso SQL',
+			gatewayId: '58376c10-5f61-4024-887e-748df4beae45',
+			connectionDetails: {
+				type: 'SQL',
+				creationMethod: 'SQL',
+				parameters: [
+					{
+						dataType: 'Text',
+						name: 'server',
+						value: 'contoso.database.windows.net',
+					},
+					{ dataType: 'Text', name: 'database', value: 'sales' },
+				],
+			},
+			credentialDetails: {
+				singleSignOnType: 'None',
+				connectionEncryption: 'NotEncrypted',
+				skipTestConnection: false,
+				credentials: {
+					credentialType: 'Basic',
+					username: 'admin',
+					password: 'p@ssw0rd-71x',
+				},
+			},
+		}).catch((caught: unknown) => caught)) as Error;
+		expect(error.message).toBe(
+			'Invalid input for microsoftfabric connections.create: input: 1 unknown field for connectivityType ShareableCloud',
+		);
+		expect(sent).toHaveLength(0);
+	});
+
+	it('leaves the reason whole when a sent value has no letter or digit (Y106)', async () => {
+		const message =
+			"Workspace name ' - ' is not valid - description '   ' is too short (tier 2 - 3)";
+		respond([[400, { errorCode: 'InvalidInput', message }]]);
+		const error = (await run('workspaces.update', {
+			workspaceId: WORKSPACE,
+			displayName: ' - ',
+			description: '   ',
+		}).catch((caught: unknown) => caught)) as Error;
+		expect(error.message).toBe(`Fabric 400: InvalidInput ${message}`);
+	});
+
+	it('drops the cached token after a 401, and gives core a refresh that mints a new one (Y63)', async () => {
+		const plugin = microsoftfabric();
+		const build = keyBuilderOf(plugin);
+		const ctx: Record<string, unknown> = stored(
+			{ api_key: CLIENT_SECRET, client_id: CLIENT_ID, directory_id: DIRECTORY },
+			'harbor',
+		);
+		respond([
+			[
+				200,
+				{
+					access_token: 'first-token-aaaa',
+					expires_in: 3599,
+					token_type: 'Bearer',
+				},
+			],
+			[
+				401,
+				{ errorCode: 'TokenExpired', message: 'Access token has expired.' },
+			],
+			[
+				200,
+				{
+					access_token: 'second-token-bbbb',
+					expires_in: 3599,
+					token_type: 'Bearer',
+				},
+			],
+			[
+				200,
+				{
+					access_token: 'third-token-cccc',
+					expires_in: 3599,
+					token_type: 'Bearer',
+				},
+			],
+		]);
+		const first = await build(ctx, 'endpoint');
+		expect(first).toBe('first-token-aaaa');
+		await expect(
+			createMicrosoftFabricOperation('workspaces.list')(
+				{ ...context(), key: first } as MicrosoftFabricContext,
+				{} as never,
+			),
+		).rejects.toThrow('Fabric 401');
+		await expect(build(ctx, 'endpoint')).resolves.toBe('second-token-bbbb');
+		const refresh = ctx._refreshAuth as () => Promise<string>;
+		await expect(refresh()).resolves.toBe('third-token-cccc');
+	});
+});

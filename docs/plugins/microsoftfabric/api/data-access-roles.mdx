@@ -88,7 +88,8 @@ await corsair.microsoftfabric.api.dataAccessRoles.createOrUpdate({
       tenantId: string,
       objectId: string
     }[]
-  }
+  },
+  id?: any
 }[]
 ```
 </Accordion>
@@ -104,6 +105,7 @@ await corsair.microsoftfabric.api.dataAccessRoles.createOrUpdate({
 ```text
 {
   success: true,
+  status?: number,
   etag?: string
 } | {
   success: true,
@@ -219,6 +221,7 @@ await corsair.microsoftfabric.api.dataAccessRoles.createOrUpdateSingle({
 ```text
 {
   success: true,
+  status?: number,
   etag?: string
 } | {
   success: true,
@@ -263,6 +266,7 @@ await corsair.microsoftfabric.api.dataAccessRoles.delete({ itemId: '25bac802-080
 ```text
 {
   success: true,
+  status?: number,
   etag?: string
 } | {
   success: true,
@@ -301,94 +305,10 @@ await corsair.microsoftfabric.api.dataAccessRoles.get({ itemId: '25bac802-080d-4
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `name` | `string \| null` | No | The name of the Data access role. |
-| `kind` | `string \| null` | No | The kind of the Data access role. Currently, the only supported kind is `Policy`. Additional kind types may be added over time. Policy: Policy-based data access role. |
-| `decisionRules` | `object[] \| null` | No | The array of permissions that make up the Data access role. |
-| `members` | `object \| null` | No | The members object which contains the members of the role as arrays of different member types. |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="decisionRules full type">
-
-```text
-{
-  effect?: string | null,
-  permission?: {
-    attributeName?: string | null,
-    attributeValueIncludedIn?: string[] | null
-  }[] | null,
-  constraints?: {
-    columns?: {
-      tablePath?: string | null,
-      columnNames?: string[] | null,
-      columnEffect?: string | null,
-      columnAction?: string[] | null
-    }[] | null,
-    rows?: {
-      tablePath?: string | null,
-      value?: string | null
-    }[] | null
-  } | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="members full type">
-
-```text
-{
-  fabricItemMembers?: {
-    itemAccess?: string[] | null,
-    sourcePath?: string | null
-  }[] | null,
-  microsoftEntraMembers?: {
-    tenantId?: string | null,
-    objectId?: string | null
-  }[] | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## list
-
-`dataAccessRoles.list`
-
-Returns a list of OneLake roles.
-
-**Risk:** `read`
-
-```ts
-await corsair.microsoftfabric.api.dataAccessRoles.list({ itemId: '25bac802-080d-4f73-8a42-1b406eb1fceb', workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff222' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | Yes | The workspace ID. |
-| `itemId` | `string` | Yes | The ID of the Fabric item to put the roles. |
-| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
-| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
-| `value` | `object[] \| null` | No | A list of roles that are used to manage data access security and ensure that only authorized users can view certain data. A role represents a set of permissions and permission scopes that define what actions its members are allowed to perform for the data in scope. Members are users or groups who have been granted the role, and they can read the data based on the permissions assigned to the role. For example, a member can be a Microsoft Entra ID group and permission scope can be a Read Action applied on the given Path to File, Folder(s) or Table(s) in OneLake. |
-
-<AccordionGroup>
-<Accordion title="value full type">
+<Accordion title="Output full type">
 
 ```text
 {
@@ -422,14 +342,93 @@ await corsair.microsoftfabric.api.dataAccessRoles.list({ itemId: '25bac802-080d-
       tenantId?: string | null,
       objectId?: string | null
     }[] | null
-  } | null,
-  id?: string | null,
-  eTag?: string | null
-}[] | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
 ```
 </Accordion>
 </AccordionGroup>
 
+
+---
+
+## list
+
+`dataAccessRoles.list`
+
+Returns a list of OneLake roles.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.dataAccessRoles.list({ itemId: '25bac802-080d-4f73-8a42-1b406eb1fceb', workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff222' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `itemId` | `string` | Yes | The ID of the Fabric item to put the roles. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  value?: {
+    name?: string | null,
+    kind?: string | null,
+    decisionRules?: {
+      effect?: string | null,
+      permission?: {
+        attributeName?: string | null,
+        attributeValueIncludedIn?: string[] | null
+      }[] | null,
+      constraints?: {
+        columns?: {
+          tablePath?: string | null,
+          columnNames?: string[] | null,
+          columnEffect?: string | null,
+          columnAction?: string[] | null
+        }[] | null,
+        rows?: {
+          tablePath?: string | null,
+          value?: string | null
+        }[] | null
+      } | null
+    }[] | null,
+    members?: {
+      fabricItemMembers?: {
+        itemAccess?: string[] | null,
+        sourcePath?: string | null
+      }[] | null,
+      microsoftEntraMembers?: {
+        tenantId?: string | null,
+        objectId?: string | null
+      }[] | null
+    } | null,
+    id?: string | null,
+    eTag?: string | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -467,58 +466,59 @@ await corsair.microsoftfabric.api.dataAccessRoles.listPrincipalAccess({
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
-| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
-| `value` | `object[] \| null` | No | The list of effective access entries. Each entry is a polymorphic object (`Folder` or `Table` or `ExpandedTable`) keyed by the `type` discriminator. |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="value full type">
+<Accordion title="Output full type">
 
 ```text
-(
-  {
-    type?: string & string | null,
-    path?: string | null,
-    access?: string[] | null,
-    effect?: string | null
-  } | {
-    type?: string & string | null,
-    path?: string | null,
-    access?: string[] | null,
-    effect?: string | null,
-    rows?: {
-      tablePath?: string | null,
-      rowsConstraint?: string | null
-    }[] | null,
-    columns?: {
-      tablePath?: string | null,
+{
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  value?: (
+    {
+      type?: string & string | null,
+      path?: string | null,
+      access?: string[] | null,
+      effect?: string | null
+    } | {
+      type?: string & string | null,
+      path?: string | null,
+      access?: string[] | null,
+      effect?: string | null,
+      rows?: {
+        tablePath?: string | null,
+        rowsConstraint?: string | null
+      }[] | null,
+      columns?: {
+        tablePath?: string | null,
+        columnConstraints?: {
+          name?: string | null,
+          columnEffect?: string | null,
+          columnAction?: string[] | null
+        }[] | null
+      }[] | null
+    } | {
+      type?: string & string | null,
+      path?: string | null,
+      access?: string[] | null,
+      effect?: string | null,
+      rowsConstraint?: string | null,
       columnConstraints?: {
         name?: string | null,
         columnEffect?: string | null,
         columnAction?: string[] | null
       }[] | null
-    }[] | null
-  } | {
-    type?: string & string | null,
-    path?: string | null,
-    access?: string[] | null,
-    effect?: string | null,
-    rowsConstraint?: string | null,
-    columnConstraints?: {
-      name?: string | null,
-      columnEffect?: string | null,
-      columnAction?: string[] | null
-    }[] | null
-  }
-)[] | null
+    }
+  )[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---

@@ -75,6 +75,7 @@ await corsair.microsoftfabric.api.git.commit({
   retryAfterSeconds?: number
 } | {
   success: true,
+  status?: number,
   etag?: string
 } | {
   success: true,
@@ -174,6 +175,7 @@ await corsair.microsoftfabric.api.git.connect({
 ```text
 {
   success: true,
+  status?: number,
   etag?: string
 } | {
   success: true,
@@ -223,6 +225,10 @@ await corsair.microsoftfabric.api.git.createWorkspaceRelation({ workspaceId: '55
   relationType?: string | null
 } | {
   success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
   status: number,
   note: string,
   body?: any
@@ -263,6 +269,7 @@ await corsair.microsoftfabric.api.git.deleteWorkspaceRelation({ workspaceId: '55
 ```text
 {
   success: true,
+  status?: number,
   etag?: string
 } | {
   success: true,
@@ -305,6 +312,7 @@ await corsair.microsoftfabric.api.git.disconnect({ workspaceId: '1565e6a3-c020-4
 ```text
 {
   success: true,
+  status?: number,
   etag?: string
 } | {
   success: true,
@@ -339,48 +347,42 @@ await corsair.microsoftfabric.api.git.getConnection({ workspaceId: '1455b6a2-c12
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `gitProviderDetails` | `object \| null` | No | The Git provider details. |
-| `gitSyncDetails` | `object \| null` | No | Contains the sync details. |
-| `gitConnectionState` | `string \| null` | No | Git connection state. Additional connection state types may be added over time. NotConnected: Not connected state; Connected: Connected state; ConnectedAndInitialized: Connected and initialized state. |
-| `gitConnectionType` | `string \| null` | No | The type of Git connection. Additional GitConnectionType types may be added over time. Full: All items in the branch are synced to the workspace; Selective: Only user-selected items are synced to the workspace. |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="gitProviderDetails full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  gitProviderType?: string & string | null,
-  repositoryName?: string | null,
-  branchName?: string | null,
-  directoryName?: string | null,
-  organizationName?: string | null,
-  projectName?: string | null
+  gitProviderDetails?: {
+    gitProviderType?: string & string | null,
+    repositoryName?: string | null,
+    branchName?: string | null,
+    directoryName?: string | null,
+    organizationName?: string | null,
+    projectName?: string | null
+  } | {
+    gitProviderType?: string & string | null,
+    repositoryName?: string | null,
+    branchName?: string | null,
+    directoryName?: string | null,
+    ownerName?: string | null,
+    customDomainName?: string | null
+  } | null,
+  gitSyncDetails?: {
+    head?: string | null,
+    lastSyncTime?: string | null
+  } | null,
+  gitConnectionState?: string | null,
+  gitConnectionType?: string | null
 } | {
-  gitProviderType?: string & string | null,
-  repositoryName?: string | null,
-  branchName?: string | null,
-  directoryName?: string | null,
-  ownerName?: string | null,
-  customDomainName?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="gitSyncDetails full type">
-
-```text
-{
-  head?: string | null,
-  lastSyncTime?: string | null
-} | null
+  success: true,
+  status?: number,
+  etag?: string
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -405,12 +407,22 @@ await corsair.microsoftfabric.api.git.getConnectionSettings({ workspaceId: '1565
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `additionalRolesAuthorizedToChangeBranch` | `string \| null` | No | The additional workspace roles beyond admin that are allowed to change the connected Git branch. Additional values may be added over time. None: No additional roles beyond admin can change branches. This is the default; MemberAndContributor: Members and contributors can also change branches in addition to admins. |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  additionalRolesAuthorizedToChangeBranch?: string | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -448,6 +460,10 @@ await corsair.microsoftfabric.api.git.getMyCredentials({ workspaceId: '1565e6a3-
   source?: string & string | null
 } | {
   source?: string & string | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
 }
 ```
 </Accordion>
@@ -511,6 +527,10 @@ await corsair.microsoftfabric.api.git.getStatus({ workspaceId: '1455b6a2-c120-4c
       conflictType?: string | null
     }[] | null
   }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
 }
 ```
 </Accordion>
@@ -558,6 +578,10 @@ await corsair.microsoftfabric.api.git.initializeConnection({ workspaceId: '1565e
   remoteCommitHash?: string | null
 } | {
   success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
   status: number,
   note: string,
   body?: any
@@ -590,28 +614,29 @@ await corsair.microsoftfabric.api.git.listWorkspaceRelations({ workspaceId: '666
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
-| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
-| `value` | `object[] \| null` | No | A list of workspace relations. |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="value full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  id?: string | null,
-  workspaceId?: string | null,
-  relatedWorkspaceId?: string | null,
-  relationType?: string | null
-}[] | null
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  value?: {
+    id?: string | null,
+    workspaceId?: string | null,
+    relatedWorkspaceId?: string | null,
+    relationType?: string | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -645,6 +670,10 @@ await corsair.microsoftfabric.api.git.updateConnectionSettings({ workspaceId: '1
 ```text
 {
   additionalRolesAuthorizedToChangeBranch?: string | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
 } | {
   success: true,
   status: number,
@@ -735,6 +764,7 @@ await corsair.microsoftfabric.api.git.updateFromRemote({
   retryAfterSeconds?: number
 } | {
   success: true,
+  status?: number,
   etag?: string
 } | {
   success: true,
@@ -784,6 +814,10 @@ await corsair.microsoftfabric.api.git.updateMyCredentials({ workspaceId: '1565e6
   source?: string & string | null
 } | {
   source?: string & string | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
 } | {
   success: true,
   status: number,

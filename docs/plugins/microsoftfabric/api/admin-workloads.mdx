@@ -55,6 +55,10 @@ await corsair.microsoftfabric.api.adminWorkloads.createAssignment({ capacityId: 
   workloadId?: string | null
 } | {
   success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
   status: number,
   note: string,
   body?: any
@@ -94,6 +98,7 @@ await corsair.microsoftfabric.api.adminWorkloads.deleteAssignment({ assignmentId
 ```text
 {
   success: true,
+  status?: number,
   etag?: string
 } | {
   success: true,
@@ -129,31 +134,32 @@ await corsair.microsoftfabric.api.adminWorkloads.list({ assignmentStatus: 'Assig
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
-| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
-| `value` | `object[] \| null` | No | The list of workloads with their assignment information. |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="value full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  id?: string | null,
-  name?: string | null,
-  publisher?: string | null,
-  isAssignable?: boolean | null,
-  isAssignedToTenant?: boolean | null,
-  assignedCapacitiesCount?: number | null,
-  assignedWorkspacesCount?: number | null
-}[] | null
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  value?: {
+    id?: string | null,
+    name?: string | null,
+    publisher?: string | null,
+    isAssignable?: boolean | null,
+    isAssignedToTenant?: boolean | null,
+    assignedCapacitiesCount?: number | null,
+    assignedWorkspacesCount?: number | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -180,41 +186,42 @@ await corsair.microsoftfabric.api.adminWorkloads.listAssignments({ Type: 'Capaci
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
-| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
-| `value` | `object[] \| null` | No | The list of workload assignments. Each item can be a Capacity, Workspace, or Tenant assignment. |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="value full type">
+<Accordion title="Output full type">
 
 ```text
-(
-  {
-    id?: string | null,
-    type?: string & string | null,
-    workloadId?: string | null,
-    capacityId?: string | null,
-    capacityName?: string | null
-  } | {
-    id?: string | null,
-    type?: string & string | null,
-    workloadId?: string | null,
-    workspaceId?: string | null,
-    workspaceName?: string | null
-  } | {
-    id?: string | null,
-    type?: string & string | null,
-    workloadId?: string | null
-  }
-)[] | null
+{
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  value?: (
+    {
+      id?: string | null,
+      type?: string & string | null,
+      workloadId?: string | null,
+      capacityId?: string | null,
+      capacityName?: string | null
+    } | {
+      id?: string | null,
+      type?: string & string | null,
+      workloadId?: string | null,
+      workspaceId?: string | null,
+      workspaceName?: string | null
+    } | {
+      id?: string | null,
+      type?: string & string | null,
+      workloadId?: string | null
+    }
+  )[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---

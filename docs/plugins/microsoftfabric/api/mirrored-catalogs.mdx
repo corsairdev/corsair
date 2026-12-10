@@ -161,6 +161,10 @@ await corsair.microsoftfabric.api.mirroredCatalogs.create({
   } | null
 } | {
   success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
   status: number,
   note: string,
   body?: any
@@ -201,6 +205,7 @@ await corsair.microsoftfabric.api.mirroredCatalogs.delete({ workspaceId: 'cfafbe
 ```text
 {
   success: true,
+  status?: number,
   etag?: string
 } | {
   success: true,
@@ -236,293 +241,10 @@ await corsair.microsoftfabric.api.mirroredCatalogs.get({ workspaceId: 'cfafbeb1-
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | The item ID. |
-| `logicalId` | `string \| null` | No | The item's logical identifier. Corresponding item instances share the same logical ID. The value is null when no logical ID has been assigned. |
-| `displayName` | `string \| null` | No | The item display name. |
-| `description` | `string \| null` | No | The item description. |
-| `type` | `string \| null` | No | The type of the item. Additional item types may be added over time. |
-| `workspaceId` | `string \| null` | No | The workspace ID. |
-| `folderId` | `string \| null` | No | The folder ID. |
-| `tags` | `object[] \| null` | No | List of applied tags. |
-| `defaultIdentity` | `object \| null` | No | Represents an identity or a Microsoft Entra group. |
-| `sensitivityLabel` | `object \| null` | No | Represents a sensitivity label applied to an item. |
-| `properties` | `object \| null` | No | The mirrored catalog properties. |
-
-<AccordionGroup>
-<Accordion title="tags full type">
-
-```text
-{
-  id?: string | null,
-  displayName?: string | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="defaultIdentity full type">
-
-```text
-{
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null,
-  userDetails?: {
-    userPrincipalName?: string | null
-  } | null
-} | {
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null,
-  servicePrincipalDetails?: {
-    aadAppId?: string | null
-  } | null
-} | {
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null,
-  groupDetails?: {
-    groupType?: string | null
-  } | null
-} | {
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null,
-  servicePrincipalProfileDetails?: {
-    parentPrincipal?: {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null,
-      userDetails?: {
-        userPrincipalName?: string | null
-      } | null
-    } | {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null,
-      servicePrincipalDetails?: {
-        aadAppId?: string | null
-      } | null
-    } | {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null,
-      groupDetails?: {
-        groupType?: string | null
-      } | null
-    } | {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null,
-      servicePrincipalProfileDetails?: {
-        parentPrincipal?: (recursive) | null
-      } | null
-    } | {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null
-    } | null
-  } | null
-} | {
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="sensitivityLabel full type">
-
-```text
-{
-  id?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="properties full type">
-
-```text
-{
-  sourceType?: string | null,
-  connectionId?: string | null,
-  scope?: string[] | null,
-  oneLakeTablesPath?: string | null,
-  sqlEndpointProperties?: {
-    id?: string | null,
-    connectionString?: string | null,
-    provisioningStatus?: string | null
-  } | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## getDefinition
-
-`mirroredCatalogs.getDefinition`
-
-Returns the specified MirroredCatalog public definition. Gets the public definition of the specified MirroredCatalog. The sensitivity label is not a part of the definition.
-
-**Risk:** `read`
-
-```ts
-await corsair.microsoftfabric.api.mirroredCatalogs.getDefinition({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', mirroredCatalogId: '5b218778-e7a5-4d73-8187-f10824047715' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | Yes | The workspace ID. |
-| `mirroredCatalogId` | `string` | Yes | The MirroredCatalog ID. |
-| `format` | `string` | No | The format of the Mirrored Catalog public definition. |
-
-
-
 **Output:** `object`
 
 <AccordionGroup>
 <Accordion title="Output full type">
-
-```text
-{
-  status: Running,
-  operationId?: string,
-  location?: string,
-  jobInstanceId?: string,
-  retryAfterSeconds?: number
-} | {
-  definition?: {
-    format?: string | null,
-    parts?: {
-      path?: string | null,
-      payload?: string | null,
-      payloadType?: string | null
-    }[] | null
-  } | null
-} | {
-  success: true,
-  status: number,
-  note: string,
-  body?: any
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## getMirroringStatus
-
-`mirroredCatalogs.getMirroringStatus`
-
-Gets the overall mirroring status of the MirroredCatalog. Returns the overall mirroring status of the MirroredCatalog.
-
-**Risk:** `read`
-
-```ts
-await corsair.microsoftfabric.api.mirroredCatalogs.getMirroringStatus({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', mirroredCatalogId: '5b218778-e7a5-4d73-8187-f10824047715' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | Yes | The workspace ID. |
-| `mirroredCatalogId` | `string` | Yes | The MirroredCatalog ID. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `status` | `string \| null` | No | The mirroring state of the catalog. Additional `ItemMirroringState` types may be added over time. Running: Catalog mirroring is running; Stopped: Catalog mirroring has stopped; Failed: Catalog mirroring failed. Check the `error` field for details. |
-| `lastSyncDateTime` | `string \| null` | No | Last sync attempt timestamp. Null if no sync has been attempted yet. The timestamp is in UTC, using the YYYY-MM-DDTHH:mm:ssZ format. |
-| `error` | `object \| null` | No | The error response. |
-
-<AccordionGroup>
-<Accordion title="error full type">
-
-```text
-{
-  errorCode?: string | null,
-  message?: string | null,
-  relatedResource?: {
-    resourceId?: string | null,
-    resourceType?: string | null
-  } | null,
-  parameters?: {
-    name?: string | null,
-    value?: string | null,
-    message?: string | null
-  }[] | null,
-  requestId?: string | null,
-  moreDetails?: {
-    errorCode?: string | null,
-    message?: string | null,
-    relatedResource?: {
-      resourceId?: string | null,
-      resourceType?: string | null
-    } | null,
-    parameters?: {
-      name?: string | null,
-      value?: string | null,
-      message?: string | null
-    }[] | null
-  }[] | null,
-  isRetriable?: boolean | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## list
-
-`mirroredCatalogs.list`
-
-Returns a list of MirroredCatalogs from the specified workspace. Lists MirroredCatalogs in the specified workspace.
-
-**Risk:** `read`
-
-```ts
-await corsair.microsoftfabric.api.mirroredCatalogs.list({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | Yes | The workspace ID. |
-| `recursive` | `boolean` | No | Lists items in a folder and its nested folders, or just a folder only. True - All items in the folder and its nested folders are listed, False - Only items in the folder are listed. The default value is true. |
-| `rootFolderId` | `string` | No | This parameter allows users to filter items based on a specific root folder. If not provided, the workspace is used as the root folder. |
-| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
-| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
-| `value` | `object[] \| null` | No | A list of mirrored catalogs. |
-
-<AccordionGroup>
-<Accordion title="value full type">
 
 ```text
 {
@@ -616,11 +338,280 @@ await corsair.microsoftfabric.api.mirroredCatalogs.list({ workspaceId: 'cfafbeb1
       provisioningStatus?: string | null
     } | null
   } | null
-}[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
 ```
 </Accordion>
 </AccordionGroup>
 
+
+---
+
+## getDefinition
+
+`mirroredCatalogs.getDefinition`
+
+Returns the specified MirroredCatalog public definition. Gets the public definition of the specified MirroredCatalog. The sensitivity label is not a part of the definition.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.mirroredCatalogs.getDefinition({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', mirroredCatalogId: '5b218778-e7a5-4d73-8187-f10824047715' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `mirroredCatalogId` | `string` | Yes | The MirroredCatalog ID. |
+| `format` | `string` | No | The format of the Mirrored Catalog public definition. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
+} | {
+  definition?: {
+    format?: string | null,
+    parts?: {
+      path?: string | null,
+      payload?: string | null,
+      payloadType?: string | null
+    }[] | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getMirroringStatus
+
+`mirroredCatalogs.getMirroringStatus`
+
+Gets the overall mirroring status of the MirroredCatalog. Returns the overall mirroring status of the MirroredCatalog.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.mirroredCatalogs.getMirroringStatus({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', mirroredCatalogId: '5b218778-e7a5-4d73-8187-f10824047715' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `mirroredCatalogId` | `string` | Yes | The MirroredCatalog ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  lastSyncDateTime?: string | null,
+  error?: {
+    errorCode?: string | null,
+    message?: string | null,
+    relatedResource?: {
+      resourceId?: string | null,
+      resourceType?: string | null
+    } | null,
+    parameters?: {
+      name?: string | null,
+      value?: string | null,
+      message?: string | null
+    }[] | null,
+    requestId?: string | null,
+    moreDetails?: {
+      errorCode?: string | null,
+      message?: string | null,
+      relatedResource?: {
+        resourceId?: string | null,
+        resourceType?: string | null
+      } | null,
+      parameters?: {
+        name?: string | null,
+        value?: string | null,
+        message?: string | null
+      }[] | null
+    }[] | null,
+    isRetriable?: boolean | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`mirroredCatalogs.list`
+
+Returns a list of MirroredCatalogs from the specified workspace. Lists MirroredCatalogs in the specified workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.mirroredCatalogs.list({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `recursive` | `boolean` | No | Lists items in a folder and its nested folders, or just a folder only. True - All items in the folder and its nested folders are listed, False - Only items in the folder are listed. The default value is true. |
+| `rootFolderId` | `string` | No | This parameter allows users to filter items based on a specific root folder. If not provided, the workspace is used as the root folder. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  value?: {
+    id?: string | null,
+    logicalId?: string | null,
+    displayName?: string | null,
+    description?: string | null,
+    type?: string | null,
+    workspaceId?: string | null,
+    folderId?: string | null,
+    tags?: {
+      id?: string | null,
+      displayName?: string | null
+    }[] | null,
+    defaultIdentity?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          userDetails?: {
+            userPrincipalName?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalDetails?: {
+            aadAppId?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          groupDetails?: {
+            groupType?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalProfileDetails?: {
+            parentPrincipal?: (recursive) | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null
+        } | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null,
+    sensitivityLabel?: {
+      id?: string | null
+    } | null,
+    properties?: {
+      sourceType?: string | null,
+      connectionId?: string | null,
+      scope?: string[] | null,
+      oneLakeTablesPath?: string | null,
+      sqlEndpointProperties?: {
+        id?: string | null,
+        connectionString?: string | null,
+        provisioningStatus?: string | null
+      } | null
+    } | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -649,33 +640,34 @@ await corsair.microsoftfabric.api.mirroredCatalogs.listScopes({ workspaceId: 'cf
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
-| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
-| `value` | `object[] \| null` | No | A list of namespace scopes. |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="value full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  name?: string | null,
-  fullyQualifiedScope?: string[] | null,
-  isSelectable?: string | null,
-  children?: {
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  value?: {
     name?: string | null,
     fullyQualifiedScope?: string[] | null,
     isSelectable?: string | null,
-    children?: (recursive)[] | null
+    children?: {
+      name?: string | null,
+      fullyQualifiedScope?: string[] | null,
+      isSelectable?: string | null,
+      children?: (recursive)[] | null
+    }[] | null
   }[] | null
-}[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -707,26 +699,27 @@ await corsair.microsoftfabric.api.mirroredCatalogs.listTables({
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
-| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
-| `value` | `object[] \| null` | No | A list of tables within the namespace scope. |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="value full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  fullyQualifiedScope?: string[] | null,
-  name?: string | null
-}[] | null
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  value?: {
+    fullyQualifiedScope?: string[] | null,
+    name?: string | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -753,38 +746,22 @@ await corsair.microsoftfabric.api.mirroredCatalogs.listTablesMirroringStatus({ w
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
-| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
-| `value` | `object[] \| null` | No | A list of per-table mirroring statuses. |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="value full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  schemaName?: string | null,
-  name?: string | null,
-  status?: string | null,
-  lastSyncDateTime?: string | null,
-  lastUpdateDateTime?: string | null,
-  error?: {
-    errorCode?: string | null,
-    message?: string | null,
-    relatedResource?: {
-      resourceId?: string | null,
-      resourceType?: string | null
-    } | null,
-    parameters?: {
-      name?: string | null,
-      value?: string | null,
-      message?: string | null
-    }[] | null,
-    requestId?: string | null,
-    moreDetails?: {
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  value?: {
+    schemaName?: string | null,
+    name?: string | null,
+    status?: string | null,
+    lastSyncDateTime?: string | null,
+    lastUpdateDateTime?: string | null,
+    error?: {
       errorCode?: string | null,
       message?: string | null,
       relatedResource?: {
@@ -795,15 +772,32 @@ await corsair.microsoftfabric.api.mirroredCatalogs.listTablesMirroringStatus({ w
         name?: string | null,
         value?: string | null,
         message?: string | null
-      }[] | null
-    }[] | null,
-    isRetriable?: boolean | null
-  } | null
-}[] | null
+      }[] | null,
+      requestId?: string | null,
+      moreDetails?: {
+        errorCode?: string | null,
+        message?: string | null,
+        relatedResource?: {
+          resourceId?: string | null,
+          resourceType?: string | null
+        } | null,
+        parameters?: {
+          name?: string | null,
+          value?: string | null,
+          message?: string | null
+        }[] | null
+      }[] | null,
+      isRetriable?: boolean | null
+    } | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -843,6 +837,7 @@ await corsair.microsoftfabric.api.mirroredCatalogs.refreshCatalogMetadata({ work
   retryAfterSeconds?: number
 } | {
   success: true,
+  status?: number,
   etag?: string
 } | {
   success: true,
@@ -984,6 +979,10 @@ await corsair.microsoftfabric.api.mirroredCatalogs.update({
   } | null
 } | {
   success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
   status: number,
   note: string,
   body?: any
@@ -1054,6 +1053,7 @@ await corsair.microsoftfabric.api.mirroredCatalogs.updateDefinition({
   retryAfterSeconds?: number
 } | {
   success: true,
+  status?: number,
   etag?: string
 } | {
   success: true,

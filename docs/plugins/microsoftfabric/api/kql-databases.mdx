@@ -181,6 +181,10 @@ await corsair.microsoftfabric.api.kqlDatabases.create({
   } | null
 } | {
   success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
   status: number,
   note: string,
   body?: any
@@ -318,6 +322,10 @@ await corsair.microsoftfabric.api.kqlDatabases.createShortcut({
   } | null
 } | {
   success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
   status: number,
   note: string,
   body?: any
@@ -359,6 +367,7 @@ await corsair.microsoftfabric.api.kqlDatabases.delete({ workspaceId: 'cfafbeb1-8
 ```text
 {
   success: true,
+  status?: number,
   etag?: string
 } | {
   success: true,
@@ -403,6 +412,7 @@ await corsair.microsoftfabric.api.kqlDatabases.deleteShortcut({ workspaceId: 'cb
 ```text
 {
   success: true,
+  status?: number,
   etag?: string
 } | {
   success: true,
@@ -438,296 +448,10 @@ await corsair.microsoftfabric.api.kqlDatabases.get({ workspaceId: 'cfafbeb1-8037
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | The item ID. |
-| `logicalId` | `string \| null` | No | The item's logical identifier. Corresponding item instances share the same logical ID. The value is null when no logical ID has been assigned. |
-| `displayName` | `string \| null` | No | The item display name. |
-| `description` | `string \| null` | No | The item description. |
-| `type` | `string \| null` | No | The type of the item. Additional item types may be added over time. |
-| `workspaceId` | `string \| null` | No | The workspace ID. |
-| `folderId` | `string \| null` | No | The folder ID. |
-| `tags` | `object[] \| null` | No | List of applied tags. |
-| `defaultIdentity` | `object \| null` | No | Represents an identity or a Microsoft Entra group. |
-| `sensitivityLabel` | `object \| null` | No | Represents a sensitivity label applied to an item. |
-| `properties` | `object \| null` | No | The KQL database properties. |
-
-<AccordionGroup>
-<Accordion title="tags full type">
-
-```text
-{
-  id?: string | null,
-  displayName?: string | null
-}[] | null
-```
-</Accordion>
-
-<Accordion title="defaultIdentity full type">
-
-```text
-{
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null,
-  userDetails?: {
-    userPrincipalName?: string | null
-  } | null
-} | {
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null,
-  servicePrincipalDetails?: {
-    aadAppId?: string | null
-  } | null
-} | {
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null,
-  groupDetails?: {
-    groupType?: string | null
-  } | null
-} | {
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null,
-  servicePrincipalProfileDetails?: {
-    parentPrincipal?: {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null,
-      userDetails?: {
-        userPrincipalName?: string | null
-      } | null
-    } | {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null,
-      servicePrincipalDetails?: {
-        aadAppId?: string | null
-      } | null
-    } | {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null,
-      groupDetails?: {
-        groupType?: string | null
-      } | null
-    } | {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null,
-      servicePrincipalProfileDetails?: {
-        parentPrincipal?: (recursive) | null
-      } | null
-    } | {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null
-    } | null
-  } | null
-} | {
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="sensitivityLabel full type">
-
-```text
-{
-  id?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="properties full type">
-
-```text
-{
-  parentEventhouseItemId?: string | null,
-  queryServiceUri?: string | null,
-  ingestionServiceUri?: string | null,
-  databaseType?: string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## getDefinition
-
-`kqlDatabases.getDefinition`
-
-Returns the specified KQL database public definition.
-
-**Risk:** `read`
-
-```ts
-await corsair.microsoftfabric.api.kqlDatabases.getDefinition({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', kqlDatabaseId: '5b218778-e7a5-4d73-8187-f10824047715' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | Yes | The workspace ID. |
-| `kqlDatabaseId` | `string` | Yes | The KQL database ID. |
-| `format` | `string` | No | The format of the KQL database public definition. |
-
-
-
 **Output:** `object`
 
 <AccordionGroup>
 <Accordion title="Output full type">
-
-```text
-{
-  status: Running,
-  operationId?: string,
-  location?: string,
-  jobInstanceId?: string,
-  retryAfterSeconds?: number
-} | {
-  definition?: {
-    format?: string | null,
-    parts?: {
-      path?: string | null,
-      payload?: string | null,
-      payloadType?: string | null
-    }[] | null
-  } | null
-} | {
-  success: true,
-  status: number,
-  note: string,
-  body?: any
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-## getShortcut
-
-`kqlDatabases.getShortcut`
-
-Returns the properties of a table shortcut under a database.
-
-**Risk:** `read`
-
-```ts
-await corsair.microsoftfabric.api.kqlDatabases.getShortcut({ workspaceId: 'cbe5fdd7-a54e-40d2-ae3b-8d2f63ed6e4b', kqlDatabaseId: '719688da-facb-4202-99e5-02626e4b32f6', shortcutName: 'PricesShortcut' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | Yes | The workspace ID. |
-| `kqlDatabaseId` | `string` | Yes | The KQL database ID. |
-| `shortcutName` | `string` | Yes | The name of the shortcut |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `name` | `string \| null` | No | The table shortcut name. The table shortcut name cannot contain the following characters: ? : / \\ " ] [ + # % |
-| `enableQueryAcceleration` | `boolean \| null` | No | A boolean flag indicating whether the shortcut has query acceleration enabled. |
-| `target` | `object \| null` | No | An object that contains the target datasource, and must specify exactly one of the supported destinations as described in the table below. |
-
-<AccordionGroup>
-<Accordion title="target full type">
-
-```text
-{
-  type?: string | null,
-  oneLake?: {
-    itemId?: string | null,
-    workspaceId?: string | null,
-    path?: string | null,
-    connectionId?: string | null
-  } | null,
-  amazonS3?: {
-    location?: string | null,
-    subpath?: string | null,
-    connectionId?: string | null
-  } | null,
-  adlsGen2?: {
-    location?: string | null,
-    subpath?: string | null,
-    connectionId?: string | null
-  } | null,
-  googleCloudStorage?: {
-    location?: string | null,
-    subpath?: string | null,
-    connectionId?: string | null
-  } | null,
-  s3Compatible?: {
-    location?: string | null,
-    subpath?: string | null,
-    bucket?: string | null,
-    connectionId?: string | null
-  } | null,
-  azureBlobStorage?: {
-    location?: string | null,
-    subpath?: string | null,
-    connectionId?: string | null
-  } | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## list
-
-`kqlDatabases.list`
-
-Returns a list of KQL databases from the specified workspace.
-
-**Risk:** `read`
-
-```ts
-await corsair.microsoftfabric.api.kqlDatabases.list({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | Yes | The workspace ID. |
-| `recursive` | `boolean` | No | Lists items in a folder and its nested folders, or just a folder only. True - All items in the folder and its nested folders are listed, False - Only items in the folder are listed. The default value is true. |
-| `rootFolderId` | `string` | No | This parameter allows users to filter items based on a specific root folder. If not provided, the workspace is used as the root folder. |
-| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
-| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
-| `value` | `object[] \| null` | No | A list of KQL databases. |
-
-<AccordionGroup>
-<Accordion title="value full type">
 
 ```text
 {
@@ -816,25 +540,28 @@ await corsair.microsoftfabric.api.kqlDatabases.list({ workspaceId: 'cfafbeb1-803
     ingestionServiceUri?: string | null,
     databaseType?: string | null
   } | null
-}[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
 ```
 </Accordion>
 </AccordionGroup>
 
 
-
 ---
 
-## listShortcuts
+## getDefinition
 
-`kqlDatabases.listShortcuts`
+`kqlDatabases.getDefinition`
 
-Returns a list of all table shortcuts under a database.
+Returns the specified KQL database public definition.
 
 **Risk:** `read`
 
 ```ts
-await corsair.microsoftfabric.api.kqlDatabases.listShortcuts({ workspaceId: 'cbe5fdd7-a54e-40d2-ae3b-8d2f63ed6e4b', kqlDatabaseId: '719688da-facb-4202-99e5-02626e4b32f6' });
+await corsair.microsoftfabric.api.kqlDatabases.getDefinition({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', kqlDatabaseId: '5b218778-e7a5-4d73-8187-f10824047715' });
 ```
 
 **Input**
@@ -843,20 +570,74 @@ await corsair.microsoftfabric.api.kqlDatabases.listShortcuts({ workspaceId: 'cbe
 |------|------|----------|-------------|
 | `workspaceId` | `string` | Yes | The workspace ID. |
 | `kqlDatabaseId` | `string` | Yes | The KQL database ID. |
-| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+| `format` | `string` | No | The format of the KQL database public definition. |
 
 
 
-**Output**
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
+} | {
+  definition?: {
+    format?: string | null,
+    parts?: {
+      path?: string | null,
+      payload?: string | null,
+      payloadType?: string | null
+    }[] | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getShortcut
+
+`kqlDatabases.getShortcut`
+
+Returns the properties of a table shortcut under a database.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.kqlDatabases.getShortcut({ workspaceId: 'cbe5fdd7-a54e-40d2-ae3b-8d2f63ed6e4b', kqlDatabaseId: '719688da-facb-4202-99e5-02626e4b32f6', shortcutName: 'PricesShortcut' });
+```
+
+**Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
-| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
-| `value` | `object[] \| null` | No | A list of table shortcuts. |
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `kqlDatabaseId` | `string` | Yes | The KQL database ID. |
+| `shortcutName` | `string` | Yes | The name of the shortcut |
+
+
+
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="value full type">
+<Accordion title="Output full type">
 
 ```text
 {
@@ -897,11 +678,227 @@ await corsair.microsoftfabric.api.kqlDatabases.listShortcuts({ workspaceId: 'cbe
       connectionId?: string | null
     } | null
   } | null
-}[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
 ```
 </Accordion>
 </AccordionGroup>
 
+
+---
+
+## list
+
+`kqlDatabases.list`
+
+Returns a list of KQL databases from the specified workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.kqlDatabases.list({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `recursive` | `boolean` | No | Lists items in a folder and its nested folders, or just a folder only. True - All items in the folder and its nested folders are listed, False - Only items in the folder are listed. The default value is true. |
+| `rootFolderId` | `string` | No | This parameter allows users to filter items based on a specific root folder. If not provided, the workspace is used as the root folder. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  value?: {
+    id?: string | null,
+    logicalId?: string | null,
+    displayName?: string | null,
+    description?: string | null,
+    type?: string | null,
+    workspaceId?: string | null,
+    folderId?: string | null,
+    tags?: {
+      id?: string | null,
+      displayName?: string | null
+    }[] | null,
+    defaultIdentity?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          userDetails?: {
+            userPrincipalName?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalDetails?: {
+            aadAppId?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          groupDetails?: {
+            groupType?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalProfileDetails?: {
+            parentPrincipal?: (recursive) | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null
+        } | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null,
+    sensitivityLabel?: {
+      id?: string | null
+    } | null,
+    properties?: {
+      parentEventhouseItemId?: string | null,
+      queryServiceUri?: string | null,
+      ingestionServiceUri?: string | null,
+      databaseType?: string | null
+    } | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listShortcuts
+
+`kqlDatabases.listShortcuts`
+
+Returns a list of all table shortcuts under a database.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.kqlDatabases.listShortcuts({ workspaceId: 'cbe5fdd7-a54e-40d2-ae3b-8d2f63ed6e4b', kqlDatabaseId: '719688da-facb-4202-99e5-02626e4b32f6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `kqlDatabaseId` | `string` | Yes | The KQL database ID. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  value?: {
+    name?: string | null,
+    enableQueryAcceleration?: boolean | null,
+    target?: {
+      type?: string | null,
+      oneLake?: {
+        itemId?: string | null,
+        workspaceId?: string | null,
+        path?: string | null,
+        connectionId?: string | null
+      } | null,
+      amazonS3?: {
+        location?: string | null,
+        subpath?: string | null,
+        connectionId?: string | null
+      } | null,
+      adlsGen2?: {
+        location?: string | null,
+        subpath?: string | null,
+        connectionId?: string | null
+      } | null,
+      googleCloudStorage?: {
+        location?: string | null,
+        subpath?: string | null,
+        connectionId?: string | null
+      } | null,
+      s3Compatible?: {
+        location?: string | null,
+        subpath?: string | null,
+        bucket?: string | null,
+        connectionId?: string | null
+      } | null,
+      azureBlobStorage?: {
+        location?: string | null,
+        subpath?: string | null,
+        connectionId?: string | null
+      } | null
+    } | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -1028,6 +1025,10 @@ await corsair.microsoftfabric.api.kqlDatabases.update({
   } | null
 } | {
   success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
   status: number,
   note: string,
   body?: any
@@ -1099,6 +1100,7 @@ await corsair.microsoftfabric.api.kqlDatabases.updateDefinition({
   retryAfterSeconds?: number
 } | {
   success: true,
+  status?: number,
   etag?: string
 } | {
   success: true,

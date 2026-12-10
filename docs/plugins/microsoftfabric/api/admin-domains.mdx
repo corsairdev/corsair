@@ -46,6 +46,7 @@ await corsair.microsoftfabric.api.adminDomains.assignWorkspacesByCapacities({
   retryAfterSeconds?: number
 } | {
   success: true,
+  status?: number,
   etag?: string
 } | {
   success: true,
@@ -92,6 +93,7 @@ await corsair.microsoftfabric.api.adminDomains.assignWorkspacesByIds({
 ```text
 {
   success: true,
+  status?: number,
   etag?: string
 } | {
   success: true,
@@ -135,45 +137,59 @@ await corsair.microsoftfabric.api.adminDomains.assignWorkspacesByPrincipals({
 (
   {
     id: string,
-    type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& User
+    displayName?: any,
+    type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& User,
+    userDetails?: any
   } | {
     id: string,
-    type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& ServicePrincipal
+    displayName?: any,
+    type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& ServicePrincipal,
+    servicePrincipalDetails?: any
   } | {
     id: string,
+    displayName?: any,
     type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& Group,
     groupDetails?: {
       groupType?: Unknown | SecurityGroup | DistributionList
     }
   } | {
     id: string,
+    displayName?: any,
     type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& ServicePrincipalProfile,
     servicePrincipalProfileDetails?: {
       parentPrincipal?: {
         id: string,
-        type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& User
+        displayName?: any,
+        type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& User,
+        userDetails?: any
       } | {
         id: string,
-        type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& ServicePrincipal
+        displayName?: any,
+        type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& ServicePrincipal,
+        servicePrincipalDetails?: any
       } | {
         id: string,
+        displayName?: any,
         type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& Group,
         groupDetails?: {
           groupType?: Unknown | SecurityGroup | DistributionList
         }
       } | {
         id: string,
+        displayName?: any,
         type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& ServicePrincipalProfile,
         servicePrincipalProfileDetails?: {
           parentPrincipal?: (recursive)
         }
       } | {
         id: string,
+        displayName?: any,
         type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& EntireTenant
       }
     }
   } | {
     id: string,
+    displayName?: any,
     type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& EntireTenant
   }
 )[]
@@ -197,6 +213,7 @@ await corsair.microsoftfabric.api.adminDomains.assignWorkspacesByPrincipals({
   retryAfterSeconds?: number
 } | {
   success: true,
+  status?: number,
   etag?: string
 } | {
   success: true,
@@ -247,6 +264,10 @@ await corsair.microsoftfabric.api.adminDomains.create({ displayName: 'Finance', 
   defaultLabelId?: string | null
 } | {
   success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
   status: number,
   note: string,
   body?: any
@@ -286,6 +307,7 @@ await corsair.microsoftfabric.api.adminDomains.delete({ domainId: '97dd1d38-a4c6
 ```text
 {
   success: true,
+  status?: number,
   etag?: string
 } | {
   success: true,
@@ -320,16 +342,26 @@ await corsair.microsoftfabric.api.adminDomains.get({ domainId: 'f2f6a374-789e-4d
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | The domain object ID. |
-| `displayName` | `string \| null` | No | The name of the domain. |
-| `description` | `string \| null` | No | The description of the domain. |
-| `parentDomainId` | `string \| null` | No | The domain parent object ID. |
-| `defaultLabelId` | `string \| null` | No | The domain default sensitivity label. |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  parentDomainId?: string | null,
+  defaultLabelId?: string | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -355,27 +387,28 @@ await corsair.microsoftfabric.api.adminDomains.list({ nonEmptyOnly: true });
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `domains` | `object[] \| null` | No | The list of domains. |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="domains full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  id?: string | null,
-  displayName?: string | null,
-  description?: string | null,
-  parentDomainId?: string | null,
-  defaultLabelId?: string | null
-}[] | null
+  domains?: {
+    id?: string | null,
+    displayName?: string | null,
+    description?: string | null,
+    parentDomainId?: string | null,
+    defaultLabelId?: string | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -401,90 +434,91 @@ await corsair.microsoftfabric.api.adminDomains.listRoleAssignments({ domainId: '
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
-| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
-| `value` | `object[] \| null` | No | The list of the domain role assignments. |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="value full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  role?: string | null,
-  principal?: {
-    id?: string | null,
-    displayName?: string | null,
-    type?: string & string | null,
-    userDetails?: {
-      userPrincipalName?: string | null
-    } | null
-  } | {
-    id?: string | null,
-    displayName?: string | null,
-    type?: string & string | null,
-    servicePrincipalDetails?: {
-      aadAppId?: string | null
-    } | null
-  } | {
-    id?: string | null,
-    displayName?: string | null,
-    type?: string & string | null,
-    groupDetails?: {
-      groupType?: string | null
-    } | null
-  } | {
-    id?: string | null,
-    displayName?: string | null,
-    type?: string & string | null,
-    servicePrincipalProfileDetails?: {
-      parentPrincipal?: {
-        id?: string | null,
-        displayName?: string | null,
-        type?: string & string | null,
-        userDetails?: {
-          userPrincipalName?: string | null
-        } | null
-      } | {
-        id?: string | null,
-        displayName?: string | null,
-        type?: string & string | null,
-        servicePrincipalDetails?: {
-          aadAppId?: string | null
-        } | null
-      } | {
-        id?: string | null,
-        displayName?: string | null,
-        type?: string & string | null,
-        groupDetails?: {
-          groupType?: string | null
-        } | null
-      } | {
-        id?: string | null,
-        displayName?: string | null,
-        type?: string & string | null,
-        servicePrincipalProfileDetails?: {
-          parentPrincipal?: (recursive) | null
-        } | null
-      } | {
-        id?: string | null,
-        displayName?: string | null,
-        type?: string & string | null
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  value?: {
+    role?: string | null,
+    principal?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
       } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          userDetails?: {
+            userPrincipalName?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalDetails?: {
+            aadAppId?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          groupDetails?: {
+            groupType?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalProfileDetails?: {
+            parentPrincipal?: (recursive) | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null
+        } | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
     } | null
-  } | {
-    id?: string | null,
-    displayName?: string | null,
-    type?: string & string | null
-  } | null
-}[] | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -510,26 +544,27 @@ await corsair.microsoftfabric.api.adminDomains.listWorkspaces({ domainId: '97dd1
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
-| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
-| `value` | `object[] \| null` | No | The list of all the workspaces assigned to the domain. |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="value full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  id?: string | null,
-  displayName?: string | null
-}[] | null
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  value?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -565,45 +600,59 @@ await corsair.microsoftfabric.api.adminDomains.roleAssignmentsBulkAssign({
 (
   {
     id: string,
-    type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& User
+    displayName?: any,
+    type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& User,
+    userDetails?: any
   } | {
     id: string,
-    type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& ServicePrincipal
+    displayName?: any,
+    type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& ServicePrincipal,
+    servicePrincipalDetails?: any
   } | {
     id: string,
+    displayName?: any,
     type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& Group,
     groupDetails?: {
       groupType?: Unknown | SecurityGroup | DistributionList
     }
   } | {
     id: string,
+    displayName?: any,
     type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& ServicePrincipalProfile,
     servicePrincipalProfileDetails?: {
       parentPrincipal?: {
         id: string,
-        type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& User
+        displayName?: any,
+        type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& User,
+        userDetails?: any
       } | {
         id: string,
-        type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& ServicePrincipal
+        displayName?: any,
+        type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& ServicePrincipal,
+        servicePrincipalDetails?: any
       } | {
         id: string,
+        displayName?: any,
         type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& Group,
         groupDetails?: {
           groupType?: Unknown | SecurityGroup | DistributionList
         }
       } | {
         id: string,
+        displayName?: any,
         type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& ServicePrincipalProfile,
         servicePrincipalProfileDetails?: {
           parentPrincipal?: (recursive)
         }
       } | {
         id: string,
+        displayName?: any,
         type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& EntireTenant
       }
     }
   } | {
     id: string,
+    displayName?: any,
     type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& EntireTenant
   }
 )[]
@@ -621,6 +670,7 @@ await corsair.microsoftfabric.api.adminDomains.roleAssignmentsBulkAssign({
 ```text
 {
   success: true,
+  status?: number,
   etag?: string
 } | {
   success: true,
@@ -666,45 +716,59 @@ await corsair.microsoftfabric.api.adminDomains.roleAssignmentsBulkUnassign({
 (
   {
     id: string,
-    type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& User
+    displayName?: any,
+    type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& User,
+    userDetails?: any
   } | {
     id: string,
-    type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& ServicePrincipal
+    displayName?: any,
+    type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& ServicePrincipal,
+    servicePrincipalDetails?: any
   } | {
     id: string,
+    displayName?: any,
     type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& Group,
     groupDetails?: {
       groupType?: Unknown | SecurityGroup | DistributionList
     }
   } | {
     id: string,
+    displayName?: any,
     type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& ServicePrincipalProfile,
     servicePrincipalProfileDetails?: {
       parentPrincipal?: {
         id: string,
-        type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& User
+        displayName?: any,
+        type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& User,
+        userDetails?: any
       } | {
         id: string,
-        type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& ServicePrincipal
+        displayName?: any,
+        type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& ServicePrincipal,
+        servicePrincipalDetails?: any
       } | {
         id: string,
+        displayName?: any,
         type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& Group,
         groupDetails?: {
           groupType?: Unknown | SecurityGroup | DistributionList
         }
       } | {
         id: string,
+        displayName?: any,
         type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& ServicePrincipalProfile,
         servicePrincipalProfileDetails?: {
           parentPrincipal?: (recursive)
         }
       } | {
         id: string,
+        displayName?: any,
         type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& EntireTenant
       }
     }
   } | {
     id: string,
+    displayName?: any,
     type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& EntireTenant
   }
 )[]
@@ -722,6 +786,7 @@ await corsair.microsoftfabric.api.adminDomains.roleAssignmentsBulkUnassign({
 ```text
 {
   success: true,
+  status?: number,
   etag?: string
 } | {
   success: true,
@@ -765,6 +830,7 @@ await corsair.microsoftfabric.api.adminDomains.syncRoleAssignmentsToSubdomains({
 ```text
 {
   success: true,
+  status?: number,
   etag?: string
 } | {
   success: true,
@@ -807,6 +873,7 @@ await corsair.microsoftfabric.api.adminDomains.unassignAllWorkspaces({ domainId:
 ```text
 {
   success: true,
+  status?: number,
   etag?: string
 } | {
   success: true,
@@ -853,6 +920,7 @@ await corsair.microsoftfabric.api.adminDomains.unassignWorkspacesByIds({
 ```text
 {
   success: true,
+  status?: number,
   etag?: string
 } | {
   success: true,
@@ -907,6 +975,10 @@ await corsair.microsoftfabric.api.adminDomains.update({
   description?: string | null,
   parentDomainId?: string | null,
   defaultLabelId?: string | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
 } | {
   success: true,
   status: number,

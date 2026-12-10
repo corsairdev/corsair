@@ -44,6 +44,7 @@ await corsair.microsoftfabric.api.jobs.cancelInstance({ workspaceId: '4b218778-e
   retryAfterSeconds?: number
 } | {
   success: true,
+  status?: number,
   etag?: string
 } | {
   success: true,
@@ -251,6 +252,10 @@ await corsair.microsoftfabric.api.jobs.createSchedule({
   executionData?: Record<string, any> | null
 } | {
   success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
   status: number,
   note: string,
   body?: any
@@ -298,6 +303,7 @@ await corsair.microsoftfabric.api.jobs.deleteSchedule({
 ```text
 {
   success: true,
+  status?: number,
   etag?: string
 } | {
   success: true,
@@ -334,249 +340,10 @@ await corsair.microsoftfabric.api.jobs.getInstance({ workspaceId: '4b218778-e7a5
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | Job instance Id |
-| `itemId` | `string \| null` | No | Item Id |
-| `jobType` | `string \| null` | No | Job type |
-| `invokeType` | `string \| null` | No | The item job invoke type. Additional invokeTypes may be added over time. Scheduled: Job is scheduled; Manual: Job is invoked manually. |
-| `status` | `string \| null` | No | The item job status. Additional statuses may be added over time. NotStarted: Job not started; InProgress: Job in progress; Completed: Job completed; Failed: Job failed; Cancelled: Job cancelled; Deduped: A job instance of the same job type is already running and this job instance is skipped. |
-| `rootActivityId` | `string \| null` | No | Root activity id to trace requests across services |
-| `startTimeUtc` | `string \| null` | No | Job start time in UTC |
-| `endTimeUtc` | `string \| null` | No | Job end time in UTC |
-| `failureReason` | `object \| null` | No | The error response. |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="failureReason full type">
-
-```text
-{
-  errorCode?: string | null,
-  message?: string | null,
-  relatedResource?: {
-    resourceId?: string | null,
-    resourceType?: string | null
-  } | null,
-  parameters?: {
-    name?: string | null,
-    value?: string | null,
-    message?: string | null
-  }[] | null,
-  requestId?: string | null,
-  moreDetails?: {
-    errorCode?: string | null,
-    message?: string | null,
-    relatedResource?: {
-      resourceId?: string | null,
-      resourceType?: string | null
-    } | null,
-    parameters?: {
-      name?: string | null,
-      value?: string | null,
-      message?: string | null
-    }[] | null
-  }[] | null,
-  isRetriable?: boolean | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## getSchedule
-
-`jobs.getSchedule`
-
-Get an existing schedule for an item.
-
-**Risk:** `read`
-
-```ts
-await corsair.microsoftfabric.api.jobs.getSchedule({
-	workspaceId: '4b218778-e7a5-4d73-8187-f10824047715',
-	itemId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
-	scheduleId: '3546052c-ae64-4526-b1a8-52af7761426f',
-	jobType: 'DefaultJob',
-});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | Yes | The workspace ID. |
-| `itemId` | `string` | Yes | The item ID. |
-| `jobType` | `string` | Yes | The job type. |
-| `scheduleId` | `string` | Yes | The item schedule ID. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | The schedule ID. |
-| `enabled` | `boolean \| null` | No | Whether this schedule is enabled. True - Enabled, False - Disabled. |
-| `createdDateTime` | `string \| null` | No | The created time stamp of this schedule in UTC, using the YYYY-MM-DDTHH:mm:ssZ format. |
-| `configuration` | `object \| null` | No | Item schedule plan detail settings. |
-| `owner` | `object \| null` | No | Represents an identity or a Microsoft Entra group. |
-| `executionData` | `Record<string, any> \| null` | No | The execution data for a scheduled job. This is fixed static data, defined by the specific item job type. |
-
-<AccordionGroup>
-<Accordion title="configuration full type">
-
-```text
-{
-  type?: string & string | null,
-  startDateTime?: string | null,
-  endDateTime?: string | null,
-  localTimeZoneId?: string | null,
-  interval?: number | null
-} | {
-  type?: string & string | null,
-  startDateTime?: string | null,
-  endDateTime?: string | null,
-  localTimeZoneId?: string | null,
-  times?: string[] | null
-} | {
-  type?: string & string | null,
-  startDateTime?: string | null,
-  endDateTime?: string | null,
-  localTimeZoneId?: string | null,
-  times?: string[] | null,
-  weekdays?: string[] | null
-} | {
-  type?: string & string | null,
-  startDateTime?: string | null,
-  endDateTime?: string | null,
-  localTimeZoneId?: string | null,
-  recurrence?: number | null,
-  occurrence?: {
-    occurrenceType?: string & string | null,
-    dayOfMonth?: number | null
-  } | {
-    occurrenceType?: string & string | null,
-    weekIndex?: string | null,
-    weekday?: string | null
-  } | null,
-  times?: string[] | null
-} | null
-```
-</Accordion>
-
-<Accordion title="owner full type">
-
-```text
-{
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null,
-  userDetails?: {
-    userPrincipalName?: string | null
-  } | null
-} | {
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null,
-  servicePrincipalDetails?: {
-    aadAppId?: string | null
-  } | null
-} | {
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null,
-  groupDetails?: {
-    groupType?: string | null
-  } | null
-} | {
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null,
-  servicePrincipalProfileDetails?: {
-    parentPrincipal?: {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null,
-      userDetails?: {
-        userPrincipalName?: string | null
-      } | null
-    } | {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null,
-      servicePrincipalDetails?: {
-        aadAppId?: string | null
-      } | null
-    } | {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null,
-      groupDetails?: {
-        groupType?: string | null
-      } | null
-    } | {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null,
-      servicePrincipalProfileDetails?: {
-        parentPrincipal?: (recursive) | null
-      } | null
-    } | {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null
-    } | null
-  } | null
-} | {
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## listInstances
-
-`jobs.listInstances`
-
-Returns a list of job instances for the specified item.
-
-**Risk:** `read`
-
-```ts
-await corsair.microsoftfabric.api.jobs.listInstances({ workspaceId: '4b218778-e7a5-4d73-8187-f10824047715', itemId: '431e8d7b-4a95-4c02-8ccd-6faef5ba1bd7' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | Yes | The workspace ID. |
-| `itemId` | `string` | Yes | The item ID. |
-| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
-| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
-| `value` | `object[] \| null` | No | A list of item job instances. |
-
-<AccordionGroup>
-<Accordion title="value full type">
+<Accordion title="Output full type">
 
 ```text
 {
@@ -616,25 +383,33 @@ await corsair.microsoftfabric.api.jobs.listInstances({ workspaceId: '4b218778-e7
     }[] | null,
     isRetriable?: boolean | null
   } | null
-}[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
 ```
 </Accordion>
 </AccordionGroup>
 
 
-
 ---
 
-## listSchedules
+## getSchedule
 
-`jobs.listSchedules`
+`jobs.getSchedule`
 
-Get scheduling settings for one specific item.
+Get an existing schedule for an item.
 
 **Risk:** `read`
 
 ```ts
-await corsair.microsoftfabric.api.jobs.listSchedules({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', itemId: '3546052c-ae64-4526-b1a8-52af7761426f', jobType: 'DefaultJob' });
+await corsair.microsoftfabric.api.jobs.getSchedule({
+	workspaceId: '4b218778-e7a5-4d73-8187-f10824047715',
+	itemId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	scheduleId: '3546052c-ae64-4526-b1a8-52af7761426f',
+	jobType: 'DefaultJob',
+});
 ```
 
 **Input**
@@ -644,20 +419,14 @@ await corsair.microsoftfabric.api.jobs.listSchedules({ workspaceId: 'cfafbeb1-80
 | `workspaceId` | `string` | Yes | The workspace ID. |
 | `itemId` | `string` | Yes | The item ID. |
 | `jobType` | `string` | Yes | The job type. |
-| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+| `scheduleId` | `string` | Yes | The item schedule ID. |
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
-| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
-| `value` | `object[] \| null` | No | list of schedules for this item. |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="value full type">
+<Accordion title="Output full type">
 
 ```text
 {
@@ -765,11 +534,245 @@ await corsair.microsoftfabric.api.jobs.listSchedules({ workspaceId: 'cfafbeb1-80
     type?: string & string | null
   } | null,
   executionData?: Record<string, any> | null
-}[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
 ```
 </Accordion>
 </AccordionGroup>
 
+
+---
+
+## listInstances
+
+`jobs.listInstances`
+
+Returns a list of job instances for the specified item.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.jobs.listInstances({ workspaceId: '4b218778-e7a5-4d73-8187-f10824047715', itemId: '431e8d7b-4a95-4c02-8ccd-6faef5ba1bd7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `itemId` | `string` | Yes | The item ID. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  value?: {
+    id?: string | null,
+    itemId?: string | null,
+    jobType?: string | null,
+    invokeType?: string | null,
+    status?: string | null,
+    rootActivityId?: string | null,
+    startTimeUtc?: string | null,
+    endTimeUtc?: string | null,
+    failureReason?: {
+      errorCode?: string | null,
+      message?: string | null,
+      relatedResource?: {
+        resourceId?: string | null,
+        resourceType?: string | null
+      } | null,
+      parameters?: {
+        name?: string | null,
+        value?: string | null,
+        message?: string | null
+      }[] | null,
+      requestId?: string | null,
+      moreDetails?: {
+        errorCode?: string | null,
+        message?: string | null,
+        relatedResource?: {
+          resourceId?: string | null,
+          resourceType?: string | null
+        } | null,
+        parameters?: {
+          name?: string | null,
+          value?: string | null,
+          message?: string | null
+        }[] | null
+      }[] | null,
+      isRetriable?: boolean | null
+    } | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSchedules
+
+`jobs.listSchedules`
+
+Get scheduling settings for one specific item.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.jobs.listSchedules({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', itemId: '3546052c-ae64-4526-b1a8-52af7761426f', jobType: 'DefaultJob' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `itemId` | `string` | Yes | The item ID. |
+| `jobType` | `string` | Yes | The job type. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  value?: {
+    id?: string | null,
+    enabled?: boolean | null,
+    createdDateTime?: string | null,
+    configuration?: {
+      type?: string & string | null,
+      startDateTime?: string | null,
+      endDateTime?: string | null,
+      localTimeZoneId?: string | null,
+      interval?: number | null
+    } | {
+      type?: string & string | null,
+      startDateTime?: string | null,
+      endDateTime?: string | null,
+      localTimeZoneId?: string | null,
+      times?: string[] | null
+    } | {
+      type?: string & string | null,
+      startDateTime?: string | null,
+      endDateTime?: string | null,
+      localTimeZoneId?: string | null,
+      times?: string[] | null,
+      weekdays?: string[] | null
+    } | {
+      type?: string & string | null,
+      startDateTime?: string | null,
+      endDateTime?: string | null,
+      localTimeZoneId?: string | null,
+      recurrence?: number | null,
+      occurrence?: {
+        occurrenceType?: string & string | null,
+        dayOfMonth?: number | null
+      } | {
+        occurrenceType?: string & string | null,
+        weekIndex?: string | null,
+        weekday?: string | null
+      } | null,
+      times?: string[] | null
+    } | null,
+    owner?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          userDetails?: {
+            userPrincipalName?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalDetails?: {
+            aadAppId?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          groupDetails?: {
+            groupType?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalProfileDetails?: {
+            parentPrincipal?: (recursive) | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null
+        } | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null,
+    executionData?: Record<string, any> | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -825,6 +828,7 @@ await corsair.microsoftfabric.api.jobs.run({ workspaceId: '4b218778-e7a5-4d73-81
   retryAfterSeconds?: number
 } | {
   success: true,
+  status?: number,
   etag?: string
 } | {
   success: true,
@@ -1032,6 +1036,10 @@ await corsair.microsoftfabric.api.jobs.updateSchedule({
     type?: string & string | null
   } | null,
   executionData?: Record<string, any> | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
 } | {
   success: true,
   status: number,

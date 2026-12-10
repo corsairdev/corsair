@@ -1,6 +1,17 @@
 import { AuthMissingError } from 'corsair/core';
 import type { ApiRequestOptions, BinaryResponse } from 'corsair/http';
 import { ApiError } from 'corsair/http';
+import { forgetMicrosoftFabricToken } from './auth';
+import {
+	isLabelKey,
+	isScrubbable,
+	isSecretKey,
+	REDACTED,
+	redactCredentials,
+} from './credentials';
+import { microsoftfabricDefinitions } from './endpoints/manifest';
+
+export { isSecretKey } from './credentials';
 
 /**
  * The Microsoft Fabric REST API (learn.microsoft.com/rest/api/fabric): every
@@ -269,6 +280,9 @@ export async function makeMicrosoftFabricRequest(
 				...(header('etag') ? { etag: header('etag') } : {}),
 			};
 		}
+		// A token the vendor refuses (revoked, a rotated secret) is dropped, so the
+		// next call signs in again (Y63).
+		if (response.status === 401) forgetMicrosoftFabricToken(ctx.key);
 		const text = await response.text().catch(() => '');
 		// `unknown` because the error body is untrusted provider JSON or text.
 		let errorBody: unknown = text;
@@ -300,75 +314,32 @@ export async function makeMicrosoftFabricRequest(
 	}
 }
 
-const REDACTED = '[REDACTED]';
-
 /**
- * Keys whose values Fabric issues as credentials, beyond what `isSecretKey`
- * finds by name: an eventstream connection's `accessKeys` (Event Hubs SAS
- * keys), `*ConnectionString` (`Endpoint=sb://…;SharedAccessKey=…`) and Kafka's
- * `saslJaasConfig`, which embeds the same connection string.
+ * Keys whose values Fabric issues as credentials, beyond what the shared
+ * rules find: an eventstream connection's `accessKeys` (Event Hubs SAS keys)
+ * and Kafka's `saslJaasConfig`, which embeds the connection string.
  */
-const VENDOR_SECRET_KEY = /^(accessKeys|saslJaasConfig)$|ConnectionString$/i;
-
-/** A request header that carries a credential (`Authorization`, `x-api-key`, `*token*`). */
-const SECRET_HEADER =
-	/^(authorization|proxy-authorization|cookie)$|key$|token|secret|password|signature/i;
+const VENDOR_SECRET_KEY = /^(accessKeys|saslJaasConfig)$/i;
 
 /**
- * What a Fabric answer never hands the caller (Y84): the keys and connection
- * strings above, any value under a secret-looking key (`isSecretKey`), and the
- * value of a secret header in an HTTP source's `requestHeaders`. Each keeps
- * its key with `[REDACTED]`, so the answer still matches its schema.
+ * What a Fabric answer never hands the caller (Y84, Y101): the keys above and
+ * every credential the shared rules find (`credentials.ts`: secret key names,
+ * fields the spec describes as one, an Event Hubs connection string with its
+ * `SharedAccessKey`, the credential entries of any headers map such as an HTTP
+ * source's `requestHeaders`, signed URL parameters). A SQL endpoint's
+ * connection string is an address and stays. Each secret keeps its key with
+ * `[REDACTED]`, so the answer still matches its schema; labels inside a
+ * secret container (`credentialType`, a reference's ids) stay.
  */
 // `unknown` because the answer is untrusted JSON until its schema parses it.
 export function redactMicrosoftFabricOutput(
 	value: unknown,
-	depth = 0,
-	inSecret = false,
+	schema?: unknown,
 ): unknown {
-	if (depth > 64 || typeof value !== 'object' || value === null) return value;
-	if (Array.isArray(value)) {
-		return value.map((item) =>
-			redactMicrosoftFabricOutput(item, depth + 1, inSecret),
-		);
-	}
-	// `unknown` because each field keeps its own type.
-	const result: Record<string, unknown> = {};
-	for (const [key, inner] of Object.entries(value)) {
-		const label = isLabelKey(key);
-		const secret =
-			!label && (inSecret || VENDOR_SECRET_KEY.test(key) || isSecretKey(key));
-		if (typeof inner === 'string') {
-			result[key] = secret ? REDACTED : inner;
-		} else if (key === 'requestHeaders' && Array.isArray(inner)) {
-			result[key] = inner.map((header) => {
-				const name = (header as { key?: unknown })?.key;
-				return typeof name === 'string' && SECRET_HEADER.test(name)
-					? { ...(header as Record<string, unknown>), value: REDACTED }
-					: redactMicrosoftFabricOutput(header, depth + 1, inSecret);
-			});
-		} else if (Array.isArray(inner) && secret) {
-			result[key] = redactStrings(inner);
-		} else {
-			// A secret container (`accessKeys`, `credentials`) hides the strings
-			// it holds, except its labels; a reference object keeps its ids.
-			result[key] = redactMicrosoftFabricOutput(inner, depth + 1, secret);
-		}
-	}
-	return result;
-}
-
-/** Every string in a secret value becomes `[REDACTED]`; its shape stays. */
-// `unknown` because a secret can be a string or a map of them.
-function redactStrings(value: unknown): unknown {
-	if (typeof value === 'string') return REDACTED;
-	if (Array.isArray(value)) return value.map(redactStrings);
-	if (typeof value === 'object' && value !== null) {
-		return Object.fromEntries(
-			Object.entries(value).map(([key, inner]) => [key, redactStrings(inner)]),
-		);
-	}
-	return value;
+	return redactCredentials(value, schema, {
+		definitions: (name) => microsoftfabricDefinitions[name],
+		secret: (key) => VENDOR_SECRET_KEY.test(key),
+	});
 }
 
 /** How deep into an error body values are checked; anything deeper is replaced. */
@@ -521,104 +492,6 @@ export function microsoftFabricErrorMessage(
 const WHOLE_WORD_BELOW = 6;
 /** Values this short are never scrubbed (Y49 addendum: not secrets, and the reason needs them). */
 const MIN_SCRUB_LENGTH = 3;
-/** Key words that name a secret on their own (`password`, `clientSecret`, `accessToken`). */
-const SECRET_WORDS = new Set([
-	'password',
-	'passwd',
-	'passphrase',
-	'passcode',
-	'secret',
-	'secrets',
-	'token',
-	'credential',
-	'credentials',
-	'signature',
-	'sas',
-	'otp',
-	'pin',
-]);
-/** Words before `key` that make it a secret (`apiKey`, `accountKey`), unlike `partitionKey`. */
-const SECRET_KEY_OWNERS = new Set([
-	'api',
-	'access',
-	'account',
-	'shared',
-	'private',
-	'storage',
-	'subscription',
-	'master',
-	'primary',
-	'secondary',
-]);
-/** A last word that names a label of a secret, not the secret (`credentialType`, `tokenExpiry`). */
-const LABEL_WORDS = new Set([
-	'type',
-	'kind',
-	'name',
-	'id',
-	'enabled',
-	'expiry',
-	'expires',
-	'expiration',
-	'count',
-	'length',
-	'format',
-	'version',
-	'types',
-	'time',
-	'date',
-	'encryption',
-	'reference',
-]);
-/**
- * Words that make a key ordinary: a pagination cursor (`continuationToken`),
- * an ML model's input or output signature (`inputSignature`).
- */
-const CURSOR_WORDS = new Set([
-	'continuation',
-	'next',
-	'page',
-	'skip',
-	'max',
-	'input',
-	'output',
-]);
-
-function keyWords(key: string): string[] {
-	return key
-		.replace(/([a-z0-9])([A-Z])/g, '$1 $2')
-		.replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
-		.toLowerCase()
-		.split(/[^a-z0-9]+/)
-		.filter(Boolean);
-}
-
-/** A key that labels a secret (type, name, expiry): its value is never scrubbed as a secret. */
-function isLabelKey(key: string): boolean {
-	const words = keyWords(key);
-	return (
-		words.length > 1 &&
-		(LABEL_WORDS.has(words[words.length - 1] ?? '') || words.includes('types'))
-	);
-}
-
-/**
- * Whether a key's value is a secret, matched on whole key words (Y78):
- * `clientSecret`, `access_token`, `apiKey`, `connectionString` are; `max_tokens`,
- * `continuationToken`, `partitionKey`, `keyword`, `credentialType` are not.
- */
-export function isSecretKey(key: string): boolean {
-	const words = keyWords(key);
-	if (words.length === 0 || isLabelKey(key)) return false;
-	if (words.some((word) => CURSOR_WORDS.has(word))) return false;
-	if (words.some((word) => SECRET_WORDS.has(word))) return true;
-	const last = words.length - 1;
-	if (words[last] === 'key' && SECRET_KEY_OWNERS.has(words[last - 1] ?? ''))
-		return true;
-	if (words[last] === 'apikey' || words[last] === 'accesskey') return true;
-	return words.includes('connection') && words[last] === 'string';
-}
-
 type SentString = { text: string; wholeWord: boolean };
 
 /**
@@ -642,9 +515,10 @@ function sentStrings(request: ApiError['request']): SentString[] {
 	const visit = (value: unknown, depth: number, secret: boolean) => {
 		if (depth > 64 || value === undefined || value === null) return;
 		if (typeof value === 'string') {
-			// Never an empty string: it would match everywhere (Y91).
+			// Never a value without a letter or digit, which would match all over
+			// the reason (Y91, Y106), nor a duration.
 			if (
-				value.length > 0 &&
+				isScrubbable(value) &&
 				(secret || value.length >= MIN_SCRUB_LENGTH) &&
 				!KEPT_VALUES.has(value) &&
 				!found.has(value)
@@ -714,7 +588,7 @@ function scrubText(text: string, sent: readonly SentString[]): string {
 	}
 	for (const item of sent) {
 		// An empty string matches everywhere and never advances the search (Y91).
-		if (!item.text) continue;
+		if (!isScrubbable(item.text)) continue;
 		if (item.wholeWord) {
 			const pattern = new RegExp(
 				`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,

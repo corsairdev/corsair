@@ -165,6 +165,10 @@ await corsair.microsoftfabric.api.shortcuts.create({
   } | null
 } | {
   success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
   status: number,
   note: string,
   body?: any
@@ -421,6 +425,10 @@ await corsair.microsoftfabric.api.shortcuts.createMany({
   }[] | null
 } | {
   success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
   status: number,
   note: string,
   body?: any
@@ -468,6 +476,7 @@ await corsair.microsoftfabric.api.shortcuts.delete({
 ```text
 {
   success: true,
+  status?: number,
   etag?: string
 } | {
   success: true,
@@ -510,125 +519,10 @@ await corsair.microsoftfabric.api.shortcuts.get({
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `path` | `string \| null` | No | A string representing the full path where the shortcut is created, including either "Files" or "Tables". |
-| `name` | `string \| null` | No | Name of the shortcut. |
-| `target` | `object \| null` | No | An object that contains the target datasource, and must specify exactly one of the supported destinations as described in the table below. |
-| `transform` | `object \| null` | No | An object that contains the transform name and its corresponding properties to be applied to target data. |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="target full type">
-
-```text
-{
-  type?: string | null,
-  oneLake?: {
-    itemId?: string | null,
-    workspaceId?: string | null,
-    path?: string | null,
-    connectionId?: string | null
-  } | null,
-  amazonS3?: {
-    location?: string | null,
-    subpath?: string | null,
-    connectionId?: string | null
-  } | null,
-  adlsGen2?: {
-    location?: string | null,
-    subpath?: string | null,
-    connectionId?: string | null
-  } | null,
-  googleCloudStorage?: {
-    location?: string | null,
-    subpath?: string | null,
-    connectionId?: string | null
-  } | null,
-  s3Compatible?: {
-    location?: string | null,
-    subpath?: string | null,
-    bucket?: string | null,
-    connectionId?: string | null
-  } | null,
-  dataverse?: {
-    environmentDomain?: string | null,
-    connectionId?: string | null,
-    deltaLakeFolder?: string | null,
-    tableName?: string | null
-  } | null,
-  externalDataShare?: {
-    connectionId?: string | null
-  } | null,
-  azureBlobStorage?: {
-    location?: string | null,
-    subpath?: string | null,
-    connectionId?: string | null
-  } | null,
-  oneDriveSharePoint?: {
-    location?: string | null,
-    subpath?: string | null,
-    connectionId?: string | null,
-    updateFabricItemSensitivity?: boolean | null
-  } | null
-} | null
-```
-</Accordion>
-
-<Accordion title="transform full type">
-
-```text
-{
-  type?: string & string | null,
-  includeSubfolders?: boolean | null,
-  properties?: {
-    delimiter?: string | null,
-    useFirstRowAsHeader?: boolean | null,
-    skipFilesWithErrors?: boolean | null
-  } | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## list
-
-`shortcuts.list`
-
-Returns a list of shortcuts for the item, including all the subfolders exhaustively.
-
-**Risk:** `read`
-
-```ts
-await corsair.microsoftfabric.api.shortcuts.list({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', itemId: '56bac802-080d-4f73-8a42-1b406eb1fcac' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `workspaceId` | `string` | Yes | The workspace ID. |
-| `itemId` | `string` | Yes | The item ID. |
-| `parentPath` | `string` | No | The starting path from which to retrieve the shortcuts |
-| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
-| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
-| `value` | `object[] \| null` | No | A list of shortcuts. |
-
-<AccordionGroup>
-<Accordion title="value full type">
+<Accordion title="Output full type">
 
 ```text
 {
@@ -692,13 +586,123 @@ await corsair.microsoftfabric.api.shortcuts.list({ workspaceId: 'cfafbeb1-8037-4
       useFirstRowAsHeader?: boolean | null,
       skipFilesWithErrors?: boolean | null
     } | null
-  } | null,
-  isShortcutTransform?: boolean | null
-}[] | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
 ```
 </Accordion>
 </AccordionGroup>
 
+
+---
+
+## list
+
+`shortcuts.list`
+
+Returns a list of shortcuts for the item, including all the subfolders exhaustively.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.shortcuts.list({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', itemId: '56bac802-080d-4f73-8a42-1b406eb1fcac' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `itemId` | `string` | Yes | The item ID. |
+| `parentPath` | `string` | No | The starting path from which to retrieve the shortcuts |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  value?: {
+    path?: string | null,
+    name?: string | null,
+    target?: {
+      type?: string | null,
+      oneLake?: {
+        itemId?: string | null,
+        workspaceId?: string | null,
+        path?: string | null,
+        connectionId?: string | null
+      } | null,
+      amazonS3?: {
+        location?: string | null,
+        subpath?: string | null,
+        connectionId?: string | null
+      } | null,
+      adlsGen2?: {
+        location?: string | null,
+        subpath?: string | null,
+        connectionId?: string | null
+      } | null,
+      googleCloudStorage?: {
+        location?: string | null,
+        subpath?: string | null,
+        connectionId?: string | null
+      } | null,
+      s3Compatible?: {
+        location?: string | null,
+        subpath?: string | null,
+        bucket?: string | null,
+        connectionId?: string | null
+      } | null,
+      dataverse?: {
+        environmentDomain?: string | null,
+        connectionId?: string | null,
+        deltaLakeFolder?: string | null,
+        tableName?: string | null
+      } | null,
+      externalDataShare?: {
+        connectionId?: string | null
+      } | null,
+      azureBlobStorage?: {
+        location?: string | null,
+        subpath?: string | null,
+        connectionId?: string | null
+      } | null,
+      oneDriveSharePoint?: {
+        location?: string | null,
+        subpath?: string | null,
+        connectionId?: string | null,
+        updateFabricItemSensitivity?: boolean | null
+      } | null
+    } | null,
+    transform?: {
+      type?: string & string | null,
+      includeSubfolders?: boolean | null,
+      properties?: {
+        delimiter?: string | null,
+        useFirstRowAsHeader?: boolean | null,
+        skipFilesWithErrors?: boolean | null
+      } | null
+    } | null,
+    isShortcutTransform?: boolean | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -737,6 +741,7 @@ await corsair.microsoftfabric.api.shortcuts.resetCache({ workspaceId: 'cfafbeb1-
   retryAfterSeconds?: number
 } | {
   success: true,
+  status?: number,
   etag?: string
 } | {
   success: true,

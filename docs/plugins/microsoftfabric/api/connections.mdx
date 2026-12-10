@@ -38,45 +38,59 @@ await corsair.microsoftfabric.api.connections.addRoleAssignment({
 ```text
 {
   id: string,
-  type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& User
+  displayName?: any,
+  type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& User,
+  userDetails?: any
 } | {
   id: string,
-  type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& ServicePrincipal
+  displayName?: any,
+  type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& ServicePrincipal,
+  servicePrincipalDetails?: any
 } | {
   id: string,
+  displayName?: any,
   type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& Group,
   groupDetails?: {
     groupType?: Unknown | SecurityGroup | DistributionList
   }
 } | {
   id: string,
+  displayName?: any,
   type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& ServicePrincipalProfile,
   servicePrincipalProfileDetails?: {
     parentPrincipal?: {
       id: string,
-      type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& User
+      displayName?: any,
+      type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& User,
+      userDetails?: any
     } | {
       id: string,
-      type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& ServicePrincipal
+      displayName?: any,
+      type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& ServicePrincipal,
+      servicePrincipalDetails?: any
     } | {
       id: string,
+      displayName?: any,
       type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& Group,
       groupDetails?: {
         groupType?: Unknown | SecurityGroup | DistributionList
       }
     } | {
       id: string,
+      displayName?: any,
       type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& ServicePrincipalProfile,
       servicePrincipalProfileDetails?: {
         parentPrincipal?: (recursive)
       }
     } | {
       id: string,
+      displayName?: any,
       type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& EntireTenant
     }
   }
 } | {
   id: string,
+  displayName?: any,
   type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& EntireTenant
 }
 ```
@@ -161,6 +175,10 @@ await corsair.microsoftfabric.api.connections.addRoleAssignment({
   role?: string | null
 } | {
   success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
   status: number,
   note: string,
   body?: any
@@ -212,7 +230,7 @@ await corsair.microsoftfabric.api.connections.create({
 | `connectionDetails` | `object` | Yes | The connection details input for create operations. |
 | `privacyLevel` | `None \| Private \| Organizational \| Public` | No | The privacy level setting of the connection. Additional privacy levels may be added over time. None: No privacy level setting is configured; Private: Connections set to private contain sensitive or confidential information. Visibility can be restricted to authorized users. Data from a private connection won't fold in to other connections, including other private connections; Organizational: Connections set to organizational can fold in to private and other organizational connections. They can't fold in to public connections. Visibility is set to a trusted group; Public: Files, internet connections, and workbook data can be set to public. Data can fold in to other connections. Visibility is available to everyone. |
 | `gatewayId` | `string` | No | The object ID of the primary gateway of the on-premises gateway that the connection is created under. |
-| `credentialDetails` | `object` | Yes | — |
+| `credentialDetails` | `any` | Yes | — |
 | `allowConnectionUsageInGateway` | `boolean` | No | Allow this connection to be utilized with either on-premises data gateways or VNet data gateways. |
 | `allowUsageInUserControlledCode` | `boolean` | No | Allow this connection to be used with items that allow user-controlled code such as Notebook |
 
@@ -258,79 +276,6 @@ await corsair.microsoftfabric.api.connections.create({
       value: string
     }
   )[]
-}
-```
-</Accordion>
-
-<Accordion title="credentialDetails full type">
-
-```text
-{
-  singleSignOnType?: None | Kerberos | MicrosoftEntraID | SecurityAssertionMarkupLanguage | KerberosDirectQueryAndRefresh,
-  connectionEncryption?: Encrypted | Any | NotEncrypted,
-  skipTestConnection?: boolean,
-  credentials: {
-    credentialType: Windows | Anonymous | Basic | Key | OAuth2 | WindowsWithoutImpersonation | SharedAccessSignature | ServicePrincipal | WorkspaceIdentity | KeyPair,
-    values: {
-      gatewayId: string,
-      encryptedCredentials: string
-    }[]
-  }
-} | {
-  singleSignOnType?: None | Kerberos | MicrosoftEntraID | SecurityAssertionMarkupLanguage | KerberosDirectQueryAndRefresh,
-  connectionEncryption?: Encrypted | Any | NotEncrypted,
-  skipTestConnection?: boolean,
-  credentials: {
-    credentialType: (Windows | Anonymous | Basic | Key | OAuth2 | WindowsWithoutImpersonation | SharedAccessSignature | ServicePrincipal | WorkspaceIdentity | KeyPair)& Anonymous
-  } | {
-    credentialType: (Windows | Anonymous | Basic | Key | OAuth2 | WindowsWithoutImpersonation | SharedAccessSignature | ServicePrincipal | WorkspaceIdentity | KeyPair)& WindowsWithoutImpersonation
-  } | {
-    credentialType: (Windows | Anonymous | Basic | Key | OAuth2 | WindowsWithoutImpersonation | SharedAccessSignature | ServicePrincipal | WorkspaceIdentity | KeyPair)& WorkspaceIdentity
-  } | {
-    credentialType: (Windows | Anonymous | Basic | Key | OAuth2 | WindowsWithoutImpersonation | SharedAccessSignature | ServicePrincipal | WorkspaceIdentity | KeyPair)& Windows,
-    username: string,
-    password: string
-  } | {
-    credentialType: (Windows | Anonymous | Basic | Key | OAuth2 | WindowsWithoutImpersonation | SharedAccessSignature | ServicePrincipal | WorkspaceIdentity | KeyPair)& Basic,
-    username: string,
-    password?: string,
-    passwordReference?: {
-      connectionId: string,
-      secretName: string,
-      version?: string
-    }
-  } | {
-    credentialType: (Windows | Anonymous | Basic | Key | OAuth2 | WindowsWithoutImpersonation | SharedAccessSignature | ServicePrincipal | WorkspaceIdentity | KeyPair)& Key,
-    key?: string,
-    keyReference?: {
-      connectionId: string,
-      secretName: string,
-      version?: string
-    }
-  } | {
-    credentialType: (Windows | Anonymous | Basic | Key | OAuth2 | WindowsWithoutImpersonation | SharedAccessSignature | ServicePrincipal | WorkspaceIdentity | KeyPair)& ServicePrincipal,
-    tenantId: string,
-    servicePrincipalClientId: string,
-    servicePrincipalSecret?: string,
-    servicePrincipalSecretReference?: {
-      connectionId: string,
-      secretName: string,
-      version?: string
-    }
-  } | {
-    credentialType: (Windows | Anonymous | Basic | Key | OAuth2 | WindowsWithoutImpersonation | SharedAccessSignature | ServicePrincipal | WorkspaceIdentity | KeyPair)& SharedAccessSignature,
-    token?: string,
-    tokenReference?: {
-      connectionId: string,
-      secretName: string,
-      version?: string
-    }
-  } | {
-    credentialType: (Windows | Anonymous | Basic | Key | OAuth2 | WindowsWithoutImpersonation | SharedAccessSignature | ServicePrincipal | WorkspaceIdentity | KeyPair)& KeyPair,
-    identifier: string,
-    privateKey: string,
-    passphrase?: string
-  }
 }
 ```
 </Accordion>
@@ -493,6 +438,10 @@ await corsair.microsoftfabric.api.connections.create({
   myRole?: string | null
 } | {
   success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
   status: number,
   note: string,
   body?: any
@@ -532,6 +481,7 @@ await corsair.microsoftfabric.api.connections.delete({ connectionId: '536f7c95-0
 ```text
 {
   success: true,
+  status?: number,
   etag?: string
 } | {
   success: true,
@@ -575,6 +525,7 @@ await corsair.microsoftfabric.api.connections.deleteRoleAssignment({ connectionI
 ```text
 {
   success: true,
+  status?: number,
   etag?: string
 } | {
   success: true,
@@ -762,6 +713,10 @@ await corsair.microsoftfabric.api.connections.get({ connectionId: 'f6a39b76-9816
     myLastCredentialUsedDateTime?: string | null
   } | null,
   myRole?: string | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
 }
 ```
 </Accordion>
@@ -791,312 +746,10 @@ await corsair.microsoftfabric.api.connections.getRoleAssignment({ connectionId: 
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `string \| null` | No | The object ID of the connection role assignment. |
-| `principal` | `object \| null` | No | Represents an identity or a Microsoft Entra group. |
-| `role` | `string \| null` | No | A connection role. Additional connection roles may be added over time. User: Enables user access for the connection; UserWithReshare: Enables user with resharing access for the connection; Owner: Enables ownership access for the connection; PendingOwner: Ownership of the connection is not yet effective; the principal must update the connection credentials (using Update Connection API) to make it effective. |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="principal full type">
-
-```text
-{
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null,
-  userDetails?: {
-    userPrincipalName?: string | null
-  } | null
-} | {
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null,
-  servicePrincipalDetails?: {
-    aadAppId?: string | null
-  } | null
-} | {
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null,
-  groupDetails?: {
-    groupType?: string | null
-  } | null
-} | {
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null,
-  servicePrincipalProfileDetails?: {
-    parentPrincipal?: {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null,
-      userDetails?: {
-        userPrincipalName?: string | null
-      } | null
-    } | {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null,
-      servicePrincipalDetails?: {
-        aadAppId?: string | null
-      } | null
-    } | {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null,
-      groupDetails?: {
-        groupType?: string | null
-      } | null
-    } | {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null,
-      servicePrincipalProfileDetails?: {
-        parentPrincipal?: (recursive) | null
-      } | null
-    } | {
-      id?: string | null,
-      displayName?: string | null,
-      type?: string & string | null
-    } | null
-  } | null
-} | {
-  id?: string | null,
-  displayName?: string | null,
-  type?: string & string | null
-} | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## list
-
-`connections.list`
-
-Returns a list of on-premises, virtual network and cloud connections the user has permission for.
-
-**Risk:** `read`
-
-```ts
-await corsair.microsoftfabric.api.connections.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
-| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
-| `value` | `object[] \| null` | No | A list of connections returned. |
-
-<AccordionGroup>
-<Accordion title="value full type">
-
-```text
-(
-  {
-    id?: string | null,
-    displayName?: string | null,
-    gatewayId?: string | null,
-    connectivityType?: string & string | null,
-    connectionDetails?: {
-      type?: string | null,
-      path?: string | null
-    } | null,
-    privacyLevel?: string | null,
-    credentialDetails?: {
-      singleSignOnType?: string | null,
-      connectionEncryption?: string | null,
-      skipTestConnection?: boolean | null,
-      credentialType?: string | null
-    } | null,
-    connectionRecency?: {
-      createdDateTime?: string | null,
-      lastBoundDateTime?: string | null,
-      lastCredentialUsedDateTime?: string | null,
-      myLastBoundDateTime?: string | null,
-      myLastCredentialUsedDateTime?: string | null
-    } | null,
-    myRole?: string | null,
-    allowConnectionUsageInGateway?: boolean | null,
-    allowUsageInUserControlledCode?: boolean | null
-  } | {
-    id?: string | null,
-    displayName?: string | null,
-    gatewayId?: string | null,
-    connectivityType?: string & string | null,
-    connectionDetails?: {
-      type?: string | null,
-      path?: string | null
-    } | null,
-    privacyLevel?: string | null,
-    credentialDetails?: {
-      singleSignOnType?: string | null,
-      connectionEncryption?: string | null,
-      skipTestConnection?: boolean | null,
-      credentialType?: string | null
-    } | null,
-    connectionRecency?: {
-      createdDateTime?: string | null,
-      lastBoundDateTime?: string | null,
-      lastCredentialUsedDateTime?: string | null,
-      myLastBoundDateTime?: string | null,
-      myLastCredentialUsedDateTime?: string | null
-    } | null,
-    myRole?: string | null,
-    allowConnectionUsageInGateway?: boolean | null
-  } | {
-    id?: string | null,
-    displayName?: string | null,
-    gatewayId?: string | null,
-    connectivityType?: string & string | null,
-    connectionDetails?: {
-      type?: string | null,
-      path?: string | null
-    } | null,
-    privacyLevel?: string | null,
-    credentialDetails?: {
-      singleSignOnType?: string | null,
-      connectionEncryption?: string | null,
-      skipTestConnection?: boolean | null,
-      credentialType?: string | null
-    } | null,
-    connectionRecency?: {
-      createdDateTime?: string | null,
-      lastBoundDateTime?: string | null,
-      lastCredentialUsedDateTime?: string | null,
-      myLastBoundDateTime?: string | null,
-      myLastCredentialUsedDateTime?: string | null
-    } | null,
-    myRole?: string | null
-  } | {
-    id?: string | null,
-    displayName?: string | null,
-    gatewayId?: string | null,
-    connectivityType?: string & string | null,
-    connectionDetails?: {
-      type?: string | null,
-      path?: string | null
-    } | null,
-    privacyLevel?: string | null,
-    credentialDetails?: {
-      singleSignOnType?: string | null,
-      connectionEncryption?: string | null,
-      skipTestConnection?: boolean | null,
-      credentialType?: string | null
-    } | null,
-    connectionRecency?: {
-      createdDateTime?: string | null,
-      lastBoundDateTime?: string | null,
-      lastCredentialUsedDateTime?: string | null,
-      myLastBoundDateTime?: string | null,
-      myLastCredentialUsedDateTime?: string | null
-    } | null,
-    myRole?: string | null
-  } | {
-    id?: string | null,
-    displayName?: string | null,
-    gatewayId?: string | null,
-    connectivityType?: string & string | null,
-    connectionDetails?: {
-      type?: string | null,
-      path?: string | null
-    } | null,
-    privacyLevel?: string | null,
-    credentialDetails?: {
-      singleSignOnType?: string | null,
-      connectionEncryption?: string | null,
-      skipTestConnection?: boolean | null,
-      credentialType?: string | null
-    } | null,
-    connectionRecency?: {
-      createdDateTime?: string | null,
-      lastBoundDateTime?: string | null,
-      lastCredentialUsedDateTime?: string | null,
-      myLastBoundDateTime?: string | null,
-      myLastCredentialUsedDateTime?: string | null
-    } | null,
-    myRole?: string | null
-  } | {
-    id?: string | null,
-    displayName?: string | null,
-    gatewayId?: string | null,
-    connectivityType?: string & string | null,
-    connectionDetails?: {
-      type?: string | null,
-      path?: string | null
-    } | null,
-    privacyLevel?: string | null,
-    credentialDetails?: {
-      singleSignOnType?: string | null,
-      connectionEncryption?: string | null,
-      skipTestConnection?: boolean | null,
-      credentialType?: string | null
-    } | null,
-    connectionRecency?: {
-      createdDateTime?: string | null,
-      lastBoundDateTime?: string | null,
-      lastCredentialUsedDateTime?: string | null,
-      myLastBoundDateTime?: string | null,
-      myLastCredentialUsedDateTime?: string | null
-    } | null,
-    myRole?: string | null
-  }
-)[] | null
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-## listRoleAssignments
-
-`connections.listRoleAssignments`
-
-Returns a list of connection role assignments.
-
-**Risk:** `read`
-
-```ts
-await corsair.microsoftfabric.api.connections.listRoleAssignments({ connectionId: '9558d649-84f1-4b7e-850a-59b5d0ae95eb' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `connectionId` | `string` | Yes | The ID of the connection. |
-| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
-| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
-| `value` | `object[] \| null` | No | A list of connection role assignments. |
-
-<AccordionGroup>
-<Accordion title="value full type">
+<Accordion title="Output full type">
 
 ```text
 {
@@ -1167,11 +820,316 @@ await corsair.microsoftfabric.api.connections.listRoleAssignments({ connectionId
     type?: string & string | null
   } | null,
   role?: string | null
-}[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
 ```
 </Accordion>
 </AccordionGroup>
 
+
+---
+
+## list
+
+`connections.list`
+
+Returns a list of on-premises, virtual network and cloud connections the user has permission for.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.connections.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  value?: (
+    {
+      id?: string | null,
+      displayName?: string | null,
+      gatewayId?: string | null,
+      connectivityType?: string & string | null,
+      connectionDetails?: {
+        type?: string | null,
+        path?: string | null
+      } | null,
+      privacyLevel?: string | null,
+      credentialDetails?: {
+        singleSignOnType?: string | null,
+        connectionEncryption?: string | null,
+        skipTestConnection?: boolean | null,
+        credentialType?: string | null
+      } | null,
+      connectionRecency?: {
+        createdDateTime?: string | null,
+        lastBoundDateTime?: string | null,
+        lastCredentialUsedDateTime?: string | null,
+        myLastBoundDateTime?: string | null,
+        myLastCredentialUsedDateTime?: string | null
+      } | null,
+      myRole?: string | null,
+      allowConnectionUsageInGateway?: boolean | null,
+      allowUsageInUserControlledCode?: boolean | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      gatewayId?: string | null,
+      connectivityType?: string & string | null,
+      connectionDetails?: {
+        type?: string | null,
+        path?: string | null
+      } | null,
+      privacyLevel?: string | null,
+      credentialDetails?: {
+        singleSignOnType?: string | null,
+        connectionEncryption?: string | null,
+        skipTestConnection?: boolean | null,
+        credentialType?: string | null
+      } | null,
+      connectionRecency?: {
+        createdDateTime?: string | null,
+        lastBoundDateTime?: string | null,
+        lastCredentialUsedDateTime?: string | null,
+        myLastBoundDateTime?: string | null,
+        myLastCredentialUsedDateTime?: string | null
+      } | null,
+      myRole?: string | null,
+      allowConnectionUsageInGateway?: boolean | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      gatewayId?: string | null,
+      connectivityType?: string & string | null,
+      connectionDetails?: {
+        type?: string | null,
+        path?: string | null
+      } | null,
+      privacyLevel?: string | null,
+      credentialDetails?: {
+        singleSignOnType?: string | null,
+        connectionEncryption?: string | null,
+        skipTestConnection?: boolean | null,
+        credentialType?: string | null
+      } | null,
+      connectionRecency?: {
+        createdDateTime?: string | null,
+        lastBoundDateTime?: string | null,
+        lastCredentialUsedDateTime?: string | null,
+        myLastBoundDateTime?: string | null,
+        myLastCredentialUsedDateTime?: string | null
+      } | null,
+      myRole?: string | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      gatewayId?: string | null,
+      connectivityType?: string & string | null,
+      connectionDetails?: {
+        type?: string | null,
+        path?: string | null
+      } | null,
+      privacyLevel?: string | null,
+      credentialDetails?: {
+        singleSignOnType?: string | null,
+        connectionEncryption?: string | null,
+        skipTestConnection?: boolean | null,
+        credentialType?: string | null
+      } | null,
+      connectionRecency?: {
+        createdDateTime?: string | null,
+        lastBoundDateTime?: string | null,
+        lastCredentialUsedDateTime?: string | null,
+        myLastBoundDateTime?: string | null,
+        myLastCredentialUsedDateTime?: string | null
+      } | null,
+      myRole?: string | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      gatewayId?: string | null,
+      connectivityType?: string & string | null,
+      connectionDetails?: {
+        type?: string | null,
+        path?: string | null
+      } | null,
+      privacyLevel?: string | null,
+      credentialDetails?: {
+        singleSignOnType?: string | null,
+        connectionEncryption?: string | null,
+        skipTestConnection?: boolean | null,
+        credentialType?: string | null
+      } | null,
+      connectionRecency?: {
+        createdDateTime?: string | null,
+        lastBoundDateTime?: string | null,
+        lastCredentialUsedDateTime?: string | null,
+        myLastBoundDateTime?: string | null,
+        myLastCredentialUsedDateTime?: string | null
+      } | null,
+      myRole?: string | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      gatewayId?: string | null,
+      connectivityType?: string & string | null,
+      connectionDetails?: {
+        type?: string | null,
+        path?: string | null
+      } | null,
+      privacyLevel?: string | null,
+      credentialDetails?: {
+        singleSignOnType?: string | null,
+        connectionEncryption?: string | null,
+        skipTestConnection?: boolean | null,
+        credentialType?: string | null
+      } | null,
+      connectionRecency?: {
+        createdDateTime?: string | null,
+        lastBoundDateTime?: string | null,
+        lastCredentialUsedDateTime?: string | null,
+        myLastBoundDateTime?: string | null,
+        myLastCredentialUsedDateTime?: string | null
+      } | null,
+      myRole?: string | null
+    }
+  )[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listRoleAssignments
+
+`connections.listRoleAssignments`
+
+Returns a list of connection role assignments.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.connections.listRoleAssignments({ connectionId: '9558d649-84f1-4b7e-850a-59b5d0ae95eb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | The ID of the connection. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  value?: {
+    id?: string | null,
+    principal?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          userDetails?: {
+            userPrincipalName?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalDetails?: {
+            aadAppId?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          groupDetails?: {
+            groupType?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalProfileDetails?: {
+            parentPrincipal?: (recursive) | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null
+        } | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null,
+    role?: string | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -1198,38 +1156,39 @@ await corsair.microsoftfabric.api.connections.listSupportedTypes({ gatewayId: '6
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `continuationToken` | `string \| null` | No | The token for the next result set batch. If there are no more records, it's removed from the response. |
-| `continuationUri` | `string \| null` | No | The URI of the next result set batch. If there are no more records, it's removed from the response. |
-| `value` | `object[] \| null` | No | A list of supported connection types returned. |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="value full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  type?: string | null,
-  creationMethods?: {
-    name?: string | null,
-    parameters?: {
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  value?: {
+    type?: string | null,
+    creationMethods?: {
       name?: string | null,
-      dataType?: string | null,
-      required?: boolean | null,
-      allowedValues?: string[] | null
-    }[] | null
-  }[] | null,
-  supportedCredentialTypes?: string[] | null,
-  supportedConnectionEncryptionTypes?: string[] | null,
-  supportsSkipTestConnection?: boolean | null,
-  supportedCredentialTypesForUsageInUserControlledCode?: string[] | null
-}[] | null
+      parameters?: {
+        name?: string | null,
+        dataType?: string | null,
+        required?: boolean | null,
+        allowedValues?: string[] | null
+      }[] | null
+    }[] | null,
+    supportedCredentialTypes?: string[] | null,
+    supportedConnectionEncryptionTypes?: string[] | null,
+    supportsSkipTestConnection?: boolean | null,
+    supportedCredentialTypesForUsageInUserControlledCode?: string[] | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -1274,6 +1233,10 @@ await corsair.microsoftfabric.api.connections.test({ connectionId: 'a0a0a0a0-bbb
   }[] | null
 } | {
   success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
   status: number,
   note: string,
   body?: any
@@ -1316,91 +1279,8 @@ await corsair.microsoftfabric.api.connections.update({
 | `connectivityType` | `OnPremisesGateway \| OnPremisesGatewayPersonal \| PersonalCloud \| ShareableCloud \| StreamingVirtualNetworkGateway \| VirtualNetworkGateway` | Yes | Which kind: OnPremisesGateway, OnPremisesGatewayPersonal, PersonalCloud, ShareableCloud, StreamingVirtualNetworkGateway, VirtualNetworkGateway. |
 | `privacyLevel` | `None \| Private \| Organizational \| Public` | No | The privacy level setting of the connection. Additional privacy levels may be added over time. None: No privacy level setting is configured; Private: Connections set to private contain sensitive or confidential information. Visibility can be restricted to authorized users. Data from a private connection won't fold in to other connections, including other private connections; Organizational: Connections set to organizational can fold in to private and other organizational connections. They can't fold in to public connections. Visibility is set to a trusted group; Public: Files, internet connections, and workbook data can be set to public. Data can fold in to other connections. Visibility is available to everyone. |
 | `displayName` | `string` | No | The display name of the connection. Maximum length is 200 characters. |
-| `credentialDetails` | `object` | No | — |
+| `credentialDetails` | `any` | No | — |
 | `allowConnectionUsageInGateway` | `boolean` | No | Allow this connection to be utilized with either on-premises data gateways or VNet data gateways. |
-
-<AccordionGroup>
-<Accordion title="credentialDetails full type">
-
-```text
-{
-  singleSignOnType?: None | Kerberos | MicrosoftEntraID | SecurityAssertionMarkupLanguage | KerberosDirectQueryAndRefresh,
-  connectionEncryption?: Encrypted | Any | NotEncrypted,
-  skipTestConnection?: boolean,
-  credentials?: {
-    credentialType: Windows | Anonymous | Basic | Key | OAuth2 | WindowsWithoutImpersonation | SharedAccessSignature | ServicePrincipal | WorkspaceIdentity | KeyPair,
-    values: {
-      gatewayId: string,
-      encryptedCredentials: string
-    }[]
-  }
-} | {
-  singleSignOnType?: None | Kerberos | MicrosoftEntraID | SecurityAssertionMarkupLanguage | KerberosDirectQueryAndRefresh,
-  connectionEncryption?: Encrypted | Any | NotEncrypted,
-  skipTestConnection?: boolean,
-  credentials?: {
-    credentialType: Windows | Anonymous | Basic | Key | OAuth2 | WindowsWithoutImpersonation | SharedAccessSignature | ServicePrincipal | WorkspaceIdentity | KeyPair,
-    encryptedCredentials: string
-  }
-} | {
-  singleSignOnType?: None | Kerberos | MicrosoftEntraID | SecurityAssertionMarkupLanguage | KerberosDirectQueryAndRefresh,
-  connectionEncryption?: Encrypted | Any | NotEncrypted,
-  skipTestConnection?: boolean,
-  credentials?: {
-    credentialType: (Windows | Anonymous | Basic | Key | OAuth2 | WindowsWithoutImpersonation | SharedAccessSignature | ServicePrincipal | WorkspaceIdentity | KeyPair)& Anonymous
-  } | {
-    credentialType: (Windows | Anonymous | Basic | Key | OAuth2 | WindowsWithoutImpersonation | SharedAccessSignature | ServicePrincipal | WorkspaceIdentity | KeyPair)& WindowsWithoutImpersonation
-  } | {
-    credentialType: (Windows | Anonymous | Basic | Key | OAuth2 | WindowsWithoutImpersonation | SharedAccessSignature | ServicePrincipal | WorkspaceIdentity | KeyPair)& WorkspaceIdentity
-  } | {
-    credentialType: (Windows | Anonymous | Basic | Key | OAuth2 | WindowsWithoutImpersonation | SharedAccessSignature | ServicePrincipal | WorkspaceIdentity | KeyPair)& Windows,
-    username: string,
-    password: string
-  } | {
-    credentialType: (Windows | Anonymous | Basic | Key | OAuth2 | WindowsWithoutImpersonation | SharedAccessSignature | ServicePrincipal | WorkspaceIdentity | KeyPair)& Basic,
-    username: string,
-    password?: string,
-    passwordReference?: {
-      connectionId: string,
-      secretName: string,
-      version?: string
-    }
-  } | {
-    credentialType: (Windows | Anonymous | Basic | Key | OAuth2 | WindowsWithoutImpersonation | SharedAccessSignature | ServicePrincipal | WorkspaceIdentity | KeyPair)& Key,
-    key?: string,
-    keyReference?: {
-      connectionId: string,
-      secretName: string,
-      version?: string
-    }
-  } | {
-    credentialType: (Windows | Anonymous | Basic | Key | OAuth2 | WindowsWithoutImpersonation | SharedAccessSignature | ServicePrincipal | WorkspaceIdentity | KeyPair)& ServicePrincipal,
-    tenantId: string,
-    servicePrincipalClientId: string,
-    servicePrincipalSecret?: string,
-    servicePrincipalSecretReference?: {
-      connectionId: string,
-      secretName: string,
-      version?: string
-    }
-  } | {
-    credentialType: (Windows | Anonymous | Basic | Key | OAuth2 | WindowsWithoutImpersonation | SharedAccessSignature | ServicePrincipal | WorkspaceIdentity | KeyPair)& SharedAccessSignature,
-    token?: string,
-    tokenReference?: {
-      connectionId: string,
-      secretName: string,
-      version?: string
-    }
-  } | {
-    credentialType: (Windows | Anonymous | Basic | Key | OAuth2 | WindowsWithoutImpersonation | SharedAccessSignature | ServicePrincipal | WorkspaceIdentity | KeyPair)& KeyPair,
-    identifier: string,
-    privateKey: string,
-    passphrase?: string
-  }
-}
-```
-</Accordion>
-</AccordionGroup>
 
 
 
@@ -1559,6 +1439,10 @@ await corsair.microsoftfabric.api.connections.update({
   myRole?: string | null
 } | {
   success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
   status: number,
   note: string,
   body?: any
@@ -1666,6 +1550,10 @@ await corsair.microsoftfabric.api.connections.updateRoleAssignment({ connectionI
     type?: string & string | null
   } | null,
   role?: string | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
 } | {
   success: true,
   status: number,
