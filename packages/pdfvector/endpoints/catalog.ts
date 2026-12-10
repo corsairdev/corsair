@@ -116,17 +116,17 @@ export const pdfvectorEndpointMeta = {
 	'documents.ask': {
 		riskLevel: 'destructive',
 		description:
-			'Parse a document and answer a question about its content using AI. PDF Vector charges up to 16 credits per page at the highest model tier. Supply the document using exactly one of url or base64.',
+			'Parse a document and answer a question about its content using AI. PDF Vector charges up to 16 credits per page at the highest model tier. Supply the document using exactly one of url or base64. This route supports up to 2,000 pages and at most 32,000 credits per call. A model limit error may include data.suggestedModel with the tier to try next.',
 	},
 	'documents.extract': {
 		riskLevel: 'destructive',
 		description:
-			'Parse a document and extract structured data matching a provided JSON Schema using AI. PDF Vector charges up to 16 credits per page at the highest model tier. Supply the document using exactly one of url or base64.',
+			'Parse a document and extract structured data matching a provided JSON Schema using AI. PDF Vector charges up to 16 credits per page at the highest model tier. Supply the document using exactly one of url or base64. This route supports up to 2,000 pages and at most 32,000 credits per call. A model limit error may include data.suggestedModel with the tier to try next.',
 	},
 	'documents.parse': {
 		riskLevel: 'destructive',
 		description:
-			'Extract text and page count from a document. PDF Vector charges up to 8 credits per page at the highest model tier. Supply the document using exactly one of url or base64.',
+			'Extract text and page count from a document. PDF Vector charges up to 8 credits per page at the highest model tier. Supply the document using exactly one of url or base64. This route supports up to 2,000 pages and at most 16,000 credits per call. A model limit error may include data.suggestedModel with the tier to try next.',
 	},
 	'identity.ask': {
 		riskLevel: 'destructive',

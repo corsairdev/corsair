@@ -125,11 +125,85 @@ it('keeps PDF Vector’s reason code and honors a long retryAfterSeconds value',
 		.catch((error: unknown) => error);
 	expect(error).toMatchObject({
 		status: 429,
-		message: expect.stringContaining('Rate limit exceeded'),
+		message: expect.stringContaining('Rate limit exceeded (TOO_MANY_REQUESTS)'),
 		body: {
 			code: 'TOO_MANY_REQUESTS',
 			data: { retryAfterSeconds: 3600, limit: 30 },
 		},
 	});
 	expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+it('preserves JSON Schema vocabulary and model tier names in validation errors', async () => {
+	const message =
+		'Invalid JSON Schema: object schemas need properties, array schemas need items, and string enum values must match';
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({ message, status: 400 }, { status: 400 }),
+		)
+		.mockResolvedValueOnce(
+			Response.json(
+				{
+					message:
+						'Document exceeds the 30 page limit for the nano model. Try with a higher model.',
+					status: 400,
+					data: { code: 'PAGE_LIMIT_EXCEEDED', suggestedModel: 'pro' },
+				},
+				{ status: 400 },
+			),
+		);
+	const url = 'https://example.com/report.pdf';
+	await expect(
+		api().documents.extract({
+			url,
+			model: 'pro',
+			prompt: 'Extract line items',
+			schema: {
+				type: 'object',
+				properties: { lines: { type: 'array', items: { type: 'string' } } },
+			},
+		}),
+	).rejects.toThrow(message);
+	await expect(api().documents.parse({ url, model: 'nano' })).rejects.toThrow(
+		'nano model. Try with a higher model. (PAGE_LIMIT_EXCEEDED) retry with model pro',
+	);
+	expect(fetch).toHaveBeenCalledTimes(2);
+});
+
+it('distinguishes exhausted credits from an unpaid invoice without including the payment URL', async () => {
+	const bits = { defined: true, status: 402, message: 'Payment required' };
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json(
+				{
+					...bits,
+					data: {
+						code: 'CREDITS_EXHAUSTED',
+						resetsAt: '2027-01-01T00:00:00Z',
+					},
+				},
+				{ status: 402 },
+			),
+		)
+		.mockResolvedValueOnce(
+			Response.json(
+				{
+					...bits,
+					data: {
+						code: 'BILLING_UNPAID_INVOICE',
+						payUrl: 'https://pay.example.com/mock',
+					},
+				},
+				{ status: 402 },
+			),
+		);
+	const input = { url: 'https://example.com/report.pdf' };
+	await expect(api().documents.parse(input)).rejects.toThrow(
+		'Payment required (CREDITS_EXHAUSTED) credits reset at 2027-01-01T00:00:00Z',
+	);
+	await expect(api().documents.parse(input)).rejects.toThrow(
+		/^PdfVector 402: Payment required \(BILLING_UNPAID_INVOICE\)$/,
+	);
 });
