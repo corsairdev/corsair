@@ -12,7 +12,7 @@ import {
 import { SKYVERN_OPERATION_IDS } from './endpoints/operation-types';
 
 const ids = skyvernOperations.map((operation) => operation.id);
-const OPERATION_COUNT = 74;
+const OPERATION_COUNT = 75;
 
 describe('skyvern-manifest.json', () => {
 	it('matches the manifest schema', () => {

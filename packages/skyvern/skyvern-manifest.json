@@ -309,6 +309,28 @@
       }
     },
     {
+      "id": "agents.resetBrowserProfile",
+      "method": "POST",
+      "path": "/v1/agents/{workflow_permanent_id}/browser_session/reset_profile",
+      "tag": "agents",
+      "summary": "Reset the persisted browser profile",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "workflow_permanent_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The permanent ID of the workflow. Starts with `wpid_`.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["workflow_permanent_id"],
+        "additionalProperties": false
+      }
+    },
+    {
       "id": "agents.run",
       "method": "POST",
       "path": "/v1/run/agents",
@@ -319,6 +341,11 @@
       "input": {
         "type": "object",
         "properties": {
+          "workflow_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Alias for agent_id. Supply either identifier, or the same identifier in both."
+          },
           "template": {
             "type": "boolean",
             "default": false,
@@ -594,7 +621,7 @@
             "description": "Ids of files uploaded through `POST /v1/upload_file` to attach to this run. Skyvern deletes an attached file as soon as the run finishes, so there is nothing to clean up afterwards. Reference an attached file by its id anywhere a file URL is accepted (for example in `parameters` or in the prompt) and no presigned URL is ever created for it. A file can be attached to one run at a time, and must not already be deleted."
           }
         },
-        "required": ["agent_id"]
+        "required": []
       },
       "output": {
         "$ref": "WorkflowRunResponse"

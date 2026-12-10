@@ -273,6 +273,10 @@ export function createSkyvernOperation<Id extends SkyvernOperationId>(
 		// Send what was validated, not the caller's object.
 		// `unknown` is necessary because the fields differ per operation; each was just validated.
 		const valid: Record<string, unknown> = { ...parsedInput.data };
+		if (id === 'agents.run' && valid.workflow_id !== undefined) {
+			valid.agent_id ??= valid.workflow_id;
+			valid.workflow_id = undefined;
+		}
 		const fields = skyvernInputFields(id);
 		const wireNames = new Map(fields.map((field) => [field.name, field.wire]));
 		const wire = (name: string) => wireNames.get(name) ?? name;

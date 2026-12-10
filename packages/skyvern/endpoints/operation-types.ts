@@ -23,6 +23,7 @@ export const SKYVERN_OPERATION_IDS = [
 	'agents.list',
 	'agents.listVersions',
 	'agents.move',
+	'agents.resetBrowserProfile',
 	'agents.run',
 	'agents.update',
 	'artifacts.download',
@@ -4556,11 +4557,13 @@ export type SkyvernOperationInputs = {
 		/** Folder ID to assign workflow to. Set to null to remove from folder. */
 		folder_id?: string | null;
 	};
-	'agents.run': {
+	'agents.resetBrowserProfile': { workflow_permanent_id: string };
+	'agents.run': (
+		| { agent_id: string; workflow_id?: string }
+		| { workflow_id: string; agent_id?: never }
+	) & {
 		template?: boolean;
 		max_steps_override?: number | null;
-		/** ID of the agent to run. Starts with `wpid_`. `workflow_id` is accepted as an alias. */
-		agent_id: string;
 		/** Parameters to pass to the workflow */
 		parameters?: Record<string, SkyvernJsonValue> | null;
 		/** The title for this workflow run */
@@ -5243,6 +5246,7 @@ export type SkyvernOperationOutputs = {
 	'agents.list': Array<SkyvernWorkflow>;
 	'agents.listVersions': Array<SkyvernWorkflow>;
 	'agents.move': SkyvernWorkflow;
+	'agents.resetBrowserProfile': { success: true };
 	'agents.run': SkyvernWorkflowRunResponse;
 	'agents.update': SkyvernWorkflow;
 	'artifacts.download': FileOutput;

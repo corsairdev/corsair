@@ -237,7 +237,7 @@ export async function makeSkyvernRequest(
 export const MAX_RATE_LIMIT_WAIT_MS = 60_000;
 
 /**
- * Runs `send` (one core request with core's own 429 retries off) and retries
+ * Runs `send` (one fetch attempt) and retries
  * a rate-limited answer up to `rateLimit.maxRetries` times: after
  * `Retry-After` when it is a minute or less, else with core's backoff when
  * there is none. A longer `Retry-After` (an hourly or daily window) fails at
@@ -497,10 +497,11 @@ export function skyvernErrorMessage(
 	}
 	const code = textOf(
 		fields.error_code ?? (fields.error_description ? fields.error : undefined),
-	);
+	)?.slice(0, 80);
 	const diagnostics = [code && code !== reason && `(${code})`]
 		.filter(Boolean)
-		.join(' ');
+		.join(' ')
+		.slice(0, 240);
 	const message = reason || statusText || 'request failed';
 	const allowedLength = Math.max(0, 480 - diagnostics.length);
 	const suffix = diagnostics ? ` ${diagnostics}` : '';
@@ -644,12 +645,20 @@ function sentStrings(request: ApiError['request']): SentString[] {
 				const child = nodes.flatMap((node) =>
 					schemaVariants(recordOf(node.properties)?.[key]),
 				);
+				const secretField = secret || SECRET_KEY.test(key);
 				visit(
 					typeof entry === 'string' ? entry : entry.name,
 					child,
 					depth + 1,
-					secret || SECRET_KEY.test(key),
+					secretField,
 				);
+				if (typeof entry === 'string' && /^\s*[{\[]/.test(entry)) {
+					try {
+						visit(JSON.parse(entry), child, depth + 1, secretField);
+					} catch {
+						// A plain text field beginning with a brace is valid multipart input.
+					}
+				}
 			});
 			return;
 		}
@@ -665,22 +674,22 @@ function sentStrings(request: ApiError['request']): SentString[] {
 					'input_schema',
 					'data_extraction_schema',
 					'output_schema',
-					'parameters',
 				].includes(key) &&
 				recordOf(inner) &&
-				Object.keys(inner as WireSchema).some((name) =>
-					[
-						'type',
-						'properties',
-						'required',
-						'$schema',
-						'$ref',
-						'allOf',
-						'anyOf',
-						'oneOf',
-						'items',
-					].includes(name),
-				)
+				(recordOf(recordOf(inner)?.schema) ||
+					Object.keys(inner as WireSchema).some((name) =>
+						[
+							'type',
+							'properties',
+							'required',
+							'$schema',
+							'$ref',
+							'allOf',
+							'anyOf',
+							'oneOf',
+							'items',
+						].includes(name),
+					))
 			) {
 				visitSchema(inner, depth + 1);
 				continue;

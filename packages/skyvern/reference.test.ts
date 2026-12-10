@@ -339,3 +339,91 @@ it('keeps the browser session error code next to the vendor message', async () =
 		api().browserSessions.get({ browser_session_id: 'pbs_1' }),
 	).rejects.toThrow('Browser session has expired (browser_session_expired)');
 });
+
+it('clears the persisted browser profile through the documented 204 route', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(new Response(null, { status: 204 }));
+	await expect(
+		api().agents.resetBrowserProfile({ workflow_permanent_id: 'wpid_123' }),
+	).resolves.toEqual({ success: true });
+	expect(fetch).toHaveBeenCalledWith(
+		'https://api.skyvern.com/v1/agents/wpid_123/browser_session/reset_profile',
+		expect.objectContaining({ method: 'POST', body: undefined }),
+	);
+});
+
+it('uploads a file with retention_days and downloads existing artifact bytes', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({
+				file_id: 'file_example',
+				url: 'https://example.com/file',
+			}),
+		)
+		.mockResolvedValueOnce(
+			new Response(new Uint8Array([1, 2, 3]), {
+				headers: { 'content-type': 'application/octet-stream' },
+			}),
+		);
+	await api().files.upload({
+		file: {
+			base64: 'AQID',
+			filename: 'report.pdf',
+			contentType: 'application/pdf',
+		},
+		retention_days: 3,
+	});
+	await expect(
+		api().artifacts.download({ artifact_id: 'art_example' }),
+	).resolves.toMatchObject({ byteLength: 3 });
+	expect(fetch.mock.calls.map(([url, init]) => [url, init?.method])).toEqual([
+		['https://api.skyvern.com/v1/upload_file', 'POST'],
+		['https://api.skyvern.com/v1/artifacts/art_example/content', 'GET'],
+	]);
+	const form = fetch.mock.calls[0]?.[1]?.body as FormData;
+	expect(form.get('file')).toMatchObject({
+		name: 'report.pdf',
+		type: 'application/pdf',
+	});
+	expect(form.get('retention_days')).toBe('3');
+});
+
+it('sends task and agent run inputs without changing their wire names', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json({
+				run_id: 'tsk_example',
+				status: 'queued',
+				run_type: 'task_v2',
+			}),
+		)
+		.mockResolvedValueOnce(
+			Response.json({
+				run_id: 'wr_example',
+				status: 'queued',
+				run_type: 'workflow_run',
+			}),
+		);
+	await api().tasks.run({ prompt: 'Collect the page title' });
+	await api().agents.run({ agent_id: 'wpid_123', max_steps_override: 17 });
+	expect(
+		fetch.mock.calls.map(([url, init]) => [url, init?.method, init?.body]),
+	).toEqual([
+		[
+			'https://api.skyvern.com/v1/run/tasks',
+			'POST',
+			'{"prompt":"Collect the page title"}',
+		],
+		[
+			'https://api.skyvern.com/v1/run/agents',
+			'POST',
+			'{"agent_id":"wpid_123"}',
+		],
+	]);
+	expect(
+		new Headers(fetch.mock.calls[1]?.[1]?.headers).get('x-max-steps-override'),
+	).toBe('17');
+});

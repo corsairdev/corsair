@@ -87,7 +87,9 @@ function walk(
 			return [
 				[
 					key,
-					key === 'output' || key === 'extracted_information'
+					key === 'output' ||
+					key === 'extracted_information' ||
+					(key === 'parameters' && field === 'run_request')
 						? safe
 						: walk(safe, clean, key),
 				],

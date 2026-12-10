@@ -458,6 +458,26 @@ export function skyvernOperationFor(id: string): SkyvernOperationDefinition {
 
 function buildInputSchema(operation: SkyvernOperationDefinition): z.ZodType {
 	const schema = schemaFromOpenApi(operation.input, 'request', new Map());
+	if (operation.id === 'agents.run') {
+		return schema.superRefine((input, context) => {
+			if (!isRecord(input)) return;
+			const { agent_id, workflow_id } = input;
+			if (
+				(!agent_id && !workflow_id) ||
+				(agent_id !== undefined &&
+					workflow_id !== undefined &&
+					agent_id !== workflow_id)
+			) {
+				context.addIssue({
+					code: 'custom',
+					path: ['agent_id'],
+					message:
+						'Supply agent_id or its workflow_id alias. If both are set, they must match.',
+				});
+			}
+		});
+	}
+
 	// With no body every field is a path, query or header parameter, so an
 	// unknown key can only be a mistake (it would be dropped silently).
 	return operation.request === 'none' && schema instanceof z.ZodObject
