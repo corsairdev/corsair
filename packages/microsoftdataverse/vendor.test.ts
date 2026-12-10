@@ -1310,6 +1310,112 @@ describe('errors', () => {
 	}, 20_000);
 });
 
+describe('consent (Y71)', () => {
+	it("refuses a row write that undoes a person's opt-out, and allows opting out", async () => {
+		await expect(
+			run('records.update', {
+				entitySet: 'contacts',
+				id: '6d81597f-0f9f-e711-8122-000d3aa2331c',
+				record: { firstname: 'James', donotemail: false },
+			}),
+		).rejects.toThrow(
+			'record.donotemail: donotemail: setting an opt-out column to false undoes',
+		);
+		await expect(
+			run('records.upsertMany', {
+				entitySet: 'contacts',
+				table: 'contact',
+				records: [
+					{
+						contactid: '6d81597f-0f9f-e711-8122-000d3aa2331c',
+						msdyn_gdproptout: 0,
+					},
+				],
+			}),
+		).rejects.toThrow('records.0.msdyn_gdproptout');
+		expect(sent).toHaveLength(0);
+
+		respond([
+			[
+				200,
+				{ contactid: '6d81597f-0f9f-e711-8122-000d3aa2331c', donotemail: true },
+			],
+		]);
+		await run('records.update', {
+			entitySet: 'contacts',
+			id: '6d81597f-0f9f-e711-8122-000d3aa2331c',
+			record: { donotemail: true },
+		});
+		expect(bodyOf()).toEqual({ donotemail: true });
+	});
+
+	it('changes opt-out columns with records.updateConsent, which needs approval', async () => {
+		respond([
+			[
+				200,
+				{
+					contactid: '6d81597f-0f9f-e711-8122-000d3aa2331c',
+					donotemail: false,
+					donotbulkemail: true,
+				},
+			],
+		]);
+		await run('records.updateConsent', {
+			entitySet: 'contacts',
+			id: '6d81597f-0f9f-e711-8122-000d3aa2331c',
+			consent: { donotemail: false, donotbulkemail: true },
+		});
+		expect(sent[0]?.method).toBe('PATCH');
+		expect(sent[0]?.url).toBe(
+			`${API}/contacts(6d81597f-0f9f-e711-8122-000d3aa2331c)?$select=donotemail%2Cdonotbulkemail`,
+		);
+		expect(sent[0]?.headers.get('if-match')).toBe('*');
+		expect(bodyOf()).toEqual({ donotemail: false, donotbulkemail: true });
+		expect(
+			microsoftdataverseEndpointMeta['records.updateConsent'].riskLevel,
+		).toBe('destructive');
+		await expect(
+			run('records.updateConsent', {
+				entitySet: 'contacts',
+				id: '6d81597f-0f9f-e711-8122-000d3aa2331c',
+				consent: { firstname: true },
+			}),
+		).rejects.toThrow('an opt-out column');
+	});
+});
+
+describe('retry budget (Y64)', () => {
+	afterEach(() => {
+		jest.useRealTimers();
+	});
+
+	it('stops retrying once the waits would add up to more than a minute', async () => {
+		jest.useFakeTimers({
+			doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'],
+		});
+		const limited = {
+			error: {
+				code: '0x80072321',
+				message:
+					'Combined execution time of incoming requests exceeded limit of 1,200,000  milliseconds over time window of 300 seconds. Decrease number of concurrent requests or reduce the duration of requests and try again later.',
+			},
+		};
+		respond([
+			[429, limited, { 'retry-after': '40' }],
+			[429, limited, { 'retry-after': '30' }],
+			[200, { value: [] }],
+		]);
+		const call = run('records.list', { entitySet: 'accounts' }).catch(
+			(caught: unknown) => caught,
+		);
+		await jest.advanceTimersByTimeAsync(40_000);
+		const error = (await call) as ApiError;
+		expect(sent).toHaveLength(2);
+		expect(error.status).toBe(429);
+		expect(error.retryAfter).toBe(30_000);
+	});
+});
+
 describe('input checks', () => {
 	it('names the unknown field and the fields the operation takes', async () => {
 		await expect(

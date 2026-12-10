@@ -46,6 +46,7 @@ export const microsoftdataverseEndpointsNested = {
 		listRelated: op('records.listRelated'),
 		queryFetchXml: op('records.queryFetchXml'),
 		update: op('records.update'),
+		updateConsent: op('records.updateConsent'),
 		updateMany: op('records.updateMany'),
 		upsert: op('records.upsert'),
 		upsertMany: op('records.upsertMany'),
@@ -67,6 +68,9 @@ export const microsoftdataverseEndpointsNested = {
 		getCurrent: op('users.getCurrent'),
 	},
 } as const;
+
+const CONSENT_NOTE =
+	'Setting an opt-out column (donotemail, donotbulkemail, donotphone, donotpostalmail, donotfax, donotsendmm, msdyn_gdproptout) to false is refused: that goes through records.updateConsent.';
 
 const PROTECTED_NOTE =
 	'Refuses the tables that hold users, security roles, teams, business units, workflows, webhooks and plug-in steps, connection references, environment variables, custom APIs and solutions (see the overview).';
@@ -133,11 +137,11 @@ export const microsoftdataverseEndpointMeta = {
 	},
 	'records.create': {
 		riskLevel: 'write',
-		description: `Create a row in a table (POST /<entitySet>) and return it (\`Prefer: return=representation\`). Set lookups with \`<navigation property>@odata.bind\`. Duplicate detection runs only when \`detectDuplicates\` is set. ${PROTECTED_NOTE}`,
+		description: `Create a row in a table (POST /<entitySet>) and return it (\`Prefer: return=representation\`). Set lookups with \`<navigation property>@odata.bind\`. Duplicate detection runs only when \`detectDuplicates\` is set. ${PROTECTED_NOTE} ${CONSENT_NOTE}`,
 	},
 	'records.createMany': {
 		riskLevel: 'write',
-		description: `Create up to 1,000 rows of one table in one call (the CreateMultiple message), and return their ids. Not every standard table supports it; all elastic tables do. ${PROTECTED_NOTE}`,
+		description: `Create up to 1,000 rows of one table in one call (the CreateMultiple message), and return their ids. Not every standard table supports it; all elastic tables do. ${PROTECTED_NOTE} ${CONSENT_NOTE}`,
 	},
 	'records.delete': {
 		riskLevel: 'destructive',
@@ -180,19 +184,24 @@ export const microsoftdataverseEndpointMeta = {
 	},
 	'records.update': {
 		riskLevel: 'write',
-		description: `Change columns of an existing row by id or alternate key (PATCH with \`If-Match: *\`, so a missing row is a 404, never created) and return the row. Pass \`etag\` to change it only if no one else did. ${PROTECTED_NOTE}`,
+		description: `Change columns of an existing row by id or alternate key (PATCH with \`If-Match: *\`, so a missing row is a 404, never created) and return the row. Pass \`etag\` to change it only if no one else did. ${PROTECTED_NOTE} ${CONSENT_NOTE}`,
+	},
+	'records.updateConsent': {
+		riskLevel: 'destructive',
+		description:
+			"Change a person's opt-out columns on a row (contact, lead, account): donotemail, donotbulkemail, donotphone, donotpostalmail, donotfax, donotsendmm, msdyn_gdproptout. Setting one to false undoes the opt-out, so this needs approval; the other row writes refuse it. Returns the changed columns.",
 	},
 	'records.updateMany': {
 		riskLevel: 'write',
-		description: `Change up to 1,000 rows of one table in one call (the UpdateMultiple message); each row carries its key. ${PROTECTED_NOTE}`,
+		description: `Change up to 1,000 rows of one table in one call (the UpdateMultiple message); each row carries its key. ${PROTECTED_NOTE} ${CONSENT_NOTE}`,
 	},
 	'records.upsert': {
 		riskLevel: 'write',
-		description: `Create or change a row by id or alternate key (PATCH without \`If-Match\`): Dataverse changes the row if it exists and creates it if not. \`createOnly\` refuses an existing row. Returns the row. ${PROTECTED_NOTE}`,
+		description: `Create or change a row by id or alternate key (PATCH without \`If-Match\`): Dataverse changes the row if it exists and creates it if not. \`createOnly\` refuses an existing row. Returns the row. ${PROTECTED_NOTE} ${CONSENT_NOTE}`,
 	},
 	'records.upsertMany': {
 		riskLevel: 'write',
-		description: `Create or change up to 1,000 rows of one table in one call (the UpsertMultiple message), each identified by its primary or alternate key. ${PROTECTED_NOTE}`,
+		description: `Create or change up to 1,000 rows of one table in one call (the UpsertMultiple message), each identified by its primary or alternate key. ${PROTECTED_NOTE} ${CONSENT_NOTE}`,
 	},
 	'relationships.list': {
 		riskLevel: 'read',

@@ -5,6 +5,7 @@ import { DATAVERSE_LONG_TIMEOUT_MS, leafValues, literalsIn } from '../client';
 import {
 	alternateKeyField,
 	api,
+	CONSENT_COLUMN,
 	columnField,
 	DEFAULT_PAGE_SIZE,
 	EmptySchema,
@@ -22,6 +23,7 @@ import {
 	orderbyField,
 	PageSchema,
 	RowSchema,
+	refuseOptIn,
 	refuseProtected,
 	rowField,
 	rowKeySegment,
@@ -358,7 +360,10 @@ const recordsCreate = define({
 			detectDuplicates: detectDuplicatesField,
 		})
 		.strict()
-		.superRefine((input, ctx) => refuseProtected(input.entitySet, ctx)),
+		.superRefine((input, ctx) => {
+			refuseProtected(input.entitySet, ctx);
+			refuseOptIn(input.record, ctx, 'record');
+		}),
 	output: RowSchema,
 	response: 'json',
 	build: (input) => ({
@@ -396,6 +401,7 @@ const recordsUpdate = define({
 		.superRefine((input, ctx) => {
 			oneRowKey(input, ctx);
 			refuseProtected(input.entitySet, ctx);
+			refuseOptIn(input.record, ctx, 'record');
 		}),
 	output: RowSchema,
 	response: 'json',
@@ -432,6 +438,7 @@ const recordsUpsert = define({
 		.superRefine((input, ctx) => {
 			oneRowKey(input, ctx);
 			refuseProtected(input.entitySet, ctx);
+			refuseOptIn(input.record, ctx, 'record');
 		}),
 	output: RowSchema,
 	response: 'json',
@@ -449,6 +456,47 @@ const recordsUpsert = define({
 		},
 		body: input.record,
 		sensitive: [...keyValues(input.alternateKey), ...leafValues(input.record)],
+	}),
+});
+
+const recordsUpdateConsent = define({
+	input: z
+		.object({
+			entitySet: entitySetField,
+			...rowKeyFields,
+			consent: z
+				.record(
+					z
+						.string()
+						.regex(
+							CONSENT_COLUMN,
+							'an opt-out column: donotemail, donotbulkemail, donotphone, donotpostalmail, donotfax, donotsendmm or msdyn_gdproptout',
+						),
+					z.boolean(),
+				)
+				.refine(
+					(value) => Object.keys(value).length > 0,
+					'set at least one column',
+				)
+				.describe(
+					'Opt-out columns and their new values: `{ "donotemail": false, "donotbulkemail": true }`. false lets the environment contact the person that way again.',
+				),
+		})
+		.strict()
+		.superRefine((input, ctx) => {
+			oneRowKey(input, ctx);
+			refuseProtected(input.entitySet, ctx);
+		}),
+	output: RowSchema,
+	response: 'json',
+	build: (input) => ({
+		method: 'PATCH',
+		path: api(`/${input.entitySet}${rowKeySegment(input)}`),
+		route: '/api/data/v9.2/{entitySet}({key})',
+		query: pageQuery({ select: Object.keys(input.consent) }),
+		headers: { ...prefer('return=representation'), 'If-Match': '*' },
+		body: input.consent,
+		sensitive: keyValues(input.alternateKey),
 	}),
 });
 
@@ -563,7 +611,10 @@ const recordsCreateMany = define({
 			),
 		})
 		.strict()
-		.superRefine((input, ctx) => refuseProtected(input.entitySet, ctx)),
+		.superRefine((input, ctx) => {
+			refuseProtected(input.entitySet, ctx);
+			refuseOptIn(input.records, ctx, 'records');
+		}),
 	output: z
 		.object({
 			Ids: z
@@ -592,7 +643,10 @@ const recordsUpdateMany = define({
 			),
 		})
 		.strict()
-		.superRefine((input, ctx) => refuseProtected(input.entitySet, ctx)),
+		.superRefine((input, ctx) => {
+			refuseProtected(input.entitySet, ctx);
+			refuseOptIn(input.records, ctx, 'records');
+		}),
 	output: EmptySchema,
 	response: 'empty',
 	build: (input) => ({
@@ -614,7 +668,10 @@ const recordsUpsertMany = define({
 			),
 		})
 		.strict()
-		.superRefine((input, ctx) => refuseProtected(input.entitySet, ctx)),
+		.superRefine((input, ctx) => {
+			refuseProtected(input.entitySet, ctx);
+			refuseOptIn(input.records, ctx, 'records');
+		}),
 	output: EmptySchema,
 	response: 'empty',
 	build: (input) => ({
@@ -1628,6 +1685,7 @@ export const dataverseOperations = {
 	'records.listRelated': recordsListRelated,
 	'records.queryFetchXml': recordsQueryFetchXml,
 	'records.update': recordsUpdate,
+	'records.updateConsent': recordsUpdateConsent,
 	'records.updateMany': recordsUpdateMany,
 	'records.upsert': recordsUpsert,
 	'records.upsertMany': recordsUpsertMany,

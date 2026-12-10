@@ -111,8 +111,9 @@ function configFor(base: string, key: string, timeoutMs: number) {
  * itself. Dataverse's service protection limits (api-limits) are per user per
  * web server over a five-minute window, and every 429 carries `Retry-After` in
  * seconds: "Wait for a period of time before trying again, as specified in
- * Retry-After." Three retries at most; a `Retry-After` past 60 seconds fails at
- * once, so that 429 reaches the caller with its `retryAfter`.
+ * Retry-After." Three retries at most and a minute of waiting in all; a
+ * `Retry-After` that would take the wait past a minute fails at once, so that
+ * 429 reaches the caller with its `retryAfter`.
  */
 export const DATAVERSE_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	enabled: true,
@@ -133,6 +134,12 @@ export const DATAVERSE_MAX_RETRY_WAIT_MS = 60_000;
 
 /** The wait when a 429 has no `Retry-After` (Dataverse always sends one). */
 export const DATAVERSE_DEFAULT_WAIT_MS = 5_000;
+
+/**
+ * The most a call waits across all its retries (Y64): a retry whose wait would
+ * take the total past a minute is not made, and the 429 reaches the caller.
+ */
+export const DATAVERSE_MAX_TOTAL_WAIT_MS = 60_000;
 
 /**
  * The wait before retrying a failed call, or undefined when it must not be
@@ -178,6 +185,7 @@ export async function makeDataverseRequest(
 				}),
 		...(options.responseType ? { responseType: options.responseType } : {}),
 	};
+	let waited = 0;
 	for (let attempt = 1; ; attempt++) {
 		try {
 			return await request<unknown>(config, requestOptions, {
@@ -188,7 +196,8 @@ export async function makeDataverseRequest(
 				error instanceof ApiError
 					? dataverseRetryWaitMs(error, attempt)
 					: undefined;
-			if (wait !== undefined) {
+			if (wait !== undefined && waited + wait <= DATAVERSE_MAX_TOTAL_WAIT_MS) {
+				waited += wait;
 				await new Promise((done) => setTimeout(done, wait));
 				continue;
 			}

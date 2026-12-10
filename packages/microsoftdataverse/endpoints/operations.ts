@@ -62,6 +62,8 @@ type Issue = {
 	message: string;
 	code?: string;
 	keys?: readonly string[];
+	/** zod 4 puts the reason a map key was refused here (`invalid_key`). */
+	issues?: readonly { message?: string }[];
 };
 
 /**
@@ -89,7 +91,9 @@ export function describeIssues(
 						: '';
 				return `${where}: ${count} unknown field${count === 1 ? '' : 's'} (${(issue.keys ?? []).join(', ')})${fields}`;
 			}
-			return `${where}: ${issue.message || (issue.code ?? 'invalid value').replaceAll('_', ' ')}`;
+			const nested =
+				issue.code === 'invalid_key' ? issue.issues?.[0]?.message : undefined;
+			return `${where}: ${nested ? `key ${nested}` : issue.message || (issue.code ?? 'invalid value').replaceAll('_', ' ')}`;
 		})
 		.join('; ');
 }

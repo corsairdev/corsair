@@ -259,3 +259,37 @@ export function refuseProtected(
 		});
 	}
 }
+
+/**
+ * Columns that record a person's opt-out (`donotemail`, `donotbulkemail`,
+ * `donotphone`, `donotpostalmail`, `donotfax`, `donotsendmm`,
+ * `msdyn_gdproptout`). Setting one to false undoes the opt-out, so the row
+ * writes refuse that (Y71); opting a person out (true) is allowed.
+ * records.updateConsent changes them either way, with approval.
+ */
+export const CONSENT_COLUMN = /^(donot[a-z]+|msdyn_gdproptout)$/i;
+
+// `unknown` because a column holds any JSON value.
+function undoesOptOut(value: unknown): boolean {
+	return value === false || value === 0 || value === 'false';
+}
+
+/** Refuses a row (or rows) that would undo a person's opt-out. */
+export function refuseOptIn(
+	rows: Record<string, unknown> | Record<string, unknown>[],
+	ctx: z.RefinementCtx,
+	field: string,
+) {
+	const list = Array.isArray(rows) ? rows : [rows];
+	list.forEach((row, index) => {
+		for (const [column, value] of Object.entries(row)) {
+			if (CONSENT_COLUMN.test(column) && undoesOptOut(value)) {
+				ctx.addIssue({
+					code: 'custom',
+					message: `${column}: setting an opt-out column to false undoes the person's opt-out; use records.updateConsent (needs approval)`,
+					path: Array.isArray(rows) ? [field, index, column] : [field, column],
+				});
+			}
+		}
+	});
+}

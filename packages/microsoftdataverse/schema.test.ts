@@ -30,7 +30,7 @@ describe('operation catalog', () => {
 		expect(Object.keys(microsoftdataverseEndpointSchemas).sort()).toEqual(
 			[...ids].sort(),
 		);
-		expect(ids).toHaveLength(34);
+		expect(ids).toHaveLength(35);
 	});
 
 	it('rates no operation that sends anything but GET as read, except Dataverse search', async () => {

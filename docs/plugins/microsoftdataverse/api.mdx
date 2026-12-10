@@ -449,7 +449,7 @@ await corsair.microsoftdataverse.api.records.associate({
 
 `records.create`
 
-Create a row in a table (POST /&lt;entitySet&gt;) and return it (`Prefer: return=representation`). Set lookups with `<navigation property>@odata.bind`. Duplicate detection runs only when `detectDuplicates` is set. Refuses the tables that hold users, security roles, teams, business units, workflows, webhooks and plug-in steps, connection references, environment variables, custom APIs and solutions (see the overview).
+Create a row in a table (POST /&lt;entitySet&gt;) and return it (`Prefer: return=representation`). Set lookups with `<navigation property>@odata.bind`. Duplicate detection runs only when `detectDuplicates` is set. Refuses the tables that hold users, security roles, teams, business units, workflows, webhooks and plug-in steps, connection references, environment variables, custom APIs and solutions (see the overview). Setting an opt-out column (donotemail, donotbulkemail, donotphone, donotpostalmail, donotfax, donotsendmm, msdyn_gdproptout) to false is refused: that goes through records.updateConsent.
 
 **Risk:** `write`
 
@@ -487,7 +487,7 @@ await corsair.microsoftdataverse.api.records.create({
 
 `records.createMany`
 
-Create up to 1,000 rows of one table in one call (the CreateMultiple message), and return their ids. Not every standard table supports it; all elastic tables do. Refuses the tables that hold users, security roles, teams, business units, workflows, webhooks and plug-in steps, connection references, environment variables, custom APIs and solutions (see the overview).
+Create up to 1,000 rows of one table in one call (the CreateMultiple message), and return their ids. Not every standard table supports it; all elastic tables do. Refuses the tables that hold users, security roles, teams, business units, workflows, webhooks and plug-in steps, connection references, environment variables, custom APIs and solutions (see the overview). Setting an opt-out column (donotemail, donotbulkemail, donotphone, donotpostalmail, donotfax, donotsendmm, msdyn_gdproptout) to false is refused: that goes through records.updateConsent.
 
 **Risk:** `write`
 
@@ -850,7 +850,7 @@ await corsair.microsoftdataverse.api.records.queryFetchXml({ entitySet: 'account
 
 `records.update`
 
-Change columns of an existing row by id or alternate key (PATCH with `If-Match: *`, so a missing row is a 404, never created) and return the row. Pass `etag` to change it only if no one else did. Refuses the tables that hold users, security roles, teams, business units, workflows, webhooks and plug-in steps, connection references, environment variables, custom APIs and solutions (see the overview).
+Change columns of an existing row by id or alternate key (PATCH with `If-Match: *`, so a missing row is a 404, never created) and return the row. Pass `etag` to change it only if no one else did. Refuses the tables that hold users, security roles, teams, business units, workflows, webhooks and plug-in steps, connection references, environment variables, custom APIs and solutions (see the overview). Setting an opt-out column (donotemail, donotbulkemail, donotphone, donotpostalmail, donotfax, donotsendmm, msdyn_gdproptout) to false is refused: that goes through records.updateConsent.
 
 **Risk:** `write`
 
@@ -881,11 +881,43 @@ await corsair.microsoftdataverse.api.records.update({
 
 ---
 
+### updateConsent
+
+`records.updateConsent`
+
+Change a person's opt-out columns on a row (contact, lead, account): donotemail, donotbulkemail, donotphone, donotpostalmail, donotfax, donotsendmm, msdyn_gdproptout. Setting one to false undoes the opt-out, so this needs approval; the other row writes refuse it. Returns the changed columns.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftdataverse.api.records.updateConsent({
+	entitySet: 'contacts',
+	id: '6d81597f-0f9f-e711-8122-000d3aa2331c',
+	consent: { donotemail: false, donotbulkemail: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entitySet` | `string` | Yes | The table's entity set name, the plural name in Web API URLs: `accounts`, `contacts`, `incidents`, `contoso_projects`. tables.list returns each table's `EntitySetName`. |
+| `id` | `string` | No | The row's primary key (a GUID). |
+| `alternateKey` | `Record<string, string \| number \| boolean>` | No | An alternate key instead of `id`: the key columns and their values, such as `{ "accountnumber": "ACC-1042" }`. The table must define that alternate key. |
+| `consent` | `Record<string, boolean>` | Yes | Opt-out columns and their new values: `{ "donotemail": false, "donotbulkemail": true }`. false lets the environment contact the person that way again. |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
 ### updateMany
 
 `records.updateMany`
 
-Change up to 1,000 rows of one table in one call (the UpdateMultiple message); each row carries its key. Refuses the tables that hold users, security roles, teams, business units, workflows, webhooks and plug-in steps, connection references, environment variables, custom APIs and solutions (see the overview).
+Change up to 1,000 rows of one table in one call (the UpdateMultiple message); each row carries its key. Refuses the tables that hold users, security roles, teams, business units, workflows, webhooks and plug-in steps, connection references, environment variables, custom APIs and solutions (see the overview). Setting an opt-out column (donotemail, donotbulkemail, donotphone, donotpostalmail, donotfax, donotsendmm, msdyn_gdproptout) to false is refused: that goes through records.updateConsent.
 
 **Risk:** `write`
 
@@ -921,7 +953,7 @@ await corsair.microsoftdataverse.api.records.updateMany({
 
 `records.upsert`
 
-Create or change a row by id or alternate key (PATCH without `If-Match`): Dataverse changes the row if it exists and creates it if not. `createOnly` refuses an existing row. Returns the row. Refuses the tables that hold users, security roles, teams, business units, workflows, webhooks and plug-in steps, connection references, environment variables, custom APIs and solutions (see the overview).
+Create or change a row by id or alternate key (PATCH without `If-Match`): Dataverse changes the row if it exists and creates it if not. `createOnly` refuses an existing row. Returns the row. Refuses the tables that hold users, security roles, teams, business units, workflows, webhooks and plug-in steps, connection references, environment variables, custom APIs and solutions (see the overview). Setting an opt-out column (donotemail, donotbulkemail, donotphone, donotpostalmail, donotfax, donotsendmm, msdyn_gdproptout) to false is refused: that goes through records.updateConsent.
 
 **Risk:** `write`
 
@@ -956,7 +988,7 @@ await corsair.microsoftdataverse.api.records.upsert({
 
 `records.upsertMany`
 
-Create or change up to 1,000 rows of one table in one call (the UpsertMultiple message), each identified by its primary or alternate key. Refuses the tables that hold users, security roles, teams, business units, workflows, webhooks and plug-in steps, connection references, environment variables, custom APIs and solutions (see the overview).
+Create or change up to 1,000 rows of one table in one call (the UpsertMultiple message), each identified by its primary or alternate key. Refuses the tables that hold users, security roles, teams, business units, workflows, webhooks and plug-in steps, connection references, environment variables, custom APIs and solutions (see the overview). Setting an opt-out column (donotemail, donotbulkemail, donotphone, donotpostalmail, donotfax, donotsendmm, msdyn_gdproptout) to false is refused: that goes through records.updateConsent.
 
 **Risk:** `write`
 
