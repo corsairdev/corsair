@@ -22,7 +22,9 @@ function sanitizeLinks(value: unknown): unknown {
 			const url = URL.parse(link);
 			if (!url) return link;
 			const parameters = [...url.searchParams.keys()].filter((name) =>
-				/^(?:access_key|token|signature|x-amz-.*)$/i.test(name),
+				/^(?:access_key|token|signature|x-amz-.*|x-goog-.*|sig|se|sp|sv|sr|st|spr|sip|skt|ske|sks|skv|skoid|sktid)$/i.test(
+					name,
+				),
 			);
 			if (!parameters.length) return link;
 			for (const name of parameters) url.searchParams.delete(name);

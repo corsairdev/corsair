@@ -356,3 +356,51 @@ it('preserves an invalid storage redirect reason without retaining its signed UR
 	expect(error).not.toHaveProperty('base');
 	expect(error).not.toHaveProperty('cause');
 });
+
+it('reports all allowed search DSL fields when an unknown nested field is sent', async () => {
+	await expect(
+		api.companies.search({
+			dsl: {
+				offset: 0,
+				limit: 5,
+				filters: [{ country: { operation: 'in', value: ['US'] } }],
+				bogus: 1,
+			},
+		} as never),
+	).rejects.toMatchObject({
+		message:
+			'Invalid Aviato input for companies.search: dsl: 1 unknown field; dsl takes offset, limit, sort, nameQuery, filters',
+	});
+	expect(fetchMock).not.toHaveBeenCalled();
+});
+
+it('reports the full set of allowed filter operators', async () => {
+	await expect(
+		api.companies.search({
+			dsl: {
+				offset: 0,
+				limit: 5,
+				filters: [{ country: { operation: 'equals', value: ['US'] } }],
+			},
+		} as never),
+	).rejects.toMatchObject({
+		message:
+			'Invalid Aviato input for companies.search: dsl.filters.0.<key>.operation: Invalid option: expected one of "eq"|"lt"|"lte"|"gt"|"gte"|"noteq"|"fts"|"in"|"notin"|"geowithin"|"textcontains"',
+	});
+	expect(fetchMock).not.toHaveBeenCalled();
+});
+
+it('strips both Google and Azure storage signatures from export links', async () => {
+	fetchMock.mockResolvedValueOnce(
+		Response.json([
+			'https://storage.example.com/report.csv?X-Goog-Signature=synthetic&X-Goog-Credential=synthetic',
+			'https://blob.example.com/report.csv?sig=synthetic&se=2030-01-01&sp=r&sv=2023-11-03',
+		]),
+	);
+	await expect(
+		api.exports.getLinks({ exportID: 'exportID', expiry: 60 }),
+	).resolves.toEqual([
+		'https://storage.example.com/report.csv',
+		'https://blob.example.com/report.csv',
+	]);
+});

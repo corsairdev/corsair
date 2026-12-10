@@ -235,7 +235,7 @@ export const aviatoEndpointMeta = {
 	'people.getEmailHash': {
 		riskLevel: 'read',
 		description:
-			'Get SHA-256 hashed personal email addresses for a person. Returns only personal emails, hashed for privacy-safe matching.',
+			'Get SHA-256 hashed personal email addresses for a person. Returns only personal emails, hashed for privacy-safe matching. Aviato charges only for lookups that return data. The unit rate is unpublished.',
 	},
 	'people.getPhone': {
 		riskLevel: 'read',

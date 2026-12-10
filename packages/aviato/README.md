@@ -39,7 +39,7 @@ pnpm add @corsair-dev/aviato
 | `people.getContactInfo` | `aviato.api.people.getContactInfo` | `read` | Pull a person's contact info. Aviato charges only for lookups that return data. The unit rate is unpublished. |
 | `people.getContactInfoBulk` | `aviato.api.people.getContactInfoBulk` | `read` | Get email contact information for multiple people at once. Max 100 at a time. Only charges credits for people with contact data found. At most 100 billable lookups in one call at the team’s rate. Lookups without a matching result are uncharged. Aviato does not publish the unit rate for this endpoint. |
 | `people.getEmail` | `aviato.api.people.getEmail` | `read` | Get a person's email addresses. Aviato charges only for lookups that return data. The unit rate is unpublished. |
-| `people.getEmailHash` | `aviato.api.people.getEmailHash` | `read` | Get SHA-256 hashed personal email addresses for a person. Returns only personal emails, hashed for privacy-safe matching. |
+| `people.getEmailHash` | `aviato.api.people.getEmailHash` | `read` | Get SHA-256 hashed personal email addresses for a person. Returns only personal emails, hashed for privacy-safe matching. Aviato charges only for lookups that return data. The unit rate is unpublished. |
 | `people.getPhone` | `aviato.api.people.getPhone` | `read` | Get a person's phone numbers. Aviato charges only for lookups that return data. The unit rate is unpublished. |
 | `people.listCompanyInvestments` | `aviato.api.people.listCompanyInvestments` | `read` | Get the companies that a person has invested in, along with investment info. |
 | `people.listFoundedCompanies` | `aviato.api.people.listFoundedCompanies` | `read` | Get the companies that a person has founded. |
