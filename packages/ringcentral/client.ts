@@ -761,12 +761,10 @@ function sentStrings(request: ApiError['request']): SentString[] {
 			}
 			return;
 		}
-		// Any number in the body is customer data (a field value of 7500); in the query
-		// (page sizes, limits) only five digits or more, or under a secret-looking key.
-		if (
-			typeof value === 'number' &&
-			(secret || sentBody || Math.abs(value) >= 10_000)
-		) {
+		// A number is scrubbed only as an identifier or a secret (`messageId`,
+		// `pin`, `phoneNumber`); durations, amounts and page sizes are not, so
+		// RingCentral's reason keeps "40,000" whole instead of "[REDACTED],000" (Y98).
+		if (typeof value === 'number' && (secret || idField)) {
 			const text = String(value);
 			if (!found.has(text)) found.set(text, true);
 			return;

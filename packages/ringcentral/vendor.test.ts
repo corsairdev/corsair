@@ -7,7 +7,7 @@
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { RINGCENTRAL_JWT_GRANT, RINGCENTRAL_TOKEN_URL } from './auth';
-import { isRingCentralSecretField } from './client';
+import { isRingCentralSecretField, withoutRequestData } from './client';
 import { createRingCentralOperation } from './endpoints';
 import { ringcentralEndpointMeta } from './endpoints/catalog';
 import { queryOf } from './endpoints/operations';
@@ -1235,6 +1235,43 @@ describe('RingCentral rate-limit penalties shared by a group', () => {
 	});
 });
 
+describe('RingCentral bulk deletes refuse an empty filter (Y92)', () => {
+	const run = (id: string, input: Record<string, unknown>) =>
+		createRingCentralOperation(id as 'callLog.deleteMany')(
+			context(ACCESS_TOKEN),
+			{ accountId: '~', extensionId: '~', ...input } as never,
+		);
+
+	it('refuses each bulk delete without its filter, before sending', async () => {
+		respond([[204, undefined]]);
+		await expect(run('callLog.deleteMany', {})).rejects.toThrow(
+			'Invalid input for ringcentral callLog.deleteMany: give `dateTo`; an empty filter matches every record',
+		);
+		await expect(
+			run('messages.deleteMany', { type: 'SMS', conversationId: [] }),
+		).rejects.toThrow(
+			'Invalid input for ringcentral messages.deleteMany: give `conversationId` or `dateTo`; an empty filter matches every record',
+		);
+		await expect(
+			run('forwardingNumbers.deleteMany', { records: [] }),
+		).rejects.toThrow(/give `records`/);
+		expect(sent).toHaveLength(0);
+	});
+
+	it('refuses a misspelled filter name and sends a real filter', async () => {
+		respond([[204, undefined]]);
+		await expect(
+			run('messages.deleteMany', { conversationIds: ['1234567890'] }),
+		).rejects.toThrow(/Invalid input for ringcentral messages\.deleteMany/);
+		expect(sent).toHaveLength(0);
+		await run('messages.deleteMany', { conversationId: ['1234567890'] });
+		expect(sent).toHaveLength(1);
+		expect(new URL(sent[0]?.url ?? '').searchParams.get('conversationId')).toBe(
+			'1234567890',
+		);
+	});
+});
+
 describe('RingCentral request shapes', () => {
 	it('bridges a call party to the second call, named in the body (warm transfer)', async () => {
 		respond([[200, { id: 'p-a0d17e6f0ed2fz18d6b28c7a2bd7cc000-2' }]]);
@@ -1399,6 +1436,33 @@ describe('RingCentral scrub keeps its own words (Y49, Y78, Y79)', () => {
 		).catch((caught: unknown) => caught)) as ApiError;
 		expect(error.message).toBe(
 			'RingCentral 400: CMN-101 Parameter [from.phoneNumber] value is invalid: empty',
+		);
+	});
+
+	it('keeps plain numbers and scrubs a number sent as an id or a secret (Y98)', () => {
+		const error = withoutRequestData(
+			new ApiError(
+				{
+					method: 'POST',
+					url: '/restapi/v1.0/account/{accountId}/a2p-sms/batches',
+					body: { retentionPeriod: 40, ownerId: 7, pin: 4821 },
+				},
+				{
+					url: 'https://platform.ringcentral.com/restapi/v1.0/account/~/a2p-sms/batches',
+					ok: false,
+					status: 400,
+					statusText: 'Bad Request',
+					body: {
+						errorCode: 'CMN-101',
+						message:
+							'retentionPeriod 40 is below the 40,000 minimum for owner 7 (pin 4821)',
+					},
+				},
+				'Bad Request',
+			),
+		);
+		expect(error.message).toBe(
+			'RingCentral 400: CMN-101 retentionPeriod 40 is below the 40,000 minimum for owner [REDACTED] (pin [REDACTED])',
 		);
 	});
 

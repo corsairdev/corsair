@@ -1440,9 +1440,9 @@ export const ringcentralEndpointMeta = {
 			'Send/Resend Welcome Email. Sends/resends welcome email to the system user of confirmed account. RingCentral emails the welcome message to the address. App permission: EditExtensions. Rate limit group: Medium.',
 	},
 	'account.updateBusinessAddress': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update Company Business Address. Updates the business address of a company that account is linked to. App permission: EditAccounts. Rate limit group: Medium.',
+			'Update Company Business Address. Updates the business address of a company that account is linked to. It changes the company address RingCentral shows on the account for every user from now on. App permission: EditAccounts. Rate limit group: Medium.',
 	},
 	'account.updateBusinessHours': {
 		riskLevel: 'destructive',
@@ -1563,7 +1563,7 @@ export const ringcentralEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Delete User Call Records. Deletes filtered call log records. App permission: EditCallLog. Rate limit group: Heavy.',
+			'Delete User Call Records. Deletes filtered call log records. Give `dateTo`: every record older than it is deleted, and without it RingCentral deletes the whole call log. App permission: EditCallLog. Rate limit group: Heavy.',
 	},
 	'callLog.get': {
 		riskLevel: 'read',
@@ -1977,9 +1977,9 @@ export const ringcentralEndpointMeta = {
 			'List Company Message Templates. Returns a list of company text message templates. App permission: ReadAccounts. Rate limit group: Light.',
 	},
 	'companySmsTemplates.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update Company Message Template. Updates a company text message template. App permission: EditAccounts. Rate limit group: Medium.',
+			'Update Company Message Template. Updates a company text message template. It changes the company template every user picks from for future texts. App permission: EditAccounts. Rate limit group: Medium.',
 	},
 	'complianceExports.create': {
 		riskLevel: 'destructive',
@@ -2354,9 +2354,9 @@ export const ringcentralEndpointMeta = {
 			'Update Extension Caller ID. Updates outbound caller ID information of an extension. It changes the number people see when the user calls or texts. App permission: EditExtensions. Rate limit group: Medium.',
 	},
 	'extensions.updateConferencing': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update User Conferencing Settings. Updates the default conferencing number for the current extension. The number can be selected from conferencing numbers of the current extension. Updates the setting, allowing participants join the conference before host. The host access code (`hostCode`) is left out of the answer. App permission: EditExtensions. Rate limit group: Medium.',
+			"Update User Conferencing Settings. Updates the default conferencing number for the current extension. The number can be selected from conferencing numbers of the current extension. Updates the setting, allowing participants join the conference before host. The host access code (`hostCode`) is left out of the answer. It changes the dial-in number and join rules of the user's future conferences. App permission: EditExtensions. Rate limit group: Medium.",
 	},
 	'extensions.updateMany': {
 		riskLevel: 'destructive',
@@ -2406,7 +2406,7 @@ export const ringcentralEndpointMeta = {
 	'forwardingNumbers.deleteMany': {
 		riskLevel: 'destructive',
 		description:
-			'Delete Forwarding Numbers. Deletes multiple forwarding numbers from the forwarding number list by IDs. App permission: EditExtensions. Rate limit group: Medium.',
+			'Delete Forwarding Numbers. Deletes multiple forwarding numbers from the forwarding number list by IDs. Give the `records` to delete; the plugin refuses a call without them, since an empty filter could match every forwarding number. App permission: EditExtensions. Rate limit group: Medium.',
 	},
 	'forwardingNumbers.get': {
 		riskLevel: 'read',
@@ -2539,9 +2539,9 @@ export const ringcentralEndpointMeta = {
 			'List IVR Prompts. Returns the list of IVR prompts. App permission: ReadAccounts. Rate limit group: Medium.',
 	},
 	'ivrPrompts.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update IVR Prompt. Updates an IVR prompt by ID. App permission: EditAccounts. Rate limit group: Medium.',
+			'Update IVR Prompt. Updates an IVR prompt by ID. Every IVR menu that plays this prompt plays the new one to every caller from now on. App permission: EditAccounts. Rate limit group: Medium.',
 	},
 	'ivrPrompts.upload': {
 		riskLevel: 'write',
@@ -2613,7 +2613,7 @@ export const ringcentralEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Delete Conversation. Deletes conversation(s) by conversation ID(s). Batch request is supported, max number of IDs passed as query/path parameters is 50. Alternative syntax is supported - user conversations can be deleted by passing multiple IDs in request body as an array of string, max number of conversation IDs passed in request body is 100. In this case asterisk is used in the path instead of IDs. App permission: EditMessages. Rate limit group: Medium.',
+			'Delete Conversation. Deletes conversation(s) by conversation ID(s). Batch request is supported, max number of IDs passed as query/path parameters is 50. Alternative syntax is supported - user conversations can be deleted by passing multiple IDs in request body as an array of string, max number of conversation IDs passed in request body is 100. In this case asterisk is used in the path instead of IDs. Give `conversationId` or `dateTo`: without either RingCentral deletes every message of `type` (default `All`). App permission: EditMessages. Rate limit group: Medium.',
 	},
 	'messages.downloadAttachment': {
 		riskLevel: 'read',

@@ -206,6 +206,38 @@ export function fileNameFor(id: string, contentType?: string | null): string {
 	return `ringcentral-${what}${extension ? `.${extension}` : ''}`;
 }
 
+/**
+ * Bulk deletes that act on whatever their filter matches. Every filter is
+ * optional in the spec, and RingCentral reads a missing `dateTo` as "now"
+ * and a missing `type` as `All`: an empty filter would erase the whole call
+ * log or message store (and the forwarding list's empty `records` is not
+ * documented). One of these must be given (Y92);
+ * unknown filter names are already refused by the strict input schema.
+ */
+export const RINGCENTRAL_BULK_FILTERS: Readonly<
+	Record<string, readonly string[]>
+> = {
+	'callLog.deleteMany': ['dateTo'],
+	'messages.deleteMany': ['conversationId', 'dateTo'],
+	'forwardingNumbers.deleteMany': ['records'],
+};
+
+// `unknown` because the validated input holds each operation's own field types.
+function refuseEmptyFilter(id: string, valid: Record<string, unknown>): void {
+	const filters = RINGCENTRAL_BULK_FILTERS[id];
+	if (!filters) return;
+	const given = filters.some((name) => {
+		const value = valid[name];
+		if (Array.isArray(value)) return value.length > 0;
+		return typeof value === 'string' ? value.trim() !== '' : value != null;
+	});
+	if (!given) {
+		throw new Error(
+			`Invalid input for ringcentral ${id}: give ${filters.map((name) => `\`${name}\``).join(' or ')}; an empty filter matches every record`,
+		);
+	}
+}
+
 /** Marks a 2xx that came back without a body. */
 const EMPTY = Symbol('empty');
 
@@ -397,6 +429,7 @@ export function createRingCentralOperation<Id extends RingCentralOperationId>(
 		// Send what was validated, not the caller's object.
 		// `unknown` is necessary because the fields differ per operation; each was just validated.
 		const valid: Record<string, unknown> = { ...parsedInput.data };
+		refuseEmptyFilter(id, valid);
 		const fields = ringcentralInputFields(id);
 
 		const pathParameters: Record<string, string> = {};
@@ -490,6 +523,24 @@ export function createRingCentralOperation<Id extends RingCentralOperationId>(
 			request.sensitive = form.sent;
 		}
 
+		// A write RingCentral answered with a 2xx has landed: an answer of
+		// another shape (a body where none is documented, text, an HTML page,
+		// data the schema doesn't know) comes back as it came instead of an
+		// error that invites a second send (Y90). Reads still refuse it.
+		const landed = operation.method !== 'GET';
+		// `unknown` because the answer is returned as RingCentral sent it.
+		const asLanded = async (answer: unknown) => {
+			await logEventFromContext(
+				ctx,
+				'ringcentral.operation',
+				{ operationId: id, unexpectedAnswer: true },
+				'completed',
+			);
+			return answer as RingCentralOperationOutputs[Id];
+		};
+		// `unknown` because the raw answer is bytes or text from core.
+		const asText = (raw: unknown): unknown =>
+			isBinaryResponse(raw) ? new TextDecoder().decode(raw.bytes) : raw;
 		// `unknown` because the response is untrusted until the output schema parses it.
 		let response: unknown;
 		// A body came back on a route that may answer without one.
@@ -510,11 +561,17 @@ export function createRingCentralOperation<Id extends RingCentralOperationId>(
 			// is still read: any body there (JSON or not) means the route did
 			// something other than documented, so it throws instead of counting
 			// as a success.
-			const answer = decodeMaybeEmpty(
-				id,
-				await makeRingCentralRequest(ctx, request),
-			);
+			const raw = await makeRingCentralRequest(ctx, request);
+			// `unknown` because the body is untrusted until it is decoded.
+			let answer: unknown;
+			try {
+				answer = decodeMaybeEmpty(id, raw);
+			} catch (error) {
+				if (!landed) throw error;
+				return asLanded({ success: true, answer: asText(raw) });
+			}
 			if (answer !== EMPTY) {
+				if (landed) return asLanded({ success: true, answer });
 				throw new Error(
 					`RingCentral ${id} answered with a body; the route is documented without one`,
 				);
@@ -525,6 +582,7 @@ export function createRingCentralOperation<Id extends RingCentralOperationId>(
 			// Core hands back a non-JSON body as a string; an HTML page there is a
 			// proxy or login page, never a RingCentral answer.
 			if (typeof result === 'string' && /^\s*<(!doctype|html)/i.test(result)) {
+				if (landed) return asLanded(result);
 				throw new Error(
 					`RingCentral ${id} answered with an HTML page, not JSON`,
 				);
@@ -536,13 +594,21 @@ export function createRingCentralOperation<Id extends RingCentralOperationId>(
 				try {
 					result = JSON.parse(result);
 				} catch {
+					if (landed) return asLanded(result);
 					result = undefined;
 				}
 			}
 			if (operation.emptyOk) {
-				result = decodeMaybeEmpty(id, result);
+				const raw = result;
+				try {
+					result = decodeMaybeEmpty(id, raw);
+				} catch (error) {
+					if (!landed) throw error;
+					return asLanded(asText(raw));
+				}
 			}
 			if (result === undefined) {
+				if (landed) return asLanded({ success: true });
 				throw new Error(`RingCentral ${id} answered without a valid JSON body`);
 			}
 			bodyOnly = operation.emptyOk === true && result !== EMPTY;
@@ -557,6 +623,7 @@ export function createRingCentralOperation<Id extends RingCentralOperationId>(
 				: getRingCentralOutputSchema(id)
 		).safeParse(response);
 		if (!parsedOutput.success) {
+			if (landed && operation.response !== 'file') return asLanded(response);
 			throw new Error(
 				`RingCentral ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,
 			);

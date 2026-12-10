@@ -145,6 +145,22 @@ function resolve(value: unknown): unknown {
  * to attach a description to a $ref, or to build one object from its parts). Returns undefined
  * when a member is not a plain object.
  */
+/** Keys of an allOf member that constrain nothing but the merged object. */
+const METADATA_KEYS: ReadonlySet<string> = new Set([
+	'required',
+	'readOnly',
+	'description',
+	'title',
+]);
+
+/**
+ * The schema of a definition built from `allOf` members, in request mode:
+ * exported for the Y95 tests.
+ */
+export function ringcentralRequestSchemaOf(value: unknown): z.ZodType {
+	return schemaFromOpenApi(value, 'request', new Map());
+}
+
 // `unknown` because allOf members are raw provider JSON Schema documents, resolved and checked below.
 function mergeAllOf(members: unknown[]): OpenApiDocument | undefined {
 	// `unknown` is necessary because merged property schemas are provider JSON Schema values.
@@ -156,6 +172,18 @@ function mergeAllOf(members: unknown[]): OpenApiDocument | undefined {
 			part = mergeAllOf(part.allOf);
 		}
 		if (!isRecord(part)) return undefined;
+		// A member that only adds `required`, `readOnly` or a description
+		// (`{ required: ["title"] }`) folds into the merged object; joined as an
+		// intersection with an untyped schema it would drop both the required
+		// list and the unknown-key check (Y95).
+		if (Object.keys(part).every((key) => METADATA_KEYS.has(key))) {
+			if (Array.isArray(part.required)) {
+				for (const name of part.required) {
+					if (typeof name === 'string') required.push(name);
+				}
+			}
+			continue;
+		}
 		if (Array.isArray(part.oneOf) || Array.isArray(part.anyOf)) {
 			return undefined;
 		}
@@ -374,6 +402,10 @@ function schemaFromOpenApi(
 							...(isRecord(merged.properties) ? merged.properties : {}),
 							...(isRecord(value.properties) ? value.properties : {}),
 						},
+						required: [
+							...(Array.isArray(merged.required) ? merged.required : []),
+							...(Array.isArray(value.required) ? value.required : []),
+						],
 					},
 					mode,
 					cache,

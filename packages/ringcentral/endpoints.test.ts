@@ -289,9 +289,9 @@ describe('requests', () => {
 });
 
 describe('responses', () => {
-	it('refuses a JSON route that answers something other than JSON', async () => {
+	it('refuses a JSON read that answers something other than JSON', async () => {
 		const operation = ringcentralOperations.find(
-			(o) => o.response === 'json' && o.emptyOk,
+			(o) => o.method === 'GET' && o.response === 'json' && o.emptyOk,
 		);
 		assert.ok(operation);
 		reply(200, '<html>proxy</html>', 'text/html');
@@ -303,9 +303,10 @@ describe('responses', () => {
 		).rejects.toThrow(/not JSON/);
 	});
 
-	it('refuses an object route that answers a list', async () => {
+	it('refuses an object read that answers a list', async () => {
 		const operation = ringcentralOperations.find(
 			(o) =>
+				o.method === 'GET' &&
 				o.response === 'json' &&
 				!o.emptyOk &&
 				resolveSchema(o.output).type === 'object',
@@ -318,6 +319,36 @@ describe('responses', () => {
 				docs.apiExamples[operation.id]?.args ?? {},
 			),
 		).rejects.toThrow(/did not match its documented schema/);
+	});
+
+	describe('a landed write is never thrown (Y90)', () => {
+		const run = (id: string) =>
+			endpointFor(id)(ctx(), docs.apiExamples[id]?.args ?? {});
+
+		it('returns an HTML page or data of another shape as it came', async () => {
+			reply(200, '<html>proxy</html>', 'text/html');
+			await expect(run('sms.send')).resolves.toBe('<html>proxy</html>');
+			reply(200, [1, 2]);
+			await expect(run('sms.send')).resolves.toEqual([1, 2]);
+		});
+
+		it('returns a body on a route documented without one, JSON or text', async () => {
+			reply(200, { note: 'deleted' });
+			await expect(run('answeringRules.delete')).resolves.toEqual({
+				success: true,
+				answer: { note: 'deleted' },
+			});
+			reply(200, 'deleted', 'text/plain');
+			await expect(run('answeringRules.delete')).resolves.toEqual({
+				success: true,
+				answer: 'deleted',
+			});
+		});
+
+		it('returns text from a write that may answer without a body', async () => {
+			reply(200, 'updated', 'text/plain');
+			await expect(run('messages.patch')).resolves.toBe('updated');
+		});
 	});
 });
 

@@ -9,6 +9,7 @@ import {
 	getRingCentralInputSchema,
 	getRingCentralOutputSchema,
 	ringcentralDefinitionOutputSchema,
+	ringcentralRequestSchemaOf,
 } from './endpoints/openapi-schema';
 import { RINGCENTRAL_OPERATION_IDS } from './endpoints/operation-types';
 
@@ -472,5 +473,30 @@ describe('risk levels (R8)', () => {
 				).length < 20,
 		);
 		expect(missing).toEqual([]);
+	});
+});
+
+describe('allOf members that only add required (Y95)', () => {
+	it('folds them into the object, so {} and an unknown key are refused', () => {
+		const schema = ringcentralRequestSchemaOf({
+			allOf: [
+				{
+					type: 'object',
+					properties: { title: { type: 'string' }, host: { type: 'string' } },
+				},
+				{ required: ['title'] },
+				{ description: 'A webinar', readOnly: false },
+			],
+		});
+		expect(schema.safeParse({}).success).toBe(false);
+		expect(schema.safeParse({ title: 'Q3 review', hots: 'x' }).success).toBe(
+			false,
+		);
+		expect(schema.safeParse({ title: 'Q3 review' }).success).toBe(true);
+	});
+
+	it("keeps the spec's own WcsWebinarRefModel required title", () => {
+		const schema = ringcentralRequestSchemaOf({ $ref: 'WcsWebinarRefModel' });
+		expect(schema.safeParse({}).success).toBe(false);
 	});
 });
