@@ -44,7 +44,7 @@ describe('manifest and catalog', () => {
 		expect(nested.sort()).toEqual(ids);
 		expect(Object.keys(sageintacctEndpointMeta).sort()).toEqual(ids);
 		expect(Object.keys(sageintacctEndpointSchemas).sort()).toEqual(ids);
-		expect(ids).toHaveLength(2216);
+		expect(ids).toHaveLength(2215);
 	});
 
 	it('names every operation module.action', () => {
@@ -57,6 +57,14 @@ describe('manifest and catalog', () => {
 		for (const id of ids) {
 			expect(() => sageintacctInputFields(id)).not.toThrow();
 		}
+	});
+
+	it('leaves out the bulk job create, which Sage takes as multipart with a records file (review 7)', () => {
+		expect(ids).not.toContain('bulk.createJob');
+		expect(
+			sageintacctOperations.find((operation) => operation.id === 'core.export')
+				?.response,
+		).toBe('file');
 	});
 
 	it('leaves out the session ID service, which signs in as the user (Y84)', () => {
@@ -106,8 +114,11 @@ describe('risk levels', () => {
 			'companyConfig.createCloudStorage',
 			'companyConfig.refreshSandbox',
 			'core.composite',
-			'bulk.createJob',
 			'consolidation.consolidateBook',
+			'accountsReceivable.submitCustomerRefund',
+			'accountsReceivable.submitPayment',
+			'accountsPayable.submitAdvance',
+			'accountsReceivable.submitAdvance',
 		]) {
 			expect([id, meta(id).riskLevel]).toEqual([id, 'destructive']);
 		}

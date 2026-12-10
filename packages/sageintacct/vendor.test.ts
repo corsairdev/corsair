@@ -441,6 +441,82 @@ describe('identifiers and credentials in answers (Y84, Y100)', () => {
 		expect(rows['ia::result']).toEqual([{ id: 'E100', name: 'Alex Kim' }]);
 	});
 
+	it('leaves bank and card numbers out of query rows, by path and nested (review 7)', async () => {
+		respond([
+			[
+				200,
+				{
+					'ia::result': [
+						{
+							id: 'V-0045',
+							name: 'Gardener Supplies',
+							'ach.accountNumber': '000123456789',
+							'ach.accountType': 'checking',
+							'bankAccountDetails.accountNumber': '987654321',
+							'accountDetails.number': '4111111111111111',
+							accountCardName: 'Corporate Visa',
+							'glAccount.accountNumber': '6000',
+							documentNumber: 'INV-1042',
+						},
+					],
+					'ia::meta': { totalCount: 1 },
+				},
+			],
+		]);
+		const rows = (await run('core.query', {
+			object: 'accounts-payable/vendor',
+			fields: ['id', 'name'],
+		})) as { 'ia::result': unknown[] };
+		expect(rows['ia::result']).toEqual([
+			{
+				id: 'V-0045',
+				name: 'Gardener Supplies',
+				'ach.accountType': 'checking',
+				'glAccount.accountNumber': '6000',
+				documentNumber: 'INV-1042',
+			},
+		]);
+		respond([
+			[
+				200,
+				{
+					'ia::result': [
+						{
+							id: 'V-0046',
+							ach: {
+								accountNumber: '000123456789',
+								routingNumber: '021000021',
+							},
+							bankAccountDetails: {
+								accountNumber: '987654321',
+								bankName: 'First Bank',
+							},
+						},
+					],
+				},
+			],
+		]);
+		const nested = (await run('core.query', {
+			object: 'accounts-payable/vendor',
+			fields: ['id'],
+		})) as { 'ia::result': unknown[] };
+		expect(nested['ia::result']).toEqual([
+			{ id: 'V-0046', ach: {}, bankAccountDetails: { bankName: 'First Bank' } },
+		]);
+	});
+
+	it('returns an export as the file Sage answers with (review 7)', async () => {
+		respond([
+			[200, '%PDF-1.4 vendor list', { 'content-type': 'application/pdf' }],
+		]);
+		const file = (await run('core.export', {
+			fileType: 'pdf',
+			query: { object: 'accounts-payable/vendor', fields: ['id', 'name'] },
+		})) as { contentType: string; byteLength: number };
+		expect(file.contentType).toBe('application/pdf');
+		expect(file.byteLength).toBe(20);
+	});
+
 	it("masks a cloud storage delivery's password and signed address", async () => {
 		respond([
 			[

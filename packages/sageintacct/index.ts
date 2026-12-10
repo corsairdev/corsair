@@ -57,6 +57,12 @@ export type SageIntacctPluginOptions = {
 	 * its `api_key`.
 	 */
 	webhookSecret?: string;
+	/**
+	 * The default tenant's company number (`COMPANY` in Intacct's webhook
+	 * context). A delivery is handled only by the account whose company it
+	 * names; left out, the account's stored `company_key`.
+	 */
+	companyKey?: string;
 	hooks?: InternalSageIntacctPlugin['hooks'];
 	webhookHooks?: InternalSageIntacctPlugin['webhookHooks'];
 	errorHandlers?: CorsairErrorHandler;

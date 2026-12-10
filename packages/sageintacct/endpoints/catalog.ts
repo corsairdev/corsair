@@ -435,7 +435,6 @@ export const sageintacctEndpointsNested = {
 		updateTerritoryGroup: op('accountsReceivable.updateTerritoryGroup'),
 	},
 	bulk: {
-		createJob: op('bulk.createJob'),
 		getJobStatus: op('bulk.getJobStatus'),
 	},
 	cashManagement: {
@@ -3696,7 +3695,7 @@ export const sageintacctEndpointMeta = {
 			'Submit an adjustment. You can submit a draft adjustment to post it. Draft adjustments are adjustments that have been created, but were not yet ready to post. When you submit a draft adjustment, the state of the adjustment changes from `draft` to `posted`.',
 	},
 	'accountsPayable.submitAdvance': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Submit an advance. You can submit a draft advance to post it. Draft advances are advances that have been created, but were not yet ready to post. When you submit a draft advance, the state of the advance changes from `draft` to `posted`.',
 	},
@@ -4579,12 +4578,12 @@ export const sageintacctEndpointMeta = {
 			'Submit an adjustment. You can submit a draft adjustment to post it. Draft adjustments are adjustments that have been created, but were not yet ready to post. For more information, see Save an adjustment as draft.',
 	},
 	'accountsReceivable.submitAdvance': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Submit an advance. Submit a draft AR advance when it is ready to be posted. When an advance is submitted, the state changes from `draft` to `posted`.',
 	},
 	'accountsReceivable.submitCustomerRefund': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Submit a customer refund. Submit a draft customer refund when it is ready to be posted. When a refund is submitted, the state changes from `draft` to `posted` and the credits in the refund are paid. For more information, see Customer refunds overview in the Sage Intacct Help Center.',
 	},
@@ -4594,7 +4593,7 @@ export const sageintacctEndpointMeta = {
 			'Submit an invoice. You can submit a draft invoice to post it. Draft invoices are invoices that have been created, but were not yet ready to post. For more information, see Save an invoice as draft in the Sage Intacct Help Center.',
 	},
 	'accountsReceivable.submitPayment': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Submit an AR payment. Submits a `draft` AR payment for completion. After a successful submission, the state of the payment is `completed`. Completed payments are posted to the General Ledger and are listed on the Posted payments page in Sage Intacct.',
 	},
@@ -4727,11 +4726,6 @@ export const sageintacctEndpointMeta = {
 		riskLevel: 'write',
 		description:
 			'Update a territory group. Updates an existing territory group by setting field values.',
-	},
-	'bulk.createJob': {
-		riskLevel: 'destructive',
-		description:
-			'Send a bulk request. Send a bulk request for asynchronous processing.',
 	},
 	'bulk.getJobStatus': {
 		riskLevel: 'read',
@@ -14923,7 +14917,6 @@ export const sageintacctEndpointSchemas = {
 	'accountsReceivable.updateTerritoryGroup': sageintacctSchemaEntry(
 		'accountsReceivable.updateTerritoryGroup',
 	),
-	'bulk.createJob': sageintacctSchemaEntry('bulk.createJob'),
 	'bulk.getJobStatus': sageintacctSchemaEntry('bulk.getJobStatus'),
 	'cashManagement.assignCustomerBankTransaction': sageintacctSchemaEntry(
 		'cashManagement.assignCustomerBankTransaction',

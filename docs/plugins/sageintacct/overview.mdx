@@ -1,7 +1,7 @@
 ---
 title: "Sage Intacct plugin"
 sidebarTitle: "Overview"
-description: "Work with Sage Intacct through its REST API: accounts payable and receivable, general ledger, cash management, purchasing, order entry, inventory, contracts, projects, construction, fixed assets, expenses, time, tax and company configuration objects, their workflows (submit, approve, reverse, post...), the query, export and bulk services, financial reports, and Platform trigger webhooks (2,216 operations)."
+description: "Work with Sage Intacct through its REST API: accounts payable and receivable, general ledger, cash management, purchasing, order entry, inventory, contracts, projects, construction, fixed assets, expenses, time, tax and company configuration objects, their workflows (submit, approve, reverse, post...), the query, export and bulk services, financial reports, and Platform trigger webhooks (2,215 operations)."
 ---
 
 Use **Sage Intacct** through Corsair: one client, typed API calls, and incoming webhooks.
@@ -13,9 +13,9 @@ Sign-in uses OAuth 2.0 with an app registered in the Sage Developer Console, whi
 - **Client credentials** (`api_key`, the default): store the app's client secret as `api_key`, its `client_id`, and the web services user as `username`: `userId@companyId`, or `userId@companyId|entityId` to work in one entity of a multi-entity company. The plugin requests a token from `/oauth2/token` and keeps it until five minutes before it expires (tokens last 12 hours).
 - **Authorization code** (`oauth_2`): a user signs in and approves the app; `offline_access` adds a refresh token. The token works at the top level of the company.
 
-Reading: the list operations return keys and links only, the first page; use core.query (filters, fields, order, `start` and `size`) to find records and read their fields, and the get operations for one record. core.export and the report services answer with a report or job reference; reports.getStatus and reports.download read the result once it's ready (the answer's `retryAfterSeconds` says when to poll).
+Reading: the list operations return keys and links only, the first page; use core.query (filters, fields, order, `start` and `size`) to find records and read their fields, and the get operations for one record. core.export returns the exported file (PDF, CSV, Word, Excel or XML); the report services answer with a report or job reference; reports.getStatus and reports.download read the result once it's ready (the answer's `retryAfterSeconds` says when to poll).
 
-Writes: create and update take the object's fields as Sage documents them; server-set fields (`key`, `id`, `href`, audit fields) carried back from a read are left out of the request. Bulk and composite requests run many writes in one call.
+Writes: create and update take the object's fields as Sage documents them; server-set fields (`key`, `id`, `href`, audit fields) carried back from a read are left out of the request. Composite requests run many writes in one call. The bulk job create (`/services/bulk/job/create`) is left out: Sage takes it as multipart with the records file, which its spec doesn't document; bulk.getJobStatus reads jobs started elsewhere.
 
 Answers never carry personal or bank identifiers: social security numbers, tax ids and VAT numbers, bank account and routing numbers, sort codes and card numbers are left out of every answer, query and export results included. Stored credentials (a cloud storage delivery's password, an HTTP storage address with a signed key) come back as `[REDACTED]`. `/services/core/session/id` is left out: it returns an XML API session ID, which signs in as the user.
 
@@ -23,11 +23,11 @@ Approval: deletes, every workflow step that changes a document's state (approve,
 
 Rate limits: Intacct answers 429 when a rate or concurrency limit is reached and names the wait in `X-IA-Throttle-Limit-Retry-After`, `X-IA-TENANT-Throttle-Limit-Retry-After` or `X-IA-Hour-Rate-Limit-Retry-After`. The plugin waits and tries again up to three times while the waits add up to a minute or less, and otherwise returns the 429 with its `retryAfter` at once. A 5xx is retried twice for GET only. Errors keep Intacct's `code`, message, `errorId`, details and `supportId`.
 
-Webhooks: create a Platform trigger of type HTTP POST with **Use webhook delivery** and your app's client ID, pointing at the Corsair webhook URL. Intacct signs each delivery with a JWT (HS256, the app's client secret) that names the SHA-256 of the body; the plugin refuses a delivery whose signature, issuer, expiry or body hash doesn't check out. The verifying key is the account's `webhook_signature` (the client secret), else its `api_key`. Deliveries are routed by the company number Intacct sends in `X-ClientContext` (`COMPANY`): store it on the account as `company_key`. Works with `processWebhook` (self-hosted); delivery through Corsair Hub needs Hub support for Sage Intacct.
+Webhooks: create a Platform trigger of type HTTP POST with **Use webhook delivery** and your app's client ID, pointing at the Corsair webhook URL. Intacct signs each delivery with a JWT (HS256, the app's client secret) that names the SHA-256 of the body; the plugin refuses a delivery whose signature, issuer, expiry or body hash doesn't check out. The verifying key is the account's `webhook_signature` (the client secret), else its `api_key`. Deliveries are routed by the company number Intacct sends in `X-ClientContext` (`COMPANY`): store it on the account as `company_key` (or pass `companyKey` for the default tenant). A delivery for a company no account names is refused (403), never handled by another account. Works with `processWebhook` (self-hosted); delivery through Corsair Hub needs Hub support for Sage Intacct.
 
 **What you get:**
 
-- 2216 typed API operations
+- 2215 typed API operations
 - 1 incoming webhook event types
 
 ## Setup

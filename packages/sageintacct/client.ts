@@ -278,6 +278,7 @@ export async function makeSageIntacctRequest(
  * fields the caller picks, are checked by these names.
  */
 const IDENTIFIER_NAMES = new Set([
+	'accountcardname',
 	'ssn',
 	'taxid',
 	'federalid',
@@ -289,6 +290,26 @@ const IDENTIFIER_NAMES = new Set([
 	'immediatedestinationid',
 	'immediateoriginid',
 ]);
+
+/**
+ * Bank and card numbers under a payment-details object (review 7): a query
+ * or view row names them by path (`ach.accountNumber`), a nested answer by
+ * the parent object. `accountNumber` and `number` alone mean GL accounts and
+ * document numbers elsewhere, so only these paths are dropped.
+ */
+const ACCOUNT_DETAIL_PATHS = new Set([
+	'ach.accountnumber',
+	'bankaccountdetails.accountnumber',
+	'accountdetails.number',
+]);
+
+function isAccountDetail(key: string, parent: string): boolean {
+	const lower = key.toLowerCase();
+	const path = lower.includes('.')
+		? lower.split('.').slice(-2).join('.')
+		: `${parent.toLowerCase()}.${lower}`;
+	return ACCOUNT_DETAIL_PATHS.has(path);
+}
 
 /** A field name, or the last part of a query field path (`contact.taxId`). */
 function bareName(key: string): string {
@@ -311,8 +332,9 @@ export function redactSageIntacctOutput(
 ): unknown {
 	return redactCredentials(value, schema, {
 		definitions: (name) => sageintacctDefinitions[name],
-		drop: (key, _parent, property) =>
+		drop: (key, parent, property) =>
 			IDENTIFIER_NAMES.has(bareName(key)) ||
+			isAccountDetail(key, parent) ||
 			property?.['x-corsair-identifier'] === true,
 	});
 }

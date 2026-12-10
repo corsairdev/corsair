@@ -6,6 +6,7 @@ import type {
 	WebhookTenantMatch,
 } from 'corsair/core';
 import { z } from 'zod';
+import { tryGetStoredKey } from '../client';
 import type { SageIntacctContext } from '../index';
 
 // Sage Intacct outbound webhooks (developer.sage.com/intacct, "Outbound webhooks"):
@@ -230,6 +231,22 @@ const triggersFired: CorsairWebhook<
 			};
 		}
 		const context = clientContext(headers) ?? {};
+		// Core runs a delivery whose company matches no account in the default
+		// tenant's scope; it is handled only by the account whose company it
+		// names, never by a default tenant of another company (Y104).
+		const company = text(context.COMPANY);
+		const own =
+			(ctx.tenantId ?? 'default') === 'default'
+				? (ctx.options?.companyKey ??
+					(await tryGetStoredKey(() => ctx.keys?.get_company_key?.())))
+				: await tryGetStoredKey(() => ctx.keys?.get_company_key?.());
+		if (!company || !own || own !== company) {
+			return {
+				success: false,
+				statusCode: 403,
+				error: `Sage Intacct delivery for company ${company ?? '(none)'} matches no account: store the company number as company_key on the account it belongs to`,
+			};
+		}
 		return {
 			success: true,
 			data: {
@@ -255,7 +272,7 @@ export const sageintacctWebhooksNested = {
 export const sageintacctWebhookSchemas = {
 	'triggers.fired': {
 		description:
-			"A Platform trigger with webhook delivery fired (an object was created, changed or deleted, as the trigger defines). The body is the trigger's own; the context names the object, event, record and company. The plugin refuses a delivery whose X-IA-Sage-Signature JWT is not signed with the account's webhook key (the app's client secret), has expired, or doesn't hash the body. Routed to the account whose `company_key` is the context's `COMPANY`. Works with processWebhook (self-hosted); Hub delivery needs Hub support.",
+			"A Platform trigger with webhook delivery fired (an object was created, changed or deleted, as the trigger defines). The body is the trigger's own; the context names the object, event, record and company. The plugin refuses a delivery whose X-IA-Sage-Signature JWT is not signed with the account's webhook key (the app's client secret), has expired, or doesn't hash the body. Routed to the account whose `company_key` is the context's `COMPANY`; a company that matches no account is refused (403), never handled by the default tenant. Works with processWebhook (self-hosted); Hub delivery needs Hub support.",
 		payload: SageIntacctTriggerDeliverySchema,
 		response: SageIntacctTriggerDeliverySchema,
 	},

@@ -72,8 +72,13 @@ function headers(
 	};
 }
 
-function ctx(key: string): SageIntacctContext {
-	return { key } as unknown as SageIntacctContext;
+/** The default tenant's handler context: its webhook key and its own company number. */
+function ctx(key: string, companyKey = '199056'): SageIntacctContext {
+	return {
+		key,
+		tenantId: 'default',
+		options: { companyKey },
+	} as unknown as SageIntacctContext;
 }
 
 describe('verification', () => {
@@ -193,6 +198,26 @@ describe('verification', () => {
 				headers: headers(jwt('another-secret', BODY)),
 			} as never),
 		).resolves.toMatchObject({ success: false, statusCode: 401 });
+	});
+
+	it('refuses a delivery for another company, or when the account names none (Y104)', async () => {
+		const delivery = {
+			payload: JSON.parse(BODY),
+			rawBody: BODY,
+			headers: headers(jwt(SECRET, BODY)),
+		} as never;
+		await expect(
+			sageintacctWebhooksNested.triggers.fired.handler(
+				ctx(SECRET, '45211969'),
+				delivery,
+			),
+		).resolves.toMatchObject({ success: false, statusCode: 403 });
+		await expect(
+			sageintacctWebhooksNested.triggers.fired.handler(
+				{ key: SECRET, tenantId: 'default', options: {} } as never,
+				delivery,
+			),
+		).resolves.toMatchObject({ success: false, statusCode: 403 });
 	});
 
 	it('matches only deliveries with both Intacct headers, and routes by COMPANY', () => {

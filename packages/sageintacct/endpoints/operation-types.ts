@@ -371,7 +371,6 @@ export const SAGEINTACCT_OPERATION_IDS = [
 	'accountsReceivable.updateTerm',
 	'accountsReceivable.updateTerritory',
 	'accountsReceivable.updateTerritoryGroup',
-	'bulk.createJob',
 	'bulk.getJobStatus',
 	'cashManagement.assignCustomerBankTransaction',
 	'cashManagement.createArAdvanceTxnTemplate',
@@ -2802,16 +2801,6 @@ export type SageIntacctBankingcloudconnection = {
 		/** Ledger balance date */
 		date?: string | null;
 	} | null;
-};
-
-/** Bulk response. */
-export type SageIntacctBulkjobcreateresponse = {
-	/** Unique identifier for the request used to monitor the status of the bulk request. */
-	jobId?: string | null;
-	/** URL endpoint for the job status. */
-	statusURL?: string | null;
-	/** The date and time the request was created. */
-	createdDateTime?: string | null;
 };
 
 /** Bulk status response. */
@@ -53194,18 +53183,6 @@ export type SageIntacctOperationInputs = {
 		entity?: SageIntacctEntityref;
 		audit?: SageIntacctAudits2;
 	};
-	'bulk.createJob': {
-		/** The name of the REST object targeted by the request. */
-		objectName: string;
-		/** The HTTP operation for the request. */
-		operation: "create" | "update" | "delete";
-		/** The name for the input file. */
-		jobFile: string;
-		/** The format for the input file. */
-		fileContentType: "json";
-		/** Callback URL for receiving the asynchronous response. */
-		callbackURL?: string | null;
-	};
 	'bulk.getJobStatus': {
 		/** Unique identifier for the bulk request. */
 		jobId: string;
@@ -84685,10 +84662,6 @@ export type SageIntacctOperationOutputs = {
 		"ia::result"?: SageIntacctObjectreference | null;
 		"ia::meta"?: SageIntacctMetadata | null;
 	} | SageIntacctLanded;
-	'bulk.createJob': {
-		"ia::result"?: SageIntacctBulkjobcreateresponse | null;
-		"ia::meta"?: SageIntacctMetadata | null;
-	} | SageIntacctLanded;
 	'bulk.getJobStatus': {
 		"ia::result"?: SageIntacctBulkjobstatusresponse | null;
 		"ia::meta"?: SageIntacctMetadata | null;
@@ -88242,10 +88215,7 @@ export type SageIntacctOperationOutputs = {
 		/** The call was accepted; it answered with no body. */
 		success: true;
 	} | SageIntacctLanded;
-	'core.export': {
-		/** The call was accepted; it answered with no body. */
-		success: true;
-	} | SageIntacctLanded;
+	'core.export': FileOutput | SageIntacctLanded;
 	'core.getModel': {
 		"ia::result"?: SageIntacctObjectmodel | null;
 		"ia::meta"?: SageIntacctMetadata | null;
