@@ -1,0 +1,169 @@
+---
+title: "Checkout.com API: Card Metadata"
+sidebarTitle: "Card Metadata"
+description: "Checkout.com API reference for Card Metadata: 1 `checkoutcom.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Checkout.com API reference](/plugins/checkoutcom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`cardMetadata.get`
+
+Returns a single metadata record for the card specified by the Primary Account Number (PAN), Bank Identification Number (BIN), token, or instrument supplied. Looks up a card's scheme, type, issuer and country from a token, card number or BIN; it only reads.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkoutcom.api.cardMetadata.get({
+	source: { type: 'bin', bin: '453946' },
+	format: 'basic',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `object` | No | The source object |
+| `format` | `basic \| card_payouts` | No | The format to provide the output in. A `basic` response will only include standard metadata, while a `card_payouts` formatted response will also include fields specific to card payouts. |
+| `reference` | `string` | No | A reference you can later use to identify this Payment Context. For example, an order number. |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  type: string,
+  number: string
+} | {
+  type: string,
+  bin: string
+} | {
+  type: string,
+  token: string
+} | {
+  type: string,
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bin` | `string \| null` | No | The issuer's Bank Identification Number (BIN). Supports 6, 8, or 11 digit BINs. |
+| `scheme` | `string \| null` | No | The global card scheme. For example, `"american_express"`, `"cartes_bancaires"`, `"diners_club_international"`, `"discover"`, `"eftpos"`, `"jaywan"`, `"jcb"`, `"mastercard"`, or `"visa"`. |
+| `scheme_local` | `string \| null` | No | Replaced by `local_schemes`. The local card scheme, if the card is co-branded. |
+| `local_schemes` | `string[] \| null` | No | The local card scheme or schemes, if the card is co-branded. |
+| `card_type` | `string \| null` | No | The card type |
+| `card_category` | `string \| null` | No | The card category |
+| `currency` | `string \| null` | No | The card billing currency, as a three-letter ISO-4217 currency code. |
+| `issuer` | `string \| null` | No | The card issuer |
+| `issuer_country` | `string \| null` | No | The card issuer's country, as an ISO-2 code |
+| `issuer_country_name` | `string \| null` | No | The card issuer's country |
+| `is_combo_card` | `boolean \| null` | No | Indicates whether the card is a combo credit and debit card. Applicable to Visa and Mastercard. |
+| `product_id` | `string \| null` | No | The card issuer or scheme's product identifier |
+| `product_type` | `string \| null` | No | The card issuer or scheme's product type |
+| `subproduct_id` | `string \| null` | No | The card issuer or scheme's sub-product identifier |
+| `regulated_indicator` | `boolean \| null` | No | Specifies whether the card is assigned to an interchange regulated BIN range |
+| `regulated_type` | `string \| null` | No | The type of the interchange regulated card BIN range |
+| `is_reloadable_prepaid` | `boolean \| null` | No | Indicates whether the prepaid bank identification number (BIN) is reloadable. |
+| `anonymous_prepaid_description` | `string \| null` | No | The description of the prepaid BIN, specifying if it's an anonymous prepaid card. |
+| `card_payouts` | `object \| null` | No | A card payouts block exists in the response if the format in the request is "card_payouts". |
+| `scheme_metadata` | `object \| null` | No | Provides additional information about the scheme or local scheme's capabilities. It is sent if the card is issued in the US and can be used in a PINless debit network. `scheme_metadata` is returned when you provide: The full card number or; 11 digit bin. |
+| `account_funding_transaction` | `object \| null` | No | Account Funding Transaction |
+
+<AccordionGroup>
+<Accordion title="card_payouts full type">
+
+```text
+{
+  domestic_non_money_transfer?: string | null,
+  cross_border_non_money_transfer?: string | null,
+  domestic_gambling?: string | null,
+  cross_border_gambling?: string | null,
+  domestic_money_transfer?: string | null,
+  cross_border_money_transfer?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="scheme_metadata full type">
+
+```text
+{
+  accel?: {
+    network_id?: string | null,
+    network_description?: string | null,
+    bill_pay_indicator?: boolean | null,
+    ecommerce_indicator?: boolean | null,
+    interchange_fee_indicator?: string | null,
+    money_transfer_indicator?: boolean | null,
+    token_indicator?: boolean | null
+  }[] | null,
+  pulse?: {
+    network_id?: string | null,
+    network_description?: string | null,
+    bill_pay_indicator?: boolean | null,
+    ecommerce_indicator?: boolean | null,
+    interchange_fee_indicator?: string | null,
+    money_transfer_indicator?: boolean | null,
+    token_indicator?: boolean | null
+  }[] | null,
+  nyce?: {
+    network_id?: string | null,
+    network_description?: string | null,
+    bill_pay_indicator?: boolean | null,
+    ecommerce_indicator?: boolean | null,
+    interchange_fee_indicator?: string | null,
+    money_transfer_indicator?: boolean | null,
+    token_indicator?: boolean | null
+  }[] | null,
+  shazam?: {
+    network_id?: string | null,
+    network_description?: string | null,
+    bill_pay_indicator?: boolean | null,
+    ecommerce_indicator?: boolean | null,
+    interchange_fee_indicator?: string | null,
+    money_transfer_indicator?: boolean | null,
+    token_indicator?: boolean | null
+  }[] | null,
+  star?: {
+    network_id?: string | null,
+    network_description?: string | null,
+    bill_pay_indicator?: boolean | null,
+    ecommerce_indicator?: boolean | null,
+    interchange_fee_indicator?: string | null,
+    money_transfer_indicator?: boolean | null,
+    token_indicator?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="account_funding_transaction full type">
+
+```text
+{
+  aft_indicator?: {
+    pull_funds?: {
+      cross_border?: boolean | null,
+      domestic?: boolean | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

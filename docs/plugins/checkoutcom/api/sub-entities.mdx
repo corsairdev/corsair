@@ -1,0 +1,1558 @@
+---
+title: "Checkout.com API: Sub Entities"
+sidebarTitle: "Sub Entities"
+description: "Checkout.com API reference for Sub Entities: 21 `checkoutcom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Checkout.com API reference](/plugins/checkoutcom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addPaymentInstrument
+
+`subEntities.addPaymentInstrument`
+
+Create a bank account payment instrument for your sub-entity. You can use this payment instrument as a payout destination.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.checkoutcom.api.subEntities.addPaymentInstrument({
+	id: 'ent_w4jelhppmfiufdnatam37wrfc4',
+	instrument: {
+		label: 'Bob\'s Bank Account',
+		type: 'bank_account',
+		currency: 'GBP',
+		country: 'GB',
+		account_holder: 'Hannah Bret',
+		instrument_details: { account_number: '12345678', bank_code: '050389' },
+		document: { type: 'bank_statement', file_id: 'file_wxglze3wwywujg4nna5fb7ldli' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The sub-entity's ID. |
+| `instrument` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="instrument full type">
+
+```text
+{
+  label: string,
+  type: (bank_account | card_token)& card_token,
+  currency: string,
+  instrument_details: {
+    token?: string
+  }
+} | {
+  label: string,
+  type: (bank_account | card_token)& bank_account,
+  currency: string,
+  country: string,
+  account_holder?: string,
+  default?: boolean,
+  document: {
+    type?: bank_statement | bank_letter | voided_check,
+    file_id?: string
+  },
+  instrument_details: {
+    account_number: string,
+    bank_code: string
+  } | {
+    iban: string,
+    swift_bic: string
+  } | {
+    account_number: string,
+    routing_number: string,
+    account_type: savings | current
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+
+
+
+---
+
+## addReserveRule
+
+`subEntities.addReserveRule`
+
+Create a sub-entity reserve rule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.checkoutcom.api.subEntities.addReserveRule({
+	id: 'ent_w4jelhppmfiufdnatam37wrfc4',
+	type: 'rolling',
+	valid_from: '2001-01-01T13:33:00.0000000+00:00',
+	rolling: {
+		percentage: 10,
+		holding_duration: { weeks: 2 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The sub-entity's ID. |
+| `type` | `rolling` | Yes | — |
+| `rolling` | `object` | Yes | — |
+| `valid_from` | `string` | Yes | The date and time the reserve rule will come into effect. This must be at least 15 minutes in the future. |
+
+<AccordionGroup>
+<Accordion title="rolling full type">
+
+```text
+{
+  percentage: number,
+  holding_duration: {
+    weeks: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createFileUpload
+
+`subEntities.createFileUpload`
+
+Our Platforms solution provides an easy way to upload documentation required for full due diligence. Use this endpoint to generate a file upload link, which you can then upload a file to using a data-binary type request. When you upload the file, set the `Content-Type` header to the file's MIME type, for example `application/pdf` or `image/png`. Checkout.com validates the file against this header. If the header is not one of the MIME types allowed for the file's `purpose`, such as a client default like `application/x-www-form-urlencoded`, the file's status becomes `invalid` with the status reason `invalid_mime_type`. See the documentation for more information. Please note that the sub-domain – https://files.checkout.com – is slightly different to Checkout.com's other endpoints. See the documentation for more information.
+
+**Risk:** `write`
+
+```ts
+await corsair.checkoutcom.api.subEntities.createFileUpload({ entityId: 'ent_w4jelhppmfiufdnatam37wrfc4', purpose: 'identity_verification' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityId` | `string` | Yes | The ID of the sub-entity |
+| `purpose` | `additional_document \| articles_of_association \| bank_verification \| certified_authorised_signatory \| company_ownership \| company_verification \| financial_verification \| identity_verification \| proof_of_legality \| proof_of_principal_address \| shareholder_structure \| tax_verification \| proof_of_residential_address \| proof_of_registration` | Yes | The purpose of the file upload. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The file identifier. |
+| `maximum_size_in_bytes` | `number \| null` | No | The maximum file size allowed, in bytes. |
+| `document_types_for_purpose` | `string[] \| null` | No | The MIME file types allowed for the document purpose, provided on the initial file upload request. |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  upload?: {
+    href?: string | null
+  } | null,
+  self?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBusinessDetails
+
+`subEntities.getBusinessDetails`
+
+Retrieve the business details of one of your sub-entities, onboarded through our Platforms solution. Business details are the parts of a sub-entity's company information that can change after onboarding. If a change to them is under review, this endpoint returns the submitted values with a `pending` status by default, so you can retrieve a change you've already submitted. To retrieve the values currently in effect while a change is under review, send `GET /accounts/entities/{id}/business-details?status=active`. To retrieve only a change under review, send `GET /accounts/entities/{id}/business-details?status=pending`. The `pending` values include the documents submitted with the change.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkoutcom.api.subEntities.getBusinessDetails({ id: 'ent_w4jelhppmfiufdnatam37wrfc4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The sub-entity's ID. |
+| `status` | `active \| pending` | No | The version of the sub-entity's business details to return. `status` selects which values are returned, but does not filter them. Use `active` to retrieve the values currently in effect. This shows you the values a pending change would replace once approved. Use `pending` to retrieve the values submitted in a change that is still under review. The request returns `404` if no change is under review. If you omit this parameter and a change is under review, the endpoint returns the `pending` values. Otherwise, it returns the `active` values. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  legal_name?: string | null,
+  trading_name?: string | null,
+  additional_trading_names?: string[] | null,
+  registered_address?: {
+    address_line1?: string | null,
+    address_line2?: string | null | null,
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null | null,
+    country?: string | null
+  } | null,
+  principal_address?: {
+    address_line1?: string | null,
+    address_line2?: string | null | null,
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null | null,
+    country?: string | null
+  } | null,
+  documents?: {
+    company_verification?: {
+      type?: string | null,
+      front?: string | null
+    } | null,
+    proof_of_principal_address?: {
+      type?: string | null,
+      front?: string | null
+    } | null,
+    proof_of_registered_address?: {
+      type?: string | null,
+      front?: string | null
+    } | null
+  } | null
+} | {
+  status?: string | null,
+  trading_name?: string | null,
+  additional_trading_names?: string[] | null,
+  principal_address?: {
+    address_line1?: string | null,
+    address_line2?: string | null | null,
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null | null,
+    country?: string | null
+  } | null,
+  documents?: {
+    company_verification?: {
+      type?: string | null,
+      front?: string | null
+    } | null,
+    proof_of_principal_address?: {
+      type?: string | null,
+      front?: string | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getFile
+
+`subEntities.getFile`
+
+Retrieve information about a previously uploaded file. Please note that the sub-domain – https://files.checkout.com – is slightly different to Checkout.com's other endpoints. See the documentation for more information.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkoutcom.api.subEntities.getFile({ entityId: 'ent_w4jelhppmfiufdnatam37wrfc4', fileId: 'file_w4jelhppkaskd0dnatam37wrfc4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityId` | `string` | Yes | The ID of the sub-entity |
+| `fileId` | `string` | Yes | The ID of the file. The value is always prefixed with `file_`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the file. |
+| `status` | `string \| null` | No | The current status of the file. A file is `created` when you request the upload link, and its `size` is `0` until you upload the file. After the upload, the status becomes `pending`, or `invalid` if the file fails validation. A `pending` file then becomes `verified` or `failed_verification`. |
+| `status_reasons` | `string[] \| null` | No | If `status` is `invalid`, returns the reasons why the file was invalid. If `status` is any other value, returns `null`. |
+| `size` | `number \| null` | No | The size of the file, in bytes. |
+| `mime_type` | `string \| null` | No | The MIME type of the file. |
+| `uploaded_on` | `string \| null` | No | The date and time the file was uploaded, in ISO 8601 UTC format. |
+| `purpose` | `string \| null` | No | The purpose of the file, as provided in the initial request. |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPaymentInstrument
+
+`subEntities.getPaymentInstrument`
+
+Retrieve the details of a specific payment instrument used for sub-entity payouts.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkoutcom.api.subEntities.getPaymentInstrument({ entityId: 'ent_w4jelhppmfiufdnatam37wrfc4', id: 'ppi_qn4nis4k3ykpzzu7cvtuvhqqga' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityId` | `string` | Yes | The sub-entity's ID. |
+| `id` | `string` | Yes | The payment instrument's ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the sub-entity's payment instrument. |
+| `status` | `string \| null` | No | The status of your sub-entity's payment instrument. The status indicates the instrument's stage of verification, and whether it can be used for payouts. |
+| `instrument_id` | `string \| null` | No | The payment instrument's ID. Only available once the instrument status is `verified`. |
+| `label` | `string \| null` | No | A reference that you can use to identify the payment instrument |
+| `type` | `string \| null` | No | The instrument type |
+| `currency` | `string \| null` | No | The account's currency, as a 3-letter ISO currency code |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPayoutSchedule
+
+`subEntities.getPayoutSchedule`
+
+You can schedule when your sub-entities receive their funds using our Platforms solution. Use this endpoint to retrieve information about a sub-entity's schedule.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkoutcom.api.subEntities.getPayoutSchedule({ id: 'ent_w4jelhppmfiufdnatam37wrfc4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the sub-entity |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  GBP?: {
+    recurrence?: {
+      enabled?: boolean | null,
+      threshold?: number | null,
+      payment_instrument_id?: string | null,
+      schedule?: {
+        frequency?: string | null
+      } | null
+    } | null,
+    _links?: Record<string, {
+      href?: string | null
+    }> | null
+  } | null
+} | {
+  GBP?: {
+    recurrence?: {
+      enabled?: boolean | null,
+      threshold?: number | null,
+      balance_minimum?: number | null | null,
+      carry_forward_enabled?: boolean | null | null,
+      payment_instrument_id?: string | null,
+      schedule?: {
+        frequency?: string | null
+      } | null
+    } | null,
+    _links?: Record<string, {
+      href?: string | null
+    }> | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getRepresentatives
+
+`subEntities.getRepresentatives`
+
+Retrieve the representatives of one of your sub-entities, onboarded through our Platforms solution. Representatives are the individuals disclosed against the sub-entity, such as its ultimate beneficial owners (UBOs), control person, and authorised signatories. If a change to them is under review, this endpoint returns the submitted list with a `pending` status by default, so you can retrieve a change you've already submitted. To retrieve the representatives currently in effect while a change is under review, send `GET /accounts/entities/{id}/representatives?status=active`. To retrieve only a change under review, send `GET /accounts/entities/{id}/representatives?status=pending`.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkoutcom.api.subEntities.getRepresentatives({ id: 'ent_w4jelhppmfiufdnatam37wrfc4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The sub-entity's ID. |
+| `status` | `active \| pending` | No | The version of the sub-entity's representatives to return. Selects which version the endpoint returns, rather than filtering the list. Use `active` to retrieve the representatives currently in effect. This shows you the list a pending change would replace once approved. Use `pending` to retrieve the list submitted in a change that is still under review. The request returns `404` if no change is under review. If you omit this parameter and a change is under review, the endpoint returns the `pending` list. Otherwise, it returns the `active` list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | The status of the representatives. This describes the data in this response, not the sub-entity's own status. `active` means the list is live. `pending` means a change has been submitted and is still under review, so the list shown is the one you submitted, not the one currently in effect. Read-only on input. You can send a response body back unchanged in a `PUT` request, and this field is ignored. |
+| `representatives` | `object[] \| null` | No | The complete list of the sub-entity's representatives. When you submit a change, any current representative you leave out of this list is removed. |
+
+<AccordionGroup>
+<Accordion title="representatives full type">
+
+```text
+{
+  id?: string | null,
+  roles?: string[] | null,
+  ownership_percentage?: number | null,
+  company_position?: string | null,
+  individual?: {
+    first_name?: string | null,
+    middle_name?: string | null,
+    last_name?: string | null,
+    email_address?: string | null,
+    date_of_birth?: {
+      day?: number | null,
+      month?: number | null,
+      year?: number | null
+    } | null,
+    address?: {
+      address_line1?: string | null,
+      address_line2?: string | null,
+      city?: string | null,
+      state?: string | null,
+      zip?: string | null,
+      country?: string | null
+    } | null,
+    place_of_birth?: {
+      country?: string | null
+    } | null,
+    citizenships?: {
+      type?: string | null,
+      country?: string | null
+    }[] | null,
+    national_id_type?: string | null,
+    national_id_number?: string | null,
+    phone?: {
+      country_code?: string | null,
+      number?: string | null
+    } | null
+  } | null,
+  documents?: {
+    identity_verification?: {
+      type?: string | null,
+      front?: string | null,
+      back?: string | null
+    } | null,
+    certified_authorised_signatory?: {
+      type?: string | null,
+      front?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRequirement
+
+`subEntities.getRequirement`
+
+Retrieve detailed information for a single requirement, including the JSON Schema that defines the shape of the value expected when resolving it. Once a response has been submitted for a requirement (see `PUT /accounts/entities/{id}/requirements/{requirementId}`), that requirement is no longer retrievable via this endpoint until it is re-issued or cleared.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkoutcom.api.subEntities.getRequirement({ id: 'ent_w4jelhppmfiufdnatam37wrfc4', requirementId: 'req_5wmacwhrhbzhqkhx5hlqmzje44' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The sub-entity's ID. |
+| `requirementId` | `string` | Yes | The requirement's ID, as returned by `GET /accounts/entities/{id}/requirements`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier of the requirement. |
+| `resource` | `string \| null` | No | The ID of the resource (sub-entity or representative) the requirement applies to. |
+| `resource_type` | `string \| null` | No | The type of resource the requirement applies to derived from the resource's URN. Common values include `company`, `individual`, and `representative`. Defaults to `entity` if the URN cannot be parsed. |
+| `reason` | `string \| null` | No | The reason the requirement was raised. |
+| `priority` | `string \| null` | No | Priority level of this requirement. "high" by default, "critical" if deadline is within 7 days. |
+| `deadline` | `string \| null` | No | The date and time, in ISO 8601 UTC format, by which the requirement must be resolved. |
+| `urn` | `string \| null` | No | The schema-registry URN identifying the field this requirement applies to. Format: `urn:object:{resource_type}#{resource_id}#field:{field_name}`. |
+| `field_path` | `string \| null \| null` | No | Dot-notation path of the field on the resource that needs to be supplied or updated. May be `null` for ad-hoc requirements (such as additional documents or free-text responses) that do not map to a specific field on the entity. |
+| `field_urn` | `string \| null \| null` | No | The schema-registry URN of the field, from the public mapping definition. May be `null` if no mapping exists. |
+| `metadata` | `object \| null` | No | Optional metadata from the property mapping definition. Shape varies by requirement. |
+| `_links` | `object \| null` | No | Links to related resources. |
+| `message` | `string \| null` | No | A user-facing explanation of what is needed to resolve the requirement. |
+| `_schema` | `object \| null` | No | JSON Schema that the value supplied to `PUT /accounts/entities/{id}/requirements/{requirementId}` must conform to. The shape varies by requirement type (for example: an identity document upload, a free-text response, or a structured object). Validate the value client-side against this schema before submitting. May be `null` if no schema is registered for the requirement's field. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="_schema full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getReserveRule
+
+`subEntities.getReserveRule`
+
+Retrieve the details of a specific reserve rule.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkoutcom.api.subEntities.getReserveRule({ entityId: 'ent_w4jelhppmfiufdnatam37wrfc4', id: 'rsv_qn4nis4k3ykpzzu7cvtuvhqqga' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityId` | `string` | Yes | The sub-entity's ID. |
+| `id` | `string` | Yes | The reserve rule ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | — |
+| `rolling` | `object \| null` | No | — |
+| `valid_from` | `string \| null` | No | The date and time the reserve rule will come into effect. This must be at least 15 minutes in the future. |
+| `id` | `string \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rolling full type">
+
+```text
+{
+  percentage?: number | null,
+  holding_duration?: {
+    weeks?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMembers
+
+`subEntities.listMembers`
+
+Beta Retrieve information on all users of a sub-entity that has been invited through Hosted Onboarding. Only one user can be invited to onboard the sub-entity through Hosted Onboarding. To enable the Hosted Onboarding feature, contact your Account Manager.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkoutcom.api.subEntities.listMembers({ entityId: 'ent_w4jelhppmfiufdnatam37wrfc4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityId` | `string` | Yes | The ID of the sub-entity |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The list of members of the sub-entity. |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  user_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  _links?: Record<string, {
+    href?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPaymentInstruments
+
+`subEntities.listPaymentInstruments`
+
+Fetch all of the payment instruments for a sub-entity. You can filter by `status` to identify `verified` instruments that are ready to be used for Payouts.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkoutcom.api.subEntities.listPaymentInstruments({ id: 'ent_w4jelhppmfiufdnatam37wrfc4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The sub-entity's ID. |
+| `status` | `pending \| verified \| unverified` | No | The status of your sub-entity's payment instrument. The status indicates the instrument's stage of verification, and whether it can be used for payouts. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  instrument_id?: string | null,
+  label?: string | null,
+  type?: string | null,
+  currency?: string | null,
+  _links?: Record<string, {
+    href?: string | null
+  }> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRequirements
+
+`subEntities.listRequirements`
+
+Retrieve the list of pending requirements that the sub-entity must resolve. Requirements may be raised as part of onboarding, periodic AML reviews, or ongoing compliance checks. Each item in the response includes a `priority` and `deadline` to help you surface the most urgent items first.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkoutcom.api.subEntities.listRequirements({ id: 'ent_w4jelhppmfiufdnatam37wrfc4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The sub-entity's ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The list of pending requirements for the sub-entity. Empty when no requirements are outstanding. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  resource?: string | null,
+  resource_type?: string | null,
+  reason?: string | null,
+  priority?: string | null,
+  deadline?: string | null,
+  urn?: string | null,
+  field_path?: string | null | null,
+  field_urn?: string | null | null,
+  metadata?: {
+  } | null | null,
+  _links?: Record<string, {
+    href?: string | null
+  }> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listReserveRules
+
+`subEntities.listReserveRules`
+
+Fetch all of the reserve rules for a sub-entity.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkoutcom.api.subEntities.listReserveRules({ id: 'ent_w4jelhppmfiufdnatam37wrfc4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The sub-entity's ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | null,
+  rolling?: {
+    percentage?: number | null,
+    holding_duration?: {
+      weeks?: number | null
+    } | null
+  } | null,
+  valid_from?: string | null,
+  id?: string | null,
+  _links?: Record<string, {
+    href?: string | null
+  }> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reinviteMember
+
+`subEntities.reinviteMember`
+
+Beta Resend an invitation to the user of a sub-entity. The user will receive another email to continue their Hosted Onboarding application. An invitation can only be resent to the user originally registered to the sub-entity. To enable the Hosted Onboarding feature, contact your Account Manager. Sends the sub-entity member a new invitation email.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.checkoutcom.api.subEntities.reinviteMember({ entityId: 'ent_w4jelhppmfiufdnatam37wrfc4', userId: 'usr_eyk754cmqvbe4c5biwyk7mhbqe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityId` | `string` | Yes | The ID of the sub-entity |
+| `userId` | `string` | Yes | The ID of the invited user. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## resolveRequirement
+
+`subEntities.resolveRequirement`
+
+Submit a response to resolve a requirement. The shape of `value` is defined by the requirement's `_schema`, returned from `GET /accounts/entities/{id}/requirements/{requirementId}`. The response is accepted for processing and applied asynchronously. While processing, the requirement is no longer retrievable via the GET endpoints; if validation fails downstream the requirement may reappear.
+
+**Risk:** `write`
+
+```ts
+await corsair.checkoutcom.api.subEntities.resolveRequirement({ id: 'ent_w4jelhppmfiufdnatam37wrfc4', requirementId: 'req_5wmacwhrhbzhqkhx5hlqmzje44', value: 'Acme Holdings Limited' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The sub-entity's ID. |
+| `requirementId` | `string` | Yes | The requirement's ID, as returned by `GET /accounts/entities/{id}/requirements`. |
+| `value` | `object \| any[] \| string \| number \| boolean` | Yes | The response to the requirement. The expected shape depends on the requirement and is defined by the JSON Schema returned in the requirement details response. Common shapes include a file reference (for document uploads), a primitive value, or a structured object. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+} | any[] | string | number | boolean
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier of the requirement. |
+| `status` | `string \| null` | No | Processing status of the submitted response. While the response is processing, the requirement is no longer retrievable via the GET endpoints; if validation fails downstream the requirement may reappear. |
+| `submitted_at` | `string \| null` | No | The date and time, in ISO 8601 UTC format, the response was accepted. |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateBusinessDetails
+
+`subEntities.updateBusinessDetails`
+
+Submit a change to the business details of one of your sub-entities, onboarded through our Platforms solution. This endpoint opens a change request for review. The sub-entity keeps its current business details until the review completes, and the response returns the values you submitted with a `pending` status. You can have only one change under review at a time. Provide the complete set of business details, not only the fields you want to change. You cannot change the sub-entity's country. You cannot currently amend a change after you submit it. Until the change has been assessed, a further `PUT` request returns `409`. To retrieve the change in progress, send a `GET` request with `status=pending`. If you submitted incorrect values, wait for the assessment outcome and submit the corrected values as a new change, or resolve any requirements the assessment raises, which you can retrieve from `GET /accounts/entities/{id}/requirements`. Support for amending a change that is under review is planned. Some changes must include a supporting document. Changing `legal_name`, `trading_name`, or `additional_trading_names` requires `documents.company_verification`. Changing `principal_address` requires `documents.proof_of_principal_address`. Changing `registered_address` requires `documents.proof_of_registered_address`. The registered address and principal address require separate documents. You do not need to provide a document if you have not changed the fields it supports, or if a valid document is already on file.
+
+**Risk:** `write`
+
+```ts
+await corsair.checkoutcom.api.subEntities.updateBusinessDetails({
+	id: 'ent_w4jelhppmfiufdnatam37wrfc4',
+	details: {
+		legal_name: 'The Online Retailer',
+		trading_name: 'Online Retail Co',
+		registered_address: {
+			address_line1: '444 Test Avenue',
+			city: 'Anytown',
+			zip: '67890-1234',
+			country: 'US',
+			state: 'FL',
+		},
+		principal_address: {
+			address_line1: '123 Anywhere St.',
+			city: 'Anytown',
+			zip: '12345-6789',
+			country: 'US',
+			address_line2: 'Apt. 456',
+			state: 'AL',
+		},
+		additional_trading_names: ['Online Retail'],
+		documents: {
+			company_verification: { type: 'incorporation_document', front: 'file_wxglze3wwywujg4nna5fb7ldli' },
+			proof_of_principal_address: { type: 'proof_of_address', front: 'file_6lbss42ezvoufcb2beo76rvwly' },
+			proof_of_registered_address: { type: 'proof_of_address', front: 'file_ovcw6dxu2rjecmb4nqzk3wtgli' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The sub-entity's ID. |
+| `details` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+  legal_name: string,
+  trading_name: string,
+  additional_trading_names?: string[],
+  registered_address: {
+    address_line1: string,
+    address_line2?: string | null,
+    city: string,
+    state?: string,
+    zip: string | null,
+    country: string
+  },
+  principal_address: {
+    address_line1: string,
+    address_line2?: string | null,
+    city: string,
+    state?: string,
+    zip: string | null,
+    country: string
+  },
+  documents?: {
+    company_verification?: {
+      type: incorporation_document,
+      front: string
+    },
+    proof_of_principal_address?: {
+      type: proof_of_address,
+      front: string
+    },
+    proof_of_registered_address?: {
+      type: proof_of_address,
+      front: string
+    }
+  }
+} | {
+  trading_name: string,
+  additional_trading_names?: string[],
+  principal_address: {
+    address_line1: string,
+    address_line2?: string | null,
+    city: string,
+    state?: string,
+    zip: string | null,
+    country: string
+  },
+  documents?: {
+    company_verification?: {
+      type: incorporation_document,
+      front: string
+    },
+    proof_of_principal_address?: {
+      type: proof_of_address,
+      front: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  legal_name?: string | null,
+  trading_name?: string | null,
+  additional_trading_names?: string[] | null,
+  registered_address?: {
+    address_line1?: string | null,
+    address_line2?: string | null | null,
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null | null,
+    country?: string | null
+  } | null,
+  principal_address?: {
+    address_line1?: string | null,
+    address_line2?: string | null | null,
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null | null,
+    country?: string | null
+  } | null,
+  documents?: {
+    company_verification?: {
+      type?: string | null,
+      front?: string | null
+    } | null,
+    proof_of_principal_address?: {
+      type?: string | null,
+      front?: string | null
+    } | null,
+    proof_of_registered_address?: {
+      type?: string | null,
+      front?: string | null
+    } | null
+  } | null
+} | {
+  status?: string | null,
+  trading_name?: string | null,
+  additional_trading_names?: string[] | null,
+  principal_address?: {
+    address_line1?: string | null,
+    address_line2?: string | null | null,
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null | null,
+    country?: string | null
+  } | null,
+  documents?: {
+    company_verification?: {
+      type?: string | null,
+      front?: string | null
+    } | null,
+    proof_of_principal_address?: {
+      type?: string | null,
+      front?: string | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updatePaymentInstrument
+
+`subEntities.updatePaymentInstrument`
+
+Set an existing payment instrument as default. This will make it the destination instrument when a scheduled payout is made. You can also update the label of a payment instrument.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.checkoutcom.api.subEntities.updatePaymentInstrument({
+	entityId: 'ent_w4jelhppmfiufdnatam37wrfc4',
+	id: 'ppi_qn4nis4k3ykpzzu7cvtuvhqqga',
+	label: 'Peter\'s Personal Account',
+	headers: { 'if-match': 'Y3Y9MCZydj0w' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityId` | `string` | Yes | The sub-entity's ID. |
+| `id` | `string` | Yes | The payment instrument's ID. |
+| `label` | `string` | No | A reference that you can use to identify the payment instrument. |
+| `default` | `boolean` | No | For ad-hoc payouts, the payment instrument is explicitly specified in the payout request. For scheduled payouts, the first payment instrument created for a given currency will be used for that currency's payout schedule. To change the payment instrument associated with a payout schedule, update the payout schedule. (Deprecated) Specifies whether the payment instrument should be set as the default payout destination. |
+| `headers` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="headers full type">
+
+```text
+{
+  if-match: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updatePayoutSchedule
+
+`subEntities.updatePayoutSchedule`
+
+You can schedule when your sub-entities receive their funds using our Platforms solution. Use this endpoint to update a sub-entity's schedule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.checkoutcom.api.subEntities.updatePayoutSchedule({
+	id: 'ent_w4jelhppmfiufdnatam37wrfc4',
+	schedule: {
+		ISO: {
+			enabled: true,
+			threshold: 100,
+			payment_instrument_id: 'ppi_w4jelhppmfiufdnatam37wrfc4',
+			recurrence: { frequency: 'weekly' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the sub-entity |
+| `schedule` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  ISO?: {
+    enabled?: boolean,
+    threshold?: number,
+    payment_instrument_id?: string,
+    recurrence?: {
+      frequency: string
+    }
+  }
+} | {
+  ISO?: {
+    enabled: boolean,
+    threshold?: number,
+    balance_minimum?: number | null,
+    carry_forward_enabled?: boolean | null,
+    payment_instrument_id?: string,
+    recurrence: {
+      frequency: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateRepresentatives
+
+`subEntities.updateRepresentatives`
+
+Submit a change to the representatives of one of your sub-entities, onboarded through our Platforms solution. Use this endpoint to add, update, or remove representatives. This endpoint opens a change request for review. The sub-entity keeps its current representatives until the review completes, and the response returns the list you submitted with a `pending` status. Provide the complete list of representatives, built from a recent `GET` request. Include a representative with its `id` and all its details to keep or update it, without an `id` to add it, or leave it out to remove it. To replace a company's only authorised signatory, add the new one and remove the old one in the same request. You cannot change an existing representative's `individual.date_of_birth` or `individual.place_of_birth.country`. To correct either, remove the representative and add them again without an `id`. You can have only one change under review at a time. You cannot currently amend a change after you submit it. Until the change has been assessed, a further `PUT` request returns `409`. To retrieve the change in progress, send a `GET` request with `status=pending`. If you submitted an incorrect list, wait for the assessment outcome and submit the corrected list as a new change, or resolve any requirements the assessment raises, which you can retrieve from `GET /accounts/entities/{id}/requirements`. Support for amending a change that is under review is planned.
+
+**Risk:** `write`
+
+```ts
+await corsair.checkoutcom.api.subEntities.updateRepresentatives({
+	id: 'ent_w4jelhppmfiufdnatam37wrfc4',
+	representatives: [{
+		roles: ['ubo'],
+		ownership_percentage: 60,
+		company_position: 'ceo',
+		individual: {
+			first_name: 'Toby',
+			last_name: 'Arden',
+			email_address: 'toby.arden@example.com',
+			date_of_birth: { day: 15, month: 1, year: 1990 },
+			address: {
+				address_line1: '123 Anywhere St.',
+				city: 'Anytown',
+				state: 'AL',
+				zip: '12345',
+				country: 'US',
+			},
+			place_of_birth: { country: 'US' },
+			citizenships: [{ type: 'citizenship', country: 'US' }],
+			national_id_type: 'passport',
+			national_id_number: 'K12345678',
+			phone: { country_code: 'US', number: '4155678901' },
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The sub-entity's ID. |
+| `representatives` | `object[]` | Yes | The complete list of the sub-entity's representatives. When you submit a change, any current representative you leave out of this list is removed. |
+
+<AccordionGroup>
+<Accordion title="representatives full type">
+
+```text
+{
+  id?: string,
+  roles: (ubo | authorised_signatory | control_person)[],
+  ownership_percentage?: number,
+  company_position?: ceo | cfo | coo | managing_member | general_partner | president | vice_president | treasurer | other_senior_management | other_executive_officer | other_non_executive_non_senior,
+  individual: {
+    first_name: string,
+    middle_name?: string,
+    last_name: string,
+    email_address: string,
+    date_of_birth: {
+      day: number,
+      month: number,
+      year: number
+    },
+    address: {
+      address_line1: string,
+      address_line2?: string,
+      city: string,
+      state?: string,
+      zip: string,
+      country: string
+    },
+    place_of_birth: {
+      country: string
+    },
+    citizenships: {
+      type?: string,
+      country: string
+    }[],
+    national_id_type: ssn | itin | passport | driving_license | national_id_card | residence_permit | other,
+    national_id_number: string,
+    phone: {
+      country_code: string,
+      number: string
+    }
+  },
+  documents?: {
+    identity_verification?: {
+      type: passport | national_identity_card | driving_license | citizen_card | residence_permit | electoral_id,
+      front: string,
+      back?: string
+    },
+    certified_authorised_signatory?: {
+      type: power_of_attorney,
+      front: string
+    }
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | The status of the representatives. This describes the data in this response, not the sub-entity's own status. `active` means the list is live. `pending` means a change has been submitted and is still under review, so the list shown is the one you submitted, not the one currently in effect. Read-only on input. You can send a response body back unchanged in a `PUT` request, and this field is ignored. |
+| `representatives` | `object[] \| null` | No | The complete list of the sub-entity's representatives. When you submit a change, any current representative you leave out of this list is removed. |
+
+<AccordionGroup>
+<Accordion title="representatives full type">
+
+```text
+{
+  id?: string | null,
+  roles?: string[] | null,
+  ownership_percentage?: number | null,
+  company_position?: string | null,
+  individual?: {
+    first_name?: string | null,
+    middle_name?: string | null,
+    last_name?: string | null,
+    email_address?: string | null,
+    date_of_birth?: {
+      day?: number | null,
+      month?: number | null,
+      year?: number | null
+    } | null,
+    address?: {
+      address_line1?: string | null,
+      address_line2?: string | null,
+      city?: string | null,
+      state?: string | null,
+      zip?: string | null,
+      country?: string | null
+    } | null,
+    place_of_birth?: {
+      country?: string | null
+    } | null,
+    citizenships?: {
+      type?: string | null,
+      country?: string | null
+    }[] | null,
+    national_id_type?: string | null,
+    national_id_number?: string | null,
+    phone?: {
+      country_code?: string | null,
+      number?: string | null
+    } | null
+  } | null,
+  documents?: {
+    identity_verification?: {
+      type?: string | null,
+      front?: string | null,
+      back?: string | null
+    } | null,
+    certified_authorised_signatory?: {
+      type?: string | null,
+      front?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateReserveRule
+
+`subEntities.updateReserveRule`
+
+Update an upcoming reserve rule. Only reserve rules that have never been active can be updated.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.checkoutcom.api.subEntities.updateReserveRule({
+	entityId: 'ent_w4jelhppmfiufdnatam37wrfc4',
+	id: 'rsv_qn4nis4k3ykpzzu7cvtuvhqqga',
+	if_match: 'Y3Y9MCZydj0w',
+	type: 'rolling',
+	rolling: {
+		percentage: 10,
+		holding_duration: { weeks: 2 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityId` | `string` | Yes | The sub-entity's ID. |
+| `id` | `string` | Yes | The reserve rule ID. |
+| `if_match` | `string` | Yes | Identifies a specific version of a reserve rule to update. |
+| `type` | `rolling` | Yes | — |
+| `rolling` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rolling full type">
+
+```text
+{
+  percentage: number,
+  holding_duration: {
+    weeks: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

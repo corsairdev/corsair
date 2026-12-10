@@ -1,0 +1,968 @@
+---
+title: "Checkout.com API: Instruments"
+sidebarTitle: "Instruments"
+description: "Checkout.com API reference for Instruments: 4 `checkoutcom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Checkout.com API reference](/plugins/checkoutcom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`instruments.create`
+
+Create a payment instrument like card, bank, ach or sepa to use for future payments and payouts. The parameters you need to provide when creating a bank account payment instrument depend on the account's country and currency. See the payout formatting documentation, or use the `GET /validation/bank-accounts/{country}/{currency}` endpoint. Stores a reusable card or bank account for a customer from a token, so the call needs approval.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.checkoutcom.api.instruments.create({
+	instrument: {
+		type: 'token',
+		token: 'tok_4gzeau5o2uqubbk6fufs3m7p54',
+		customer: { id: 'cus_y3oqhf46pyzuxjbcn2giaqnb44' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instrument` | `object` | Yes | The type of instrument to be stored |
+
+<AccordionGroup>
+<Accordion title="instrument full type">
+
+```text
+{
+  type?: (bacs | bank_account | card | token | sepa | ach)& bank_account,
+  account_type?: savings | current | cash,
+  account_number?: string,
+  bank_code?: string,
+  branch_code?: string,
+  iban?: string,
+  bban?: string,
+  swift_bic?: string,
+  currency: string,
+  country: string,
+  processing_channel_id?: string,
+  account_holder?: {
+    type: individual | corporate | government,
+    first_name: string,
+    last_name: string,
+    tax_id?: string,
+    date_of_birth?: string,
+    country_of_birth?: string,
+    residential_status?: resident | non_resident,
+    billing_address: {
+      address_line1?: string,
+      address_line2?: string,
+      city?: string,
+      state?: string,
+      zip?: string,
+      country?: string
+    },
+    phone?: {
+      country_code?: string,
+      number?: string
+    },
+    identification?: {
+      type?: string,
+      issuing_country?: string,
+      number?: string
+    }
+  } | {
+    type: individual | corporate | government,
+    company_name: string,
+    tax_id?: string,
+    billing_address?: {
+      address_line1?: string,
+      address_line2?: string,
+      city?: string,
+      state?: string,
+      zip?: string,
+      country?: string
+    }
+  } | {
+    type: individual | corporate | government,
+    company_name: string,
+    tax_id?: string,
+    billing_address?: {
+      address_line1?: string,
+      address_line2?: string,
+      city?: string,
+      state?: string,
+      zip?: string,
+      country?: string
+    }
+  },
+  bank?: {
+    name?: string,
+    branch?: string,
+    address?: {
+      address_line1?: string,
+      address_line2?: string,
+      city?: string,
+      state?: string,
+      zip?: string,
+      country?: string
+    }
+  },
+  customer?: {
+    id?: string,
+    email?: string,
+    name?: string,
+    phone?: {
+      country_code?: string,
+      number?: string
+    },
+    default?: boolean
+  },
+  metadata?: {
+  }
+} | {
+  type?: (bacs | bank_account | card | token | sepa | ach)& card,
+  number: string,
+  expiry_month: number,
+  expiry_year: number,
+  name?: string,
+  account_holder?: {
+    first_name?: string,
+    last_name?: string,
+    billing_address?: {
+      address_line1?: string,
+      address_line2?: string,
+      city?: string,
+      state?: string,
+      zip?: string,
+      country?: string
+    },
+    phone?: {
+      country_code?: string,
+      number?: string
+    }
+  },
+  customer?: {
+    id?: string,
+    email?: string,
+    name?: string,
+    phone?: {
+      country_code?: string,
+      number?: string
+    },
+    default?: boolean
+  },
+  entity_id?: string,
+  processing_channel_id?: string,
+  network_token?: {
+    provision?: boolean
+  },
+  metadata?: {
+  }
+} | {
+  type: (bacs | bank_account | card | token | sepa | ach)& token,
+  token: string,
+  account_holder?: {
+    first_name?: string,
+    last_name?: string,
+    billing_address?: {
+      address_line1?: string,
+      address_line2?: string,
+      city?: string,
+      state?: string,
+      zip?: string,
+      country?: string
+    },
+    phone?: {
+      country_code?: string,
+      number?: string
+    }
+  },
+  customer?: {
+    id?: string,
+    email?: string,
+    name?: string,
+    phone?: {
+      country_code?: string,
+      number?: string
+    },
+    default?: boolean
+  },
+  metadata?: {
+  }
+} | {
+  type?: (bacs | bank_account | card | token | sepa | ach)& sepa,
+  instrument_data: {
+    type?: Core | B2B,
+    account_number: string,
+    country: string,
+    currency: string,
+    payment_type: recurring | regular,
+    mandate_id?: string,
+    date_of_signature?: string
+  },
+  account_holder: {
+    first_name: string,
+    last_name: string,
+    billing_address: {
+      address_line1: string,
+      address_line2: string,
+      city: string,
+      zip: string,
+      country: string
+    },
+    company_name?: string,
+    type?: individual | corporate
+  },
+  customer?: {
+    id?: string,
+    email?: string,
+    name?: string,
+    phone?: {
+      country_code?: string,
+      number?: string
+    },
+    default?: boolean
+  }
+} | {
+  type?: (bacs | bank_account | card | token | sepa | ach)& ach,
+  instrument_data: {
+    account_type: savings | checking,
+    account_number: string,
+    bank_code: string,
+    currency: string,
+    country: string
+  },
+  account_holder: {
+    first_name: string,
+    last_name: string,
+    company_name: string,
+    type: individual | corporate
+  },
+  customer?: {
+    id?: string,
+    email?: string,
+    name?: string,
+    phone?: {
+      country_code?: string,
+      number?: string
+    },
+    default?: boolean
+  }
+} | {
+  type: (bacs | bank_account | card | token | sepa | ach)& bacs,
+  account: {
+    processing_channel_id: string
+  },
+  instrument_data: {
+    account_number: string,
+    bank_code: string,
+    country: string,
+    currency: string,
+    payment_type: Recurring | Regular,
+    allow_partial_match?: boolean
+  },
+  account_holder: {
+    first_name: string,
+    last_name: string,
+    billing_address: {
+      address_line1?: string,
+      address_line2?: string,
+      city?: string,
+      zip?: string,
+      country: string
+    }
+  },
+  customer?: {
+    id?: string,
+    email?: string,
+    name?: string,
+    phone?: {
+      country_code?: string,
+      number?: string
+    },
+    default?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  type?: string | null,
+  id?: string | null,
+  fingerprint?: string | null,
+  customer?: {
+    id?: string | null,
+    email?: string | null,
+    name?: string | null,
+    phone?: {
+      country_code?: string | null,
+      number?: string | null
+    } | null,
+    summary?: {
+      registration_date?: string | null,
+      first_transaction_date?: string | null,
+      last_payment_date?: string | null,
+      total_order_count?: number | null,
+      last_payment_amount?: number | null,
+      is_premium_customer?: boolean | null,
+      is_returning_customer?: boolean | null,
+      lifetime_value?: number | null
+    } | null
+  } | null,
+  bank?: {
+    name?: string | null,
+    branch?: string | null,
+    address?: {
+      address_line1?: string | null,
+      address_line2?: string | null,
+      city?: string | null,
+      state?: string | null,
+      zip?: string | null,
+      country?: string | null
+    } | null
+  } | null,
+  swift_bic?: string | null,
+  account_number?: string | null,
+  bank_code?: string | null,
+  iban?: string | null,
+  metadata?: {
+  } | null
+} | {
+  type?: string | null,
+  id?: string | null,
+  fingerprint?: string | null,
+  expiry_month?: number | null,
+  expiry_year?: number | null,
+  scheme?: string | null,
+  scheme_local?: string | null,
+  last4?: string | null,
+  bin?: string | null,
+  card_type?: string | null,
+  card_category?: string | null,
+  issuer?: string | null,
+  issuer_country?: string | null,
+  product_id?: string | null,
+  product_type?: string | null,
+  account_holder?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    billing_address?: {
+      address_line1?: string | null,
+      address_line2?: string | null,
+      city?: string | null,
+      state?: string | null,
+      zip?: string | null,
+      country?: string | null
+    } | null,
+    phone?: {
+      country_code?: string | null,
+      number?: string | null
+    } | null
+  } | null,
+  customer?: {
+    id?: string | null,
+    email?: string | null,
+    name?: string | null,
+    phone?: {
+      country_code?: string | null,
+      number?: string | null
+    } | null,
+    summary?: {
+      registration_date?: string | null,
+      first_transaction_date?: string | null,
+      last_payment_date?: string | null,
+      total_order_count?: number | null,
+      last_payment_amount?: number | null,
+      is_premium_customer?: boolean | null,
+      is_returning_customer?: boolean | null,
+      lifetime_value?: number | null
+    } | null
+  } | null,
+  network_token?: {
+    id?: string | null,
+    state?: string | null
+  } | null,
+  metadata?: {
+  } | null
+} | {
+  type?: string | null,
+  id?: string | null,
+  fingerprint?: string | null
+} | {
+  type?: string | null,
+  id?: string | null,
+  fingerprint?: string | null
+} | {
+  type?: string | null,
+  id?: string | null,
+  fingerprint?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`instruments.delete`
+
+Delete a payment instrument.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.checkoutcom.api.instruments.delete({ id: 'src_ubfj2q76miwundwlk72vxt2i7q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the payment instrument to be deleted |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Checkout.com accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`instruments.get`
+
+Retrieve the details of a payment instrument.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkoutcom.api.instruments.get({ id: 'src_wmlfc3zyhqzehihu7giusaaawu' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The instrument ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  type?: string | null,
+  id?: string | null,
+  fingerprint?: string | null,
+  account_type?: string | null,
+  account_number?: string | null,
+  bank_code?: string | null,
+  branch_code?: string | null,
+  iban?: string | null,
+  bban?: string | null,
+  swift_bic?: string | null,
+  currency?: string | null,
+  country?: string | null,
+  account_holder?: {
+    type?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    tax_id?: string | null,
+    date_of_birth?: string | null,
+    country_of_birth?: string | null,
+    residential_status?: string | null,
+    billing_address?: {
+      address_line1?: string | null,
+      address_line2?: string | null,
+      city?: string | null,
+      state?: string | null,
+      zip?: string | null,
+      country?: string | null
+    } | null,
+    phone?: {
+      country_code?: string | null,
+      number?: string | null
+    } | null,
+    identification?: {
+      type?: string | null,
+      issuing_country?: string | null,
+      number?: string | null
+    } | null
+  } | {
+    type?: string | null,
+    company_name?: string | null,
+    tax_id?: string | null,
+    billing_address?: {
+      address_line1?: string | null,
+      address_line2?: string | null,
+      city?: string | null,
+      state?: string | null,
+      zip?: string | null,
+      country?: string | null
+    } | null
+  } | {
+    type?: string | null,
+    company_name?: string | null,
+    tax_id?: string | null,
+    billing_address?: {
+      address_line1?: string | null,
+      address_line2?: string | null,
+      city?: string | null,
+      state?: string | null,
+      zip?: string | null,
+      country?: string | null
+    } | null
+  } | null,
+  bank?: {
+    name?: string | null,
+    branch?: string | null,
+    address?: {
+      address_line1?: string | null,
+      address_line2?: string | null,
+      city?: string | null,
+      state?: string | null,
+      zip?: string | null,
+      country?: string | null
+    } | null
+  } | null,
+  customer?: {
+    id?: string | null,
+    email?: string | null,
+    name?: string | null,
+    default?: boolean | null,
+    metadata?: {
+    } | null
+  } | null,
+  metadata?: {
+  } | null
+} | {
+  type?: string | null,
+  id?: string | null,
+  encrypted_card_number?: string | null,
+  fingerprint?: string | null,
+  expiry_month?: number | null,
+  expiry_year?: number | null,
+  name?: string | null,
+  scheme?: string | null,
+  scheme_local?: string | null,
+  last4?: string | null,
+  bin?: string | null,
+  card_type?: string | null,
+  card_category?: string | null,
+  issuer?: string | null,
+  issuer_country?: string | null,
+  product_id?: string | null,
+  product_type?: string | null,
+  customer?: {
+    id?: string | null,
+    email?: string | null,
+    name?: string | null,
+    default?: boolean | null,
+    metadata?: {
+    } | null
+  } | null,
+  account_holder?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    billing_address?: {
+      address_line1?: string | null,
+      address_line2?: string | null,
+      city?: string | null,
+      state?: string | null,
+      zip?: string | null,
+      country?: string | null
+    } | null,
+    phone?: {
+      country_code?: string | null,
+      number?: string | null
+    } | null
+  } | null,
+  network_token?: {
+    id?: string | null,
+    state?: string | null
+  } | null,
+  card_wallet_type?: string | null,
+  token_format?: string | null,
+  regulated_indicator?: boolean | null,
+  metadata?: {
+  } | null
+} | {
+  type?: string | null,
+  id?: string | null,
+  fingerprint?: string | null,
+  created_on?: string | null,
+  modified_on?: string | null,
+  vault_id?: string | null,
+  instrument_data?: {
+    type?: string | null,
+    account_number?: string | null,
+    country?: string | null,
+    currency?: string | null,
+    payment_type?: string | null,
+    mandate_id?: string | null,
+    date_of_signature?: string | null
+  } | null,
+  account_holder?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    billing_address?: {
+      address_line1?: string | null,
+      address_line2?: string | null,
+      city?: string | null,
+      zip?: string | null,
+      country?: string | null
+    } | null,
+    company_name?: string | null,
+    type?: string | null
+  } | null,
+  customer?: {
+    id?: string | null,
+    email?: string | null,
+    name?: string | null,
+    default?: boolean | null,
+    metadata?: {
+    } | null
+  } | null
+} | {
+  type?: string | null,
+  id?: string | null,
+  fingerprint?: string | null,
+  created_on?: string | null,
+  modified_on?: string | null,
+  vault_id?: string | null,
+  instrument_data?: {
+    account_type?: string | null,
+    account_number?: string | null,
+    bank_code?: string | null,
+    currency?: string | null,
+    country?: string | null
+  } | null,
+  account_holder?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    company_name?: string | null,
+    type?: string | null
+  } | null,
+  customer?: {
+    id?: string | null,
+    email?: string | null,
+    name?: string | null,
+    default?: boolean | null,
+    metadata?: {
+    } | null
+  } | null
+} | {
+  type?: string | null,
+  id?: string | null,
+  fingerprint?: string | null,
+  created_on?: string | null,
+  vault_id?: string | null,
+  modified_on?: string | null,
+  account?: {
+    client_id?: string | null,
+    processing_channel_id?: string | null
+  } | null,
+  validations?: {
+  }[] | null,
+  instrument_data?: {
+    account_number?: string | null,
+    bank_code?: string | null,
+    country?: string | null,
+    currency?: string | null,
+    payment_type?: string | null,
+    allow_partial_match?: boolean | null,
+    status?: string | null,
+    match_status?: string | null,
+    description?: string | null,
+    mandate_id?: string | null
+  } | null,
+  account_holder?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    company_name?: string | null,
+    billing_address?: {
+      address_line1?: string | null,
+      address_line2?: string | null,
+      city?: string | null,
+      zip?: string | null,
+      country?: string | null
+    } | null,
+    type?: string | null
+  } | null,
+  customer?: {
+    id?: string | null,
+    email?: string | null,
+    name?: string | null,
+    default?: boolean | null,
+    metadata?: {
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`instruments.update`
+
+Update the details of a payment instrument. To replace the `metadata` stored with a card or bank account payment instrument, provide the full `metadata` object. You can send a request that only contains `metadata`, without changing any card or bank account details.
+
+**Risk:** `write`
+
+```ts
+await corsair.checkoutcom.api.instruments.update({
+	id: 'src_wmlfc3zyhqzehihu7giusaaawu',
+	changes: {
+		type: 'card',
+		name: 'Personal card',
+		expiry_month: 10,
+		expiry_year: 2030,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The instrument ID |
+| `changes` | `object` | Yes | The type of instrument to be updated |
+
+<AccordionGroup>
+<Accordion title="changes full type">
+
+```text
+{
+  type?: string,
+  expiry_month?: number,
+  expiry_year?: number,
+  name?: string,
+  account_holder?: {
+    first_name?: string,
+    last_name?: string,
+    billing_address?: {
+      address_line1?: string,
+      address_line2?: string,
+      city?: string,
+      state?: string,
+      zip?: string,
+      country?: string
+    },
+    phone?: {
+      country_code?: string,
+      number?: string
+    }
+  },
+  customer?: {
+    id?: string,
+    default?: boolean
+  },
+  metadata?: {
+  }
+} | {
+  type?: string,
+  account_type?: savings | current | cash,
+  account_number?: string,
+  bank_code?: string,
+  branch_code?: string,
+  iban?: string,
+  bban?: string,
+  swift_bic?: string,
+  currency?: string,
+  country?: string,
+  processing_channel_id?: string,
+  account_holder?: {
+    type: individual | corporate | government,
+    first_name: string,
+    last_name: string,
+    tax_id?: string,
+    date_of_birth?: string,
+    country_of_birth?: string,
+    residential_status?: resident | non_resident,
+    billing_address: {
+      address_line1?: string,
+      address_line2?: string,
+      city?: string,
+      state?: string,
+      zip?: string,
+      country?: string
+    },
+    phone?: {
+      country_code?: string,
+      number?: string
+    },
+    identification?: {
+      type?: string,
+      issuing_country?: string,
+      number?: string
+    }
+  } | {
+    type: individual | corporate | government,
+    company_name: string,
+    tax_id?: string,
+    billing_address?: {
+      address_line1?: string,
+      address_line2?: string,
+      city?: string,
+      state?: string,
+      zip?: string,
+      country?: string
+    }
+  } | {
+    type: individual | corporate | government,
+    company_name: string,
+    tax_id?: string,
+    billing_address?: {
+      address_line1?: string,
+      address_line2?: string,
+      city?: string,
+      state?: string,
+      zip?: string,
+      country?: string
+    }
+  },
+  bank?: {
+    name?: string,
+    branch?: string,
+    address?: {
+      address_line1?: string,
+      address_line2?: string,
+      city?: string,
+      state?: string,
+      zip?: string,
+      country?: string
+    }
+  },
+  customer?: {
+    id?: string,
+    default?: boolean
+  },
+  metadata?: {
+  }
+} | {
+  type?: string,
+  instrument_data?: {
+    type?: Core | B2B,
+    account_number: string,
+    country: string,
+    currency: string,
+    payment_type: recurring | regular,
+    mandate_id?: string,
+    date_of_signature?: string
+  },
+  account_holder?: {
+    first_name: string,
+    last_name: string,
+    billing_address: {
+      address_line1: string,
+      address_line2: string,
+      city: string,
+      zip: string,
+      country: string
+    },
+    company_name?: string,
+    type?: individual | corporate
+  }
+} | {
+  type?: string,
+  instrument_data?: {
+    account_type?: savings | checking,
+    account_number?: string,
+    bank_code?: string,
+    currency?: string,
+    country?: string
+  },
+  account_holder?: {
+    first_name: string,
+    last_name: string,
+    company_name: string,
+    type: individual | corporate
+  }
+} | {
+  type?: string,
+  instrument_data?: {
+    account_number?: string,
+    bank_code?: string,
+    country?: string,
+    currency?: string,
+    payment_type?: Recurring | Regular,
+    allow_partial_match?: boolean
+  },
+  account_holder?: {
+    first_name?: string,
+    last_name?: string,
+    company_name?: string,
+    billing_address?: {
+      address_line1?: string,
+      address_line2?: string,
+      city?: string,
+      zip?: string,
+      country?: string
+    },
+    type?: individual | corporate
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  type?: string & string | null,
+  fingerprint?: string | null
+} | {
+  type?: string & string | null,
+  fingerprint?: string | null
+} | {
+  type?: string | null,
+  id?: string | null,
+  fingerprint?: string | null
+} | {
+  type?: string | null,
+  id?: string | null,
+  fingerprint?: string | null
+} | {
+  type?: string | null,
+  id?: string | null,
+  fingerprint?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
