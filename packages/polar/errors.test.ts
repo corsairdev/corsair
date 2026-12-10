@@ -243,6 +243,24 @@ describe("Polar's documented errors", () => {
 		);
 	});
 
+	it('returns when a sent value is empty, under a secret-named field and a normal one (Y91)', async () => {
+		// An empty `key` (a secret name) was kept as a sent value: it matched
+		// between any two non-letters, so the message gained a [REDACTED] after
+		// its full stop, and a loop over indexOf('') never ends.
+		answer(404, {
+			error: 'ResourceNotFound',
+			detail: 'License key not found.',
+		});
+		const error = await failure('licenseKeys.activate', {
+			key: '',
+			organization_id: '1dbfc517-0bbf-4301-9ba8-555ca42b9737',
+			label: '',
+		});
+		expect(error.message).toBe(
+			'Polar 404: License key not found. (ResourceNotFound)',
+		);
+	});
+
 	it("keeps Polar's own words the call sent (an enum value in loc) and scrubs the rest (Y11)", async () => {
 		answer(422, {
 			detail: [
