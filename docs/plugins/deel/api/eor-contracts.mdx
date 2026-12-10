@@ -678,7 +678,7 @@ await corsair.deel.api.eorContracts.getDocument({ contract_id: 'm7q2v8d', type: 
 
 `eorContracts.listBenefits`
 
-Returns the worker's EOR benefits enrolment details. For organisations set up as white-label with Deel, the response also includes a short-lived link to redirect the worker, who doesn't use the Deel app, to complete enrolment and manage their benefits. Call this endpoint again for a fresh link after it expires. Deel scopes: contracts:read, benefits:read.
+Returns the worker's EOR benefits enrolment details. For organisations set up as white-label with Deel, Deel also answers with a short-lived sign-in link for the worker to complete enrolment; the plugin leaves that link (`worker_benefits_link`) out of the answer, so hand the worker over in Deel instead. Deel scopes: contracts:read, benefits:read.
 
 **Risk:** `read`
 
@@ -787,7 +787,7 @@ await corsair.deel.api.eorContracts.listDocuments({ contract_id: 'm7q2v8d' });
 
 `eorContracts.previewEmployeeAgreement`
 
-Initiates or polls for async generation of an employee agreement template PDF draft. On first call (no task_id), kicks off generation and returns a task_id with is_processing: true. Poll with ?task_id=&lt;value&gt; until is_processing is false, at which point url contains a signed download link valid for 15 minutes. Deel answers with a signed link valid for minutes; the plugin downloads the draft agreement PDF from it and returns the file itself, never the link. Deel scope: contracts:read.
+Starts or polls the generation of an employee agreement template PDF draft. The first call (no `task_id`) starts it, and while Deel prepares the file the answer is `{ is_processing: true, task_id, note }`. Call again with that `task_id` until the file comes back: a call without it starts a new draft. Deel answers with a signed link valid for minutes; the plugin downloads the draft agreement PDF from it and returns the file itself, never the link. Deel scope: contracts:read.
 
 **Risk:** `read`
 
@@ -804,18 +804,28 @@ await corsair.deel.api.eorContracts.previewEmployeeAgreement({ contract_id: 'm7q
 
 
 
-**Output**
+**Output:** `object`
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
-| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
-| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
-| `byteLength` | `number` | Yes | Size of the file in bytes. |
-| `filename` | `string` | No | The file name, when known. |
-| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
-| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+<AccordionGroup>
+<Accordion title="Output full type">
 
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | {
+  is_processing: true,
+  task_id: string,
+  note: string
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---

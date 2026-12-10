@@ -158,12 +158,20 @@ export async function deelClientIdOf(
 	return clientId;
 }
 
+/** An email address anywhere in a reason. */
+const EMAIL_IN_TEXT = /[^\s@<>()[\]"',;:]+@[^\s@<>()[\]"',;:]+\.[A-Za-z]{2,}/g;
+
 /**
  * Deel's reason in an error answer: `errors[0]` (`message` with its `code` or
  * `error_code`), an OAuth `{ error, error_description }`, or `{ error }` as
- * text, else the status text.
+ * text, else the status text. Core logs it, so an email address in it becomes
+ * `[email]`.
  */
 export async function deelLookupReason(response: Response): Promise<string> {
+	return (await lookupReason(response)).replace(EMAIL_IN_TEXT, '[email]');
+}
+
+async function lookupReason(response: Response): Promise<string> {
 	// `unknown` because the body is untrusted provider JSON.
 	let body: unknown;
 	try {
@@ -231,8 +239,13 @@ export function createDeelTenantLinkResolver(
 					await new Promise((done) => setTimeout(done, retryMs[attempt]));
 					continue;
 				}
+				// A fixed reason: core logs it, and a runtime's message can carry
+				// more than the failure.
 				throw new Error(
-					`Deel organization lookup could not be reached: ${error instanceof Error ? error.message : String(error)}`,
+					error instanceof Error &&
+						(error.name === 'TimeoutError' || error.name === 'AbortError')
+						? 'Deel organization lookup did not answer within 10 seconds'
+						: 'Deel organization lookup could not be reached (network error)',
 				);
 			}
 			if (
@@ -244,7 +257,7 @@ export function createDeelTenantLinkResolver(
 			}
 			if (!response.ok) {
 				throw new Error(
-					`Deel organization lookup ${response.status}: ${await deelLookupReason(response)}`,
+					`Deel organization lookup ${response.status}: ${(await deelLookupReason(response)).split(accessToken).join('[REDACTED]')}`,
 				);
 			}
 			// `unknown` because the body is untrusted provider JSON.

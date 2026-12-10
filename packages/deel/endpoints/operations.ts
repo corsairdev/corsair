@@ -19,6 +19,7 @@ import {
 	DEEL_RECORD_DOWNLOADS,
 	downloadLinkOf,
 	findRecordFile,
+	pendingFileOf,
 	readSignedFile,
 	sendToUploadForm,
 	uploadFormOf,
@@ -112,6 +113,9 @@ async function deelLinkedFile(
 	request: DeelRequest,
 ) {
 	const answer = await makeDeelRequest(call, request);
+	// A file Deel is still making: the task to poll with, never an error.
+	const pending = pendingFileOf(id, answer);
+	if (pending) return pending;
 	const link = downloadLinkOf(id, answer);
 	const file = await readSignedFile(id, link);
 	if (file.bytes.byteLength === 0) {
@@ -331,19 +335,29 @@ export function queryValue(value: unknown): unknown {
  * says, and everything else is the request body.
  */
 /**
- * The key the plugin makes for one call. Core retries a failed call with the
- * same input object, so the retry sends the same key.
+ * The key the plugin makes for one call, with the input it was made for.
+ * Core retries a failed call with the same input object, so the retry sends
+ * the same key; the same object sent again with other values (a changed
+ * hire) is another call and gets a new key, as Deel asks.
  */
-const generatedIdempotencyKeys = new WeakMap<object, string>();
+const generatedIdempotencyKeys = new WeakMap<
+	object,
+	{ sent: string; key: string }
+>();
 
 // `unknown` because the input is the caller's, before validation.
 function deelIdempotencyKeyFor(input: unknown): string {
 	if (typeof input !== 'object' || input === null) return randomUUID();
-	let key = generatedIdempotencyKeys.get(input);
-	if (key === undefined) {
-		key = randomUUID();
-		generatedIdempotencyKeys.set(input, key);
+	let sent: string;
+	try {
+		sent = JSON.stringify(input);
+	} catch {
+		return randomUUID();
 	}
+	const known = generatedIdempotencyKeys.get(input);
+	if (known && known.sent === sent) return known.key;
+	const key = randomUUID();
+	generatedIdempotencyKeys.set(input, { sent, key });
 	return key;
 }
 
@@ -358,6 +372,18 @@ const READ_POSTS: ReadonlySet<string> = new Set([
 	'forms.listEorContractForms',
 	'timeOffs.validate',
 ]);
+
+/**
+ * Y105: a 2xx with no body is a success, on a read too. The answer says so,
+ * instead of an error that invites the call again.
+ */
+function emptyAnswer(id: string): Record<string, unknown> {
+	return {
+		ok: true,
+		status: '2xx',
+		note: `Deel answered ${id} with a 2xx and no body.`,
+	};
+}
 
 /**
  * Y90: a write Deel answered with a 2xx has landed. When its answer is not
@@ -375,10 +401,28 @@ function landedWrite(
 	return {
 		landed: true,
 		status: '2xx',
-		note: `Deel answered ${id} with a 2xx, so the write is done, but the answer was ${why}. Don't send it again: read the record to check it.`,
-		answer:
-			typeof answer === 'string' ? answer.slice(0, 2000) : (answer ?? null),
+		note: `Deel answered ${id} with a 2xx, so the write is done, but the answer was ${why}. Don't send it again: read the record to check it.${
+			typeof answer === 'string'
+				? ` The answer was text (${answer.length} characters), left out because it can't be checked for secrets.`
+				: ''
+		}`,
+		answer: typeof answer === 'string' ? null : (answer ?? null),
 	};
+}
+
+/**
+ * Text that holds a JSON object or list, parsed, so the masks and the signing
+ * key reader see its fields (Y110); any other value as it is.
+ */
+// `unknown` because the value is whatever Deel sent.
+function jsonOfText(value: unknown): unknown {
+	if (typeof value !== 'string') return value;
+	try {
+		const parsed: unknown = JSON.parse(value);
+		return typeof parsed === 'object' && parsed !== null ? parsed : value;
+	} catch {
+		return value;
+	}
 }
 
 /** decodeMaybeEmpty, except a write's body that is not JSON comes back as text (Y90). */
@@ -531,9 +575,8 @@ export function createDeelOperation<Id extends DeelOperationId>(
 					result = decodeLanded(write, id, result);
 				}
 				if (result === undefined) {
-					if (!write) {
-						throw new Error(`Deel ${id} answered without a valid JSON body`);
-					}
+					// Y105: an empty 2xx answer is a success, on a read too.
+					if (!write) return emptyAnswer(id) as DeelOperationOutputs[Id];
 					unexpected ??= 'no JSON body';
 				}
 				bodyOnly = operation.emptyOk === true && result !== EMPTY;
@@ -555,12 +598,13 @@ export function createDeelOperation<Id extends DeelOperationId>(
 					{ operationId: id, unexpectedAnswer: true },
 					'completed',
 				);
+				const landedAnswer = jsonOfText(response);
 				if (id.startsWith('webhooks.')) {
-					for (const key of signingKeysOf(response)) {
+					for (const key of signingKeysOf(landedAnswer)) {
 						await ctx.options.onSigningKey?.(key);
 					}
 				}
-				// The write landed: its answer comes back as it came (Y90).
+				// The write landed: its answer comes back masked (Y90, Y110).
 				const landed = withoutSensitive(
 					landedWrite(
 						id,
@@ -568,7 +612,7 @@ export function createDeelOperation<Id extends DeelOperationId>(
 							(parsedOutput.success
 								? 'not the documented shape'
 								: `not the documented shape (${describeIssues(id, parsedOutput.error.issues, 'output', 3)})`),
-						response,
+						landedAnswer,
 					),
 					sensitiveOptionsFor(id),
 				) as Record<string, unknown>;

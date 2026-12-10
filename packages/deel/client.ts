@@ -496,6 +496,12 @@ const WHOLE_WORD_BELOW = 6;
  */
 const SHORT_TEXT_BELOW = 3;
 
+/**
+ * A sent value is scrubbed only if it has a letter or digit: a blank or
+ * punctuation-only value (` `, `-`, `""`) would match all over the reason (Y106).
+ */
+const WORD_CHARACTER = /[\p{L}\p{N}]/u;
+
 /** A number written as text: `40000.00`, `-74.006`, `40,000`. */
 const NUMERIC_TEXT = /^[-+]?\d[\d,]*(?:\.\d+)?$/;
 
@@ -627,9 +633,31 @@ export function isSecretFieldName(name: string): boolean {
 	return owners.has(segments[segments.length - 2] ?? '');
 }
 
+/** A record's number (`employee_number`, `invoice_no`) is an identifier too. */
+const RECORD_NUMBER_SEGMENTS = new Set(['number', 'num', 'no']);
+/** Owners whose number is a position, not a record: `page_number`, `week_number`. */
+const POSITION_OWNERS = new Set([
+	'page',
+	'line',
+	'row',
+	'step',
+	'sequence',
+	'version',
+	'week',
+	'month',
+	'year',
+	'day',
+]);
+
 function isIdentifierFieldName(name: string): boolean {
 	const segments = nameSegments(name);
-	return IDENTIFIER_SEGMENTS.has(segments[segments.length - 1] ?? '');
+	const last = segments[segments.length - 1] ?? '';
+	if (IDENTIFIER_SEGMENTS.has(last)) return true;
+	return (
+		RECORD_NUMBER_SEGMENTS.has(last) &&
+		segments.length > 1 &&
+		!POSITION_OWNERS.has(segments[segments.length - 2] ?? '')
+	);
 }
 
 /** Deel's own domains: its support address in a reason stays readable (Y49). */
@@ -671,7 +699,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 			// caller data than the number itself (Y98).
 			if (!secret && NUMERIC_TEXT.test(value)) return;
 			if (
-				value.length > 0 &&
+				WORD_CHARACTER.test(value) &&
 				(secret || value.length >= SHORT_TEXT_BELOW) &&
 				!found.has(value)
 			) {
@@ -683,7 +711,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 				for (const item of value.split(',')) {
 					const part = item.trim();
 					if (
-						part.length > 0 &&
+						WORD_CHARACTER.test(part) &&
 						(secret || part.length >= SHORT_TEXT_BELOW) &&
 						!found.has(part)
 					) {
@@ -732,6 +760,14 @@ function sentStrings(request: ApiError['request']): SentString[] {
 	visit(request.body, 0, false, true);
 	visit(request.query, 0, false);
 	visit(request.path, 0, true);
+	// A header the call set can carry a secret (`x-one-time-secret`); version,
+	// beta and idempotency headers are no secret and stay readable.
+	const headers = request.headers;
+	if (headers && typeof headers === 'object') {
+		for (const [name, value] of Object.entries(headers)) {
+			if (isSecretFieldName(name)) visit(value, 0, true);
+		}
+	}
 	return [...found]
 		.map(([text, wholeWord]) => ({ text, wholeWord }))
 		.sort((a, b) => b.text.length - a.text.length);
@@ -772,10 +808,16 @@ const UNSENT: readonly (readonly [RegExp, string])[] = [
  * Where the vendor's own support addresses and domains sit in a text (Y97):
  * `support@<domain>`, `<domain>` and its subdomains (`help.<domain>`).
  */
-function supportSpans(text: string): { start: number; end: number }[] {
+function supportSpans(
+	text: string,
+	sentTexts: ReadonlySet<string>,
+): { start: number; end: number }[] {
 	const spans: { start: number; end: number }[] = [];
 	for (const match of text.matchAll(EMAIL)) {
-		if (!isSupportAddress(match[0])) continue;
+		// An address the call sent is caller data, even on the vendor's domain.
+		if (!isSupportAddress(match[0]) || sentTexts.has(match[0].toLowerCase())) {
+			continue;
+		}
 		const at = match.index ?? 0;
 		spans.push({ start: at, end: at + match[0].length });
 	}
@@ -799,10 +841,26 @@ function supportSpans(text: string): { start: number; end: number }[] {
  * full, and an email that holds a sent value still goes whole.
  */
 function scrubText(text: string, sent: SentString[]): string {
+	// What the call sent, but the vendor's support inbox (`support@<domain>`):
+	// that address is the vendor's, no person's, so it stays (Y97).
+	const sentTexts = new Set(
+		sent
+			.map((item) => item.text.toLowerCase())
+			.filter(
+				(text) =>
+					!DEEL_SUPPORT_DOMAINS.some((own) => text === `support@${own}`),
+			),
+	);
 	const marks: { start: number; end: number; label: string }[] = [];
 	for (const [pattern, label] of UNSENT) {
 		for (const match of text.matchAll(pattern)) {
-			if (pattern === EMAIL && isSupportAddress(match[0])) continue;
+			if (
+				pattern === EMAIL &&
+				isSupportAddress(match[0]) &&
+				!sentTexts.has(match[0].toLowerCase())
+			) {
+				continue;
+			}
 			const at = match.index ?? 0;
 			marks.push({
 				start: at + (match[1]?.length ?? 0),
@@ -814,12 +872,14 @@ function scrubText(text: string, sent: SentString[]): string {
 	// The vendor's support address and domain stay even when the call sent the
 	// same text: a sent value wholly inside one is not marked (Y97). A longer
 	// sent value that holds the address is still marked in full.
-	const own = supportSpans(text);
+	const own = supportSpans(text, sentTexts);
 	const inOwn = (start: number, end: number) =>
 		own.some((span) => start >= span.start && end <= span.end);
 	for (const item of sent) {
-		// An empty string matches at every index and never advances (Y91).
-		if (!item.text) continue;
+		// An empty string matches at every index and never advances (Y91); a
+		// value with no letter or digit (` `, `-`, `,`) matches all over the
+		// reason (Y106).
+		if (!WORD_CHARACTER.test(item.text)) continue;
 		if (item.wholeWord) {
 			const pattern = new RegExp(
 				`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,

@@ -66,21 +66,20 @@ const BANK_FIELDS: ReadonlySet<string> = new Set([
  * words; Y84, Y100); a benefit's `attachments[].url` is "a short-lived
  * pre-signed link" (eorHiring.downloadBenefitAttachment returns the file).
  */
-const DROPPED_UNDER: Readonly<Record<string, ReadonlySet<string>>> = {
-	collection_survey: new Set(['link']),
-	attachments: new Set(['url']),
-};
+const DROPPED_UNDER: ReadonlyMap<string, ReadonlySet<string>> = new Map([
+	['collection_survey', new Set(['link'])],
+	['attachments', new Set(['url'])],
+]);
 
 /**
  * File links an operation's answer names plainly, dropped under their parent
  * key: an ATS attachment's `url` (a CV or offer letter; atsAttachments.download
  * returns the file).
  */
-export const DEEL_FILE_LINK_FIELDS: Readonly<
-	Record<string, Readonly<Record<string, ReadonlySet<string>>>>
-> = {
-	'atsAttachments.list': { data: new Set(['url']) },
-};
+export const DEEL_FILE_LINK_FIELDS: ReadonlyMap<
+	string,
+	ReadonlyMap<string, ReadonlySet<string>>
+> = new Map([['atsAttachments.list', new Map([['data', new Set(['url'])]])]]);
 
 /**
  * `additional_details` on a person is a list of "Country-scoped additional
@@ -125,7 +124,7 @@ export type SensitiveOptions = {
 	/** Keep signed links (the signer-session link of an onboarding step). */
 	keepLinks?: boolean;
 	/** Plain-named file links of this answer, by parent key. */
-	fileLinks?: Readonly<Record<string, ReadonlySet<string>>>;
+	fileLinks?: ReadonlyMap<string, ReadonlySet<string>>;
 };
 
 /**
@@ -164,9 +163,10 @@ export function withoutSensitive(
 	if (typeof value !== 'object' || value === null) return value;
 	// `unknown` because each field keeps its own parsed type.
 	const out: Record<string, unknown> = {};
-	const under = parent === undefined ? undefined : DROPPED_UNDER[parent];
+	// Maps, so a key such as `constructor` names no inherited value.
+	const under = parent === undefined ? undefined : DROPPED_UNDER.get(parent);
 	const linksUnder =
-		parent === undefined ? undefined : options.fileLinks?.[parent];
+		parent === undefined ? undefined : options.fileLinks?.get(parent);
 	for (const [key, item] of Object.entries(value)) {
 		if (
 			DEEL_DROPPED_FIELDS.has(key) &&
@@ -197,7 +197,7 @@ function jsonInside(text: string): unknown {
 
 /** What `withoutSensitive` keeps for an operation's answer. */
 export function sensitiveOptionsFor(id: string): SensitiveOptions {
-	const fileLinks = DEEL_FILE_LINK_FIELDS[id];
+	const fileLinks = DEEL_FILE_LINK_FIELDS.get(id);
 	return {
 		keepBank: DEEL_COLLECTION_ACCOUNT_OPERATIONS.has(id),
 		keepLinks: DEEL_LINK_OPERATIONS.has(id),

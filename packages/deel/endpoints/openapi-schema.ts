@@ -1,5 +1,6 @@
 import { FileInputSchema, FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
+import { DEEL_POLLED_DOWNLOADS } from '../transfers';
 import type { DeelOpenApiSchema, DeelOperationDefinition } from './manifest';
 import { deelDefinitions, deelOperations } from './manifest';
 
@@ -617,7 +618,20 @@ function buildOutputSchema(
 	bodyOnly = false,
 ): z.ZodType {
 	if (operation.response === 'empty') return DeelEmptyResponseSchema;
-	if (operation.response === 'file') return FileOutputSchema;
+	if (operation.response === 'file') {
+		// A polled download answers the task to poll with until Deel has made
+		// the file (transfers.ts pendingFileOf).
+		return DEEL_POLLED_DOWNLOADS.has(operation.id)
+			? z.union([
+					FileOutputSchema,
+					z.object({
+						is_processing: z.literal(true),
+						task_id: z.string(),
+						note: z.string(),
+					}),
+				])
+			: FileOutputSchema;
+	}
 	// The top-level response stays non-null: a null or empty body is malformed,
 	// unless the spec documents a bodiless 2xx for the route (`emptyOk`).
 	const schema = schemaFromOpenApi(

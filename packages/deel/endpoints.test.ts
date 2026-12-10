@@ -352,9 +352,15 @@ describe('a landed write (Y90)', () => {
 			expect(result).toMatchObject({
 				landed: true,
 				status: '2xx',
-				answer: body ?? null,
+				// Text can't be checked for secrets, so Deel's answer leaves it out (Y110).
+				answer: typeof body === 'string' ? null : (body ?? null),
 			});
 			expect(noteOf(result)).toMatch(why);
+			if (typeof body === 'string') {
+				expect(noteOf(result)).toMatch(
+					/left out because it can't be checked for secrets/,
+				);
+			}
 			expect(noteOf(result)).toMatch(/Don't send it again/);
 		},
 	);
@@ -371,4 +377,57 @@ describe('a landed write (Y90)', () => {
 			/did not match its documented schema/,
 		);
 	});
+});
+
+describe('an empty 2xx answer (Y105)', () => {
+	const read = deelOperations.find(
+		(o) =>
+			!o.emptyOk &&
+			o.method === 'GET' &&
+			o.response === 'json' &&
+			resolveSchema(o.output).type === 'object',
+	);
+	const write = deelOperations.find(
+		(o) =>
+			!o.emptyOk &&
+			isWrite(o.id) &&
+			o.method !== 'GET' &&
+			o.response === 'json' &&
+			!o.id.startsWith('webhook') &&
+			resolveSchema(o.output).type === 'object',
+	);
+
+	it.each([204, 200])(
+		'returns ok on a read answered %i with no body',
+		async (status) => {
+			assert.ok(read);
+			reply(status, undefined);
+			const result = await endpointFor(read.id)(
+				ctx(),
+				docs.apiExamples[read.id]?.args ?? {},
+			);
+			expect(result).toEqual({
+				ok: true,
+				status: '2xx',
+				note: `Deel answered ${read.id} with a 2xx and no body.`,
+			});
+		},
+	);
+
+	it.each([204, 200])(
+		'returns the landed answer on a write answered %i with no body',
+		async (status) => {
+			assert.ok(write);
+			reply(status, undefined);
+			const result = await endpointFor(write.id)(
+				ctx(),
+				docs.apiExamples[write.id]?.args ?? {},
+			);
+			expect(result).toMatchObject({
+				landed: true,
+				status: '2xx',
+				answer: null,
+			});
+		},
+	);
 });

@@ -135,8 +135,17 @@ function eventTypeOf(request: BodySource): string | undefined {
 }
 
 /**
+ * Core's messages when a tenant has stored nothing yet: no account key (the
+ * default tenant set up from options) or an account without its key.
+ */
+const NOTHING_STORED =
+	/^(No DEK found for account|Account not found for tenant)/;
+
+/**
  * The organization this tenant connected (the account's `organization_id`),
- * or undefined when none is stored.
+ * or undefined when none is stored. Any other failure to read it is thrown
+ * (Y96): the delivery is then answered 503 for Deel to retry, never taken as
+ * "no organization stored", which would accept any organization's event.
  */
 async function storedOrganization(
 	ctx: DeelContext,
@@ -144,14 +153,18 @@ async function storedOrganization(
 	const keys = ctx.keys as
 		| { get_organization_id?: () => Promise<string | null | undefined> }
 		| undefined;
+	let organization: string | null | undefined;
 	try {
-		const organization = await keys?.get_organization_id?.();
-		return typeof organization === 'string' && organization.length > 0
-			? organization
-			: undefined;
-	} catch {
-		return undefined;
+		organization = await keys?.get_organization_id?.();
+	} catch (error) {
+		if (error instanceof Error && NOTHING_STORED.test(error.message)) {
+			return undefined;
+		}
+		throw error;
 	}
+	return typeof organization === 'string' && organization.length > 0
+		? organization
+		: undefined;
 }
 
 const event: CorsairWebhook<DeelContext, unknown, DeelWebhookEvent> = {
@@ -176,7 +189,19 @@ const event: CorsairWebhook<DeelContext, unknown, DeelWebhookEvent> = {
 		// A caller that names a tenant gets that tenant's handler: an event for
 		// another organization is refused even when its signature checks out
 		// (one signing key used by subscriptions of two organizations).
-		const organization = await storedOrganization(ctx);
+		let organization: string | undefined;
+		try {
+			organization = await storedOrganization(ctx);
+		} catch {
+			// Deel retries a non-2xx delivery (1 minute, then doubling, for
+			// about a day), so a failed read loses no event.
+			return {
+				success: false,
+				statusCode: 503,
+				error:
+					"The tenant's stored Deel organization could not be read; the event was not taken, so Deel can send it again",
+			};
+		}
 		const named = parsed.data.data.meta.organization_id;
 		if (organization !== undefined && named !== organization) {
 			return {

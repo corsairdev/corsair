@@ -35195,6 +35195,8 @@ export type DeelOperationInputs = {
 	'intents.inviteEorHireWorker': {
 		/** Public id of the EOR contract (the client contract returned by POST /rest/eor) */
 		contract_id: string;
+		/** Unique key for this write, up to 64 characters, kept for 24 hours. Repeating a successful request with the same key returns the first response instead of writing again; a failed request is not kept and can be retried with the same key. A request whose key is still in progress, or was used for a… */
+		idempotency_key?: string;
 		data: DeelIntentsEorHiresContractIdActionsInviteWorkerPostRequestBodyContentApplicationJsonSchemaDataInput;
 	};
 	'intents.list': {
@@ -35219,6 +35221,8 @@ export type DeelOperationInputs = {
 	'intents.signEorHireQuote': {
 		/** Public id of the EOR contract (the client contract returned by POST /rest/eor) */
 		contract_id: string;
+		/** Unique key for this write, up to 64 characters, kept for 24 hours. Repeating a successful request with the same key returns the first response instead of writing again; a failed request is not kept and can be retried with the same key. A request whose key is still in progress, or was used for a… */
+		idempotency_key?: string;
 		data: DeelIntentsEorHiresContractIdActionsSignQuotePostRequestBodyContentApplicationJsonSchemaDataInput;
 	};
 	'invoiceAdjustments.create': {
@@ -35727,6 +35731,8 @@ export type DeelOperationInputs = {
 		currency: string;
 	};
 	'payrollGroups.create': {
+		/** Unique key for this write, up to 64 characters, kept for 24 hours. Repeating a successful request with the same key returns the first response instead of writing again; a failed request is not kept and can be retried with the same key. A request whose key is still in progress, or was used for a… */
+		idempotency_key?: string;
 		/** The payroll group to create. */
 		data: DeelPayrollGroupsPostRequestBodyContentApplicationJsonSchemaDataInput;
 	};
@@ -36822,7 +36828,15 @@ export type DeelOperationOutputs = {
 	'eorContracts.getDocument': FileOutput;
 	'eorContracts.listBenefits': DeelEorBenefitsGetEORBenefitsByContractIdResponse200;
 	'eorContracts.listDocuments': DeelEorContractDocumentsGetEORContractDocumentsResponse200;
-	'eorContracts.previewEmployeeAgreement': FileOutput;
+	'eorContracts.previewEmployeeAgreement':
+		| FileOutput
+		| {
+				/** Deel is still making the file. */
+				is_processing: true;
+				/** Pass it as `task_id` on the next call. */
+				task_id: string;
+				note: string;
+		  };
 	'eorContracts.rejectQuote': DeelEORPatchEorContractsByContractIdRejectV20260910Response200;
 	'eorContracts.signDocument': DeelEorHiringSignContractDocumentResponse200;
 	'eorContracts.update': DeelEorContractUpdateEORContractResponse200;
@@ -36995,7 +37009,7 @@ export type DeelOperationOutputs = {
 	'payrollMigrationImports.get': DeelGlobalPayrollGetGpLegalEntitiesByLegalEntityIdPayrollMigrationImportsByImportIdV20260915Response200;
 	'payrollMigrationImports.list': DeelGlobalPayrollGetGpLegalEntitiesByLegalEntityIdPayrollMigrationImportsV20260915Response200;
 	'payrollMigrationImports.submit': DeelGlobalPayrollPostGpLegalEntitiesByLegalEntityIdPayrollMigrationImportsByImportIdSubmitV20260914Response200;
-	'payrollReports.downloadGrossToNet': Record<string, DeelJsonValue>;
+	'payrollReports.downloadGrossToNet': FileOutput;
 	'payrollReports.getCycleGrossToNet': DeelReportsGetReportsPayrollCyclesByCycleIdGrossToNetV20260101Response200;
 	'payrollReports.getCycleTotals': DeelReportsGetReportsPayrollCyclesByCycleIdTotalsV20261201Response200;
 	'payrollReports.getGrossToNet': DeelReportsGetGPReportGrossToNetResponse200;

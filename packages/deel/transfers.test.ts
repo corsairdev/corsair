@@ -257,7 +257,7 @@ describe('signed upload forms (Y32)', () => {
 		});
 	});
 
-	it('says nothing was stored when the form refuses the file, without the form in the error', async () => {
+	it('names the timesheet left without its file when the form refuses it, without the form in the error', async () => {
 		respond(
 			[
 				201,
@@ -288,7 +288,7 @@ describe('signed upload forms (Y32)', () => {
 			}),
 		);
 		expect(error.message).toBe(
-			'Deel timeTrackingTimesheets.upload: the upload form answered 403; nothing was stored, call timeTrackingTimesheets.upload again',
+			'Deel timeTrackingTimesheets.upload: the upload form answered 403. Deel made timesheet ts_2d81f0, which stays without its file (Deel can mark it UPLOAD_FAILED): read it with timeTrackingTimesheets.get before calling timeTrackingTimesheets.upload again, which makes another timesheet',
 		);
 		expect(JSON.stringify(error)).not.toContain('Policy');
 	});

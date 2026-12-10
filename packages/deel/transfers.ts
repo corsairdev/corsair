@@ -315,6 +315,47 @@ export function downloadLinkOf(id: string, answer: unknown): string {
 	return httpsUrl(id, fieldOf(data, 'url'), 'a file link');
 }
 
+/**
+ * Download ops Deel prepares on request: the first call starts the file and
+ * answers a `task_id`; a call with that `task_id` polls it.
+ */
+export const DEEL_POLLED_DOWNLOADS: ReadonlySet<string> = new Set([
+	'eorContracts.previewEmployeeAgreement',
+]);
+
+/** A polled download Deel is still preparing. */
+export type DeelPendingFile = {
+	is_processing: true;
+	task_id: string;
+	note: string;
+};
+
+/**
+ * A polled download's answer while Deel prepares the file: the task to pass
+ * back on the next call (a call without it starts a new file). Undefined once
+ * the link is there, and for every other op.
+ */
+// `unknown` because the answer is parsed Deel JSON.
+export function pendingFileOf(
+	id: string,
+	answer: unknown,
+): DeelPendingFile | undefined {
+	if (!DEEL_POLLED_DOWNLOADS.has(id)) return undefined;
+	const data = fieldOf(answer, 'data');
+	if (fieldOf(data, 'is_processing') !== true) return undefined;
+	const task = fieldOf(data, 'task_id');
+	if (typeof task !== 'string' || task.length === 0) {
+		throw new Error(
+			`Deel ${id}: Deel is preparing the file but answered without a task_id; call ${id} again`,
+		);
+	}
+	return {
+		is_processing: true,
+		task_id: task,
+		note: `Deel is preparing the file: call ${id} again with task_id "${task}" in a minute. A call without it starts a new file.`,
+	};
+}
+
 /** Error names fetch uses for a timeout (AbortSignal.timeout) and an abort. */
 const TIMED_OUT: ReadonlySet<string> = new Set(['TimeoutError', 'AbortError']);
 
@@ -355,13 +396,58 @@ export async function readSignedFile(
 			`Deel ${id}: the file is larger than the plugin reads (100 MB)`,
 		);
 	}
-	const bytes = new Uint8Array(await response.arrayBuffer());
-	if (bytes.byteLength > DEEL_DOWNLOAD_MAX_BYTES) {
+	return {
+		bytes: await readCapped(id, response),
+		contentType: response.headers.get('content-type'),
+	};
+}
+
+/** The cap was crossed while reading (kept apart from transport failures). */
+class TooLarge extends Error {}
+
+/**
+ * The body, read chunk by chunk: past the cap the read stops and the rest is
+ * never fetched, whether or not a length was declared. A body that breaks off
+ * (a reset connection, the timeout) says which op and what to do (Y55).
+ */
+async function readCapped(id: string, response: Response): Promise<Uint8Array> {
+	const reader = response.body?.getReader();
+	if (!reader) return new Uint8Array(0);
+	const chunks: Uint8Array[] = [];
+	let total = 0;
+	try {
+		for (;;) {
+			const { done, value } = await reader.read();
+			if (done) break;
+			total += value.byteLength;
+			if (total > DEEL_DOWNLOAD_MAX_BYTES) {
+				await reader.cancel().catch(() => undefined);
+				throw new TooLarge();
+			}
+			chunks.push(value);
+		}
+	} catch (error) {
+		if (error instanceof TooLarge) {
+			throw new Error(
+				`Deel ${id}: the file is larger than the plugin reads (100 MB)`,
+			);
+		}
+		if (error instanceof Error && TIMED_OUT.has(error.name)) {
+			throw new Error(
+				`Deel ${id}: the file link did not finish within ${DEEL_TRANSFER_TIMEOUT_MS / 1000} seconds; call ${id} again`,
+			);
+		}
 		throw new Error(
-			`Deel ${id}: the file is larger than the plugin reads (100 MB)`,
+			`Deel ${id}: the file link broke off while sending the file (network error); call ${id} again`,
 		);
 	}
-	return { bytes, contentType: response.headers.get('content-type') };
+	const bytes = new Uint8Array(total);
+	let at = 0;
+	for (const chunk of chunks) {
+		bytes.set(chunk, at);
+		at += chunk.byteLength;
+	}
+	return bytes;
 }
 
 /**
@@ -374,7 +460,7 @@ export async function readSignedFile(
 export function uploadFormOf(
 	id: string,
 	answer: unknown,
-): { url: string; fields: Record<string, string> } {
+): { url: string; fields: Record<string, string>; made: string } {
 	const data = fieldOf(answer, 'data');
 	const parts = fieldOf(data, 'upload_parts');
 	let url: unknown;
@@ -397,7 +483,43 @@ export function uploadFormOf(
 			if (value !== undefined && value !== null) form[key] = String(value);
 		}
 	}
-	return { url: httpsUrl(id, url, 'an upload form'), fields: form };
+	const handle = uploadHandleOf(id, data);
+	return {
+		url: httpsUrl(id, url, 'an upload form'),
+		fields: form,
+		...handle,
+	};
+}
+
+/**
+ * What the register call made, checked before the file is sent: a file
+ * handle (`file_id` and `one_time_secret`) or a timesheet record (`id`).
+ * Without it an upload that works leaves nothing the caller can use.
+ */
+// `unknown` because the data is parsed Deel JSON.
+function uploadHandleOf(id: string, data: unknown): { made: string } {
+	const text = (name: string) => {
+		const value = fieldOf(data, name);
+		return typeof value === 'string' && value.length > 0 ? value : undefined;
+	};
+	if (id === 'files.upload') {
+		const file = text('file_id');
+		if (!file || !text('one_time_secret')) {
+			throw new Error(
+				`Deel ${id} answered without a file handle (file_id and one_time_secret); nothing was uploaded`,
+			);
+		}
+		return { made: `Deel registered file ${file}, which holds no file` };
+	}
+	const timesheet = text('id');
+	if (!timesheet) {
+		throw new Error(
+			`Deel ${id} answered without a timesheet id; nothing was uploaded`,
+		);
+	}
+	return {
+		made: `Deel made timesheet ${timesheet}, which stays without its file (Deel can mark it UPLOAD_FAILED): read it with timeTrackingTimesheets.get before calling ${id} again, which makes another timesheet`,
+	};
 }
 
 /**
@@ -407,21 +529,34 @@ export function uploadFormOf(
  */
 export async function sendToUploadForm(
 	id: string,
-	form: { url: string; fields: Record<string, string> },
+	form: { url: string; fields: Record<string, string>; made: string },
 	file: ResolvedFile,
 ): Promise<void> {
 	const body = new FormData();
 	for (const [key, value] of Object.entries(form.fields))
 		body.append(key, value);
 	body.append('file', file.file, file.filename);
-	const response = await fetch(form.url, {
-		method: 'POST',
-		body,
-		signal: AbortSignal.timeout(DEEL_TRANSFER_TIMEOUT_MS),
-	});
+	const after =
+		id === 'files.upload'
+			? `${form.made}: call ${id} again for a new handle`
+			: form.made;
+	let response: Response;
+	try {
+		response = await fetch(form.url, {
+			method: 'POST',
+			body,
+			signal: AbortSignal.timeout(DEEL_TRANSFER_TIMEOUT_MS),
+		});
+	} catch (error) {
+		throw new Error(
+			error instanceof Error && TIMED_OUT.has(error.name)
+				? `Deel ${id}: the upload form did not answer within ${DEEL_TRANSFER_TIMEOUT_MS / 1000} seconds. ${after}`
+				: `Deel ${id}: the upload form could not be reached (network error). ${after}`,
+		);
+	}
 	if (!response.ok) {
 		throw new Error(
-			`Deel ${id}: the upload form answered ${response.status}; nothing was stored, call ${id} again`,
+			`Deel ${id}: the upload form answered ${response.status}. ${after}`,
 		);
 	}
 }
