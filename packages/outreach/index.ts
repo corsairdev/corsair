@@ -47,6 +47,15 @@ export type OutreachPluginOptions = {
 	 * `secret`, and deliveries are checked against it.
 	 */
 	webhookSecret?: string;
+	/**
+	 * More scopes for the sign-in, added to the plugin's own list: each custom object has its own
+	 * scope, and Outreach puts on a token only the scopes the authorization asked for. Copy each
+	 * custom object's scope as the app's API access tab lists it; without it `customObjects.*`,
+	 * `batches.deleteCustomObjects`, `batches.modifyCustomObjects` and
+	 * `imports.upsertCustomObjects` are refused for that object. People who signed in before a
+	 * scope was added sign in again to get it.
+	 */
+	extraScopes?: readonly string[];
 	hooks?: InternalOutreachPlugin['hooks'];
 	webhookHooks?: InternalOutreachPlugin['webhookHooks'];
 	errorHandlers?: CorsairErrorHandler;
@@ -132,7 +141,10 @@ export function outreach<const T extends OutreachPluginOptions>(
 			providerName: 'Outreach',
 			authUrl: OUTREACH_OAUTH_AUTH_URL,
 			tokenUrl: OUTREACH_OAUTH_TOKEN_URL,
-			scopes: [...OUTREACH_OAUTH_SCOPES],
+			// Custom objects each have their own scope, which only the integration knows.
+			scopes: [
+				...new Set([...OUTREACH_OAUTH_SCOPES, ...(options.extraScopes ?? [])]),
+			],
 			// client_id and client_secret go in the form body (developers.outreach.io/api/oauth).
 			tokenAuthMethod: 'body',
 			// Outreach only redirects to the URIs listed on the app's API access tab.

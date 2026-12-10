@@ -293,16 +293,53 @@ describe('Outreach API v2, literal docs examples', () => {
 			);
 		}
 		expect(sent).toHaveLength(0);
-		// Leaving the filter out still means every record, as Outreach documents.
+	});
+
+	it('refuses a bulk action with neither a filter nor ids unless allRecords is true (Y92)', async () => {
+		respond([200, { data: { type: 'batch', id: 1 } }]);
+		// Outreach: "In the absence of any filter the action would trigger on ALL the records".
+		await expect(
+			createOutreachOperation('batches.modifyAccounts')(context(), {
+				attributes: { custom1: 'edit from bulk' },
+			}),
+		).rejects.toThrow(
+			'outreach batches.modifyAccounts refused: without actionParams.filter or attributes.ids the action runs on ALL records it applies to. Name the records, or pass allRecords: true to act on all of them.',
+		);
+		expect(sent).toHaveLength(0);
 		await createOutreachOperation('batches.modifyAccounts')(context(), {
 			attributes: { custom1: 'edit from bulk' },
+			allRecords: true,
 		});
 		expect(sent).toHaveLength(1);
-		expect(
-			[...(sent[0]?.url.searchParams.keys() ?? [])].some((key) =>
-				key.startsWith('actionParams[filter]'),
-			),
-		).toBe(false);
+		const keys = [...(sent[0]?.url.searchParams.keys() ?? [])];
+		// The flag is the plugin's own; Outreach never sees it.
+		expect(keys.some((key) => key.startsWith('actionParams[filter]'))).toBe(
+			false,
+		);
+		expect(keys).not.toContain('allRecords');
+	});
+
+	it('acts on the ids named in attributes.ids without a filter (Y92)', async () => {
+		respond([200, { data: { type: 'batch', id: 1 } }]);
+		await createOutreachOperation('batches.deleteProspects')(context(), {
+			attributes: { ids: [1, 2] },
+		});
+		expect(sent).toHaveLength(1);
+	});
+
+	it('refuses a bulk filter key the list filter does not have (Y92)', async () => {
+		respond([200, { data: { type: 'batch', id: 1 } }]);
+		// Outreach ignores a filter name it doesn't know, so `ownr` would match every account.
+		await expect(
+			createOutreachOperation('batches.modifyAccounts')(context(), {
+				// @ts-expect-error: the input type refuses the misspelled key too.
+				actionParams: { filter: { ownr: { id: 7 } } },
+				attributes: { custom1: 'edit from bulk' },
+			}),
+		).rejects.toThrow(
+			'Invalid input for outreach batches.modifyAccounts: actionParams.filter: 1 unknown field',
+		);
+		expect(sent).toHaveLength(0);
 	});
 
 	it('confirms a pending batch with actionParams[confirmedCount]', async () => {
@@ -330,7 +367,7 @@ describe('Outreach API v2, literal docs examples', () => {
 						cleanupToken: 'eyJh.cleanup.token',
 						resource: 'task',
 						secret: WEBHOOK_SECRET,
-						url: 'https://hooks.corsair.dev/outreach?tenantId=acme',
+						url: 'https://foo.bar/outreach?tenantId=acme',
 					},
 				},
 			},
@@ -341,7 +378,7 @@ describe('Outreach API v2, literal docs examples', () => {
 				attributes: {
 					action: 'completed',
 					resource: 'task',
-					url: 'https://hooks.corsair.dev/outreach?tenantId=acme',
+					url: 'https://foo.bar/outreach?tenantId=acme',
 				},
 			},
 		);
@@ -351,7 +388,7 @@ describe('Outreach API v2, literal docs examples', () => {
 				attributes: {
 					action: 'completed',
 					resource: 'task',
-					url: 'https://hooks.corsair.dev/outreach?tenantId=acme',
+					url: 'https://foo.bar/outreach?tenantId=acme',
 					secret: WEBHOOK_SECRET,
 				},
 			},
@@ -363,7 +400,7 @@ describe('Outreach API v2, literal docs examples', () => {
 				attributes: {
 					action: 'completed',
 					active: true,
-					url: 'https://hooks.corsair.dev/[REDACTED]',
+					url: 'https://foo.bar/[REDACTED]',
 				},
 			},
 		});
@@ -443,7 +480,7 @@ describe('Outreach API v2, literal docs examples', () => {
 		await expect(
 			createOutreachOperation('webhooks.create')(
 				context({ tenantId: 'acme', webhookSecret: null }),
-				{ attributes: { url: 'https://hooks.corsair.dev/outreach' } },
+				{ attributes: { url: 'https://foo.bar/outreach' } },
 			),
 		).rejects.toThrow('No Outreach webhook secret is set');
 		expect(sent).toHaveLength(0);
@@ -474,7 +511,7 @@ describe('Outreach API v2, literal docs examples', () => {
 				context({ tenantId: 'acme', webhookSecret: null }),
 				{
 					id: 1,
-					attributes: { active: false, url: 'https://hooks.corsair.dev/other' },
+					attributes: { active: false, url: 'https://foo.bar/other' },
 				},
 			),
 		).rejects.toThrow('No Outreach webhook secret is set');

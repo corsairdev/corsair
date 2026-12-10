@@ -191,7 +191,7 @@ describe('scrubbing (X64, Y11)', () => {
 						data: {
 							type: 'webhook',
 							attributes: {
-								url: 'https://hooks.corsair.dev/outreach',
+								url: 'https://foo.bar/outreach',
 								secret: 'payloadVersion',
 							},
 						},

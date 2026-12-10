@@ -690,6 +690,12 @@ function isIdentifierKey(key: string): boolean {
 const SCRUB_FROM_LENGTH = 3;
 
 /**
+ * A sent value worth looking for in a reason: one with a letter or digit. A space, `-`, `,` or
+ * `""` occurs all over any message, so scrubbing it would garble the reason (BATCH-Y Y106).
+ */
+const HAS_WORD = /[\p{L}\p{N}]/u;
+
+/**
  * Maps whose keys are a team's own labels (`custom_fields: {"Footprint": ""}`): a label is never
  * read as a field name, so "Password hint" or "Footprint" doesn't make its value a credential.
  */
@@ -707,7 +713,7 @@ const VENDOR_DOMAINS: readonly string[] = ['outreach.io'];
  * at those domains is still an email and goes.
  */
 const VENDOR_ADDRESS = new RegExp(
-	`(?<![@A-Za-z0-9._%+-])(?:(?:support|help|api|developers?|dev|noreply|no-reply|privacy|security|billing|team|hello|info|success|contact)@)?(?:[A-Za-z0-9-]+\\.)*(?:${VENDOR_DOMAINS.map(escapeRegExp).join('|')})(?![A-Za-z0-9-])`,
+	`(?<![@A-Za-z0-9._%+-])(?:(?:support|help|api|developers?|dev|noreply|no-reply|privacy|security|billing|team|hello|info|success|contact)@)?(?:[A-Za-z0-9-]+\\.)*(?:${VENDOR_DOMAINS.map(escapeRegExp).join('|')})(?![A-Za-z0-9-]|\\.[A-Za-z0-9-])`,
 	'gi',
 );
 
@@ -735,7 +741,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		if (depth > 64 || value === undefined || value === null) return;
 		if (typeof value === 'string') {
 			const kept = value.length < SCRUB_FROM_LENGTH && !secret && !identifier;
-			if (value.length >= 1 && !kept && !found.has(value)) {
+			if (HAS_WORD.test(value) && !kept && !found.has(value)) {
 				found.set(value, value.length < WHOLE_WORD_BELOW);
 			}
 			return;
@@ -816,8 +822,30 @@ function scrubText(text: string, sent: SentString[]): string {
 		start: match.index ?? 0,
 		end: (match.index ?? 0) + match[0].length,
 	}));
-	const touchesVendor = (start: number, end: number) =>
-		vendor.some((span) => start < span.end && end > span.start);
+	// Y117: a mark keeps its parts outside those spans, so a sent value that holds the
+	// vendor's address still loses the rest ("Private Client support@…").
+	const outsideVendor = (mark: {
+		start: number;
+		end: number;
+		label: string;
+	}) => {
+		const parts: (typeof mark)[] = [];
+		let from = mark.start;
+		for (const span of vendor) {
+			if (span.end <= from || span.start >= mark.end) continue;
+			parts.push({ ...mark, start: from, end: span.start });
+			from = span.end;
+		}
+		parts.push({ ...mark, start: from, end: mark.end });
+		return parts
+			.map((part) => {
+				const piece = text.slice(part.start, part.end);
+				const lead = piece.length - piece.trimStart().length;
+				const tail = piece.length - piece.trimEnd().length;
+				return { ...part, start: part.start + lead, end: part.end - tail };
+			})
+			.filter((part) => HAS_WORD.test(text.slice(part.start, part.end)));
+	};
 	const marks: { start: number; end: number; label: string }[] = [];
 	for (const [pattern, label] of UNSENT) {
 		for (const match of text.matchAll(pattern)) {
@@ -830,8 +858,9 @@ function scrubText(text: string, sent: SentString[]): string {
 		}
 	}
 	for (const item of sent) {
-		// An empty needle matches at every index and never moves on (BATCH-Y Y91).
-		if (!item.text) continue;
+		// An empty needle matches at every index and never moves on (BATCH-Y Y91); one with no
+		// letter or digit (" ", "-", ",") matches all over the reason and garbles it (Y106).
+		if (!HAS_WORD.test(item.text)) continue;
 		if (item.wholeWord) {
 			const pattern = new RegExp(
 				`(?<![A-Za-z0-9]|[0-9][.,])${escapeRegExp(item.text)}(?![A-Za-z0-9]|[.,][0-9])`,
@@ -853,7 +882,7 @@ function scrubText(text: string, sent: SentString[]): string {
 	}
 	// Earliest first, and the longest of those, so a run starts on its outermost mark.
 	const [first, ...rest] = marks
-		.filter((mark) => !touchesVendor(mark.start, mark.end))
+		.flatMap(outsideVendor)
 		.sort((a, b) => a.start - b.start || b.end - a.end);
 	if (!first) return text;
 	let result = '';
@@ -1188,7 +1217,7 @@ function credentialStrings(request: ApiError['request']): Set<string> {
 	) => {
 		if (depth > 64 || value === undefined || value === null) return;
 		if (typeof value === 'string') {
-			if (credential && value.length > 0) found.add(value);
+			if (credential && HAS_WORD.test(value)) found.add(value);
 			return;
 		}
 		if (Array.isArray(value)) {

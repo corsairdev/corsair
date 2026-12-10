@@ -965,9 +965,9 @@ export const outreachEndpointMeta = {
 			'Update a Call Purpose. A ready-made collection of call purposes that help categorize your call logs.',
 	},
 	'calls.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create a New Call. A log of an inbound or outbound call made with a prospect.',
+			"Create a New Call. A log of an inbound or outbound call made with a prospect. With `relationships.task.meta.complete: true` it completes the call task, and a `sequenceAction` (Advance, Finish, Finish - No Reply, Finish - Replied) moves or ends the prospect's sequence: completing a sequence task advances the sequence, which can send the next email.",
 	},
 	'calls.delete': {
 		riskLevel: 'destructive',
@@ -1662,9 +1662,9 @@ export const outreachEndpointMeta = {
 			'Enable the sequence step associated with it. Activating a sequence template makes it send in the sequences that use it.',
 	},
 	'sequenceTemplates.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create a New Sequence Template. An object used to track which templates are in use by which sequence steps.',
+			'Create a New Sequence Template. An object used to track which templates are in use by which sequence steps. Chooses a template the sequence step sends from now on.',
 	},
 	'sequenceTemplates.deactivate': {
 		riskLevel: 'write',
@@ -1686,9 +1686,9 @@ export const outreachEndpointMeta = {
 			'Get a Collection of Sequence Templates. An object used to track which templates are in use by which sequence steps.',
 	},
 	'sequenceTemplates.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update a Sequence Template. An object used to track which templates are in use by which sequence steps.',
+			'Update a Sequence Template. An object used to track which templates are in use by which sequence steps. Changes which template (or whether it is enabled) the sequence step sends from now on.',
 	},
 	'sequences.activate': {
 		riskLevel: 'destructive',
@@ -1753,9 +1753,9 @@ export const outreachEndpointMeta = {
 			'Get a Collection of Snippets. A piece of an email to be reused in multiple messages.',
 	},
 	'snippets.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update a Snippet. A piece of an email to be reused in multiple messages. Sending `tags` replaces the whole list.',
+			'Update a Snippet. A piece of an email to be reused in multiple messages. Sending `tags` replaces the whole list. Every later email that inserts the snippet carries the changed text.',
 	},
 	'stages.create': {
 		riskLevel: 'write',
@@ -1871,9 +1871,9 @@ export const outreachEndpointMeta = {
 			'Get a Collection of Tasks. An item that requires action to complete.',
 	},
 	'tasks.logMeetInPerson': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Marks the meet in-person task as complete with specified task disposition and purpose.',
+			'Marks the meet in-person task as complete with specified task disposition and purpose. Completes the in-person task; when it is a sequence step, the sequence advances, which can send the next email.',
 	},
 	'tasks.markComplete': {
 		riskLevel: 'destructive',
@@ -1947,9 +1947,9 @@ export const outreachEndpointMeta = {
 			'Get a Collection of Templates. A reusable template for building emails.',
 	},
 	'templates.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update a Template. A reusable template for building emails. Sending `tags` replaces the whole list.',
+			'Update a Template. A reusable template for building emails. Sending `tags` replaces the whole list. Every sequence step and user that sends this template sends the changed email from now on.',
 	},
 	'users.create': {
 		riskLevel: 'destructive',

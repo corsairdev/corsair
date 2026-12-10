@@ -62,7 +62,7 @@ pnpm add @corsair-dev/outreach
 | `callPurposes.get` | `outreach.api.callPurposes.get` | `read` | Get a Call Purpose by ID. A ready-made collection of call purposes that help categorize your call logs. |
 | `callPurposes.list` | `outreach.api.callPurposes.list` | `read` | Get a Collection of Call Purposes. A ready-made collection of call purposes that help categorize your call logs. |
 | `callPurposes.update` | `outreach.api.callPurposes.update` | `write` | Update a Call Purpose. A ready-made collection of call purposes that help categorize your call logs. |
-| `calls.create` | `outreach.api.calls.create` | `write` | Create a New Call. A log of an inbound or outbound call made with a prospect. |
+| `calls.create` | `outreach.api.calls.create` | `destructive` | Create a New Call. A log of an inbound or outbound call made with a prospect. With `relationships.task.meta.complete: true` it completes the call task, and a `sequenceAction` (Advance, Finish, Finish - No Reply, Finish - Replied) moves or ends the prospect's sequence: completing a sequence task advances the sequence, which can send the next email. |
 | `calls.delete` | `outreach.api.calls.delete` | `destructive` | Delete an Existing Call by ID. |
 | `calls.get` | `outreach.api.calls.get` | `read` | Get a Call by ID. A log of an inbound or outbound call made with a prospect. |
 | `calls.getRecordingLinks` | `outreach.api.calls.getRecordingLinks` | `destructive` | Get a call's recording and voicemail recording links (call audio); `calls.get` leaves them out. Answers links to the call audio that work for anyone holding them. |
@@ -214,17 +214,17 @@ pnpm add @corsair-dev/outreach
 | `sequenceSteps.list` | `outreach.api.sequenceSteps.list` | `read` | Get a Collection of Sequence Steps. A descriptor of a single step within an automated sequence. |
 | `sequenceSteps.update` | `outreach.api.sequenceSteps.update` | `destructive` | Update a Sequence Step. A descriptor of a single step within an automated sequence. Changing a step (its type, interval or order) changes which automated emails go out and when. |
 | `sequenceTemplates.activate` | `outreach.api.sequenceTemplates.activate` | `destructive` | Enable the sequence step associated with it. Activating a sequence template makes it send in the sequences that use it. |
-| `sequenceTemplates.create` | `outreach.api.sequenceTemplates.create` | `write` | Create a New Sequence Template. An object used to track which templates are in use by which sequence steps. |
+| `sequenceTemplates.create` | `outreach.api.sequenceTemplates.create` | `destructive` | Create a New Sequence Template. An object used to track which templates are in use by which sequence steps. Chooses a template the sequence step sends from now on. |
 | `sequenceTemplates.deactivate` | `outreach.api.sequenceTemplates.deactivate` | `write` | Disable the sequence step associated with it. |
 | `sequenceTemplates.delete` | `outreach.api.sequenceTemplates.delete` | `destructive` | Delete an Existing Sequence Template by ID. |
 | `sequenceTemplates.get` | `outreach.api.sequenceTemplates.get` | `read` | Get a Sequence Template by ID. An object used to track which templates are in use by which sequence steps. |
 | `sequenceTemplates.list` | `outreach.api.sequenceTemplates.list` | `read` | Get a Collection of Sequence Templates. An object used to track which templates are in use by which sequence steps. |
-| `sequenceTemplates.update` | `outreach.api.sequenceTemplates.update` | `write` | Update a Sequence Template. An object used to track which templates are in use by which sequence steps. |
+| `sequenceTemplates.update` | `outreach.api.sequenceTemplates.update` | `destructive` | Update a Sequence Template. An object used to track which templates are in use by which sequence steps. Changes which template (or whether it is enabled) the sequence step sends from now on. |
 | `snippets.create` | `outreach.api.snippets.create` | `write` | Create a New Snippet. A piece of an email to be reused in multiple messages. |
 | `snippets.delete` | `outreach.api.snippets.delete` | `destructive` | Delete an Existing Snippet by ID. |
 | `snippets.get` | `outreach.api.snippets.get` | `read` | Get a Snippet by ID. A piece of an email to be reused in multiple messages. |
 | `snippets.list` | `outreach.api.snippets.list` | `read` | Get a Collection of Snippets. A piece of an email to be reused in multiple messages. |
-| `snippets.update` | `outreach.api.snippets.update` | `write` | Update a Snippet. A piece of an email to be reused in multiple messages. Sending `tags` replaces the whole list. |
+| `snippets.update` | `outreach.api.snippets.update` | `destructive` | Update a Snippet. A piece of an email to be reused in multiple messages. Sending `tags` replaces the whole list. Every later email that inserts the snippet carries the changed text. |
 | `stages.create` | `outreach.api.stages.create` | `write` | Create a New Stage. A descriptor of the point in the process, used for categorizing Prospects. |
 | `stages.delete` | `outreach.api.stages.delete` | `destructive` | Delete an Existing Stage by ID. |
 | `stages.get` | `outreach.api.stages.get` | `read` | Get a Stage by ID. A descriptor of the point in the process, used for categorizing Prospects. |
@@ -248,7 +248,7 @@ pnpm add @corsair-dev/outreach
 | `tasks.deliver` | `outreach.api.tasks.deliver` | `destructive` | Schedules the mailing associated with the task for delivery, if possible. Delivering a task sends its email or runs its step. |
 | `tasks.get` | `outreach.api.tasks.get` | `read` | Get a Task by ID. An item that requires action to complete. |
 | `tasks.list` | `outreach.api.tasks.list` | `read` | Get a Collection of Tasks. An item that requires action to complete. |
-| `tasks.logMeetInPerson` | `outreach.api.tasks.logMeetInPerson` | `write` | Marks the meet in-person task as complete with specified task disposition and purpose. |
+| `tasks.logMeetInPerson` | `outreach.api.tasks.logMeetInPerson` | `destructive` | Marks the meet in-person task as complete with specified task disposition and purpose. Completes the in-person task; when it is a sequence step, the sequence advances, which can send the next email. |
 | `tasks.markComplete` | `outreach.api.tasks.markComplete` | `destructive` | Marks the task as complete. Completing a sequence task advances the sequence state, which can send the next email. |
 | `tasks.reassignOwner` | `outreach.api.tasks.reassignOwner` | `write` | Reassigns the owner of a task. |
 | `tasks.reschedule` | `outreach.api.tasks.reschedule` | `write` | Reschedules a task by setting a new task due time. |
@@ -265,7 +265,7 @@ pnpm add @corsair-dev/outreach
 | `templates.delete` | `outreach.api.templates.delete` | `destructive` | Delete an Existing Template by ID. |
 | `templates.get` | `outreach.api.templates.get` | `read` | Get a Template by ID. A reusable template for building emails. |
 | `templates.list` | `outreach.api.templates.list` | `read` | Get a Collection of Templates. A reusable template for building emails. |
-| `templates.update` | `outreach.api.templates.update` | `write` | Update a Template. A reusable template for building emails. Sending `tags` replaces the whole list. |
+| `templates.update` | `outreach.api.templates.update` | `destructive` | Update a Template. A reusable template for building emails. Sending `tags` replaces the whole list. Every sequence step and user that sends this template sends the changed email from now on. |
 | `users.create` | `outreach.api.users.create` | `destructive` | Create a New User. The individual that uses the application. See https://developers.outreach.io/api/common-patterns/#invite-new-users for more information on inviting new users. Creating a user emails them an invitation unless meta.sendInvite is false. |
 | `users.get` | `outreach.api.users.get` | `read` | Get a User by ID. The individual that uses the application. See https://developers.outreach.io/api/common-patterns/#invite-new-users for more information on inviting new users. |
 | `users.list` | `outreach.api.users.list` | `read` | Get a Collection of Users. The individual that uses the application. See https://developers.outreach.io/api/common-patterns/#invite-new-users for more information on inviting new users. |

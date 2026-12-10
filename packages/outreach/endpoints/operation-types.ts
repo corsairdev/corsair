@@ -280,6 +280,57 @@ export const OUTREACH_OPERATION_IDS = [
 
 export type OutreachOperationId = (typeof OUTREACH_OPERATION_IDS)[number];
 
+/** The accounts to act on, written like the account list filter (`{"id": [1, 2, 3]}`, `{"owner": {"id": 123}}`); its keys are the list's filterable attributes and relationships. A filter or `attributes.ids` is required unless `allRecords` is true. */
+export type OutreachAccountBatchFilterInput = {
+	id?: OutreachBatchFilterValueInput;
+	buyerIntentScore?: OutreachBatchFilterValueInput;
+	createdAt?: OutreachBatchFilterValueInput;
+	customId?: OutreachBatchFilterValueInput;
+	domain?: OutreachBatchFilterValueInput;
+	name?: OutreachBatchFilterValueInput;
+	named?: OutreachBatchFilterValueInput;
+	sharingTeamId?: OutreachBatchFilterValueInput;
+	touchedAt?: OutreachBatchFilterValueInput;
+	updatedAt?: OutreachBatchFilterValueInput;
+	owner?: OutreachBatchFilterValueInput;
+};
+
+export type OutreachBatchFilterValueInput =
+	| string
+	| number
+	| boolean
+	| Array<string | number>
+	| Record<string, string | number | boolean | Array<string | number>>;
+
+/** The prospects to act on, written like the prospect list filter (`{"id": [1, 2, 3]}`, `{"owner": {"id": 123}}`); its keys are the list's filterable attributes and relationships. A filter or `attributes.ids` is required unless `allRecords` is true. */
+export type OutreachProspectBatchFilterInput = {
+	id?: OutreachBatchFilterValueInput;
+	createdAt?: OutreachBatchFilterValueInput;
+	emails?: OutreachBatchFilterValueInput;
+	engagedAt?: OutreachBatchFilterValueInput;
+	engagedScore?: OutreachBatchFilterValueInput;
+	externalSource?: OutreachBatchFilterValueInput;
+	firstName?: OutreachBatchFilterValueInput;
+	githubUsername?: OutreachBatchFilterValueInput;
+	lastName?: OutreachBatchFilterValueInput;
+	linkedInId?: OutreachBatchFilterValueInput;
+	linkedInSlug?: OutreachBatchFilterValueInput;
+	sharingTeamId?: OutreachBatchFilterValueInput;
+	stackOverflowId?: OutreachBatchFilterValueInput;
+	timeZone?: OutreachBatchFilterValueInput;
+	title?: OutreachBatchFilterValueInput;
+	touchedAt?: OutreachBatchFilterValueInput;
+	twitterUsername?: OutreachBatchFilterValueInput;
+	updatedAt?: OutreachBatchFilterValueInput;
+	account?: OutreachBatchFilterValueInput;
+	activeSequenceStates?: OutreachBatchFilterValueInput;
+	opportunities?: OutreachBatchFilterValueInput;
+	owner?: OutreachBatchFilterValueInput;
+	persona?: OutreachBatchFilterValueInput;
+	sequenceStates?: OutreachBatchFilterValueInput;
+	stage?: OutreachBatchFilterValueInput;
+};
+
 export type OutreachAccountAttributesInputInput = {
 	/** Define the annual revenue range */
 	annualRevenueRange?: string | null;
@@ -1916,7 +1967,7 @@ export type OutreachProspectAttributesInputInput = {
 	/** Whether the prospect is opted out of calling, or opted out in general if granular opt-out is not enabled. */
 	callOptedOut?: boolean | null;
 	/** A string ("opted_in", "opted_out", "null") that represents whether a prospect has opted into or out of calls. */
-	callsOptStatus?: 'opted_in' | 'opted_out' | null;
+	callsOptStatus?: 'opted_in' | 'opted_out' | 'null' | null;
 	/** The name of the campaign the prospect is associated with. */
 	campaignName?: string | null;
 	/** The name of the company the prospect works at. If associated with an account, this is the name of the account. (e.g. Acme International). */
@@ -2230,7 +2281,7 @@ export type OutreachProspectAttributesInputInput = {
 	/** A list of email addresses associated with the prospect. */
 	emails?: Array<string> | null;
 	/** A string ("opted_in", "opted_out", "null") that represents whether a prospect has opted into or out of emails. */
-	emailsOptStatus?: 'opted_in' | 'opted_out' | null;
+	emailsOptStatus?: 'opted_in' | 'opted_out' | 'null' | null;
 	/** The name of the event the prospect was met at. */
 	eventName?: string | null;
 	/** A custom ID for the prospect, often referencing an ID in an external system. */
@@ -9501,18 +9552,12 @@ export type OutreachOperationInputs = {
 	'batches.addAccountAssignments': {
 		/** Action parameters, sent as `actionParams[<name>]`. */
 		actionParams?: {
-			/** The records to act on, written like a collection filter (`{"id": [1, 2, 3]}`, `{"owner": {"id": 123}}`). WITHOUT a filter the action runs on ALL records it applies to. */
-			filter?: Record<
-				string,
-				| string
-				| number
-				| boolean
-				| Array<string | number>
-				| Record<string, string | number | boolean | Array<string | number>>
-			>;
+			filter?: OutreachAccountBatchFilterInput;
 			/** Boolean to specify whether or not the confirmation stop should be skipped */
 			skipConfirmation?: boolean;
 		};
+		/** Set true to run the action on ALL records it applies to when no `actionParams.filter` or `attributes.ids` is given. The plugin refuses such a call otherwise; this flag is not sent to Outreach. */
+		allRecords?: boolean;
 		attributes?: {
 			/** List of IDs to apply the action to */
 			ids?: Array<number>;
@@ -9523,18 +9568,12 @@ export type OutreachOperationInputs = {
 	'batches.addAccountTags': {
 		/** Action parameters, sent as `actionParams[<name>]`. */
 		actionParams?: {
-			/** The records to act on, written like a collection filter (`{"id": [1, 2, 3]}`, `{"owner": {"id": 123}}`). WITHOUT a filter the action runs on ALL records it applies to. */
-			filter?: Record<
-				string,
-				| string
-				| number
-				| boolean
-				| Array<string | number>
-				| Record<string, string | number | boolean | Array<string | number>>
-			>;
+			filter?: OutreachAccountBatchFilterInput;
 			/** Boolean to specify whether or not the confirmation stop should be skipped */
 			skipConfirmation?: boolean;
 		};
+		/** Set true to run the action on ALL records it applies to when no `actionParams.filter` or `attributes.ids` is given. The plugin refuses such a call otherwise; this flag is not sent to Outreach. */
+		allRecords?: boolean;
 		attributes?: {
 			/** List of IDs to apply the action to */
 			ids?: Array<number>;
@@ -9544,18 +9583,12 @@ export type OutreachOperationInputs = {
 	'batches.addProspectAssignments': {
 		/** Action parameters, sent as `actionParams[<name>]`. */
 		actionParams?: {
-			/** The records to act on, written like a collection filter (`{"id": [1, 2, 3]}`, `{"owner": {"id": 123}}`). WITHOUT a filter the action runs on ALL records it applies to. */
-			filter?: Record<
-				string,
-				| string
-				| number
-				| boolean
-				| Array<string | number>
-				| Record<string, string | number | boolean | Array<string | number>>
-			>;
+			filter?: OutreachProspectBatchFilterInput;
 			/** Boolean to specify whether or not the confirmation stop should be skipped */
 			skipConfirmation?: boolean;
 		};
+		/** Set true to run the action on ALL records it applies to when no `actionParams.filter` or `attributes.ids` is given. The plugin refuses such a call otherwise; this flag is not sent to Outreach. */
+		allRecords?: boolean;
 		attributes?: {
 			/** List of IDs to apply the action to */
 			ids?: Array<number>;
@@ -9566,18 +9599,12 @@ export type OutreachOperationInputs = {
 	'batches.addProspectTags': {
 		/** Action parameters, sent as `actionParams[<name>]`. */
 		actionParams?: {
-			/** The records to act on, written like a collection filter (`{"id": [1, 2, 3]}`, `{"owner": {"id": 123}}`). WITHOUT a filter the action runs on ALL records it applies to. */
-			filter?: Record<
-				string,
-				| string
-				| number
-				| boolean
-				| Array<string | number>
-				| Record<string, string | number | boolean | Array<string | number>>
-			>;
+			filter?: OutreachProspectBatchFilterInput;
 			/** Boolean to specify whether or not the confirmation stop should be skipped */
 			skipConfirmation?: boolean;
 		};
+		/** Set true to run the action on ALL records it applies to when no `actionParams.filter` or `attributes.ids` is given. The plugin refuses such a call otherwise; this flag is not sent to Outreach. */
+		allRecords?: boolean;
 		attributes?: {
 			/** List of IDs to apply the action to */
 			ids?: Array<number>;
@@ -9588,18 +9615,12 @@ export type OutreachOperationInputs = {
 	'batches.addProspectsToSequence': {
 		/** Action parameters, sent as `actionParams[<name>]`. */
 		actionParams?: {
-			/** The records to act on, written like a collection filter (`{"id": [1, 2, 3]}`, `{"owner": {"id": 123}}`). WITHOUT a filter the action runs on ALL records it applies to. */
-			filter?: Record<
-				string,
-				| string
-				| number
-				| boolean
-				| Array<string | number>
-				| Record<string, string | number | boolean | Array<string | number>>
-			>;
+			filter?: OutreachProspectBatchFilterInput;
 			/** Boolean to specify whether or not the confirmation stop should be skipped */
 			skipConfirmation?: boolean;
 		};
+		/** Set true to run the action on ALL records it applies to when no `actionParams.filter` or `attributes.ids` is given. The plugin refuses such a call otherwise; this flag is not sent to Outreach. */
+		allRecords?: boolean;
 		attributes?: {
 			/** List of IDs to apply the action to */
 			ids?: Array<number>;
@@ -9614,18 +9635,12 @@ export type OutreachOperationInputs = {
 	'batches.assignAccountOwner': {
 		/** Action parameters, sent as `actionParams[<name>]`. */
 		actionParams?: {
-			/** The records to act on, written like a collection filter (`{"id": [1, 2, 3]}`, `{"owner": {"id": 123}}`). WITHOUT a filter the action runs on ALL records it applies to. */
-			filter?: Record<
-				string,
-				| string
-				| number
-				| boolean
-				| Array<string | number>
-				| Record<string, string | number | boolean | Array<string | number>>
-			>;
+			filter?: OutreachAccountBatchFilterInput;
 			/** Boolean to specify whether or not the confirmation stop should be skipped */
 			skipConfirmation?: boolean;
 		};
+		/** Set true to run the action on ALL records it applies to when no `actionParams.filter` or `attributes.ids` is given. The plugin refuses such a call otherwise; this flag is not sent to Outreach. */
+		allRecords?: boolean;
 		attributes?: {
 			/** List of IDs to apply the action to */
 			ids?: Array<number>;
@@ -9636,18 +9651,12 @@ export type OutreachOperationInputs = {
 	'batches.assignProspectAccount': {
 		/** Action parameters, sent as `actionParams[<name>]`. */
 		actionParams?: {
-			/** The records to act on, written like a collection filter (`{"id": [1, 2, 3]}`, `{"owner": {"id": 123}}`). WITHOUT a filter the action runs on ALL records it applies to. */
-			filter?: Record<
-				string,
-				| string
-				| number
-				| boolean
-				| Array<string | number>
-				| Record<string, string | number | boolean | Array<string | number>>
-			>;
+			filter?: OutreachProspectBatchFilterInput;
 			/** Boolean to specify whether or not the confirmation stop should be skipped */
 			skipConfirmation?: boolean;
 		};
+		/** Set true to run the action on ALL records it applies to when no `actionParams.filter` or `attributes.ids` is given. The plugin refuses such a call otherwise; this flag is not sent to Outreach. */
+		allRecords?: boolean;
 		attributes?: {
 			/** The account ID to associate with the prospects */
 			accountId?: string;
@@ -9658,18 +9667,12 @@ export type OutreachOperationInputs = {
 	'batches.assignProspectOpportunity': {
 		/** Action parameters, sent as `actionParams[<name>]`. */
 		actionParams?: {
-			/** The records to act on, written like a collection filter (`{"id": [1, 2, 3]}`, `{"owner": {"id": 123}}`). WITHOUT a filter the action runs on ALL records it applies to. */
-			filter?: Record<
-				string,
-				| string
-				| number
-				| boolean
-				| Array<string | number>
-				| Record<string, string | number | boolean | Array<string | number>>
-			>;
+			filter?: OutreachProspectBatchFilterInput;
 			/** Boolean to specify whether or not the confirmation stop should be skipped */
 			skipConfirmation?: boolean;
 		};
+		/** Set true to run the action on ALL records it applies to when no `actionParams.filter` or `attributes.ids` is given. The plugin refuses such a call otherwise; this flag is not sent to Outreach. */
+		allRecords?: boolean;
 		attributes?: {
 			/** List of IDs to apply the action to */
 			ids?: Array<number>;
@@ -9680,18 +9683,12 @@ export type OutreachOperationInputs = {
 	'batches.assignProspectOwner': {
 		/** Action parameters, sent as `actionParams[<name>]`. */
 		actionParams?: {
-			/** The records to act on, written like a collection filter (`{"id": [1, 2, 3]}`, `{"owner": {"id": 123}}`). WITHOUT a filter the action runs on ALL records it applies to. */
-			filter?: Record<
-				string,
-				| string
-				| number
-				| boolean
-				| Array<string | number>
-				| Record<string, string | number | boolean | Array<string | number>>
-			>;
+			filter?: OutreachProspectBatchFilterInput;
 			/** Boolean to specify whether or not the confirmation stop should be skipped */
 			skipConfirmation?: boolean;
 		};
+		/** Set true to run the action on ALL records it applies to when no `actionParams.filter` or `attributes.ids` is given. The plugin refuses such a call otherwise; this flag is not sent to Outreach. */
+		allRecords?: boolean;
 		attributes?: {
 			/** List of IDs to apply the action to */
 			ids?: Array<number>;
@@ -9712,18 +9709,12 @@ export type OutreachOperationInputs = {
 	'batches.deleteAccounts': {
 		/** Action parameters, sent as `actionParams[<name>]`. */
 		actionParams?: {
-			/** The records to act on, written like a collection filter (`{"id": [1, 2, 3]}`, `{"owner": {"id": 123}}`). WITHOUT a filter the action runs on ALL records it applies to. */
-			filter?: Record<
-				string,
-				| string
-				| number
-				| boolean
-				| Array<string | number>
-				| Record<string, string | number | boolean | Array<string | number>>
-			>;
+			filter?: OutreachAccountBatchFilterInput;
 			/** Boolean to specify whether or not the confirmation stop should be skipped */
 			skipConfirmation?: boolean;
 		};
+		/** Set true to run the action on ALL records it applies to when no `actionParams.filter` or `attributes.ids` is given. The plugin refuses such a call otherwise; this flag is not sent to Outreach. */
+		allRecords?: boolean;
 		attributes?: {
 			/** List of IDs to apply the action to */
 			ids?: Array<number>;
@@ -9732,7 +9723,7 @@ export type OutreachOperationInputs = {
 	'batches.deleteCustomObjects': {
 		/** Action parameters, sent as `actionParams[<name>]`. */
 		actionParams?: {
-			/** The records to act on, written like a collection filter (`{"id": [1, 2, 3]}`, `{"owner": {"id": 123}}`). WITHOUT a filter the action runs on ALL records it applies to. */
+			/** The records to act on, written like the custom object's list filter (`{"id": [1, 2, 3]}`). A filter or `attributes.ids` is required unless `allRecords` is true. */
 			filter?: Record<
 				string,
 				| string
@@ -9746,6 +9737,8 @@ export type OutreachOperationInputs = {
 			/** Boolean to specify whether or not the confirmation stop should be skipped */
 			skipConfirmation?: boolean;
 		};
+		/** Set true to run the action on ALL records it applies to when no `actionParams.filter` or `attributes.ids` is given. The plugin refuses such a call otherwise; this flag is not sent to Outreach. */
+		allRecords?: boolean;
 		attributes?: {
 			/** List of IDs to apply the action to */
 			ids?: Array<number>;
@@ -9754,18 +9747,12 @@ export type OutreachOperationInputs = {
 	'batches.deleteProspects': {
 		/** Action parameters, sent as `actionParams[<name>]`. */
 		actionParams?: {
-			/** The records to act on, written like a collection filter (`{"id": [1, 2, 3]}`, `{"owner": {"id": 123}}`). WITHOUT a filter the action runs on ALL records it applies to. */
-			filter?: Record<
-				string,
-				| string
-				| number
-				| boolean
-				| Array<string | number>
-				| Record<string, string | number | boolean | Array<string | number>>
-			>;
+			filter?: OutreachProspectBatchFilterInput;
 			/** Boolean to specify whether or not the confirmation stop should be skipped */
 			skipConfirmation?: boolean;
 		};
+		/** Set true to run the action on ALL records it applies to when no `actionParams.filter` or `attributes.ids` is given. The plugin refuses such a call otherwise; this flag is not sent to Outreach. */
+		allRecords?: boolean;
 		attributes?: {
 			/** List of IDs to apply the action to */
 			ids?: Array<number>;
@@ -9774,18 +9761,12 @@ export type OutreachOperationInputs = {
 	'batches.finishProspectSequences': {
 		/** Action parameters, sent as `actionParams[<name>]`. */
 		actionParams?: {
-			/** The records to act on, written like a collection filter (`{"id": [1, 2, 3]}`, `{"owner": {"id": 123}}`). WITHOUT a filter the action runs on ALL records it applies to. */
-			filter?: Record<
-				string,
-				| string
-				| number
-				| boolean
-				| Array<string | number>
-				| Record<string, string | number | boolean | Array<string | number>>
-			>;
+			filter?: OutreachProspectBatchFilterInput;
 			/** Boolean to specify whether or not the confirmation stop should be skipped */
 			skipConfirmation?: boolean;
 		};
+		/** Set true to run the action on ALL records it applies to when no `actionParams.filter` or `attributes.ids` is given. The plugin refuses such a call otherwise; this flag is not sent to Outreach. */
+		allRecords?: boolean;
 		attributes?: {
 			/** List of IDs to apply the action to */
 			ids?: Array<number>;
@@ -9826,18 +9807,12 @@ export type OutreachOperationInputs = {
 	'batches.modifyAccounts': {
 		/** Action parameters, sent as `actionParams[<name>]`. */
 		actionParams?: {
-			/** The records to act on, written like a collection filter (`{"id": [1, 2, 3]}`, `{"owner": {"id": 123}}`). WITHOUT a filter the action runs on ALL records it applies to. */
-			filter?: Record<
-				string,
-				| string
-				| number
-				| boolean
-				| Array<string | number>
-				| Record<string, string | number | boolean | Array<string | number>>
-			>;
+			filter?: OutreachAccountBatchFilterInput;
 			/** Boolean to specify whether or not the confirmation stop should be skipped */
 			skipConfirmation?: boolean;
 		};
+		/** Set true to run the action on ALL records it applies to when no `actionParams.filter` or `attributes.ids` is given. The plugin refuses such a call otherwise; this flag is not sent to Outreach. */
+		allRecords?: boolean;
 		/** The fields to set on every matched record and their values (e.g. `{"companyType": "Public Company", "custom1": "edit from bulk"}`); `ids` (a list of record ids) limits the action to those records. */
 		attributes?: Record<
 			string,
@@ -9847,7 +9822,7 @@ export type OutreachOperationInputs = {
 	'batches.modifyCustomObjects': {
 		/** Action parameters, sent as `actionParams[<name>]`. */
 		actionParams?: {
-			/** The records to act on, written like a collection filter (`{"id": [1, 2, 3]}`, `{"owner": {"id": 123}}`). WITHOUT a filter the action runs on ALL records it applies to. */
+			/** The records to act on, written like the custom object's list filter (`{"id": [1, 2, 3]}`). A filter or `attributes.ids` is required unless `allRecords` is true. */
 			filter?: Record<
 				string,
 				| string
@@ -9861,6 +9836,8 @@ export type OutreachOperationInputs = {
 			/** Boolean to specify whether or not the confirmation stop should be skipped */
 			skipConfirmation?: boolean;
 		};
+		/** Set true to run the action on ALL records it applies to when no `actionParams.filter` or `attributes.ids` is given. The plugin refuses such a call otherwise; this flag is not sent to Outreach. */
+		allRecords?: boolean;
 		/** The fields to set on every matched record and their values (e.g. `{"companyType": "Public Company", "custom1": "edit from bulk"}`); `ids` (a list of record ids) limits the action to those records. */
 		attributes?: Record<
 			string,
@@ -9870,18 +9847,12 @@ export type OutreachOperationInputs = {
 	'batches.modifyProspects': {
 		/** Action parameters, sent as `actionParams[<name>]`. */
 		actionParams?: {
-			/** The records to act on, written like a collection filter (`{"id": [1, 2, 3]}`, `{"owner": {"id": 123}}`). WITHOUT a filter the action runs on ALL records it applies to. */
-			filter?: Record<
-				string,
-				| string
-				| number
-				| boolean
-				| Array<string | number>
-				| Record<string, string | number | boolean | Array<string | number>>
-			>;
+			filter?: OutreachProspectBatchFilterInput;
 			/** Boolean to specify whether or not the confirmation stop should be skipped */
 			skipConfirmation?: boolean;
 		};
+		/** Set true to run the action on ALL records it applies to when no `actionParams.filter` or `attributes.ids` is given. The plugin refuses such a call otherwise; this flag is not sent to Outreach. */
+		allRecords?: boolean;
 		/** The fields to set on every matched record and their values (e.g. `{"companyType": "Public Company", "custom1": "edit from bulk"}`); `ids` (a list of record ids) limits the action to those records. */
 		attributes?: Record<
 			string,
@@ -9891,18 +9862,12 @@ export type OutreachOperationInputs = {
 	'batches.pauseProspectSequences': {
 		/** Action parameters, sent as `actionParams[<name>]`. */
 		actionParams?: {
-			/** The records to act on, written like a collection filter (`{"id": [1, 2, 3]}`, `{"owner": {"id": 123}}`). WITHOUT a filter the action runs on ALL records it applies to. */
-			filter?: Record<
-				string,
-				| string
-				| number
-				| boolean
-				| Array<string | number>
-				| Record<string, string | number | boolean | Array<string | number>>
-			>;
+			filter?: OutreachProspectBatchFilterInput;
 			/** Boolean to specify whether or not the confirmation stop should be skipped */
 			skipConfirmation?: boolean;
 		};
+		/** Set true to run the action on ALL records it applies to when no `actionParams.filter` or `attributes.ids` is given. The plugin refuses such a call otherwise; this flag is not sent to Outreach. */
+		allRecords?: boolean;
 		attributes?: {
 			/** List of IDs to apply the action to */
 			ids?: Array<number>;
@@ -9911,18 +9876,12 @@ export type OutreachOperationInputs = {
 	'batches.removeAccountAssignments': {
 		/** Action parameters, sent as `actionParams[<name>]`. */
 		actionParams?: {
-			/** The records to act on, written like a collection filter (`{"id": [1, 2, 3]}`, `{"owner": {"id": 123}}`). WITHOUT a filter the action runs on ALL records it applies to. */
-			filter?: Record<
-				string,
-				| string
-				| number
-				| boolean
-				| Array<string | number>
-				| Record<string, string | number | boolean | Array<string | number>>
-			>;
+			filter?: OutreachAccountBatchFilterInput;
 			/** Boolean to specify whether or not the confirmation stop should be skipped */
 			skipConfirmation?: boolean;
 		};
+		/** Set true to run the action on ALL records it applies to when no `actionParams.filter` or `attributes.ids` is given. The plugin refuses such a call otherwise; this flag is not sent to Outreach. */
+		allRecords?: boolean;
 		attributes?: {
 			/** List of IDs to apply the action to */
 			ids?: Array<number>;
@@ -9933,18 +9892,12 @@ export type OutreachOperationInputs = {
 	'batches.removeAccountTags': {
 		/** Action parameters, sent as `actionParams[<name>]`. */
 		actionParams?: {
-			/** The records to act on, written like a collection filter (`{"id": [1, 2, 3]}`, `{"owner": {"id": 123}}`). WITHOUT a filter the action runs on ALL records it applies to. */
-			filter?: Record<
-				string,
-				| string
-				| number
-				| boolean
-				| Array<string | number>
-				| Record<string, string | number | boolean | Array<string | number>>
-			>;
+			filter?: OutreachAccountBatchFilterInput;
 			/** Boolean to specify whether or not the confirmation stop should be skipped */
 			skipConfirmation?: boolean;
 		};
+		/** Set true to run the action on ALL records it applies to when no `actionParams.filter` or `attributes.ids` is given. The plugin refuses such a call otherwise; this flag is not sent to Outreach. */
+		allRecords?: boolean;
 		attributes?: {
 			/** List of IDs to apply the action to */
 			ids?: Array<number>;
@@ -9954,18 +9907,12 @@ export type OutreachOperationInputs = {
 	'batches.removeAllAccountAssignments': {
 		/** Action parameters, sent as `actionParams[<name>]`. */
 		actionParams?: {
-			/** The records to act on, written like a collection filter (`{"id": [1, 2, 3]}`, `{"owner": {"id": 123}}`). WITHOUT a filter the action runs on ALL records it applies to. */
-			filter?: Record<
-				string,
-				| string
-				| number
-				| boolean
-				| Array<string | number>
-				| Record<string, string | number | boolean | Array<string | number>>
-			>;
+			filter?: OutreachAccountBatchFilterInput;
 			/** Boolean to specify whether or not the confirmation stop should be skipped */
 			skipConfirmation?: boolean;
 		};
+		/** Set true to run the action on ALL records it applies to when no `actionParams.filter` or `attributes.ids` is given. The plugin refuses such a call otherwise; this flag is not sent to Outreach. */
+		allRecords?: boolean;
 		attributes?: {
 			/** List of IDs to apply the action to */
 			ids?: Array<number>;
@@ -9974,18 +9921,12 @@ export type OutreachOperationInputs = {
 	'batches.removeAllProspectAssignments': {
 		/** Action parameters, sent as `actionParams[<name>]`. */
 		actionParams?: {
-			/** The records to act on, written like a collection filter (`{"id": [1, 2, 3]}`, `{"owner": {"id": 123}}`). WITHOUT a filter the action runs on ALL records it applies to. */
-			filter?: Record<
-				string,
-				| string
-				| number
-				| boolean
-				| Array<string | number>
-				| Record<string, string | number | boolean | Array<string | number>>
-			>;
+			filter?: OutreachProspectBatchFilterInput;
 			/** Boolean to specify whether or not the confirmation stop should be skipped */
 			skipConfirmation?: boolean;
 		};
+		/** Set true to run the action on ALL records it applies to when no `actionParams.filter` or `attributes.ids` is given. The plugin refuses such a call otherwise; this flag is not sent to Outreach. */
+		allRecords?: boolean;
 		attributes?: {
 			/** List of IDs to apply the action to */
 			ids?: Array<number>;
@@ -9994,18 +9935,12 @@ export type OutreachOperationInputs = {
 	'batches.removeProspectAssignments': {
 		/** Action parameters, sent as `actionParams[<name>]`. */
 		actionParams?: {
-			/** The records to act on, written like a collection filter (`{"id": [1, 2, 3]}`, `{"owner": {"id": 123}}`). WITHOUT a filter the action runs on ALL records it applies to. */
-			filter?: Record<
-				string,
-				| string
-				| number
-				| boolean
-				| Array<string | number>
-				| Record<string, string | number | boolean | Array<string | number>>
-			>;
+			filter?: OutreachProspectBatchFilterInput;
 			/** Boolean to specify whether or not the confirmation stop should be skipped */
 			skipConfirmation?: boolean;
 		};
+		/** Set true to run the action on ALL records it applies to when no `actionParams.filter` or `attributes.ids` is given. The plugin refuses such a call otherwise; this flag is not sent to Outreach. */
+		allRecords?: boolean;
 		attributes?: {
 			/** List of IDs to apply the action to */
 			ids?: Array<number>;
@@ -10016,18 +9951,12 @@ export type OutreachOperationInputs = {
 	'batches.removeProspectTags': {
 		/** Action parameters, sent as `actionParams[<name>]`. */
 		actionParams?: {
-			/** The records to act on, written like a collection filter (`{"id": [1, 2, 3]}`, `{"owner": {"id": 123}}`). WITHOUT a filter the action runs on ALL records it applies to. */
-			filter?: Record<
-				string,
-				| string
-				| number
-				| boolean
-				| Array<string | number>
-				| Record<string, string | number | boolean | Array<string | number>>
-			>;
+			filter?: OutreachProspectBatchFilterInput;
 			/** Boolean to specify whether or not the confirmation stop should be skipped */
 			skipConfirmation?: boolean;
 		};
+		/** Set true to run the action on ALL records it applies to when no `actionParams.filter` or `attributes.ids` is given. The plugin refuses such a call otherwise; this flag is not sent to Outreach. */
+		allRecords?: boolean;
 		attributes?: {
 			/** List of IDs to apply the action to */
 			ids?: Array<number>;
