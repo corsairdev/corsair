@@ -2322,8 +2322,8 @@ export type Neo4jOperationInputs = {
 	'organizations.listActivity': {
 		start: string;
 		end: string;
-		page_limit: string;
-		page_token: string;
+		page_limit?: string;
+		page_token?: string;
 		/** The ID of the Organization. */
 		organization_id: string;
 	};
@@ -3252,8 +3252,8 @@ export type Neo4jOperationInputs = {
 	'projects.listActivity': {
 		start: string;
 		end: string;
-		page_limit: string;
-		page_token: string;
+		page_limit?: string;
+		page_token?: string;
 		/** The ID of the Organization. */
 		organization_id: string;
 		/** The ID of the Project. */
@@ -3494,8 +3494,8 @@ export type Neo4jOperationInputs = {
 		project_id: string;
 	};
 	'projects.virtualGraphs.list': {
-		page_limit: string;
-		page_token: string;
+		page_limit?: string;
+		page_token?: string;
 		/** The ID of the Organization. */
 		organization_id: string;
 		/** The ID of the Project. */
@@ -4102,12 +4102,12 @@ export type Neo4jOperationOutputs = {
 		body: unknown;
 	};
 	'projects.unstructuredImportJobs.get': {
-		/** Neo4j accepted the call; it answered with no body. */
-		success: true;
+		/** The import job status; poll until it is terminal (for example completed, failed or cancelled). */
+		status?: string | null;
 	};
 	'projects.unstructuredImportJobs.getOperation': {
-		/** Neo4j accepted the call; it answered with no body. */
-		success: true;
+		/** The operation status; poll until it is terminal (for example completed, failed or cancelled). */
+		status?: string | null;
 	};
 	'projects.update': {
 		data?: Neo4jV2B1ProjectDetails | null;

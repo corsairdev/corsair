@@ -128,7 +128,7 @@ describe('schemas', () => {
 				Boolean(resolved(o.output).properties),
 		);
 		// unstructuredImportJobs.create answers with the started job (Y90).
-		expect(objects).toHaveLength(127);
+		expect(objects).toHaveLength(129);
 		for (const operation of objects) {
 			const parsed = getNeo4jOutputSchema(operation.id).safeParse({
 				__added_later__: { nested: true },

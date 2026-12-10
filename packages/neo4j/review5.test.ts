@@ -558,3 +558,67 @@ describe('review 6 (Y103, Y106, Y117)', () => {
 		);
 	});
 });
+
+// Review 7: requests that could not work before.
+describe('review 7 (import job polling, first pages)', () => {
+	it.each([
+		[
+			'projects.unstructuredImportJobs.get',
+			{ unstructured_import_job_id: 'uij-41' },
+			`${BASE}/unstructured-import-jobs/uij-41`,
+		],
+		[
+			'projects.unstructuredImportJobs.getOperation',
+			{ unstructured_import_job_id: 'uij-41', operation_id: 'op-7' },
+			`${BASE}/unstructured-import-jobs/uij-41/operations/op-7`,
+		],
+	])(
+		'%s returns the status it polls, failed included',
+		async (id, ids, url) => {
+			const fetch = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+				answer(200, {
+					id: 'uij-41',
+					status: 'failed',
+					error: 'The document could not be parsed',
+				}),
+			);
+			const result = await createNeo4jOperation(id as never)(ctx(TOKEN), {
+				organization_id: ORG,
+				project_id: PROJECT,
+				...ids,
+			} as never);
+			expect(result).toMatchObject({ status: 'failed' });
+			expect(urlOf(fetch.mock.calls[0])).toBe(url);
+		},
+	);
+
+	it.each([
+		[
+			'organizations.listActivity',
+			`https://api.neo4j.io/v2beta1/organizations/${ORG}/activity-feed?start=2026-11-01&end=2026-11-30`,
+			{ start: '2026-11-01', end: '2026-11-30' },
+		],
+		[
+			'projects.listActivity',
+			`${BASE}/activity-feed?start=2026-11-01&end=2026-11-30`,
+			{ project_id: PROJECT, start: '2026-11-01', end: '2026-11-30' },
+		],
+		[
+			'projects.virtualGraphs.list',
+			`${BASE}/virtual-graphs`,
+			{ project_id: PROJECT },
+		],
+	])(
+		'%s asks for the first page with no page token',
+		async (id, url, extra) => {
+			const fetch = jest
+				.spyOn(globalThis, 'fetch')
+				.mockResolvedValueOnce(answer(200, { data: [] }));
+			await createNeo4jOperation(id as never)(ctx(TOKEN), {
+				organization_id: ORG,
+				...extra,
+			} as never).catch((e: unknown) => e);
+			expect(urlOf(fetch.mock.calls[0])).toBe(url);
+		},
+	);
+});
