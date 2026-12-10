@@ -68,7 +68,7 @@ export type LarkPluginOptions = {
 	/**
 	 * The app's Verification Token and, when event encryption is on, its
 	 * Encrypt Key (Developer Console, Events & Callbacks, Encryption
-	 * Strategy), separated by a space. Default tenant only; left out, the
+	 * Strategy), one per line. Default tenant only; left out, the
 	 * plugin reads the integration's `webhook_secret` (`oauth_2`) or the
 	 * account's stored webhook signature (`api_key`).
 	 */

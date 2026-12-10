@@ -26,7 +26,7 @@ import { LARK_EVENTS } from './events';
 //   SHA-256 (hex) of `X-Lark-Request-Timestamp` + `X-Lark-Request-Nonce` +
 //   Encrypt Key + body.
 // - The stored secret is the Verification Token and, when encryption is on,
-//   the Encrypt Key, separated by a space (either order).
+//   the Encrypt Key, one per line (either order), each compared whole.
 // Plain events route to a typed webhook by `header.event_type`. An encrypted
 // body only names its type once decrypted, and a matcher runs before the
 // tenant's secret is known, so every encrypted delivery goes to
@@ -69,9 +69,16 @@ function bodyOf(
 	return recordOf(parseBody(request.body));
 }
 
-/** The secrets in a stored webhook secret: Verification Token and Encrypt Key. */
+/**
+ * The secrets in a stored webhook secret: the Verification Token and the
+ * Encrypt Key, one per line. Each line is compared whole (spaces and commas
+ * included); only its ends are trimmed.
+ */
 export function larkWebhookSecrets(secret: string): string[] {
-	return (secret ?? '').split(/[\s,]+/).filter(Boolean);
+	return (secret ?? '')
+		.split(/\r?\n/)
+		.map((line) => line.trim())
+		.filter(Boolean);
 }
 
 /** Constant-time compare. Length may short-circuit; length is not secret. */

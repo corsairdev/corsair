@@ -8,8 +8,10 @@ import {
 	larkWebhookSchemas,
 	larkWebhooksNested,
 	matchLarkTenant,
+	larkWebhookSecrets,
 	matchLarkWebhook,
 	verifyLarkSignature,
+	verifyLarkToken,
 } from './webhooks';
 import type { LarkEventType } from './webhooks/events';
 import { LARK_EVENTS } from './webhooks/events';
@@ -22,7 +24,7 @@ import { LARK_EVENTS } from './webhooks/events';
 
 const VERIFICATION_TOKEN = 'vt-7Qm2Xc9Lk4Rb8Hd1Zp6Wn3Tf5Ys0Ga';
 const ENCRYPT_KEY = 'ek-3Jd8Kw1Pz5Ln9Vq2Mx6Hc4Rt7Bs0Fy';
-const SECRET = `${VERIFICATION_TOKEN} ${ENCRYPT_KEY}`;
+const SECRET = `${VERIFICATION_TOKEN}\n${ENCRYPT_KEY}`;
 
 // The documented example of every event this plugin types (webhooks/event-examples.json).
 const examples = require('./webhooks/event-examples.json') as Record<
@@ -354,6 +356,18 @@ describe('encrypted deliveries', () => {
 		expect(decryptLarkEvent(cipher, ENCRYPT_KEY)).toEqual({ hello: 'lark' });
 		expect(decryptLarkEvent(cipher, 'ek-someone-else')).toBeUndefined();
 		expect(decryptLarkEvent('bm90IGEgY2lwaGVy', ENCRYPT_KEY)).toBeUndefined();
+	});
+
+	it('reads one secret per line and compares each whole, spaces included (Y90)', () => {
+		expect(
+			larkWebhookSecrets(` ${VERIFICATION_TOKEN}\r\n${ENCRYPT_KEY} \n`),
+		).toEqual([VERIFICATION_TOKEN, ENCRYPT_KEY]);
+		const spaced = 'vt harbor, north';
+		const body = (token: string) => ({ schema: '2.0', header: { token } });
+		expect(verifyLarkToken(body(spaced), spaced)).toBe(true);
+		for (const part of ['vt', 'harbor,', 'harbor', 'north']) {
+			expect(verifyLarkToken(body(part), spaced)).toBe(false);
+		}
 	});
 
 	it('signs the raw body exactly as sent', () => {

@@ -265,6 +265,28 @@ describe('scrub keeps Lark words (Y49, Y66, Y78, Y79)', () => {
 		);
 	});
 
+	it('returns with the message intact when a secret-named and a plain field are empty (Y91)', () => {
+		const error = withoutRequestData(
+			failed(
+				{
+					method: 'POST',
+					url: '/open-apis/contact/v3/users',
+					query: { user_id_type: 'open_id' },
+					body: { name: '', mobile: '', email: '' },
+				},
+				{ code: 99992402, msg: 'field validation failed: name is required' },
+				400,
+				`${BASE}/open-apis/contact/v3/users?user_id_type=open_id`,
+			),
+			KEY,
+			BASE,
+			new Set(['open_id']),
+		);
+		expect(error.message).toBe(
+			'Lark 400: field validation failed: name is required (code 99992402)',
+		);
+	});
+
 	it('still scrubs a short value under an id field or in the path', () => {
 		const error = withoutRequestData(
 			failed(
