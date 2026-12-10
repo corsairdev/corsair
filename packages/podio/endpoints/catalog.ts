@@ -1183,7 +1183,7 @@ export const podioEndpointMeta = {
 	'apps.update': {
 		riskLevel: 'destructive',
 		description:
-			'Update app. Updates an app. The update can contain an new configuration for the app, addition of new fields as well as updates to the configuration of existing fields. Fields not included will not be deleted. To delete a field use the "delete field" operation. When adding/updating/deleting apps and fields, it can be simpler to only update the app config here and add/update/remove fields using the field/`field_id` sub resource. It changes how every future item in the app is handled.',
+			'Update app. Updates an app. The update can contain an new configuration for the app, addition of new fields as well as updates to the configuration of existing fields. Fields not included will not be deleted. To delete a field use the "delete field" operation. When adding/updating/deleting apps and fields, it can be simpler to only update the app config here and add/update/remove fields using the field/`field_id` sub resource. It changes how every future item in the app is handled. Its `fields_to_delete` deletes fields, and with `delete_values` their values on every item.',
 	},
 	'apps.updateDescription': {
 		riskLevel: 'write',
@@ -1208,7 +1208,7 @@ export const podioEndpointMeta = {
 	'apps.updateV2': {
 		riskLevel: 'destructive',
 		description:
-			'Update app v2. Updates an app. The update can contain an new configuration for the app, addition of new fields as well as updates to the configuration of existing fields. Fields not included will not be deleted. To delete a field use the "delete field" operation. When adding/updating/deleting apps and fields, it can be simpler to only update the app config here and add/update/remove fields using the field/`field_id` sub resource. It changes how every future item in the app is handled.',
+			'Update app v2. Updates an app. The update can contain an new configuration for the app, addition of new fields as well as updates to the configuration of existing fields. Fields not included will not be deleted. To delete a field use the "delete field" operation. When adding/updating/deleting apps and fields, it can be simpler to only update the app config here and add/update/remove fields using the field/`field_id` sub resource. It changes how every future item in the app is handled. Its `fields_to_delete` deletes fields, and with `delete_values` their values on every item.',
 	},
 	'batches.get': {
 		riskLevel: 'read',
@@ -1237,7 +1237,7 @@ export const podioEndpointMeta = {
 	'calendar.getAppIcal': {
 		riskLevel: 'read',
 		description:
-			"Get app calendar as iCal. Returns the app calendar in the iCal format 90 days into the future. The `token` in the URI refers to the user's calendar_code and can be retrieved by getting the user status.",
+			"Get app calendar as iCal. Returns the app calendar in the iCal format 90 days into the future. The `token` in the URI refers to the user's calendar_code (the code in the user's iCal feed link). This plugin's answers leave `calendar_code` out of users.getStatus, since the code opens the feed without a sign-in, so the caller supplies it.",
 	},
 	'calendar.getExport': {
 		riskLevel: 'read',
@@ -1257,7 +1257,7 @@ export const podioEndpointMeta = {
 	'calendar.getGlobalIcal': {
 		riskLevel: 'read',
 		description:
-			"Get global calendar as iCal. Returns the user's global calendar in the iCal format 90 days into the future. The `token` in the URI refers to the user's calendar_code and can be retrieved by getting the user status.",
+			"Get global calendar as iCal. Returns the user's global calendar in the iCal format 90 days into the future. The `token` in the URI refers to the user's calendar_code (the code in the user's iCal feed link). This plugin's answers leave `calendar_code` out of users.getStatus, since the code opens the feed without a sign-in, so the caller supplies it.",
 	},
 	'calendar.getItemFieldIcal': {
 		riskLevel: 'read',
@@ -1282,7 +1282,7 @@ export const podioEndpointMeta = {
 	'calendar.getSpaceIcal': {
 		riskLevel: 'read',
 		description:
-			"Get space calendar as iCal. Returns the space calendar in the iCal format 90 days into the future. The `token` in the URI refers to the user's calendar_code and can be retrieved by getting the user status.",
+			"Get space calendar as iCal. Returns the space calendar in the iCal format 90 days into the future. The `token` in the URI refers to the user's calendar_code (the code in the user's iCal feed link). This plugin's answers leave `calendar_code` out of users.getStatus, since the code opens the feed without a sign-in, so the caller supplies it.",
 	},
 	'calendar.getSpaceSummary': {
 		riskLevel: 'read',

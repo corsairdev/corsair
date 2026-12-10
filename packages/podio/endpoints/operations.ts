@@ -420,12 +420,10 @@ export function createPodioOperation<Id extends PodioOperationId>(
 			pathParameters,
 			query,
 			headers,
-			// A route that may answer with no body is read as bytes: core turns
-			// both an empty body and JSON it can't decode into `undefined`, and
-			// only the second is an error.
-			...(operation.emptyOk || operation.response === 'empty'
-				? { responseType: 'binary' as const }
-				: {}),
+			// Every answer is read as bytes and decoded here: core turns both an
+			// empty body and JSON it can't decode into `undefined`, and only the
+			// second is an error (Y105).
+			responseType: 'binary',
 			sensitive: customerMapKeys(operation.input, parsedInput.data),
 			documented: podioDocumentedValues(id),
 			// A file's bytes come from files.podio.com, with the same token.
@@ -528,31 +526,41 @@ export function createPodioOperation<Id extends PodioOperationId>(
 			}
 			response = { success: true };
 		} else {
-			let result = await makePodioRequest(ctx, request);
-			// Core hands back a non-JSON body as a string; an HTML page there is a
-			// proxy or login page, never a Podio answer.
-			if (typeof result === 'string' && /^\s*<(!doctype|html)/i.test(result)) {
-				if (landed) return asLanded(result);
-				throw new Error(`Podio ${id} answered with an HTML page, not JSON`);
+			const raw = await makePodioRequest(ctx, request);
+			const text = isBinaryResponse(raw)
+				? new TextDecoder().decode(raw.bytes)
+				: typeof raw === 'string'
+					? raw
+					: undefined;
+			// `unknown` because the body is untrusted until the output schema parses it.
+			let result: unknown = raw;
+			if (raw === undefined || raw === null || text?.trim().length === 0) {
+				// A 204 or an empty 200/201 is a success on every route (Y105).
+				await logEventFromContext(
+					ctx,
+					'podio.operation',
+					{ operationId: id },
+					'completed',
+				);
+				// `unknown` because the empty marker is not every route's documented output type.
+				const empty: unknown = { success: true };
+				return empty as PodioOperationOutputs[Id];
 			}
-			// A route whose page documents no answer is read as bytes: nothing is
-			// a bodiless success, anything else must be JSON.
-			if (operation.emptyOk) {
-				const raw = result;
+			if (text !== undefined) {
 				try {
-					result = decodeMaybeEmpty(id, raw);
-				} catch (error) {
-					if (!landed) throw error;
-					return asLanded(asText(raw));
+					result = JSON.parse(text);
+				} catch {
+					// An HTML page is a proxy or login page, never a Podio answer.
+					if (/^\s*<(!doctype|html)/i.test(text)) {
+						if (landed) return asLanded(text);
+						throw new Error(`Podio ${id} answered with an HTML page, not JSON`);
+					}
+					if (landed) return asLanded(text);
+					throw new Error(`Podio ${id} answered with a body that is not JSON`);
 				}
 			}
-			if (result === undefined) {
-				if (landed) return asLanded({ success: true });
-				throw new Error(`Podio ${id} answered without a valid JSON body`);
-			}
 			// An app's token and a user's calendar code never leave the call (Y84).
-			response =
-				result === EMPTY ? { success: true } : withoutSecretOutputs(result);
+			response = withoutSecretOutputs(result);
 		}
 
 		// The output schema is built from the documented response; a body that

@@ -1177,6 +1177,46 @@ export type PodioOperationInputs = {
 		space_id: number;
 		/** An optional external id for the contact */
 		external_id?: string;
+		/** The full name. */
+		name?: string;
+		/** The file id of the avatar. */
+		avatar?: number;
+		/** The birthdate, as YYYY-MM-DD. */
+		birthdate?: string;
+		/** The organization or company the person is associated with. */
+		organization?: string;
+		/** The department of the organization. */
+		department?: string;
+		/** The Skype username. */
+		skype?: string;
+		/** Short text about the person. */
+		about?: string;
+		/** The address where the person lives or works (one or a list). */
+		address?: string | Array<string>;
+		/** The zip code of the address. */
+		zip?: string;
+		/** The city. */
+		city?: string;
+		/** The state, only in some countries. */
+		state?: string;
+		/** The country. */
+		country?: string;
+		/** The location of the person (one or a list). */
+		location?: string | Array<string>;
+		/** Email address (one or a list). */
+		mail?: string | Array<string>;
+		/** Phone number (one or a list). */
+		phone?: string | Array<string>;
+		/** The person's title, usually the work title (one or a list). */
+		title?: string | Array<string>;
+		/** The full URL of the LinkedIn profile. */
+		linkedin?: string;
+		/** The Twitter profile name. */
+		twitter?: string;
+		/** The homepage of the person or the company (one or a list). */
+		url?: string | Array<string>;
+		/** A skill (one or a list). */
+		skill?: string | Array<string>;
 	};
 	'contacts.delete': {
 		/** Comma-separated ids. */
@@ -1299,6 +1339,7 @@ export type PodioOperationInputs = {
 	};
 	'contacts.update': {
 		profile_id: number;
+		/** The contact fields to change, by name (see contacts.createSpaceContact for the fields). A field takes one value or a list. */
 		body: Record<string, PodioJsonValue>;
 	};
 	'contacts.updateField': {
@@ -3636,8 +3677,8 @@ export type PodioOperationInputs = {
 	};
 	'users.getStatus': Record<string, never>;
 	'users.setProperties': {
-		/** The JSON object value of the property */
-		property_name?: string;
+		/** The properties to set: each key is a property name, each value the JSON object stored under it. */
+		body: Record<string, PodioJsonValue>;
 	};
 	'users.setProperty': {
 		name: string;
@@ -3655,6 +3696,7 @@ export type PodioOperationInputs = {
 		body: Record<string, PodioJsonValue>;
 	};
 	'users.updateProfile': {
+		/** The profile fields to change, by name (see contacts.createSpaceContact for the fields), plus app_store_about, app_store_organization, app_store_location, app_store_title and app_store_url. A field takes one value or a list. */
 		body: Record<string, PodioJsonValue>;
 	};
 	'users.updateProfileField': {

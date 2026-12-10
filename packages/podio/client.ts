@@ -281,7 +281,9 @@ export function withoutRequestData(
 		...(key ? [{ text: key, wholeWord: false }] : []),
 		...[
 			...sensitive
-				.filter((text) => text.length >= SHORTEST_SCRUBBED)
+				.filter(
+					(text) => HAS_WORD.test(text) && text.length >= SHORTEST_SCRUBBED,
+				)
 				.map((text) => ({
 					text,
 					wholeWord: text.length < WHOLE_WORD_BELOW,
@@ -509,7 +511,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		if (depth > 64 || value === undefined || value === null) return;
 		if (typeof value === 'string') {
 			const kept = value.length < SHORTEST_SCRUBBED && !idField && !secret;
-			if (value.length > 0 && !kept && !found.has(value)) {
+			if (HAS_WORD.test(value) && !kept && !found.has(value)) {
 				found.set(value, value.length < WHOLE_WORD_BELOW);
 			}
 			return;
@@ -594,10 +596,18 @@ const UNSENT: readonly (readonly [RegExp, string])[] = [
  * www./help./developers.podio.com and support/help addresses at podio.com or
  * progress.com. A reason that points to them keeps them whole, even when the
  * call sent a matching word (the docs' example sends `podio.com` values).
- * Organization pages (`acme.podio.com`) are tenant data and not protected.
+ * Both edges are anchored (Y117): organization pages (`acme.podio.com`) and
+ * longer hosts (`help.podio.com.evil.net`, `notpodio.com`) are not Podio's
+ * and are not protected.
  */
+/**
+ * A sent value with no letter or digit (`' '`, `-`, `""`) is never matched:
+ * it appears all over Podio's own reason and would garble it (Y91, Y106).
+ */
+const HAS_WORD = /[\p{L}\p{N}]/u;
+
 const VENDOR_ADDRESS =
-	/(?<![\w.-])(?:https?:\/\/)?(?:www\.|help\.|developers\.)?podio\.com(?:\/[^\s"'<>)]*)?|(?<![\w.%+-])(?:support|help|api|feedback)@(?:podio|progress)\.com(?![\w-])/gi;
+	/(?<![\w.-])(?:https?:\/\/)?(?:www\.|help\.|developers\.)?podio\.com(?![\w-]|\.[\w-])(?:\/[^\s"'<>)]*)?|(?<![\w.%+-])(?:support|help|api|feedback)@(?:podio|progress)\.com(?![\w-]|\.[\w-])/gi;
 
 /**
  * Marks every sent string and every UNSENT match on the text as it came
@@ -617,8 +627,9 @@ function scrubText(text: string, sent: SentString[]): string {
 		}
 	}
 	for (const item of sent) {
-		// An empty string matches at every index and never advances (Y91).
-		if (!item.text) continue;
+		// An empty string matches at every index and never advances (Y91); a
+		// value with no letter or digit would garble Podio's reason (Y106).
+		if (!HAS_WORD.test(item.text)) continue;
 		if (item.wholeWord) {
 			const pattern = new RegExp(
 				`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,
@@ -642,12 +653,29 @@ function scrubText(text: string, sent: SentString[]): string {
 		start: match.index ?? 0,
 		end: (match.index ?? 0) + match[0].length,
 	}));
-	const kept = marks.filter(
-		(mark) =>
-			!vendorAddresses.some(
-				(range) => mark.start >= range.start && mark.end <= range.end,
-			),
-	);
+	// Only Podio's own span stays: a mark that overlaps it keeps the rest of
+	// the sent value redacted (Y117), trimmed of the spaces next to the span.
+	const kept = marks.flatMap((mark) => {
+		let pieces = [mark];
+		for (const range of vendorAddresses) {
+			pieces = pieces.flatMap((piece) =>
+				piece.end <= range.start || piece.start >= range.end
+					? [piece]
+					: [
+							{ ...piece, end: Math.min(piece.end, range.start) },
+							{ ...piece, start: Math.max(piece.start, range.end) },
+						],
+			);
+		}
+		return pieces.flatMap((piece) => {
+			let { start, end } = piece;
+			while (start < end && /\s/.test(text[start] ?? '')) start++;
+			while (end > start && /\s/.test(text[end - 1] ?? '')) end--;
+			return HAS_WORD.test(text.slice(start, end))
+				? [{ ...piece, start, end }]
+				: [];
+		});
+	});
 	// Earliest first, and the longest of those, so a run starts on its outermost mark.
 	const [first, ...rest] = kept.sort(
 		(a, b) => a.start - b.start || b.end - a.end,
@@ -770,7 +798,10 @@ function withoutEchoedValues(body: unknown, depth = 0): unknown {
  * `token` ("The app token to use when logging in as an app", Get app), a
  * sign-in credential for that app, and a user's `calendar_code` ("The code to
  * use when getting iCal feeds", Get user status), which opens their calendar
- * feeds without a sign-in.
+ * feeds without a sign-in. A push channel's `signature` ("The signature for
+ * the channel", Get task, Get conversation, Get action) signs a subscription
+ * to that object's realtime events, so it goes too, but only beside a
+ * `channel` (Y101): other fields called `signature` stay.
  */
 export const PODIO_SECRET_OUTPUT_FIELDS: ReadonlySet<string> = new Set([
 	'token',
@@ -786,8 +817,10 @@ export function withoutSecretOutputs(value: unknown, depth = 0): unknown {
 	}
 	// `unknown` because each field keeps its own type.
 	const result: Record<string, unknown> = {};
+	const pushChannel = 'channel' in value;
 	for (const [key, inner] of Object.entries(value)) {
 		if (PODIO_SECRET_OUTPUT_FIELDS.has(key)) continue;
+		if (pushChannel && key === 'signature') continue;
 		result[key] = withoutSecretOutputs(inner, depth + 1);
 	}
 	return result;

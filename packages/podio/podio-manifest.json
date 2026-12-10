@@ -2805,8 +2805,160 @@
           "external_id": {
             "type": "string",
             "description": "An optional external id for the contact"
+          },
+          "name": {
+            "type": "string",
+            "description": "The full name."
+          },
+          "avatar": {
+            "type": "integer",
+            "description": "The file id of the avatar."
+          },
+          "birthdate": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "The birthdate, as YYYY-MM-DD."
+          },
+          "organization": {
+            "type": "string",
+            "description": "The organization or company the person is associated with."
+          },
+          "department": {
+            "type": "string",
+            "description": "The department of the organization."
+          },
+          "skype": {
+            "type": "string",
+            "description": "The Skype username."
+          },
+          "about": {
+            "type": "string",
+            "description": "Short text about the person."
+          },
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ],
+            "description": "The address where the person lives or works (one or a list)."
+          },
+          "zip": {
+            "type": "string",
+            "description": "The zip code of the address."
+          },
+          "city": {
+            "type": "string",
+            "description": "The city."
+          },
+          "state": {
+            "type": "string",
+            "description": "The state, only in some countries."
+          },
+          "country": {
+            "type": "string",
+            "description": "The country."
+          },
+          "location": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ],
+            "description": "The location of the person (one or a list)."
+          },
+          "mail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ],
+            "description": "Email address (one or a list)."
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ],
+            "description": "Phone number (one or a list)."
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ],
+            "description": "The person's title, usually the work title (one or a list)."
+          },
+          "linkedin": {
+            "type": "string",
+            "description": "The full URL of the LinkedIn profile."
+          },
+          "twitter": {
+            "type": "string",
+            "description": "The Twitter profile name."
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ],
+            "description": "The homepage of the person or the company (one or a list)."
+          },
+          "skill": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ],
+            "description": "A skill (one or a list)."
           }
         },
+        "additionalProperties": false,
         "required": ["space_id"]
       },
       "output": {
@@ -3364,8 +3516,8 @@
             "x-corsair-in": "path"
           },
           "body": {
+            "description": "The contact fields to change, by name (see contacts.createSpaceContact for the fields). A field takes one value or a list.",
             "type": "object",
-            "properties": {},
             "additionalProperties": true,
             "x-corsair-in": "rawBody"
           }
@@ -13621,14 +13773,18 @@
       "request": "json",
       "response": "json",
       "emptyOk": true,
+      "bodyField": "body",
       "input": {
         "type": "object",
         "properties": {
-          "property_name": {
-            "type": "string",
-            "description": "The JSON object value of the property"
+          "body": {
+            "description": "The properties to set: each key is a property name, each value the JSON object stored under it.",
+            "type": "object",
+            "additionalProperties": true,
+            "x-corsair-in": "rawBody"
           }
-        }
+        },
+        "required": ["body"]
       },
       "output": {}
     },
@@ -13732,8 +13888,8 @@
         "type": "object",
         "properties": {
           "body": {
+            "description": "The profile fields to change, by name (see contacts.createSpaceContact for the fields), plus app_store_about, app_store_organization, app_store_location, app_store_title and app_store_url. A field takes one value or a list.",
             "type": "object",
-            "properties": {},
             "additionalProperties": true,
             "x-corsair-in": "rawBody"
           }
