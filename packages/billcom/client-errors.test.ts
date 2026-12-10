@@ -240,10 +240,19 @@ describe('selector values and deep links (Y101)', () => {
 	const schema = {
 		type: 'object',
 		properties: {
-			include: { type: 'string' },
+			include: {
+				type: 'string',
+				description: 'Lines, Details, createdAt or dueDate.',
+			},
 			customerName: { type: 'string' },
 		},
 	};
+
+	it('scrubs a single word under a selector key that names no field (Y101b)', () => {
+		expect(plainSentValues(schema, { include: 'Rivera' })).toEqual([]);
+		expect(plainSentValues(schema, { include: 'Lines,Rivera' })).toEqual([]);
+		expect(plainSentValues(schema, { include: 'Lines' })).toEqual(['Lines']);
+	});
 
 	it('keeps field names sent under a selector key, and scrubs free text there', () => {
 		expect(plainSentValues(schema, { include: 'Lines,Details' })).toEqual([
