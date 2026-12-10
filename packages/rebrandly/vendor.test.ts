@@ -586,6 +586,40 @@ describe('Rebrandly inputs (Y36, Y47, Y49)', () => {
 			'Rebrandly 403: orderDir: Page 2 cannot sort [REDACTED] with otp_code [REDACTED] in PL [OutOfRange]',
 		);
 	});
+	it('scrubs a short postal code and last name, and a string sent as both a link and a token anywhere (CodeRabbit)', () => {
+		const error = withoutRequestData(
+			new ApiError(
+				{
+					method: 'POST',
+					url: '/links',
+					body: {
+						zipCode: '02',
+						lastName: 'Li',
+						countryCode: 'PL',
+						dataSourceUrl: 'lexpad-7f3a9c',
+						webhook_token: 'lexpad-7f3a9c',
+					},
+				},
+				{
+					url: 'https://api.rebrandly.com/v1/links',
+					ok: false,
+					status: 403,
+					statusText: 'Forbidden',
+					body: {
+						property: 'zipCode',
+						message:
+							'Invalid ZIP 02 for Li in PL; token lexpad-7f3a9cZ rejected',
+						code: 'InvalidFormat',
+					},
+				},
+				'Forbidden',
+			),
+			KEY,
+		);
+		expect(error.message).toBe(
+			'Rebrandly 403: zipCode: Invalid ZIP [REDACTED] for [REDACTED] in PL; token [REDACTED]Z rejected [InvalidFormat]',
+		);
+	});
 });
 
 describe('Rebrandly app keys and risk levels', () => {
