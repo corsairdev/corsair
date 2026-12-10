@@ -30,6 +30,14 @@ function maskConfiguration(value: unknown): unknown {
 			Object.entries(config).map(([name, item]) => {
 				if (name.toLowerCase() === 'headers') return [name, maskHeaders(item)];
 				if (
+					tag === 'ENDPOINT' &&
+					name.toLowerCase() === 'url' &&
+					typeof item === 'string'
+				) {
+					const [url] = item.split(/[?#]/, 1);
+					return [name, url];
+				}
+				if (
 					tag === 'MCP' &&
 					/^(authorization|authorization_token)$/i.test(name)
 				) {
@@ -77,6 +85,10 @@ const configurationPaths: Partial<Record<PromptLayerOperationId, string[][]>> =
 		'prompts.publish': promptToolPaths,
 		'prompts.updateVersion': promptToolPaths,
 		'prompts.upsertByExternalId': promptToolPaths,
+		'requests.get': promptToolPaths.map((path) => [
+			'prompt_blueprint',
+			...path,
+		]),
 		'requests.log': promptToolPaths.map((path) => ['prompt_version', ...path]),
 	};
 

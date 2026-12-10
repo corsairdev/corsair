@@ -478,7 +478,7 @@ export const promptlayerEndpointMeta = {
 	'requests.queryAnalytics': {
 		riskLevel: 'read',
 		description:
-			'Run custom aggregations over your request logs. Define what to measure and how to slice it; the API returns structured data you can use however you want — feed it into a chart, run analysis on it, pipe it into a dashboard, or process it programmatically.',
+			'Define custom charts that filter, group, and aggregate request logs.',
 	},
 	'requests.search': {
 		riskLevel: 'read',
@@ -807,17 +807,17 @@ export const promptlayerEndpointMeta = {
 	'traces.ingestOtlp': {
 		riskLevel: 'destructive',
 		description:
-			"Ingest OpenTelemetry traces through PromptLayer's OTLP/HTTP endpoint.",
+			"Ingest OpenTelemetry traces through PromptLayer's OTLP/HTTP endpoint. Set close_after to prevent later span ingestion for the traces.",
 	},
 	'traces.ingestSpans': {
 		riskLevel: 'destructive',
 		description:
-			'Create multiple observability spans in one request, optionally creating a request log alongside each span. Use this endpoint when ingesting telemetry data that is not already sent through OTLP.',
+			'Create multiple observability spans in one request, optionally creating a request log alongside each span. Set close_after to prevent later span ingestion for the traces.',
 	},
 	'traces.queryAnalytics': {
 		riskLevel: 'read',
 		description:
-			'Run custom aggregations over your traces. Same chart engine as Request Analytics — Custom Queries (https://docs.promptlayer.com/reference/request-analytics-custom-analytics.md), but each query aggregates across the requested traces.',
+			'Define custom charts that filter, group, and aggregate trace data. For each query, use either trace-level fields or span-level fields throughout.',
 	},
 	'workflowExternalIds.attach': {
 		riskLevel: 'write',

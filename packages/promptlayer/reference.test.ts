@@ -403,7 +403,10 @@ it('masks ENDPOINT column configurations without changing JSON cell values', asy
 			columns: [
 				{
 					type: 'ENDPOINT',
-					config: { headers: { Authorization: 'Bearer token123' } },
+					config: {
+						headers: { Authorization: 'Bearer token123' },
+						url: 'https://example.com/hook?api_key=sample-secret',
+					},
 				},
 			],
 		}),
@@ -415,7 +418,14 @@ it('masks ENDPOINT column configurations without changing JSON cell values', asy
 		}),
 	).resolves.toMatchObject({
 		data: [{ cells: { 'f2c10645-bc08-4e15-9f43-88f05a27130c': { value } } }],
-		columns: [{ config: { headers: { Authorization: '***' } } }],
+		columns: [
+			{
+				config: {
+					headers: { Authorization: '***' },
+					url: 'https://example.com/hook',
+				},
+			},
+		],
 	});
 });
 
@@ -452,4 +462,61 @@ it('masks stored MCP tools while preserving prompt function parameter schemas', 
 			tools: [{ config: { headers: { Authorization: '***' } } }],
 		},
 	});
+});
+
+it('masks stored MCP headers in the blueprint returned with a request log', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		response({
+			success: true,
+			request_id: 123,
+			prompt_blueprint: {
+				prompt_template: {
+					type: 'chat',
+					tools: [
+						{
+							type: 'mcp',
+							config: {
+								headers: { Authorization: 'Bearer token123' },
+								url: 'https://example.com/mcp',
+							},
+						},
+					],
+				},
+			},
+		}),
+	);
+	await expect(api().requests.get({ request_id: 123 })).resolves.toMatchObject({
+		request_id: 123,
+		prompt_blueprint: {
+			prompt_template: {
+				tools: [
+					{
+						type: 'mcp',
+						config: {
+							headers: { Authorization: '***' },
+							url: 'https://example.com/mcp',
+						},
+					},
+				],
+			},
+		},
+	});
+});
+
+it('keeps the complete trace analytics error when an operator appears in prose', async () => {
+	const message =
+		"Operator 'is' is not supported for field trace_nam in this query; use one of: is, in, contains";
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(response({ message }, 400));
+	await expect(
+		api().traces.queryAnalytics({
+			filter_group: {
+				filters: [
+					{ field: 'trace_nam', operator: 'is', value: 'sample-value' },
+				],
+			},
+			customCharts: [{ id: 'requests', chartType: 'bar' }],
+		}),
+	).rejects.toHaveProperty('message', `PromptLayer 400: ${message}`);
 });
