@@ -166,25 +166,71 @@ describe('risk levels (R8)', () => {
 		expect(wrong).toEqual([]);
 	});
 
-	it('marks every GET read, except the two that hand out a signed link (Y54)', () => {
-		const gets = larkOperations.filter((o) => o.method === 'GET');
-		expect(gets.length).toBeGreaterThan(0);
-		const notRead = gets
-			.filter(
-				(o) =>
-					larkEndpointMeta[o.id as keyof typeof larkEndpointMeta].riskLevel !==
-					'read',
-			)
-			.map((o) => o.id)
-			.sort();
-		// Each answers a download link that works without signing in, so
-		// handing it out is rated destructive.
-		expect(notRead).toEqual(['media.getDownloadUrls', 'taskAttachments.get']);
-		for (const id of notRead) {
-			expect(
-				larkEndpointMeta[id as keyof typeof larkEndpointMeta].riskLevel,
-			).toBe('destructive');
+	/**
+	 * The ratings that matter, one by one (Y23): reads of private data stay
+	 * reads; anything that hands out a working link or a standing password,
+	 * changes who can see or edit something, or puts content in front of
+	 * other people asks first.
+	 */
+	const PINNED: Record<string, 'read' | 'write' | 'destructive'> = {
+		'messages.list': 'read',
+		'messages.get': 'read',
+		'files.download': 'read',
+		'users.getMe': 'read',
+		'events.list': 'read',
+		'baseRecords.search': 'read',
+		// A download link that works without signing in (Y54).
+		'media.getDownloadUrls': 'destructive',
+		'taskAttachments.get': 'destructive',
+		'chats.getShareLink': 'destructive',
+		// A CalDAV password that works until it is revoked in the Lark client.
+		'calendars.createCaldavConfig': 'destructive',
+		// Who may see or edit (review 6, 2-3): sheet protection and deletes,
+		// calendar visibility, tasklist members and ownership.
+		'sheets.batchUpdate': 'destructive',
+		'protectedRanges.create': 'destructive',
+		'protectedRanges.updateMany': 'destructive',
+		'protectedRanges.deleteMany': 'destructive',
+		'calendars.create': 'destructive',
+		'calendars.update': 'destructive',
+		'tasklists.create': 'destructive',
+		'tasklists.update': 'destructive',
+		'tasklists.addMembers': 'destructive',
+		// Shown to every member of the group (review 6, 6).
+		'chatMenus.create': 'destructive',
+		'chatMenus.updateItem': 'destructive',
+		'chatTabs.create': 'destructive',
+		'chatTabs.update': 'destructive',
+		// Existing content in front of a folder's or space's members (review 6, 7).
+		'files.move': 'destructive',
+		'files.copy': 'destructive',
+		'bases.copy': 'destructive',
+		'wikiNodes.move': 'destructive',
+		'wikiNodes.copy': 'destructive',
+		'wikiNodes.create': 'destructive',
+		// New content only: a write, and its description says why.
+		'files.upload': 'write',
+		'files.uploadFinish': 'write',
+		'documents.create': 'write',
+	};
+
+	it.each(Object.entries(PINNED))('rates %s %s', (id, risk) => {
+		expect(
+			larkEndpointMeta[id as keyof typeof larkEndpointMeta].riskLevel,
+		).toBe(risk);
+	});
+
+	it('says why an upload is a write while a copy asks first', () => {
+		for (const id of ['files.upload', 'files.uploadFinish'] as const) {
+			expect(larkEndpointMeta[id].description).toContain(
+				'unlike a copy or move it exposes no existing Lark content',
+			);
 		}
+		expect(
+			larkEndpointMeta['calendars.createCaldavConfig'].description,
+		).toContain(
+			'until the user revokes it in the Lark client; the API has no route to revoke it',
+		);
 	});
 
 	it('rates every non-GET operation above read, except the listed POST reads', () => {
@@ -426,6 +472,61 @@ describe('links and secrets in outputs (Y54, Y62)', () => {
 		);
 		// Every listed name still occurs, so the list stays honest.
 		expect(Object.keys(SAFE).filter((name) => !found.has(name))).toEqual([]);
+	});
+});
+
+/** The input schema node at a dotted path (`members[].role`), through references. */
+// `unknown` because the manifest's JSON Schema nodes are free-form.
+function inputNode(id: string, path: string): Record<string, unknown> {
+	const operation = larkOperations.find((o) => o.id === id);
+	// `unknown` because each step is narrowed below.
+	const resolve = (node: unknown): Record<string, unknown> => {
+		let current = node as Record<string, unknown> | undefined;
+		for (let i = 0; i < 10 && typeof current?.$ref === 'string'; i++) {
+			current = larkDefinitions[current.$ref] as Record<string, unknown>;
+		}
+		return current ?? {};
+	};
+	let node = resolve(operation?.input);
+	for (const part of path.split('.')) {
+		const list = part.endsWith('[]');
+		const name = list ? part.slice(0, -2) : part;
+		node = resolve((node.properties as Record<string, unknown>)?.[name]);
+		if (list) node = resolve(node.items);
+	}
+	return node;
+}
+
+describe('values Lark lists only in prose are enums (Y17)', () => {
+	it.each([
+		[
+			'sheets.batchUpdate',
+			'requests[].updateSheet.properties.protect.lock',
+			['LOCK', 'UNLOCK'],
+		],
+		['dimensions.insert', 'inheritStyle', ['BEFORE', 'AFTER']],
+		['taskSections.create', 'resource_type', ['tasklist', 'my_tasks']],
+		['taskSections.list', 'resource_type', ['my_tasks', 'tasklist']],
+		['tasks.addMembers', 'members[].role', ['assignee', 'follower']],
+		['userGroups.addMember', 'member_type', ['user']],
+		[
+			'approvalInstances.preview',
+			'user_id_type',
+			['open_id', 'union_id', 'user_id'],
+		],
+		['protectedRanges.create', 'user_id_type', ['open_id', 'union_id']],
+	])('%s %s', (id, path, values) => {
+		expect(inputNode(id, path).enum).toEqual(values);
+	});
+
+	it('un-nests the freeze counts from `hidden` (review 6, 2)', () => {
+		const properties = inputNode(
+			'sheets.batchUpdate',
+			'requests[].updateSheet.properties',
+		).properties as Record<string, Record<string, unknown>>;
+		expect(properties.hidden?.type).toBe('boolean');
+		expect(properties.frozenRowCount?.type).toBe('integer');
+		expect(properties.frozenColCount?.type).toBe('integer');
 	});
 });
 

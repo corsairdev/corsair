@@ -20,7 +20,9 @@ overviewNote: |
 
   A refused App ID or App Secret (Lark codes 10003, 10005, 10015 and 99991543) asks the account to connect again, with Lark's code and reason in the message.
 
-  Calls that reach people need approval: sending, forwarding, editing and recalling messages, group membership and settings, document sharing, calendar invitations, approval decisions, user accounts and event subscriptions.
+  **Events.** Set the app's Request URL (Developer Console, Events & Callbacks) to your webhook endpoint and store the app's Verification Token, plus its Encrypt Key when encryption is on (one per line). The `webhookSecret` option covers the default tenant only; an `api_key` account stores its own app's secret as its webhook signature, and `oauth_2` tenants share the integration's `webhook_secret` (one app for all of them). A plain event goes to the `api_key` account whose `app_id` sent it. An event that names one user (`user_id_list` or `subscriber_id_list`, from calendar watches and Drive subscriptions made with a user token) goes to the `oauth_2` account that stored that user's `open_id` at sign-in. Everything else (an `oauth_2` app-level event, an encrypted body, an event naming several users) goes to the tenant the URL names (`?tenantId=`), else the default tenant, where core runs every delivery it can't match; the handlers then keep only that tenant's own user's events and acknowledge the rest without passing them on. Users who signed in before this lookup existed must connect again for their events to reach them.
+
+  Calls that reach people or change who can see something need approval: sending, forwarding, editing and recalling messages, group membership, settings, menus and tabs, document sharing, copies and moves into shared folders and spaces, sheet protection and deletes, calendar visibility and invitations, tasklist members and ownership, approval decisions, user accounts and event subscriptions.
 examples:
   read:
     path: messages.list
@@ -352,7 +354,7 @@ apiExamples:
   dataValidations.update:
     args: {"spreadsheetToken": "shtcngNygNfuqhxTBf588jwgWbJ", "sheetId": "Q7PlXT", "dataValidationId": "1", "ranges": ["BzY8T5!A1:A2", "BzY8T5!B1:B1"], "dataValidationType": "list", "dataValidation": {"conditionValues": ["1", "2", "4", "2"], "options": {"multipleValues": false, "highlightValidData": true, "colors": ["#1FB6C1", "#1006C2", "#FB16C3", "#FFB6C1"]}}}
   departments.create:
-    args: {"i18n_name": {"zh_cn": "Demo名称", "ja_jp": "デモ名", "en_us": "Demo Name"}, "parent_department_id": "D067", "department_id": "D096", "leader_user_id": "ou_7dab8a3d3cdcc9da365777c7ad535d62", "order": "100", "unit_ids": ["custom_unit_id"], "create_group_chat": false, "leaders": [{"leaderID": "ou_357368f98775f04bea02afc6b1d33478", "leaderType": 1}]}
+    args: {"name": "DemoName", "i18n_name": {"zh_cn": "Demo名称", "ja_jp": "デモ名", "en_us": "Demo Name"}, "parent_department_id": "D067", "department_id": "D096", "leader_user_id": "ou_7dab8a3d3cdcc9da365777c7ad535d62", "order": "100", "unit_ids": ["custom_unit_id"], "create_group_chat": false, "leaders": [{"leaderID": "ou_357368f98775f04bea02afc6b1d33478", "leaderType": 1}]}
   departments.delete:
     args: {"department_id": "od-4e6ac4d14bcd5071a37a39de902c7141"}
   departments.get:
@@ -364,7 +366,7 @@ apiExamples:
   departments.listParents:
     args: {"department_id": "od-4e6ac4d14bcd5071a37a39de902c7141"}
   departments.replace:
-    args: {"department_id": "od-4e6ac4d14bcd5071a37a39de902c7141", "i18n_name": {"zh_cn": "Demo名称", "ja_jp": "デモ名", "en_us": "Demo Name"}, "parent_department_id": "D067", "leader_user_id": "ou_7dab8a3d3cdcc9da365777c7ad535d62", "order": "100", "unit_ids": ["custom_unit_id"], "create_group_chat": false, "leaders": [{"leaderID": "ou_357368f98775f04bea02afc6b1d33478", "leaderType": 1}]}
+    args: {"department_id": "od-4e6ac4d14bcd5071a37a39de902c7141", "name": "DemoName", "i18n_name": {"zh_cn": "Demo名称", "ja_jp": "デモ名", "en_us": "Demo Name"}, "parent_department_id": "D067", "leader_user_id": "ou_7dab8a3d3cdcc9da365777c7ad535d62", "order": "100", "unit_ids": ["custom_unit_id"], "create_group_chat": false, "leaders": [{"leaderID": "ou_357368f98775f04bea02afc6b1d33478", "leaderType": 1}]}
   departments.search:
     args: {"query": "DemoName"}
   departments.unbindChat:
@@ -686,7 +688,7 @@ apiExamples:
   spreadsheets.getMetaInfo:
     args: {"spreadsheetToken": "shtcngNygNfuqhxTBf588jwgWbJ"}
   spreadsheets.import:
-    args: {"file": {"base64": "cmVnaW9uLHNhbGVzCkVNRUEsNDIwMApBUEFDLDM5MDAK", "filename": "q4-sales.csv", "contentType": "text/csv"}, "folderToken": "fldcncFpcEKOpsQhFpZD2VV6kXf"}
+    args: {"file": {"base64": "cmVnaW9uLHNhbGVzCkVNRUEsNDIwMApBUEFDLDM5MDAK", "filename": "q4-sales.csv", "contentType": "text/csv"}, "name": "test.csv", "folderToken": "fldcncFpcEKOpsQhFpZD2VV6kXf"}
   spreadsheets.updateProperties:
     args: {"spreadsheetToken": "shtcngNygNfuqhxTBf588jwgWbJ", "properties": {"title": " Title 1"}}
   taskAttachments.delete:
@@ -814,7 +816,7 @@ apiExamples:
   userGroups.addMembers:
     args: {"group_id": "test_group", "members": [{"member_id": "u287xj12", "member_type": "user", "member_id_type": "user_id"}]}
   userGroups.create:
-    args: {"group_id": "g122817", "description": "Collection of IT service members", "type": 1}
+    args: {"group_id": "g122817", "name": "IT outsourcing group", "description": "Collection of IT service members", "type": 1}
   userGroups.delete:
     args: {"group_id": "g1837191"}
   userGroups.get:
@@ -828,7 +830,7 @@ apiExamples:
   userGroups.removeMembers:
     args: {"group_id": "test_group", "members": [{"member_id": "u287xj12", "member_type": "user", "member_id_type": "user_id"}]}
   userGroups.update:
-    args: {"group_id": "g187131", "description": "IT outsourcing user group, for which fine-grained permission control is required"}
+    args: {"group_id": "g187131", "name": "IT outsourcing user group", "description": "IT outsourcing user group, for which fine-grained permission control is required"}
   users.create:
     args: {"name": "John", "mobile": "13011111111(Other examples, Mobile numbers in mainland China：13011111111 or +8613011111111；\nOverseas mobile numbers: +41446681800)", "department_ids": ["od-4e6ac4d14bcd5071a37a39de902c7141"], "employee_type": 1}
   users.delete:
@@ -844,7 +846,7 @@ apiExamples:
   users.listByDepartment:
     args: {"department_id": "od-xxxxxxxxxxxxx"}
   users.replace:
-    args: {"user_id": "ou_7dab8a3d3cdcc9da365777c7ad535d62", "en_name": "San Zhang", "nickname": "Alex Zhang", "email": "zhangsan@gmail.com", "mobile": "+41446681800", "mobile_visible": false, "gender": 1, "avatar_key": "2500c7a9-5fff-4d9a-a2de-3d59614ae28g", "department_ids": ["od-4e6ac4d14bcd5071a37a39de902c7141"], "leader_user_id": "ou_7dab8a3d3cdcc9da365777c7ad535d62", "city": "Hangzhou", "country": "CN", "work_station": "North building-H34", "join_time": 2147483647, "employee_no": "1", "employee_type": 1, "orders": [{"department_id": "od-4e6ac4d14bcd5071a37a39de902c7141", "user_order": 100, "department_order": 100}], "custom_attrs": [{"type": "TEXT", "id": "DemoId", "value": {"text": "DemoText", "url": "http://www.larksuite.com", "pc_url": "http://www.larksuite.com", "option_id": "edcvfrtg", "generic_user": {"id": "9b2fabg5", "type": 1}}}], "enterprise_email": "demo@mail.com", "job_title": "xxxxx", "is_frozen": false}
+    args: {"user_id": "ou_7dab8a3d3cdcc9da365777c7ad535d62", "name": "John", "en_name": "San Zhang", "nickname": "Alex Zhang", "email": "zhangsan@gmail.com", "mobile": "+41446681800", "mobile_visible": false, "gender": 1, "avatar_key": "2500c7a9-5fff-4d9a-a2de-3d59614ae28g", "department_ids": ["od-4e6ac4d14bcd5071a37a39de902c7141"], "leader_user_id": "ou_7dab8a3d3cdcc9da365777c7ad535d62", "city": "Hangzhou", "country": "CN", "work_station": "North building-H34", "join_time": 2147483647, "employee_no": "1", "employee_type": 1, "orders": [{"department_id": "od-4e6ac4d14bcd5071a37a39de902c7141", "user_order": 100, "department_order": 100}], "custom_attrs": [{"type": "TEXT", "id": "DemoId", "value": {"text": "DemoText", "url": "http://www.larksuite.com", "pc_url": "http://www.larksuite.com", "option_id": "edcvfrtg", "generic_user": {"id": "9b2fabg5", "type": 1}}}], "enterprise_email": "demo@mail.com", "job_title": "xxxxx", "is_frozen": false}
   users.resurrect:
     args: {"user_id": "ou_7dab8a3d3cdcc9da365777c7ad535d62", "departments": [{"department_id": "od-4e6ac4d14bcd5071a37a39de902c7141", "user_order": 0, "department_order": 0}], "subscription_ids": ["23213213213123123"]}
   users.update:
@@ -862,7 +864,7 @@ apiExamples:
   values.write:
     args: {"spreadsheetToken": "shtcngNygNfuqhxTBf588jwgWbJ", "valueRange": {"range": "Q7PlXT!A1:B2", "values": [["Hello", 1], ["World", 1]]}}
   values.writeImage:
-    args: {"spreadsheetToken": "shtcngNygNfuqhxTBf588jwgWbJ", "range": "Q7PlXT!H7:H7", "image": {"base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "filename": "chart.png", "contentType": "image/png"}}
+    args: {"spreadsheetToken": "shtcngNygNfuqhxTBf588jwgWbJ", "range": "Q7PlXT!H7:H7", "image": {"base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "filename": "chart.png", "contentType": "image/png"}, "name": "test.png"}
   values.writeMany:
     args: {"spreadsheetToken": "shtcngNygNfuqhxTBf588jwgWbJ", "valueRanges": [{"range": "range1", "values": [["string1", 1, "http://www.xx.com"]]}, {"range": "range2", "values": [["string2", 2, "http://www.xx.com"]]}]}
   whiteboards.createDiagram:
@@ -896,7 +898,7 @@ apiExamples:
   wikiSpaces.addMember:
     args: {"space_id": "1565676577122621", "member_type": "userid", "member_id": "1565676577122621", "member_role": "admin"}
   wikiSpaces.create:
-    args: {"description": "Knowledge space description"}
+    args: {"name": "Knowledge space", "description": "Knowledge space description"}
   wikiSpaces.get:
     args: {"space_id": "6870403571079249922"}
   wikiSpaces.getNode:

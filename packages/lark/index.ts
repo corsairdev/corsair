@@ -18,6 +18,7 @@ import {
 	larkOAuthTokenUrl,
 	larkRegionFor,
 	parseLarkRegion,
+	resolveLarkOAuthTenantLink,
 	tryGetStoredKey,
 } from './auth';
 import {
@@ -85,11 +86,15 @@ export type LarkPluginOptions = {
  * are routed to the account by it) and, for a Feishu app, `region`.
  * `oauth_2` is a user's sign-in through your own Lark app: the app's event
  * secrets belong to the app, so they live on the integration
- * (`webhook_secret`).
+ * (`webhook_secret`), and the account stores the user's `open_id` (read at
+ * sign-in), which routes the user's own events to their tenant.
  */
 export const larkAuthConfig = {
 	api_key: { account: ['app_id', 'region'] as const },
-	oauth_2: { integration: ['webhook_secret'] as const },
+	oauth_2: {
+		integration: ['webhook_secret'] as const,
+		account: ['open_id'] as const,
+	},
 } as const satisfies PluginAuthConfig;
 
 export type LarkContext = CorsairPluginContext<
@@ -178,6 +183,8 @@ export function lark<const T extends LarkPluginOptions>(
 		endpointSchemas: larkEndpointSchemas,
 		pluginWebhookMatcher: matchLarkWebhook,
 		pluginTenantWebhookMatcher: matchLarkTenant,
+		oauthWebhookTenantLinkResolver: (tokens) =>
+			resolveLarkOAuthTenantLink(tokens, appRegion),
 		errorHandlers: (() => {
 			// Core uses the first handler whose matcher accepts the error, and
 			// DEFAULT matches everything, so DEFAULT always goes last; otherwise
@@ -264,6 +271,7 @@ export {
 	larkAuthorizeUrl,
 	larkOAuthTokenUrl,
 	larkTenantTokenUrl,
+	resolveLarkOAuthTenantLink,
 } from './auth';
 export {
 	createLarkOperation,

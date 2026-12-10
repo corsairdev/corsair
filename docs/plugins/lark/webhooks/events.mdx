@@ -46,7 +46,7 @@ lark({
 
 `events.encrypted`
 
-Any delivery from an app with an Encrypt Key: the body is only `{ encrypt }`. The plugin checks `X-Lark-Signature` against the stored Encrypt Key, decrypts the event and returns it with its type and the plugin's typed webhook name; the Request URL check is answered here too.
+Any delivery from an app with an Encrypt Key: the body is only `{ encrypt }`. The plugin checks `X-Lark-Signature` against the stored Encrypt Key, decrypts the event and returns it with its type and the plugin's typed webhook name; the Request URL check is answered here too. An encrypted body names no app or user until it is decrypted, so it goes to the tenant the URL names (`?tenantId=`), else the default one. An event that names users (`user_id_list`, `subscriber_id_list`) reaches only the tenant whose signed-in user it names (the `open_id` stored at `oauth_2` sign-in), with those lists cut to that user; one that names no tenant's user is acknowledged and dropped.
 
 **Payload**
 
@@ -54,7 +54,7 @@ Any delivery from an app with an Encrypt Key: the body is only `{ encrypt }`. Th
 |------|------|----------|-------------|
 | `kind` | `event \| challenge` | Yes | `challenge`: Lark checked the Request URL and the challenge was echoed back. `event`: an event. |
 | `eventType` | `string \| null` | Yes | The event type (`im.message.receive_v1`). |
-| `webhook` | `string \| null` | Yes | The plugin's typed webhook for this event type (`messages.received`), or null for an event this plugin has no schema for. |
+| `webhook` | `string \| null` | Yes | The plugin's typed webhook for this event type (`messages.received`), or null for an event this plugin has no schema for or one that no longer fits it. |
 | `delivery` | `Record<string, any> \| null` | Yes | The decrypted delivery without its Verification Token: `{ schema, header, event }`, with `event` checked against the type's schema when the plugin has one. |
 
 
@@ -83,7 +83,7 @@ lark({
 
 `events.other`
 
-Any other plain event: a type without its own webhook here (schema 2.0) or a 1.0 `event_callback`. Checked against the app's Verification Token (`header.token`), which is left out of the payload. With an Encrypt Key set, Lark encrypts every delivery and it arrives as `events.encrypted` instead.
+Any other plain event: a type without its own webhook here (schema 2.0), a 1.0 `event_callback`, or a typed event whose body no longer fits its schema. Checked against the app's Verification Token (`header.token`), which is left out of the payload. With an Encrypt Key set, Lark encrypts every delivery and it arrives as `events.encrypted` instead. An event that names users (`user_id_list`, `subscriber_id_list`) reaches only the tenant whose signed-in user it names (the `open_id` stored at `oauth_2` sign-in), with those lists cut to that user; one that names no tenant's user is acknowledged and dropped.
 
 **Payload:** `object`
 

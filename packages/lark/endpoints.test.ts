@@ -2,6 +2,10 @@ import assert from 'node:assert/strict';
 import { ApiError } from 'corsair/http';
 import { larkEndpointsNested } from './endpoints/catalog';
 import { larkDefinitions, larkOperations } from './endpoints/manifest';
+import {
+	getLarkInputSchema,
+	larkInputFields,
+} from './endpoints/openapi-schema';
 import { fileFields, queryValue } from './endpoints/operations';
 import type { LarkContext } from './index';
 
@@ -448,11 +452,41 @@ describe('responses', () => {
 		).rejects.toThrow('Lark answered without its { code, msg, data } envelope');
 	});
 
-	it('refuses a JSON read that answers an HTML page', async () => {
+	it('refuses a read that answers an HTML page', async () => {
 		reply(200, '<html>proxy</html>', 'text/html');
 		await expect(
 			endpointFor('messages.get')(ctx(), args('messages.get')),
-		).rejects.toThrow('Expected a valid JSON response');
+		).rejects.toThrow('Lark answered without its { code, msg, data } envelope');
+	});
+
+	describe('an empty 2xx is a success (Y105)', () => {
+		it('returns {} for a 204 or an empty 200 on a read', async () => {
+			jest
+				.spyOn(globalThis, 'fetch')
+				.mockImplementation(async (input, init) => {
+					record(input, init);
+					return new Response(null, { status: 204 });
+				});
+			await expect(
+				endpointFor('chats.get')(ctx(), args('chats.get')),
+			).resolves.toEqual({});
+			reply(200, '', 'application/json');
+			await expect(
+				endpointFor('chats.get')(ctx(), args('chats.get')),
+			).resolves.toEqual({});
+		});
+
+		it('returns {} for a 204 on a write', async () => {
+			jest
+				.spyOn(globalThis, 'fetch')
+				.mockImplementation(async (input, init) => {
+					record(input, init);
+					return new Response(null, { status: 204 });
+				});
+			await expect(
+				endpointFor('pins.delete')(ctx(), args('pins.delete')),
+			).resolves.toEqual({});
+		});
 	});
 
 	it('refuses read data of the wrong shape', async () => {
@@ -543,6 +577,65 @@ describe('responses', () => {
 			).resolves.toEqual([1, 2]);
 		});
 
+		it('drops omitted secrets from an answer of an unexpected shape (Y110)', async () => {
+			// `event_id` as a number fails the schema, so the schema's own drop
+			// of the meeting password never runs on this answer.
+			reply(200, {
+				code: 0,
+				msg: 'success',
+				data: {
+					event: {
+						event_id: 7,
+						summary: 'Weekly sync',
+						vchat: {
+							vc_type: 'third_party',
+							meeting_url: 'https://example.com/j/337736498',
+							meeting_settings: {
+								owner_id: 'ou_7d8a6e6df7621556ce0d21922b676706ccs',
+								password: 'MEETING-PW-4471',
+							},
+						},
+					},
+				},
+			});
+			const result = await endpointFor('events.create')(
+				ctx(USER),
+				args('events.create'),
+			);
+			expect(JSON.stringify(result)).not.toContain('MEETING-PW-4471');
+			expect(result).toEqual({
+				event: {
+					event_id: 7,
+					summary: 'Weekly sync',
+					vchat: {
+						vc_type: 'third_party',
+						meeting_url: 'https://example.com/j/337736498',
+						meeting_settings: {
+							owner_id: 'ou_7d8a6e6df7621556ce0d21922b676706ccs',
+						},
+					},
+				},
+			});
+		});
+
+		it('drops an omitted share link at any depth of an unexpected answer (Y110)', async () => {
+			reply(200, {
+				code: 0,
+				msg: 'success',
+				data: {
+					record: {
+						record_id: 9,
+						shared_url: 'https://example.com/record/recX1?token=SHARE-SECRET',
+					},
+				},
+			});
+			const result = await endpointFor('baseRecords.create')(
+				ctx(),
+				args('baseRecords.create'),
+			);
+			expect(result).toEqual({ record: { record_id: 9 } });
+		});
+
 		it('still raises a non-zero code on a write', async () => {
 			reply(200, {
 				code: 230002,
@@ -589,6 +682,23 @@ describe('responses', () => {
 // error table (server-docs/getting-started/server-error-codes) and each route's
 // own table (the spec's x-lark-errors).
 describe('errors', () => {
+	it('keeps the message whole when a sent value has no letter or digit (Y106)', async () => {
+		// ' ' under a person's name and '-' under an id: scrubbing either
+		// would cut Lark's own text apart.
+		reply(400, {
+			code: 40003,
+			msg: 'department name " " is blank - parent "-" not found',
+		});
+		const error = (await endpointFor('departments.create')(ctx(), {
+			name: ' ',
+			parent_department_id: '-',
+		}).catch((e: unknown) => e)) as Error;
+		expect(error).toBeInstanceOf(ApiError);
+		expect(error.message).toBe(
+			'Lark 400: department name " " is blank - parent "-" not found (code 40003)',
+		);
+	});
+
 	it('reads a missing scope (99991672) as 403 and keeps the scopes, log_id and troubleshooter', async () => {
 		// A real 99991672 answer (quoted in m1heng/clawdbot-feishu#149; the app id
 		// replaced): HTTP 400, the scopes in `msg` and `error.permission_violations`.
@@ -619,7 +729,7 @@ describe('errors', () => {
 		).catch((e: unknown) => e)) as ApiError;
 		expect(error.status).toBe(403);
 		expect(error.message).toBe(
-			`Lark 403: Access denied. One of the following scopes is required: [contact:contact.base:readonly, contact:contact:readonly_as_app]. (code 99991672). needs one of: contact:contact.base:readonly; contact:contact:readonly_as_app. log_id ${logId}. troubleshooter: Troubleshooting suggestions: https://open.larksuite.com/search?from=openapi&log_id=${logId}&code=99991672&method_id=6925375841992245275`,
+			`Lark 403: Access denied. One of the following scopes is required: [contact:contact.base:readonly, contact:contact:readonly_as_app]. (code 99991672). needs one of: contact:contact.base:readonly; contact:contact:readonly_as_app. log_id ${logId}. Refer to the documentation to fix the error: https://open.larksuite.com/document/uAjLw4CM/ugTN1YjL4UTN24CO1UjN/trouble-shooting/how-to-fix-the-99991672-error. troubleshooter: Troubleshooting suggestions: https://open.larksuite.com/search?from=openapi&log_id=${logId}&code=99991672&method_id=6925375841992245275`,
 		);
 	});
 
@@ -824,5 +934,209 @@ describe('errors', () => {
 		).catch((e: unknown) => e)) as ApiError;
 		expect(error.status).toBe(502);
 		expect(error.message).toBe('Lark 502: Bad Gateway');
+	});
+});
+
+// The documented request example of each nested body, sent as Lark's page
+// shows it (Y13, Y102): the converter once dropped every field called `name`
+// and nested `frozenRowCount` inside `hidden`.
+const pageExamples = require('./endpoints/request-examples.json') as {
+	// `unknown` because each example is a free-form JSON body.
+	examples: Record<string, Record<string, unknown>>;
+};
+
+// Y102: the docs pages were converted to a spec by a script, so the spec is
+// not a source of truth for itself. Each page's own request example (saved
+// word for word by the kit, endpoints/request-examples.json) must pass the
+// built input schema: a field the converter lost (`name`) or nested wrongly
+// (`hidden` holding the freeze counts) fails here.
+
+/** A file the page writes as its JSON list of byte values (Sheets v2). */
+// `unknown` because the value is any JSON.
+function isByteList(value: unknown): value is number[] {
+	return (
+		Array.isArray(value) &&
+		value.length > 0 &&
+		value.every((item) => Number.isInteger(item) && item >= 0 && item <= 255)
+	);
+}
+
+/**
+ * The docs example as one input: its body, plus the path and query values
+ * of the operation's plugin-docs.yaml example (the page's example carries
+ * only the body). A file the page sends as byte values is given as
+ * `{ base64 }`: the plugin takes a file and sends its bytes as that list.
+ */
+function inputFor(id: string): Record<string, unknown> {
+	const args = docs.apiExamples[id]?.args ?? {};
+	// `unknown` because path and query values are any validated scalars.
+	const outside: Record<string, unknown> = {};
+	for (const field of larkInputFields(id)) {
+		if (field.in !== 'body' && field.name in args) {
+			outside[field.name] = args[field.name];
+		}
+	}
+	// `unknown` because each body field keeps its documented JSON value.
+	const body: Record<string, unknown> = { ...pageExamples.examples[id] };
+	for (const [name, value] of Object.entries(body)) {
+		if (isByteList(value) && value.length > 16) {
+			body[name] = { base64: Buffer.from(value).toString('base64') };
+		}
+	}
+	return { ...outside, ...body };
+}
+
+/**
+ * Pages whose own example breaks their own table, each checked against the
+ * page (Y57): the schema follows the table, so the example is wrong, not the
+ * converter.
+ */
+const PAGE_EXAMPLE_ERRORS: Record<string, string> = {
+	'approvalInstances.searchCc':
+		'`read_status: "read"`; the table lists READ, UNREAD and ALL.',
+	'baseViews.update':
+		'`hidden_fields: null`; the table types it a list of field ids.',
+	'externalApprovals.syncInstance':
+		'`end_time: 0` as a number; the table types it a string of milliseconds, as `start_time` is in the same example.',
+	'whiteboards.createNodes':
+		'The example is a read of a board: `children`, `start_object`, `end_object` and the other read-only fields are not in the create table.',
+	'wikiNodes.create':
+		'Placeholders `obj_type: "doc/sheet/mindnote"` and `node_type: "origin/shortcut"` stand for one value each.',
+};
+
+describe('docs request examples parse with the built input schemas (Y102)', () => {
+	it('has the documented request body of every JSON route that shows one', () => {
+		expect(Object.keys(pageExamples.examples).length).toBeGreaterThan(200);
+	});
+
+	it('accepts every page example, except the listed page errors', () => {
+		const failed: Record<string, string> = {};
+		for (const id of Object.keys(pageExamples.examples)) {
+			const parsed = getLarkInputSchema(id).safeParse(inputFor(id));
+			if (!parsed.success) {
+				failed[id] = parsed.error.issues
+					.slice(0, 2)
+					.map((issue) => `${issue.path.join('.')}: ${issue.message}`)
+					.join('; ');
+			}
+		}
+		expect(Object.keys(failed).sort()).toEqual(
+			Object.keys(PAGE_EXAMPLE_ERRORS).sort(),
+		);
+	});
+});
+
+/** What the last call sent as JSON. */
+function sentJson(): Record<string, unknown> {
+	const sent = calls.at(-1);
+	assert.ok(sent);
+	return JSON.parse(String(sent.body)) as Record<string, unknown>;
+}
+
+describe('docs request examples reach Lark as the page shows them', () => {
+	it('departments.create sends the department name (contact-v3/department/create)', async () => {
+		reply(200, { code: 0, msg: 'success', data: {} });
+		await endpointFor('departments.create')(ctx(), {
+			name: 'Sales',
+			parent_department_id: '0',
+		});
+		expect(sentJson()).toEqual({ name: 'Sales', parent_department_id: '0' });
+	});
+
+	it.each([
+		['departments.create'],
+		['departments.replace'],
+		['users.replace'],
+		['userGroups.create'],
+		['userGroups.update'],
+		['wikiSpaces.create'],
+		['approvalComments.create'],
+	])('%s keeps every `name` of its page example', async (id) => {
+		reply(200, { code: 0, msg: 'success', data: {} });
+		const example = pageExamples.examples[id];
+		assert.ok(example, `no page example for ${id}`);
+		const outside = args(id);
+		for (const key of Object.keys(example)) delete outside[key];
+		await endpointFor(id)(ctx(keyFor(id)), { ...outside, ...example });
+		const names = (value: unknown): string[] =>
+			Array.isArray(value)
+				? value.flatMap(names)
+				: value && typeof value === 'object'
+					? Object.entries(value).flatMap(([key, inner]) =>
+							key === 'name' ? [String(inner)] : names(inner),
+						)
+					: [];
+		expect(names(sentJson())).toEqual(names(example));
+		expect(names(example).length).toBeGreaterThan(0);
+	});
+
+	it('sheets.batchUpdate hides a sheet and freezes rows as siblings (sheets-v3 update-sheet-properties)', async () => {
+		// The page's cURL example (its body example is only type names, and
+		// the cURL one misses a comma after "Lock Test"), with `hidden` from
+		// the body example's field list.
+		reply(200, { code: 0, msg: 'success', data: { replies: [] } });
+		const body = {
+			requests: [
+				{
+					updateSheet: {
+						properties: {
+							sheetId: 'zajIJ',
+							title: '',
+							index: 0,
+							hidden: true,
+							frozenColCount: 10,
+							frozenRowCount: 20,
+							protect: {
+								lock: 'LOCK',
+								lockInfo: 'Lock Test',
+								userIDs: ['ou_xxxxxxxxxxxxx'],
+							},
+						},
+					},
+				},
+			],
+		};
+		await endpointFor('sheets.batchUpdate')(ctx(), {
+			spreadsheetToken: 'shtcngNygNfuqhxTBf588jwgWbJ',
+			user_id_type: 'open_id',
+			...body,
+		});
+		expect(sentJson()).toEqual(body);
+		expect(new URL(calls[0]?.url ?? '').search).toBe('?user_id_type=open_id');
+	});
+
+	it('sheets.batchUpdate refuses a lock value other than LOCK or UNLOCK', async () => {
+		reply(200, { code: 0, msg: 'success', data: {} });
+		await expect(
+			endpointFor('sheets.batchUpdate')(ctx(), {
+				spreadsheetToken: 'shtcngNygNfuqhxTBf588jwgWbJ',
+				requests: [
+					{
+						updateSheet: {
+							properties: { sheetId: '2jm6f6', protect: { lock: 'lock' } },
+						},
+					},
+				],
+			}),
+		).rejects.toThrow(/lock/);
+		expect(calls).toHaveLength(0);
+	});
+
+	it.each([
+		['values.writeImage'],
+		['calendars.create'],
+		['approvalInstances.create'],
+	])('%s sends its page example field for field', async (id) => {
+		reply(200, { code: 0, msg: 'success', data: {} });
+		const example = pageExamples.examples[id];
+		assert.ok(example, `no page example for ${id}`);
+		const input = inputFor(id);
+		await endpointFor(id)(ctx(keyFor(id)), input);
+		const sent = sentJson();
+		for (const field of larkInputFields(id)) {
+			if (field.in !== 'body') delete sent[field.name];
+		}
+		// A file goes as its byte values, the way the page writes it.
+		expect(sent).toEqual(example);
 	});
 });

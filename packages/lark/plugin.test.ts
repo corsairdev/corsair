@@ -85,8 +85,9 @@ describe('lark plugin', () => {
 		expect(plugin.options?.authType).toBe('api_key');
 		expect(plugin.authConfig).toEqual({
 			api_key: { account: ['app_id', 'region'] },
-			oauth_2: { integration: ['webhook_secret'] },
+			oauth_2: { integration: ['webhook_secret'], account: ['open_id'] },
 		});
+		expect(typeof plugin.oauthWebhookTenantLinkResolver).toBe('function');
 		expect(plugin.authConfig).toBe(larkAuthConfig);
 	});
 

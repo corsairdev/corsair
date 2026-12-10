@@ -4,6 +4,7 @@ import {
 	createLarkTokenResolver,
 	forgetLarkTenantToken,
 	larkRegionFor,
+	resolveLarkOAuthTenantLink,
 } from './auth';
 
 // The custom-app exchange (auth-v3/auth/tenant_access_token_internal) and the
@@ -328,5 +329,126 @@ describe('region', () => {
 				},
 			}),
 		).resolves.toBe('lark');
+	});
+});
+
+// authen-v1/user_info answers `{ code, msg, data: { open_id, ... } }`.
+describe("the signed-in user's open_id, stored at oauth_2 sign-in (Y96, Y104)", () => {
+	const USER_TOKEN = 'u-6t3WkZpBp0Fv9k0n8test9Kd4cO1gh5l';
+	const OPEN_ID = 'ou_84aad35d084aa403a838cf73ee18467';
+	const me = () =>
+		answer({
+			code: 0,
+			msg: 'success',
+			data: {
+				name: 'Ada',
+				open_id: OPEN_ID,
+				union_id: 'on_8ed6aa67826108097d9ee143816345',
+			},
+		});
+
+	function fetchAnswers(...answers: Response[]) {
+		const sent: { url: string; authorization: string | null }[] = [];
+		jest.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+			sent.push({
+				url: String(input),
+				authorization: new Headers(init?.headers).get('authorization'),
+			});
+			const next = answers.shift();
+			if (!next) throw new Error('no more mocked Lark answers');
+			return next;
+		});
+		return sent;
+	}
+
+	afterEach(() => {
+		jest.restoreAllMocks();
+	});
+
+	it("returns the user's open_id as the account's `open_id` link", async () => {
+		const sent = fetchAnswers(me());
+		await expect(
+			resolveLarkOAuthTenantLink({ access_token: USER_TOKEN }, 'lark'),
+		).resolves.toEqual({ linkType: 'open_id', externalId: OPEN_ID });
+		expect(sent).toEqual([
+			{
+				url: 'https://open.larksuite.com/open-apis/authen/v1/user_info',
+				authorization: `Bearer ${USER_TOKEN}`,
+			},
+		]);
+	});
+
+	it("asks the region's own host", async () => {
+		const sent = fetchAnswers(me());
+		await resolveLarkOAuthTenantLink({ access_token: USER_TOKEN }, 'feishu');
+		expect(sent[0]?.url).toBe(
+			'https://open.feishu.cn/open-apis/authen/v1/user_info',
+		);
+	});
+
+	it('tries a 429 and a 5xx again, after 1 s and then 2 s', async () => {
+		const waits: number[] = [];
+		const sent = fetchAnswers(
+			answer({ code: 99991400, msg: 'request trigger frequency limit' }, 429),
+			answer({ code: 1, msg: 'internal error' }, 502),
+			me(),
+		);
+		await expect(
+			resolveLarkOAuthTenantLink(
+				{ access_token: USER_TOKEN },
+				'lark',
+				async (ms) => {
+					waits.push(ms);
+				},
+			),
+		).resolves.toEqual({ linkType: 'open_id', externalId: OPEN_ID });
+		expect(sent).toHaveLength(3);
+		expect(waits).toEqual([1000, 2000]);
+	});
+
+	it('fails loudly after three server errors, naming the last one', async () => {
+		fetchAnswers(
+			answer({ code: 1, msg: 'internal error' }, 500),
+			answer({ code: 1, msg: 'internal error' }, 500),
+			answer({ code: 1, msg: 'internal error' }, 503),
+		);
+		await expect(
+			resolveLarkOAuthTenantLink(
+				{ access_token: USER_TOKEN },
+				'lark',
+				async () => {},
+			),
+		).rejects.toThrow(
+			"Lark sign-in: could not read the user's open_id (HTTP 503, code 1: internal error). Their calendar and Drive events can't be routed to this tenant until they connect again.",
+		);
+	});
+
+	it('fails at once on a refused token, without the token in the message', async () => {
+		const sent = fetchAnswers(
+			answer(
+				{
+					code: 99991663,
+					msg: `Invalid access token ${USER_TOKEN} for authorization.`,
+				},
+				400,
+			),
+		);
+		const error = (await resolveLarkOAuthTenantLink(
+			{ access_token: USER_TOKEN },
+			'lark',
+			async () => {},
+		).catch((e: unknown) => e)) as Error;
+		expect(sent).toHaveLength(1);
+		expect(error.message).toBe(
+			"Lark sign-in: could not read the user's open_id (HTTP 400, code 99991663: Invalid access token [REDACTED] for authorization.). Their calendar and Drive events can't be routed to this tenant until they connect again.",
+		);
+	});
+
+	it('fails when the sign-in gave no access token', async () => {
+		const sent = fetchAnswers();
+		await expect(resolveLarkOAuthTenantLink({}, 'lark')).rejects.toThrow(
+			"Lark sign-in: no access token came back, so the user's open_id was not stored",
+		);
+		expect(sent).toHaveLength(0);
 	});
 });

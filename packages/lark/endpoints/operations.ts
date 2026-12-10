@@ -280,6 +280,73 @@ export function larkDocumentedValues(id: string): ReadonlySet<string> {
 	return found;
 }
 
+const omittedFieldCache = new Map<string, ReadonlySet<string>>();
+
+/**
+ * The fields an operation's answer never returns (`x-corsair-omit` anywhere
+ * in its response schema: a meeting password, a share link, an escrow token,
+ * a signed attachment link). The output schema drops them from a parsed
+ * answer; `withoutOmitted` drops them from one that didn't parse.
+ */
+export function larkOmittedFields(id: string): ReadonlySet<string> {
+	const cached = omittedFieldCache.get(id);
+	if (cached) return cached;
+	const found = new Set<string>();
+	const seen = new Set<string>();
+	// `unknown` because the manifest's JSON Schema nodes are free-form.
+	const visit = (node: unknown, depth: number) => {
+		if (depth > 64 || !node || typeof node !== 'object') return;
+		if (Array.isArray(node)) {
+			for (const item of node) visit(item, depth + 1);
+			return;
+		}
+		// `unknown` because each keyword is narrowed where it is read.
+		const record = node as Record<string, unknown>;
+		if (typeof record.$ref === 'string') {
+			if (seen.has(record.$ref)) return;
+			seen.add(record.$ref);
+			visit(larkDefinitions[record.$ref], depth + 1);
+		}
+		const omitted = record['x-corsair-omit'];
+		if (Array.isArray(omitted)) {
+			for (const name of omitted) found.add(String(name));
+		}
+		for (const [key, value] of Object.entries(record)) {
+			if (key !== 'enum' && key !== 'example' && key !== 'default') {
+				visit(value, depth + 1);
+			}
+		}
+	};
+	visit(larkOperationFor(id).output, 0);
+	omittedFieldCache.set(id, found);
+	return found;
+}
+
+/**
+ * A raw answer without the operation's omitted fields, at any depth (Y110):
+ * an answer that didn't match its schema can still carry them, and the
+ * schema's own drop never ran on it.
+ */
+// `unknown` because the answer is untrusted provider JSON.
+export function withoutOmitted(
+	value: unknown,
+	fields: ReadonlySet<string>,
+	depth = 0,
+): unknown {
+	if (fields.size === 0 || depth > 64) return value;
+	if (Array.isArray(value)) {
+		return value.map((item) => withoutOmitted(item, fields, depth + 1));
+	}
+	if (!value || typeof value !== 'object') return value;
+	// `unknown` because each field keeps whatever Lark sent.
+	const copy: Record<string, unknown> = {};
+	for (const [key, item] of Object.entries(value)) {
+		if (fields.has(key)) continue;
+		copy[key] = withoutOmitted(item, fields, depth + 1);
+	}
+	return copy;
+}
+
 /**
  * The kind of a Lark access token: `t-…` is an app (tenant) token, `u-…` a
  * user token (server error 99991671: "token must start with t- or u-").
@@ -391,8 +458,9 @@ export function createLarkOperation<Id extends LarkOperationId>(
 
 		// The output schema is built from the documented response; a read whose
 		// body doesn't match it is an error, never replaced with a default. A
-		// write Lark answered with a 2xx has landed, so its answer comes back as
-		// it came instead of an error that invites a second send (Y90).
+		// write Lark answered with a 2xx has landed, so its answer comes back
+		// instead of an error that invites a second send (Y90), without the
+		// fields the schema would have dropped (Y110).
 		const parsedOutput = getLarkOutputSchema(id).safeParse(response);
 		if (!parsedOutput.success) {
 			if (operation.method !== 'GET' && operation.response !== 'file') {
@@ -402,7 +470,10 @@ export function createLarkOperation<Id extends LarkOperationId>(
 					{ operationId: id, unexpectedAnswer: true },
 					'completed',
 				);
-				return response as LarkOperationOutputs[Id];
+				return withoutOmitted(
+					response,
+					larkOmittedFields(id),
+				) as LarkOperationOutputs[Id];
 			}
 			throw new Error(
 				`Lark ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,

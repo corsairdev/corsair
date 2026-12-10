@@ -1,3 +1,4 @@
+import type { TokenResponse, WebhookTenantMatch } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
 import { z } from 'zod';
 
@@ -340,4 +341,78 @@ export function createLarkTokenResolver() {
 			}
 		}
 	};
+}
+
+/** Attempts of the sign-in lookup below: one, and two more after a 429 or 5xx. */
+const OPEN_ID_ATTEMPTS = 3;
+
+/** `unknown` because the answer is untrusted provider JSON, narrowed below. */
+function userInfoOf(value: unknown): {
+	code?: number;
+	msg?: string;
+	openId?: string;
+} {
+	const body =
+		typeof value === 'object' && value !== null
+			? (value as Record<string, unknown>)
+			: {};
+	const data =
+		typeof body.data === 'object' && body.data !== null
+			? (body.data as Record<string, unknown>)
+			: {};
+	return {
+		code: typeof body.code === 'number' ? body.code : undefined,
+		msg: typeof body.msg === 'string' ? body.msg : undefined,
+		openId:
+			typeof data.open_id === 'string' &&
+			/^ou_[A-Za-z0-9_-]{1,64}$/.test(data.open_id)
+				? data.open_id
+				: undefined,
+	};
+}
+
+/**
+ * At `oauth_2` sign-in: the signed-in user's `open_id` (authen/v1/user_info,
+ * the plugin's users.getMe), stored as the account's `open_id` link. Events
+ * from that user's calendar watches and Drive subscriptions name the user by
+ * it, and reach their tenant through it (Y96, Y104). A 429, a rate-limit code
+ * or a 5xx is tried again twice (after 1 s, then 2 s); any other failure
+ * throws, naming it, so the connection log says the user's events can't be
+ * routed until they connect again.
+ */
+export async function resolveLarkOAuthTenantLink(
+	tokens: TokenResponse,
+	region: LarkRegion,
+	wait: (ms: number) => Promise<void> = (ms) =>
+		new Promise((resolve) => setTimeout(resolve, ms)),
+): Promise<WebhookTenantMatch> {
+	const token =
+		typeof tokens.access_token === 'string' ? tokens.access_token : '';
+	if (!token) {
+		throw new Error(
+			"Lark sign-in: no access token came back, so the user's open_id was not stored; their calendar and Drive events can't be routed to this tenant.",
+		);
+	}
+	let failure = 'no answer';
+	for (let attempt = 1; attempt <= OPEN_ID_ATTEMPTS; attempt++) {
+		const response = await fetch(
+			`${larkApiBase(region)}/open-apis/authen/v1/user_info`,
+			{ headers: { Authorization: `Bearer ${token}` }, redirect: 'error' },
+		);
+		const info = userInfoOf(await response.json().catch(() => undefined));
+		if (response.ok && info.code === 0 && info.openId) {
+			return { linkType: 'open_id', externalId: info.openId };
+		}
+		const reason = info.msg?.split(token).join('[REDACTED]');
+		failure = `HTTP ${response.status}${info.code !== undefined ? `, code ${info.code}` : ''}${reason ? `: ${reason}` : ''}`;
+		const passing =
+			response.status === 429 ||
+			response.status >= 500 ||
+			(info.code !== undefined && LARK_RATE_LIMIT_CODES.has(info.code));
+		if (!passing || attempt === OPEN_ID_ATTEMPTS) break;
+		await wait(1000 * 2 ** (attempt - 1));
+	}
+	throw new Error(
+		`Lark sign-in: could not read the user's open_id (${failure}). Their calendar and Drive events can't be routed to this tenant until they connect again.`,
+	);
 }

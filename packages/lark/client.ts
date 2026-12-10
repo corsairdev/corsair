@@ -329,11 +329,7 @@ export async function makeLarkRequest(
 			options.body === undefined || isForm
 				? undefined
 				: 'application/json; charset=utf-8',
-		...(options.responseType
-			? { responseType: options.responseType }
-			: options.write
-				? {}
-				: { requireJsonResponse: true }),
+		...(options.responseType ? { responseType: options.responseType } : {}),
 	};
 	let waitedMs = 0;
 	for (let attempt = 1; ; attempt++) {
@@ -342,10 +338,15 @@ export async function makeLarkRequest(
 				rateLimitConfig: LARK_RATE_LIMIT_CONFIG,
 			});
 			if (options.responseType !== 'binary') {
+				// An empty 2xx (a 204, or a 200 without a body) is a success with
+				// no data, on a read as on a write (Y105).
+				if (result === undefined || result === '') return {};
 				if (options.write && larkCodeOf(result) === undefined) {
 					// The write landed (2xx) without Lark's envelope: its answer as it came.
-					return result === undefined || result === '' ? {} : result;
+					return result;
 				}
+				// A read's answer must be Lark's envelope: an HTML page or other
+				// text fails here.
 				return unwrap(requestOptions, ctx.base, result);
 			}
 			const failed = failedDownload(result);
@@ -550,6 +551,10 @@ export function larkErrorMessage(
 	// Before the long links, so the length cap never cuts what support asks for.
 	const logId = textOf(extra.log_id) ?? textOf(fields.log_id);
 	if (logId) parts.push(`log_id ${logId}`);
+	// `error.message` carries the fix link for a code ("Refer to the
+	// documentation to fix the error: https://open.larksuite.com/document/...").
+	const guide = textOf(extra.message);
+	if (guide && guide !== reason) parts.push(guide);
 	const helps = listed(extra.helps, (entry) => textOf(entry.url));
 	if (helps) parts.push(`help: ${helps}`);
 	const troubleshooter = textOf(extra.troubleshooter);
@@ -562,6 +567,9 @@ export function larkErrorMessage(
 	const text = parts.length > 0 ? `${head}. ${parts.join('. ')}` : head;
 	return text.length > 800 ? `${text.slice(0, 797)}...` : text;
 }
+
+/** A letter or a digit: a sent value without one is never scrubbed (Y91, Y106). */
+const HAS_WORD = /[\p{L}\p{N}]/u;
 
 /**
  * Strings shorter than this are matched as whole words only, so they can't
@@ -660,8 +668,10 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		if (depth > 64 || value === undefined || value === null) return;
 		if (typeof value === 'string') {
 			const short = value.length < SHORTEST_SCRUBBED;
+			// A value with no letter or digit (' ', '-', '""') matches all over
+			// Lark's own text and would garble it, so it isn't listed (Y106).
 			if (
-				value.length >= 1 &&
+				HAS_WORD.test(value) &&
 				(!short || idField || secret) &&
 				!found.has(value)
 			) {
@@ -811,7 +821,7 @@ function scrubText(text: string, sent: SentString[]): string {
 	}
 	for (const item of sent) {
 		// An empty string matches at every index and never advances (Y91).
-		if (!item.text) continue;
+		if (!HAS_WORD.test(item.text)) continue;
 		if (item.wholeWord) {
 			const pattern = new RegExp(
 				`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,

@@ -19,7 +19,9 @@ Lark answers `{code, msg, data}`; the plugin returns `data` and turns a non-zero
 
 A refused App ID or App Secret (Lark codes 10003, 10005, 10015 and 99991543) asks the account to connect again, with Lark's code and reason in the message.
 
-Calls that reach people need approval: sending, forwarding, editing and recalling messages, group membership and settings, document sharing, calendar invitations, approval decisions, user accounts and event subscriptions.
+**Events.** Set the app's Request URL (Developer Console, Events & Callbacks) to your webhook endpoint and store the app's Verification Token, plus its Encrypt Key when encryption is on (one per line). The `webhookSecret` option covers the default tenant only; an `api_key` account stores its own app's secret as its webhook signature, and `oauth_2` tenants share the integration's `webhook_secret` (one app for all of them). A plain event goes to the `api_key` account whose `app_id` sent it. An event that names one user (`user_id_list` or `subscriber_id_list`, from calendar watches and Drive subscriptions made with a user token) goes to the `oauth_2` account that stored that user's `open_id` at sign-in. Everything else (an `oauth_2` app-level event, an encrypted body, an event naming several users) goes to the tenant the URL names (`?tenantId=`), else the default tenant, where core runs every delivery it can't match; the handlers then keep only that tenant's own user's events and acknowledge the rest without passing them on. Users who signed in before this lookup existed must connect again for their events to reach them.
+
+Calls that reach people or change who can see something need approval: sending, forwarding, editing and recalling messages, group membership, settings, menus and tabs, document sharing, copies and moves into shared folders and spaces, sheet protection and deletes, calendar visibility and invitations, tasklist members and ownership, approval decisions, user accounts and event subscriptions.
 
 **What you get:**
 

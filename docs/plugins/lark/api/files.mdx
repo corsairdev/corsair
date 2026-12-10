@@ -12,9 +12,9 @@ Part of the [Lark API reference](/plugins/lark/api), which lists every operation
 
 `files.copy`
 
-Copy File. Copy a file to a different folder in the user's Space. Folders cannot be copied. If the destination folder is My Space, the copied files will be listed in the "Owned by Me" list in "My Space". Scopes (any one): `drive:drive`.
+Copy File. Copy a file to a different folder in the user's Space. Folders cannot be copied. If the destination folder is My Space, the copied files will be listed in the "Owned by Me" list in "My Space". The copy takes the permissions of its target folder, so that folder's members can open the content. Scopes (any one): `drive:drive`.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.lark.api.files.copy({
@@ -114,7 +114,7 @@ await corsair.lark.api.files.createFolder({ name: 'New Folder', folder_token: 'f
 
 `files.delete`
 
-Delete File/Folder. Delete a file or folder from user's Space. After the file or folder is deleted, it will go to the user's recycle bin. Deleting a folder answers a `task_id`: poll `files.getTaskStatus` with it until the task is done. Scopes (any one): `drive:drive`.
+Delete File/Folder. Delete a file or folder from user's Space. After the file or folder is deleted, it will go to the user's recycle bin. Scopes (any one): `drive:drive`.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -305,7 +305,7 @@ await corsair.lark.api.files.getStatistics({ file_token: 'doccnRs*******', file_
 
 `files.getSubscription`
 
-Get Docs events subscription status. This interface only supports document owners to query the subscription status of their own documents. The document types that can be subscribed are legacy documents , new documents , spreadsheet and Bitable . Before calling this interface, please make sure to correctly [configure event callback URL and subscribe to event type] (/ssl: ttdoc/ukTMukTMukTM/uUTNz4SN1MjL1UzM #2eb3504a), the event type refers to [event list] (/ssl: ttdoc/ukTMukTMukTM/uYDNxYjL2QTM24iN0EjN/event-list). Scopes (any one): `docs:doc`, `docs:event:subscribe`, `drive:drive`, `sheets:spreadsheet`. Rate limit: 10 per minute.
+Get Docs events subscription status. This interface only supports document owners to query the subscription status of their own documents. The document types that can be subscribed are legacy documents , new documents , spreadsheet and Bitable . Before calling this interface, please make sure to correctly configure event callback URL and subscribe to event type, the event type refers to event list. Scopes (any one): `docs:doc`, `docs:event:subscribe`, `drive:drive`, `sheets:spreadsheet`. Rate limit: 10 per minute.
 
 **Risk:** `read`
 
@@ -420,7 +420,7 @@ await corsair.lark.api.files.list({});
 
 `files.move`
 
-Move File/Folder. Move a file or folder to a different location in the user's Space. The file moves and takes the permissions of its new folder. Moving a folder answers a `task_id`: poll `files.getTaskStatus` with it until the task is done. Scopes (any one): `drive:drive`.
+Move File/Folder. Move a file or folder to a different location in the user's Space. The file moves and takes the permissions of its new folder. Scopes (any one): `drive:drive`.
 
 **Risk:** `destructive`
 
@@ -452,7 +452,7 @@ await corsair.lark.api.files.move({ file_token: 'boxcnrHpsg1QDqXAAAyachabcef', t
 
 `files.subscribe`
 
-Subscribe Docs events / Subscribe to Events. The API only supports document owner to subscribe to notification events of their own documents. The types of documents that can be subscribed are Docs, Docx, Sheets and Bitable. Before calling the API, please make sure to Configure callbak URL and event subscription , and the event type refers to event list. The API only supports document owner to subscribe to notification events of their own documents. The types of documents that can be subscribed are Docs, Docx, Sheets and Bitable. Lark sends the file's events to the app's callback address. Scopes (any one): `docs:doc`, `docs:event:subscribe`, `drive:drive`, `sheets:spreadsheet`. Rate limit: 1000 per minute & 50 per second.
+Subscribe Docs events / Subscribe to Events. The API only supports document owner to subscribe to notification events of their own documents. The types of documents that can be subscribed are Docs, Docx, Sheets and Bitable. Before calling the API, please make sure to Configure callbak URL and event subscription , and the event type refers to event list. Lark sends the file's events to the app's callback address. Scopes (any one): `docs:doc`, `docs:event:subscribe`, `drive:drive`, `sheets:spreadsheet`. Rate limit: 1000 per minute & 50 per second.
 
 **Risk:** `destructive`
 
@@ -506,7 +506,7 @@ await corsair.lark.api.files.unsubscribe({ file_type: 'docx', file_token: 'doccn
 
 `files.upload`
 
-Upload Files. Uploads a small file to user's Space. Scopes (any one): `drive:drive`, `drive:file`.
+Upload Files. Uploads a small file to user's Space. Like any new file, it takes the permissions of its folder; unlike a copy or move it exposes no existing Lark content, only what you send. Scopes (any one): `drive:drive`, `drive:file`.
 
 **Risk:** `write`
 
@@ -564,7 +564,7 @@ string | {
 
 `files.uploadFinish`
 
-Multipart Upload Files (Finish). Completes an upload task. Scopes (any one): `drive:drive`, `drive:file`.
+Multipart Upload Files (Finish). Completes an upload task. Like any new file, it takes the permissions of its folder; unlike a copy or move it exposes no existing Lark content, only what you send. Scopes (any one): `drive:drive`, `drive:file`.
 
 **Risk:** `write`
 

@@ -6,6 +6,7 @@ import type {
 	WebhookTenantMatch,
 } from 'corsair/core';
 import { z } from 'zod';
+import { tryGetStoredKey } from '../auth';
 import type { LarkContext } from '../index';
 import type { LarkEventType } from './events';
 import { LARK_EVENTS } from './events';
@@ -271,7 +272,7 @@ export const larkEncryptedPayload = z.object({
 		.string()
 		.nullable()
 		.describe(
-			"The plugin's typed webhook for this event type (`messages.received`), or null for an event this plugin has no schema for.",
+			"The plugin's typed webhook for this event type (`messages.received`), or null for an event this plugin has no schema for or one that no longer fits it.",
 		),
 	delivery: z
 		.record(z.string(), z.unknown())
@@ -296,6 +297,98 @@ const refused = {
 	error: 'Lark delivery failed verification',
 };
 
+/**
+ * A verified delivery that belongs to no tenant here (Y96, Y104): its users
+ * aren't this tenant's, or it comes from another tenant's app. It is
+ * acknowledged, so Lark doesn't send it again, and nothing of it is handed
+ * on: no other tenant, and not the default one, gets another tenant's event.
+ */
+const unrouted = { success: true as const };
+
+/** An open_id: `ou_` and Lark's id characters. */
+const OPEN_ID = /^ou_[A-Za-z0-9_-]{1,64}$/;
+
+/**
+ * The fields in which an event names the users it is for: `user_id_list`
+ * (calendar, event and access watches made with a user token) and
+ * `subscriber_id_list` (Drive file subscriptions made with a user token).
+ */
+const USER_LISTS = ['user_id_list', 'subscriber_id_list'] as const;
+
+/**
+ * The users an event names in those lists: `named` when a list has any
+ * entry, `openIds` the open_ids among them, `complete` when every entry
+ * has one.
+ */
+function eventUsers(event: Record<string, unknown> | undefined): {
+	named: boolean;
+	openIds: string[];
+	complete: boolean;
+} {
+	const openIds = new Set<string>();
+	let named = false;
+	let complete = true;
+	for (const field of USER_LISTS) {
+		const list = event?.[field];
+		if (!Array.isArray(list)) continue;
+		for (const entry of list) {
+			named = true;
+			const openId = recordOf(entry)?.open_id;
+			if (typeof openId === 'string' && OPEN_ID.test(openId)) {
+				openIds.add(openId);
+			} else {
+				complete = false;
+			}
+		}
+	}
+	return { named, openIds: [...openIds], complete };
+}
+
+/**
+ * What this tenant may see of a verified delivery (X30, X55, Y96, Y104):
+ * - An event that names no users (an app-level event) is the app's: an
+ *   `api_key` account gets it by its `app_id`, and with `oauth_2` (one app
+ *   for every tenant) it goes to the tenant the URL names, else the default.
+ * - With `oauth_2`, an event that names users is kept only when it names
+ *   this tenant's user (the `open_id` stored at sign-in), with the lists cut
+ *   to that user. A tenant with no stored `open_id` gets none of it.
+ * - With `api_key`, the delivery must come from this tenant's own app.
+ * Without a key store (no database: one tenant only) the delivery is kept.
+ * Undefined means the delivery isn't this tenant's.
+ */
+async function ownDelivery(
+	ctx: LarkContext,
+	delivery: Record<string, unknown>,
+): Promise<Record<string, unknown> | undefined> {
+	const event = recordOf(delivery.event);
+	const users = eventUsers(event);
+	const keys = ctx.keys as Record<string, unknown> | undefined;
+	const isDefault = (ctx.tenantId ?? 'default') === 'default';
+	if (ctx.options?.authType === 'oauth_2') {
+		if (!users.named || !event) return delivery;
+		if (!keys || typeof keys.get_open_id !== 'function') return delivery;
+		const getOpenId = keys.get_open_id as () => Promise<string | null>;
+		const own = await tryGetStoredKey(() => getOpenId());
+		if (!own || !users.openIds.includes(own)) return undefined;
+		const mine = { ...event };
+		for (const field of USER_LISTS) {
+			const list = event[field];
+			if (!Array.isArray(list)) continue;
+			mine[field] = list.filter((entry) => recordOf(entry)?.open_id === own);
+		}
+		return { ...delivery, event: mine };
+	}
+	const local = isDefault ? ctx.options?.appId : undefined;
+	const getAppId =
+		keys && typeof keys.get_app_id === 'function'
+			? (keys.get_app_id as () => Promise<string | null>)
+			: undefined;
+	const tenantApp =
+		local ?? (getAppId ? await tryGetStoredKey(() => getAppId()) : undefined);
+	const from = appIdOf(delivery);
+	return !tenantApp || !from || tenantApp === from ? delivery : undefined;
+}
+
 const malformed = {
 	success: false as const,
 	statusCode: 400,
@@ -319,6 +412,32 @@ export type LarkEventDelivery<Type extends LarkEventType> = {
 	[key: string]: unknown;
 };
 
+/**
+ * Each typed event's delivery schema, by event type. `z.ZodTypeAny` because
+ * the schema is picked by the type at run time.
+ */
+const TYPED_PAYLOADS = new Map<string, z.ZodTypeAny>(
+	Object.entries(LARK_EVENTS).map(([type, entry]) => [
+		type,
+		eventPayload(entry.event),
+	]),
+);
+
+/**
+ * True when a plain body is a typed event that fits its type's schema. One
+ * that doesn't (a field Lark changed) goes to `events.other` instead, so a
+ * verified event is never refused for its shape.
+ */
+function fitsTypedSchema(body: Record<string, unknown> | undefined): boolean {
+	const type = eventTypeOf(body);
+	const payload = type === undefined ? undefined : TYPED_PAYLOADS.get(type);
+	return (
+		payload !== undefined &&
+		body !== undefined &&
+		payload.safeParse(withoutToken(body)).success
+	);
+}
+
 function event<Type extends LarkEventType>(
 	type: Type,
 ): CorsairWebhook<LarkContext, unknown, LarkEventDelivery<Type>> {
@@ -332,7 +451,11 @@ function event<Type extends LarkEventType>(
 	> = {
 		match: (request) => {
 			const body = bodyOf(request);
-			return !isEncrypted(body) && eventTypeOf(body) === type;
+			return (
+				!isEncrypted(body) &&
+				eventTypeOf(body) === type &&
+				fitsTypedSchema(body)
+			);
 		},
 		handler: async (ctx, request) => {
 			const body = bodyOf({
@@ -342,7 +465,10 @@ function event<Type extends LarkEventType>(
 			if (request.hubVerified !== true && !verifyLarkToken(body, ctx.key)) {
 				return refused;
 			}
-			const parsed = payload.safeParse(body ? withoutToken(body) : body);
+			if (!body) return malformed;
+			const own = await ownDelivery(ctx, withoutToken(body));
+			if (!own) return unrouted;
+			const parsed = payload.safeParse(own);
 			if (!parsed.success) return malformed;
 			// The schema checked above is this event's, so the data is its delivery.
 			return { success: true, data: parsed.data as LarkEventDelivery<Type> };
@@ -447,19 +573,27 @@ const encrypted: CorsairWebhook<
 		// Events are signed; an unsigned one only counts when the Hub checked it.
 		if (!signed && request.hubVerified !== true) return refused;
 		const type = eventTypeOf(decrypted) ?? null;
-		const delivery = withoutToken(decrypted);
-		const known =
-			type !== null && Object.hasOwn(LARK_EVENTS, type)
-				? eventPayload(LARK_EVENTS[type as LarkEventType].event)
-				: larkOtherEventPayload;
-		const parsed = known.safeParse(delivery);
+		// Routed by `?tenantId=` or to the default tenant (the encrypted body
+		// names no app or user before decryption), so ownership is checked here.
+		const delivery = await ownDelivery(ctx, withoutToken(decrypted));
+		if (!delivery) return unrouted;
+		const typed = type === null ? undefined : TYPED_PAYLOADS.get(type);
+		const asTyped = typed?.safeParse(delivery);
+		// A typed event that doesn't fit its schema is still delivered, as an
+		// event without a typed webhook.
+		const parsed = asTyped?.success
+			? asTyped
+			: larkOtherEventPayload.safeParse(delivery);
 		if (!parsed.success) return malformed;
 		return {
 			success: true,
 			data: {
 				kind: 'event',
 				eventType: type,
-				webhook: type === null ? null : (WEBHOOK_BY_TYPE.get(type) ?? null),
+				webhook:
+					type === null || !asTyped?.success
+						? null
+						: (WEBHOOK_BY_TYPE.get(type) ?? null),
 				// `unknown` because each event type has its own fields; checked above.
 				delivery: parsed.data as Record<string, unknown>,
 			},
@@ -467,7 +601,10 @@ const encrypted: CorsairWebhook<
 	},
 };
 
-/** Any other plain event: a type this plugin has no schema for, or a 1.0 event. */
+/**
+ * Any other plain event: a type this plugin has no schema for, a 1.0 event,
+ * or a typed event whose body no longer fits its schema.
+ */
 const otherEvent: CorsairWebhook<
 	LarkContext,
 	unknown,
@@ -476,8 +613,7 @@ const otherEvent: CorsairWebhook<
 	match: (request) => {
 		const body = bodyOf(request);
 		if (isEncrypted(body) || isChallenge(body)) return false;
-		const type = eventTypeOf(body);
-		return type !== undefined && !Object.hasOwn(LARK_EVENTS, type);
+		return eventTypeOf(body) !== undefined && !fitsTypedSchema(body);
 	},
 	handler: async (ctx, request) => {
 		const body = bodyOf({
@@ -487,9 +623,10 @@ const otherEvent: CorsairWebhook<
 		if (request.hubVerified !== true && !verifyLarkToken(body, ctx.key)) {
 			return refused;
 		}
-		const parsed = larkOtherEventPayload.safeParse(
-			body ? withoutToken(body) : body,
-		);
+		if (!body) return malformed;
+		const own = await ownDelivery(ctx, withoutToken(body));
+		if (!own) return unrouted;
+		const parsed = larkOtherEventPayload.safeParse(own);
 		if (!parsed.success) return malformed;
 		return { success: true, data: parsed.data };
 	},
@@ -580,20 +717,40 @@ export function matchLarkWebhook(request: RawWebhookRequest): boolean {
 }
 
 /**
- * Routes a plain event to the account whose custom app sent it: the event's
- * App ID, matched against the account's stored `app_id`. An encrypted body
- * and the Request URL check name no app: they go to the tenant the URL names
- * (`?tenantId=`), else the default one.
+ * The tenant a plain event belongs to:
+ * - An event that names one user (`user_id_list` or `subscriber_id_list`,
+ *   from a watch or subscription made with a user token) goes to the
+ *   `oauth_2` account that stored that user's `open_id` at sign-in.
+ * - An event that names several users has no one tenant: it goes to the
+ *   tenant the URL names (`?tenantId=`), else the default one, and each
+ *   handler keeps only that tenant's own user (see `ownDelivery`).
+ * - Any other event goes to the `api_key` account whose custom app sent it
+ *   (`header.app_id` against the stored `app_id`). With `oauth_2` every
+ *   tenant shares one app, so an app-level event goes to the tenant the URL
+ *   names, else the default one.
+ * An encrypted body and the Request URL check name no app or user: they go
+ * to the tenant the URL names, else the default one, and the encrypted
+ * event's users are checked once it is decrypted.
  */
 export function matchLarkTenant(
 	request: RawWebhookRequest,
 ): WebhookTenantMatch | null {
-	const appId = appIdOf(bodyOf(request));
+	const body = bodyOf(request);
+	const users = eventUsers(recordOf(body?.event));
+	if (users.named) {
+		const [only] = users.openIds;
+		return users.complete && users.openIds.length === 1 && only
+			? { linkType: 'open_id', externalId: only }
+			: null;
+	}
+	const appId = appIdOf(body);
 	return appId ? { linkType: 'app_id', externalId: appId } : null;
 }
 
-const PLAIN_NOTE =
-	"Checked against the app's Verification Token (`header.token`), which is left out of the payload. With an Encrypt Key set, Lark encrypts every delivery and it arrives as `events.encrypted` instead.";
+const ROUTE_NOTE =
+	"An event that names users (`user_id_list`, `subscriber_id_list`) reaches only the tenant whose signed-in user it names (the `open_id` stored at `oauth_2` sign-in), with those lists cut to that user; one that names no tenant's user is acknowledged and dropped.";
+
+const PLAIN_NOTE = `Checked against the app's Verification Token (\`header.token\`), which is left out of the payload. With an Encrypt Key set, Lark encrypts every delivery and it arrives as \`events.encrypted\` instead. ${ROUTE_NOTE}`;
 
 export const larkWebhookSchemas: Record<
 	string,
@@ -605,12 +762,11 @@ export const larkWebhookSchemas: Record<
 		payload: larkChallengePayload,
 	},
 	'events.encrypted': {
-		description:
-			"Any delivery from an app with an Encrypt Key: the body is only `{ encrypt }`. The plugin checks `X-Lark-Signature` against the stored Encrypt Key, decrypts the event and returns it with its type and the plugin's typed webhook name; the Request URL check is answered here too.",
+		description: `Any delivery from an app with an Encrypt Key: the body is only \`{ encrypt }\`. The plugin checks \`X-Lark-Signature\` against the stored Encrypt Key, decrypts the event and returns it with its type and the plugin's typed webhook name; the Request URL check is answered here too. An encrypted body names no app or user until it is decrypted, so it goes to the tenant the URL names (\`?tenantId=\`), else the default one. ${ROUTE_NOTE}`,
 		payload: larkEncryptedPayload,
 	},
 	'events.other': {
-		description: `Any other plain event: a type without its own webhook here (schema 2.0) or a 1.0 \`event_callback\`. ${PLAIN_NOTE}`,
+		description: `Any other plain event: a type without its own webhook here (schema 2.0), a 1.0 \`event_callback\`, or a typed event whose body no longer fits its schema. ${PLAIN_NOTE}`,
 		payload: larkOtherEventPayload,
 	},
 	...Object.fromEntries(

@@ -12,9 +12,9 @@ Part of the [Lark API reference](/plugins/lark/api), which lists every operation
 
 `protectedRanges.create`
 
-Add Locked Cells. This API is used to lock cells in multiple ranges based on the spreadsheetToken and the dimension information. Scopes (any one): `drive:drive`, `sheets:spreadsheet`.
+Add Locked Cells. This API is used to lock cells in multiple ranges based on the spreadsheetToken and the dimension information. It decides who may edit the protected rows or columns (`editors`); everyone else loses edit access to them. Scopes (any one): `drive:drive`, `sheets:spreadsheet`.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.lark.api.protectedRanges.create({
@@ -36,7 +36,7 @@ await corsair.lark.api.protectedRanges.create({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `user_id_type` | `string` | No | User ID type in the request, currently supports open_id and union_id |
+| `user_id_type` | `open_id \| union_id` | No | User ID type in the request, currently supports open_id and union_id |
 | `spreadsheetToken` | `string` | Yes | Spreadsheet token. For more information about how to obtain the token, see Sheets Developer's Guide. |
 | `addProtectedDimension` | `object[]` | No | Dimension information for the protected range(s) to be added |
 
@@ -186,9 +186,9 @@ await corsair.lark.api.protectedRanges.getMany({ spreadsheetToken: 'shtcngNygNfu
 
 `protectedRanges.updateMany`
 
-Modify Protection Scopes. This API modifies protection scopes based on protection scope IDs. Up to 10 IDs can be modified at a time. Scopes (any one): `drive:drive`, `sheets:spreadsheet`.
+Modify Protection Scopes. This API modifies protection scopes based on protection scope IDs. Up to 10 IDs can be modified at a time. It adds or removes the editors of protected ranges and can change what they protect. Scopes (any one): `drive:drive`, `sheets:spreadsheet`.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.lark.api.protectedRanges.updateMany({

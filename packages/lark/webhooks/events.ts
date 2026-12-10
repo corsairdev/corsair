@@ -332,6 +332,7 @@ export const LARK_EVENTS = {
 					.describe(
 						'Operator tenant key, which is the unique identifier of the tenant on Lark, which is used to exchange for the corresponding tenant_access_token, and can also be used as the unique identifier of the ten...',
 					),
+				name: z.string().nullish().describe('Group name'),
 				i18n_names: z
 					.object({
 						zh_cn: z.string().nullish().describe('Chinese name'),
@@ -376,6 +377,7 @@ export const LARK_EVENTS = {
 					.string()
 					.nullish()
 					.describe("The operator's tenant key"),
+				name: z.string().nullish().describe('Group name'),
 				i18n_names: z
 					.object({
 						zh_cn: z.string().nullish().describe('Chinese name'),
@@ -422,6 +424,7 @@ export const LARK_EVENTS = {
 					.describe(
 						"The operator's tenant Key, which is the tenant's unique identifier on Lark, is used to exchange for the corresponding tenant_access_token, and can also be used as the tenant's unique identifier in the...",
 					),
+				name: z.string().nullish().describe('Group name'),
 				i18n_names: z
 					.object({
 						zh_cn: z.string().nullish().describe('Chinese name'),
@@ -472,6 +475,7 @@ export const LARK_EVENTS = {
 					.array(
 						z
 							.object({
+								name: z.string().nullish().describe('User name'),
 								tenant_key: z
 									.string()
 									.nullish()
@@ -497,6 +501,7 @@ export const LARK_EVENTS = {
 					)
 					.nullish()
 					.describe('List of users whose addition to a group is revoked'),
+				name: z.string().nullish().describe('Group name'),
 				i18n_names: z
 					.object({
 						zh_cn: z.string().nullish().describe('Chinese name'),
@@ -545,6 +550,7 @@ export const LARK_EVENTS = {
 					.array(
 						z
 							.object({
+								name: z.string().nullish().describe('User name'),
 								tenant_key: z
 									.string()
 									.nullish()
@@ -570,6 +576,7 @@ export const LARK_EVENTS = {
 					)
 					.nullish()
 					.describe('List of users added to a group'),
+				name: z.string().nullish().describe('Group name'),
 				i18n_names: z
 					.object({
 						zh_cn: z.string().nullish().describe('Chinese name'),
@@ -620,6 +627,7 @@ export const LARK_EVENTS = {
 					.array(
 						z
 							.object({
+								name: z.string().nullish().describe('User name'),
 								tenant_key: z
 									.string()
 									.nullish()
@@ -645,6 +653,7 @@ export const LARK_EVENTS = {
 					)
 					.nullish()
 					.describe('List of users removed from a group chat'),
+				name: z.string().nullish().describe('Group name'),
 				i18n_names: z
 					.object({
 						zh_cn: z.string().nullish().describe('Chinese name'),
@@ -692,6 +701,7 @@ export const LARK_EVENTS = {
 				after_change: z
 					.object({
 						avatar: z.string().nullish().describe('Group profile photo'),
+						name: z.string().nullish().describe('Group name'),
 						description: z.string().nullish().describe('Group description'),
 						i18n_names: z
 							.object({
@@ -795,6 +805,7 @@ export const LARK_EVENTS = {
 				before_change: z
 					.object({
 						avatar: z.string().nullish().describe('Group profile photo'),
+						name: z.string().nullish().describe('Group name'),
 						description: z.string().nullish().describe('Group description'),
 						i18n_names: z
 							.object({
@@ -1019,6 +1030,12 @@ export const LARK_EVENTS = {
 							.array(
 								z
 									.object({
+										name: z
+											.string()
+											.nullish()
+											.describe(
+												'Department name Required field scopes (Satisfy any): contact:contact:readonly_as_app contact:department.base:readonly',
+											),
 										i18n_name: z
 											.object({
 												zh_cn: z
@@ -1144,6 +1161,12 @@ export const LARK_EVENTS = {
 											.nullish()
 											.describe(
 												"User's open_id. For information about different IDs, see User-related IDs.",
+											),
+										name: z
+											.string()
+											.nullish()
+											.describe(
+												'User name Required field scopes (Satisfy any): contact:contact:readonly_as_app contact:user.base:readonly',
 											),
 										en_name: z
 											.string()
@@ -1317,6 +1340,7 @@ export const LARK_EVENTS = {
 																	.string()
 																	.nullish()
 																	.describe('Option value'),
+																name: z.string().nullish().describe('Name'),
 																picture_url: z
 																	.string()
 																	.nullish()
@@ -1383,6 +1407,7 @@ export const LARK_EVENTS = {
 											.string()
 											.nullish()
 											.describe('Custom ID of the user group'),
+										name: z.string().nullish().describe('User group name'),
 										type: z
 											.number()
 											.nullish()
@@ -1414,6 +1439,12 @@ export const LARK_EVENTS = {
 							.array(
 								z
 									.object({
+										name: z
+											.string()
+											.nullish()
+											.describe(
+												'Department name Required field scopes (Satisfy any): contact:contact:readonly_as_app contact:department.base:readonly',
+											),
 										i18n_name: z
 											.object({
 												zh_cn: z
@@ -1539,6 +1570,12 @@ export const LARK_EVENTS = {
 											.nullish()
 											.describe(
 												"User's open_id. For information about different IDs, see User-related IDs.",
+											),
+										name: z
+											.string()
+											.nullish()
+											.describe(
+												'User name Required field scopes (Satisfy any): contact:contact:readonly_as_app contact:user.base:readonly',
 											),
 										en_name: z
 											.string()
@@ -1712,6 +1749,7 @@ export const LARK_EVENTS = {
 																	.string()
 																	.nullish()
 																	.describe('Option value'),
+																name: z.string().nullish().describe('Name'),
 																picture_url: z
 																	.string()
 																	.nullish()
@@ -1778,6 +1816,7 @@ export const LARK_EVENTS = {
 											.string()
 											.nullish()
 											.describe('Custom ID of the user group'),
+										name: z.string().nullish().describe('User group name'),
 										type: z
 											.number()
 											.nullish()
@@ -1816,6 +1855,12 @@ export const LARK_EVENTS = {
 			.object({
 				object: z
 					.object({
+						name: z
+							.string()
+							.nullish()
+							.describe(
+								'Department name Required field scopes (Satisfy any): contact:contact:readonly_as_app contact:department.base:readonly',
+							),
 						parent_department_id: z
 							.string()
 							.nullish()
@@ -1898,6 +1943,12 @@ export const LARK_EVENTS = {
 			.object({
 				object: z
 					.object({
+						name: z
+							.string()
+							.nullish()
+							.describe(
+								'Department name Required field scopes (Satisfy any): contact:contact:readonly_as_app contact:department.base:readonly',
+							),
 						parent_department_id: z
 							.string()
 							.nullish()
@@ -2002,6 +2053,12 @@ export const LARK_EVENTS = {
 			.object({
 				object: z
 					.object({
+						name: z
+							.string()
+							.nullish()
+							.describe(
+								'Department name Required field scopes (Satisfy any): contact:contact:readonly_as_app contact:department.base:readonly',
+							),
 						parent_department_id: z
 							.string()
 							.nullish()
@@ -2075,6 +2132,12 @@ export const LARK_EVENTS = {
 					.describe('Information after update'),
 				old_object: z
 					.object({
+						name: z
+							.string()
+							.nullish()
+							.describe(
+								'Department name Required field scopes (Satisfy any): contact:contact:readonly_as_app contact:department.base:readonly',
+							),
 						parent_department_id: z
 							.string()
 							.nullish()
@@ -2490,6 +2553,7 @@ export const LARK_EVENTS = {
 								before_value: z
 									.object({
 										id: z.string().nullish().describe('Field ID'),
+										name: z.string().nullish().describe('Field name'),
 										type: z.number().nullish().describe('Field type'),
 										description: z
 											.string()
@@ -2582,6 +2646,10 @@ export const LARK_EVENTS = {
 													.array(
 														z
 															.object({
+																name: z
+																	.string()
+																	.nullish()
+																	.describe('Option name'),
 																id: z.string().nullish().describe('Option ID'),
 																color: z
 																	.number()
@@ -2609,6 +2677,7 @@ export const LARK_EVENTS = {
 								after_value: z
 									.object({
 										id: z.string().nullish().describe('Field ID'),
+										name: z.string().nullish().describe('Field name'),
 										type: z.number().nullish().describe('Field type'),
 										description: z
 											.string()
@@ -2701,6 +2770,10 @@ export const LARK_EVENTS = {
 													.array(
 														z
 															.object({
+																name: z
+																	.string()
+																	.nullish()
+																	.describe('Option name'),
 																id: z.string().nullish().describe('Option ID'),
 																color: z
 																	.number()
@@ -2833,6 +2906,10 @@ export const LARK_EVENTS = {
 																			.passthrough()
 																			.nullish()
 																			.describe("User's ID"),
+																		name: z
+																			.string()
+																			.nullish()
+																			.describe("User's name"),
 																		en_name: z
 																			.string()
 																			.nullish()
@@ -2899,6 +2976,10 @@ export const LARK_EVENTS = {
 																			.passthrough()
 																			.nullish()
 																			.describe("User's ID"),
+																		name: z
+																			.string()
+																			.nullish()
+																			.describe("User's name"),
 																		en_name: z
 																			.string()
 																			.nullish()
@@ -3706,6 +3787,7 @@ export const LARK_EVENTS = {
 											.passthrough()
 											.nullish()
 											.describe('User ID'),
+										name: z.string().nullish().describe('User name'),
 										tenant_key: z
 											.string()
 											.nullish()
@@ -3764,6 +3846,12 @@ export const LARK_EVENTS = {
 							.nullish()
 							.describe(
 								'Unique identifier of the user in a tenant Required field scopes: contact:user.employee_id:readonly',
+							),
+						name: z
+							.string()
+							.nullish()
+							.describe(
+								'User name Required field scopes (Satisfy any): contact:contact:readonly_as_app contact:user.base:readonly contact:contact:access_as_app contact:contact:readonly',
 							),
 						en_name: z
 							.string()
@@ -3982,6 +4070,7 @@ export const LARK_EVENTS = {
 													.string()
 													.nullish()
 													.describe('Option value'),
+												name: z.string().nullish().describe('Name'),
 												picture_url: z
 													.string()
 													.nullish()
@@ -4054,6 +4143,12 @@ export const LARK_EVENTS = {
 							.describe(
 								'Unique identifier of the user in a tenant Required field scopes: contact:user.employee_id:readonly',
 							),
+						name: z
+							.string()
+							.nullish()
+							.describe(
+								'User name Required field scopes (Satisfy any): contact:contact:readonly_as_app contact:user.base:readonly contact:contact:access_as_app contact:contact:readonly',
+							),
 						en_name: z
 							.string()
 							.nullish()
@@ -4271,6 +4366,7 @@ export const LARK_EVENTS = {
 													.string()
 													.nullish()
 													.describe('Option value'),
+												name: z.string().nullish().describe('Name'),
 												picture_url: z
 													.string()
 													.nullish()
@@ -4356,6 +4452,12 @@ export const LARK_EVENTS = {
 							.describe(
 								'Unique identifier of the user in a tenant Required field scopes: contact:user.employee_id:readonly',
 							),
+						name: z
+							.string()
+							.nullish()
+							.describe(
+								'User name Required field scopes (Satisfy any): contact:contact:readonly_as_app contact:user.base:readonly contact:contact:access_as_app contact:contact:readonly',
+							),
 						en_name: z
 							.string()
 							.nullish()
@@ -4573,6 +4675,7 @@ export const LARK_EVENTS = {
 													.string()
 													.nullish()
 													.describe('Option value'),
+												name: z.string().nullish().describe('Name'),
 												picture_url: z
 													.string()
 													.nullish()
@@ -4635,6 +4738,12 @@ export const LARK_EVENTS = {
 							.nullish()
 							.describe(
 								'Unique identifier of the user in a tenant Required field scopes: contact:user.employee_id:readonly',
+							),
+						name: z
+							.string()
+							.nullish()
+							.describe(
+								'User name Required field scopes (Satisfy any): contact:contact:readonly_as_app contact:user.base:readonly contact:contact:access_as_app contact:contact:readonly',
 							),
 						en_name: z
 							.string()
@@ -4847,6 +4956,7 @@ export const LARK_EVENTS = {
 													.string()
 													.nullish()
 													.describe('Option value'),
+												name: z.string().nullish().describe('Name'),
 												picture_url: z
 													.string()
 													.nullish()

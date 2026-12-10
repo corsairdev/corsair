@@ -615,10 +615,10 @@ export type LarkOperationInputs = {
 		at_info_list?: Array<{
 			/** ID of the member mentioned */
 			user_id: string;
-			/** Offset in the comment, starting at 0 */
-			offset: string;
 			/** Name of the @-mentioned user. */
 			name: string;
+			/** Offset in the comment, starting at 0 */
+			offset: string;
 		}>;
 		/** Filling in parent_comment_id means to reply to this comment. (You can either fill in comment_id or parent_comment_id.) */
 		parent_comment_id?: string;
@@ -834,7 +834,7 @@ export type LarkOperationInputs = {
 	};
 	'approvalInstances.preview': {
 		/** User ID type - `open_id`: User's open id - `union_id`: User's union id - `user_id`: User's user id When the value is `user_id`, the required field scopes are: contact:user.employee_id:readonly */
-		user_id_type?: string;
+		user_id_type?: "open_id" | "union_id" | "user_id";
 		/** Approval definition code */
 		approval_code?: string;
 		/** Approval initiator, employee ID or Open ID */
@@ -3070,7 +3070,7 @@ export type LarkOperationInputs = {
 		is_solved: boolean;
 	};
 	'conditionalFormats.createMany': {
-		/** spreadsheet , see [Sheets Developer's Guide].(/ssl:ttdoc/ukTMukTMukTM/uATMzUjLwEzM14CMxMTN/overview) */
+		/** spreadsheet , see Sheets Developer's Guide */
 		spreadsheetToken: string;
 		/** Spreadsheet conditional formatting information */
 		sheet_condition_formats: Array<{
@@ -3262,6 +3262,8 @@ export type LarkOperationInputs = {
 		department_id_type?: "department_id" | "open_department_id";
 		/** It is used to determine whether it is the same request idempotent to avoid repeated creation. String type, self-generated. */
 		client_token?: string;
+		/** Department name */
+		name: string;
 		/** Internationalized department name */
 		i18n_name?: {
 			/** Department's Chinese name */
@@ -3348,6 +3350,8 @@ export type LarkOperationInputs = {
 		user_id_type?: "open_id" | "union_id" | "user_id";
 		/** Type of department ID used in this call Values: `department_id`: Identify the department with the custom department_id; `open_department_id`: Identify the department with open_department_id */
 		department_id_type?: "department_id" | "open_department_id";
+		/** Department name */
+		name: string;
 		/** Internationalized department name */
 		i18n_name?: {
 			/** Department's Chinese name */
@@ -3486,7 +3490,7 @@ export type LarkOperationInputs = {
 			endIndex: number;
 		};
 		/** BEFORE or AFTER. Style won't be inherited if this field is empty. */
-		inheritStyle?: string;
+		inheritStyle?: "BEFORE" | "AFTER";
 	};
 	'dimensions.update': {
 		/** Spreadsheet token. For more information about how to obtain the token, see Sheets Developer's Guide */
@@ -13042,9 +13046,9 @@ export type LarkOperationInputs = {
 	'exportTasks.create': {
 		/** Export file extension Values: `docx`: Microsoft Word (DOCX) format; `pdf`: PDF format; `xlsx`: Microsoft Excel (XLSX) format; `csv`: CSV format */
 		file_extension: "docx" | "pdf" | "xlsx" | "csv";
-		/** Export document token [get document token] (/ssl: ttdoc/ukTMukTMukTM/uczNzUjL3czM14yN3MTN #08bb5df6) */
+		/** Export document token get document token */
 		token: string;
-		/** Export document type [document type description] (/ssl :: ttdoc/ukTMukTMukTM/uczNzUjL3czM14yN3MTN #560bf735) Values: `doc`: Legacy Lark cloud document type, supports export to docx, pdf format; `sheet`: Lark spreadsheet type, support export to xlsx, csv format; `bitable`: Bitable type, support… */
+		/** Export document type document type description Values: `doc`: Legacy Lark cloud document type, supports export to docx, pdf format; `sheet`: Lark spreadsheet type, support export to xlsx, csv format; `bitable`: Bitable type, support export to xlsx, csv format; `docx`: The new version of Lark… */
 		type: "doc" | "sheet" | "bitable" | "docx";
 		/** Export subtable ID, only used when exporting spreadsheet/Bitable to csv */
 		sub_id?: string;
@@ -13054,9 +13058,9 @@ export type LarkOperationInputs = {
 		file_token: string;
 	};
 	'exportTasks.get': {
-		/** Token to export document [How to get the documentation token] (/ssl: ttdoc/ukTMukTMukTM/uczNzUjL3czM14yN3MTN #08bb5df6) */
+		/** Token to export document How to get the documentation token */
 		token: string;
-		/** Export task ID, ticket field in the [Create export task] (/ssl :: ttdoc//uAjLw4CM/ukTMukTMukTM/reference/drive-v1/export_task/create) response */
+		/** Export task ID, ticket field in the Create export task response */
 		ticket: string;
 	};
 	'externalApprovals.checkInstances': {
@@ -13167,10 +13171,10 @@ export type LarkOperationInputs = {
 		title?: string;
 		/** Form data filled in when a user submits application, which is displayed in all the approval lists. More than one value can be passed. However, in the Approval Center, the first 2 values are displayed on PC, while the first 3 values on mobile. The display length can't exceed 2,048 characters. */
 		form?: Array<{
-			/** Form value */
-			value?: string;
 			/** Form field name (an i18n key such as @i18n@2). */
 			name?: string;
+			/** Form value */
+			value?: string;
 		}>;
 		/** Approver initiator's user_id. The initiator can view all initiated approvals in the [Initiated] list. In the [Pending], [Approved], and [CC'd] lists, this field shows the initiator of the approval. Either the initiator's open ID or user ID is required. */
 		user_id?: string;
@@ -16978,7 +16982,7 @@ export type LarkOperationInputs = {
 	};
 	'protectedRanges.create': {
 		/** User ID type in the request, currently supports open_id and union_id */
-		user_id_type?: string;
+		user_id_type?: "open_id" | "union_id";
 		/** Spreadsheet token. For more information about how to obtain the token, see Sheets Developer's Guide. */
 		spreadsheetToken: string;
 		/** Dimension information for the protected range(s) to be added */
@@ -17149,16 +17153,15 @@ export type LarkOperationInputs = {
 					/** Move sheet location */
 					index?: number;
 					/** Hidden spreadsheet, default value: false */
-					hidden?: {
-						/** Number of frozen rows, less than or equal to the maximum number of sheet rows. 0 indicates rows are unfrozen. */
-						frozenRowCount?: number;
-						/** Number of frozen columns of the sheet , less than or equal to the maximum number of sheet columns. 0 indicates columns are unfrozen. */
-						frozenColCount?: number;
-					};
+					hidden?: boolean;
+					/** Number of frozen rows, less than or equal to the maximum number of sheet rows. 0 indicates rows are unfrozen. */
+					frozenRowCount?: number;
+					/** Number of frozen columns of the sheet , less than or equal to the maximum number of sheet columns. 0 indicates columns are unfrozen. */
+					frozenColCount?: number;
 					/** Lock spreadsheet */
 					protect?: {
 						/** LOCK or UNLOCK */
-						lock: string;
+						lock: "LOCK" | "UNLOCK";
 						/** Lock information */
 						lockInfo?: string;
 						/** Add other users with edit permission besides this user and the owner (discarded) . */
@@ -17262,6 +17265,8 @@ export type LarkOperationInputs = {
 	'spreadsheets.import': {
 		/** The file to import (xlsx or csv, at most 20 MB). */
 		file: FileInput;
+		/** The file name with the file extension, such as: "hello.csv" or "hello.xlsx". After the import, sheet titles remove the extensions, so that "hello.xlsx" becomes "hello". */
+		name: string;
 		/** The token of the folder to import to, imports to the root directory by default */
 		folderToken?: string;
 	};
@@ -17553,7 +17558,7 @@ export type LarkOperationInputs = {
 		/** Section name. Empty is not allowed. Supports up to 100 utf8 characters. */
 		name: string;
 		/** Resource type of new creation, supporting "tasklist" or "my_tasks" (Owned Tasks). */
-		resource_type: string;
+		resource_type: "tasklist" | "my_tasks";
 		/** Specify the resource id to which the section belongs. When `resource_type` is "tasklist", the tasklist GUID needs to be spedified here; when `resource_type` is "my_tasks", no need to fill in. */
 		resource_id?: string;
 		/** The section_guid before which the new created section will be put. When neither `insert_before` nor `insert_after` is set, the new section is placed after all existing sections. If both `insert_before` and `insert_after` are set, the api will report an error. */
@@ -17577,7 +17582,7 @@ export type LarkOperationInputs = {
 		/** Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups */
 		page_token?: string;
 		/** The resource type to which the section belongs. Supports "my_tasks" (Owned Tasks) and "tasklist". When using tasklist, you need to provide the tasklist GUID by setting `resource_id` */
-		resource_type: string;
+		resource_type: "my_tasks" | "tasklist";
 		/** If "resource_type" is "tasklist", you need to fill in the taslist GUID of which sections is going to list. */
 		resource_id?: string;
 		/** User ID categories */
@@ -17828,7 +17833,7 @@ export type LarkOperationInputs = {
 			/** Member type. */
 			type?: string;
 			/** The role of the member, supporting "assignee" or "follower". */
-			role: string;
+			role: "assignee" | "follower";
 		}>;
 		/** Idempotent token. If provided, api supports idempotent invocation. Please refer to the "Idempotent Invocation" section in Function Overview for details. */
 		client_token?: string;
@@ -18573,7 +18578,7 @@ export type LarkOperationInputs = {
 		/** User group ID */
 		group_id: string;
 		/** User group member type. The value is user. - `user`: user */
-		member_type: string;
+		member_type: "user";
 		/** When member_type = user, member_id_type represents user_id_type, and the enumeration values are open_id, union_id, user_id - `open_id`: Indicates open_id of the user when member_type is user - `union_id`: Indicates union_id of the user when member_type is user. - `user_id`: Indicates user_id of… */
 		member_id_type: "open_id" | "union_id" | "user_id";
 		/** ID of the member to be added */
@@ -18595,6 +18600,8 @@ export type LarkOperationInputs = {
 	'userGroups.create': {
 		/** User group ID, which can be customized when the user group is created, or will be automatically generated by the system if not customized. The group_id of user groups cannot be modified once created. Data validation rules for a custom group_id: Maximum length: 64 characters Validation rules: A… */
 		group_id?: string;
+		/** User group name, which is unique in a company. The maximum length is 100 characters. */
+		name: string;
 		/** User group description */
 		description?: string;
 		/** User group type. It defaults to 1, which indicates common user group. Values: `1`: Common user group */
@@ -18654,6 +18661,8 @@ export type LarkOperationInputs = {
 	'userGroups.update': {
 		/** User group ID */
 		group_id: string;
+		/** User group name, which is unique in a company. The maximum length is 100 characters. */
+		name?: string;
 		/** User group description Maximum length: 500 characters */
 		description?: string;
 	};
@@ -18744,7 +18753,7 @@ export type LarkOperationInputs = {
 		job_level_id?: string;
 		/** Job family */
 		job_family_id?: string;
-		/** The list of seat IDs assigned to users needs to be enabled with the "Assign User Seats" permission. The available seat ID of the tenant can be obtained through the interface below, see [Get Enterprise Seat Information] (/ssl:… */
+		/** The list of seat IDs assigned to users needs to be enabled with the "Assign User Seats" permission. The available seat ID of the tenant can be obtained through the interface below, see Get Enterprise Seat Information. This field is required in mixed license mode. */
 		subscription_ids?: Array<string>;
 		/** dotted_line_leader_user_ids */
 		dotted_line_leader_user_ids?: Array<string>;
@@ -18822,6 +18831,8 @@ export type LarkOperationInputs = {
 		user_id_type?: "open_id" | "union_id" | "user_id";
 		/** Type of department ID used in this call Values: `department_id`: Identify the department with the custom department_id; `open_department_id`: Identify the department with open_department_id */
 		department_id_type?: "department_id" | "open_department_id";
+		/** User name */
+		name: string;
 		/** English name */
 		en_name?: string;
 		/** Alias */
@@ -18997,7 +19008,7 @@ export type LarkOperationInputs = {
 		job_level_id?: string;
 		/** Job family ID */
 		job_family_id?: string;
-		/** The list of seat IDs assigned to users needs to be enabled with the "Assign User Seat" permission. The available seat ID of the tenant can be obtained through the interface below, see [Get Enterprise Seat Information] (/ssl: ttdoc/uAjLw4CM/ukTMukTMukTM/tenant-v2/tenant-product_assign_info/query) */
+		/** The list of seat IDs assigned to users needs to be enabled with the "Assign User Seat" permission. The available seat ID of the tenant can be obtained through the interface below, see Get Enterprise Seat Information */
 		subscription_ids?: Array<string>;
 		/** dotted_line_leader_user_ids */
 		dotted_line_leader_user_ids?: Array<string>;
@@ -19076,6 +19087,8 @@ export type LarkOperationInputs = {
 		range: string;
 		/** The image to write (PNG, JPEG, GIF, BMP, TIFF, WEBP, HEIC and the like). Lark takes its bytes as a JSON array; the plugin converts the file. */
 		image: FileInput;
+		/** Name of the image to write */
+		name: string;
 	};
 	'values.writeMany': {
 		/** Spreadsheet token. For more information about how to obtain the token, see Sheets Developer's Guide */
@@ -20088,6 +20101,8 @@ export type LarkOperationInputs = {
 		member_role: string;
 	};
 	'wikiSpaces.create': {
+		/** Wiki space name */
+		name?: string;
 		/** Wiki space description */
 		description?: string;
 	};
@@ -20200,6 +20215,8 @@ export type LarkOperationOutputs = {
 				at_info_list?: Array<{
 					/** ID of the member mentioned */
 					user_id?: string | null;
+					/** Name of the member mentioned */
+					name?: string | null;
 					/** Offset in the comment, starting at 0 */
 					offset?: string | null;
 				}> | null;
@@ -20212,6 +20229,8 @@ export type LarkOperationOutputs = {
 			at_info_list?: Array<{
 				/** ID of the member mentioned */
 				user_id?: string | null;
+				/** Name of the member mentioned */
+				name?: string | null;
 				/** Offset in the comment, starting at 0 */
 				offset?: string | null;
 			}> | null;
@@ -20612,6 +20631,8 @@ export type LarkOperationOutputs = {
 			approval?: {
 				/** Review the code */
 				code?: string | null;
+				/** Review Definition Name */
+				name?: string | null;
 				/** Whether it is a third-party review */
 				is_external?: boolean | null;
 				/** Third party review information */
@@ -20624,6 +20645,8 @@ export type LarkOperationOutputs = {
 			group?: {
 				/** Review definition group external id */
 				external_id?: string | null;
+				/** Review definition group name */
+				name?: string | null;
 			} | null;
 			/** Review example information */
 			instance?: {
@@ -20806,6 +20829,8 @@ export type LarkOperationOutputs = {
 			approval?: {
 				/** Review the code */
 				code?: string | null;
+				/** Review Definition Name */
+				name?: string | null;
 				/** Whether it is a third-party review */
 				is_external?: boolean | null;
 				/** Third party review information */
@@ -20822,6 +20847,8 @@ export type LarkOperationOutputs = {
 			group?: {
 				/** Review definition group external id */
 				external_id?: string | null;
+				/** Review definition group name */
+				name?: string | null;
 			} | null;
 			/** Review example information */
 			instance?: {
@@ -20902,6 +20929,8 @@ export type LarkOperationOutputs = {
 		form?: string | null;
 		/** Node information */
 		node_list?: Array<{
+			/** Node name */
+			name?: string | null;
 			/** Whether it is a node selected by the initiator true - The initiator must specify approvers */
 			need_approver?: boolean | null;
 			/** Node ID */
@@ -21932,7 +21961,7 @@ export type LarkOperationOutputs = {
 		} | null;
 	};
 	'baseTables.create': {
-		/** Bitable data table unique device identifier [table_id parameter description] (/ssl: ttdoc/uAjLw4CM/ukTMukTMukTM/bitable/notification #735fe883) */
+		/** Bitable data table unique device identifier table_id parameter description */
 		table_id?: string | null;
 		/** The id of the default table view, which is returned only if default_view_name or fields are filled in the request parameters */
 		default_view_id?: string | null;
@@ -23688,6 +23717,8 @@ export type LarkOperationOutputs = {
 					id?: string | null;
 					/** Enum option value. When option_type is `TEXT`, it is a text value. When option_type is `PICTURE`, it is an image link. */
 					value?: string | null;
+					/** Name. This is only valid when option_type is PICTURE. */
+					name?: string | null;
 				}> | null;
 			} | null;
 			/** Name of the custom field */
@@ -23710,6 +23741,8 @@ export type LarkOperationOutputs = {
 	'departments.create': {
 		/** Department information */
 		department?: {
+			/** Department name Required field scopes (Satisfy any): contact:contact:readonly_as_app contact:department.base:readonly contact:contact:access_as_app contact:contact:readonly */
+			name?: string | null;
 			/** Internationalized department name Required field scopes (Satisfy any): contact:contact:readonly_as_app contact:department.base:readonly contact:contact:access_as_app contact:contact:readonly */
 			i18n_name?: {
 				/** Department's Chinese name */
@@ -23755,6 +23788,8 @@ export type LarkOperationOutputs = {
 	'departments.get': {
 		/** Department information */
 		department?: {
+			/** Department name Required field scopes (Satisfy any): contact:contact:readonly_as_app contact:department.base:readonly contact:contact:access_as_app contact:contact:readonly */
+			name?: string | null;
 			/** Internationalized department name Required field scopes (Satisfy any): contact:contact:readonly_as_app contact:department.base:readonly contact:contact:access_as_app contact:contact:readonly */
 			i18n_name?: {
 				/** Department's Chinese name */
@@ -23855,6 +23890,8 @@ export type LarkOperationOutputs = {
 		page_token?: string | null;
 		/** Department list */
 		items?: Array<{
+			/** Department name Required field scopes (Satisfy any): contact:contact:readonly_as_app contact:department.base:readonly contact:contact:access_as_app contact:contact:readonly */
+			name?: string | null;
 			/** Internationalized department name Required field scopes (Satisfy any): contact:contact:readonly_as_app contact:department.base:readonly contact:contact:access_as_app contact:contact:readonly */
 			i18n_name?: {
 				/** Department's Chinese name */
@@ -23904,6 +23941,8 @@ export type LarkOperationOutputs = {
 		/** Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned */
 		page_token?: string | null;
 		items?: Array<{
+			/** Department name Required field scopes (Satisfy any): contact:contact:readonly_as_app contact:department.base:readonly contact:contact:access_as_app contact:contact:readonly */
+			name?: string | null;
 			/** Internationalized department name Required field scopes (Satisfy any): contact:contact:readonly_as_app contact:department.base:readonly contact:contact:access_as_app contact:contact:readonly */
 			i18n_name?: {
 				/** Department's Chinese name */
@@ -23948,6 +23987,8 @@ export type LarkOperationOutputs = {
 	'departments.replace': {
 		/** Department information */
 		department?: {
+			/** Department name Required field scopes (Satisfy any): contact:contact:readonly_as_app contact:department.base:readonly contact:contact:access_as_app contact:contact:readonly */
+			name?: string | null;
 			/** Internationalized department name Required field scopes (Satisfy any): contact:contact:readonly_as_app contact:department.base:readonly contact:contact:access_as_app contact:contact:readonly */
 			i18n_name?: {
 				/** Department's Chinese name */
@@ -23991,6 +24032,8 @@ export type LarkOperationOutputs = {
 	};
 	'departments.search': {
 		items?: Array<{
+			/** Department name Required field scopes (Satisfy any): contact:contact:readonly_as_app contact:department.base:readonly contact:contact:access_as_app contact:contact:readonly */
+			name?: string | null;
 			/** Internationalized department name Required field scopes (Satisfy any): contact:contact:readonly_as_app contact:department.base:readonly contact:contact:access_as_app contact:contact:readonly */
 			i18n_name?: {
 				/** Department's Chinese name */
@@ -33142,6 +33185,8 @@ export type LarkOperationOutputs = {
 			file?: {
 				/** Attachment Token */
 				token?: string | null;
+				/** File name */
+				name?: string | null;
 				/** View type Values: `1`: Card view; `2`: Preview view */
 				view_type?: number | null;
 			} | null;
@@ -62670,7 +62715,7 @@ export type LarkOperationOutputs = {
 		result?: {
 			/** Export file extension Values: `docx`: Microsoft Word (DOCX) format; `pdf`: PDF format; `xlsx`: Microsoft Excel (XLSX) format; `csv`: CSV format */
 			file_extension?: string | null;
-			/** Export document type [document type description] (/ssl :: ttdoc/ukTMukTMukTM/uczNzUjL3czM14yN3MTN #560bf735) Values: `doc`: Legacy Lark cloud document type, supports export to docx, pdf format; `sheet`: Lark spreadsheet type, support export to xlsx, csv format; `bitable`: Bitable type, support… */
+			/** Export document type document type description Values: `doc`: Legacy Lark cloud document type, supports export to docx, pdf format; `sheet`: Lark spreadsheet type, support export to xlsx, csv format; `bitable`: Bitable type, support export to xlsx, csv format; `docx`: The new version of Lark… */
 			type?: string | null;
 			/** Export filename */
 			file_name?: string | null;
@@ -62726,6 +62771,8 @@ export type LarkOperationOutputs = {
 			title?: string | null;
 			/** Form data filled in when a user submits application, which is displayed in all the approval lists. More than one value can be passed. However, in the Approval Center, the first 2 values are displayed on PC, while the first 3 values on mobile. The display length can't exceed 2,048 characters. */
 			form?: Array<{
+				/** Form field name */
+				name?: string | null;
 				/** Form value */
 				value?: string | null;
 			}> | null;
@@ -85315,6 +85362,8 @@ export type LarkOperationOutputs = {
 		group?: {
 			/** User group ID */
 			id?: string | null;
+			/** User group name */
+			name?: string | null;
 			/** User group description */
 			description?: string | null;
 			/** Number of users among user group members */
@@ -85328,6 +85377,8 @@ export type LarkOperationOutputs = {
 		grouplist?: Array<{
 			/** User group ID */
 			id?: string | null;
+			/** User group name */
+			name?: string | null;
 			/** User group description */
 			description?: string | null;
 			/** Number of users among user group members */
@@ -86080,6 +86131,8 @@ export type LarkOperationOutputs = {
 			user_id?: string | null;
 			/** User's open_id. For information about different IDs, see User-related IDs. */
 			open_id?: string | null;
+			/** User name Required field scopes (Satisfy any): contact:contact:readonly_as_app contact:user.base:readonly */
+			name?: string | null;
 			/** English name Required field scopes (Satisfy any): contact:contact:readonly_as_app contact:user.base:readonly */
 			en_name?: string | null;
 			/** Alias Required field scopes (Satisfy any): contact:contact:readonly_as_app contact:user.base:readonly */
@@ -86163,6 +86216,8 @@ export type LarkOperationOutputs = {
 					option_id?: string | null;
 					/** Option value */
 					option_value?: string | null;
+					/** Name */
+					name?: string | null;
 					/** Image link */
 					picture_url?: string | null;
 					/** When the field type is GENERIC_USER, this parameter defines the user referenced. */
@@ -86550,7 +86605,7 @@ export type LarkOperationOutputs = {
 							} | null;
 							/** @User category information, the element category needs to be set when it is @user */
 							mention_user_element?: {
-								/** User openID, which can be obtained by [Get the Open ID of the specified user] (/ssl: ttdoc/uAjLw4CM/ugTN1YjL4UTN24CO1UjN/trouble-shooting/how-to-obtain-openid) */
+								/** User openID, which can be obtained by Get the Open ID of the specified user */
 								user_id?: string | null;
 								/** Text attribute */
 								text_style?: {
@@ -86850,7 +86905,7 @@ export type LarkOperationOutputs = {
 									} | null;
 									/** @User category information, the element category needs to be set when it is @user */
 									mention_user_element?: {
-										/** User openID, which can be obtained by [Get the Open ID of the specified user] (/ssl: ttdoc/uAjLw4CM/ugTN1YjL4UTN24CO1UjN/trouble-shooting/how-to-obtain-openid) */
+										/** User openID, which can be obtained by Get the Open ID of the specified user */
 										user_id?: string | null;
 										/** Text attribute */
 										text_style?: {
@@ -87057,7 +87112,7 @@ export type LarkOperationOutputs = {
 									} | null;
 									/** @User category information, the element category needs to be set when it is @user */
 									mention_user_element?: {
-										/** User openID, which can be obtained by [Get the Open ID of the specified user] (/ssl: ttdoc/uAjLw4CM/ugTN1YjL4UTN24CO1UjN/trouble-shooting/how-to-obtain-openid) */
+										/** User openID, which can be obtained by Get the Open ID of the specified user */
 										user_id?: string | null;
 										/** Text attribute */
 										text_style?: {
@@ -87217,7 +87272,7 @@ export type LarkOperationOutputs = {
 									} | null;
 									/** @User category information, the element category needs to be set when it is @user */
 									mention_user_element?: {
-										/** User openID, which can be obtained by [Get the Open ID of the specified user] (/ssl: ttdoc/uAjLw4CM/ugTN1YjL4UTN24CO1UjN/trouble-shooting/how-to-obtain-openid) */
+										/** User openID, which can be obtained by Get the Open ID of the specified user */
 										user_id?: string | null;
 										/** Text attribute */
 										text_style?: {
@@ -87604,6 +87659,8 @@ export type LarkOperationOutputs = {
 	'wikiSpaces.create': {
 		/** Knowledge space */
 		space?: {
+			/** Wiki space name */
+			name?: string | null;
 			/** Wiki space description */
 			description?: string | null;
 			/** Wiki space id */
@@ -87617,6 +87674,8 @@ export type LarkOperationOutputs = {
 	'wikiSpaces.get': {
 		/** Wiki space */
 		space?: {
+			/** Wiki space name */
+			name?: string | null;
 			/** Wiki space description */
 			description?: string | null;
 			/** Wiki space id */
@@ -87665,6 +87724,8 @@ export type LarkOperationOutputs = {
 	'wikiSpaces.list': {
 		/** Data list */
 		items?: Array<{
+			/** Wiki space name */
+			name?: string | null;
 			/** Wiki space description */
 			description?: string | null;
 			/** Wiki space id */

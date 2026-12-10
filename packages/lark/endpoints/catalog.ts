@@ -1550,9 +1550,9 @@ export const larkEndpointMeta = {
 			"Update Workflow status. Turning a workflow on lets it run automatically on the base's records. Scopes (any one): `bitable:app`. Rate limit: 10 per second.",
 	},
 	'bases.copy': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Copy App. Copy a base app, you can specify to copy to a folder with permissions. Scopes (any one): `base:app:copy`, `bitable:app`. Rate limit: 20 per minute.',
+			"Copy App. Copy a base app, you can specify to copy to a folder with permissions. The copy takes the permissions of its target folder, so that folder's members can open the base. Scopes (any one): `base:app:copy`, `bitable:app`. Rate limit: 20 per minute.",
 	},
 	'bases.create': {
 		riskLevel: 'write',
@@ -1588,17 +1588,17 @@ export const larkEndpointMeta = {
 	'calendarAcls.create': {
 		riskLevel: 'destructive',
 		description:
-			'Create ACL. This API is used to add access control (i.e., calendar members) to a calendar as the current identity (user or app). The identity is determined by the token type of Authorization in the header. The person gets access to the calendar. Scopes (any one): `calendar:calendar`, `calendar:calendar.acl:create`. Rate limit: 1000 per minute & 50 per second.',
+			'Create ACL. This API is used to add access control (i.e., calendar members) to a calendar as the current identity (user or app). The person gets access to the calendar. Scopes (any one): `calendar:calendar`, `calendar:calendar.acl:create`. Rate limit: 1000 per minute & 50 per second.',
 	},
 	'calendarAcls.delete': {
 		riskLevel: 'destructive',
 		description:
-			'Delete ACL. This API is used to delete access control (i.e., calendar members) from a calendar as the current identity (user or app). The identity is determined by the token type of Authorization in the header. The person loses access to the calendar. Scopes (any one): `calendar:calendar`, `calendar:calendar.acl:delete`. Rate limit: 1000 per minute & 50 per second.',
+			'Delete ACL. This API is used to delete access control (i.e., calendar members) from a calendar as the current identity (user or app). The person loses access to the calendar. Scopes (any one): `calendar:calendar`, `calendar:calendar.acl:delete`. Rate limit: 1000 per minute & 50 per second.',
 	},
 	'calendarAcls.list': {
 		riskLevel: 'read',
 		description:
-			'Obtain the ACL. This API is used to obtain the ACL of a calendar as the current identity (app or user). The identity is determined by the token type of Authorization in the header. Scopes (any one): `calendar:calendar`, `calendar:calendar.acl:read`, `calendar:calendar:readonly`. Rate limit: 1000 per minute & 50 per second.',
+			'Obtain the ACL. This API is used to obtain the ACL of a calendar as the current identity (app or user). Scopes (any one): `calendar:calendar`, `calendar:calendar.acl:read`, `calendar:calendar:readonly`. Rate limit: 1000 per minute & 50 per second.',
 	},
 	'calendarAcls.unwatch': {
 		riskLevel: 'write',
@@ -1611,25 +1611,25 @@ export const larkEndpointMeta = {
 			"Subscribe ACL Event. This API is used to subscribe to calendar member changes in a calendar as a user. Lark sends calendar access changes to the app's callback address. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `calendar:calendar`, `calendar:calendar.acl:read`, `calendar:calendar:readonly`. Rate limit: 1000 per minute & 50 per second.",
 	},
 	'calendars.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create a shared calendar. This API is used to create a shared calendar for the current identity (app or user). The identity is determined by the token type of Authorization in the header. Scopes (any one): `calendar:calendar`, `calendar:calendar:create`. Rate limit: 1000 per minute & 50 per second.',
+			'Create a shared calendar. This API is used to create a shared calendar for the current identity (app or user). `permissions` `public` shows the details of every event on the calendar to other people. Scopes (any one): `calendar:calendar`, `calendar:calendar:create`. Rate limit: 1000 per minute & 50 per second.',
 	},
 	'calendars.createCaldavConfig': {
 		riskLevel: 'destructive',
 		description:
-			"Generate CalDAV configuration. This API is used to generate a CalDAV account and password for the user to sync Lark calendar information to calendars on the local device. The result is a CalDAV user name and password for the user's calendars. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `calendar:calendar`, `calendar:settings.caldav:create`. Rate limit: 1000 per minute & 50 per second.",
+			"Generate CalDAV configuration. This API is used to generate a CalDAV account and password for the user to sync Lark calendar information to calendars on the local device. The result is a CalDAV user name and password for the user's calendars. The password grants calendar access until the user revokes it in the Lark client; the API has no route to revoke it. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `calendar:calendar`, `calendar:settings.caldav:create`. Rate limit: 1000 per minute & 50 per second.",
 	},
 	'calendars.delete': {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Delete shared calendar. This API is used to delete a shared calendar as the current identity (app or user). The identity is determined by the token type of Authorization in the header. Scopes (any one): `calendar:calendar`, `calendar:calendar:delete`. Rate limit: 1000 per minute & 50 per second.',
+			'Delete shared calendar. This API is used to delete a shared calendar as the current identity (app or user). Scopes (any one): `calendar:calendar`, `calendar:calendar:delete`. Rate limit: 1000 per minute & 50 per second.',
 	},
 	'calendars.get': {
 		riskLevel: 'read',
 		description:
-			'Query calendar information. This API is used to obtain calendar information by calendar ID as the current identity (app or user). The identity is determined by the token type of Authorization in the header. Scopes (any one): `calendar:calendar`, `calendar:calendar:read`, `calendar:calendar:readonly`. Rate limit: 1000 per minute & 50 per second.',
+			'Query calendar information. This API is used to obtain calendar information by calendar ID as the current identity (app or user). Scopes (any one): `calendar:calendar`, `calendar:calendar:read`, `calendar:calendar:readonly`. Rate limit: 1000 per minute & 50 per second.',
 	},
 	'calendars.getPrimary': {
 		riskLevel: 'read',
@@ -1639,7 +1639,7 @@ export const larkEndpointMeta = {
 	'calendars.list': {
 		riskLevel: 'read',
 		description:
-			'Query the calendar list. This API is used to obtain calendar list by pages under the current identity (app or user). The identity is determined by the token type of Authorization in the header. Scopes (any one): `calendar:calendar`, `calendar:calendar:read`, `calendar:calendar:readonly`. Rate limit: 1000 per minute & 50 per second.',
+			'Query the calendar list. This API is used to obtain calendar list by pages under the current identity (app or user). Scopes (any one): `calendar:calendar`, `calendar:calendar:read`, `calendar:calendar:readonly`. Rate limit: 1000 per minute & 50 per second.',
 	},
 	'calendars.search': {
 		riskLevel: 'read',
@@ -1649,12 +1649,12 @@ export const larkEndpointMeta = {
 	'calendars.subscribe': {
 		riskLevel: 'write',
 		description:
-			'Subscribe Calendar. This API is used to subscribe to a calendar as the current identity (app or user). The identity is determined by the token type of Authorization in the header. Scopes (any one): `calendar:calendar`, `calendar:calendar:subscribe`. Rate limit: 1000 per minute & 50 per second.',
+			'Subscribe Calendar. This API is used to subscribe to a calendar as the current identity (app or user). Scopes (any one): `calendar:calendar`, `calendar:calendar:subscribe`. Rate limit: 1000 per minute & 50 per second.',
 	},
 	'calendars.unsubscribe': {
 		riskLevel: 'write',
 		description:
-			'Unsubscribe Calendar. This API is used to unsubscribe from a calendar as the current identity (app or user). The identity is determined by the token type of Authorization in the header. Scopes (any one): `calendar:calendar`, `calendar:calendar:subscribe`. Rate limit: 1000 per minute & 50 per second.',
+			'Unsubscribe Calendar. This API is used to unsubscribe from a calendar as the current identity (app or user). Scopes (any one): `calendar:calendar`, `calendar:calendar:subscribe`. Rate limit: 1000 per minute & 50 per second.',
 	},
 	'calendars.unwatch': {
 		riskLevel: 'write',
@@ -1662,9 +1662,9 @@ export const larkEndpointMeta = {
 			'Unsubscribe Calendar Changes. This API is used to unsubscribe to all changes in the calendars under the current identity as a user. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `calendar:calendar`, `calendar:calendar:read`, `calendar:calendar:readonly`. Rate limit: 1000 per minute & 50 per second.',
 	},
 	'calendars.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update calendar information. This API is used to modify calendar information as the current identity (app or user). The identity is determined by the token type of Authorization in the header. Scopes (any one): `calendar:calendar`, `calendar:calendar:update`. Rate limit: 1000 per minute & 50 per second.',
+			'Update calendar information. This API is used to modify calendar information as the current identity (app or user). `permissions` `public` shows the details of every event on the calendar to other people. Scopes (any one): `calendar:calendar`, `calendar:calendar:update`. Rate limit: 1000 per minute & 50 per second.',
 	},
 	'calendars.watch': {
 		riskLevel: 'destructive',
@@ -1762,9 +1762,9 @@ export const larkEndpointMeta = {
 			'Sort chat menus. Sort the top level menu in a chat. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `im:chat`, `im:chat.menu_tree:write_only`. Rate limit: 1000 per minute & 50 per second.',
 	},
 	'chatMenus.updateItem': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Patch chat menu item info. Patch the meta information of a top_level menu or second_level menu, including the icon, name, i18n name and redirect link of the chat menu. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `im:chat`, `im:chat.menu_tree:write_only`. Rate limit: 1000 per minute & 50 per second.',
+			'Patch chat menu item info. Patch the meta information of a top_level menu or second_level menu, including the icon, name, i18n name and redirect link of the chat menu. The changed menu item (name, link) is shown to every member of the group. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `im:chat`, `im:chat.menu_tree:write_only`. Rate limit: 1000 per minute & 50 per second.',
 	},
 	'chatModeration.get': {
 		riskLevel: 'read',
@@ -1797,9 +1797,9 @@ export const larkEndpointMeta = {
 			'Sort chat tab. Chat tab sorting. Scopes (any one): `im:chat`, `im:chat.tabs:write_only`. Rate limit: 1000 per minute & 50 per second.',
 	},
 	'chatTabs.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update chat tab. Update chat tags. Scopes (any one): `im:chat`, `im:chat.tabs:write_only`. Rate limit: 1000 per minute & 50 per second.',
+			'Update chat tab. Update chat tags. The changed tab (name, link) is shown to every member of the group. Scopes (any one): `im:chat`, `im:chat.tabs:write_only`. Rate limit: 1000 per minute & 50 per second.',
 	},
 	'chatTopNotices.remove': {
 		riskLevel: 'write',
@@ -2145,7 +2145,7 @@ export const larkEndpointMeta = {
 	'events.create': {
 		riskLevel: 'destructive',
 		description:
-			'Create event. This API is used to create an event in a calendar as the current identity (app or user). The identity is determined by the token type of Authorization in the header. Attendees added later get the invitation; `vchat` can open the meeting to anyone. Scopes (any one): `calendar:calendar`, `calendar:calendar.event:create`. Rate limit: 1000 per minute & 50 per second.',
+			'Create event. This API is used to create an event in a calendar as the current identity (app or user). Attendees added later get the invitation; `vchat` can open the meeting to anyone. Scopes (any one): `calendar:calendar`, `calendar:calendar.event:create`. Rate limit: 1000 per minute & 50 per second.',
 	},
 	'events.createMeetingChat': {
 		riskLevel: 'destructive',
@@ -2161,7 +2161,7 @@ export const larkEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Delete Event. This API is used to delete an event from a calendar as the current identity (app or user). The identity is determined by the token type of Authorization in the header. Attendees are notified that the event is cancelled (`need_notification`). Scopes (any one): `calendar:calendar`, `calendar:calendar.event:delete`. Rate limit: 1000 per minute & 50 per second.',
+			'Delete Event. This API is used to delete an event from a calendar as the current identity (app or user). Attendees are notified that the event is cancelled (`need_notification`). Scopes (any one): `calendar:calendar`, `calendar:calendar.event:delete`. Rate limit: 1000 per minute & 50 per second.',
 	},
 	'events.deleteMeetingChat': {
 		riskLevel: 'destructive',
@@ -2171,12 +2171,12 @@ export const larkEndpointMeta = {
 	'events.get': {
 		riskLevel: 'read',
 		description:
-			'Get Event. This API is used to obtain an event in a calendar as the current identity (app or user). The identity is determined by the token type of Authorization in the header. Scopes (any one): `calendar:calendar`, `calendar:calendar.event:read`, `calendar:calendar:readonly`. Rate limit: 1000 per minute & 50 per second.',
+			'Get Event. This API is used to obtain an event in a calendar as the current identity (app or user). Scopes (any one): `calendar:calendar`, `calendar:calendar.event:read`, `calendar:calendar:readonly`. Rate limit: 1000 per minute & 50 per second.',
 	},
 	'events.list': {
 		riskLevel: 'read',
 		description:
-			'Get Event List. This API is used to obtain the event list of a calendar as the current identity (app or user). The identity is determined by the token type of Authorization in the header. Scopes (any one): `calendar:calendar`, `calendar:calendar.event:read`, `calendar:calendar:readonly`. Rate limit: 1000 per minute & 50 per second.',
+			'Get Event List. This API is used to obtain the event list of a calendar as the current identity (app or user). Scopes (any one): `calendar:calendar`, `calendar:calendar.event:read`, `calendar:calendar:readonly`. Rate limit: 1000 per minute & 50 per second.',
 	},
 	'events.listInstanceView': {
 		riskLevel: 'read',
@@ -2191,7 +2191,7 @@ export const larkEndpointMeta = {
 	'events.search': {
 		riskLevel: 'read',
 		description:
-			'Search Event. This API is used to search for events in a calendar as a user. The identity is determined by the token type of Authorization in the header. Scopes (any one): `calendar:calendar`, `calendar:calendar.event:read`, `calendar:calendar:readonly`. Rate limit: 1000 per minute & 50 per second.',
+			'Search Event. This API is used to search for events in a calendar as a user. Scopes (any one): `calendar:calendar`, `calendar:calendar.event:read`, `calendar:calendar:readonly`. Rate limit: 1000 per minute & 50 per second.',
 	},
 	'events.unwatch': {
 		riskLevel: 'write',
@@ -2201,7 +2201,7 @@ export const larkEndpointMeta = {
 	'events.update': {
 		riskLevel: 'destructive',
 		description:
-			'Update Event. This API is used to update an event in a calendar as the current identity (app or user). The identity is determined by the token type of Authorization in the header. Attendees are notified of the change (`need_notification`). Scopes (any one): `calendar:calendar`, `calendar:calendar.event:update`. Rate limit: 1000 per minute & 50 per second.',
+			'Update Event. This API is used to update an event in a calendar as the current identity (app or user). Attendees are notified of the change (`need_notification`). Scopes (any one): `calendar:calendar`, `calendar:calendar.event:update`. Rate limit: 1000 per minute & 50 per second.',
 	},
 	'events.watch': {
 		riskLevel: 'destructive',
@@ -2226,7 +2226,7 @@ export const larkEndpointMeta = {
 	'exportTasks.create': {
 		riskLevel: 'write',
 		description:
-			'Create an export task and export the Docs to a local file in the specified format. Currently, the Upgraded Docs, Sheets, Bitable and Docs are supported. This API is asynchronous. The task is created and returned immediately. It will not block and wait until the task is executed successfully. Therefore, it is necessary to combine the Query Export Task Results to obtain the export results. It answers a `ticket` at once: poll `exportTasks.get` with it until the job is done, then fetch the file with `exportTasks.download`. Scopes (any one): `drive:export:readonly`. Rate limit: 100 per minute.',
+			'Create an export task and export the Docs to a local file in the specified format. Currently, the Upgraded Docs, Sheets, Bitable and Docs are supported. This API is asynchronous. The task is created and returned immediately. It will not block and wait until the task is executed successfully. Therefore, it is necessary to combine the Query Export Task Results to obtain the export results. Scopes (any one): `drive:export:readonly`. Rate limit: 100 per minute.',
 	},
 	'exportTasks.download': {
 		riskLevel: 'read',
@@ -2236,7 +2236,7 @@ export const larkEndpointMeta = {
 	'exportTasks.get': {
 		riskLevel: 'read',
 		description:
-			'get export task result. According to the result of the ticket polling export task returned by the Create an export task, after obtaining the file token of the export product through this API, the Download export file API can be invoked to download the export product to the local. Once the job is done, fetch the file with `exportTasks.download` and the `file_token` it returns. Scopes (any one): `drive:export:readonly`. Rate limit: 100 per minute.',
+			'get export task result. According to the result of the ticket polling export task returned by the Create an export task, after obtaining the file token of the export product through this API, the Download export file API can be invoked to download the export product to the local. Scopes (any one): `drive:export:readonly`. Rate limit: 100 per minute.',
 	},
 	'externalApprovals.checkInstances': {
 		riskLevel: 'read',
@@ -2290,9 +2290,9 @@ export const larkEndpointMeta = {
 			'List document version. Get all versions of the document. Scopes (any one): `drive:drive:version`, `drive:drive:version:readonly`. Rate limit: 1000 per minute & 50 per second.',
 	},
 	'files.copy': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Copy File. Copy a file to a different folder in the user\'s Space. Folders cannot be copied. If the destination folder is My Space, the copied files will be listed in the "Owned by Me" list in "My Space". Scopes (any one): `drive:drive`.',
+			'Copy File. Copy a file to a different folder in the user\'s Space. Folders cannot be copied. If the destination folder is My Space, the copied files will be listed in the "Owned by Me" list in "My Space". The copy takes the permissions of its target folder, so that folder\'s members can open the content. Scopes (any one): `drive:drive`.',
 	},
 	'files.createFolder': {
 		riskLevel: 'write',
@@ -2303,7 +2303,7 @@ export const larkEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			"Delete File/Folder. Delete a file or folder from user's Space. After the file or folder is deleted, it will go to the user's recycle bin. Deleting a folder answers a `task_id`: poll `files.getTaskStatus` with it until the task is done. Scopes (any one): `drive:drive`.",
+			"Delete File/Folder. Delete a file or folder from user's Space. After the file or folder is deleted, it will go to the user's recycle bin. Scopes (any one): `drive:drive`.",
 	},
 	'files.download': {
 		riskLevel: 'read',
@@ -2323,7 +2323,7 @@ export const larkEndpointMeta = {
 	'files.getSubscription': {
 		riskLevel: 'read',
 		description:
-			'Get Docs events subscription status. This interface only supports document owners to query the subscription status of their own documents. The document types that can be subscribed are legacy documents , new documents , spreadsheet and Bitable . Before calling this interface, please make sure to correctly [configure event callback URL and subscribe to event type] (/ssl: ttdoc/ukTMukTMukTM/uUTNz4SN1MjL1UzM #2eb3504a), the event type refers to [event list] (/ssl: ttdoc/ukTMukTMukTM/uYDNxYjL2QTM24iN0EjN/event-list). Scopes (any one): `docs:doc`, `docs:event:subscribe`, `drive:drive`, `sheets:spreadsheet`. Rate limit: 10 per minute.',
+			'Get Docs events subscription status. This interface only supports document owners to query the subscription status of their own documents. The document types that can be subscribed are legacy documents , new documents , spreadsheet and Bitable . Before calling this interface, please make sure to correctly configure event callback URL and subscribe to event type, the event type refers to event list. Scopes (any one): `docs:doc`, `docs:event:subscribe`, `drive:drive`, `sheets:spreadsheet`. Rate limit: 10 per minute.',
 	},
 	'files.getTaskStatus': {
 		riskLevel: 'read',
@@ -2338,12 +2338,12 @@ export const larkEndpointMeta = {
 	'files.move': {
 		riskLevel: 'destructive',
 		description:
-			"Move File/Folder. Move a file or folder to a different location in the user's Space. The file moves and takes the permissions of its new folder. Moving a folder answers a `task_id`: poll `files.getTaskStatus` with it until the task is done. Scopes (any one): `drive:drive`.",
+			"Move File/Folder. Move a file or folder to a different location in the user's Space. The file moves and takes the permissions of its new folder. Scopes (any one): `drive:drive`.",
 	},
 	'files.subscribe': {
 		riskLevel: 'destructive',
 		description:
-			"Subscribe Docs events / Subscribe to Events. The API only supports document owner to subscribe to notification events of their own documents. The types of documents that can be subscribed are Docs, Docx, Sheets and Bitable. Before calling the API, please make sure to Configure callbak URL and event subscription , and the event type refers to event list. The API only supports document owner to subscribe to notification events of their own documents. The types of documents that can be subscribed are Docs, Docx, Sheets and Bitable. Lark sends the file's events to the app's callback address. Scopes (any one): `docs:doc`, `docs:event:subscribe`, `drive:drive`, `sheets:spreadsheet`. Rate limit: 1000 per minute & 50 per second.",
+			"Subscribe Docs events / Subscribe to Events. The API only supports document owner to subscribe to notification events of their own documents. The types of documents that can be subscribed are Docs, Docx, Sheets and Bitable. Before calling the API, please make sure to Configure callbak URL and event subscription , and the event type refers to event list. Lark sends the file's events to the app's callback address. Scopes (any one): `docs:doc`, `docs:event:subscribe`, `drive:drive`, `sheets:spreadsheet`. Rate limit: 1000 per minute & 50 per second.",
 	},
 	'files.unsubscribe': {
 		riskLevel: 'destructive',
@@ -2353,12 +2353,12 @@ export const larkEndpointMeta = {
 	'files.upload': {
 		riskLevel: 'write',
 		description:
-			"Upload Files. Uploads a small file to user's Space. Scopes (any one): `drive:drive`, `drive:file`.",
+			"Upload Files. Uploads a small file to user's Space. Like any new file, it takes the permissions of its folder; unlike a copy or move it exposes no existing Lark content, only what you send. Scopes (any one): `drive:drive`, `drive:file`.",
 	},
 	'files.uploadFinish': {
 		riskLevel: 'write',
 		description:
-			'Multipart Upload Files (Finish). Completes an upload task. Scopes (any one): `drive:drive`, `drive:file`.',
+			'Multipart Upload Files (Finish). Completes an upload task. Like any new file, it takes the permissions of its folder; unlike a copy or move it exposes no existing Lark content, only what you send. Scopes (any one): `drive:drive`, `drive:file`.',
 	},
 	'files.uploadPart': {
 		riskLevel: 'write',
@@ -2540,7 +2540,7 @@ export const larkEndpointMeta = {
 	'importTasks.create': {
 		riskLevel: 'write',
 		description:
-			'Create import tasks. Supports importing Upgraded Docs, Sheets, Bitable and Docs. This API is asynchronous, you need to get the import result by Query the import task result . Detailed operation steps can be found in the Import Usage Guide. It answers a `ticket` at once: poll `importTasks.get` with it until the job is done. Scopes (any one): `drive:drive`. Rate limit: 100 per minute.',
+			'Create import tasks. Supports importing Upgraded Docs, Sheets, Bitable and Docs. This API is asynchronous, you need to get the import result by Query the import task result . Detailed operation steps can be found in the Import Usage Guide. Scopes (any one): `drive:drive`. Rate limit: 100 per minute.',
 	},
 	'importTasks.get': {
 		riskLevel: 'read',
@@ -2699,9 +2699,9 @@ export const larkEndpointMeta = {
 			'Get pins in group. Get all pin data within the specified time range in the chat. Scopes (any one): `im:message`, `im:message.pins:read`, `im:message:readonly`. Rate limit: 1000 per minute & 50 per second.',
 	},
 	'protectedRanges.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Add Locked Cells. This API is used to lock cells in multiple ranges based on the spreadsheetToken and the dimension information. Scopes (any one): `drive:drive`, `sheets:spreadsheet`.',
+			'Add Locked Cells. This API is used to lock cells in multiple ranges based on the spreadsheetToken and the dimension information. It decides who may edit the protected rows or columns (`editors`); everyone else loses edit access to them. Scopes (any one): `drive:drive`, `sheets:spreadsheet`.',
 	},
 	'protectedRanges.deleteMany': {
 		riskLevel: 'destructive',
@@ -2715,9 +2715,9 @@ export const larkEndpointMeta = {
 			'Retrieve Protection Scopes. This API queries the details of protected rows and columns based on protection scope IDs. Up to five IDs can be queried at a time. Scopes (any one): `drive:drive`, `sheets:spreadsheet`.',
 	},
 	'protectedRanges.updateMany': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Modify Protection Scopes. This API modifies protection scopes based on protection scope IDs. Up to 10 IDs can be modified at a time. Scopes (any one): `drive:drive`, `sheets:spreadsheet`.',
+			'Modify Protection Scopes. This API modifies protection scopes based on protection scope IDs. Up to 10 IDs can be modified at a time. It adds or removes the editors of protected ranges and can change what they protect. Scopes (any one): `drive:drive`, `sheets:spreadsheet`.',
 	},
 	'sheetFilters.create': {
 		riskLevel: 'write',
@@ -2740,9 +2740,9 @@ export const larkEndpointMeta = {
 			'Update Filter. note For parameter values, see Filter guide This API is used to update column filter conditions in the sheet range. Scopes (any one): `drive:drive`, `sheets:spreadsheet`.',
 	},
 	'sheets.batchUpdate': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Operate Sheets / Update Sheet Properties. This API is used to update sheet properties based on the spreadsheetToken. This API is used to update sheet properties based on the spreadsheetToken. Scopes (any one): `drive:drive`, `sheets:spreadsheet`.',
+			'Operate Sheets / Update Sheet Properties. This API is used to update sheet properties based on the spreadsheetToken. The same body can delete a sheet (`deleteSheet`) and lock a sheet or change who may edit it (`updateSheet.protect`). Scopes (any one): `drive:drive`, `sheets:spreadsheet`.',
 	},
 	'sheets.find': {
 		riskLevel: 'read',
@@ -2787,7 +2787,7 @@ export const larkEndpointMeta = {
 	'spreadsheets.import': {
 		riskLevel: 'write',
 		description:
-			'Import Spreadsheet. This API imports local spreadsheet to Drive. It answers a `ticket` at once: poll `spreadsheets.getImportResult` with it until the import is done. Scopes (any one): `drive:drive`, `sheets:spreadsheet`.',
+			'Import Spreadsheet. This API imports local spreadsheet to Drive. Scopes (any one): `drive:drive`, `sheets:spreadsheet`.',
 	},
 	'spreadsheets.updateProperties': {
 		riskLevel: 'write',
@@ -2943,9 +2943,9 @@ export const larkEndpointMeta = {
 			'Add Tasklist Members. The people get access to the tasklist and its tasks. Scopes (any one): `task:tasklist:write`. Rate limit: 1000 per minute & 50 per second.',
 	},
 	'tasklists.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create Tasklist. Scopes (any one): `task:tasklist:write`. Rate limit: 1000 per minute & 50 per second.',
+			'Create Tasklist. The `members` (editor or viewer) get access to the tasklist and its tasks. Scopes (any one): `task:tasklist:write`. Rate limit: 1000 per minute & 50 per second.',
 	},
 	'tasklists.delete': {
 		riskLevel: 'destructive',
@@ -2979,9 +2979,9 @@ export const larkEndpointMeta = {
 			'Search Tasklists. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `task:tasklist:read`. Rate limit: 100 per minute.',
 	},
 	'tasklists.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Patch Tasklist. Scopes (any one): `task:tasklist:write`. Rate limit: 1000 per minute & 50 per second.',
+			'Patch Tasklist. With `owner` in `update_fields` it hands the tasklist to a new owner; the old owner keeps only the `origin_owner_to_role` role (none by default). Scopes (any one): `task:tasklist:write`. Rate limit: 1000 per minute & 50 per second.',
 	},
 	'tasks.addDependencies': {
 		riskLevel: 'write',
@@ -3279,14 +3279,14 @@ export const larkEndpointMeta = {
 			'Update Theme. Scopes (any one): `board:whiteboard:node:create`. Rate limit: 100 per minute.',
 	},
 	'wikiNodes.copy': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create a node copy. This interface is used for creating a copy of a node to a specified location. Scopes (any one): `wiki:wiki`.',
+			'Create a node copy. This interface is used for creating a copy of a node to a specified location. The copy takes the permissions of its target space and parent page, so their members can open it. Scopes (any one): `wiki:wiki`.',
 	},
 	'wikiNodes.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Create node. This interface is used to create node in the wiki space at given location. Scopes (any one): `wiki:wiki`.',
+			"Create node. This interface is used to create node in the wiki space at given location. The page takes the permissions of its space and parent page, and a `shortcut` node puts an existing page (`origin_node_token`) in front of this space's members. Scopes (any one): `wiki:wiki`.",
 	},
 	'wikiNodes.getTask': {
 		riskLevel: 'read',
@@ -3306,7 +3306,7 @@ export const larkEndpointMeta = {
 	'wikiNodes.moveDocToWiki': {
 		riskLevel: 'destructive',
 		description:
-			"Add an existing document to Wiki space. This interface allows to move existing cloud documents to the Wiki at given location. The document moves into the wiki space and takes the space's permissions. When the move runs in the background it answers a `task_id`: poll `wikiNodes.getTask` with it (task type `move`). Scopes (any one): `wiki:wiki`.",
+			"Add an existing document to Wiki space. This interface allows to move existing cloud documents to the Wiki at given location. The document moves into the wiki space and takes the space's permissions. Scopes (any one): `wiki:wiki`.",
 	},
 	'wikiNodes.updateTitle': {
 		riskLevel: 'write',

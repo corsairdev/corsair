@@ -520,6 +520,33 @@ describe('scrub keeps Lark words (Y49, Y66, Y78, Y79)', () => {
 });
 
 describe('Lark error shapes', () => {
+	it('adds the fix link Lark puts in error.message (99991663, Y51)', () => {
+		// A no-key GET /open-apis/im/v1/chats with a made-up t- token, 12-10.
+		expect(
+			larkErrorMessage(400, 'Bad Request', {
+				code: 99991663,
+				msg: 'Invalid access token for authorization. Please make a request with token attached.',
+				error: {
+					message:
+						'Refer to the documentation to fix the error: https://open.larksuite.com/document/uAjLw4CM/ugTN1YjL4UTN24CO1UjN/trouble-shooting/how-to-fix-99991663-error',
+					log_id: '202612101514492B71970489DE25D1B774',
+				},
+			}),
+		).toBe(
+			'Lark 400: Invalid access token for authorization. Please make a request with token attached. (code 99991663). log_id 202612101514492B71970489DE25D1B774. Refer to the documentation to fix the error: https://open.larksuite.com/document/uAjLw4CM/ugTN1YjL4UTN24CO1UjN/trouble-shooting/how-to-fix-99991663-error',
+		);
+	});
+
+	it('leaves error.message out when it only repeats msg', () => {
+		expect(
+			larkErrorMessage(400, 'Bad Request', {
+				code: 1254040,
+				msg: 'BaseTokenNotFound',
+				error: { message: 'BaseTokenNotFound' },
+			}),
+		).toBe('Lark 400: BaseTokenNotFound (code 1254040)');
+	});
+
 	it('reads the OAuth token endpoint body (code, error, error_description)', () => {
 		// authen-v2 oauth/token: `{ code, error, error_description }`.
 		expect(

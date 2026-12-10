@@ -162,7 +162,21 @@ describe('typed events', () => {
 		});
 	});
 
-	it('answers 400 for a typed event that is not the documented shape', async () => {
+	it('delivers a verified typed event whose fields drifted as events.other, with a 2xx (Y96)', async () => {
+		// `content` as a number: Lark changed a field the typed schema checks.
+		const drifted = JSON.parse(JSON.stringify(RECEIVED)) as {
+			event: { message: Record<string, unknown> };
+		};
+		drifted.event.message.content = 42;
+		await expect(
+			processWebhook(corsair(), JSON_HEADERS, JSON.stringify(drifted)),
+		).resolves.toMatchObject({
+			action: 'events.other',
+			response: { success: true },
+		});
+	});
+
+	it("answers 400 only for a body that isn't Lark's event envelope", async () => {
 		await expect(
 			processWebhook(
 				corsair(),
@@ -170,7 +184,7 @@ describe('typed events', () => {
 				JSON.stringify({ ...RECEIVED, event: 'not an object' }),
 			),
 		).resolves.toMatchObject({
-			action: 'messages.received',
+			action: 'events.other',
 			response: { success: false, statusCode: 400 },
 		});
 	});

@@ -88,7 +88,12 @@ export const errorHandlers = {
 			return code !== undefined && code >= 500;
 		},
 		// Only GETs and the listed query POSTs are retried: a write may
-		// already have happened, and Lark documents no idempotency keys.
+		// already have happened. Some writes take an idempotency key (`uuid`
+		// on messages.create/reply/forward, chats.create,
+		// approvalInstances.create...; `client_token` on Base records and
+		// fields, document blocks, departments.create...), but it is optional
+		// and only dedupes when the caller sent one, so those aren't retried
+		// either.
 		handler: async (error: Error) =>
 			isRetryable(error)
 				? { maxRetries: 2, retryStrategy: 'exponential_backoff' as const }

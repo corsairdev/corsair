@@ -12,9 +12,9 @@ Part of the [Lark API reference](/plugins/lark/api), which lists every operation
 
 `sheets.batchUpdate`
 
-Operate Sheets / Update Sheet Properties. This API is used to update sheet properties based on the spreadsheetToken. This API is used to update sheet properties based on the spreadsheetToken. Scopes (any one): `drive:drive`, `sheets:spreadsheet`.
+Operate Sheets / Update Sheet Properties. This API is used to update sheet properties based on the spreadsheetToken. The same body can delete a sheet (`deleteSheet`) and lock a sheet or change who may edit it (`updateSheet.protect`). Scopes (any one): `drive:drive`, `sheets:spreadsheet`.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.lark.api.sheets.batchUpdate({
@@ -58,12 +58,11 @@ await corsair.lark.api.sheets.batchUpdate({
       sheetId: string,
       title?: string,
       index?: number,
-      hidden?: {
-        frozenRowCount?: number,
-        frozenColCount?: number
-      },
+      hidden?: boolean,
+      frozenRowCount?: number,
+      frozenColCount?: number,
       protect?: {
-        lock: string,
+        lock: LOCK | UNLOCK,
         lockInfo?: string,
         userIds?: any[],
         userIDs?: string[]
