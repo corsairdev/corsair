@@ -1,3 +1,5 @@
+import { getSchema } from 'corsair';
+import { createCorsair } from 'corsair/core';
 import { aviatoEndpointMeta } from './endpoints/catalog';
 import {
 	AviatoManifestSchema,
@@ -9,6 +11,7 @@ import {
 	getAviatoOutputSchema,
 } from './endpoints/openapi-schema';
 import type { AviatoOperationId } from './endpoints/operation-types';
+import { aviato } from './index';
 
 it('validates the 35 supported routes and initializes their schemas', () => {
 	expect(
@@ -95,3 +98,23 @@ it('enforces 1-based page and bounded per-page counts on relationship reads', ()
 		false,
 	);
 });
+
+it.each(['companies.search', 'people.search'] as const)(
+	'exposes the DSL object to schema discovery for %s',
+	(id) => {
+		const text = getSchema(
+			createCorsair({ plugins: [aviato()] }),
+			`aviato.${id}`,
+		);
+		expect(text).toContain('dsl');
+		expect(text).toContain('filters');
+		expect(text).toContain('sort');
+		const schema = getAviatoInputSchema(id);
+		const invalid = schema.safeParse({
+			dsl: { filters: [{ OR: 'invalid' }], limit: 1, offset: 0 },
+		});
+		expect(invalid.error?.issues[0]?.message).toContain(
+			'Use one filter column',
+		);
+	},
+);

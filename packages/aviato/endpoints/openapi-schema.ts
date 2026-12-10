@@ -450,29 +450,48 @@ function buildInputSchema(operation: AviatoOperationDefinition): z.ZodType {
 	const schema = schemaFromOpenApi(operation.input, 'request', new Map());
 	if (operation.id !== 'companies.search' && operation.id !== 'people.search')
 		return schema;
-	const dslRules = z.unknown().superRefine((input, ctx) => {
-		const dsl = isRecord(input) ? input.dsl : undefined;
-		if (!isRecord(dsl)) return;
-		if (dsl.filters !== undefined && !validateFilterGroups(dsl.filters)) {
-			ctx.addIssue({
-				code: 'custom',
-				path: ['dsl', 'filters'],
-				message:
-					'Use one filter column or a group per object, with at most 100 nested groups',
-			});
-		}
-		if (
-			Array.isArray(dsl.sort) &&
-			dsl.sort.some((item) => !isRecord(item) || Object.keys(item).length !== 1)
-		) {
-			ctx.addIssue({
-				code: 'custom',
-				path: ['dsl', 'sort'],
-				message: 'Use exactly one column in each sort item',
-			});
-		}
-	});
-	return dslRules.pipe(schema);
+	if (
+		!(schema instanceof z.ZodObject) ||
+		!(schema.shape.dsl instanceof z.ZodObject)
+	)
+		throw new Error('Aviato DSL input schema must be an object');
+	// Keep named fields available to getSchema while checking depth before
+	// the full recursive filter schema interprets the submitted DSL.
+	const item = z.looseObject(
+		{},
+		{ error: 'Each Aviato DSL item must be an object' },
+	);
+	const dslRules = z
+		.strictObject(
+			{
+				...schema.shape.dsl.shape,
+				filters: z.array(item, {
+					error: 'Aviato DSL filters must be an array',
+				}),
+				sort: z
+					.array(item, { error: 'Aviato DSL sort must be an array' })
+					.optional(),
+			},
+			{ error: 'Aviato DSL must be an object' },
+		)
+		.superRefine((dsl, ctx) => {
+			if (!validateFilterGroups(dsl.filters)) {
+				ctx.addIssue({
+					code: 'custom',
+					path: ['filters'],
+					message:
+						'Use one filter column or a group per object, with at most 100 nested groups',
+				});
+			}
+			if (dsl.sort?.some((item) => Object.keys(item).length !== 1)) {
+				ctx.addIssue({
+					code: 'custom',
+					path: ['sort'],
+					message: 'Use exactly one column in each sort item',
+				});
+			}
+		});
+	return schema.extend({ dsl: dslRules }).pipe(schema);
 }
 
 // `unknown` is necessary because each operation's input has its own fields.

@@ -59,13 +59,14 @@ export function createAviatoOperation<Id extends AviatoOperationId>(
 		const operation = aviatoOperationFor(id);
 		const parsed = getAviatoInputSchema(id).safeParse(args ?? {});
 		if (!parsed.success) {
-			const field = maskedIssuePath(
-				id,
-				parsed.error.issues[0]?.path ?? [],
-				'input',
-			);
+			const issue = parsed.error.issues[0];
+			const field = maskedIssuePath(id, issue?.path ?? [], 'input');
+			const dslMessage =
+				issue?.path[0] === 'dsl' && issue.code === 'custom'
+					? `: ${issue.message}`
+					: '';
 			throw new Error(
-				`Invalid Aviato input for ${id}${field ? ` at ${field}` : ''}`,
+				`Invalid Aviato input for ${id}${field ? ` at ${field}` : ''}${dslMessage}`,
 			);
 		}
 		const values = parsed.data;
