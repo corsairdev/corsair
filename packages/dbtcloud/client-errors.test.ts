@@ -46,6 +46,27 @@ function envelope(
 }
 
 describe('rebuilt errors', () => {
+	it('scrubs a sent name where it stands alone and keeps the words it is part of (Y79)', () => {
+		const error = withoutRequestData(
+			failed(
+				{
+					method: 'POST',
+					url: '/api/v3/accounts/{account_id}/projects/',
+					query: { limit: 25 },
+					body: { name: 'pay', description: 'is' },
+				},
+				envelope(
+					400,
+					'Project pay already exists; payments and repay are free, the name is taken (25 max).',
+				),
+			),
+			KEY,
+		);
+		expect(error.message).toContain(
+			'Project [REDACTED] already exists; payments and repay are free, the name is taken (25 max).',
+		);
+	});
+
 	it('drops phone numbers the call never sent', () => {
 		const error = withoutRequestData(
 			failed(
