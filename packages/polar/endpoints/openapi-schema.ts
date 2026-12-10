@@ -669,6 +669,42 @@ export function polarInputFields(id: string): readonly PolarInputField[] {
 	return fields;
 }
 
+/**
+ * The fields the object at `path` declares (every union member's), for an
+ * unknown-key error: names from the spec, never the keys the caller sent.
+ */
+export function polarFieldsAt(
+	id: string,
+	path: readonly PropertyKey[],
+	mode: 'input' | 'output',
+): string[] {
+	const operation = polarOperationFor(id);
+	// `unknown` is necessary because the walk covers raw JSON Schema documents.
+	let current: unknown = mode === 'input' ? operation.input : operation.output;
+	for (const segment of path) {
+		const options = alternatives(current);
+		if (typeof segment === 'number') {
+			current = options.find((option) => option.items !== undefined)?.items;
+			continue;
+		}
+		const key = String(segment);
+		const declared = options.find(
+			(option) => isRecord(option.properties) && key in option.properties,
+		);
+		current =
+			declared && isRecord(declared.properties)
+				? declared.properties[key]
+				: options.find((option) => isRecord(option.additionalProperties))
+						?.additionalProperties;
+	}
+	const names = new Set<string>();
+	for (const option of alternatives(current)) {
+		if (!isRecord(option.properties)) continue;
+		for (const name of Object.keys(option.properties)) names.add(name);
+	}
+	return [...names];
+}
+
 /** Shown in place of a map key (a metadata key, a header name) in an issue path. */
 export const MASKED_KEY = '<key>';
 

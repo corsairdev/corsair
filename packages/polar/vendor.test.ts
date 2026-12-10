@@ -372,7 +372,22 @@ describe('Polar API', () => {
 					vat_number: 'DE123',
 				},
 			} as never),
-		).rejects.toThrow('Invalid input for polar customers.create');
+		).rejects.toThrow(
+			// Y47: the object's own fields are named, never the key that was sent.
+			/^Invalid input for polar customers\.create: billing_address: 1 unknown field; this object takes line1, line2, postal_code, city, state, country$/,
+		);
+		expect(sent).toHaveLength(0);
+	});
+
+	it("keeps zod's reason for a wrong input type, without the value (Y47)", async () => {
+		respond([200, DANA]);
+		const error = await createPolarOperation('customers.list')(context(), {
+			limit: 'twenty-five',
+		} as never).catch((caught: unknown) => caught);
+		expect(String(error)).toContain(
+			'Invalid input for polar customers.list: limit: Invalid input: expected number, received string',
+		);
+		expect(String(error)).not.toContain('twenty-five');
 		expect(sent).toHaveLength(0);
 	});
 
