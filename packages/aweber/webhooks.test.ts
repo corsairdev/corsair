@@ -341,6 +341,17 @@ describe('subscribers.events', () => {
 		}
 	});
 
+	it("hands on a delivery for the tenant's account whatever the case of the stored UUID", async () => {
+		const added = examples['subscriber.added'] as { body: string };
+		const key = bindAWeberWebhookKey({
+			secret: '',
+			accountUuid: 'C6501188-693A-472D-B426-296833F7E0AC',
+		});
+		await expect(
+			deliver({}, added.body, key, { hubVerified: true }),
+		).resolves.toMatchObject({ success: true });
+	});
+
 	it('parks a delivery for another account than the tenant stored: 200, so AWeber keeps sending (Y104)', async () => {
 		const added = examples['subscriber.added'] as { body: string };
 		const key = bindAWeberWebhookKey({

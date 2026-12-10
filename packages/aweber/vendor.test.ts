@@ -1562,3 +1562,54 @@ describe('rules Y103, Y105, Y115 (12-10)', () => {
 		);
 	});
 });
+
+describe('CodeRabbit round 3 (12-10, ship mode)', () => {
+	function rejected(body: unknown, message: string, plain: string[] = []) {
+		return withoutRequestData(
+			new ApiError(
+				{ method: 'POST', url: '/accounts/1/lists/2/subscribers', body },
+				{
+					url: `${BASE}/accounts/1/lists/2/subscribers`,
+					ok: false,
+					status: 400,
+					statusText: 'Bad Request',
+					body: errorBody(message, 'BadRequestError'),
+				},
+				'Bad Request',
+			),
+			KEY,
+			BASE,
+			[],
+			plain,
+		);
+	}
+
+	it('scrubs a link key in the spelling it was sent (`+` for a space)', () => {
+		const error = rejected(
+			{
+				misc_notes:
+					'https://hooks.contoso.com/in?campaign=spring&secret=my+long+passphrase',
+			},
+			'Notes parameter secret my+long+passphrase is not allowed for campaign spring',
+		);
+		expect(error.message).toBe(
+			'AWeber 400: Notes parameter secret [REDACTED] is not allowed for campaign spring (BadRequestError)',
+		);
+		expect(JSON.stringify(error.body)).not.toContain('passphrase');
+	});
+
+	it('scrubs a link key even when it equals a field name AWeber uses', () => {
+		const error = rejected(
+			{
+				email: 'user@example.com',
+				misc_notes: 'https://hooks.contoso.com/in?secret=email',
+			},
+			'Notes parameter secret email is not allowed',
+			// The operation's own field names, which stay in a reason (Y79).
+			['email', 'misc_notes'],
+		);
+		expect(error.message).toBe(
+			'AWeber 400: Notes parameter secret [REDACTED] is not allowed (BadRequestError)',
+		);
+	});
+});

@@ -679,19 +679,31 @@ function linkKeyValues(value: string): string[] {
 	} catch {
 		return [];
 	}
-	const keys: string[] = [];
-	for (const [name, key] of url.searchParams) {
+	const keys = new Set<string>();
+	for (const pair of url.search.slice(1).split('&')) {
+		const equals = pair.indexOf('=');
+		if (equals === -1) continue;
+		const raw = pair.slice(equals + 1);
+		let name = pair.slice(0, equals);
+		let key = raw;
+		try {
+			name = decodeURIComponent(name.replaceAll('+', ' '));
+			key = decodeURIComponent(raw.replaceAll('+', ' '));
+		} catch {
+			// A malformed escape: the spelling as sent is still scrubbed.
+		}
 		if (
 			!key ||
 			!(isSecretName(name) || /^(?:key|sig|code|auth)$/i.test(name))
 		) {
 			continue;
 		}
-		keys.push(key);
-		const encoded = encodeURIComponent(key);
-		if (encoded !== key) keys.push(encoded);
+		// As sent (`my+key`), decoded (`my key`) and re-encoded (`my%20key`).
+		keys.add(raw);
+		keys.add(key);
+		keys.add(encodeURIComponent(key));
 	}
-	return keys;
+	return [...keys];
 }
 
 /**
@@ -1052,6 +1064,7 @@ function credentialStrings(request: ApiError['request']): Set<string> {
 		if (depth > 64 || value === undefined || value === null) return;
 		if (typeof value === 'string') {
 			if (credential && value.length > 0) found.add(value);
+			for (const key of linkKeyValues(value)) found.add(key);
 			return;
 		}
 		if (Array.isArray(value)) {

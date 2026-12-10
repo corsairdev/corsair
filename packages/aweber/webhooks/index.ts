@@ -349,7 +349,9 @@ const subscriberEvents: CorsairWebhook<
 		// default tenant because no tenant stored its account, is parked. A
 		// tenant with no account stored takes only what Hub routed itself.
 		const own = accountUuid
-			? deliveryAccountOf(parsed.data) === accountUuid
+			? // A UUID's case carries no meaning: an uppercase option still matches.
+				deliveryAccountOf(parsed.data)?.toLowerCase() ===
+				accountUuid.toLowerCase()
 			: unlinked !== true || request.hubVerified === true;
 		if (!own) return UNROUTED;
 		const deliveryId = header(request.headers, DELIVERY_HEADER)?.trim();
