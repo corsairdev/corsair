@@ -1,0 +1,281 @@
+---
+title: "WHOOP webhooks"
+sidebarTitle: "Webhooks"
+description: "WHOOP incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The WHOOP plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/whoop/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `recovery`
+  - `deleted` (`recovery.deleted`)
+  - `updated` (`recovery.updated`)
+- `sleep`
+  - `deleted` (`sleep.deleted`)
+  - `updated` (`sleep.updated`)
+- `workout`
+  - `deleted` (`workout.deleted`)
+  - `updated` (`workout.updated`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Recovery
+
+### Deleted
+
+`recovery.deleted`
+
+A recovery was deleted (its sleep was deleted).
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number` | Yes | The WHOOP user the event is about. |
+| `id` | `string \| number` | Yes | The sleep or workout UUID (v2); for recovery events, the UUID of the sleep the recovery belongs to. |
+| `type` | `recovery.deleted` | Yes | — |
+| `trace_id` | `string \| null` | No | Repeats on a duplicate delivery of the same event. |
+
+
+
+**`webhookHooks` example**
+
+```ts
+whoop({
+    webhookHooks: {
+        recovery: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`recovery.updated`
+
+A recovery was created or updated; `id` is its sleep, and recoveries.getForCycle reads it by the sleep's cycle.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number` | Yes | The WHOOP user the event is about. |
+| `id` | `string \| number` | Yes | The sleep or workout UUID (v2); for recovery events, the UUID of the sleep the recovery belongs to. |
+| `type` | `recovery.updated` | Yes | — |
+| `trace_id` | `string \| null` | No | Repeats on a duplicate delivery of the same event. |
+
+
+
+**`webhookHooks` example**
+
+```ts
+whoop({
+    webhookHooks: {
+        recovery: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Sleep
+
+### Deleted
+
+`sleep.deleted`
+
+A sleep was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number` | Yes | The WHOOP user the event is about. |
+| `id` | `string \| number` | Yes | The sleep or workout UUID (v2); for recovery events, the UUID of the sleep the recovery belongs to. |
+| `type` | `sleep.deleted` | Yes | — |
+| `trace_id` | `string \| null` | No | Repeats on a duplicate delivery of the same event. |
+
+
+
+**`webhookHooks` example**
+
+```ts
+whoop({
+    webhookHooks: {
+        sleep: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`sleep.updated`
+
+A sleep was created or updated; read it with sleeps.get.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number` | Yes | The WHOOP user the event is about. |
+| `id` | `string \| number` | Yes | The sleep or workout UUID (v2); for recovery events, the UUID of the sleep the recovery belongs to. |
+| `type` | `sleep.updated` | Yes | — |
+| `trace_id` | `string \| null` | No | Repeats on a duplicate delivery of the same event. |
+
+
+
+**`webhookHooks` example**
+
+```ts
+whoop({
+    webhookHooks: {
+        sleep: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Workout
+
+### Deleted
+
+`workout.deleted`
+
+A workout was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number` | Yes | The WHOOP user the event is about. |
+| `id` | `string \| number` | Yes | The sleep or workout UUID (v2); for recovery events, the UUID of the sleep the recovery belongs to. |
+| `type` | `workout.deleted` | Yes | — |
+| `trace_id` | `string \| null` | No | Repeats on a duplicate delivery of the same event. |
+
+
+
+**`webhookHooks` example**
+
+```ts
+whoop({
+    webhookHooks: {
+        workout: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`workout.updated`
+
+A workout was created or updated; read it with workouts.get.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number` | Yes | The WHOOP user the event is about. |
+| `id` | `string \| number` | Yes | The sleep or workout UUID (v2); for recovery events, the UUID of the sleep the recovery belongs to. |
+| `type` | `workout.updated` | Yes | — |
+| `trace_id` | `string \| null` | No | Repeats on a duplicate delivery of the same event. |
+
+
+
+**`webhookHooks` example**
+
+```ts
+whoop({
+    webhookHooks: {
+        workout: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---

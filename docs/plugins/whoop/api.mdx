@@ -1,0 +1,716 @@
+---
+title: "WHOOP API reference"
+sidebarTitle: "API"
+description: "API reference for the WHOOP plugin in Corsair: every `whoop.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Access
+
+### revoke
+
+`access.revoke`
+
+Revoke the access token granted by the user. If the associated OAuth client is configured to receive webhooks, it will no longer receive them for this user. Ends the app's access to this member: the token stops working and WHOOP stops sending their webhooks. The member has to connect again to restore it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.whoop.api.access.revoke({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | WHOOP accepted the call; it answered with no body. |
+
+
+
+---
+
+## Activity Ids
+
+### getV2
+
+`activityIds.getV2`
+
+Looks up the v2 UUID of an activity (a sleep or workout) from its v1 integer id, for data stored from the retired v1 API.
+
+**Risk:** `read`
+
+```ts
+await corsair.whoop.api.activityIds.getV2({ activityV1Id: 12345678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activityV1Id` | `number` | Yes | V1 Activity ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `v2_activity_id` | `string \| null` | No | V2 Unique identifier for the activity |
+
+
+
+---
+
+## Body Measurements
+
+### get
+
+`bodyMeasurements.get`
+
+Retrieves the body measurements (height, weight, max heart rate) for the authenticated user.
+
+**Risk:** `read`
+
+```ts
+await corsair.whoop.api.bodyMeasurements.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `height_meter` | `number \| null` | No | User's height in meters |
+| `weight_kilogram` | `number \| null` | No | User's weight in kilograms |
+| `max_heart_rate` | `number \| null` | No | The max heart rate WHOOP calculated for the user |
+
+
+
+---
+
+## Cycles
+
+### get
+
+`cycles.get`
+
+Get the cycle for the specified ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.whoop.api.cycles.get({ cycleId: 93845 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cycleId` | `number` | Yes | ID of the cycle to retrieve |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Unique identifier for the physiological cycle |
+| `user_id` | `number \| null` | No | The WHOOP User for the physiological cycle |
+| `created_at` | `string \| null` | No | The time the cycle was recorded in WHOOP |
+| `updated_at` | `string \| null` | No | The time the cycle was last updated in WHOOP |
+| `start` | `string \| null` | No | Start time bound of the cycle |
+| `end` | `string \| null` | No | End time bound of the cycle. If not present, the user is currently in this cycle |
+| `timezone_offset` | `string \| null` | No | The user's timezone offset at the time the cycle was recorded. Follows format for Time Zone Designator (TZD) - '+hh:mm', '-hh:mm', or 'Z'. |
+| `score_state` | `string \| null` | No | `SCORED` means the cycle was scored and the measurement values will be present. `PENDING_SCORE` means WHOOP is currently evaluating the cycle. `UNSCORABLE` means this activity could not be scored for some reason - commonly because there is not enough user metric data for the time range. |
+| `score` | `object \| null` | No | WHOOP's measurements and evaluation of the cycle. Only present if the score state is `SCORED` |
+| `step_count` | `number \| null \| null` | No | Total number of steps taken during the cycle. Null when no step data exists for the cycle (e.g. the device was not worn for the full cycle). |
+
+<AccordionGroup>
+<Accordion title="score full type">
+
+```text
+{
+  strain?: number | null,
+  kilojoule?: number | null,
+  average_heart_rate?: number | null,
+  max_heart_rate?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getSleep
+
+`cycles.getSleep`
+
+Get the sleep for the specified cycle ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.whoop.api.cycles.getSleep({ cycleId: 93845 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cycleId` | `number` | Yes | ID of the cycle to retrieve sleep for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the sleep activity |
+| `cycle_id` | `number \| null` | No | Unique identifier for the cycle this sleep belongs to |
+| `v1_id` | `number \| null` | No | Previous generation identifier for the activity. Will not exist past 09/01/2025 |
+| `user_id` | `number \| null` | No | The WHOOP User who performed the sleep activity |
+| `created_at` | `string \| null` | No | The time the sleep activity was recorded in WHOOP |
+| `updated_at` | `string \| null` | No | The time the sleep activity was last updated in WHOOP |
+| `start` | `string \| null` | No | Start time bound of the sleep |
+| `end` | `string \| null` | No | End time bound of the sleep |
+| `timezone_offset` | `string \| null` | No | The user's timezone offset at the time the sleep was recorded. Follows format for Time Zone Designator (TZD) - '+hh:mm', '-hh:mm', or 'Z'. |
+| `nap` | `boolean \| null` | No | If true, this sleep activity was a nap for the user |
+| `score_state` | `string \| null` | No | `SCORED` means the sleep activity was scored and the measurement values will be present. `PENDING_SCORE` means WHOOP is currently evaluating the sleep activity. `UNSCORABLE` means this activity could not be scored for some reason - commonly because there is not enough user metric data for the time range. |
+| `score` | `object \| null` | No | WHOOP's measurements and evaluation of the sleep activity. Only present if the Sleep State is `SCORED` |
+
+<AccordionGroup>
+<Accordion title="score full type">
+
+```text
+{
+  stage_summary?: {
+    total_in_bed_time_milli?: number | null,
+    total_awake_time_milli?: number | null,
+    total_no_data_time_milli?: number | null,
+    total_light_sleep_time_milli?: number | null,
+    total_slow_wave_sleep_time_milli?: number | null,
+    total_rem_sleep_time_milli?: number | null,
+    sleep_cycle_count?: number | null,
+    disturbance_count?: number | null
+  } | null,
+  sleep_needed?: {
+    baseline_milli?: number | null,
+    need_from_sleep_debt_milli?: number | null,
+    need_from_recent_strain_milli?: number | null,
+    need_from_recent_nap_milli?: number | null
+  } | null,
+  respiratory_rate?: number | null,
+  sleep_performance_percentage?: number | null,
+  sleep_consistency_percentage?: number | null,
+  sleep_efficiency_percentage?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`cycles.list`
+
+Get all physiological cycles for a user, paginated. Results are sorted by start time in descending order. Pages with `limit` (up to 25, 10 by default) and `nextToken` from the previous page.
+
+**Risk:** `read`
+
+```ts
+await corsair.whoop.api.cycles.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Limit on the number of cycles returned |
+| `start` | `string` | No | Return cycles that occurred after or during (inclusive) this time. If not specified, the response will not filter cycles by a minimum time. |
+| `end` | `string` | No | Return cycles that intersect this time or ended before (exclusive) this time. If not specified, `end` will be set to `now`. |
+| `nextToken` | `string` | No | Optional next token from the previous response to get the next page. If not provided, the first page in the collection is returned |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[] \| null` | No | The collection of records in this page. |
+| `next_token` | `string \| null` | No | A token that can be used on the next request to access the next page of records. If the token is not present, there are no more records in the collection. |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: number | null,
+  user_id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  start?: string | null,
+  end?: string | null,
+  timezone_offset?: string | null,
+  score_state?: string | null,
+  score?: {
+    strain?: number | null,
+    kilojoule?: number | null,
+    average_heart_rate?: number | null,
+    max_heart_rate?: number | null
+  } | null,
+  step_count?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Profile
+
+### get
+
+`profile.get`
+
+Retrieves the basic profile information (name, email) for the authenticated user. `user_id` is the WHOOP user id webhook events name; the plugin stores it when the member signs in.
+
+**Risk:** `read`
+
+```ts
+await corsair.whoop.api.profile.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number \| null` | No | The WHOOP User |
+| `email` | `string \| null` | No | User's Email |
+| `first_name` | `string \| null` | No | User's First Name |
+| `last_name` | `string \| null` | No | User's Last Name |
+
+
+
+---
+
+## Recoveries
+
+### getForCycle
+
+`recoveries.getForCycle`
+
+Get the recovery for a cycle.
+
+**Risk:** `read`
+
+```ts
+await corsair.whoop.api.recoveries.getForCycle({ cycleId: 93845 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cycleId` | `number` | Yes | ID of the cycle to retrieve |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cycle_id` | `number \| null` | No | The Recovery represents how recovered the user is for this physiological cycle |
+| `sleep_id` | `string \| null` | No | ID of the Sleep associated with the Recovery |
+| `user_id` | `number \| null` | No | The WHOOP User for the recovery |
+| `created_at` | `string \| null` | No | The time the recovery was recorded in WHOOP |
+| `updated_at` | `string \| null` | No | The time the recovery was last updated in WHOOP |
+| `score_state` | `string \| null` | No | `SCORED` means the recovery was scored and the measurement values will be present. `PENDING_SCORE` means WHOOP is currently evaluating the cycle. `UNSCORABLE` means this activity could not be scored for some reason - commonly because there is not enough user metric data for the time range. |
+| `score` | `object \| null` | No | WHOOP's measurements and evaluation of the recovery. Only present if the Recovery State is `SCORED` |
+
+<AccordionGroup>
+<Accordion title="score full type">
+
+```text
+{
+  user_calibrating?: boolean | null,
+  recovery_score?: number | null,
+  resting_heart_rate?: number | null,
+  hrv_rmssd_milli?: number | null,
+  spo2_percentage?: number | null,
+  skin_temp_celsius?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`recoveries.list`
+
+Get all recoveries for a user, paginated. Results are sorted by start time of the related sleep in descending order. Pages with `limit` (up to 25, 10 by default) and `nextToken` from the previous page.
+
+**Risk:** `read`
+
+```ts
+await corsair.whoop.api.recoveries.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Limit on the number of recoveries returned |
+| `start` | `string` | No | Return recoveries that occurred after or during (inclusive) this time. If not specified, the response will not filter recoveries by a minimum time. |
+| `end` | `string` | No | Return recoveries that intersect this time or ended before (exclusive) this time. If not specified, `end` will be set to `now`. |
+| `nextToken` | `string` | No | Optional next token from the previous response to get the next page. If not provided, the first page in the collection is returned |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[] \| null` | No | The collection of records in this page. |
+| `next_token` | `string \| null` | No | A token that can be used on the next request to access the next page of records. If the token is not present, there are no more records in the collection. |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  cycle_id?: number | null,
+  sleep_id?: string | null,
+  user_id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  score_state?: string | null,
+  score?: {
+    user_calibrating?: boolean | null,
+    recovery_score?: number | null,
+    resting_heart_rate?: number | null,
+    hrv_rmssd_milli?: number | null,
+    spo2_percentage?: number | null,
+    skin_temp_celsius?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Sleeps
+
+### get
+
+`sleeps.get`
+
+Get the sleep for the specified ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.whoop.api.sleeps.get({ sleepId: 'ecfc6a15-4661-442f-a9a4-f160dd7afae8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sleepId` | `string` | Yes | ID of the sleep to retrieve |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the sleep activity |
+| `cycle_id` | `number \| null` | No | Unique identifier for the cycle this sleep belongs to |
+| `v1_id` | `number \| null` | No | Previous generation identifier for the activity. Will not exist past 09/01/2025 |
+| `user_id` | `number \| null` | No | The WHOOP User who performed the sleep activity |
+| `created_at` | `string \| null` | No | The time the sleep activity was recorded in WHOOP |
+| `updated_at` | `string \| null` | No | The time the sleep activity was last updated in WHOOP |
+| `start` | `string \| null` | No | Start time bound of the sleep |
+| `end` | `string \| null` | No | End time bound of the sleep |
+| `timezone_offset` | `string \| null` | No | The user's timezone offset at the time the sleep was recorded. Follows format for Time Zone Designator (TZD) - '+hh:mm', '-hh:mm', or 'Z'. |
+| `nap` | `boolean \| null` | No | If true, this sleep activity was a nap for the user |
+| `score_state` | `string \| null` | No | `SCORED` means the sleep activity was scored and the measurement values will be present. `PENDING_SCORE` means WHOOP is currently evaluating the sleep activity. `UNSCORABLE` means this activity could not be scored for some reason - commonly because there is not enough user metric data for the time range. |
+| `score` | `object \| null` | No | WHOOP's measurements and evaluation of the sleep activity. Only present if the Sleep State is `SCORED` |
+
+<AccordionGroup>
+<Accordion title="score full type">
+
+```text
+{
+  stage_summary?: {
+    total_in_bed_time_milli?: number | null,
+    total_awake_time_milli?: number | null,
+    total_no_data_time_milli?: number | null,
+    total_light_sleep_time_milli?: number | null,
+    total_slow_wave_sleep_time_milli?: number | null,
+    total_rem_sleep_time_milli?: number | null,
+    sleep_cycle_count?: number | null,
+    disturbance_count?: number | null
+  } | null,
+  sleep_needed?: {
+    baseline_milli?: number | null,
+    need_from_sleep_debt_milli?: number | null,
+    need_from_recent_strain_milli?: number | null,
+    need_from_recent_nap_milli?: number | null
+  } | null,
+  respiratory_rate?: number | null,
+  sleep_performance_percentage?: number | null,
+  sleep_consistency_percentage?: number | null,
+  sleep_efficiency_percentage?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`sleeps.list`
+
+Get all sleeps for a user, paginated. Results are sorted by start time in descending order. Pages with `limit` (up to 25, 10 by default) and `nextToken` from the previous page.
+
+**Risk:** `read`
+
+```ts
+await corsair.whoop.api.sleeps.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Limit on the number of sleeps returned |
+| `start` | `string` | No | Return sleeps that occurred after or during (inclusive) this time. If not specified, the response will not filter sleeps by a minimum time. |
+| `end` | `string` | No | Return sleeps that intersect this time or ended before (exclusive) this time. If not specified, `end` will be set to `now`. |
+| `nextToken` | `string` | No | Optional next token from the previous response to get the next page. If not provided, the first page in the collection is returned |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[] \| null` | No | The collection of records in this page. |
+| `next_token` | `string \| null` | No | A token that can be used on the next request to access the next page of records. If the token is not present, there are no more records in the collection. |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | null,
+  cycle_id?: number | null,
+  v1_id?: number | null,
+  user_id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  start?: string | null,
+  end?: string | null,
+  timezone_offset?: string | null,
+  nap?: boolean | null,
+  score_state?: string | null,
+  score?: {
+    stage_summary?: {
+      total_in_bed_time_milli?: number | null,
+      total_awake_time_milli?: number | null,
+      total_no_data_time_milli?: number | null,
+      total_light_sleep_time_milli?: number | null,
+      total_slow_wave_sleep_time_milli?: number | null,
+      total_rem_sleep_time_milli?: number | null,
+      sleep_cycle_count?: number | null,
+      disturbance_count?: number | null
+    } | null,
+    sleep_needed?: {
+      baseline_milli?: number | null,
+      need_from_sleep_debt_milli?: number | null,
+      need_from_recent_strain_milli?: number | null,
+      need_from_recent_nap_milli?: number | null
+    } | null,
+    respiratory_rate?: number | null,
+    sleep_performance_percentage?: number | null,
+    sleep_consistency_percentage?: number | null,
+    sleep_efficiency_percentage?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Workouts
+
+### get
+
+`workouts.get`
+
+Get the workout for the specified ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.whoop.api.workouts.get({ workoutId: 'ecfc6a15-4661-442f-a9a4-f160dd7afae8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workoutId` | `string` | Yes | ID of the workout to retrieve |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the workout activity |
+| `v1_id` | `number \| null` | No | Previous generation identifier for the activity. Will not exist past 09/01/2025 |
+| `user_id` | `number \| null` | No | The WHOOP User who performed the workout |
+| `created_at` | `string \| null` | No | The time the workout activity was recorded in WHOOP |
+| `updated_at` | `string \| null` | No | The time the workout activity was last updated in WHOOP |
+| `start` | `string \| null` | No | Start time bound of the workout |
+| `end` | `string \| null` | No | End time bound of the workout |
+| `timezone_offset` | `string \| null` | No | The user's timezone offset at the time the workout was recorded. Follows format for Time Zone Designator (TZD) - '+hh:mm', '-hh:mm', or 'Z'. |
+| `sport_name` | `string \| null` | No | Name of the WHOOP Sport performed during the workout |
+| `score_state` | `string \| null` | No | `SCORED` means the workout activity was scored and the measurement values will be present. `PENDING_SCORE` means WHOOP is currently evaluating the workout activity. `UNSCORABLE` means this activity could not be scored for some reason - commonly because there is not enough user metric data for the time range. |
+| `score` | `object \| null` | No | WHOOP's measurements and evaluation of the workout activity. Only present if the Workout State is `SCORED` |
+| `sport_id` | `number \| null` | No | ID of the WHOOP Sport performed during the workout. Will not exist past 09/01/2025 |
+
+<AccordionGroup>
+<Accordion title="score full type">
+
+```text
+{
+  strain?: number | null,
+  average_heart_rate?: number | null,
+  max_heart_rate?: number | null,
+  kilojoule?: number | null,
+  percent_recorded?: number | null,
+  distance_meter?: number | null,
+  altitude_gain_meter?: number | null,
+  altitude_change_meter?: number | null,
+  zone_durations?: {
+    zone_zero_milli?: number | null,
+    zone_one_milli?: number | null,
+    zone_two_milli?: number | null,
+    zone_three_milli?: number | null,
+    zone_four_milli?: number | null,
+    zone_five_milli?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`workouts.list`
+
+Get all workouts for a user, paginated. Results are sorted by start time in descending order. Pages with `limit` (up to 25, 10 by default) and `nextToken` from the previous page.
+
+**Risk:** `read`
+
+```ts
+await corsair.whoop.api.workouts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Limit on the number of workouts returned |
+| `start` | `string` | No | Return workouts that occurred after or during (inclusive) this time. If not specified, the response will not filter workouts by a minimum time. |
+| `end` | `string` | No | Return workouts that intersect this time or ended before (exclusive) this time. If not specified, `end` will be set to `now`. |
+| `nextToken` | `string` | No | Optional next token from the previous response to get the next page. If not provided, the first page in the collection is returned |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[] \| null` | No | The collection of records in this page. |
+| `next_token` | `string \| null` | No | A token that can be used on the next request to access the next page of records. If the token is not present, there are no more records in the collection. |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | null,
+  v1_id?: number | null,
+  user_id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  start?: string | null,
+  end?: string | null,
+  timezone_offset?: string | null,
+  sport_name?: string | null,
+  score_state?: string | null,
+  score?: {
+    strain?: number | null,
+    average_heart_rate?: number | null,
+    max_heart_rate?: number | null,
+    kilojoule?: number | null,
+    percent_recorded?: number | null,
+    distance_meter?: number | null,
+    altitude_gain_meter?: number | null,
+    altitude_change_meter?: number | null,
+    zone_durations?: {
+      zone_zero_milli?: number | null,
+      zone_one_milli?: number | null,
+      zone_two_milli?: number | null,
+      zone_three_milli?: number | null,
+      zone_four_milli?: number | null,
+      zone_five_milli?: number | null
+    } | null
+  } | null,
+  sport_id?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
