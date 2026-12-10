@@ -80,3 +80,46 @@ it('checks known multi-source search variants against their declared tags', () =
 		}).success,
 	).toBe(true);
 });
+
+it('keeps every request default inside the caps the plugin sends (Y68)', () => {
+	const checked: string[] = [];
+	const outside: string[] = [];
+	const visit = (node: unknown, where: string, seen: ReadonlySet<string>) => {
+		if (Array.isArray(node)) {
+			for (const item of node) visit(item, where, seen);
+			return;
+		}
+		if (node === null || typeof node !== 'object') return;
+		const schema = node as Record<string, unknown>;
+		if (typeof schema.$ref === 'string') {
+			if (seen.has(schema.$ref)) return;
+			visit(
+				fiberaiManifest.definitions[schema.$ref],
+				where,
+				new Set([...seen, schema.$ref]),
+			);
+			return;
+		}
+		if ('default' in schema) {
+			const value = schema.default;
+			checked.push(where);
+			if (
+				(typeof value === 'number' &&
+					((typeof schema.maximum === 'number' && value > schema.maximum) ||
+						(typeof schema.minimum === 'number' && value < schema.minimum))) ||
+				(Array.isArray(schema.enum) && !schema.enum.includes(value)) ||
+				(Array.isArray(value) &&
+					typeof schema.maxItems === 'number' &&
+					value.length > schema.maxItems)
+			)
+				outside.push(`${where} = ${JSON.stringify(value)}`);
+		}
+		for (const [name, child] of Object.entries(schema))
+			if (name !== 'default')
+				visit(child, name === 'properties' ? where : `${where}.${name}`, seen);
+	};
+	for (const operation of fiberaiManifest.operations)
+		visit(operation.input, operation.id, new Set());
+	expect(checked.length).toBeGreaterThan(50);
+	expect(outside).toEqual([]);
+});

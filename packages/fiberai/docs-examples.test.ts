@@ -36,4 +36,9 @@ describe('plugin-docs.yaml', () => {
 		}
 		expect(failed).toEqual([]);
 	});
+
+	it('uses no corsair.dev address as an example value (Y89)', () => {
+		const values = JSON.stringify([docs.examples, docs.apiExamples]);
+		expect(values.match(/[\w.-]*corsair[.]dev[^"]*/g) ?? []).toEqual([]);
+	});
 });

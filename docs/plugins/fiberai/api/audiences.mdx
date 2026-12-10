@@ -12,7 +12,7 @@ Part of the [Fiber AI API reference](/plugins/fiberai/api), which lists every op
 
 `audiences.buildAudience`
 
-Triggers the audience building process. This runs a company and prospect search based on the configured search parameters and saves results to the database. The build runs asynchronously - use the get-audience-status endpoint to poll for completion. Status transitions: DRAFT → BUILDING → NORMAL (success) or FAILED (error). Credits are charged after the build completes based on results: 1 credit per company and 1 credit per profile found. Review the saved audience size before starting because Fiber bills by the results it saves.
+Triggers the audience building process. This runs a company and prospect search based on the configured search parameters and saves results to the database. The build runs asynchronously - use the get-audience-status endpoint to poll for completion. Status transitions: DRAFT → BUILDING → NORMAL (success) or FAILED (error). Credits are charged after the build completes based on results: 1 credit per company and 1 credit per profile found, and the plugin can send no cap, so the worst case is every match. Count the matches with search.combinedSearchCount (2 credits) before starting.
 
 **Risk:** `destructive`
 
@@ -1501,7 +1501,7 @@ await corsair.fiberai.api.audiences.updateAudience({ audienceId: 'aud_1a2b3c4d',
 
 `audiences.updateAudienceSearchParams`
 
-Updates the search parameters (filters) for an audience. You can set company filters (e.g., industry, headcount) and prospect filters (e.g., job title, location). This endpoint converts the API-friendly search parameters into the internal format used by the search engine. The audience must be in DRAFT status. No credits charged.
+Updates the search parameters (filters) for an audience. You can set company filters (e.g., industry, headcount) and prospect filters (e.g., job title, location). This endpoint converts the API-friendly search parameters into the internal format used by the search engine. The audience must be in DRAFT status. The plugin refuses empty filters, which would match the whole database at build time. No credits charged.
 
 **Risk:** `write`
 
@@ -2673,3 +2673,4 @@ await corsair.fiberai.api.audiences.updateAudienceSearchParams({
 
 
 ---
+

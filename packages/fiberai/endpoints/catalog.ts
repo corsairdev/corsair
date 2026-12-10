@@ -1099,7 +1099,7 @@ export const fiberaiEndpointMeta = {
 	'repairData.startMosaic': {
 		riskLevel: 'destructive',
 		description:
-			'Start file repair with a public HTTPS source of at most 50 MiB. Corsair sends a maximum of 25 billable rows. At published rates each row costs 10 credits plus up to 5 for contact channels and 1 for company details, up to 400 credits. Poll repairData.pollMosaic.',
+			'Start file repair with a public HTTPS source of at most 50 MiB. Corsair sends a maximum of 25 billable rows. At published rates each row costs 10 credits plus up to 5 for contact channels and 1 for company details, up to 400 credits. The org\u2019s one-time 1,000-row free trial applies to its first run whatever the size, so a 25-row first run uses it up. Poll repairData.pollMosaic.',
 	},
 	'account.buyCredits': {
 		riskLevel: 'destructive',
@@ -1208,7 +1208,7 @@ export const fiberaiEndpointMeta = {
 	'audiences.buildAudience': {
 		riskLevel: 'destructive',
 		description:
-			'Triggers the audience building process. This runs a company and prospect search based on the configured search parameters and saves results to the database. The build runs asynchronously - use the get-audience-status endpoint to poll for completion. Status transitions: DRAFT → BUILDING → NORMAL (success) or FAILED (error). Credits are charged after the build completes based on results: 1 credit per company and 1 credit per profile found. Review the saved audience size before starting because Fiber bills by the results it saves.',
+			'Triggers the audience building process. This runs a company and prospect search based on the configured search parameters and saves results to the database. The build runs asynchronously - use the get-audience-status endpoint to poll for completion. Status transitions: DRAFT → BUILDING → NORMAL (success) or FAILED (error). Credits are charged after the build completes based on results: 1 credit per company and 1 credit per profile found, and the plugin can send no cap, so the worst case is every match. Count the matches with search.combinedSearchCount (2 credits) before starting.',
 	},
 	'audiences.createAudience': {
 		riskLevel: 'write',
@@ -1274,7 +1274,7 @@ export const fiberaiEndpointMeta = {
 	'audiences.updateAudienceSearchParams': {
 		riskLevel: 'write',
 		description:
-			'Updates the search parameters (filters) for an audience. You can set company filters (e.g., industry, headcount) and prospect filters (e.g., job title, location). This endpoint converts the API-friendly search parameters into the internal format used by the search engine. The audience must be in DRAFT status. No credits charged.',
+			'Updates the search parameters (filters) for an audience. You can set company filters (e.g., industry, headcount) and prospect filters (e.g., job title, location). This endpoint converts the API-friendly search parameters into the internal format used by the search engine. The audience must be in DRAFT status. The plugin refuses empty filters, which would match the whole database at build time. No credits charged.',
 	},
 	'blueCollarJobs.blueCollarJobsSearch': {
 		riskLevel: 'read',

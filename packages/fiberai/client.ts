@@ -198,7 +198,8 @@ export async function sendFiberAi(
 	retryTimedOut: boolean,
 	recommendedTimeoutSeconds?: number,
 	mosaicFile?: 'csv' | 'report',
-): Promise<unknown> {
+	write = false,
+): Promise<{ status: number; data: unknown; landed?: true }> {
 	if (!key) throw new AuthMissingError('fiberai', 'api_key');
 	if (!/^[\x21-\x7e]+$/.test(key))
 		throw new Error('Fiber AI API key contains invalid characters');
@@ -212,15 +213,25 @@ export async function sendFiberAi(
 	if (body) headers.set('Content-Type', 'application/json');
 	let retryWaitRemaining = 60_000;
 	for (let attempt = 0; ; attempt++) {
-		const signal = AbortSignal.timeout(
-			timeoutFor(route, input, recommendedTimeoutSeconds),
-		);
+		const timeoutMs = timeoutFor(route, input, recommendedTimeoutSeconds);
+		const signal = AbortSignal.timeout(timeoutMs);
 		const response = await fetch(url, {
 			method,
 			headers,
 			body: body ? JSON.stringify(body) : undefined,
 			redirect: 'manual',
 			signal,
+		}).catch((error: unknown) => {
+			// Fiber AI takes no idempotency key, so a blind retry of a billed
+			// start can run (and bill) the job twice.
+			const recovery = write
+				? ' The request may have started a job: check its status before retrying.'
+				: '';
+			throw new Error(
+				signal.aborted || asErrorRecord(error).name === 'TimeoutError'
+					? `Fiber AI request timed out after ${timeoutMs / 1000} seconds.${recovery}`
+					: `Fiber AI request failed before receiving a response.${recovery}`,
+			);
 		});
 		const retryAfter = retryAfterMs(response.headers.get('Retry-After'));
 		const wait = retryAfter ?? 1000 * 2 ** attempt;
@@ -234,16 +245,34 @@ export async function sendFiberAi(
 			await delay(wait);
 			continue;
 		}
-		let data: unknown;
+		let text: string | undefined;
 		try {
-			data = await response.json();
+			text = await response.text();
 		} catch {
-			if (response.ok)
-				throw new Error(
-					signal.aborted
-						? 'FiberAi response timed out'
-						: 'FiberAi returned invalid JSON',
-				);
+			// The body stopped arriving; a 2xx write still landed.
+		}
+		let data: unknown;
+		let parsed = false;
+		try {
+			data = JSON.parse(text ?? '');
+			parsed = true;
+		} catch {
+			// A failed call's unreadable body leaves the reason empty.
+		}
+		if (response.ok && !parsed) {
+			// A write that returned 2xx happened: hand back what came so the
+			// caller does not retry it (Y90).
+			if (write)
+				return {
+					status: response.status,
+					data: sanitizeResponse((text ?? '').slice(0, 2000)),
+					landed: true,
+				};
+			throw new Error(
+				signal.aborted
+					? 'FiberAi response timed out'
+					: 'FiberAi returned invalid JSON',
+			);
 		}
 		if (response.ok) {
 			if (mosaicFile) {
@@ -251,35 +280,50 @@ export async function sendFiberAi(
 					asErrorRecord(asErrorRecord(data).output).run,
 				);
 				const link = mosaicFile === 'csv' ? run.outputCsvUrl : run.reportUrl;
-				if (run.status !== 'done' || typeof link !== 'string')
+				if (run.status !== 'done')
 					throw new Error(
-						'The Mosaic result file is unavailable. Check the job status first.',
+						`The Mosaic run is ${typeof run.status === 'string' && /^[a-z_]{1,40}$/i.test(run.status) ? run.status : 'not done'}: download its file once repairData.pollMosaic reports done.`,
+					);
+				if (typeof link !== 'string')
+					throw new Error(
+						`The finished Mosaic run has no ${mosaicFile === 'csv' ? 'CSV' : 'report'} file.`,
 					);
 				const url = URL.parse(link);
 				if (!url || url.protocol !== 'https:' || url.username || url.password)
 					throw new Error('Fiber AI returned an invalid Mosaic file URL.');
 				const file = await downloadPublicFile(url.href).catch(
 					(error: unknown) => {
-						const reason =
-							error instanceof Error
-								? error.message.replace(/https?:\/\/[^\s"'<>]+/gi, '[REDACTED]')
-								: 'Could not download the Mosaic file.';
-						throw new Error(reason);
+						// Read the message by shape: an error from another realm fails
+						// `instanceof Error`.
+						const message = asErrorRecord(error).message;
+						throw new Error(
+							typeof message === 'string' && message
+								? message.replace(/https?:\/\/[^\s"'<>]+/gi, '[REDACTED]')
+								: 'Could not download the Mosaic file.',
+						);
 					},
 				);
-				return toFileOutput(file.bytes, file.contentType, {
-					filename: file.filename,
-				});
-			}
-			if (response.status === 202 && retryAfter !== undefined) {
 				return {
-					...asErrorRecord(
-						sanitizeResponse(data, route.startsWith('/v1/webhooks/endpoints')),
-					),
-					retryAfterSeconds: retryAfter / 1000,
+					status: response.status,
+					data: toFileOutput(file.bytes, file.contentType, {
+						filename: file.filename,
+					}),
 				};
 			}
-			return sanitizeResponse(data, route.startsWith('/v1/webhooks/endpoints'));
+			const clean = sanitizeResponse(
+				data,
+				route.startsWith('/v1/webhooks/endpoints'),
+			);
+			if (response.status === 202 && retryAfter !== undefined) {
+				return {
+					status: response.status,
+					data: {
+						...asErrorRecord(clean),
+						retryAfterSeconds: retryAfter / 1000,
+					},
+				};
+			}
+			return { status: response.status, data: clean };
 		}
 		const details = errorDetails(data, key, echoInput);
 		throw new ApiError(

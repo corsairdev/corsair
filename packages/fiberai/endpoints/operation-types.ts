@@ -23633,7 +23633,7 @@ export type FiberAiOperationInputs = {
 		lookalikeRunId: string;
 	};
 	'lookalikes.lookalikesBulkStart': {
-		/** The companies to find lookalikes for, identified by domain. Lists longer than 100 companies are grouped from a 100-company sample (your highest-importance companies first); every company you submit is still excluded from the results. */
+		/** The companies to find lookalikes for, identified by domain. Every company you submit is excluded from the results. */
 		companies: Array<{
 			/** A company domain, like 'example.com'. */
 			domain: string;

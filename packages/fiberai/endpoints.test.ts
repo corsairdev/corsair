@@ -1,3 +1,4 @@
+import { runInNewContext } from 'node:vm';
 import { createCorsair } from 'corsair/core';
 import { downloadPublicFile } from 'corsair/http';
 import { errorHandlers } from './error-handlers';
@@ -519,4 +520,270 @@ it('sends a Mosaic row cap and keeps temporary result links server-side', async 
 	).resolves.toMatchObject({ text: 'a,b', filename: 'fiber-export.csv' });
 	expect(JSON.parse(String(mock.mock.calls[2]?.[1]?.body))).toEqual({ runId });
 	expect(downloadPublicFile).toHaveBeenCalledWith(link);
+});
+
+describe('Mosaic download failures', () => {
+	beforeEach(() => jest.mocked(downloadPublicFile).mockClear());
+	const runId = 'run_12345';
+	const link = 'https://example.com/fiber-export.csv?signature=synthetic';
+	const poll = (run: Record<string, unknown>) =>
+		mock.mockResolvedValueOnce(
+			Response.json({ output: { run: { runId, ...run } } }),
+		);
+
+	it.each([
+		['failed', 'The Mosaic run is failed'],
+		['pending', 'The Mosaic run is pending'],
+		[undefined, 'The Mosaic run is not done'],
+	])(
+		'names the run status %s instead of downloading',
+		async (status, start) => {
+			poll({ status, outputCsvUrl: link });
+			await expect(
+				api.repairData.downloadMosaic({ runId, file: 'csv' }),
+			).rejects.toThrow(
+				`${start}: download its file once repairData.pollMosaic reports done.`,
+			);
+			expect(downloadPublicFile).not.toHaveBeenCalled();
+		},
+	);
+
+	it('says which file a finished run lacks', async () => {
+		poll({ status: 'done', outputCsvUrl: link });
+		await expect(
+			api.repairData.downloadMosaic({ runId, file: 'report' }),
+		).rejects.toThrow('The finished Mosaic run has no report file.');
+	});
+
+	it.each([
+		'http://example.com/fiber-export.csv',
+		'https://user:secret@example.com/fiber-export.csv',
+		'not a url',
+	])('refuses the file link %s without fetching it', async (bad) => {
+		poll({ status: 'done', outputCsvUrl: bad });
+		await expect(
+			api.repairData.downloadMosaic({ runId, file: 'csv' }),
+		).rejects.toThrow('Fiber AI returned an invalid Mosaic file URL.');
+		expect(downloadPublicFile).not.toHaveBeenCalled();
+	});
+
+	it('keeps core’s download reason and masks the signed link in it', async () => {
+		poll({ status: 'done', outputCsvUrl: link });
+		jest
+			.mocked(downloadPublicFile)
+			.mockRejectedValueOnce(
+				new Error(`Could not download the file (403) from ${link}.`),
+			);
+		await expect(
+			api.repairData.downloadMosaic({ runId, file: 'csv' }),
+		).rejects.toThrow(
+			new Error('Could not download the file (403) from [REDACTED]'),
+		);
+	});
+
+	it('keeps the reason of a download error raised in another realm', async () => {
+		poll({ status: 'done', outputCsvUrl: link });
+		jest
+			.mocked(downloadPublicFile)
+			.mockRejectedValueOnce(
+				runInNewContext(
+					'new DOMException("The download timed out after 30 seconds", "TimeoutError")',
+					{ DOMException },
+				),
+			);
+		await expect(
+			api.repairData.downloadMosaic({ runId, file: 'csv' }),
+		).rejects.toThrow(new Error('The download timed out after 30 seconds'));
+	});
+});
+
+describe('a write that returned 2xx', () => {
+	const sourceUrl = 'https://example.com/contacts.csv';
+
+	it.each([
+		[200, '<html>Run started: https://cdn.example/x.csv?signature=abc</html>'],
+		[202, ''],
+	])(
+		'returns status %i and the masked body instead of throwing',
+		async (status, body) => {
+			mock.mockResolvedValueOnce(new Response(body, { status }));
+			await expect(api.repairData.startMosaic({ sourceUrl })).resolves.toEqual({
+				status,
+				raw: body.replace(/https:\S+?(?=<)/, '[REDACTED]'),
+			});
+		},
+	);
+
+	it('returns an answer of another shape as raw, with the same masks', async () => {
+		const answer = {
+			output: { runId: 123, outputCsvUrl: 'https://cdn.example/x.csv' },
+		};
+		mock.mockResolvedValueOnce(Response.json(answer));
+		await expect(api.repairData.startMosaic({ sourceUrl })).resolves.toEqual({
+			status: 200,
+			raw: { output: { runId: 123 } },
+		});
+	});
+
+	it('still throws for a read that returns HTML or another shape', async () => {
+		mock
+			.mockResolvedValueOnce(new Response('<html></html>'))
+			.mockResolvedValueOnce(Response.json({ output: { run: { runId: 7 } } }));
+		await expect(
+			api.repairData.pollMosaic({ runId: 'run_12345' }),
+		).rejects.toThrow('FiberAi returned invalid JSON');
+		await expect(
+			api.repairData.pollMosaic({ runId: 'run_12345' }),
+		).rejects.toThrow(
+			'Invalid FiberAi response for repairData.pollMosaic at output.run.runId',
+		);
+	});
+});
+
+it.each([
+	[
+		new DOMException(
+			'The operation was aborted due to timeout',
+			'TimeoutError',
+		),
+		'Fiber AI request timed out after 90 seconds. The request may have started a job: check its status before retrying.',
+	],
+	[
+		new TypeError('fetch failed'),
+		'Fiber AI request failed before receiving a response. The request may have started a job: check its status before retrying.',
+	],
+])(
+	'warns that a paid start may have run when the network fails (%s)',
+	async (error, message) => {
+		mock.mockRejectedValueOnce(error);
+		await expect(
+			api.repairData.startMosaic({ sourceUrl: 'https://example.com/a.csv' }),
+		).rejects.toThrow(new Error(message));
+	},
+);
+
+it('gives a read’s network failure no job warning', async () => {
+	mock.mockRejectedValueOnce(new TypeError('fetch failed'));
+	await expect(api.account.getOrgCredits({})).rejects.toThrow(
+		new Error('Fiber AI request failed before receiving a response.'),
+	);
+});
+
+it.each([
+	{ type: 'company', companySearchParams: {} },
+	{ type: 'company', maxNewCompaniesPerRun: 1000 },
+])('names every search type when none matches (%o)', async (searchParams) => {
+	await expect(
+		api.savedSearch.createSavedSearch({
+			name: 'Company updates',
+			spawnFrequencyDays: 7,
+			searchParams,
+		} as never),
+	).rejects.toThrow(
+		new Error(
+			'Invalid FiberAi input for savedSearch.createSavedSearch: searchParams.type: Invalid input: expected "combined", "companies" or "profiles"',
+		),
+	);
+	expect(mock).not.toHaveBeenCalled();
+});
+
+it.each([
+	{},
+	{ companySearchParams: {} },
+	{ companySearchParams: { domains: [] }, prospectSearchParams: null },
+	{ prospectSearchParams: { jobTitleV2: null } },
+])('refuses an audience search with no filter (%o)', async (filters) => {
+	await expect(
+		api.audiences.updateAudienceSearchParams({
+			audienceId: 'aud_1',
+			...filters,
+		} as never),
+	).rejects.toThrow(
+		new Error(
+			'Set at least one company or prospect filter: an audience with empty filters builds from the whole Fiber AI database.',
+		),
+	);
+	expect(mock).not.toHaveBeenCalled();
+});
+
+it('sends an audience search with one filter', async () => {
+	const input = { companySearchParams: { domains: ['acme.com'] } };
+	mock.mockImplementationOnce(
+		wire('PATCH', '/v1/audiences/aud_1/search-params', { output: {} }, input),
+	);
+	await expect(
+		api.audiences.updateAudienceSearchParams({
+			audienceId: 'aud_1',
+			...input,
+		} as never),
+	).resolves.toEqual({ output: {} });
+});
+
+it('keeps a valid fiber_webhook_id in a masked endpoint URL and drops anything else', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json({
+			output: {
+				endpoints: [
+					{
+						id: 'ep_1',
+						url: 'https://hooks.example.com/private?token=synthetic&fiber_webhook_id=wh_123-AB',
+					},
+					{
+						id: 'ep_2',
+						url: 'https://hooks.example.com/private?fiber_webhook_id=wh%20123%3Cscript%3E',
+					},
+				],
+			},
+		}),
+	);
+	await expect(api.webhooks.listWebhookEndpoints({})).resolves.toMatchObject({
+		output: {
+			endpoints: [
+				{
+					url: 'https://hooks.example.com/redacted?fiber_webhook_id=wh_123-AB',
+				},
+				{ url: 'https://hooks.example.com/redacted' },
+			],
+		},
+	});
+});
+
+describe('a blank sent value leaves the vendor reason intact (Y106)', () => {
+	it('on an ID field', async () => {
+		mock.mockResolvedValueOnce(
+			Response.json(
+				{ message: 'Audience not found: ( ) - check the ID, then retry.' },
+				{ status: 404 },
+			),
+		);
+		await expect(
+			api.audiences.getAudienceStatus({ audienceId: ' ' }),
+		).rejects.toThrow(
+			new Error(
+				'FiberAi HTTP 404: Audience not found: ( ) - check the ID, then retry.',
+			),
+		);
+		expect(String(mock.mock.calls[0]?.[0])).toBe(
+			'https://api.fiber.ai/v1/audiences/%20/status',
+		);
+	});
+
+	it('on a person-name field', async () => {
+		mock.mockResolvedValueOnce(
+			Response.json(
+				{ detail: 'Invalid name: (first) - send a name with letters.' },
+				{ status: 400 },
+			),
+		);
+		await expect(
+			api.contactDetails.basicWorkEmailReveal({
+				name: { mode: 'firstLast', firstName: ' ', lastName: 'Gates' },
+				company: { mode: 'domain', domain: 'microsoft.com' },
+			} as never),
+		).rejects.toThrow(
+			new Error(
+				'FiberAi HTTP 400: Invalid name: (first) - send a name with letters.',
+			),
+		);
+	});
 });
