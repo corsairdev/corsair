@@ -37,3 +37,41 @@ it.each(fixtures)(
 		expect(fetchMock).toHaveBeenCalledTimes(1);
 	},
 );
+
+it('sends a person name and company without the data parameter', async () => {
+	const fetchMock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async (input) => {
+			const url = new URL(String(input));
+			expect(url.pathname).toBe('/api/ingress/v2/full');
+			expect(url.searchParams.get('fullName')).toBe('Jane Doe');
+			expect(url.searchParams.get('company')).toBe('example.test');
+			expect(url.searchParams.has('data')).toBe(false);
+			return Response.json({ credits: 2 });
+		});
+	await expect(
+		createDatagmaOperation('profiles.enrich')(ctx, {
+			fullName: 'Jane Doe',
+			company: 'example.test',
+		}),
+	).resolves.toMatchObject({ credits: 2 });
+	expect(fetchMock).toHaveBeenCalledTimes(1);
+});
+
+it('does not retry an exhausted monthly quota reported as 429', async () => {
+	const fetchMock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () =>
+			Response.json(
+				{ code: 8, message: 'Monthly quota exhausted' },
+				{ status: 429 },
+			),
+		);
+	await expect(
+		createDatagmaOperation('profiles.enrich')(ctx, { data: 'example.test' }),
+	).rejects.toMatchObject({
+		status: 429,
+		body: { code: 8, message: 'Monthly quota exhausted' },
+	});
+	expect(fetchMock).toHaveBeenCalledTimes(1);
+});

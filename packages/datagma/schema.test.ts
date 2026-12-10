@@ -80,3 +80,36 @@ describe('risk levels (R8)', () => {
 		expect(missing).toEqual([]);
 	});
 });
+
+it('applies company and person identifiers in the exported input schema', () => {
+	expect(
+		getDatagmaInputSchema('companies.findSiren').safeParse({}).success,
+	).toBe(false);
+	expect(
+		getDatagmaInputSchema('companies.findSiren').safeParse({
+			domain: 'example.test',
+		}).success,
+	).toBe(true);
+	expect(
+		getDatagmaInputSchema('people.checkJobChange').safeParse({
+			companyName: 'Acme',
+		}).success,
+	).toBe(false);
+	expect(
+		getDatagmaInputSchema('people.search').safeParse({
+			currentJobTitle: 'Developer',
+		}).success,
+	).toBe(false);
+	expect(
+		getDatagmaInputSchema('people.search').safeParse({
+			currentJobTitle: 'Developer',
+			domain: 'example.test',
+		}).success,
+	).toBe(true);
+	const enrich = getDatagmaInputSchema('profiles.enrich');
+	expect(enrich.safeParse({ fullName: 'Jane Doe' }).success).toBe(false);
+	expect(
+		enrich.safeParse({ firstName: 'Jane', lastName: 'Doe', company: 'Acme' })
+			.success,
+	).toBe(true);
+});

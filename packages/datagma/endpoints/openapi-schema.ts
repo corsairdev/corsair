@@ -443,6 +443,51 @@ function buildInputSchema(operation: DatagmaOperationDefinition): z.ZodType {
 }
 
 // `unknown` is necessary because each operation's input has its own fields.
+function refineIdentifiers(
+	id: string,
+	values: Record<string, unknown>,
+	ctx: z.RefinementCtx,
+) {
+	const present = (field: string) =>
+		typeof values[field] === 'string' && values[field].trim().length > 0;
+	const hasName =
+		present('fullName') || (present('firstName') && present('lastName'));
+	const require = (condition: boolean, field: string, message: string) => {
+		if (!condition) ctx.addIssue({ code: 'custom', path: [field], message });
+	};
+	switch (id) {
+		case 'emails.findWork':
+			require(hasName, 'fullName', 'Provide fullName or both firstName and lastName');
+			require(present('company') ||
+				present(
+					'linkedInSlug',
+				), 'company', 'Provide a company name, domain, or LinkedIn company URL');
+			break;
+		case 'people.checkJobChange':
+			require(hasName, 'fullName', 'Provide fullName or both firstName and lastName');
+			break;
+		case 'people.search':
+			require(present('linkedinId') ||
+				present('domain') ||
+				present('currentCompanies'), 'domain', 'Provide a company identifier');
+			break;
+		case 'companies.findSiren':
+			require(Object.keys(values).some(
+				present,
+			), 'domain', 'Provide a domain, company name, or LinkedIn identifier');
+			break;
+		case 'phones.find':
+			require(present('email') ||
+				present('username'), 'email', 'Provide email or username');
+			break;
+		case 'profiles.enrich':
+			require(present('data') ||
+				(hasName &&
+					present('company')), 'data', 'Provide data or a name and company');
+			break;
+	}
+}
+
 export function getDatagmaInputSchema(
 	id: string,
 ): z.ZodType<Record<string, unknown>> {
@@ -452,6 +497,9 @@ export function getDatagmaInputSchema(
 			// `unknown` because each cached request schema has its own fields.
 			Record<string, unknown>
 		>;
+		schema = schema.superRefine((values, ctx) =>
+			refineIdentifiers(id, values, ctx),
+		);
 		inputSchemaCache.set(id, schema);
 	}
 	return schema;

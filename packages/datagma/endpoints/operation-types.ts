@@ -901,7 +901,9 @@ export type DatagmaOperationInputs = {
 	};
 	'profiles.enrich': {
 		/** You can submit a professional email address or a LinkedIn profile URL to get info about a person and his company. A successful person response costs two credits. You can also submit a company name, a website, or a Siren if you only want information about the company with this parameter. Note: If… */
-		data: string;
+		data?: string;
+		/** Company name or domain for a person lookup by name. */
+		company?: string;
 		/** When you are looking for company informations using the data parameter. If you think several companies with the same name exist, you can submit us a keyword (like a part of the address, the name of the founder, or the industry), and our AI will pick the most probable company. */
 		companyKeyword?: string;
 		/** Allow you to have accurate results. Indicate to Datagma crawler exactly where to search to reduce the risk of giving a namesake. */

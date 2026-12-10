@@ -15,36 +15,6 @@ import type {
 	DatagmaOperationOutputs,
 } from './operation-types';
 
-function validateIdentifiers(
-	id: DatagmaOperationId,
-	values: Record<string, unknown>,
-) {
-	const hasName = values.fullName || (values.firstName && values.lastName);
-	if (
-		id === 'emails.findWork' &&
-		(!hasName || (!values.company && !values.linkedInSlug))
-	) {
-		throw new Error(
-			'Provide a person’s name and either company or linkedInSlug',
-		);
-	}
-	if (id === 'people.checkJobChange' && !hasName) {
-		throw new Error('Provide fullName or both firstName and lastName');
-	}
-	if (
-		id === 'people.search' &&
-		!(values.linkedinId || values.domain || values.currentCompanies)
-	) {
-		throw new Error('Provide a company identifier for Datagma people search');
-	}
-	if (id === 'companies.findSiren' && !Object.values(values).some(Boolean)) {
-		throw new Error('Provide a domain, company name, or LinkedIn identifier');
-	}
-	if (id === 'phones.find' && !(values.email || values.username)) {
-		throw new Error('Provide email or username for Datagma phone lookup');
-	}
-}
-
 export function createDatagmaOperation<Id extends DatagmaOperationId>(
 	id: Id,
 ): CorsairEndpoint<
@@ -61,7 +31,6 @@ export function createDatagmaOperation<Id extends DatagmaOperationId>(
 			);
 		}
 		const values = result.data;
-		validateIdentifiers(id, values);
 
 		const query = new URLSearchParams();
 		for (const field of datagmaInputFields(id)) {

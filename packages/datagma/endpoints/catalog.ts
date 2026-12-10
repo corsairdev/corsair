@@ -83,7 +83,7 @@ export const datagmaEndpointMeta = {
 	'emails.findWork': {
 		riskLevel: 'read',
 		description:
-			'Find a professional email from a name and company or a social profile. A verified email costs 1 credit. Unverified catch-all addresses are free.',
+			'Find a professional email from the person’s name and company name, domain, or LinkedIn company URL. A verified email costs 1 credit. Unverified catch-all addresses are free.',
 	},
 	'emails.resolve': {
 		riskLevel: 'read',
@@ -113,7 +113,7 @@ export const datagmaEndpointMeta = {
 	'profiles.enrich': {
 		riskLevel: 'read',
 		description:
-			'Enrich one person or company from a profile URL, work email, company website, company name, or SIREN. The data field is required. To disambiguate a person identified by email or company alone, provide fullName or firstName and lastName. A successful person match costs 2 credits. Optional verified phones use the mobile credit rate.',
+			'Enrich one person or company from a profile URL, work email, company website, company name, or SIREN. For a person lookup without data, send company with fullName or both firstName and lastName. A successful person match costs 2 credits. Optional verified phones use the mobile credit rate.',
 	},
 	'social.resolveByEmail': {
 		riskLevel: 'read',

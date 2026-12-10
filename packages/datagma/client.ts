@@ -97,12 +97,6 @@ export async function getDatagma(
 			throw new Error('Datagma request failed before receiving a response');
 		}
 		const retryAfter = retryAfterMs(response.headers.get('Retry-After'));
-		const wait = retryAfter ?? 1000 * 2 ** attempt;
-		if (response.status === 429 && attempt < 3 && wait <= MAX_RETRY_WAIT_MS) {
-			await response.body?.cancel().catch(() => undefined);
-			await delay(wait);
-			continue;
-		}
 		const data: unknown = await response.json().catch(() => undefined);
 		const code = rpcCode(data);
 		if (response.ok && code === undefined) {
@@ -112,6 +106,20 @@ export async function getDatagma(
 		const status = response.ok
 			? (rpcStatuses[code ?? 0] ?? 400)
 			: response.status;
+		const detail = asErrorRecord(data).message;
+		const quotaExhausted =
+			typeof detail === 'string' &&
+			/\b(?:daily|monthly|credit balance|insufficient credits)\b/i.test(detail);
+		const wait = retryAfter ?? 1000 * 2 ** attempt;
+		if (
+			status === 429 &&
+			!quotaExhausted &&
+			attempt < 3 &&
+			wait <= MAX_RETRY_WAIT_MS
+		) {
+			await delay(wait);
+			continue;
+		}
 		const message = safeDetail(data, key, input);
 		throw new ApiError(
 			{ method: 'GET', url: path },
