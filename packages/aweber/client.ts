@@ -261,12 +261,15 @@ export function withoutRequestData(
 	plain: readonly string[] = [],
 ): ApiError {
 	const vendorWords = new Set(plain);
+	const credentials = credentialStrings(error.request);
 	const sent = [
 		...(key ? [{ text: key, wholeWord: false }] : []),
 		...sensitive
 			.filter((text) => text.length >= 1)
 			.map((text) => ({ text, wholeWord: text.length < WHOLE_WORD_BELOW })),
-		...sentStrings(error.request).filter((item) => !vendorWords.has(item.text)),
+		...sentStrings(error.request).filter(
+			(item) => credentials.has(item.text) || !vendorWords.has(item.text),
+		),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubSent(withoutEchoedValues(error.body), sent);
 	const message = aweberErrorMessage(
@@ -434,14 +437,17 @@ const WHOLE_WORD_BELOW = 6;
 const SECRET_KEY =
 	/pass|secret|token|credential|key$|otp|code$|phone|number|email|address|to$|from$/i;
 
+/** Keys that name an id (`id`, `contact_id`, `contactId`, `listIds`): short values there are still scrubbed. */
+const ID_KEY = /(?:^id|_id|Id|ID)s?$/;
+
 type SentString = { text: string; wholeWord: boolean };
 
 /**
  * Every string this call sent (JSON body, query values, path values), longest
  * first, so a message that quotes one back loses it while keeping its reason.
- * Any of them can be user data (a note, a name), so length doesn't exempt
- * one; short ones are matched as whole words, so they can't take out letters
- * or digits inside other words.
+ * Any of them can be user data (a note, a name); under 3 characters only ids
+ * and secrets count (Y49), and short ones are matched as whole words, so they
+ * can't take out letters or digits inside other words.
  */
 function sentStrings(request: ApiError['request']): SentString[] {
 	const found = new Map<string, boolean>();
@@ -455,7 +461,9 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		// Deep enough for any request body a route takes; still bounded.
 		if (depth > 64 || value === undefined || value === null) return;
 		if (typeof value === 'string') {
-			if (value.length >= 1 && !found.has(value)) {
+			// Under 3 characters, only an id or a secret is scrubbed: a short free
+			// value ('in', 'US') would erase the same word from the reason (Y49).
+			if ((value.length >= 3 || secret) && !found.has(value)) {
 				found.set(value, value.length < WHOLE_WORD_BELOW);
 			}
 			return;
@@ -476,7 +484,12 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		}
 		if (typeof value === 'object') {
 			for (const [key, inner] of Object.entries(value)) {
-				visit(inner, depth + 1, secret || SECRET_KEY.test(key), sentBody);
+				visit(
+					inner,
+					depth + 1,
+					secret || SECRET_KEY.test(key) || ID_KEY.test(key),
+					sentBody,
+				);
 			}
 		}
 	};
@@ -691,4 +704,35 @@ function withoutEchoedValues(body: unknown, depth = 0): unknown {
 		result[key] = withoutEchoedValues(value, depth + 1);
 	}
 	return result;
+}
+
+/** Keys whose values are credentials (a password, a webhook secret, an API key). */
+const CREDENTIAL_KEY = /pass|secret|token|credential|api_?key|key$|otp/i;
+
+/**
+ * Strings this call sent under a credential key. They are scrubbed from an
+ * error even when the same text is also an enum member or a field name.
+ */
+function credentialStrings(request: ApiError['request']): Set<string> {
+	const found = new Set<string>();
+	// `unknown` because the sent values are any validated JSON.
+	const visit = (value: unknown, depth: number, credential: boolean) => {
+		if (depth > 64 || value === undefined || value === null) return;
+		if (typeof value === 'string') {
+			if (credential) found.add(value);
+			return;
+		}
+		if (Array.isArray(value)) {
+			for (const item of value) visit(item, depth + 1, credential);
+			return;
+		}
+		if (typeof value === 'object') {
+			for (const [key, inner] of Object.entries(value)) {
+				visit(inner, depth + 1, credential || CREDENTIAL_KEY.test(key));
+			}
+		}
+	};
+	visit(request.body, 0, false);
+	visit(request.query, 0, false);
+	return found;
 }

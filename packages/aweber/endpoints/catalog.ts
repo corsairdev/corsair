@@ -220,9 +220,9 @@ export const aweberEndpointMeta = {
 			"Schedule a broadcast. Schedules the broadcast to go to the list (and its linked Facebook or X account) at `scheduled_for`; a time now or in the past sends it right away, and a sent email can't be recalled.",
 	},
 	'broadcasts.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Replace existing details of a broadcast message in a draft state. (Please be aware that only broadcast drafts created by the API are available to update)',
+			'Replace existing details of a broadcast message in a draft state. (Please be aware that only broadcast drafts created by the API are available to update) `include_lists` and `exclude_lists` replace the lists it goes to and the lists it skips, which decides who gets it once it is scheduled.',
 	},
 	'campaigns.count': {
 		riskLevel: 'read',
@@ -336,7 +336,7 @@ export const aweberEndpointMeta = {
 	'subscribers.create': {
 		riskLevel: 'destructive',
 		description:
-			"Add subscribers to the specified account and list. If you have a large list of subscribers, use AWeber's list importer. Attempting to use the endpoint to bulk add subscribers is considered abuse which violates AWeber's Terms of Service. If the email address is already on the list, the request returns `400` with the error type `WebServiceError`. This happens for every current status of the subscriber, including `unsubscribed`. To update an existing subscriber instead, set `update_existing` to `true`. `update_existing` does not change the subscription status. With `update_existing`, tags in the request are appended to the existing tags. Adding a subscriber starts the list's follow-up series (from message `last_followup_message_number_sent` + 1) and the campaigns its tags trigger, and sends the confirmation email on confirmed opt-in lists.",
+			"Add subscribers to the specified account and list. If you have a large list of subscribers, use AWeber's list importer. Attempting to use the endpoint to bulk add subscribers is considered abuse which violates AWeber's Terms of Service. If the email address is already on the list, the request returns `400` with the error type `WebServiceError`. This happens for every current status of the subscriber, including `unsubscribed`. To update an existing subscriber instead, set `update_existing` to `true`. `update_existing` does not change the subscription status. With `update_existing`, tags in the request are appended to the existing tags. Adding a subscriber starts the list's follow-up series (from message `last_followup_message_number_sent` + 1) and the campaigns its tags trigger, and sends the confirmation email on confirmed opt-in lists. With `update_existing`, `custom_fields` replaces the whole set: a field left out is cleared.",
 	},
 	'subscribers.delete': {
 		riskLevel: 'destructive',
@@ -382,12 +382,12 @@ export const aweberEndpointMeta = {
 	'subscribers.update': {
 		riskLevel: 'destructive',
 		description:
-			'Update the information for the specified subscriber by ID. Tags added here start the campaigns they trigger, `last_followup_message_number_sent` moves the subscriber in the follow-up series, and `status` unsubscribes them.',
+			'Update the information for the specified subscriber by ID. Tags added here start the campaigns they trigger, `last_followup_message_number_sent` moves the subscriber in the follow-up series, `status` `unsubscribed` unsubscribes them and `subscribed` resubscribes someone who unsubscribed (undoing their opt-out), and `custom_fields` replaces the whole set: a field left out is set to null.',
 	},
 	'subscribers.updateByEmail': {
 		riskLevel: 'destructive',
 		description:
-			'Update the information for the specified subscriber by email. Tags added here start the campaigns they trigger, `last_followup_message_number_sent` moves the subscriber in the follow-up series, and `status` unsubscribes them.',
+			'Update the information for the specified subscriber by email. Tags added here start the campaigns they trigger, `last_followup_message_number_sent` moves the subscriber in the follow-up series, `status` `unsubscribed` unsubscribes them and `subscribed` resubscribes someone who unsubscribed (undoing their opt-out), and `custom_fields` replaces the whole set: a field left out is set to null.',
 	},
 	'webFormSplitTests.get': {
 		riskLevel: 'read',

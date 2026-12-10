@@ -124,7 +124,7 @@ await corsair.aweber.api.subscribers.countInAccount({ accountId: 123, status: 's
 
 `subscribers.create`
 
-Add subscribers to the specified account and list. If you have a large list of subscribers, use AWeber's list importer. Attempting to use the endpoint to bulk add subscribers is considered abuse which violates AWeber's Terms of Service. If the email address is already on the list, the request returns `400` with the error type `WebServiceError`. This happens for every current status of the subscriber, including `unsubscribed`. To update an existing subscriber instead, set `update_existing` to `true`. `update_existing` does not change the subscription status. With `update_existing`, tags in the request are appended to the existing tags. Adding a subscriber starts the list's follow-up series (from message `last_followup_message_number_sent` + 1) and the campaigns its tags trigger, and sends the confirmation email on confirmed opt-in lists.
+Add subscribers to the specified account and list. If you have a large list of subscribers, use AWeber's list importer. Attempting to use the endpoint to bulk add subscribers is considered abuse which violates AWeber's Terms of Service. If the email address is already on the list, the request returns `400` with the error type `WebServiceError`. This happens for every current status of the subscriber, including `unsubscribed`. To update an existing subscriber instead, set `update_existing` to `true`. `update_existing` does not change the subscription status. With `update_existing`, tags in the request are appended to the existing tags. Adding a subscriber starts the list's follow-up series (from message `last_followup_message_number_sent` + 1) and the campaigns its tags trigger, and sends the confirmation email on confirmed opt-in lists. With `update_existing`, `custom_fields` replaces the whole set: a field left out is cleared.
 
 **Risk:** `destructive`
 
@@ -684,7 +684,7 @@ await corsair.aweber.api.subscribers.move({
 
 `subscribers.update`
 
-Update the information for the specified subscriber by ID. Tags added here start the campaigns they trigger, `last_followup_message_number_sent` moves the subscriber in the follow-up series, and `status` unsubscribes them.
+Update the information for the specified subscriber by ID. Tags added here start the campaigns they trigger, `last_followup_message_number_sent` moves the subscriber in the follow-up series, `status` `unsubscribed` unsubscribes them and `subscribed` resubscribes someone who unsubscribed (undoing their opt-out), and `custom_fields` replaces the whole set: a field left out is set to null.
 
 **Risk:** `destructive`
 
@@ -773,7 +773,7 @@ await corsair.aweber.api.subscribers.update({
 
 `subscribers.updateByEmail`
 
-Update the information for the specified subscriber by email. Tags added here start the campaigns they trigger, `last_followup_message_number_sent` moves the subscriber in the follow-up series, and `status` unsubscribes them.
+Update the information for the specified subscriber by email. Tags added here start the campaigns they trigger, `last_followup_message_number_sent` moves the subscriber in the follow-up series, `status` `unsubscribed` unsubscribes them and `subscribed` resubscribes someone who unsubscribed (undoing their opt-out), and `custom_fields` replaces the whole set: a field left out is set to null.
 
 **Risk:** `destructive`
 

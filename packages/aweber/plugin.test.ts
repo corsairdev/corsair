@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { withoutRequestData } from './client';
 import { aweberEndpointMeta } from './endpoints/catalog';
 import { aweberOperations } from './endpoints/manifest';
 import { errorHandlers } from './error-handlers';
@@ -354,5 +355,86 @@ describe('error handlers', () => {
 				apiError(503, {}, write.method, write.path),
 			),
 		).resolves.toEqual({ maxRetries: 0 });
+	});
+});
+
+describe('consent and replace semantics (Y71, Y73)', () => {
+	const meta = aweberEndpointMeta as Record<
+		string,
+		{ riskLevel: string; description: string }
+	>;
+
+	it('rates a broadcast draft update destructive: its list fields replace who gets it', () => {
+		expect(meta['broadcasts.update']?.riskLevel).toBe('destructive');
+		expect(meta['broadcasts.update']?.description).toContain(
+			'`include_lists` and `exclude_lists` replace the lists',
+		);
+	});
+
+	it('says a subscriber update can undo an unsubscribe and replaces the custom fields', () => {
+		for (const id of ['subscribers.update', 'subscribers.updateByEmail']) {
+			expect([id, meta[id]?.riskLevel]).toEqual([id, 'destructive']);
+			expect(meta[id]?.description).toContain(
+				'`subscribed` resubscribes someone who unsubscribed',
+			);
+			expect(meta[id]?.description).toContain(
+				'`custom_fields` replaces the whole set',
+			);
+		}
+	});
+});
+
+describe('error scrub (Y49, review 4)', () => {
+	function failedWith(
+		request: ConstructorParameters<typeof ApiError>[0],
+		message: string,
+	) {
+		return new ApiError(
+			request,
+			{
+				url: 'https://api.aweber.com/1.0/accounts/123',
+				ok: false,
+				status: 400,
+				statusText: 'Bad Request',
+				body: { error: { status: 400, type: 'WebServiceError', message } },
+			},
+			'Bad Request',
+		);
+	}
+
+	it('scrubs a value sent under a credential key even when it equals a vendor word', () => {
+		const error = withoutRequestData(
+			failedWith(
+				{
+					method: 'POST',
+					url: '/x',
+					body: { secret: 'subscribed', status: 'subscribed' },
+				},
+				'secret subscribed was not accepted',
+			),
+			'aweber-test-token-7c2f',
+			undefined,
+			[],
+			['subscribed'],
+		);
+		expect(error.message).toContain('secret [REDACTED] was not accepted');
+	});
+
+	it('leaves a short free value in the reason, and still scrubs a short id', () => {
+		const error = withoutRequestData(
+			failedWith(
+				{
+					method: 'GET',
+					url: '/x',
+					path: { subscriberId: '7' },
+					query: { 'ws.op': 'find', name: 'in' },
+				},
+				'operation in is not supported for subscriber 7',
+			),
+			'aweber-test-token-7c2f',
+		);
+		expect(error.message).toContain(
+			'operation in is not supported for subscriber [REDACTED]',
+		);
 	});
 });
