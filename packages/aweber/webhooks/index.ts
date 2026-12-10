@@ -108,9 +108,18 @@ export function aweberVerificationKeys(secret: string): Buffer[] {
 		.filter((key) => key.length > 0);
 }
 
-/** `rstrip` in AWeber's guide: space, tab, LF, CR, VT and FF at the end. */
+/** The characters Python's `rstrip()` removes in AWeber's guide. */
+const TRAILING = new Set([' ', '\t', '\n', '\r', '\v', '\f']);
+
+/**
+ * `rstrip` in AWeber's guide: space, tab, LF, CR, VT and FF at the end. A
+ * loop from the end, not a `+$` regex, which backtracks on long whitespace
+ * runs in a body an attacker controls (CodeQL js/polynomial-redos).
+ */
 function rstrip(text: string): string {
-	return text.replace(/[ \t\n\r\v\f]+$/, '');
+	let end = text.length;
+	while (end > 0 && TRAILING.has(text.charAt(end - 1))) end--;
+	return text.slice(0, end);
 }
 
 /**
