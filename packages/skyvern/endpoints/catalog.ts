@@ -264,12 +264,12 @@ export const skyvernEndpointMeta = {
 	'artifacts.download': {
 		riskLevel: 'read',
 		description:
-			'Download existing artifact bytes by artifact ID, including bundled artifacts.',
+			'Download existing artifact bytes, including bundles. Pass the run ID to use a fresh signed URL internally, with a 25 MiB download limit.',
 	},
 	'artifacts.list': {
 		riskLevel: 'read',
 		description:
-			'List artifact metadata for a run. Use the artifact ID with artifacts.download to retrieve its bytes.',
+			'List artifact metadata for a run. Use the run and artifact IDs with artifacts.download to retrieve its bytes.',
 	},
 	'auditEvents.export': {
 		riskLevel: 'read',

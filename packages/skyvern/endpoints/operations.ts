@@ -1,6 +1,10 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import type { BinaryResponse, FileInput } from 'corsair/http';
-import { resolveFileInput, toFileOutput } from 'corsair/http';
+import {
+	downloadPublicFile,
+	resolveFileInput,
+	toFileOutput,
+} from 'corsair/http';
 import type { SkyvernRequest } from '../client';
 import { makeSkyvernRequest, SKYVERN_UPLOAD_MAX_BYTES } from '../client';
 import type { SkyvernContext } from '../index';
@@ -255,6 +259,43 @@ export function queryValue(value: unknown): unknown {
  * each named field goes to the path, query string or a header as the spec
  * says, and everything else is the request body.
  */
+async function downloadRunArtifact(
+	ctx: SkyvernContext,
+	runId: string,
+	artifactId: string,
+) {
+	const listing = await makeSkyvernRequest(ctx, {
+		method: 'GET',
+		path: '/v1/runs/{run_id}/artifacts',
+		pathParameters: { run_id: runId },
+	});
+	if (!Array.isArray(listing))
+		throw new Error('Skyvern returned no artifact list');
+	const artifact = listing.find(
+		(item) =>
+			item && typeof item === 'object' && item.artifact_id === artifactId,
+	);
+	const url: unknown = artifact?.signed_url;
+	if (typeof url !== 'string' || !url.startsWith('https://')) {
+		throw new Error('Skyvern returned no signed HTTPS URL for this artifact');
+	}
+	const maxBytes = 25 * 1024 * 1024;
+	const file = await downloadPublicFile(url, { maxBytes }).catch(
+		(error: unknown) => {
+			const reason =
+				error instanceof Error
+					? error.message
+					: 'Could not download the artifact';
+			throw new Error(reason.replace(/https?:\/\/[^\s"'<>]+/g, '[REDACTED]'));
+		},
+	);
+	return toFileOutput(file.bytes, file.contentType, {
+		filename:
+			file.filename ?? fileNameFor('artifacts.download', file.contentType),
+		maxBytes,
+	});
+}
+
 export function createSkyvernOperation<Id extends SkyvernOperationId>(
 	id: Id,
 ): SkyvernOperationEndpoint<Id> {
@@ -333,7 +374,11 @@ export function createSkyvernOperation<Id extends SkyvernOperationId>(
 
 		// `unknown` because the response is untrusted until the output schema parses it.
 		let response: unknown;
-		if (operation.response === 'file') {
+		if (id === 'artifacts.download' && typeof valid.run_id === 'string') {
+			const artifactId = pathParameters.artifact_id;
+			if (!artifactId) throw new Error('Skyvern requires an artifact ID');
+			response = await downloadRunArtifact(ctx, valid.run_id, artifactId);
+		} else if (operation.response === 'file') {
 			request.responseType = 'binary';
 			const binary = await makeSkyvernRequest(ctx, request);
 			if (!isBinaryResponse(binary))

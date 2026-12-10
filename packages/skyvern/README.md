@@ -21,8 +21,8 @@ pnpm add @corsair-dev/skyvern
 | `agents.resetBrowserProfile` | `skyvern.api.agents.resetBrowserProfile` | `destructive` | Clear an agent’s persisted browser profile, including cookies and saved sign-in state. Use this to recover a corrupted profile. |
 | `agents.run` | `skyvern.api.agents.run` | `destructive` | Start a billable execution of an agent with supplied run inputs, optional browser configuration and callback. Each action costs up to 30 credits (15 for a cached action), max_steps_override is a per-task cap. Multiply it by the number of tasks that can run, including tasks in loops, to estimate the run cost. |
 | `agents.update` | `skyvern.api.agents.update` | `destructive` | Submit an updated agent definition using the workflow ID to create a new version. |
-| `artifacts.download` | `skyvern.api.artifacts.download` | `read` | Download existing artifact bytes by artifact ID, including bundled artifacts. |
-| `artifacts.list` | `skyvern.api.artifacts.list` | `read` | List artifact metadata for a run. Use the artifact ID with artifacts.download to retrieve its bytes. |
+| `artifacts.download` | `skyvern.api.artifacts.download` | `read` | Download existing artifact bytes, including bundles. Pass the run ID to use a fresh signed URL internally, with a 25 MiB download limit. |
+| `artifacts.list` | `skyvern.api.artifacts.list` | `read` | List artifact metadata for a run. Use the run and artifact IDs with artifacts.download to retrieve its bytes. |
 | `auditEvents.export` | `skyvern.api.auditEvents.export` | `read` | Export organization audit events within a date range as JSON. |
 | `auditEvents.exportRunActivity` | `skyvern.api.auditEvents.exportRunActivity` | `read` | Export organization run activity within a date range as JSON. |
 | `browserProfiles.create` | `skyvern.api.browserProfiles.create` | `destructive` | Create a blank browser profile, or create one from a persistent browser session or workflow run. |

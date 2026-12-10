@@ -4623,6 +4623,8 @@ export type SkyvernOperationInputs = {
 	};
 	'artifacts.download': {
 		artifact_id: string;
+		/** Run ID from artifacts.list. Supply it to obtain a fresh signed link internally. */
+		run_id?: string;
 	};
 	'artifacts.list': {
 		/** The id of the task run or the workflow run. */
