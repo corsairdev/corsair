@@ -1,0 +1,591 @@
+---
+title: "HTML/CSS to Image API: Open Graph"
+sidebarTitle: "Open Graph"
+description: "HTML/CSS to Image API reference for Open Graph: 5 `htmlcsstoimage.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HTML/CSS to Image API reference](/plugins/htmlcsstoimage/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`openGraph.create`
+
+Publish an Open Graph image configuration that can render images when its URL is requested.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.htmlcsstoimage.api.openGraph.create({
+	config_type: 'html_css',
+	name: 'Website screenshots',
+	base_url: 'https://example.com',
+	disabled: false,
+	optimization_mode: 'post_process',
+	extract_values: false,
+	default_options: { viewport_width: 1200, viewport_height: 630, device_scale: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `config_type` | `html_css \| templated` | Yes | — |
+| `default_options` | `object \| null` | No | — |
+| `extract_values` | `boolean` | No | Whether to extract image options from page metadata. When disabled, only the configured defaults are used. |
+| `name` | `string` | Yes | Display name for the configuration, up to 255 characters. |
+| `description` | `string \| null` | No | Optional description of the configuration, up to 1023 characters. |
+| `base_url` | `string` | Yes | HTTPS origin of the source website, such as https://example.com. Do not include a path, query string, fragment, or credentials. |
+| `optimization_mode` | `no_optimization \| post_process \| set_viewport` | No | How images are sized for different social platforms. |
+| `disabled` | `boolean` | No | Whether this configuration is disabled from serving Open Graph images. Defaults to false. |
+| `refresh_interval_s` | `number \| string` | No | Interval in seconds before cached images are eligible for refresh. The minimum depends on your plan; the maximum is one year. |
+| `template_id` | `string` | No | ID of the template used to render images. |
+| `template_version` | `number \| string \| null` | No | Template version to use. Omit or set to null to use the latest version. |
+| `template_values_mapping` | `object[] \| null` | No | Up to 32 mappings from page metadata to template fields. Each mapping supplies either a meta_key or a fallback. |
+| `headers` | `Record<string, string> \| null` | No | HTTP headers to include on top-level page navigations to the requested URL's origin and any additional_header_origins. Supports up to 20 headers with names up to 512 ASCII characters and values up to 8192 UTF-8 bytes. |
+| `additional_header_origins` | `string[] \| null` | No | Additional exact HTTP or HTTPS origins allowed to receive custom headers. Supports up to 20 unique origins of up to 512 UTF-8 bytes each. Origins must use the format scheme://host[:port] without a path; duplicates are ignored. |
+
+<AccordionGroup>
+<Accordion title="default_options full type">
+
+```text
+{
+  css?: string | null,
+  device_scale?: number | string | null,
+  max_wait_ms?: number | string | null,
+  ms_delay?: number | string | null,
+  render_when_ready?: boolean | null,
+  selector?: string | null,
+  viewport_height?: number | string | null,
+  viewport_width?: number | string | null,
+  disable_twemoji?: boolean | null,
+  color_scheme?: light | dark | null | null,
+  timezone?: string | null,
+  block_consent_banners?: boolean | null,
+  identify_as_hcti?: boolean | null,
+  headers?: Record<string, string> | null,
+  additional_header_origins?: string[] | null,
+  include_headers_on_subrequests?: boolean | null,
+  viewport_mobile?: boolean | null,
+  viewport_landscape?: boolean | null,
+  viewport_touch?: boolean | null,
+  media_type?: print | screen | null | null,
+  proxy_id?: string | null,
+  storage_destination_id?: string | null,
+  transparent_background?: boolean | null,
+  request_overrides?: {
+    action?: block,
+    url?: string | null,
+    resource_types?: (beacon | document | stylesheet | image | image_set | media | font | script | text_track | xhr | fetch | event_source | manifest | ping | img | other)[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="template_values_mapping full type">
+
+```text
+{
+  template_key: string,
+  meta_key?: string | null,
+  fallback?: titles | descriptions | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  config_type?: string | null,
+  default_options?: {
+    css?: string | null | null,
+    device_scale?: number | string | null | null,
+    max_wait_ms?: number | string | null | null,
+    ms_delay?: number | string | null | null,
+    render_when_ready?: boolean | null | null,
+    selector?: string | null | null,
+    viewport_height?: number | string | null | null,
+    viewport_width?: number | string | null | null,
+    disable_twemoji?: boolean | null | null,
+    color_scheme?: string | null | null | null,
+    timezone?: string | null | null,
+    block_consent_banners?: boolean | null | null,
+    identify_as_hcti?: boolean | null | null,
+    headers?: Record<string, string> | null | null,
+    additional_header_origins?: string[] | null | null,
+    include_headers_on_subrequests?: boolean | null | null,
+    viewport_mobile?: boolean | null | null,
+    viewport_landscape?: boolean | null | null,
+    viewport_touch?: boolean | null | null,
+    media_type?: string | null | null | null,
+    proxy_id?: string | null | null,
+    storage_destination_id?: string | null | null,
+    transparent_background?: boolean | null | null,
+    request_overrides?: {
+      action?: string | null,
+      url?: string | null | null,
+      resource_types?: string[] | null | null
+    }[] | null | null
+  } | null | null,
+  extract_values?: boolean | null,
+  id?: string | null,
+  domain_id?: string | null,
+  name?: string | null | null,
+  description?: string | null | null,
+  base_url?: string | null,
+  optimization_mode?: string | null,
+  enabled?: boolean | null,
+  refresh_interval_s?: number | string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  config_type?: string | null,
+  template_id?: string | null,
+  template_version?: number | string | null | null,
+  template_values_mapping?: {
+    template_key?: string | null,
+    meta_key?: string | null | null,
+    fallback?: string | null | null | null
+  }[] | null | null,
+  headers?: Record<string, string> | null | null,
+  additional_header_origins?: string[] | null | null,
+  id?: string | null,
+  domain_id?: string | null,
+  name?: string | null | null,
+  description?: string | null | null,
+  base_url?: string | null,
+  optimization_mode?: string | null,
+  enabled?: boolean | null,
+  refresh_interval_s?: number | string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`openGraph.delete`
+
+Remove an Open Graph image configuration and its public rendering endpoint.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.htmlcsstoimage.api.openGraph.delete({ id: 'og_01a135fb21fa70279b8270acc0e1fd16' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HtmlCssToImage accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`openGraph.get`
+
+Read the settings and publication state of an Open Graph image configuration.
+
+**Risk:** `read`
+
+```ts
+await corsair.htmlcsstoimage.api.openGraph.get({ id: 'og_01a135fb21fa70279b8270acc0e1fd16' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  config_type?: string | null,
+  default_options?: {
+    css?: string | null | null,
+    device_scale?: number | string | null | null,
+    max_wait_ms?: number | string | null | null,
+    ms_delay?: number | string | null | null,
+    render_when_ready?: boolean | null | null,
+    selector?: string | null | null,
+    viewport_height?: number | string | null | null,
+    viewport_width?: number | string | null | null,
+    disable_twemoji?: boolean | null | null,
+    color_scheme?: string | null | null | null,
+    timezone?: string | null | null,
+    block_consent_banners?: boolean | null | null,
+    identify_as_hcti?: boolean | null | null,
+    headers?: Record<string, string> | null | null,
+    additional_header_origins?: string[] | null | null,
+    include_headers_on_subrequests?: boolean | null | null,
+    viewport_mobile?: boolean | null | null,
+    viewport_landscape?: boolean | null | null,
+    viewport_touch?: boolean | null | null,
+    media_type?: string | null | null | null,
+    proxy_id?: string | null | null,
+    storage_destination_id?: string | null | null,
+    transparent_background?: boolean | null | null,
+    request_overrides?: {
+      action?: string | null,
+      url?: string | null | null,
+      resource_types?: string[] | null | null
+    }[] | null | null
+  } | null | null,
+  extract_values?: boolean | null,
+  id?: string | null,
+  domain_id?: string | null,
+  name?: string | null | null,
+  description?: string | null | null,
+  base_url?: string | null,
+  optimization_mode?: string | null,
+  enabled?: boolean | null,
+  refresh_interval_s?: number | string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  config_type?: string | null,
+  template_id?: string | null,
+  template_version?: number | string | null | null,
+  template_values_mapping?: {
+    template_key?: string | null,
+    meta_key?: string | null | null,
+    fallback?: string | null | null | null
+  }[] | null | null,
+  headers?: Record<string, string> | null | null,
+  additional_header_origins?: string[] | null | null,
+  id?: string | null,
+  domain_id?: string | null,
+  name?: string | null | null,
+  description?: string | null | null,
+  base_url?: string | null,
+  optimization_mode?: string | null,
+  enabled?: boolean | null,
+  refresh_interval_s?: number | string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`openGraph.list`
+
+Returns configurations in descending creation order, including disabled configurations. Pass pagination.next_page_start as page_start to continue; null indicates the final page.
+
+**Risk:** `read`
+
+```ts
+await corsair.htmlcsstoimage.api.openGraph.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string` | No | Maximum number of configurations to return, from 1 to 100. Defaults to 10. |
+| `page_start` | `string` | No | pagination.next_page_start from the previous response. Omit for the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    config_type?: string | null,
+    default_options?: {
+      css?: string | null | null,
+      device_scale?: number | string | null | null,
+      max_wait_ms?: number | string | null | null,
+      ms_delay?: number | string | null | null,
+      render_when_ready?: boolean | null | null,
+      selector?: string | null | null,
+      viewport_height?: number | string | null | null,
+      viewport_width?: number | string | null | null,
+      disable_twemoji?: boolean | null | null,
+      color_scheme?: string | null | null | null,
+      timezone?: string | null | null,
+      block_consent_banners?: boolean | null | null,
+      identify_as_hcti?: boolean | null | null,
+      headers?: Record<string, string> | null | null,
+      additional_header_origins?: string[] | null | null,
+      include_headers_on_subrequests?: boolean | null | null,
+      viewport_mobile?: boolean | null | null,
+      viewport_landscape?: boolean | null | null,
+      viewport_touch?: boolean | null | null,
+      media_type?: string | null | null | null,
+      proxy_id?: string | null | null,
+      storage_destination_id?: string | null | null,
+      transparent_background?: boolean | null | null,
+      request_overrides?: {
+        action?: string | null,
+        url?: string | null | null,
+        resource_types?: string[] | null | null
+      }[] | null | null
+    } | null | null,
+    extract_values?: boolean | null,
+    id?: string | null,
+    domain_id?: string | null,
+    name?: string | null | null,
+    description?: string | null | null,
+    base_url?: string | null,
+    optimization_mode?: string | null,
+    enabled?: boolean | null,
+    refresh_interval_s?: number | string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | {
+    config_type?: string | null,
+    template_id?: string | null,
+    template_version?: number | string | null | null,
+    template_values_mapping?: {
+      template_key?: string | null,
+      meta_key?: string | null | null,
+      fallback?: string | null | null | null
+    }[] | null | null,
+    headers?: Record<string, string> | null | null,
+    additional_header_origins?: string[] | null | null,
+    id?: string | null,
+    domain_id?: string | null,
+    name?: string | null | null,
+    description?: string | null | null,
+    base_url?: string | null,
+    optimization_mode?: string | null,
+    enabled?: boolean | null,
+    refresh_interval_s?: number | string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_page_start?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`openGraph.update`
+
+Replace an Open Graph image configuration, including its source, overrides and refresh timing.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.htmlcsstoimage.api.openGraph.update({
+	config_type: 'templated',
+	name: 'Blog social cards',
+	base_url: 'https://example.com',
+	template_id: 'your-template-id',
+	headers: { 'X-Site-Token': 'your-site-token' },
+	additional_header_origins: ['https://www.example.com'],
+	template_values_mapping: [{ template_key: 'headline', fallback: 'titles' }, { template_key: 'summary', fallback: 'descriptions' }],
+	id: 'og_01a135fb21fa70279b8270acc0e1fd16',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `config_type` | `html_css \| templated` | Yes | — |
+| `default_options` | `object \| null` | No | — |
+| `extract_values` | `boolean` | No | Whether to extract image options from page metadata. When disabled, only the configured defaults are used. |
+| `name` | `string` | Yes | Display name for the configuration, up to 255 characters. |
+| `description` | `string \| null` | No | Optional description of the configuration, up to 1023 characters. |
+| `base_url` | `string` | Yes | HTTPS origin of the source website, such as https://example.com. Do not include a path, query string, fragment, or credentials. |
+| `optimization_mode` | `no_optimization \| post_process \| set_viewport` | No | How images are sized for different social platforms. |
+| `disabled` | `boolean` | No | Whether this configuration is disabled from serving Open Graph images. Defaults to false. |
+| `refresh_interval_s` | `number \| string` | No | Interval in seconds before cached images are eligible for refresh. The minimum depends on your plan; the maximum is one year. |
+| `template_id` | `string` | No | ID of the template used to render images. |
+| `template_version` | `number \| string \| null` | No | Template version to use. Omit or set to null to use the latest version. |
+| `template_values_mapping` | `object[] \| null` | No | Up to 32 mappings from page metadata to template fields. Each mapping supplies either a meta_key or a fallback. |
+| `headers` | `Record<string, string> \| null` | No | HTTP headers to include on top-level page navigations to the requested URL's origin and any additional_header_origins. Supports up to 20 headers with names up to 512 ASCII characters and values up to 8192 UTF-8 bytes. |
+| `additional_header_origins` | `string[] \| null` | No | Additional exact HTTP or HTTPS origins allowed to receive custom headers. Supports up to 20 unique origins of up to 512 UTF-8 bytes each. Origins must use the format scheme://host[:port] without a path; duplicates are ignored. |
+
+<AccordionGroup>
+<Accordion title="default_options full type">
+
+```text
+{
+  css?: string | null,
+  device_scale?: number | string | null,
+  max_wait_ms?: number | string | null,
+  ms_delay?: number | string | null,
+  render_when_ready?: boolean | null,
+  selector?: string | null,
+  viewport_height?: number | string | null,
+  viewport_width?: number | string | null,
+  disable_twemoji?: boolean | null,
+  color_scheme?: light | dark | null | null,
+  timezone?: string | null,
+  block_consent_banners?: boolean | null,
+  identify_as_hcti?: boolean | null,
+  headers?: Record<string, string> | null,
+  additional_header_origins?: string[] | null,
+  include_headers_on_subrequests?: boolean | null,
+  viewport_mobile?: boolean | null,
+  viewport_landscape?: boolean | null,
+  viewport_touch?: boolean | null,
+  media_type?: print | screen | null | null,
+  proxy_id?: string | null,
+  storage_destination_id?: string | null,
+  transparent_background?: boolean | null,
+  request_overrides?: {
+    action?: block,
+    url?: string | null,
+    resource_types?: (beacon | document | stylesheet | image | image_set | media | font | script | text_track | xhr | fetch | event_source | manifest | ping | img | other)[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="template_values_mapping full type">
+
+```text
+{
+  template_key: string,
+  meta_key?: string | null,
+  fallback?: titles | descriptions | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  config_type?: string | null,
+  default_options?: {
+    css?: string | null | null,
+    device_scale?: number | string | null | null,
+    max_wait_ms?: number | string | null | null,
+    ms_delay?: number | string | null | null,
+    render_when_ready?: boolean | null | null,
+    selector?: string | null | null,
+    viewport_height?: number | string | null | null,
+    viewport_width?: number | string | null | null,
+    disable_twemoji?: boolean | null | null,
+    color_scheme?: string | null | null | null,
+    timezone?: string | null | null,
+    block_consent_banners?: boolean | null | null,
+    identify_as_hcti?: boolean | null | null,
+    headers?: Record<string, string> | null | null,
+    additional_header_origins?: string[] | null | null,
+    include_headers_on_subrequests?: boolean | null | null,
+    viewport_mobile?: boolean | null | null,
+    viewport_landscape?: boolean | null | null,
+    viewport_touch?: boolean | null | null,
+    media_type?: string | null | null | null,
+    proxy_id?: string | null | null,
+    storage_destination_id?: string | null | null,
+    transparent_background?: boolean | null | null,
+    request_overrides?: {
+      action?: string | null,
+      url?: string | null | null,
+      resource_types?: string[] | null | null
+    }[] | null | null
+  } | null | null,
+  extract_values?: boolean | null,
+  id?: string | null,
+  domain_id?: string | null,
+  name?: string | null | null,
+  description?: string | null | null,
+  base_url?: string | null,
+  optimization_mode?: string | null,
+  enabled?: boolean | null,
+  refresh_interval_s?: number | string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | {
+  config_type?: string | null,
+  template_id?: string | null,
+  template_version?: number | string | null | null,
+  template_values_mapping?: {
+    template_key?: string | null,
+    meta_key?: string | null | null,
+    fallback?: string | null | null | null
+  }[] | null | null,
+  headers?: Record<string, string> | null | null,
+  additional_header_origins?: string[] | null | null,
+  id?: string | null,
+  domain_id?: string | null,
+  name?: string | null | null,
+  description?: string | null | null,
+  base_url?: string | null,
+  optimization_mode?: string | null,
+  enabled?: boolean | null,
+  refresh_interval_s?: number | string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

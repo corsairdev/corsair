@@ -1,0 +1,64 @@
+---
+title: "HTML/CSS to Image API: Usage"
+sidebarTitle: "Usage"
+description: "HTML/CSS to Image API reference for Usage: 1 `htmlcsstoimage.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [HTML/CSS to Image API reference](/plugins/htmlcsstoimage/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`usage.get`
+
+Returns usage information for the authenticated organization, including image totals by billing period.
+
+**Risk:** `read`
+
+```ts
+await corsair.htmlcsstoimage.api.usage.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skipCache` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Image counts grouped by hour, calendar day, and calendar month. Each object maps an interval's start timestamp to its image count. Intervals without recorded data may be omitted. |
+| `per_billing_period` | `object[] \| null` | No | Image totals for available billing periods, ordered by period start from oldest to newest. Billing periods follow the organization's billing schedule rather than calendar months. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  hour?: Record<string, number | string> | null,
+  day?: Record<string, number | string> | null,
+  month?: Record<string, number | string> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="per_billing_period full type">
+
+```text
+{
+  total_images?: number | string | null,
+  start?: string | null,
+  end?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

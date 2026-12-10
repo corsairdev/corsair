@@ -1,0 +1,611 @@
+---
+title: "HTML/CSS to Image API: Storage"
+sidebarTitle: "Storage"
+description: "HTML/CSS to Image API reference for Storage: 6 `htmlcsstoimage.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HTML/CSS to Image API reference](/plugins/htmlcsstoimage/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`storage.create`
+
+Tests the connection before saving. Enabled destinations require a successful write test. Explicitly disabled destinations may be saved after a failed test; the response includes the test result. Secret access keys are never returned.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.htmlcsstoimage.api.storage.create({
+	name: 'Production images',
+	disabled: false,
+	hcti_storage_disabled: false,
+	connection_info: {
+		provider: 'aws_s3',
+		bucket: 'your-image-bucket',
+		key_prefix: 'renders/',
+		region: 'us-east-1',
+		role_arn: 'arn:aws:iam::123456789012:role/HctiImageStorage',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Display name for the destination, between 3 and 255 characters. |
+| `disabled` | `boolean` | No | Whether this destination is disabled. Defaults to false. Enabling requires a successful connection test. |
+| `hcti_storage_disabled` | `boolean` | No | Whether to disable HCTI storage for images saved to this destination. When true, rendered files have no public HCTI URL and are not cached by the HCTI CDN. Defaults to false. |
+| `connection_info` | `object` | Yes | Provider-specific storage connection settings. |
+
+<AccordionGroup>
+<Accordion title="connection_info full type">
+
+```text
+{
+  provider?: aws_s3,
+  region: af-south-1 | ap-east-1 | ap-east-2 | ap-northeast-1 | ap-northeast-2 | ap-northeast-3 | ap-south-1 | ap-south-2 | ap-southeast-1 | ap-southeast-2 | ap-southeast-3 | ap-southeast-4 | ap-southeast-5 | ap-southeast-6 | ap-southeast-7 | ca-central-1 | ca-west-1 | eu-central-1 | eu-central-2 | eu-north-1 | eu-south-1 | eu-south-2 | eu-west-1 | eu-west-2 | eu-west-3 | il-central-1 | me-central-1 | me-south-1 | mx-central-1 | sa-east-1 | us-east-1 | us-east-2 | us-west-1 | us-west-2 | me-west-1 | sa-west-1,
+  role_arn: string,
+  bucket: string,
+  key_prefix?: string | null
+} | {
+  provider?: cloudflare_r2,
+  cloudflare_account_id: string,
+  cloudflare_jurisdiction?: eu | fedramp | null | null,
+  access_key_id: string,
+  secret_access_key?: string | null,
+  retain_secret_access_key?: boolean | null,
+  bucket: string,
+  key_prefix?: string | null
+} | {
+  provider?: backblaze_b2,
+  region: us-west-000 | us-west-001 | us-west-002 | us-west-004 | us-east-005 | ca-east-006 | eu-central-003,
+  access_key_id: string,
+  secret_access_key?: string | null,
+  retain_secret_access_key?: boolean | null,
+  bucket: string,
+  key_prefix?: string | null
+} | {
+  provider?: digitalocean_spaces,
+  region: nyc3 | ams3 | sfo2 | sfo3 | sgp1 | lon1 | fra1 | tor1 | blr1 | syd1 | atl1 | ric1 | mkc1,
+  access_key_id: string,
+  secret_access_key?: string | null,
+  retain_secret_access_key?: boolean | null,
+  bucket: string,
+  key_prefix?: string | null
+} | {
+  provider?: wasabi,
+  region: us-east-1 | us-east-2 | us-central-1 | us-west-1 | us-west-2 | ca-central-1 | eu-central-1 | eu-central-2 | eu-west-1 | eu-west-2 | eu-west-3 | eu-south-1 | ap-northeast-1 | ap-northeast-2 | ap-southeast-1 | ap-southeast-2,
+  access_key_id: string,
+  secret_access_key?: string | null,
+  retain_secret_access_key?: boolean | null,
+  bucket: string,
+  key_prefix?: string | null
+} | {
+  provider?: google_cloud_storage,
+  access_key_id: string,
+  secret_access_key?: string | null,
+  retain_secret_access_key?: boolean | null,
+  bucket: string,
+  key_prefix?: string | null
+} | {
+  provider?: other_s3_compatible,
+  endpoint: string,
+  region?: string | null,
+  force_path_style?: boolean | null,
+  access_key_id: string,
+  secret_access_key?: string | null,
+  retain_secret_access_key?: boolean | null,
+  bucket: string,
+  key_prefix?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Storage destination ID. |
+| `name` | `string \| null` | No | Display name for the destination. |
+| `enabled` | `boolean \| null` | No | Whether the destination is enabled. |
+| `hcti_storage_disabled` | `boolean \| null` | No | Whether rendered files saved here are excluded from HCTI storage and the HCTI CDN, with no public HCTI image URL. |
+| `provider` | `string \| null` | No | Display name of the storage provider, retained for compatibility. Use connection_info.provider for the provider's machine-readable identifier. |
+| `connection_info` | `object \| null` | No | Provider-specific storage connection details. Secret access keys are never returned. |
+| `last_tested_at` | `string \| null \| null` | No | UTC timestamp of the most recent connection test, or null if it has not been tested. |
+| `last_test_succeeded` | `boolean \| null \| null` | No | Whether the most recent write test succeeded, or null if it has not been tested. This does not verify read access or guarantee future availability. |
+| `last_test_error` | `string \| null \| null` | No | Sanitized error from the most recent failed connection test, or null when no failure is recorded. |
+| `created_at` | `string \| null` | No | UTC timestamp when the destination was created. |
+| `updated_at` | `string \| null` | No | UTC timestamp when the destination was last updated. |
+
+<AccordionGroup>
+<Accordion title="connection_info full type">
+
+```text
+{
+  provider?: string | null,
+  region?: string | null,
+  role_arn?: string | null,
+  bucket?: string | null,
+  key_prefix?: string | null | null
+} | {
+  provider?: string | null,
+  cloudflare_account_id?: string | null,
+  cloudflare_jurisdiction?: string | null | null | null,
+  access_key_id?: string | null,
+  bucket?: string | null,
+  key_prefix?: string | null | null
+} | {
+  provider?: string | null,
+  region?: string | null,
+  access_key_id?: string | null,
+  bucket?: string | null,
+  key_prefix?: string | null | null
+} | {
+  provider?: string | null,
+  region?: string | null,
+  access_key_id?: string | null,
+  bucket?: string | null,
+  key_prefix?: string | null | null
+} | {
+  provider?: string | null,
+  region?: string | null,
+  access_key_id?: string | null,
+  bucket?: string | null,
+  key_prefix?: string | null | null
+} | {
+  provider?: string | null,
+  access_key_id?: string | null,
+  bucket?: string | null,
+  key_prefix?: string | null | null
+} | {
+  provider?: string | null,
+  endpoint?: string | null,
+  region?: string | null | null,
+  force_path_style?: boolean | null | null,
+  access_key_id?: string | null,
+  bucket?: string | null,
+  key_prefix?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`storage.delete`
+
+Remove a media storage destination. This can break renders that reference it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.htmlcsstoimage.api.storage.delete({ id: 'sd_01a135fb21fa70279b8270acc0e1fd16' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HtmlCssToImage accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`storage.get`
+
+Read a media storage destination and its provider settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.htmlcsstoimage.api.storage.get({ id: 'sd_01a135fb21fa70279b8270acc0e1fd16' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Storage destination ID. |
+| `name` | `string \| null` | No | Display name for the destination. |
+| `enabled` | `boolean \| null` | No | Whether the destination is enabled. |
+| `hcti_storage_disabled` | `boolean \| null` | No | Whether rendered files saved here are excluded from HCTI storage and the HCTI CDN, with no public HCTI image URL. |
+| `provider` | `string \| null` | No | Display name of the storage provider, retained for compatibility. Use connection_info.provider for the provider's machine-readable identifier. |
+| `connection_info` | `object \| null` | No | Provider-specific storage connection details. Secret access keys are never returned. |
+| `last_tested_at` | `string \| null \| null` | No | UTC timestamp of the most recent connection test, or null if it has not been tested. |
+| `last_test_succeeded` | `boolean \| null \| null` | No | Whether the most recent write test succeeded, or null if it has not been tested. This does not verify read access or guarantee future availability. |
+| `last_test_error` | `string \| null \| null` | No | Sanitized error from the most recent failed connection test, or null when no failure is recorded. |
+| `created_at` | `string \| null` | No | UTC timestamp when the destination was created. |
+| `updated_at` | `string \| null` | No | UTC timestamp when the destination was last updated. |
+
+<AccordionGroup>
+<Accordion title="connection_info full type">
+
+```text
+{
+  provider?: string | null,
+  region?: string | null,
+  role_arn?: string | null,
+  bucket?: string | null,
+  key_prefix?: string | null | null
+} | {
+  provider?: string | null,
+  cloudflare_account_id?: string | null,
+  cloudflare_jurisdiction?: string | null | null | null,
+  access_key_id?: string | null,
+  bucket?: string | null,
+  key_prefix?: string | null | null
+} | {
+  provider?: string | null,
+  region?: string | null,
+  access_key_id?: string | null,
+  bucket?: string | null,
+  key_prefix?: string | null | null
+} | {
+  provider?: string | null,
+  region?: string | null,
+  access_key_id?: string | null,
+  bucket?: string | null,
+  key_prefix?: string | null | null
+} | {
+  provider?: string | null,
+  region?: string | null,
+  access_key_id?: string | null,
+  bucket?: string | null,
+  key_prefix?: string | null | null
+} | {
+  provider?: string | null,
+  access_key_id?: string | null,
+  bucket?: string | null,
+  key_prefix?: string | null | null
+} | {
+  provider?: string | null,
+  endpoint?: string | null,
+  region?: string | null | null,
+  force_path_style?: boolean | null | null,
+  access_key_id?: string | null,
+  bucket?: string | null,
+  key_prefix?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAwsExternalId
+
+`storage.getAwsExternalId`
+
+Returns the current organization's external_id and HCTI writer_role_arn for configuring an AWS IAM role trust policy. Use external_id as sts:ExternalId and writer_role_arn as Principal.AWS. No storage destination ID is required.
+
+**Risk:** `read`
+
+```ts
+await corsair.htmlcsstoimage.api.storage.getAwsExternalId({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_id` | `string \| null` | No | Use this value for sts:ExternalId in the IAM role trust policy that grants HCTI access to your S3 bucket. |
+| `writer_role_arn` | `string \| null` | No | Use this HCTI writer role ARN as Principal.AWS in the IAM role trust policy that grants HCTI access to your S3 bucket. |
+
+
+
+---
+
+## list
+
+`storage.list`
+
+Returns destinations in descending creation order, including disabled destinations. Pass pagination.next_page_start as page_start to continue; null indicates the final page. Secret access keys are never returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.htmlcsstoimage.api.storage.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string` | No | Maximum number of destinations to return, from 1 to 100. Defaults to 10. |
+| `page_start` | `string` | No | pagination.next_page_start from the previous response. Omit for the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  enabled?: boolean | null,
+  hcti_storage_disabled?: boolean | null,
+  provider?: string | null,
+  connection_info?: {
+    provider?: string | null,
+    region?: string | null,
+    role_arn?: string | null,
+    bucket?: string | null,
+    key_prefix?: string | null | null
+  } | {
+    provider?: string | null,
+    cloudflare_account_id?: string | null,
+    cloudflare_jurisdiction?: string | null | null | null,
+    access_key_id?: string | null,
+    bucket?: string | null,
+    key_prefix?: string | null | null
+  } | {
+    provider?: string | null,
+    region?: string | null,
+    access_key_id?: string | null,
+    bucket?: string | null,
+    key_prefix?: string | null | null
+  } | {
+    provider?: string | null,
+    region?: string | null,
+    access_key_id?: string | null,
+    bucket?: string | null,
+    key_prefix?: string | null | null
+  } | {
+    provider?: string | null,
+    region?: string | null,
+    access_key_id?: string | null,
+    bucket?: string | null,
+    key_prefix?: string | null | null
+  } | {
+    provider?: string | null,
+    access_key_id?: string | null,
+    bucket?: string | null,
+    key_prefix?: string | null | null
+  } | {
+    provider?: string | null,
+    endpoint?: string | null,
+    region?: string | null | null,
+    force_path_style?: boolean | null | null,
+    access_key_id?: string | null,
+    bucket?: string | null,
+    key_prefix?: string | null | null
+  } | null,
+  last_tested_at?: string | null | null,
+  last_test_succeeded?: boolean | null | null,
+  last_test_error?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_page_start?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`storage.update`
+
+Replaces the configuration. Omitted optional settings are cleared or reset, except a secret explicitly retained using retain_secret_access_key: true with unchanged provider and access key ID. Changed connections and re-enabling trigger a write test; an enabled request is not saved if that test fails. Metadata-only changes do not require a test. After a plan downgrade, only disabling is accepted and other submitted changes are ignored.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.htmlcsstoimage.api.storage.update({
+	name: 'Production images',
+	disabled: false,
+	hcti_storage_disabled: false,
+	connection_info: {
+		provider: 'cloudflare_r2',
+		bucket: 'your-image-bucket',
+		key_prefix: 'renders/',
+		cloudflare_account_id: '0123456789abcdef0123456789abcdef',
+		access_key_id: 'your-existing-access-key-id',
+		retain_secret_access_key: true,
+	},
+	id: 'sd_01a135fb21fa70279b8270acc0e1fd16',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | Display name for the destination, between 3 and 255 characters. |
+| `disabled` | `boolean` | No | Whether this destination is disabled. Defaults to false. Enabling requires a successful connection test. |
+| `hcti_storage_disabled` | `boolean` | No | Whether to disable HCTI storage for images saved to this destination. When true, rendered files have no public HCTI URL and are not cached by the HCTI CDN. Defaults to false. |
+| `connection_info` | `object` | Yes | Provider-specific storage connection settings. |
+
+<AccordionGroup>
+<Accordion title="connection_info full type">
+
+```text
+{
+  provider?: aws_s3,
+  region: af-south-1 | ap-east-1 | ap-east-2 | ap-northeast-1 | ap-northeast-2 | ap-northeast-3 | ap-south-1 | ap-south-2 | ap-southeast-1 | ap-southeast-2 | ap-southeast-3 | ap-southeast-4 | ap-southeast-5 | ap-southeast-6 | ap-southeast-7 | ca-central-1 | ca-west-1 | eu-central-1 | eu-central-2 | eu-north-1 | eu-south-1 | eu-south-2 | eu-west-1 | eu-west-2 | eu-west-3 | il-central-1 | me-central-1 | me-south-1 | mx-central-1 | sa-east-1 | us-east-1 | us-east-2 | us-west-1 | us-west-2 | me-west-1 | sa-west-1,
+  role_arn: string,
+  bucket: string,
+  key_prefix?: string | null
+} | {
+  provider?: cloudflare_r2,
+  cloudflare_account_id: string,
+  cloudflare_jurisdiction?: eu | fedramp | null | null,
+  access_key_id: string,
+  secret_access_key?: string | null,
+  retain_secret_access_key?: boolean | null,
+  bucket: string,
+  key_prefix?: string | null
+} | {
+  provider?: backblaze_b2,
+  region: us-west-000 | us-west-001 | us-west-002 | us-west-004 | us-east-005 | ca-east-006 | eu-central-003,
+  access_key_id: string,
+  secret_access_key?: string | null,
+  retain_secret_access_key?: boolean | null,
+  bucket: string,
+  key_prefix?: string | null
+} | {
+  provider?: digitalocean_spaces,
+  region: nyc3 | ams3 | sfo2 | sfo3 | sgp1 | lon1 | fra1 | tor1 | blr1 | syd1 | atl1 | ric1 | mkc1,
+  access_key_id: string,
+  secret_access_key?: string | null,
+  retain_secret_access_key?: boolean | null,
+  bucket: string,
+  key_prefix?: string | null
+} | {
+  provider?: wasabi,
+  region: us-east-1 | us-east-2 | us-central-1 | us-west-1 | us-west-2 | ca-central-1 | eu-central-1 | eu-central-2 | eu-west-1 | eu-west-2 | eu-west-3 | eu-south-1 | ap-northeast-1 | ap-northeast-2 | ap-southeast-1 | ap-southeast-2,
+  access_key_id: string,
+  secret_access_key?: string | null,
+  retain_secret_access_key?: boolean | null,
+  bucket: string,
+  key_prefix?: string | null
+} | {
+  provider?: google_cloud_storage,
+  access_key_id: string,
+  secret_access_key?: string | null,
+  retain_secret_access_key?: boolean | null,
+  bucket: string,
+  key_prefix?: string | null
+} | {
+  provider?: other_s3_compatible,
+  endpoint: string,
+  region?: string | null,
+  force_path_style?: boolean | null,
+  access_key_id: string,
+  secret_access_key?: string | null,
+  retain_secret_access_key?: boolean | null,
+  bucket: string,
+  key_prefix?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Storage destination ID. |
+| `name` | `string \| null` | No | Display name for the destination. |
+| `enabled` | `boolean \| null` | No | Whether the destination is enabled. |
+| `hcti_storage_disabled` | `boolean \| null` | No | Whether rendered files saved here are excluded from HCTI storage and the HCTI CDN, with no public HCTI image URL. |
+| `provider` | `string \| null` | No | Display name of the storage provider, retained for compatibility. Use connection_info.provider for the provider's machine-readable identifier. |
+| `connection_info` | `object \| null` | No | Provider-specific storage connection details. Secret access keys are never returned. |
+| `last_tested_at` | `string \| null \| null` | No | UTC timestamp of the most recent connection test, or null if it has not been tested. |
+| `last_test_succeeded` | `boolean \| null \| null` | No | Whether the most recent write test succeeded, or null if it has not been tested. This does not verify read access or guarantee future availability. |
+| `last_test_error` | `string \| null \| null` | No | Sanitized error from the most recent failed connection test, or null when no failure is recorded. |
+| `created_at` | `string \| null` | No | UTC timestamp when the destination was created. |
+| `updated_at` | `string \| null` | No | UTC timestamp when the destination was last updated. |
+
+<AccordionGroup>
+<Accordion title="connection_info full type">
+
+```text
+{
+  provider?: string | null,
+  region?: string | null,
+  role_arn?: string | null,
+  bucket?: string | null,
+  key_prefix?: string | null | null
+} | {
+  provider?: string | null,
+  cloudflare_account_id?: string | null,
+  cloudflare_jurisdiction?: string | null | null | null,
+  access_key_id?: string | null,
+  bucket?: string | null,
+  key_prefix?: string | null | null
+} | {
+  provider?: string | null,
+  region?: string | null,
+  access_key_id?: string | null,
+  bucket?: string | null,
+  key_prefix?: string | null | null
+} | {
+  provider?: string | null,
+  region?: string | null,
+  access_key_id?: string | null,
+  bucket?: string | null,
+  key_prefix?: string | null | null
+} | {
+  provider?: string | null,
+  region?: string | null,
+  access_key_id?: string | null,
+  bucket?: string | null,
+  key_prefix?: string | null | null
+} | {
+  provider?: string | null,
+  access_key_id?: string | null,
+  bucket?: string | null,
+  key_prefix?: string | null | null
+} | {
+  provider?: string | null,
+  endpoint?: string | null,
+  region?: string | null | null,
+  force_path_style?: boolean | null | null,
+  access_key_id?: string | null,
+  bucket?: string | null,
+  key_prefix?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

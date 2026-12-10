@@ -486,6 +486,7 @@ export const BaseProviders = [
 	'honeyhive',
 	'hookdeck',
 	'hotspotsystem',
+	'htmlcsstoimage',
 	'htmltoimage',
 	'hubplanner',
 	'hubspot',
@@ -1583,6 +1584,7 @@ export const ProviderDisplayNames = {
 	honeyhive: 'HoneyHive',
 	hookdeck: 'Hookdeck',
 	hotspotsystem: 'HotspotSystem',
+	htmlcsstoimage: 'HTML/CSS to Image',
 	htmltoimage: 'HtmlToImage',
 	hubplanner: 'Hub Planner',
 	hubspot: 'HubSpot',
@@ -2687,6 +2689,7 @@ export type AllProviders =
 	| 'honeyhive'
 	| 'hookdeck'
 	| 'hotspotsystem'
+	| 'htmlcsstoimage'
 	| 'htmltoimage'
 	| 'hubplanner'
 	| 'hubspot'

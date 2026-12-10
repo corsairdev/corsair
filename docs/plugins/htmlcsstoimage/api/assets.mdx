@@ -1,0 +1,353 @@
+---
+title: "HTML/CSS to Image API: Assets"
+sidebarTitle: "Assets"
+description: "HTML/CSS to Image API reference for Assets: 7 `htmlcsstoimage.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HTML/CSS to Image API reference](/plugins/htmlcsstoimage/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`assets.delete`
+
+Permanently remove an asset and its published link from the organization library.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.htmlcsstoimage.api.assets.delete({ id: 'asset_01a135fb21fa70279b8270acc0e1fd16' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HtmlCssToImage accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`assets.get`
+
+Read an asset’s type, path, publication state and latest content version.
+
+**Risk:** `read`
+
+```ts
+await corsair.htmlcsstoimage.api.assets.get({ id: 'asset_01a135fb21fa70279b8270acc0e1fd16' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `asset_path` | `string \| null` | No | — |
+| `name` | `string \| null \| null` | No | — |
+| `original_file_name` | `string \| null` | No | — |
+| `media_type` | `string \| null` | No | — |
+| `content_type` | `string \| null` | No | — |
+| `byte_size` | `number \| string \| null` | No | — |
+| `content_version` | `number \| string \| null` | No | — |
+| `asset_public` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `private_url` | `string \| null` | No | — |
+| `public_url` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## list
+
+`assets.list`
+
+List uploaded assets using path, media type and publication filters. Pass the returned page start token to continue.
+
+**Risk:** `read`
+
+```ts
+await corsair.htmlcsstoimage.api.assets.list({ path_prefix: 'brand/', media_type: 'IMAGE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string` | No | — |
+| `page_start` | `string` | No | — |
+| `path_prefix` | `string` | No | — |
+| `media_type` | `IMAGE \| FONT \| CSS \| JAVASCRIPT \| JSON \| AUDIO` | No | — |
+| `public` | `PUBLIC \| PRIVATE` | No | Filter by the asset_public setting. Omit to include both public and private assets. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  asset_path?: string | null,
+  name?: string | null | null,
+  original_file_name?: string | null,
+  media_type?: string | null,
+  content_type?: string | null,
+  byte_size?: number | string | null,
+  content_version?: number | string | null,
+  asset_public?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  private_url?: string | null,
+  public_url?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_page_start?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`assets.replace`
+
+Replace an asset file using multipart form data at its existing path. A replacement may become publicly available when public access is requested.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.htmlcsstoimage.api.assets.replace({
+	file: { filename: 'logo.svg', mimeType: 'image/svg+xml', base64: 'PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciLz4=' },
+	id: 'asset_01a135fb21fa70279b8270acc0e1fd16',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `file` | `string \| object \| custom` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `name` | `string` | No | — |
+| `asset_public` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publication_error` | `string \| null \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `asset_path` | `string \| null` | No | — |
+| `name` | `string \| null \| null` | No | — |
+| `original_file_name` | `string \| null` | No | — |
+| `media_type` | `string \| null` | No | — |
+| `content_type` | `string \| null` | No | — |
+| `byte_size` | `number \| string \| null` | No | — |
+| `content_version` | `number \| string \| null` | No | — |
+| `asset_public` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `private_url` | `string \| null` | No | — |
+| `public_url` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## update
+
+`assets.update`
+
+Send JSON with name or asset_public to update metadata. Send multipart/form-data with file to replace the bytes at the same ID and path. Multipart also accepts name and asset_public.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.htmlcsstoimage.api.assets.update({ asset_public: false, id: 'asset_01a135fb21fa70279b8270acc0e1fd16' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `asset_public` | `boolean \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publication_error` | `string \| null \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `asset_path` | `string \| null` | No | — |
+| `name` | `string \| null \| null` | No | — |
+| `original_file_name` | `string \| null` | No | — |
+| `media_type` | `string \| null` | No | — |
+| `content_type` | `string \| null` | No | — |
+| `byte_size` | `number \| string \| null` | No | — |
+| `content_version` | `number \| string \| null` | No | — |
+| `asset_public` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `private_url` | `string \| null` | No | — |
+| `public_url` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## upload
+
+`assets.upload`
+
+Supply file and asset_path. Optional fields are name and public_access_requested. Maximum file size is 50 MiB.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.htmlcsstoimage.api.assets.upload({
+	asset_path: 'brand/logo.svg',
+	file: { filename: 'logo.svg', mimeType: 'image/svg+xml', base64: 'PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciLz4=' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object \| custom` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `name` | `string` | No | — |
+| `public_access_requested` | `boolean` | No | — |
+| `asset_path` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publication_error` | `string \| null \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `asset_path` | `string \| null` | No | — |
+| `name` | `string \| null \| null` | No | — |
+| `original_file_name` | `string \| null` | No | — |
+| `media_type` | `string \| null` | No | — |
+| `content_type` | `string \| null` | No | — |
+| `byte_size` | `number \| string \| null` | No | — |
+| `content_version` | `number \| string \| null` | No | — |
+| `asset_public` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `private_url` | `string \| null` | No | — |
+| `public_url` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## usage
+
+`assets.usage`
+
+Read the organization’s asset storage usage in bytes and its current plan limit.
+
+**Risk:** `read`
+
+```ts
+await corsair.htmlcsstoimage.api.assets.usage({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_bytes` | `number \| string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `limit_bytes` | `number \| string \| null` | No | — |
+| `available_bytes` | `number \| string \| null` | No | — |
+
+
+
+---

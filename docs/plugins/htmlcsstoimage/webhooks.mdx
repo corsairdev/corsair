@@ -1,0 +1,2146 @@
+---
+title: "HTML/CSS to Image webhooks"
+sidebarTitle: "Webhooks"
+description: "HTML/CSS to Image incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The HTML/CSS to Image plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/htmlcsstoimage/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `apiKeyCreated` (`apiKeyCreated`)
+- `apiKeyDeleted` (`apiKeyDeleted`)
+- `apiKeyUpdated` (`apiKeyUpdated`)
+- `imageDeleted` (`imageDeleted`)
+- `imageStored` (`imageStored`)
+- `ogConfigCreated` (`ogConfigCreated`)
+- `ogConfigDeleted` (`ogConfigDeleted`)
+- `ogConfigUpdated` (`ogConfigUpdated`)
+- `organizationPlanChanged` (`organizationPlanChanged`)
+- `organizationUsageAlert` (`organizationUsageAlert`)
+- `organizationUsageReset` (`organizationUsageReset`)
+- `proxyCreated` (`proxyCreated`)
+- `proxyDeleted` (`proxyDeleted`)
+- `proxyUpdated` (`proxyUpdated`)
+- `recordingDeleted` (`recordingDeleted`)
+- `recordingFailed` (`recordingFailed`)
+- `recordingStored` (`recordingStored`)
+- `storageDestinationCreated` (`storageDestinationCreated`)
+- `storageDestinationDeleted` (`storageDestinationDeleted`)
+- `storageDestinationUpdated` (`storageDestinationUpdated`)
+- `templateCreated` (`templateCreated`)
+- `templateDeleted` (`templateDeleted`)
+- `templateUpdated` (`templateUpdated`)
+- `webhookTest` (`webhookTest`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Api Key Created
+
+### Api Key Created
+
+`apiKeyCreated`
+
+An API key was created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `type` | `api_key_created` | Yes | — |
+| `schema_version` | `number` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `source` | `object` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  channel: string
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  entity: {
+    type: string,
+    id: string
+  },
+  properties: {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  type: api_key_created,
+  schema_version: number,
+  occurred_at: string,
+  source: {
+    channel: string
+  },
+  data: {
+    entity: {
+      type: string,
+      id: string
+    },
+    properties: {
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+htmlcsstoimage({
+    webhookHooks: {
+        apiKeyCreated: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Api Key Deleted
+
+### Api Key Deleted
+
+`apiKeyDeleted`
+
+An API key was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `type` | `api_key_deleted` | Yes | — |
+| `schema_version` | `number` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `source` | `object` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  channel: string
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  entity: {
+    type: string,
+    id: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  type: api_key_deleted,
+  schema_version: number,
+  occurred_at: string,
+  source: {
+    channel: string
+  },
+  data: {
+    entity: {
+      type: string,
+      id: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+htmlcsstoimage({
+    webhookHooks: {
+        apiKeyDeleted: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Api Key Updated
+
+### Api Key Updated
+
+`apiKeyUpdated`
+
+An API key’s metadata or permissions changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `type` | `api_key_updated` | Yes | — |
+| `schema_version` | `number` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `source` | `object` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  channel: string
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  entity: {
+    type: string,
+    id: string
+  },
+  changes: {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  type: api_key_updated,
+  schema_version: number,
+  occurred_at: string,
+  source: {
+    channel: string
+  },
+  data: {
+    entity: {
+      type: string,
+      id: string
+    },
+    changes: {
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+htmlcsstoimage({
+    webhookHooks: {
+        apiKeyUpdated: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Image Deleted
+
+### Image Deleted
+
+`imageDeleted`
+
+A delete request removed images.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `type` | `image_deleted` | Yes | — |
+| `schema_version` | `number` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `source` | `object` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  channel: string
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  image_ids: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  type: image_deleted,
+  schema_version: number,
+  occurred_at: string,
+  source: {
+    channel: string
+  },
+  data: {
+    image_ids: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+htmlcsstoimage({
+    webhookHooks: {
+        imageDeleted: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Image Stored
+
+### Image Stored
+
+`imageStored`
+
+A rendered base file was saved.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `type` | `image_stored` | Yes | — |
+| `schema_version` | `number` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `source` | `object` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  channel: string
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  image_id: string,
+  width?: number | null,
+  height?: number | null,
+  file_size_bytes?: number | null,
+  location: string,
+  location_details: {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  type: image_stored,
+  schema_version: number,
+  occurred_at: string,
+  source: {
+    channel: string
+  },
+  data: {
+    image_id: string,
+    width?: number | null,
+    height?: number | null,
+    file_size_bytes?: number | null,
+    location: string,
+    location_details: {
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+htmlcsstoimage({
+    webhookHooks: {
+        imageStored: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Og Config Created
+
+### Og Config Created
+
+`ogConfigCreated`
+
+An Open Graph configuration was created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `type` | `og_config_created` | Yes | — |
+| `schema_version` | `number` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `source` | `object` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  channel: string
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  entity: {
+    type: string,
+    id: string
+  },
+  properties: {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  type: og_config_created,
+  schema_version: number,
+  occurred_at: string,
+  source: {
+    channel: string
+  },
+  data: {
+    entity: {
+      type: string,
+      id: string
+    },
+    properties: {
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+htmlcsstoimage({
+    webhookHooks: {
+        ogConfigCreated: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Og Config Deleted
+
+### Og Config Deleted
+
+`ogConfigDeleted`
+
+An Open Graph configuration was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `type` | `og_config_deleted` | Yes | — |
+| `schema_version` | `number` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `source` | `object` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  channel: string
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  entity: {
+    type: string,
+    id: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  type: og_config_deleted,
+  schema_version: number,
+  occurred_at: string,
+  source: {
+    channel: string
+  },
+  data: {
+    entity: {
+      type: string,
+      id: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+htmlcsstoimage({
+    webhookHooks: {
+        ogConfigDeleted: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Og Config Updated
+
+### Og Config Updated
+
+`ogConfigUpdated`
+
+An Open Graph configuration changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `type` | `og_config_updated` | Yes | — |
+| `schema_version` | `number` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `source` | `object` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  channel: string
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  entity: {
+    type: string,
+    id: string
+  },
+  changes: {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  type: og_config_updated,
+  schema_version: number,
+  occurred_at: string,
+  source: {
+    channel: string
+  },
+  data: {
+    entity: {
+      type: string,
+      id: string
+    },
+    changes: {
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+htmlcsstoimage({
+    webhookHooks: {
+        ogConfigUpdated: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Organization Plan Changed
+
+### Organization Plan Changed
+
+`organizationPlanChanged`
+
+The effective plan changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `type` | `organization_plan_changed` | Yes | — |
+| `schema_version` | `number` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `source` | `object` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  channel: string
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  previous_plan: string,
+  previous_credits_allowed: number,
+  new_plan: string,
+  new_credits_allowed: number,
+  changed_at: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  type: organization_plan_changed,
+  schema_version: number,
+  occurred_at: string,
+  source: {
+    channel: string
+  },
+  data: {
+    previous_plan: string,
+    previous_credits_allowed: number,
+    new_plan: string,
+    new_credits_allowed: number,
+    changed_at: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+htmlcsstoimage({
+    webhookHooks: {
+        organizationPlanChanged: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Organization Usage Alert
+
+### Organization Usage Alert
+
+`organizationUsageAlert`
+
+Usage crossed a threshold.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `type` | `organization_usage_alert` | Yes | — |
+| `schema_version` | `number` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `source` | `object` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  channel: string
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  threshold_percent: number,
+  credits_used: number,
+  credits_allowed: number,
+  period_start: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  type: organization_usage_alert,
+  schema_version: number,
+  occurred_at: string,
+  source: {
+    channel: string
+  },
+  data: {
+    threshold_percent: number,
+    credits_used: number,
+    credits_allowed: number,
+    period_start: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+htmlcsstoimage({
+    webhookHooks: {
+        organizationUsageAlert: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Organization Usage Reset
+
+### Organization Usage Reset
+
+`organizationUsageReset`
+
+A new usage period started.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `type` | `organization_usage_reset` | Yes | — |
+| `schema_version` | `number` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `source` | `object` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  channel: string
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  previous_period_credits_used: number,
+  period_start: string,
+  period_end: string,
+  plan: string,
+  credits_allowed: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  type: organization_usage_reset,
+  schema_version: number,
+  occurred_at: string,
+  source: {
+    channel: string
+  },
+  data: {
+    previous_period_credits_used: number,
+    period_start: string,
+    period_end: string,
+    plan: string,
+    credits_allowed: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+htmlcsstoimage({
+    webhookHooks: {
+        organizationUsageReset: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Proxy Created
+
+### Proxy Created
+
+`proxyCreated`
+
+A proxy was created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `type` | `proxy_created` | Yes | — |
+| `schema_version` | `number` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `source` | `object` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  channel: string
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  entity: {
+    type: string,
+    id: string
+  },
+  properties: {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  type: proxy_created,
+  schema_version: number,
+  occurred_at: string,
+  source: {
+    channel: string
+  },
+  data: {
+    entity: {
+      type: string,
+      id: string
+    },
+    properties: {
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+htmlcsstoimage({
+    webhookHooks: {
+        proxyCreated: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Proxy Deleted
+
+### Proxy Deleted
+
+`proxyDeleted`
+
+A proxy was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `type` | `proxy_deleted` | Yes | — |
+| `schema_version` | `number` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `source` | `object` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  channel: string
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  entity: {
+    type: string,
+    id: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  type: proxy_deleted,
+  schema_version: number,
+  occurred_at: string,
+  source: {
+    channel: string
+  },
+  data: {
+    entity: {
+      type: string,
+      id: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+htmlcsstoimage({
+    webhookHooks: {
+        proxyDeleted: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Proxy Updated
+
+### Proxy Updated
+
+`proxyUpdated`
+
+A proxy changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `type` | `proxy_updated` | Yes | — |
+| `schema_version` | `number` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `source` | `object` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  channel: string
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  entity: {
+    type: string,
+    id: string
+  },
+  changes: {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  type: proxy_updated,
+  schema_version: number,
+  occurred_at: string,
+  source: {
+    channel: string
+  },
+  data: {
+    entity: {
+      type: string,
+      id: string
+    },
+    changes: {
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+htmlcsstoimage({
+    webhookHooks: {
+        proxyUpdated: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Recording Deleted
+
+### Recording Deleted
+
+`recordingDeleted`
+
+A delete request removed recordings.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `type` | `recording_deleted` | Yes | — |
+| `schema_version` | `number` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `source` | `object` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  channel: string
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  recording_ids: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  type: recording_deleted,
+  schema_version: number,
+  occurred_at: string,
+  source: {
+    channel: string
+  },
+  data: {
+    recording_ids: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+htmlcsstoimage({
+    webhookHooks: {
+        recordingDeleted: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Recording Failed
+
+### Recording Failed
+
+`recordingFailed`
+
+A recording failed and won’t be retried.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `type` | `recording_failed` | Yes | — |
+| `schema_version` | `number` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `source` | `object` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  channel: string
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  recording_id: string,
+  attempt_count: number,
+  error: {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  type: recording_failed,
+  schema_version: number,
+  occurred_at: string,
+  source: {
+    channel: string
+  },
+  data: {
+    recording_id: string,
+    attempt_count: number,
+    error: {
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+htmlcsstoimage({
+    webhookHooks: {
+        recordingFailed: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Recording Stored
+
+### Recording Stored
+
+`recordingStored`
+
+A finished recording was saved.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `type` | `recording_stored` | Yes | — |
+| `schema_version` | `number` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `source` | `object` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  channel: string
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  recording_id: string,
+  format: string,
+  duration_ms?: number | null,
+  file_size_bytes?: number | null,
+  location: string,
+  location_details?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  type: recording_stored,
+  schema_version: number,
+  occurred_at: string,
+  source: {
+    channel: string
+  },
+  data: {
+    recording_id: string,
+    format: string,
+    duration_ms?: number | null,
+    file_size_bytes?: number | null,
+    location: string,
+    location_details?: any
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+htmlcsstoimage({
+    webhookHooks: {
+        recordingStored: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Storage Destination Created
+
+### Storage Destination Created
+
+`storageDestinationCreated`
+
+A storage destination was created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `type` | `storage_destination_created` | Yes | — |
+| `schema_version` | `number` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `source` | `object` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  channel: string
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  entity: {
+    type: string,
+    id: string
+  },
+  properties: {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  type: storage_destination_created,
+  schema_version: number,
+  occurred_at: string,
+  source: {
+    channel: string
+  },
+  data: {
+    entity: {
+      type: string,
+      id: string
+    },
+    properties: {
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+htmlcsstoimage({
+    webhookHooks: {
+        storageDestinationCreated: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Storage Destination Deleted
+
+### Storage Destination Deleted
+
+`storageDestinationDeleted`
+
+A storage destination was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `type` | `storage_destination_deleted` | Yes | — |
+| `schema_version` | `number` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `source` | `object` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  channel: string
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  entity: {
+    type: string,
+    id: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  type: storage_destination_deleted,
+  schema_version: number,
+  occurred_at: string,
+  source: {
+    channel: string
+  },
+  data: {
+    entity: {
+      type: string,
+      id: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+htmlcsstoimage({
+    webhookHooks: {
+        storageDestinationDeleted: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Storage Destination Updated
+
+### Storage Destination Updated
+
+`storageDestinationUpdated`
+
+A storage destination changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `type` | `storage_destination_updated` | Yes | — |
+| `schema_version` | `number` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `source` | `object` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  channel: string
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  entity: {
+    type: string,
+    id: string
+  },
+  changes: {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  type: storage_destination_updated,
+  schema_version: number,
+  occurred_at: string,
+  source: {
+    channel: string
+  },
+  data: {
+    entity: {
+      type: string,
+      id: string
+    },
+    changes: {
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+htmlcsstoimage({
+    webhookHooks: {
+        storageDestinationUpdated: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Template Created
+
+### Template Created
+
+`templateCreated`
+
+A template was created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `type` | `template_created` | Yes | — |
+| `schema_version` | `number` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `source` | `object` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  channel: string
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  entity: {
+    type: string,
+    id: string
+  },
+  properties: {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  type: template_created,
+  schema_version: number,
+  occurred_at: string,
+  source: {
+    channel: string
+  },
+  data: {
+    entity: {
+      type: string,
+      id: string
+    },
+    properties: {
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+htmlcsstoimage({
+    webhookHooks: {
+        templateCreated: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Template Deleted
+
+### Template Deleted
+
+`templateDeleted`
+
+A template was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `type` | `template_deleted` | Yes | — |
+| `schema_version` | `number` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `source` | `object` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  channel: string
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  entity: {
+    type: string,
+    id: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  type: template_deleted,
+  schema_version: number,
+  occurred_at: string,
+  source: {
+    channel: string
+  },
+  data: {
+    entity: {
+      type: string,
+      id: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+htmlcsstoimage({
+    webhookHooks: {
+        templateDeleted: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Template Updated
+
+### Template Updated
+
+`templateUpdated`
+
+A template changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `type` | `template_updated` | Yes | — |
+| `schema_version` | `number` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `source` | `object` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  channel: string
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  entity: {
+    type: string,
+    id: string
+  },
+  changes: {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  type: template_updated,
+  schema_version: number,
+  occurred_at: string,
+  source: {
+    channel: string
+  },
+  data: {
+    entity: {
+      type: string,
+      id: string
+    },
+    changes: {
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+htmlcsstoimage({
+    webhookHooks: {
+        templateUpdated: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Webhook Test
+
+### Webhook Test
+
+`webhookTest`
+
+Check endpoint delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+| `type` | `webhook_test` | Yes | — |
+| `schema_version` | `number` | Yes | — |
+| `occurred_at` | `string` | Yes | — |
+| `source` | `object` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  channel: string
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  webhook_id: string,
+  config_version: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_id: string,
+  type: webhook_test,
+  schema_version: number,
+  occurred_at: string,
+  source: {
+    channel: string
+  },
+  data: {
+    webhook_id: string,
+    config_version: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+htmlcsstoimage({
+    webhookHooks: {
+        webhookTest: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---

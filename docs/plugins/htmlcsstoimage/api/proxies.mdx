@@ -1,0 +1,263 @@
+---
+title: "HTML/CSS to Image API: Proxies"
+sidebarTitle: "Proxies"
+description: "HTML/CSS to Image API reference for Proxies: 5 `htmlcsstoimage.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HTML/CSS to Image API reference](/plugins/htmlcsstoimage/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`proxies.create`
+
+Configure a public HTTP proxy for render requests. The connection configuration can carry credentials.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.htmlcsstoimage.api.proxies.create({
+	name: 'Screenshot proxy',
+	url: 'https://proxy.example.com',
+	port: 8443,
+	disabled: false,
+	bypass_hosts: ['fonts.googleapis.com', 'fonts.gstatic.com'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Display name for the proxy, between 3 and 500 characters. Leading and trailing whitespace is removed; the resulting name must contain at least 3 characters. |
+| `url` | `string` | Yes | Absolute HTTP or HTTPS proxy server URL, up to 512 characters, for example https://proxy.example.com. Supply the port and credentials in their separate fields. Paths other than /, query strings, and fragments are not allowed. |
+| `port` | `number \| string \| null` | No | Proxy server port, from 1 to 65535. Omitted or null uses the URL scheme's default port: 80 for HTTP or 443 for HTTPS. |
+| `disabled` | `boolean` | No | Whether the proxy is disabled. Defaults to false. |
+| `authentication` | `object \| null` | No | Proxy credentials. Username is required. Supply a password or retain the existing password on update. Empty strings and whitespace are preserved exactly. |
+| `bypass_hosts` | `string[] \| null` | No | Up to 100 hosts that should bypass the proxy. Entries may be hostnames, IP addresses, or absolute URLs; URLs are reduced to their hostnames. Hosts are normalized to lowercase and duplicates removed. Replaces the complete list; omitted, null, or [] clears it. |
+
+<AccordionGroup>
+<Accordion title="authentication full type">
+
+```text
+{
+  username: string,
+  password?: string | null,
+  retain_password?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `port` | `number \| string \| null \| null` | No | — |
+| `bypass_hosts` | `string[] \| null` | No | — |
+| `username` | `string \| null \| null` | No | Configured proxy username, or null when authentication is not configured. An empty string is a valid username. Passwords are never returned. |
+| `enabled` | `boolean \| null` | No | Whether the proxy is enabled. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`proxies.delete`
+
+Remove a proxy from the organization. Renders that reference it may fail.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.htmlcsstoimage.api.proxies.delete({ id: 'px_01a135fb21fa70279b8270acc0e1fd16' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HtmlCssToImage accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`proxies.get`
+
+Read a proxy’s host, bypass rules and credential configuration status.
+
+**Risk:** `read`
+
+```ts
+await corsair.htmlcsstoimage.api.proxies.get({ id: 'px_01a135fb21fa70279b8270acc0e1fd16' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `port` | `number \| string \| null \| null` | No | — |
+| `bypass_hosts` | `string[] \| null` | No | — |
+| `username` | `string \| null \| null` | No | Configured proxy username, or null when authentication is not configured. An empty string is a valid username. Passwords are never returned. |
+| `enabled` | `boolean \| null` | No | Whether the proxy is enabled. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`proxies.list`
+
+Returns a page of the organization's proxies in descending creation ID order, including disabled proxies and excluding deleted proxies. Pass pagination.next_page_start as page_start to continue; null indicates the final page.
+
+**Risk:** `read`
+
+```ts
+await corsair.htmlcsstoimage.api.proxies.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string` | No | Maximum number of proxies to return, from 1 to 100. Defaults to 10. |
+| `page_start` | `string` | No | The opaque pagination.next_page_start string from the previous response. Omit for the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  url?: string | null,
+  port?: number | string | null | null,
+  bypass_hosts?: string[] | null,
+  username?: string | null | null,
+  enabled?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_page_start?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`proxies.update`
+
+Replaces the complete proxy configuration. Omitted optional settings are cleared or reset. Within authentication, an omitted password requires retain_password: true and an unchanged username. Omitted or null authentication removes credentials.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.htmlcsstoimage.api.proxies.update({
+	name: 'Screenshot proxy',
+	url: 'https://proxy.example.com',
+	port: 8443,
+	disabled: false,
+	bypass_hosts: ['fonts.googleapis.com', 'fonts.gstatic.com'],
+	id: 'px_01a135fb21fa70279b8270acc0e1fd16',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | Display name for the proxy, between 3 and 500 characters. Leading and trailing whitespace is removed; the resulting name must contain at least 3 characters. |
+| `url` | `string` | Yes | Absolute HTTP or HTTPS proxy server URL, up to 512 characters, for example https://proxy.example.com. Supply the port and credentials in their separate fields. Paths other than /, query strings, and fragments are not allowed. |
+| `port` | `number \| string \| null` | No | Proxy server port, from 1 to 65535. Omitted or null uses the URL scheme's default port: 80 for HTTP or 443 for HTTPS. |
+| `disabled` | `boolean` | No | Whether the proxy is disabled. Defaults to false. |
+| `authentication` | `object \| null` | No | Proxy credentials. Username is required. Supply a password or retain the existing password on update. Empty strings and whitespace are preserved exactly. |
+| `bypass_hosts` | `string[] \| null` | No | Up to 100 hosts that should bypass the proxy. Entries may be hostnames, IP addresses, or absolute URLs; URLs are reduced to their hostnames. Hosts are normalized to lowercase and duplicates removed. Replaces the complete list; omitted, null, or [] clears it. |
+
+<AccordionGroup>
+<Accordion title="authentication full type">
+
+```text
+{
+  username: string,
+  password?: string | null,
+  retain_password?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `port` | `number \| string \| null \| null` | No | — |
+| `bypass_hosts` | `string[] \| null` | No | — |
+| `username` | `string \| null \| null` | No | Configured proxy username, or null when authentication is not configured. An empty string is a valid username. Passwords are never returned. |
+| `enabled` | `boolean \| null` | No | Whether the proxy is enabled. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
