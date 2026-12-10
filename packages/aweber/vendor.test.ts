@@ -4,6 +4,8 @@
 // email and link domains (contoso.com). The reference prints one whole 2xx
 // example (a beta route this plugin leaves out), so the response bodies below
 // are its documented field examples, assembled per schema.
+import { ApiError } from 'corsair/http';
+import { withoutRequestData } from './client';
 import { createAWeberOperation, getAWeberInputSchema } from './endpoints';
 import type { AWeberContext } from './index';
 
@@ -678,5 +680,74 @@ describe('errors', () => {
 		expect(text).not.toContain(KEY);
 		expect(text).not.toContain('user@contoso.com');
 		expect(text).not.toContain('John Doe');
+	});
+
+	it('stops when the waits of one call would add up past a minute (Y64)', async () => {
+		jest.useFakeTimers();
+		const limited = errorBody('Too many requests', 'TooManyRequestsError');
+		respond(
+			[429, limited, { 'Retry-After': '35' }],
+			[429, limited, { 'Retry-After': '35' }],
+			[200, 7],
+		);
+		const count = op('lists.count')(context(), { accountId: 123 }).catch(
+			(caught: unknown) => caught,
+		);
+		await jest.advanceTimersByTimeAsync(35_000);
+		expect(await count).toMatchObject({ status: 429 });
+		expect(sent).toHaveLength(2);
+	});
+
+	it('keeps every word of the reason a sent value collides with, and drops only the id (Y79)', async () => {
+		respond([
+			400,
+			errorBody(
+				'The subject of a broadcast on list 456 is longer than spring-banners allows',
+				'BadRequestError',
+			),
+		]);
+		await expect(
+			op('broadcasts.create')(context(), {
+				accountId: 123,
+				listId: 456,
+				// A word inside another one in the reason, a field name, and a word under 3 characters.
+				subject: 'banner',
+				body_text: 'subject',
+				body_html: 'is',
+			}),
+		).rejects.toThrow(
+			'AWeber 400: The subject of a broadcast on list [REDACTED] is longer than spring-banners allows (BadRequestError)',
+		);
+	});
+
+	it('scrubs values sent under secret names, and keeps `country_code` and `page_number` ones (Y78)', () => {
+		const error = withoutRequestData(
+			new ApiError(
+				{
+					method: 'POST',
+					url: '/accounts/123/lists',
+					query: { page_number: 2 },
+					body: { otp_code: 'ab', webhook_secret: 'draft', country_code: 'PL' },
+				},
+				{
+					url: 'https://api.aweber.com/1.0/accounts/123/lists',
+					ok: false,
+					status: 400,
+					statusText: 'Bad Request',
+					body: errorBody(
+						'Page 2 cannot hold draft with otp_code ab in PL',
+						'BadRequestError',
+					),
+				},
+				'Bad Request',
+			),
+			KEY,
+			undefined,
+			[],
+			['draft'],
+		);
+		expect(error.message).toBe(
+			'AWeber 400: Page 2 cannot hold [REDACTED] with otp_code [REDACTED] in PL (BadRequestError)',
+		);
 	});
 });
