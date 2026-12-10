@@ -254,6 +254,7 @@ export {
 	createWhoopOperation,
 	getWhoopInputSchema,
 	getWhoopOutputSchema,
+	getWhoopResultSchema,
 	WHOOP_OPERATION_IDS,
 } from './endpoints';
 export type {
