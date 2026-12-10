@@ -180,7 +180,7 @@ describe('schemas', () => {
 				Array.isArray(entry[1]),
 			);
 		// Join passwords and host codes, PubNub channel keys and the webhook
-		// verification token, SIP device passwords, voice call tokens, the
+		// verification token, voice call tokens, the
 		// avatar CDN token, the video bridge host PIN and join link (it carries the
 		// password), personal webinar join and cancel links, recording and chat links,
 		// and incoming-webhook post links.
@@ -219,8 +219,6 @@ describe('schemas', () => {
 			],
 			RegistrantModelWithQuestionnaire: ['cancellationUri', 'joinUri'],
 			SessionGlobalListEntry: ['hostJoinUri'],
-			SipInfoResource: ['password'],
-			SipInfoResponse: ['password'],
 			TMWebhookInfoOutput: ['uri'],
 			WcsSessionBaseModel: ['hostJoinUri'],
 			WcsSessionGeneratedModel: [
@@ -261,6 +259,10 @@ describe('schemas', () => {
 			'TimelineResponseRecord.key',
 			'BridgeResponse.pins',
 			'BridgeResponseSecurity.passwordProtected',
+			// Only devices.getSipInfo and devices.registerSip return SIP info: the
+			// SIP credential is what they are for, so both are destructive.
+			'SipInfoResource.password',
+			'SipInfoResponse.password',
 			'CreateSipRegistrationResponse.sipInfo',
 			'CreateSipRegistrationResponse.sipInfoPstn',
 			'DeviceResource.shipping',

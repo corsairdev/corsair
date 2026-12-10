@@ -10479,6 +10479,8 @@ export type RingCentralSipInfoResource = {
 	outboundProxies?: Array<RingCentralOutboundProxyInfo> | null;
 	/** User credentials */
 	userName?: string | null;
+	/** User password */
+	password?: string | null;
 	/** Internal identifier for SIP authorization */
 	authorizationId?: string | null;
 };
@@ -10486,6 +10488,8 @@ export type RingCentralSipInfoResource = {
 export type RingCentralSipInfoResponse = {
 	/** User credentials */
 	username?: string | null;
+	/** User password. Not returned if SipDigest is not enabled */
+	password?: string | null;
 	/** Supported authorization types and their priority for clients */
 	authorizationTypes?: Array<RingCentralAuthorizationType> | null;
 	/** Identifier for SIP authorization */
