@@ -3,6 +3,7 @@ import type {
 	CorsairWebhook,
 	RawWebhookRequest,
 	WebhookRequest,
+	WebhookTenantMatch,
 } from 'corsair/core';
 import { readBodyRecord } from 'corsair/core';
 import type { z } from 'zod';
@@ -22,6 +23,15 @@ const names = Object.keys(eventDefinitions) as EventName[];
 const byType = new Set<string>(
 	names.map((name) => eventDefinitions[name].type),
 );
+
+export function matchHtmlCssToImageTenant(
+	request: RawWebhookRequest,
+): WebhookTenantMatch | null {
+	const id = request.query?.corsair_webhook_id;
+	return typeof id === 'string' && id.length > 0
+		? { linkType: 'webhook_route_id', externalId: id }
+		: null;
+}
 
 export function matchHtmlCssToImageWebhook(
 	request: RawWebhookRequest,

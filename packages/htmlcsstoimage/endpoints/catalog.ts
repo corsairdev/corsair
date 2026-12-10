@@ -253,7 +253,8 @@ export const htmlcsstoimageEndpointMeta = {
 	},
 	'images.get': {
 		riskLevel: 'read',
-		description: 'Read the metadata of a previously created image.',
+		description:
+			'Read the metadata of a previously created image. Use images.render or images.renderFormat with its image ID to retrieve bytes.',
 	},
 	'images.list': {
 		riskLevel: 'read',
@@ -353,7 +354,7 @@ export const htmlcsstoimageEndpointMeta = {
 	'recordings.get': {
 		riskLevel: 'read',
 		description:
-			'Read one recording’s capture settings, status and usage metadata.',
+			'Read one recording’s capture settings, status and usage metadata. Use recordings.renderFormat with the recording ID to retrieve bytes.',
 	},
 	'recordings.list': {
 		riskLevel: 'read',

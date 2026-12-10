@@ -26,6 +26,7 @@ import { HtmlCssToImageSchema } from './schema';
 import {
 	htmlcsstoimageWebhookSchemas,
 	htmlcsstoimageWebhooks,
+	matchHtmlCssToImageTenant,
 	matchHtmlCssToImageWebhook,
 	protectHtmlCssToImageHooks,
 } from './webhooks';
@@ -54,7 +55,7 @@ export type HtmlCssToImagePluginOptions = {
 
 /** One API key per connected account, sent in the `Authorization` header. */
 export const htmlcsstoimageAuthConfig = {
-	api_key: {},
+	api_key: { account: ['webhook_route_id'] },
 } as const satisfies PluginAuthConfig;
 
 export type HtmlCssToImageContext = CorsairPluginContext<
@@ -131,6 +132,7 @@ export function htmlcsstoimage<const T extends HtmlCssToImagePluginOptions>(
 		endpointMeta: htmlcsstoimageEndpointMeta,
 		endpointSchemas: htmlcsstoimageEndpointSchemas,
 		pluginWebhookMatcher: matchHtmlCssToImageWebhook,
+		pluginTenantWebhookMatcher: matchHtmlCssToImageTenant,
 		errorHandlers: (() => {
 			// Core uses the first handler whose matcher accepts the error, and
 			// DEFAULT matches everything, so DEFAULT always goes last; otherwise

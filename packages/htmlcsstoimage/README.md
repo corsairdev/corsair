@@ -29,7 +29,7 @@ pnpm add @corsair-dev/htmlcsstoimage
 | `images.createTemplateBatch` | `htmlcsstoimage.api.images.createTemplateBatch` | `destructive` | Render up to 10 saved-template images with shared defaults and per-image values. Including delay and jumbo options inherited from each template, the request is bounded by 1,040 credits. |
 | `images.delete` | `htmlcsstoimage.api.images.delete` | `destructive` | Permanently delete an image and purge its CDN copies. |
 | `images.deleteBatch` | `htmlcsstoimage.api.images.deleteBatch` | `destructive` | Permanently delete up to 25 images and purge their CDN copies. |
-| `images.get` | `htmlcsstoimage.api.images.get` | `read` | Read the metadata of a previously created image. |
+| `images.get` | `htmlcsstoimage.api.images.get` | `read` | Read the metadata of a previously created image. Use images.render or images.renderFormat with its image ID to retrieve bytes. |
 | `images.list` | `htmlcsstoimage.api.images.list` | `read` | List account images by cursor and return their IDs and creation times. |
 | `images.render` | `htmlcsstoimage.api.images.render` | `destructive` | Render and download an image as bytes. Rendering can publish a lazily generated asset and consumes credits when first rendered. A worst-case jumbo render with delay uses up to 104 image credits. |
 | `images.renderFormat` | `htmlcsstoimage.api.images.renderFormat` | `destructive` | Render and download an image in the requested file format. Rendering can publish a lazily generated asset and consumes credits when first rendered. A worst-case jumbo render with delay uses up to 104 image credits. |
@@ -49,7 +49,7 @@ pnpm add @corsair-dev/htmlcsstoimage
 | `recordings.createBatch` | `htmlcsstoimage.api.recordings.createBatch` | `destructive` | Start up to 10 asynchronous recordings with shared defaults and per-recording variations. Each can consume up to 38 image credits for a maximum of 380 credits per request. |
 | `recordings.delete` | `htmlcsstoimage.api.recordings.delete` | `destructive` | Delete a recording. Existing copies at your storage destination remain. Deleting does not refund credits. |
 | `recordings.deleteBatch` | `htmlcsstoimage.api.recordings.deleteBatch` | `destructive` | Permanently delete up to 25 recordings and purge their CDN copies. |
-| `recordings.get` | `htmlcsstoimage.api.recordings.get` | `read` | Read one recording’s capture settings, status and usage metadata. |
+| `recordings.get` | `htmlcsstoimage.api.recordings.get` | `read` | Read one recording’s capture settings, status and usage metadata. Use recordings.renderFormat with the recording ID to retrieve bytes. |
 | `recordings.list` | `htmlcsstoimage.api.recordings.list` | `read` | List recordings and their statuses using the page token returned by the preceding request. |
 | `recordings.renderFormat` | `htmlcsstoimage.api.recordings.renderFormat` | `destructive` | Request a recording as MP4, WebM or GIF. A deferred recording starts when the file is first requested and can spend credits. |
 | `recordings.status` | `htmlcsstoimage.api.recordings.status` | `read` | Check the current state of a recording. A pending recording can return HTTP 202 with the same status object. |
