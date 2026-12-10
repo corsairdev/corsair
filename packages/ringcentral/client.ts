@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { AuthMissingError } from 'corsair/core';
 import type {
 	ApiRequestOptions,
@@ -116,6 +117,12 @@ export type RingCentralRequest = {
 	 * refused. Phone numbers are still dropped.
 	 */
 	documented?: ReadonlySet<string>;
+	/**
+	 * The route's rate-limit group (`Light`, `Medium`, `Heavy`, `Auth`): after
+	 * a 429, every call in the group with the same token waits out the
+	 * penalty instead of restarting it.
+	 */
+	rateGroup?: string;
 };
 
 function configFor(base: string, key: string) {
@@ -140,12 +147,15 @@ function configFor(base: string, key: string) {
  * (seconds), or with no header after the group's penalty interval, since "the
  * original request should be retried in 30 seconds or later" and "every new
  * request during the penalty interval restarts the penalty" (60 seconds by
- * default). Three retries at most and a minute of waiting in all; a
- * `Retry-After` past that fails at once, so the 429 reaches the caller with
- * its `retryAfter`. A 503 with `Retry-After` is retried the same way, but
- * only on a call that may be sent again (`retryable`). Other statuses are not
- * retried here: a write such as an SMS or fax may already have gone out
- * (core's SERVER_ERROR handler retries reads on other 5xx).
+ * default). Three retries at most and a minute of waiting in all, counted
+ * across core's own retries of the same call; a `Retry-After` past that fails
+ * at once, so the 429 reaches the caller with its `retryAfter`. The penalty
+ * holds every call in the route's rate-limit group with the same token
+ * (`penalties`), so a second call doesn't restart it. A 503 with
+ * `Retry-After` is retried the same way, but only on a call that may be sent
+ * again (`retryable`). Other statuses are not retried here: a write such as
+ * an SMS or fax may already have gone out (core's SERVER_ERROR handler
+ * retries reads on other 5xx).
  */
 export const RINGCENTRAL_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	enabled: true,
@@ -220,6 +230,106 @@ export function ringCentralRetryWaitMs(
 	return wait;
 }
 
+/**
+ * When each rate-limit group's penalty ends, per token (the token stands for
+ * the app and user RingCentral counts against). The "Rate limits" guide:
+ * "every new request during the penalty interval restarts the penalty", so
+ * once a 429 names a wait, other calls in that group with the same token wait
+ * it out too, or fail without being sent when the wait doesn't fit their
+ * budget. Other groups and tokens are not held.
+ */
+const penalties = new Map<string, number>();
+
+/** How many penalties are kept; ended ones go first, then the oldest. */
+const MAX_PENALTIES = 1024;
+
+function penaltyBucket(
+	key: string,
+	group: string | undefined,
+): string | undefined {
+	if (!group) return undefined;
+	const token = createHash('sha256').update(key).digest('base64url');
+	return `${token}\n${group}`;
+}
+
+function holdBucket(bucket: string, waitMs: number): void {
+	const until = Date.now() + waitMs;
+	penalties.set(bucket, Math.max(penalties.get(bucket) ?? 0, until));
+	if (penalties.size <= MAX_PENALTIES) return;
+	const now = Date.now();
+	for (const [name, end] of penalties) {
+		if (end <= now) penalties.delete(name);
+	}
+	while (penalties.size > MAX_PENALTIES) {
+		const oldest = penalties.keys().next().value;
+		if (oldest === undefined) break;
+		penalties.delete(oldest);
+	}
+}
+
+/**
+ * Retry waits a call has spent. Core runs the same endpoint again (with the
+ * same ctx) after a server error on a read, so the budget is kept per ctx and
+ * a second run doesn't start a new minute.
+ */
+const spentWaits = new WeakMap<object, { waitedMs: number }>();
+
+/** Clears the shared penalties (tests). */
+export function resetRingCentralPenalties(): void {
+	penalties.clear();
+}
+
+/**
+ * Waits until the bucket's penalty ends, rechecking after each wait since
+ * another call's 429 can move it. A wait that doesn't fit the call's budget
+ * fails with a 429 that was never sent.
+ */
+async function waitOutPenalty(
+	bucket: string,
+	budget: { waitedMs: number },
+	options: RingCentralRequest,
+	base: string,
+): Promise<void> {
+	for (;;) {
+		const until = penalties.get(bucket);
+		if (until === undefined) return;
+		const wait = until - Date.now();
+		if (wait <= 0) {
+			penalties.delete(bucket);
+			return;
+		}
+		if (
+			wait > RINGCENTRAL_MAX_RETRY_WAIT_MS ||
+			budget.waitedMs + wait > RINGCENTRAL_MAX_TOTAL_WAIT_MS
+		) {
+			const seconds = Math.ceil(wait / 1000);
+			throw new ApiError(
+				{
+					method: options.method,
+					url: options.errorRoute ?? options.path,
+					path: redactedValues(options.pathParameters),
+					query: redactedValues(options.query),
+				},
+				{
+					url: routeUrl(
+						`${base}${options.path}`,
+						options.errorRoute ?? options.path,
+						base,
+					),
+					ok: false,
+					status: 429,
+					statusText: statusDescription(429),
+					body: undefined,
+				},
+				`RingCentral 429: not sent; the ${options.rateGroup} rate-limit group is in its penalty interval for ${seconds} more seconds (a request now would restart it)`,
+				{ retryAfter: wait },
+			);
+		}
+		budget.waitedMs += wait;
+		await new Promise((done) => setTimeout(done, wait));
+	}
+}
+
 function mediaTypeFor(options: RingCentralRequest): string | undefined {
 	if (options.mediaType) return options.mediaType;
 	const body = options.body;
@@ -255,23 +365,30 @@ export async function makeRingCentralRequest(
 		// A 503 keeps its `Retry-After`, so a call that may be sent again waits it.
 		includeServerRetryAfter: true,
 	};
-	let waitedMs = 0;
+	const budget = spentWaits.get(ctx) ?? { waitedMs: 0 };
+	spentWaits.set(ctx, budget);
+	const bucket = penaltyBucket(ctx.key, options.rateGroup);
 	for (let attempt = 1; ; attempt++) {
+		if (bucket) await waitOutPenalty(bucket, budget, options, base);
 		try {
 			return await request<unknown>(config, requestOptions, {
 				rateLimitConfig: RINGCENTRAL_RATE_LIMIT_CONFIG,
 			});
 		} catch (error) {
+			if (error instanceof ApiError && error.status === 429 && bucket) {
+				holdBucket(bucket, error.retryAfter ?? RINGCENTRAL_PENALTY_MS);
+			}
 			const wait =
 				error instanceof ApiError
 					? ringCentralRetryWaitMs(error, attempt, {
 							retryable: options.retryable,
-							waitedMs,
+							waitedMs: budget.waitedMs,
 						})
 					: undefined;
 			if (wait !== undefined) {
-				waitedMs += wait;
+				budget.waitedMs += wait;
 				await new Promise((done) => setTimeout(done, wait));
+				// The penalty this 429 set has ended; the check above sees a later one.
 				continue;
 			}
 			if (error instanceof ApiError) {
@@ -317,7 +434,9 @@ export function withoutRequestData(
 		...(key ? [{ text: key, wholeWord: false }] : []),
 		...[
 			...sensitive
-				.filter((text) => text.length >= 1)
+				// The link ids and upload values the transport can't see; the same
+				// length rule as the values it can (ids carry digits).
+				.filter((text) => text.length >= SHORTEST_SCRUBBED || /\d/.test(text))
 				.map((text) => ({
 					text,
 					wholeWord: text.length < WHOLE_WORD_BELOW,
@@ -524,9 +643,90 @@ export function ringcentralErrorMessage(
  * inside other words.
  */
 const WHOLE_WORD_BELOW = 6;
-/** Numbers under keys like these (a phone number, a code) are scrubbed at any size. */
-const SECRET_KEY =
-	/pass|secret|token|credential|key$|otp|code$|phone|number|email|address|to$|from$/i;
+
+/**
+ * Sent strings shorter than this stay in an error unless they were sent as
+ * an id or in the path: `a`, `is` and `US` are words of RingCentral's own
+ * reason far more often than user data.
+ */
+const SHORTEST_SCRUBBED = 3;
+
+/** A field name's segments, lower case: `phoneNumber` → phone, number; `api_key` → api, key. */
+function segmentsOf(name: string): string[] {
+	return name
+		.replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+		.replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
+		.split(/[^A-Za-z0-9]+/)
+		.filter(Boolean)
+		.map((part) => part.toLowerCase());
+}
+
+/** Segments that make a field secret or personal wherever they appear. */
+const SECRET_SEGMENTS: ReadonlySet<string> = new Set([
+	'pass',
+	'password',
+	'passcode',
+	'pin',
+	'secret',
+	'token',
+	'credential',
+	'credentials',
+	'otp',
+	'key',
+	'phone',
+	'email',
+	'address',
+	'to',
+	'from',
+]);
+
+/** `…Number` names that count things rather than name a phone, fax or account. */
+const COUNTING_NUMBERS: ReadonlySet<string> = new Set([
+	'page',
+	'per',
+	'record',
+	'records',
+	'sequence',
+	'version',
+	'revision',
+	'total',
+	'max',
+	'min',
+	'row',
+	'column',
+	'port',
+]);
+
+/**
+ * Field names whose numbers are scrubbed at any size (a phone number, a
+ * code). Matched on whole name segments, so `apiKey`, `accessToken`,
+ * `phoneNumber` and `verificationCode` count, and `keyword`, `perPage`,
+ * `pageNumber`, `countryCode` and `maxTokens` don't.
+ */
+export function isRingCentralSecretField(name: string): boolean {
+	const segments = segmentsOf(name);
+	const last = segments.at(-1);
+	const before = segments.at(-2);
+	if (last === 'tokens' && before === 'max') return false;
+	if (segments.some((part) => SECRET_SEGMENTS.has(part))) return true;
+	if (last === 'number') return !before || !COUNTING_NUMBERS.has(before);
+	if (last === 'code') {
+		return (
+			before === 'verification' ||
+			before === 'verify' ||
+			before === 'auth' ||
+			before === 'security' ||
+			before === 'access'
+		);
+	}
+	return false;
+}
+
+/** An id field: `id`, `ids` or a name ending in `Id`/`_id`/`Ids`. */
+function isIdField(name: string): boolean {
+	const last = segmentsOf(name).at(-1);
+	return last === 'id' || last === 'ids';
+}
 
 type SentString = { text: string; wholeWord: boolean };
 
@@ -534,8 +734,9 @@ type SentString = { text: string; wholeWord: boolean };
  * Every string this call sent (JSON body, query values, path values), longest
  * first, so a message that quotes one back loses it while keeping its reason.
  * Any of them can be user data (a note, a name), so length doesn't exempt
- * one; short ones are matched as whole words, so they can't take out letters
- * or digits inside other words.
+ * one, except values of one or two characters outside ids and the path;
+ * short ones are matched as whole words, so they can't take out letters or
+ * digits inside other words.
  */
 function sentStrings(request: ApiError['request']): SentString[] {
 	const found = new Map<string, boolean>();
@@ -545,11 +746,13 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		depth: number,
 		secret: boolean,
 		sentBody = false,
+		idField = false,
 	) => {
 		// Deep enough for any request body a route takes; still bounded.
 		if (depth > 64 || value === undefined || value === null) return;
 		if (typeof value === 'string') {
-			if (value.length >= 1 && !found.has(value)) {
+			const kept = value.length < SHORTEST_SCRUBBED && !idField && !secret;
+			if (value.length >= 1 && !kept && !found.has(value)) {
 				found.set(value, value.length < WHOLE_WORD_BELOW);
 			}
 			return;
@@ -565,16 +768,20 @@ function sentStrings(request: ApiError['request']): SentString[] {
 			return;
 		}
 		if (Array.isArray(value)) {
-			for (const item of value) visit(item, depth + 1, secret, sentBody);
+			for (const item of value) {
+				visit(item, depth + 1, secret, sentBody, idField);
+			}
 			return;
 		}
 		if (typeof FormData !== 'undefined' && value instanceof FormData) {
-			// Text fields and file names; file contents are never read.
-			value.forEach((entry) => {
-				if (typeof entry === 'string')
-					visit(entry, depth + 1, secret, sentBody);
-				else if (typeof File !== 'undefined' && entry instanceof File) {
-					visit(entry.name, depth + 1, secret, sentBody);
+			// Text fields and file names; file contents are never read. The
+			// `request.json` part's values come in through `sensitive`.
+			value.forEach((entry, name) => {
+				const partSecret = secret || isRingCentralSecretField(name);
+				if (typeof entry === 'string') {
+					visit(entry, depth + 1, partSecret, sentBody, isIdField(name));
+				} else if (typeof File !== 'undefined' && entry instanceof File) {
+					visit(entry.name, depth + 1, partSecret, sentBody);
 				}
 			});
 			return;
@@ -582,13 +789,20 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		if (value instanceof Uint8Array || value instanceof ArrayBuffer) return;
 		if (typeof value === 'object') {
 			for (const [key, inner] of Object.entries(value)) {
-				visit(inner, depth + 1, secret || SECRET_KEY.test(key), sentBody);
+				visit(
+					inner,
+					depth + 1,
+					secret || isRingCentralSecretField(key),
+					sentBody,
+					isIdField(key),
+				);
 			}
 		}
 	};
 	visit(request.body, 0, false, true);
 	visit(request.query, 0, false);
-	visit(request.path, 0, true);
+	// Path values are ids: scrubbed at any length.
+	visit(request.path, 0, true, false, true);
 	return [...found]
 		.map(([text, wholeWord]) => ({ text, wholeWord }))
 		.sort((a, b) => b.text.length - a.text.length);

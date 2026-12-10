@@ -93,6 +93,29 @@ async function mint(
 }
 
 /**
+ * Replaces each credential inside a token-exchange error body, at any depth,
+ * before the message is built from it.
+ */
+// `unknown` because the body is untrusted provider JSON or text.
+function withoutSecrets(value: unknown, secrets: string[], depth = 0): unknown {
+	if (typeof value === 'string') {
+		let text = value;
+		for (const secret of secrets) text = text.split(secret).join('[REDACTED]');
+		return text;
+	}
+	if (depth > 8 || typeof value !== 'object' || value === null) return value;
+	if (Array.isArray(value)) {
+		return value.map((item) => withoutSecrets(item, secrets, depth + 1));
+	}
+	return Object.fromEntries(
+		Object.entries(value).map(([key, inner]) => [
+			key,
+			withoutSecrets(inner, secrets, depth + 1),
+		]),
+	);
+}
+
+/**
  * OAuth errors that new credentials fix: an expired, revoked or mistyped JWT
  * (`invalid_grant`, OAU-213 "Token not found") and a wrong client id or
  * secret (`invalid_client`). The account is asked to connect again.
@@ -117,11 +140,18 @@ async function exchangeFailure(
 	response: Response,
 	credential: RingCentralJwtCredential,
 ): Promise<Error> {
+	const secrets = [
+		credential.jwt,
+		credential.clientSecret,
+		credential.clientId,
+	].filter(Boolean);
+	// The credentials go before the message is built and cut to length, so a
+	// long JWT quoted back can't leave its first part behind.
 	const text = await response.text().catch(() => '');
 	// `unknown` because the body is untrusted provider JSON or text.
-	let body: unknown = text;
+	let body: unknown = withoutSecrets(text, secrets);
 	try {
-		body = JSON.parse(text);
+		body = withoutSecrets(JSON.parse(text), secrets);
 	} catch {
 		// Not JSON: the reader keeps a plain text body and skips an HTML page.
 	}
@@ -130,13 +160,8 @@ async function exchangeFailure(
 		response.statusText,
 		body,
 	).replace(/^RingCentral /, 'RingCentral token exchange ');
-	for (const secret of [
-		credential.jwt,
-		credential.clientSecret,
-		credential.clientId,
-	]) {
-		if (secret) message = message.split(secret).join('[REDACTED]');
-	}
+	for (const secret of secrets)
+		message = message.split(secret).join('[REDACTED]');
 	const fields =
 		typeof body === 'object' && body !== null
 			? // `unknown` because the body's fields are narrowed one by one.
@@ -168,51 +193,71 @@ async function exchangeFailure(
 }
 
 /**
- * Keeps one access token per tenant, minted from that tenant's JWT credential,
- * and mints a new one a minute before it expires or when the JWT, client id or
- * secret changes. Concurrent calls share one exchange: the pending exchange is
- * published before it is awaited, a call that finds it waits for the same
- * result (and the same failure), and a call that resumes to find another call
- * has replaced the entry joins that one. A failed exchange is removed, so a
- * later call tries again. RingCentral asks for exactly this: authenticate in
- * one place and share the token, since the Auth group allows 5 a minute.
+ * Keeps one access token per account (the caller's cache key: the tenant and
+ * the credential), minted from its JWT credential, and mints a new one a
+ * minute before it expires, when the JWT, client id or secret changes, or
+ * after RingCentral refused it (`forget`). Concurrent calls share one
+ * exchange: the pending exchange is published before it is awaited, a call
+ * that finds it waits for the same result (and the same failure), and a call
+ * that resumes to find another call has replaced the entry joins that one. A
+ * failed exchange is removed, so a later call tries again. RingCentral asks
+ * for exactly this: authenticate in one place and share the token, since the
+ * Auth group allows 5 a minute.
  */
 export function createRingCentralTokenResolver() {
-	const cache = new Map<
-		string,
-		{ credential: RingCentralJwtCredential; next: Promise<RingCentralToken> }
-	>();
-	return async function resolve(
-		tenant: string,
+	type Entry = {
+		credential: RingCentralJwtCredential;
+		next: Promise<RingCentralToken>;
+		/** The token, once the exchange answered. */
+		token?: RingCentralToken;
+	};
+	const cache = new Map<string, Entry>();
+	const resolve = async (
+		key: string,
 		credential: RingCentralJwtCredential,
-	): Promise<RingCentralToken> {
+	): Promise<RingCentralToken> => {
 		for (;;) {
-			const cached = cache.get(tenant);
+			const cached = cache.get(key);
 			if (cached && sameCredential(cached.credential, credential)) {
 				// Rejects with the shared exchange's own error when it fails.
 				const token = await cached.next;
-				if (token.expiresAt > Date.now() + REFRESH_MARGIN_MS) {
+				if (
+					cache.get(key) === cached &&
+					token.expiresAt > Date.now() + REFRESH_MARGIN_MS
+				) {
 					return token;
 				}
-				// Near expiry. Another call may have published the replacement while
-				// this one waited: join it rather than start a second exchange.
-				if (cache.get(tenant) !== cached) continue;
+				// Near expiry or forgotten. Another call may have published the
+				// replacement while this one waited: join it rather than start a
+				// second exchange.
+				if (cache.get(key) !== cached && cache.has(key)) continue;
 			}
 			// No await between the look-up above and this write, so the entry
 			// replaced here is the one just checked.
-			const entry = { credential, next: mint(credential) };
-			cache.delete(tenant);
-			cache.set(tenant, entry);
+			const entry: Entry = { credential, next: mint(credential) };
+			cache.delete(key);
+			cache.set(key, entry);
 			if (cache.size > MAX_CACHED_TENANTS) {
 				const oldest = cache.keys().next().value;
 				if (oldest !== undefined) cache.delete(oldest);
 			}
 			try {
-				return await entry.next;
+				entry.token = await entry.next;
+				return entry.token;
 			} catch (error) {
-				if (cache.get(tenant) === entry) cache.delete(tenant);
+				if (cache.get(key) === entry) cache.delete(key);
 				throw error;
 			}
 		}
 	};
+	/**
+	 * Drops the cached token RingCentral refused (a 401: the session was ended
+	 * or the token revoked before it expired), so the next call mints a new
+	 * one. A token another call already replaced is left alone.
+	 */
+	const forget = (key: string, accessToken: string): void => {
+		const cached = cache.get(key);
+		if (cached?.token?.accessToken === accessToken) cache.delete(key);
+	};
+	return Object.assign(resolve, { forget });
 }

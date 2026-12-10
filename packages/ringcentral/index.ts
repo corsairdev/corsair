@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import type {
 	BindEndpoints,
 	CorsairEndpoint,
@@ -142,32 +143,39 @@ export function ringcentral<const T extends RingCentralPluginOptions>(
 		authType: incomingOptions.authType ?? defaultAuthType,
 	};
 	const resolveToken = createRingCentralTokenResolver();
-	// Tenants whose stored `owner_id` was checked against their token's owner.
-	const ownersChecked = new Set<string>();
 	/**
-	 * Stores the JWT token's `owner_id` on the tenant's account when it is
-	 * missing or names another extension (a new JWT for another user), so
-	 * webhooks for that account route to it without a hand-set value. Once per
-	 * tenant and owner; a failed write doesn't fail the call.
+	 * The owner each account's stored `owner_id` was last confirmed to hold,
+	 * by the account's key manager. A different owner (a new JWT for another
+	 * user, or back to the first) is checked again.
+	 */
+	const confirmedOwners = new WeakMap<object, string>();
+	/**
+	 * Stores the JWT token's `owner_id` on the account when it is missing or
+	 * names another extension, so webhooks for that account route to it
+	 * without a hand-set value. Best effort: a failed read or write leaves the
+	 * owner unconfirmed, so a later call tries again, and never fails the call.
 	 */
 	const recordOwner = async (
 		ctx: RingCentralKeyBuilderContext,
-		tenant: string,
 		ownerId: string,
 	) => {
-		const checked = `${tenant}\n${ownerId}`;
-		if (ownersChecked.has(checked)) return;
-		if (ownersChecked.size >= 256) ownersChecked.clear();
-		ownersChecked.add(checked);
 		if (ctx.authType !== 'api_key' || !ctx.keys) return;
 		const keys = ctx.keys;
-		// The accessors exist for every `api_key` account; a key manager
-		// without them (a custom one) just doesn't store the owner.
-		const stored = await tryGetStoredKey(
-			async () => (await keys.get_owner_id?.()) ?? null,
-		);
-		if (stored === ownerId || !keys.set_owner_id) return;
-		await keys.set_owner_id(ownerId).catch(() => undefined);
+		if (confirmedOwners.get(keys) === ownerId) return;
+		try {
+			// The accessors exist for every `api_key` account; a key manager
+			// without them (a custom one) just doesn't store the owner.
+			const stored = await tryGetStoredKey(
+				async () => (await keys.get_owner_id?.()) ?? null,
+			);
+			if (stored !== ownerId) {
+				if (!keys.set_owner_id) return;
+				await keys.set_owner_id(ownerId);
+			}
+			confirmedOwners.set(keys, ownerId);
+		} catch {
+			// Left unconfirmed: the next call reads and writes it again.
+		}
 	};
 	return {
 		id: 'ringcentral',
@@ -245,12 +253,22 @@ export function ringcentral<const T extends RingCentralPluginOptions>(
 						tryGetStoredKey(() => ctx.keys?.get_client_secret?.()),
 					]);
 			if (jwt && clientId && clientSecret) {
-				const token = await resolveToken(tenant, {
-					jwt,
-					clientId,
-					clientSecret,
-				});
-				if (token.ownerId) await recordOwner(ctx, tenant, token.ownerId);
+				const credential = { jwt, clientId, clientSecret };
+				// One token per account: two accounts of a tenant have their own
+				// JWTs, and alternating calls must not mint again each time.
+				const cacheKey = `${tenant}\n${createHash('sha256')
+					.update(`${clientId}\n${jwt}`)
+					.digest('base64url')}`;
+				const token = await resolveToken(cacheKey, credential);
+				if (token.ownerId) await recordOwner(ctx, token.ownerId);
+				// After a 401 on a read (a session ended or a token revoked before
+				// it expired), core calls this and retries once with a new token.
+				(ctx as Record<string, unknown>)._refreshAuth = async () => {
+					resolveToken.forget(cacheKey, token.accessToken);
+					const fresh = await resolveToken(cacheKey, credential);
+					if (fresh.ownerId) await recordOwner(ctx, fresh.ownerId);
+					return fresh.accessToken;
+				};
 				return token.accessToken;
 			}
 			// No credential (or a partial one in options): AuthMissingError makes

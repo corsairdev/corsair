@@ -12627,6 +12627,10 @@ export type RingCentralOperationInputs = {
 		telephonySessionId: string;
 		/** Internal identifier of a call party */
 		partyId: string;
+		/** Internal identifier of the call session to connect to (bridged): the second call. Sent in the body as `telephonySessionId` */
+		targetTelephonySessionId: string;
+		/** Internal identifier of the call party to connect to (bridged), in the second call. Sent in the body as `partyId` */
+		targetPartyId: string;
 	};
 	'callParties.delete': {
 		/** Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) */
@@ -13454,58 +13458,58 @@ export type RingCentralOperationInputs = {
 		/** Country code value complying with the [ISO 3166-1 alpha-2](https://ru.wikipedia.org/wiki/ISO_3166-1_alpha-2) format. The default value is home country of the current extension */
 		dialingPlan?: string;
 		/** First name of a contact */
-		firstName?: string;
+		firstName?: string | null;
 		/** Last name of a contact */
-		lastName?: string;
+		lastName?: string | null;
 		/** Middle name of a contact */
-		middleName?: string;
+		middleName?: string | null;
 		/** Nick name of a contact */
-		nickName?: string;
+		nickName?: string | null;
 		/** Company name of a contact */
-		company?: string;
+		company?: string | null;
 		/** Job title of a contact */
-		jobTitle?: string;
+		jobTitle?: string | null;
 		/** Email of a contact */
-		email?: string;
+		email?: string | null;
 		/** Second email of a contact */
-		email2?: string;
+		email2?: string | null;
 		/** Third email of a contact */
-		email3?: string;
+		email3?: string | null;
 		/** Date of birth of a contact */
-		birthday?: string;
+		birthday?: string | null;
 		/** Contact home page URL */
-		webPage?: string;
+		webPage?: string | null;
 		/** Notes for a contact */
-		notes?: string;
+		notes?: string | null;
 		/** Home phone number of a contact in e.164 (with "+") format */
-		homePhone?: string;
+		homePhone?: string | null;
 		/** Second home phone number of a contact in e.164 (with "+") format */
-		homePhone2?: string;
+		homePhone2?: string | null;
 		/** Business phone of a contact in e.164 (with "+") format */
-		businessPhone?: string;
+		businessPhone?: string | null;
 		/** Second business phone of a contact in e.164 (with "+") format */
-		businessPhone2?: string;
+		businessPhone2?: string | null;
 		/** Mobile phone of a contact in e.164 (with "+") format */
-		mobilePhone?: string;
+		mobilePhone?: string | null;
 		/** Business fax number of a contact in e.164 (with "+") format */
-		businessFax?: string;
+		businessFax?: string | null;
 		/** Company number of a contact in e.164 (with "+") format */
-		companyPhone?: string;
+		companyPhone?: string | null;
 		/** Phone number of a contact assistant in e.164 (with "+") format */
-		assistantPhone?: string;
+		assistantPhone?: string | null;
 		/** Car phone number of a contact in e.164 (with "+") format */
-		carPhone?: string;
+		carPhone?: string | null;
 		/** Other phone number of a contact in e.164 (with "+") format */
-		otherPhone?: string;
+		otherPhone?: string | null;
 		/** Other fax number of a contact in e.164 (with "+") format */
-		otherFax?: string;
+		otherFax?: string | null;
 		/** Callback phone number of a contact in e.164 (with "+") format */
-		callbackPhone?: string;
-		homeAddress?: RingCentralContactAddressInfoInput;
-		businessAddress?: RingCentralContactAddressInfoInput;
-		otherAddress?: RingCentralContactAddressInfoInput;
+		callbackPhone?: string | null;
+		homeAddress?: RingCentralContactAddressInfoInput | null;
+		businessAddress?: RingCentralContactAddressInfoInput | null;
+		otherAddress?: RingCentralContactAddressInfoInput | null;
 		/** Contact ringtone. Max number of symbols is 64 */
-		ringtoneIndex?: string;
+		ringtoneIndex?: string | null;
 	};
 	'contacts.sync': {
 		/** Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) */

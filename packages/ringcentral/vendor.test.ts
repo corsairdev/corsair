@@ -7,8 +7,10 @@
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { RINGCENTRAL_JWT_GRANT, RINGCENTRAL_TOKEN_URL } from './auth';
+import { isRingCentralSecretField } from './client';
 import { createRingCentralOperation } from './endpoints';
 import { ringcentralEndpointMeta } from './endpoints/catalog';
+import { queryOf } from './endpoints/operations';
 import type { RingCentralContext } from './index';
 import { ringcentral } from './index';
 
@@ -1035,5 +1037,371 @@ describe('RingCentral errors', () => {
 		expect(error).toBeInstanceOf(ApiError);
 		expect((error as ApiError).status).toBe(503);
 		expect((error as ApiError).retryAfter).toBe(5_000);
+	});
+});
+
+describe('RingCentral tokens per account, and the owner they store', () => {
+	const STORED = {
+		api_key: JWT,
+		client_id: CLIENT_ID,
+		client_secret: CLIENT_SECRET,
+	};
+
+	it('mints a new token from the same JWT after a 401 on a read, for core to retry with', async () => {
+		respond([
+			[200, tokenAnswer(ACCESS_TOKEN)],
+			[200, tokenAnswer(OTHER_ACCESS_TOKEN)],
+		]);
+		const ctx = keysOf({ ...STORED }, 'acme');
+		const build = keyBuilderOf(ringcentral());
+		await expect(build(ctx, 'endpoint')).resolves.toBe(ACCESS_TOKEN);
+		// Core calls this after a 401 on a read (a session ended before the token expired).
+		const refresh = (ctx as unknown as { _refreshAuth: () => Promise<string> })
+			._refreshAuth;
+		await expect(refresh()).resolves.toBe(OTHER_ACCESS_TOKEN);
+		// The refused token is gone; the new one is kept.
+		await expect(build(ctx, 'endpoint')).resolves.toBe(OTHER_ACCESS_TOKEN);
+		expect(sent).toHaveLength(2);
+		expect(sent.every((call) => call.url === RINGCENTRAL_TOKEN_URL)).toBe(true);
+	});
+
+	it('keeps one token per account when two accounts of a tenant take turns', async () => {
+		respond([
+			[200, tokenAnswer(ACCESS_TOKEN)],
+			[200, tokenAnswer(OTHER_ACCESS_TOKEN)],
+		]);
+		const build = keyBuilderOf(ringcentral());
+		const first = keysOf({ ...STORED }, 'acme');
+		const second = keysOf({ ...STORED, api_key: OTHER_JWT }, 'acme');
+		await expect(build(first, 'endpoint')).resolves.toBe(ACCESS_TOKEN);
+		await expect(build(second, 'endpoint')).resolves.toBe(OTHER_ACCESS_TOKEN);
+		await expect(build(first, 'endpoint')).resolves.toBe(ACCESS_TOKEN);
+		await expect(build(second, 'endpoint')).resolves.toBe(OTHER_ACCESS_TOKEN);
+		expect(sent).toHaveLength(2);
+	});
+
+	it('stores the current owner when an account moves to another JWT and back', async () => {
+		respond([
+			[200, tokenAnswer(ACCESS_TOKEN)],
+			[200, { ...tokenAnswer(OTHER_ACCESS_TOKEN), owner_id: '400131426008' }],
+		]);
+		const stored: Stored = { ...STORED };
+		const ctx = keysOf(stored, 'acme');
+		const build = keyBuilderOf(ringcentral());
+		await build(ctx, 'endpoint');
+		expect(stored.owner_id).toBe('256440016');
+		stored.api_key = OTHER_JWT;
+		await build(ctx, 'endpoint');
+		expect(stored.owner_id).toBe('400131426008');
+		// Back to the first JWT: its token is still cached, and its owner is stored again.
+		stored.api_key = JWT;
+		await build(ctx, 'endpoint');
+		expect(stored.owner_id).toBe('256440016');
+		expect(sent).toHaveLength(2);
+	});
+
+	it('tries the owner again after a failed write, and a failed read never fails the call', async () => {
+		respond([[200, tokenAnswer()]]);
+		const stored: Stored = { ...STORED };
+		const ctx = keysOf(stored, 'acme');
+		const write = ctx.keys.set_owner_id;
+		let failures = 1;
+		ctx.keys.set_owner_id = async (value) => {
+			if (failures-- > 0) throw new Error('database is read-only');
+			await write(value);
+		};
+		const build = keyBuilderOf(ringcentral());
+		await expect(build(ctx, 'endpoint')).resolves.toBe(ACCESS_TOKEN);
+		expect(stored.owner_id).toBeUndefined();
+		await expect(build(ctx, 'endpoint')).resolves.toBe(ACCESS_TOKEN);
+		expect(stored.owner_id).toBe('256440016');
+
+		const reading = keysOf({ ...STORED }, 'globex');
+		reading.keys.get_owner_id = async () => {
+			throw new Error('connection reset');
+		};
+		await expect(build(reading, 'endpoint')).resolves.toBe(ACCESS_TOKEN);
+	});
+
+	it('leaves no part of a long JWT in the message when RingCentral quotes it back', async () => {
+		const longJwt = `${JWT}.${'x'.repeat(640)}`;
+		respond([
+			[
+				400,
+				{
+					error: 'invalid_grant',
+					error_description: `Assertion ${longJwt} is expired`,
+				},
+			],
+		]);
+		const error = (await keyBuilderOf(ringcentral())(
+			keysOf({ ...STORED, api_key: longJwt }),
+			'endpoint',
+		).catch((caught: unknown) => caught)) as Error;
+		expect(error).toBeInstanceOf(AuthMissingError);
+		expect(error.message).not.toContain(JWT.slice(0, 24));
+		expect(error.message).toBe(
+			'RingCentral token exchange 400: Assertion [REDACTED] is expired (invalid_grant)',
+		);
+	});
+});
+
+describe('RingCentral rate-limit penalties shared by a group', () => {
+	const LIST = { accountId: '~', extensionId: '~' };
+	const PAGE = { uri: 'x', records: [], paging: { page: 1 }, navigation: {} };
+	const LIMITED = { errorCode: 'CMN-301', message: 'Request rate exceeded' };
+
+	it('holds a second call in the same group until the penalty ends, and leaves other groups alone', async () => {
+		jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate'] });
+		respond([
+			[429, LIMITED, { 'retry-after': '30' }],
+			[200, { id: 1 }],
+			[200, PAGE],
+			[200, PAGE],
+		]);
+		// callLog.list is in the Heavy group; account.get in Light.
+		const first = createRingCentralOperation('callLog.list')(
+			context(ACCESS_TOKEN),
+			LIST,
+		);
+		await jest.advanceTimersByTimeAsync(10_000);
+		const second = createRingCentralOperation('callLog.list')(
+			context(ACCESS_TOKEN),
+			LIST,
+		);
+		await createRingCentralOperation('account.get')(context(ACCESS_TOKEN), {
+			accountId: '~',
+		});
+		await jest.advanceTimersByTimeAsync(19_000);
+		// The 429 and the Light call; the Heavy call waits, so it can't restart the penalty.
+		expect(sent).toHaveLength(2);
+		await jest.advanceTimersByTimeAsync(1_000);
+		await expect(first).resolves.toMatchObject({ records: [] });
+		await expect(second).resolves.toMatchObject({ records: [] });
+		expect(sent).toHaveLength(4);
+	});
+
+	it('fails without sending when the penalty is longer than the call may wait', async () => {
+		respond([[429, LIMITED, { 'retry-after': '90' }]]);
+		const first = (await createRingCentralOperation('callLog.list')(
+			context(ACCESS_TOKEN),
+			LIST,
+		).catch((caught: unknown) => caught)) as ApiError;
+		expect(first.retryAfter).toBe(90_000);
+		const second = (await createRingCentralOperation('callLog.list')(
+			context(ACCESS_TOKEN),
+			LIST,
+		).catch((caught: unknown) => caught)) as ApiError;
+		expect(sent).toHaveLength(1);
+		expect(second).toBeInstanceOf(ApiError);
+		expect(second.status).toBe(429);
+		expect(second.message).toBe(
+			'RingCentral 429: not sent; the Heavy rate-limit group is in its penalty interval for 90 more seconds (a request now would restart it)',
+		);
+		// Another token is another user: not held.
+		respond([[200, PAGE]]);
+		await createRingCentralOperation('callLog.list')(
+			context(OTHER_ACCESS_TOKEN),
+			LIST,
+		);
+		expect(sent).toHaveLength(2);
+	});
+
+	it("keeps the minute's budget when core runs the same read again after a server error", async () => {
+		jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate'] });
+		const unavailable: [number, unknown, Record<string, string>] = [
+			503,
+			{ errorCode: 'CMN-201', message: 'Service Temporary Unavailable' },
+			{ 'retry-after': '40' },
+		];
+		respond([
+			unavailable,
+			[500, { errorCode: 'CMN-201', message: 'Internal error' }],
+			unavailable,
+		]);
+		// Core retries a read with the same ctx it called the endpoint with.
+		const ctx = context(ACCESS_TOKEN);
+		const run = async () =>
+			(await createRingCentralOperation('callLog.list')(ctx, LIST).catch(
+				(caught: unknown) => caught,
+			)) as ApiError;
+		const first = run();
+		await jest.advanceTimersByTimeAsync(40_000);
+		expect((await first).status).toBe(500);
+		// 40 s are spent: another 40 s wait would pass the minute, so the 503 comes back at once.
+		const second = await run();
+		expect(second.status).toBe(503);
+		expect(sent).toHaveLength(3);
+	});
+});
+
+describe('RingCentral request shapes', () => {
+	it('bridges a call party to the second call, named in the body (warm transfer)', async () => {
+		respond([[200, { id: 'p-a0d17e6f0ed2fz18d6b28c7a2bd7cc000-2' }]]);
+		await createRingCentralOperation('callParties.bridge')(
+			context(ACCESS_TOKEN),
+			{
+				accountId: '~',
+				telephonySessionId: 's-a0d17e6f0ed2fz18d6b28c7a2bd7cc000',
+				partyId: 'p-a0d17e6f0ed2fz18d6b28c7a2bd7cc000-2',
+				targetTelephonySessionId: 's-a0d17e6f0ed2fz18d6b28c7a2bd7cc001',
+				targetPartyId: 'p-a0d17e6f0ed2fz18d6b28c7a2bd7cc001-1',
+			},
+		);
+		expect(sent[0]?.url).toBe(
+			'https://platform.ringcentral.com/restapi/v1.0/account/~/telephony/sessions/s-a0d17e6f0ed2fz18d6b28c7a2bd7cc000/parties/p-a0d17e6f0ed2fz18d6b28c7a2bd7cc000-2/bridge',
+		);
+		expect(JSON.parse(String(sent[0]?.body))).toEqual({
+			telephonySessionId: 's-a0d17e6f0ed2fz18d6b28c7a2bd7cc001',
+			partyId: 'p-a0d17e6f0ed2fz18d6b28c7a2bd7cc001-1',
+		});
+	});
+
+	it('clears a contact attribute sent as null and leaves out the ones not sent', async () => {
+		respond([[200, { id: 1053, lastName: 'Williams' }]]);
+		await createRingCentralOperation('contacts.patch')(context(ACCESS_TOKEN), {
+			accountId: '~',
+			extensionId: '~',
+			contactId: 1053,
+			firstName: null,
+			lastName: 'Williams',
+		});
+		expect(sent[0]?.method).toBe('PATCH');
+		expect(JSON.parse(String(sent[0]?.body))).toEqual({
+			firstName: null,
+			lastName: 'Williams',
+		});
+	});
+
+	it('reads a SCIM answer sent as application/scim+json', async () => {
+		const user = {
+			schemas: ['urn:ietf:params:scim:schemas:core:2.0:User'],
+			id: '62264425016',
+			userName: 'maria.lopez@acme.com',
+			active: true,
+		};
+		respond([[201, user, { 'content-type': 'application/scim+json' }]]);
+		await expect(
+			createRingCentralOperation('scimUsers.create')(context(ACCESS_TOKEN), {
+				schemas: ['urn:ietf:params:scim:schemas:core:2.0:User'],
+				userName: 'maria.lopez@acme.com',
+				name: { givenName: 'Maria', familyName: 'Lopez' },
+				emails: [{ type: 'work', value: 'maria.lopez@acme.com' }],
+			}),
+		).resolves.toMatchObject({ id: '62264425016', active: true });
+	});
+
+	it("reads a media link's query as ordinary names, repeated ones in order", () => {
+		const query = queryOf(
+			new URL(
+				'https://media.ringcentral.com/x?constructor=a&toString=b&tag=1&tag=2&tag=3',
+			),
+		);
+		expect(Object.getPrototypeOf(query)).toBeNull();
+		expect({ ...query }).toEqual({
+			constructor: 'a',
+			toString: 'b',
+			tag: ['1', '2', '3'],
+		});
+	});
+
+	it("scrubs a media link's own token from the error, though core hides it from the request", async () => {
+		respond([
+			[
+				403,
+				{
+					errorCode: 'CMN-408',
+					message: 'Token dl-private-token-91 has no access to this content',
+				},
+			],
+		]);
+		const error = (await createRingCentralOperation('media.download')(
+			context(ACCESS_TOKEN),
+			{
+				url: 'https://media.ringcentral.com/restapi/v1.0/account/~/recording/40131/content?access_token=dl-private-token-91',
+			},
+		).catch((caught: unknown) => caught)) as ApiError;
+		expect(error.message).toBe(
+			'RingCentral 403: CMN-408 Token [REDACTED] has no access to this content',
+		);
+	});
+});
+
+describe('RingCentral scrub keeps its own words (Y49, Y78, Y79)', () => {
+	it('keeps every word of the reason but the phone number, when short sent values collide with it', async () => {
+		respond([
+			[
+				400,
+				{
+					errorCode: 'CMN-101',
+					message:
+						'Parameter [to] value is invalid: +14155550123 is not a US or CA number',
+				},
+			],
+		]);
+		const error = (await createRingCentralOperation('sms.send')(
+			context(ACCESS_TOKEN),
+			{
+				accountId: '~',
+				extensionId: '~',
+				from: { phoneNumber: '+16505550100' },
+				to: [{ phoneNumber: '+14155550123' }],
+				text: 'is',
+			},
+		).catch((caught: unknown) => caught)) as ApiError;
+		expect(error.message).toBe(
+			'RingCentral 400: CMN-101 Parameter [to] value is invalid: [phone] is not a US or CA number',
+		);
+	});
+
+	it('still scrubs a short value sent as an id or in the path', async () => {
+		respond([
+			[
+				404,
+				{
+					errorCode: 'CMN-102',
+					message: 'Resource for parameter [messageId] is not found: 7',
+				},
+			],
+		]);
+		const error = (await createRingCentralOperation('messages.get')(
+			context(ACCESS_TOKEN),
+			{ accountId: '~', extensionId: '~', messageId: '7' },
+		).catch((caught: unknown) => caught)) as ApiError;
+		expect(error.message).toBe(
+			'RingCentral 404: CMN-102 Resource for parameter [messageId] is not found: [REDACTED]',
+		);
+	});
+
+	it('matches secret field names on whole segments only', () => {
+		for (const name of [
+			'apiKey',
+			'accessToken',
+			'client_secret',
+			'password',
+			'pin',
+			'phoneNumber',
+			'faxNumber',
+			'extensionNumber',
+			'verificationCode',
+			'email',
+			'to',
+			'from',
+		]) {
+			expect([name, isRingCentralSecretField(name)]).toEqual([name, true]);
+		}
+		for (const name of [
+			'keyword',
+			'perPage',
+			'page',
+			'pageNumber',
+			'countryCode',
+			'maxTokens',
+			'navigation',
+			'tokenizer',
+			'compass',
+		]) {
+			expect([name, isRingCentralSecretField(name)]).toEqual([name, false]);
+		}
 	});
 });

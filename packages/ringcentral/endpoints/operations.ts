@@ -357,15 +357,18 @@ export function ringcentralMediaLink(value: unknown): URL {
 	return link;
 }
 
-/** A link's query string as request values; a repeated name becomes a list. */
-function queryOf(link: URL): Record<string, string | string[]> {
-	const query: Record<string, string | string[]> = {};
+/**
+ * A link's query string as request values; a repeated name becomes a list,
+ * in order. The record has no prototype, so a name such as `constructor` or
+ * `toString` is an ordinary parameter.
+ */
+export function queryOf(link: URL): Record<string, string | string[]> {
+	const query: Record<string, string | string[]> = Object.create(null);
 	for (const [name, value] of link.searchParams) {
 		const seen = query[name];
-		query[name] =
-			seen === undefined
-				? value
-				: [...(Array.isArray(seen) ? seen : [seen]), value];
+		if (seen === undefined) query[name] = value;
+		else if (Array.isArray(seen)) seen.push(value);
+		else query[name] = [seen, value];
 	}
 	return query;
 }
@@ -432,6 +435,7 @@ export function createRingCentralOperation<Id extends RingCentralOperationId>(
 			...(RINGCENTRAL_MEDIA_OPERATIONS.has(id) ? { media: true } : {}),
 			retryable:
 				operation.method === 'GET' || RINGCENTRAL_RETRYABLE_POSTS.has(id),
+			...(operation.rateGroup ? { rateGroup: operation.rateGroup } : {}),
 		};
 		if (id === 'media.download') {
 			// The route takes no body, so `url` goes nowhere else.
@@ -442,23 +446,36 @@ export function createRingCentralOperation<Id extends RingCentralOperationId>(
 			// The link's path can name a recording or an export: an error names
 			// neither, and drops its id-like parts if RingCentral quotes them.
 			request.errorRoute = '/[REDACTED]';
-			request.sensitive = link.pathname
-				.split('/')
-				.map((part) => {
-					try {
-						return decodeURIComponent(part);
-					} catch {
-						return part;
-					}
-				})
-				.filter((part) => /\d/.test(part));
+			request.sensitive = [
+				...link.pathname
+					.split('/')
+					.map((part) => {
+						try {
+							return decodeURIComponent(part);
+						} catch {
+							return part;
+						}
+					})
+					.filter((part) => /\d/.test(part)),
+				// Core replaces a query value such as `access_token` on the error
+				// before the plugin reads it, so the link's own values are kept
+				// here to scrub from the error body.
+				...link.searchParams.values(),
+			];
 		}
 		// Fields the vendor sets itself never go back, even when the caller passes an object it read.
 		for (const name of operation.serverSetFields ?? []) delete valid[name];
+		// A body field whose name is also a path value's (the bridged call's
+		// `telephonySessionId`) has its own input name and is sent as `wire`.
+		const wire = new Map(
+			fields.flatMap((field) =>
+				field.in === 'body' && field.wire ? [[field.name, field.wire]] : [],
+			),
+		);
 		// `unknown` because each body field keeps its validated type.
 		const body: Record<string, unknown> = {};
 		for (const [name, value] of Object.entries(valid)) {
-			if (value !== undefined) body[name] = value;
+			if (value !== undefined) body[wire.get(name) ?? name] = value;
 		}
 		if (operation.request === 'json') {
 			request.body = body;
@@ -507,6 +524,16 @@ export function createRingCentralOperation<Id extends RingCentralOperationId>(
 				throw new Error(
 					`RingCentral ${id} answered with an HTML page, not JSON`,
 				);
+			}
+			// Core decodes `application/json` only; SCIM answers
+			// `application/scim+json`, which comes back as text. A JSON route's
+			// text is decoded here, and text that isn't JSON is an error.
+			if (typeof result === 'string') {
+				try {
+					result = JSON.parse(result);
+				} catch {
+					result = undefined;
+				}
 			}
 			if (operation.emptyOk) {
 				result = decodeMaybeEmpty(id, result);

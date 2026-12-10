@@ -174,10 +174,14 @@ describe('every operation', () => {
 			};
 			// Every body field of the example goes out as sent: the JSON body, or
 			// an upload's request.json part (files are their own parts).
+			// A field with `x-corsair-wire` goes out under that name.
 			const bodyArgs = Object.fromEntries(
-				Object.entries(args).filter(
-					([name]) => where(name) === 'body' && !isFile(name),
-				),
+				Object.entries(args)
+					.filter(([name]) => where(name) === 'body' && !isFile(name))
+					.map(([name, value]) => [
+						String(properties[name]?.['x-corsair-wire'] ?? name),
+						value,
+					]),
 			);
 			if (operation.request === 'json') {
 				expect(JSON.parse(String(calls[0]?.body ?? '{}'))).toEqual(bodyArgs);

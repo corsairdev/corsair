@@ -36,6 +36,8 @@ const OperationSchema = z
 		fileTypes: z.array(z.string()).optional(),
 		/** Body fields the vendor sets itself (readOnly): dropped before sending. */
 		serverSetFields: z.array(z.string()).optional(),
+		/** The spec's `x-throttling-group`; absent for unthrottled routes and `media.download`. */
+		rateGroup: z.enum(['Light', 'Medium', 'Heavy', 'Auth']).optional(),
 		input: OpenApiSchemaDocument,
 		output: OpenApiSchemaDocument.optional(),
 	})

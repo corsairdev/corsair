@@ -694,6 +694,12 @@ export type RingCentralInputField = {
 	header?: string;
 	/** A query list sent as one joined value (`status=Pending,Completed`). */
 	join?: string;
+	/**
+	 * The name a body field is sent as when it differs from the input's: the
+	 * bridged call's `telephonySessionId` is also the path's, so the input
+	 * takes it as `targetTelephonySessionId`.
+	 */
+	wire?: string;
 };
 
 const fieldCache = new Map<string, readonly RingCentralInputField[]>();
@@ -726,8 +732,20 @@ export function ringcentralInputFields(
 			...(typeof record['x-corsair-join'] === 'string'
 				? { join: record['x-corsair-join'] }
 				: {}),
+			...(typeof record['x-corsair-wire'] === 'string'
+				? { wire: record['x-corsair-wire'] }
+				: {}),
 		};
 	});
+	for (const field of fields) {
+		// Only a body field is renamed on the way out; anywhere else the
+		// value would go out under the input's name.
+		if (field.wire !== undefined && field.in !== 'body') {
+			throw new Error(
+				`ringcentral ${id}: input ${field.name} is sent as ${field.wire}, which only a body field can be`,
+			);
+		}
+	}
 	fieldCache.set(id, fields);
 	return fields;
 }
