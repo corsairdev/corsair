@@ -6,6 +6,7 @@ import { ApiError } from 'corsair/http';
 import {
 	SALESLOFT_API_BASE,
 	SALESLOFT_RATE_LIMIT_CONFIG,
+	salesloftRetryAfter,
 	salesloftRetryWaitMs,
 	withoutRequestData,
 } from './client';
@@ -222,8 +223,76 @@ describe('429 retries (Y14: a per-minute window)', () => {
 		expect(salesloftRetryWaitMs(limited(3_600_000), 1)).toBeUndefined();
 	});
 
+	it('stops once the waits of one call would pass a minute in all (Y64)', () => {
+		expect(salesloftRetryWaitMs(limited(20_000), 2, 40_000)).toBe(20_000);
+		expect(salesloftRetryWaitMs(limited(25_000), 3, 50_000)).toBeUndefined();
+		expect(salesloftRetryWaitMs(limited(), 3, 57_000)).toBeUndefined();
+	});
+
+	it('reads digits that are an epoch time as that time (Y72)', () => {
+		const now = Date.parse('2026-12-10T10:00:00Z');
+		// Core read `Retry-After: 1765360830` as that many seconds.
+		const epoch = Date.parse('2026-12-10T10:00:30Z');
+		expect(salesloftRetryAfter(epoch, now)).toBe(30_000);
+		expect(salesloftRetryAfter(Date.parse('2026-12-10T09:59:00Z'), now)).toBe(
+			0,
+		);
+		expect(salesloftRetryAfter(12_000, now)).toBe(12_000);
+		expect(salesloftRetryAfter(undefined, now)).toBeUndefined();
+	});
+
 	it('never retries another status', () => {
 		const notFound = failed(404, { method: 'GET', url: '/people/1' }, {});
 		expect(salesloftRetryWaitMs(notFound, 1)).toBeUndefined();
+	});
+});
+
+describe('what the rebuilt error keeps of the request', () => {
+	it("keeps a custom field's label out of the query keys, and the operators in", () => {
+		const error = withoutRequestData(
+			failed(
+				400,
+				{
+					method: 'GET',
+					url: '/accounts',
+					query: {
+						'custom_fields[Acme renewal owner]': 'Pat',
+						'updated_at[gt]': '2026-01-01T00:00:00Z',
+						'ids[]': ['1', '2'],
+						'tag_id[_not_in][]': ['123'],
+					},
+				},
+				{ error: 'Invalid filter' },
+			),
+			KEY,
+		);
+		expect(error.request.query).toEqual({
+			'custom_fields[REDACTED]': '[REDACTED]',
+			'updated_at[gt]': '[REDACTED]',
+			'ids[]': '[REDACTED]',
+			'tag_id[_not_in][]': '[REDACTED]',
+		});
+		expect(JSON.stringify(error)).not.toContain('Acme renewal owner');
+	});
+
+	it('scrubs an echoed webhook secret anywhere, however short, and keeps the reason', () => {
+		const error = withoutRequestData(
+			failed(
+				422,
+				{
+					method: 'POST',
+					url: '/webhook_subscriptions',
+					body: {
+						callback_url: 'https://api.corsair.dev/webhooks?tenantId=acme',
+						event_type: 'person_created',
+						callback_token: 'wh5',
+					},
+				},
+				{ errors: { callback_token: ['wh5_x is not a valid token'] } },
+			),
+			KEY,
+		);
+		expect(error.message).not.toContain('wh5');
+		expect(error.message).toContain('is not a valid token');
 	});
 });

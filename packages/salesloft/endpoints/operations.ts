@@ -230,7 +230,7 @@ export function createSalesloftOperation<Id extends SalesloftOperationId>(
 			if (typeof result === 'string' && /^\s*<(!doctype|html)/i.test(result)) {
 				throw new Error(`Salesloft ${id} answered with an HTML page, not JSON`);
 			}
-			if (result === undefined) {
+			if (result === undefined || result === null) {
 				throw new Error(`Salesloft ${id} answered without a valid JSON body`);
 			}
 			response = salesloftAnswer(operation.path, result);

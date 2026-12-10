@@ -2,6 +2,7 @@
 // answers under `data`, credential fields (recording links, audit report links, webhook tokens)
 // left out of plain reads and kept on the named link ops (Y44, Y54), the webhook token filled
 // from the tenant's secret, and Rails-style filters ("ids[]=1", "updated_at[gt]=...").
+import type { ApiError } from 'corsair/http';
 import { createSalesloftOperation } from './endpoints';
 import type { SalesloftContext } from './index';
 
@@ -43,6 +44,29 @@ function respond(status: number, body: unknown) {
 		return new Response(JSON.stringify(body), {
 			status,
 			headers: { 'content-type': 'application/json' },
+		});
+	});
+}
+
+// `unknown` because each reply is the JSON Salesloft would send.
+type Reply = [status: number, body: unknown, headers?: Record<string, string>];
+
+/** Answers the calls in order with these replies, the last one repeating. */
+function respondAll(...replies: Reply[]) {
+	let index = 0;
+	jest.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+		sent.push({
+			url: new URL(String(input)),
+			method: String(init?.method ?? 'GET'),
+			headers: new Headers(init?.headers),
+			body: init?.body,
+		});
+		const [status, body, headers = {}] = replies[
+			Math.min(index++, replies.length - 1)
+		] ?? [500, {}];
+		return new Response(JSON.stringify(body), {
+			status,
+			headers: { 'content-type': 'application/json', ...headers },
 		});
 	});
 }
@@ -326,5 +350,67 @@ describe('filters', () => {
 			}),
 		).rejects.toThrow();
 		expect(sent).toHaveLength(0);
+	});
+});
+
+describe('answers that are not answers', () => {
+	it('refuses a bare JSON null instead of reporting it as a record', async () => {
+		respond(200, null);
+		await expect(
+			createSalesloftOperation('accountStages.get')(context(), { id: '1' }),
+		).rejects.toThrow(
+			'Salesloft accountStages.get answered without a valid JSON body',
+		);
+	});
+});
+
+// api-basics/rate-limits: every answer carries `x-ratelimit-endpoint-cost` and
+// `x-ratelimit-remaining-minute`; the page documents no Retry-After and no reset time.
+describe('429s with the headers Salesloft sends (Y72, Y64)', () => {
+	const spent = {
+		'x-ratelimit-endpoint-cost': '1',
+		'x-ratelimit-remaining-minute': '0',
+	};
+	const page = { data: [], metadata: paging };
+	afterEach(() => {
+		jest.useRealTimers();
+	});
+
+	it('retries after 1 and then 2 seconds, and answers', async () => {
+		jest.useFakeTimers({ now: Date.parse('2026-12-10T10:00:00Z') });
+		respondAll([429, {}, spent], [429, {}, spent], [200, page]);
+		const pending = createSalesloftOperation('people.list')(context(), {});
+		await jest.advanceTimersByTimeAsync(3_000);
+		await expect(pending).resolves.toMatchObject({ data: [] });
+		expect(sent).toHaveLength(3);
+	});
+
+	it('reads an epoch Retry-After as a time, never as a wait of decades', async () => {
+		jest.useFakeTimers({ now: Date.parse('2026-12-10T10:00:00Z') });
+		const at = String(Date.parse('2026-12-10T10:00:20Z') / 1000);
+		respondAll([429, {}, { ...spent, 'retry-after': at }], [200, page]);
+		const pending = createSalesloftOperation('people.list')(context(), {});
+		await jest.advanceTimersByTimeAsync(19_000);
+		expect(sent).toHaveLength(1);
+		await jest.advanceTimersByTimeAsync(1_000);
+		await expect(pending).resolves.toMatchObject({ data: [] });
+		expect(sent).toHaveLength(2);
+	});
+
+	it('hands back the 429 once the waits of one call would pass a minute in all', async () => {
+		jest.useFakeTimers({ now: Date.parse('2026-12-10T10:00:00Z') });
+		const wait = { ...spent, 'retry-after': '25' };
+		respondAll([429, {}, wait], [429, {}, wait], [429, {}, wait], [200, page]);
+		const pending = createSalesloftOperation('people.list')(
+			context(),
+			{},
+		).catch((caught: unknown) => caught);
+		await jest.advanceTimersByTimeAsync(60_000);
+		const error = (await pending) as ApiError;
+		// 25 + 25 seconds waited; a third 25 would make 75.
+		expect(sent).toHaveLength(3);
+		expect(error.status).toBe(429);
+		expect(error.retryAfter).toBe(25_000);
+		expect(error.rateLimitRemaining).toBe(0);
 	});
 });

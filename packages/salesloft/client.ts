@@ -136,11 +136,12 @@ function configFor(base: string, key: string) {
 /**
  * Salesloft charges each team "600 cost per minute" (api-basics/rate-limits): each route costs
  * 1, a page number above 100 costs 3 to 30, and every answer carries the cost and what is left
- * (`x-ratelimit-endpoint-cost`, `x-ratelimit-remaining-minute`). Core sleeps any `Retry-After` in
- * full, however long, so it sends each request once (`maxRetries: 0`) and `makeSalesloftRequest`
- * retries a 429 itself: up to three times, after `Retry-After` (seconds) or 1, 2 and 4 seconds,
- * and never when the wait would pass a minute (the window the limit counts). That 429 reaches the
- * caller at once with its `retryAfter`.
+ * (`x-ratelimit-endpoint-cost`, `x-ratelimit-remaining-minute`). The rate-limit page documents no
+ * `Retry-After` and no reset time. Core sleeps any `Retry-After` in full, however long, so it
+ * sends each request once (`maxRetries: 0`) and `makeSalesloftRequest` retries a 429 itself: up
+ * to three times, after 1, 2 and 4 seconds (or a `Retry-After`, see `salesloftRetryAfter`), and
+ * never once the waits of one call would pass a minute in total (the window the limit counts).
+ * That 429 reaches the caller at once with its `retryAfter`.
  */
 export const SALESLOFT_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	enabled: true,
@@ -161,15 +162,36 @@ export const SALESLOFT_MAX_RETRY_WAIT_MS = 60_000;
 
 /**
  * The wait before retrying a failed call, or undefined when it must not be
- * retried: not a 429, out of retries, a wait past a minute (the limit's window).
+ * retried: not a 429, out of retries, or waits that would pass a minute in all
+ * (the limit's window).
  */
 export function salesloftRetryWaitMs(
 	error: ApiError,
 	attempt: number,
+	waited = 0,
 ): number | undefined {
 	if (error.status !== 429 || attempt > SALESLOFT_MAX_RETRIES) return undefined;
-	const wait = error.retryAfter ?? 1000 * 2 ** (attempt - 1);
-	return wait > SALESLOFT_MAX_RETRY_WAIT_MS ? undefined : wait;
+	const wait =
+		salesloftRetryAfter(error.retryAfter) ?? 1000 * 2 ** (attempt - 1);
+	// The minute bounds every wait of the call together, not each one (BATCH-Y Y64).
+	return waited + wait > SALESLOFT_MAX_RETRY_WAIT_MS ? undefined : wait;
+}
+
+/** Seconds since 1970 for 2001-09-09: a larger "seconds" value is a time, not a wait. */
+const EPOCH_SECONDS_FLOOR = 1_000_000_000;
+
+/**
+ * The wait a 429's `Retry-After` asks for. Salesloft documents none; core reads digits as
+ * seconds and a date as an HTTP date. Digits that are really an epoch time (a reset time, as
+ * some APIs send) are read as that time, so a wait never comes out decades long.
+ */
+export function salesloftRetryAfter(
+	retryAfter: number | undefined,
+	now: number = Date.now(),
+): number | undefined {
+	if (retryAfter === undefined) return undefined;
+	if (retryAfter < EPOCH_SECONDS_FLOOR * 1000) return retryAfter;
+	return Math.max(0, retryAfter - now);
 }
 
 function mediaTypeFor(options: SalesloftRequest): string | undefined {
@@ -202,6 +224,7 @@ export async function makeSalesloftRequest(
 		mediaType: mediaTypeFor(options),
 		...(options.responseType ? { responseType: options.responseType } : {}),
 	};
+	let waited = 0;
 	for (let attempt = 1; ; attempt++) {
 		try {
 			return await request<unknown>(config, requestOptions, {
@@ -210,9 +233,10 @@ export async function makeSalesloftRequest(
 		} catch (error) {
 			const wait =
 				error instanceof ApiError
-					? salesloftRetryWaitMs(error, attempt)
+					? salesloftRetryWaitMs(error, attempt, waited)
 					: undefined;
 			if (wait !== undefined) {
+				waited += wait;
 				await new Promise((done) => setTimeout(done, wait));
 				continue;
 			}
@@ -245,10 +269,14 @@ export function withoutRequestData(
 	base: string = SALESLOFT_API_BASE,
 	plain: ReadonlySet<string> = new Set(),
 ): ApiError {
+	const credentials = credentialStrings(error.request);
 	const sent = [
 		...(key ? [{ text: key, wholeWord: false }] : []),
+		// A credential (a webhook secret the plugin sent) is matched anywhere, like the key,
+		// whatever its length and even when it is also a schema name.
+		...[...credentials].map((text) => ({ text, wholeWord: false })),
 		...sentStrings(error.request).filter(
-			({ text }) => !isPlainValue(text, plain),
+			({ text }) => !credentials.has(text) && !isPlainValue(text, plain),
 		),
 	].sort((a, b) => b.text.length - a.text.length);
 	const body = scrubSent(withoutEchoedValues(error.body), sent);
@@ -264,7 +292,7 @@ export function withoutRequestData(
 			formData: undefined,
 			headers: undefined,
 			path: redactedValues(error.request.path),
-			query: redactedValues(error.request.query),
+			query: redactedQuery(error.request.query),
 		},
 		{
 			url: routeUrl(error.url, error.request.url, base),
@@ -275,7 +303,7 @@ export function withoutRequestData(
 		},
 		message,
 		{
-			retryAfter: error.retryAfter,
+			retryAfter: salesloftRetryAfter(error.retryAfter),
 			rateLimitReset: error.rateLimitReset,
 			rateLimitRemaining: error.rateLimitRemaining,
 			rateLimitLimit: error.rateLimitLimit,
@@ -591,6 +619,37 @@ function redactedValues(
 	return Object.fromEntries(Object.keys(values).map((key) => [key, REDACTED]));
 }
 
+/** Bracketed query-key parts that are Salesloft's own operators, never the caller's data. */
+const QUERY_KEY_OPERATORS: ReadonlySet<string> = new Set([
+	'',
+	'gt',
+	'gte',
+	'lt',
+	'lte',
+	'_starts_with',
+	'_not_in',
+]);
+
+/**
+ * The query with every value redacted, and every bracketed key part that is not an operator
+ * too: `custom_fields[Lead Source]` names a customer's own field, so the error keeps
+ * `custom_fields[REDACTED]`; `updated_at[gt]` and `ids[]` stay as they are.
+ */
+function redactedQuery(
+	// `unknown` because query values are validated scalars or lists.
+	values: Record<string, unknown> | undefined,
+): Record<string, string> | undefined {
+	if (values === undefined) return undefined;
+	return Object.fromEntries(
+		Object.keys(values).map((key) => [
+			key.replace(/\[([^\]]*)\]/g, (part, inner: string) =>
+				QUERY_KEY_OPERATORS.has(inner) ? part : REDACTED,
+			),
+			REDACTED,
+		]),
+	);
+}
+
 /**
  * The route the call took, without the caller's values:
  * `<base>/account_stages/4821?page_size=5` → `<base>/account_stages/{id}?[REDACTED]`.
@@ -756,4 +815,37 @@ function isPlainValue(text: string, plain: ReadonlySet<string>): boolean {
 	return text
 		.split(',')
 		.every((part) => plain.has(part.trim().replace(/^[-+]/, '')));
+}
+
+/** Keys whose values are credentials (a password, a webhook secret, an API key). */
+// `upsert_key` and `idempotency_key` name a field or a request, not a secret.
+const CREDENTIAL_KEY =
+	/pass|secret|token|credential|api_?key|(?<!upsert_|idempotency_|sort_)key$|otp/i;
+
+/**
+ * Strings this call sent under a credential key. They are scrubbed from an
+ * error even when the same text is also a schema name or allowed value.
+ */
+function credentialStrings(request: ApiError['request']): Set<string> {
+	const found = new Set<string>();
+	// `unknown` because the sent values are any validated JSON.
+	const visit = (value: unknown, depth: number, credential: boolean) => {
+		if (depth > 64 || value === undefined || value === null) return;
+		if (typeof value === 'string') {
+			if (credential) found.add(value);
+			return;
+		}
+		if (Array.isArray(value)) {
+			for (const item of value) visit(item, depth + 1, credential);
+			return;
+		}
+		if (typeof value === 'object') {
+			for (const [key, inner] of Object.entries(value)) {
+				visit(inner, depth + 1, credential || CREDENTIAL_KEY.test(key));
+			}
+		}
+	};
+	visit(request.body, 0, false);
+	visit(request.query, 0, false);
+	return found;
 }

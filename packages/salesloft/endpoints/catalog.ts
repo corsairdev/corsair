@@ -661,9 +661,9 @@ export const salesloftEndpointMeta = {
 			'Fetches multiple account tier records. The records can be filtered, paged, and sorted according to the respective parameters.',
 	},
 	'accounts.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Creates an account. "domain" must be unique on the current team.',
+			'Creates an account. "domain" must be unique on the current team. Can lift an opt-out: `do_not_contact: false` lets reps contact the account\'s people and add them to cadences again.',
 	},
 	'accounts.delete': {
 		riskLevel: 'destructive',
@@ -686,14 +686,14 @@ export const salesloftEndpointMeta = {
 			"Fetches distinct account types for the team to be used in filter selections. Returns an array of unique account type values that exist in the team's companies. This endpoint respects user permissions and only returns account types from companies the authenticated user has read access to. System requests are not supported. Pagination is not supported; all account types are returned in a single response.",
 	},
 	'accounts.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Updates an account. "domain" must be unique on the current team.',
+			'Updates an account. "domain" must be unique on the current team. Sending `tags` replaces all of the account\'s tags: send the full list. Can lift an opt-out: `do_not_contact: false` lets reps contact the account\'s people and add them to cadences again.',
 	},
 	'accounts.upsert': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Upserts an account record. The upsert_key dictates how the upsert will be performed. The create and update behavior is exactly the same as the individual create and update endpoints.',
+			"Upserts an account record. The upsert_key dictates how the upsert will be performed. The create and update behavior is exactly the same as the individual create and update endpoints. Sending `tags` replaces all of the account's tags: send the full list. Can lift an opt-out: `do_not_contact: false` lets reps contact the account's people and add them to cadences again.",
 	},
 	'actions.get': {
 		riskLevel: 'read',
@@ -716,8 +716,9 @@ export const salesloftEndpointMeta = {
 			"Fetches all of the customer's past activities for your application. Returns all the Activities that are found on the Salesloft Activity Feed.",
 	},
 	'auditReports.create': {
-		riskLevel: 'write',
-		description: 'Creates a request for a new audit report.',
+		riskLevel: 'destructive',
+		description:
+			'Creates a request for a new audit report. With `email_notification: true` Salesloft emails the user when the report is ready.',
 	},
 	'auditReports.get': {
 		riskLevel: 'destructive',
@@ -770,7 +771,7 @@ export const salesloftEndpointMeta = {
 			"Updates a bulk job's name and / or marks a bulk job as 'ready_to_execute'. May only be updated if the bulk job is still in an \"open\" state. For additional information on creating bulk jobs, the types of supported bulk jobs, and examples of the bulk job flow, visit the bulk job details page (https://developers.salesloft.com/docs/platform/bulk-jobs). Marking the job ready_to_execute runs every uploaded record (upserts that overwrite people and accounts).",
 	},
 	'cadenceCollections.emailExport': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Puts in a request to generate a cadence collection export download. The request will be processed asynchronously and the download will be sent to the user via email. The cadence collections that will be included in the export are determined by the filters provided in the request. Salesloft builds the export in the background and emails it to the user.',
 	},
@@ -829,7 +830,7 @@ export const salesloftEndpointMeta = {
 			'Archives up to 100 cadences in the background. Cadences that are not visible to the current user are ignored. When `all` is true, cadences owned by inactive users are also ignored. The response lists the IDs of the cadences that were submitted for archiving. Visible cadences that cannot be archived in their current state, such as drafts when cadence approval is disabled, are not submitted and are listed in `skipped_cadence_ids`. When `remove_all_people` is true, all people are removed from the cadences as part of the archival. Removing people from team cadences requires the "Run team cadences" permission. Archives up to 100 cadences; with remove_all_people their people leave them.',
 	},
 	'cadences.emailExport': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Puts in a request to generate a cadence export download. The request will be processed asynchronously and the download will be sent to the user via email. The cadences that will be included in the export are determined by the filters provided in the request as well as the cadences visible to the user that requests the export. Salesloft builds the export in the background and emails it to the user.',
 	},
@@ -1144,9 +1145,9 @@ export const salesloftEndpointMeta = {
 			'Returns the Salesloft records mapped to the given external ids, resolving each external id to its Salesloft record (guides/mapping-external-identifiers, Public API Proxy).',
 	},
 	'externalIds.upsert': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			"Creates or updates a person, account or opportunity by its external id: when a mapping for the external id exists Salesloft runs the record's update with this body, otherwise it maps the external id and runs the record's create. Users are not supported. Opportunities are created this way only (guides/import-opportunities); an opportunity needs `account_id`.",
+			"Creates or updates a person, account or opportunity by its external id: when a mapping for the external id exists Salesloft runs the record's update with this body, otherwise it maps the external id and runs the record's create. Users are not supported. Opportunities are created this way only (guides/import-opportunities); an opportunity needs `account_id`. Runs the record's create or update with the body as sent, so `do_not_contact: false` can lift an opt-out.",
 	},
 	'externalMappings.create': {
 		riskLevel: 'write',
@@ -1213,9 +1214,9 @@ export const salesloftEndpointMeta = {
 			'Updates an import, by ID only. Admin users can access imports for the entire team, but non-admin users can only access their own imports.',
 	},
 	'liveFeedItems.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Creates a live feed item that can be sent to users. May only be used by whitelisted Frontend Integrations with notifications:write, people:read, and accounts:read scopes. Reference the Salesloft App Directory and Frontend Integrations sections for additional details. Only Frontend Integrations Salesloft has allowed may call it.',
+			'Creates a live feed item that can be sent to users. May only be used by whitelisted Frontend Integrations with notifications:write, people:read, and accounts:read scopes. Reference the Salesloft App Directory and Frontend Integrations sections for additional details. Only Frontend Integrations Salesloft has allowed may call it. Salesloft puts the subject\'s name before `message`, so the message starts with the verb ("opened the pricing page."). Posts the message to the user\'s Live Feed.',
 	},
 	'me.get': {
 		riskLevel: 'read',
@@ -1339,9 +1340,9 @@ export const salesloftEndpointMeta = {
 			'Updates the status of an email sent by an External Email Client. Does not affect lofted emails.',
 	},
 	'people.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Creates a person. Either email_address or phone/last_name must be provided as a unique lookup on the team.',
+			'Creates a person. Either email_address or phone/last_name must be provided as a unique lookup on the team. Can lift an opt-out: `do_not_contact: false` lets reps call, email and add the person to cadences again, and `contact_restrictions` replaces the channels blocked for them (`eu_resident` sets the GDPR flag).',
 	},
 	'people.createTrackingParameter': {
 		riskLevel: 'write',
@@ -1364,14 +1365,14 @@ export const salesloftEndpointMeta = {
 			'Fetches multiple person records. The records can be filtered, paged, and sorted according to the respective parameters. Filters that take a list also take `{_starts_with}` (at least 3 characters) or `{_not_in: [...]}` where the description says so.',
 	},
 	'people.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Updates a person: email addresses, name, phones, title, location, owner, account, stage, tags and custom fields.',
+			"Updates a person: email addresses, name, phones, title, location, owner, account, stage, tags and custom fields. Sending `tags` replaces all of the person's tags: send the full list. Can lift an opt-out: `do_not_contact: false` lets reps call, email and add the person to cadences again, and `contact_restrictions` replaces the channels blocked for them (`eu_resident` sets the GDPR flag).",
 	},
 	'people.upsert': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Upserts a person record. The upsert_key dictates how the upsert will be performed. The create and update behavior is exactly the same as the individual create and update endpoints.',
+			"Upserts a person record. The upsert_key dictates how the upsert will be performed. The create and update behavior is exactly the same as the individual create and update endpoints. Sending `tags` replaces all of the person's tags: send the full list. Can lift an opt-out: `do_not_contact: false` lets reps call, email and add the person to cadences again, and `contact_restrictions` replaces the channels blocked for them (`eu_resident` sets the GDPR flag).",
 	},
 	'personStages.create': {
 		riskLevel: 'write',
