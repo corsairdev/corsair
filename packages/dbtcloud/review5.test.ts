@@ -737,3 +737,26 @@ describe('a write that landed (Y90, Y110)', () => {
 		);
 	});
 });
+
+// Review 7: list filters go out as one JSON array literal (`pk__in=[1,2,3]`).
+describe('list filters (review 7)', () => {
+	it('sends each __in and __range list as one JSON array', async () => {
+		const fetch = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(answer(200, ok([])));
+		await createDbtcloudOperation('runs.list')(ctx(), {
+			account_id: ACCOUNT,
+			pk__in: [41250733, 41250734],
+			status__in: [10, 20],
+			created_at__range: ['2026-12-01T00:00:00Z', '2026-12-08T00:00:00Z'],
+			limit: 10,
+		});
+		const sent = new URL(urlOf(fetch.mock.calls[0])).searchParams;
+		expect(sent.getAll('pk__in')).toEqual(['[41250733,41250734]']);
+		expect(sent.getAll('status__in')).toEqual(['[10,20]']);
+		expect(sent.getAll('created_at__range')).toEqual([
+			'["2026-12-01T00:00:00Z","2026-12-08T00:00:00Z"]',
+		]);
+		expect(sent.get('limit')).toBe('10');
+	});
+});

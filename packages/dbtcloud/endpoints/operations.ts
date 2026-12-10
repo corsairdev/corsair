@@ -289,7 +289,12 @@ export function createDbtcloudOperation<Id extends DbtcloudOperationId>(
 					pathParameters[field.wire] = String(value);
 					break;
 				case 'query':
-					query[field.wire] = queryValue(value, field.join);
+					// dbt reads a list filter (`pk__in`, `created_at__range`) only as one
+					// JSON array literal (`pk__in=[1,2,3]`), never as repeated keys.
+					query[field.wire] =
+						Array.isArray(value) && /__(?:in|range)$/.test(field.wire)
+							? JSON.stringify(value)
+							: queryValue(value, field.join);
 					break;
 			}
 		}
