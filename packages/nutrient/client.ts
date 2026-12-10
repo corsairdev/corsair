@@ -297,6 +297,7 @@ export async function withCappedRateLimitWaits<T>(
 	send: () => Promise<T>,
 	rateLimit: RateLimitConfig,
 ): Promise<T> {
+	let remainingWait = MAX_RATE_LIMIT_WAIT_MS;
 	for (let attempt = 0; ; attempt++) {
 		try {
 			return await send();
@@ -315,7 +316,8 @@ export async function withCappedRateLimitWaits<T>(
 			const wait =
 				error.retryAfter ??
 				rateLimit.initialRetryDelay * rateLimit.backoffMultiplier ** attempt;
-			if (wait > MAX_RATE_LIMIT_WAIT_MS) throw error;
+			if (wait > remainingWait) throw error;
+			remainingWait -= wait;
 			await new Promise((resolve) => setTimeout(resolve, wait));
 		}
 	}
@@ -373,7 +375,13 @@ function withoutEmailAddresses(text: string): string {
 			start < at
 				? CONTACT_EMAIL_DOMAIN.exec(text.slice(at + 1, at + 256))
 				: null;
-		if (domain) {
+		if (
+			domain &&
+			!(
+				domain[0].toLowerCase() === 'nutrient.io' &&
+				/^(support|help|contact)$/i.test(text.slice(start, at))
+			)
+		) {
 			out += `${text.slice(done, start)}${REDACTED}`;
 			done = at + 1 + domain[0].length;
 			at = text.indexOf('@', done);
@@ -596,6 +604,8 @@ function isDiagnosticControl(field: string, schema: WireSchema[]): boolean {
 		[
 			'model',
 			'models',
+			'model_id',
+			'modelId',
 			'field',
 			'field_name',
 			'operator',
