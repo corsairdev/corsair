@@ -12,9 +12,9 @@ Part of the [Procore API reference](/plugins/procore/api), which lists every ope
 
 `projectCurrencyConfigurations.confirm`
 
-Confirm Project Currency Configuration. Confirms the project's currency, locking it against further change. The endpoint confirms the currency already saved on the project, or, when the project has no currency configuration yet, creates one from the company base currency and confirms it in the same transaction. The request must name that currency in `currency_iso_code`; if the project or company currency has changed since the caller read it, nothing is confirmed and the response is 409 with `error.code` `CONFLICT`. Confirming an already-confirmed project with its currency succeeds without recording a further change.
+Confirm Project Currency Configuration. Confirms the project's currency, locking it against further change. The endpoint confirms the currency already saved on the project, or, when the project has no currency configuration yet, creates one from the company base currency and confirms it in the same transaction. The request must name that currency in `currency_iso_code`; if the project or company currency has changed since the caller read it, nothing is confirmed and the response is 409 with `error.code` `CONFLICT`. Confirming an already-confirmed project with its currency succeeds without recording a further change. Needs approval: it locks the project's currency settings against further change.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.procore.api.projectCurrencyConfigurations.confirm({ company_id: '8', project_id: '6778', currency_iso_code: 'USD' });
@@ -41,14 +41,14 @@ await corsair.procore.api.projectCurrencyConfigurations.confirm({ company_id: '8
 
 ```text
 {
-  company_id?: string | null,
-  project_id?: string | null,
-  currency_iso_code?: string | null,
+  company_id?: string | number | null,
+  project_id?: string | number | null,
+  currency_iso_code?: string | number | null,
   currency_status?: string | null | null,
-  confirmed_at?: string | null | null,
-  confirmed_by?: string | null | null,
+  confirmed_at?: string | number | null | null,
+  confirmed_by?: string | number | null | null,
   currency_display?: string | null,
-  company_currency_exchange_rate_override?: string | null | null,
+  company_currency_exchange_rate_override?: string | number | null | null,
   multicurrency_enabled?: boolean | null
 } | null
 ```
@@ -63,9 +63,9 @@ await corsair.procore.api.projectCurrencyConfigurations.confirm({ company_id: '8
 
 `projectCurrencyConfigurations.create`
 
-Create Project Currency Configuration. Creates a project currency configuration. Requires the parent company to have multicurrency enabled, otherwise the API returns 400. The project currency may differ from the company base currency. Returns 400 if a configuration already exists for the project.
+Create Project Currency Configuration. Creates a project currency configuration. Requires the parent company to have multicurrency enabled, otherwise the API returns 400. The project currency may differ from the company base currency. Returns 400 if a configuration already exists for the project. Needs approval: it changes the currency settings or exchange rates every later financial record uses (`is_active` retires one).
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.procore.api.projectCurrencyConfigurations.create({ company_id: 8, project_id: 6778, currency_iso_code: 'USD' });
@@ -88,17 +88,17 @@ await corsair.procore.api.projectCurrencyConfigurations.create({ company_id: 8, 
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `company_id` | `number \| null` | No | — |
-| `project_id` | `number \| null` | No | — |
-| `currency_iso_code` | `string \| null` | No | — |
+| `company_id` | `number \| string \| null` | No | — |
+| `project_id` | `number \| string \| null` | No | — |
+| `currency_iso_code` | `string \| number \| null` | No | — |
 | `currency_display` | `string \| null` | No | — |
-| `company_currency_exchange_rate_override` | `string \| null \| null` | No | — |
+| `company_currency_exchange_rate_override` | `string \| number \| null \| null` | No | — |
 | `multicurrency_enabled` | `boolean \| null` | No | — |
 | `eligible_for_financial_objs_multicurrency` | `boolean \| null \| null` | No | — |
 | `multicurrency_phase_two_flag_enabled` | `boolean \| null` | No | — |
 | `currency_status` | `string \| null` | No | — |
-| `confirmed_at` | `string \| null \| null` | No | — |
-| `confirmed_by` | `number \| null \| null` | No | — |
+| `confirmed_at` | `string \| number \| null \| null` | No | — |
+| `confirmed_by` | `number \| string \| null \| null` | No | — |
 
 
 
@@ -129,18 +129,18 @@ await corsair.procore.api.projectCurrencyConfigurations.list({ company_id: 8, pr
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `company_id` | `number \| null` | No | — |
-| `project_id` | `number \| null` | No | — |
-| `currency_iso_code` | `string \| null \| null` | No | — |
+| `company_id` | `number \| string \| null` | No | — |
+| `project_id` | `number \| string \| null` | No | — |
+| `currency_iso_code` | `string \| number \| null \| null` | No | — |
 | `currency_display` | `string \| null \| null` | No | — |
-| `company_currency_exchange_rate_override` | `string \| null \| null` | No | — |
+| `company_currency_exchange_rate_override` | `string \| number \| null \| null` | No | — |
 | `currency_iso_code_eligible_for_update` | `boolean \| null` | No | — |
 | `multicurrency_enabled` | `boolean \| null` | No | — |
 | `eligible_for_financial_objs_multicurrency` | `boolean \| null \| null` | No | — |
 | `multicurrency_phase_two_flag_enabled` | `boolean \| null` | No | — |
 | `currency_status` | `string \| null` | No | — |
-| `confirmed_at` | `string \| null \| null` | No | — |
-| `confirmed_by` | `number \| null \| null` | No | — |
+| `confirmed_at` | `string \| number \| null \| null` | No | — |
+| `confirmed_by` | `number \| string \| null \| null` | No | — |
 
 
 
@@ -150,9 +150,9 @@ await corsair.procore.api.projectCurrencyConfigurations.list({ company_id: 8, pr
 
 `projectCurrencyConfigurations.update`
 
-Update Project Currency Configuration. Updates the project's currency configuration. Send only the fields you want to change; omitted fields are left unchanged. Once the project currency is confirmed (`currency_status` is `confirmed`), `currency_iso_code` can no longer be changed: sending a different value returns 400. Sending the current value, and updating the other settings (display, exchange rate override, multicurrency), still succeeds.
+Update Project Currency Configuration. Updates the project's currency configuration. Send only the fields you want to change; omitted fields are left unchanged. Once the project currency is confirmed (`currency_status` is `confirmed`), `currency_iso_code` can no longer be changed: sending a different value returns 400. Sending the current value, and updating the other settings (display, exchange rate override, multicurrency), still succeeds. Needs approval: it changes the currency settings or exchange rates every later financial record uses (`is_active` retires one).
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.procore.api.projectCurrencyConfigurations.update({ company_id: 8, project_id: 6778, currency_iso_code: 'USD' });
@@ -175,17 +175,17 @@ await corsair.procore.api.projectCurrencyConfigurations.update({ company_id: 8, 
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `company_id` | `number \| null` | No | — |
-| `project_id` | `number \| null` | No | — |
-| `currency_iso_code` | `string \| null` | No | — |
+| `company_id` | `number \| string \| null` | No | — |
+| `project_id` | `number \| string \| null` | No | — |
+| `currency_iso_code` | `string \| number \| null` | No | — |
 | `currency_display` | `string \| null` | No | — |
-| `company_currency_exchange_rate_override` | `string \| null \| null` | No | — |
+| `company_currency_exchange_rate_override` | `string \| number \| null \| null` | No | — |
 | `multicurrency_enabled` | `boolean \| null` | No | — |
 | `eligible_for_financial_objs_multicurrency` | `boolean \| null \| null` | No | — |
 | `multicurrency_phase_two_flag_enabled` | `boolean \| null` | No | — |
 | `currency_status` | `string \| null` | No | — |
-| `confirmed_at` | `string \| null \| null` | No | — |
-| `confirmed_by` | `number \| null \| null` | No | — |
+| `confirmed_at` | `string \| number \| null \| null` | No | — |
+| `confirmed_by` | `number \| string \| null \| null` | No | — |
 
 
 

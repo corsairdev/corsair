@@ -25,7 +25,7 @@ export const ProcoreFileDownloadInputSchema = z
 			.string()
 			.url()
 			.describe(
-				'A file link from a Procore answer (for example `file_versions[].url`, an attachment `url`, a photo `url`) on a procore.com host.',
+				'A file link from a Procore answer (for example `file_versions[].url`, an attachment `url`, a photo `url`): an https link on any public host.',
 			),
 	})
 	.strict();
@@ -35,7 +35,15 @@ export type ProcoreFileDownloadInput = z.infer<
 >;
 
 export const PROCORE_FILE_DOWNLOAD_DESCRIPTION =
-	"Downloads a Procore file link with the account's Procore token and returns the file. Takes a `url` from a Procore answer on a procore.com host (file versions, attachments, photos, drawings). Procore redirects to its storage provider; the token is sent to Procore hosts only. Files over 25 MiB fail with that reason.";
+	"Downloads a Procore file link with the account's Procore token and returns the file. Takes a `url` from a Procore answer (file versions, attachments, photos, drawings) on any public https host. Procore redirects to its storage provider; the token is sent to Procore hosts only. Files over 25 MiB fail with that reason.";
+
+/** Not an IP literal, localhost or an internal name: the link must be a public host. */
+export function isPublicHost(hostname: string): boolean {
+	const host = hostname.toLowerCase().replace(/^\[|\]$/g, '');
+	if (!host.includes('.') || host.includes(':')) return false;
+	if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host)) return false;
+	return !/(^|\.)(localhost|local|internal|localdomain|home|lan)$/.test(host);
+}
 
 function fail(reason: string): never {
 	throw new Error(`Procore files.download: ${reason}`);
@@ -101,8 +109,11 @@ export const downloadProcoreFile: CorsairEndpoint<
 	}
 	if (!ctx.key) throw new AuthMissingError('procore', 'oauth_2');
 	let url = new URL(parsed.data.url);
-	if (url.protocol !== 'https:' || !PROCORE_FILE_HOST.test(url.hostname)) {
-		fail('the url must be an https link on a procore.com host');
+	// Procore: "developers should not assume any particular hostnames for
+	// download links", so any public https host is followed; the token goes to
+	// procore.com hosts only.
+	if (url.protocol !== 'https:' || !isPublicHost(url.hostname)) {
+		fail('the url must be an https link on a public host');
 	}
 	for (let hop = 0; ; hop++) {
 		const procoreHost = PROCORE_FILE_HOST.test(url.hostname);
@@ -125,7 +136,9 @@ export const downloadProcoreFile: CorsairEndpoint<
 			if (!location) fail(`a ${response.status} redirect without a Location`);
 			if (hop >= MAX_REDIRECTS) fail('too many redirects');
 			url = new URL(location, url);
-			if (url.protocol !== 'https:') fail('a redirect to a non-https link');
+			if (url.protocol !== 'https:' || !isPublicHost(url.hostname)) {
+				fail('a redirect to a non-https or non-public link');
+			}
 			continue;
 		}
 		if (!response.ok) {

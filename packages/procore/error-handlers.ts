@@ -87,12 +87,20 @@ export const errorHandlers = {
 			const code = status(error);
 			return code !== undefined && code >= 500;
 		},
-		// Only reads are retried: a write may already have happened, and
-		// Procore documents no idempotency keys.
-		handler: async (error: Error) =>
-			isRead(error)
+		// A 503 with Retry-After means Procore couldn't take the request now
+		// ("while your request is valid, the service is currently unable to
+		// process it"): any method retries once after that wait (a minute at
+		// most, Y14). Other 5xx are retried for reads only: a write may already
+		// have happened, and Procore documents no idempotency keys.
+		handler: async (error: Error) => {
+			const wait = error instanceof ApiError ? error.retryAfter : undefined;
+			if (status(error) === 503 && wait !== undefined && wait <= 60_000) {
+				return { maxRetries: 1, headersRetryAfterMs: wait };
+			}
+			return isRead(error)
 				? { maxRetries: 2, retryStrategy: 'exponential_backoff' as const }
-				: { maxRetries: 0 },
+				: { maxRetries: 0 };
+		},
 	},
 	DEFAULT: {
 		match: () => true,

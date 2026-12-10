@@ -4180,6 +4180,7 @@ export const procoreEndpointsNested = {
 	},
 	workflowBulkReplaceRequests: {
 		create: op('workflowBulkReplaceRequests.create'),
+		downloadErrorsCsv: op('workflowBulkReplaceRequests.downloadErrorsCsv'),
 		get: op('workflowBulkReplaceRequests.get'),
 		list: op('workflowBulkReplaceRequests.list'),
 		stopTemporary: op('workflowBulkReplaceRequests.stopTemporary'),
@@ -7140,6 +7141,7 @@ export const procoreEndpointSchemas = {
 	'workOrderContracts.sync': procoreSchemaEntry('workOrderContracts.sync'),
 	'workOrderContracts.update': procoreSchemaEntry('workOrderContracts.update'),
 	'workflowBulkReplaceRequests.create': procoreSchemaEntry('workflowBulkReplaceRequests.create'),
+	'workflowBulkReplaceRequests.downloadErrorsCsv': procoreSchemaEntry('workflowBulkReplaceRequests.downloadErrorsCsv'),
 	'workflowBulkReplaceRequests.get': procoreSchemaEntry('workflowBulkReplaceRequests.get'),
 	'workflowBulkReplaceRequests.list': procoreSchemaEntry('workflowBulkReplaceRequests.list'),
 	'workflowBulkReplaceRequests.stopTemporary': procoreSchemaEntry('workflowBulkReplaceRequests.stopTemporary'),
@@ -8827,8 +8829,8 @@ export const procoreEndpointMeta = {
 		description: "Get Change Event Settings. Get Values for Change Event Settings. Procore marks this endpoint beta.",
 	},
 	'changeEventSettings.updateForProject': {
-		riskLevel: 'write',
-		description: "Update the Change Event settings for the project. Allows the Change Event settings for the project to be updated. Procore marks this endpoint beta.",
+		riskLevel: 'destructive',
+		description: "Update the Change Event settings for the project. Allows the Change Event settings for the project to be updated. Procore marks this endpoint beta. Needs approval: it changes settings that every later record in the company or project follows.",
 	},
 	'changeEventStatuses.deleteStatus': {
 		riskLevel: 'destructive',
@@ -9755,8 +9757,8 @@ export const procoreEndpointMeta = {
 		description: "View Company Budget Configuration. Returns budget configuration for a company. Procore marks this endpoint beta.",
 	},
 	'companyBudgetConfiguration.update': {
-		riskLevel: 'write',
-		description: "Update Company Budget Configuration. Updates budget configuration for a company. Procore marks this endpoint beta.",
+		riskLevel: 'destructive',
+		description: "Update Company Budget Configuration. Updates budget configuration for a company. Procore marks this endpoint beta. Needs approval: it changes settings that every later record in the company or project follows.",
 	},
 	'companyChecklistSections.delete': {
 		riskLevel: 'destructive',
@@ -9827,32 +9829,32 @@ export const procoreEndpointMeta = {
 		description: "Show Company Configuration. Returns company configuration for currency, timesheets, and related settings.",
 	},
 	'companyCurrencyConfigurations.create': {
-		riskLevel: 'write',
-		description: "Create Company Currency Configuration. Creates the initial currency configuration for the specified company. The supplied `currency_iso_code` becomes the company's base currency. Setting `multicurrency_enabled=true` requires a signed multicurrency beta agreement, otherwise the API returns 400 MISSING_BETA_AGREEMENT. Returns the created configuration wrapped under a `data` key (V2 convention).",
+		riskLevel: 'destructive',
+		description: "Create Company Currency Configuration. Creates the initial currency configuration for the specified company. The supplied `currency_iso_code` becomes the company's base currency. Setting `multicurrency_enabled=true` requires a signed multicurrency beta agreement, otherwise the API returns 400 MISSING_BETA_AGREEMENT. Returns the created configuration wrapped under a `data` key (V2 convention). Needs approval: it changes the currency settings or exchange rates every later financial record uses (`is_active` retires one).",
 	},
 	'companyCurrencyConfigurations.list': {
 		riskLevel: 'read',
 		description: "Get Company Currency Configuration. Returns the company's currency configuration (used as the fallback for projects without their own currency); if none exists yet, returns 200 with null currency fields and populated eligibility and toggle defaults. Readable by any user with company access; changes require Admin on the Company Admin tool.",
 	},
 	'companyCurrencyConfigurations.update': {
-		riskLevel: 'write',
-		description: "Update Company Currency Configuration. Updates the company's currency configuration. Send only the fields you want to change; omitted fields are left unchanged. Note that `currency_iso_code` cannot be changed via this endpoint — the base currency is fixed once set. Enabling multicurrency for the first time requires a signed beta agreement (returns 400 MISSING_BETA_AGREEMENT otherwise).",
+		riskLevel: 'destructive',
+		description: "Update Company Currency Configuration. Updates the company's currency configuration. Send only the fields you want to change; omitted fields are left unchanged. Note that `currency_iso_code` cannot be changed via this endpoint — the base currency is fixed once set. Enabling multicurrency for the first time requires a signed beta agreement (returns 400 MISSING_BETA_AGREEMENT otherwise). Needs approval: it changes the currency settings or exchange rates every later financial record uses (`is_active` retires one).",
 	},
 	'companyDefaultFieldValues.list': {
 		riskLevel: 'read',
 		description: "List Default Field Values. Returns the active default field values for a given field code. Only ATTACHMENT_TYPE is supported today; any other field code returns 404.",
 	},
 	'companyExchangeRates.create': {
-		riskLevel: 'write',
-		description: "Create Company Exchange Rates. Creates one or more exchange rates for the company. Every rate is created against the supplied `base_currency_iso_code`, which must match the company's existing base currency. Returns 400 if any (base, quote) pair already exists for this company.",
+		riskLevel: 'destructive',
+		description: "Create Company Exchange Rates. Creates one or more exchange rates for the company. Every rate is created against the supplied `base_currency_iso_code`, which must match the company's existing base currency. Returns 400 if any (base, quote) pair already exists for this company. Needs approval: it changes the currency settings or exchange rates every later financial record uses (`is_active` retires one).",
 	},
 	'companyExchangeRates.list': {
 		riskLevel: 'read',
 		description: "Get Company Exchange Rates. Returns active company-level exchange rates (units of `quote_currency_iso_code` per one unit of the company base currency, or an empty array if none exist), from which projects without a `company_currency_exchange_rate_override` derive their rates. Readable by any user with company access; changes require Admin on the Company Admin tool.",
 	},
 	'companyExchangeRates.update': {
-		riskLevel: 'write',
-		description: "Update Company Exchange Rates. Updates existing company exchange rates in bulk. Each item in the `exchange_rates` array must include an integer `id` from a prior GET response; other fields are optional and only modified when present. Use `is_active` to soft-delete or reactivate a rate without losing its audit history.",
+		riskLevel: 'destructive',
+		description: "Update Company Exchange Rates. Updates existing company exchange rates in bulk. Each item in the `exchange_rates` array must include an integer `id` from a prior GET response; other fields are optional and only modified when present. Use `is_active` to soft-delete or reactivate a rate without losing its audit history. Needs approval: it changes the currency settings or exchange rates every later financial record uses (`is_active` retires one).",
 	},
 	'companyFieldRules.bulkCreate': {
 		riskLevel: 'write',
@@ -10072,12 +10074,12 @@ export const procoreEndpointMeta = {
 		description: "Get All Duplicates for a Direct Cost. Returns all Direct Costs that are duplicates of the specified Direct Cost. Direct Costs are considered duplicates if they share the same vendor Direct Cost number, vendor, and invoice date. This endpoint is used to show a user all existing duplicates when viewing a specific Direct Cost.",
 	},
 	'companyLevelDirectCostErpExport.exportTo': {
-		riskLevel: 'write',
-		description: "Export Direct Costs to ERP. Initiates the export of Direct Costs to the ERP system. A 200 response will include an array of successfully exported items as well as potentially an array of failed items with messages indicating why the items failed to export.",
+		riskLevel: 'destructive',
+		description: "Export Direct Costs to ERP. Initiates the export of Direct Costs to the ERP system. A 200 response will include an array of successfully exported items as well as potentially an array of failed items with messages indicating why the items failed to export. Needs approval: it records a payment, exports to the ERP, or holds or releases a payment.",
 	},
 	'companyLevelDirectCostMarkAsPaid.mark': {
-		riskLevel: 'write',
-		description: "Mark Direct Costs as Paid. Creates one manual payment record for the remaining unpaid amount of each Direct Cost, dated today. The remaining amount is the billed amount minus the payment records already on the Direct Cost. Each Direct Cost is paid independently. When every Direct Cost is paid the response is 200. When any Direct Cost has nothing left to pay or cannot be paid, for example because it has no project, the response is 422 with one `details` entry per such Direct Cost; every Direct Cost not listed in `details` was paid. Payment status is not changed by this request. It is recalculated from the payment records shortly after the request completes.",
+		riskLevel: 'destructive',
+		description: "Mark Direct Costs as Paid. Creates one manual payment record for the remaining unpaid amount of each Direct Cost, dated today. The remaining amount is the billed amount minus the payment records already on the Direct Cost. Each Direct Cost is paid independently. When every Direct Cost is paid the response is 200. When any Direct Cost has nothing left to pay or cannot be paid, for example because it has no project, the response is 422 with one `details` entry per such Direct Cost; every Direct Cost not listed in `details` was paid. Payment status is not changed by this request. It is recalculated from the payment records shortly after the request completes. Needs approval: it records a payment, exports to the ERP, or holds or releases a payment.",
 	},
 	'companyLevelDirectCostPaymentRecordAttachments.bulkCreate': {
 		riskLevel: 'destructive',
@@ -10144,12 +10146,12 @@ export const procoreEndpointMeta = {
 		description: "Remove Project Role from Direct Cost Settings. Removes a project role from the Direct Cost settings for the specified company.",
 	},
 	'companyLevelDirectCostSettings.update': {
-		riskLevel: 'write',
-		description: "Update Company Direct Cost Settings. Updates the Direct Cost settings for the specified company.",
+		riskLevel: 'destructive',
+		description: "Update Company Direct Cost Settings. Updates the Direct Cost settings for the specified company. Needs approval: it changes settings that every later record in the company or project follows.",
 	},
 	'companyLevelDirectCostStartWorkflow.start': {
-		riskLevel: 'write',
-		description: "Start Direct Cost Workflows. Starts the self-service workflow synchronously for one or more Company Direct Cost records. The company must have a self-service workflow template assigned; companies on the internal workflow use Send Direct Costs to Review instead. Each Direct Cost must be a draft with no workflow already started, have its required fields and a project reference, have a billed amount greater than zero, and have a line item total that is not negative. Up to 30 Direct Costs can be sent in one request.",
+		riskLevel: 'destructive',
+		description: "Start Direct Cost Workflows. Starts the self-service workflow synchronously for one or more Company Direct Cost records. The company must have a self-service workflow template assigned; companies on the internal workflow use Send Direct Costs to Review instead. Each Direct Cost must be a draft with no workflow already started, have its required fields and a project reference, have a billed amount greater than zero, and have a line item total that is not negative. Up to 30 Direct Costs can be sent in one request. Needs approval: it starts an approval workflow.",
 	},
 	'companyLevelDirectCostUploads.bulkCreateFrom': {
 		riskLevel: 'write',
@@ -10209,8 +10211,8 @@ export const procoreEndpointMeta = {
 		description: "Get company naming standard rules. Returns all field rules (naming standard) for the company, including inactive, ordered by modified date. Always includes the Procore Default naming rule in addition to company- or project-specific rules. lov_fields is omitted unless include_lov_codes is true and the rule is active.",
 	},
 	'companyNamingStandard.resetSequenceCollisionCounters': {
-		riskLevel: 'write',
-		description: "Reset naming sequence and collision counters. Deletes all naming_sequence and naming_collision_counter rows for the company so the next Asset ID allocation reseeds from live occupancy. Existing asset IDs are unchanged. Returns 409 while an Excel or BIM import is scheduled or in progress.",
+		riskLevel: 'destructive',
+		description: "Reset naming sequence and collision counters. Deletes all naming_sequence and naming_collision_counter rows for the company so the next Asset ID allocation reseeds from live occupancy. Existing asset IDs are unchanged. Returns 409 while an Excel or BIM import is scheduled or in progress. Needs approval: it deletes the naming sequence collision counters.",
 	},
 	'companyNamingStandard.updateRule': {
 		riskLevel: 'write',
@@ -10258,12 +10260,12 @@ export const procoreEndpointMeta = {
 		description: "Update company office. Updates an office associated with a company. Uploading logo To upload an office logo you must upload whole payload as `multipart/form-data` content-type and specify each parameter as form-data together with `office[logo]` as file.",
 	},
 	'companyPeople.bulkActivation': {
-		riskLevel: 'write',
-		description: "Bulk activation. Activate up to 1000 people at once Takes `company_id`, `ids`. Procore marks this endpoint beta.",
+		riskLevel: 'destructive',
+		description: "Bulk activation. Activate up to 1000 people at once Takes `company_id`, `ids`. Procore marks this endpoint beta. Needs approval: it activates up to 1,000 people at once.",
 	},
 	'companyPeople.bulkDeactivation': {
-		riskLevel: 'write',
-		description: "Bulk deactivation. Deactivate up to 1000 people at once Takes `company_id`, `ids`. Procore marks this endpoint beta.",
+		riskLevel: 'destructive',
+		description: "Bulk deactivation. Deactivate up to 1000 people at once Takes `company_id`, `ids`. Procore marks this endpoint beta. Needs approval: it deactivates up to 1,000 people at once.",
 	},
 	'companyPeople.createPerson': {
 		riskLevel: 'write',
@@ -11698,8 +11700,8 @@ export const procoreEndpointMeta = {
 		description: "Apply a batch of in-place page operations to a document (project scope, v2). Mutates the served LINEARIZED PDF (delete/insert/reorder/rotate), uploads a standalone candidate, activates it as the working LINEARIZED (pruning the prior copy), and remaps markups via MMS apply_page_map. PDM is not supported until FAS can stage a LINEARIZED candidate without deleting the currently served file. Response uses the v2 data envelope.",
 	},
 	'electronicSignatures.create': {
-		riskLevel: 'write',
-		description: "Create an Electronic Signature. The Electronic Signature endpoint allows for the creation of a Electronic Signature. Procore marks this endpoint beta.",
+		riskLevel: 'destructive',
+		description: "Create an Electronic Signature. The Electronic Signature endpoint allows for the creation of a Electronic Signature. Procore marks this endpoint beta. Needs approval: it approves, signs or answers an approval step for someone.",
 	},
 	'electronicSignatures.get': {
 		riskLevel: 'read',
@@ -12410,12 +12412,12 @@ export const procoreEndpointMeta = {
 		description: "List Financial Periods with project status snapshots. Returns all Financial Periods for the company that have at least one project status snapshot attached, paginated by individual period and ordered by start date. Procore marks this endpoint beta.",
 	},
 	'financialPeriods.updateGroup': {
-		riskLevel: 'write',
-		description: "Update a Financial Period group. Updates all periods of an existing group. Creates additional periods or deletes extras when the counts are different. Optionally renames the group by passing a new group_name in the request body. Procore marks this endpoint beta.",
+		riskLevel: 'destructive',
+		description: "Update a Financial Period group. Updates all periods of an existing group. Creates additional periods or deletes extras when the counts are different. Optionally renames the group by passing a new group_name in the request body. Procore marks this endpoint beta. Needs approval: it opens or closes a group of financial periods.",
 	},
 	'financialPeriods.updateStatus': {
-		riskLevel: 'write',
-		description: "Update a Financial Period status. Updates the status of a single Financial Period, scoped to the company. Procore marks this endpoint beta.",
+		riskLevel: 'destructive',
+		description: "Update a Financial Period status. Updates the status of a single Financial Period, scoped to the company. Procore marks this endpoint beta. Needs approval: it opens or closes a financial period.",
 	},
 	'formTemplates.createForCompany': {
 		riskLevel: 'write',
@@ -12731,23 +12733,23 @@ export const procoreEndpointMeta = {
 	},
 	'images.create': {
 		riskLevel: 'destructive',
-		description: "Create image. Upload and add a new Image to a Project's Photo Album (Image Category). Needs approval: it can change who can see the record (private).",
+		description: "Create image. Upload and add a new Image to a Project's Photo Album (Image Category). Needs approval: its answer carries a presigned download link Procore documents as temporary (anyone holding it can open the file until it expires).",
 	},
 	'images.delete': {
 		riskLevel: 'destructive',
 		description: "Delete image. Remove an Image from a Project. Takes `id`, `project_id`; optional `permanent`.",
 	},
 	'images.get': {
-		riskLevel: 'read',
-		description: "Show image. Show detailed information for a specified Image in a Project's Photo Album (Image Category).",
+		riskLevel: 'destructive',
+		description: "Show image. Show detailed information for a specified Image in a Project's Photo Album (Image Category). Needs approval: its answer carries a presigned download link Procore documents as temporary (anyone holding it can open the file until it expires).",
 	},
 	'images.list': {
-		riskLevel: 'read',
-		description: "List images. Return a list of all Images from a Project's Photo Album (Image Category).",
+		riskLevel: 'destructive',
+		description: "List images. Return a list of all Images from a Project's Photo Album (Image Category). Needs approval: its answer carries a presigned download link Procore documents as temporary (anyone holding it can open the file until it expires).",
 	},
 	'images.update': {
 		riskLevel: 'destructive',
-		description: "Update image. Update an existing Image in a Project. Takes `id`, `project_id`, `image`. Needs approval: it can change who can see the record (private).",
+		description: "Update image. Update an existing Image in a Project. Takes `id`, `project_id`, `image`. Needs approval: its answer carries a presigned download link Procore documents as temporary (anyone holding it can open the file until it expires).",
 	},
 	'importLogs.list': {
 		riskLevel: 'read',
@@ -12938,8 +12940,8 @@ export const procoreEndpointMeta = {
 		description: "Get a list of Inspection Item Signature Requests for a specified Inspection.",
 	},
 	'inspectionItemSignatures.createRequest': {
-		riskLevel: 'write',
-		description: "Creates a Inspection Item Signature Request for a specified Inspection.",
+		riskLevel: 'destructive',
+		description: "Creates a Inspection Item Signature Request for a specified Inspection. Needs approval: it requests a signature from a person, who is notified.",
 	},
 	'inspectionItemSignatures.delete': {
 		riskLevel: 'destructive',
@@ -13130,8 +13132,8 @@ export const procoreEndpointMeta = {
 		description: "Get Contract's Invoice Configuration. Get the details of a specific Contract's Invoice Configuration.",
 	},
 	'invoiceConfiguration.updateContractS': {
-		riskLevel: 'write',
-		description: "Update Contract's Invoice Configuration. Update a specific Contract's Invoice Configuration Simplified Invoicing: A commitment is invoiced with one of two methods, set by `contract_invoicing_method`: `progressive` (Construction Progress Invoicing) or `simplified` (Simplified Invoicing). On a `simplified` commitment every invoice stands on its own: any invoice can be edited, new schedule of values lines and approved change orders are available on every invoice, and billing for stored materials separately is not available. When the commitment has no saved configuration, the method comes from the project's default for its contract type.",
+		riskLevel: 'destructive',
+		description: "Update Contract's Invoice Configuration. Update a specific Contract's Invoice Configuration Simplified Invoicing: A commitment is invoiced with one of two methods, set by `contract_invoicing_method`: `progressive` (Construction Progress Invoicing) or `simplified` (Simplified Invoicing). On a `simplified` commitment every invoice stands on its own: any invoice can be edited, new schedule of values lines and approved change orders are available on every invoice, and billing for stored materials separately is not available. When the commitment has no saved configuration, the method comes from the project's default for its contract type. Needs approval: it changes settings that every later record in the company or project follows.",
 	},
 	'invoicePaymentTerms.getForRequisitionSubcontractor': {
 		riskLevel: 'read',
@@ -13322,8 +13324,8 @@ export const procoreEndpointMeta = {
 		description: "Remove existing labels to specified resources. Removes the association between one or more labels and the specified resources. The labels themselves are not deleted; only the association with the resources is removed.",
 	},
 	'layer.convertPrivateToPublic': {
-		riskLevel: 'write',
-		description: "Convert private layer to public. Convert a private layer to public, making it accessible to all project users.",
+		riskLevel: 'destructive',
+		description: "Convert private layer to public. Convert a private layer to public, making it accessible to all project users. Needs approval: it makes a private markup layer visible to everyone on the project.",
 	},
 	'layer.createNew': {
 		riskLevel: 'destructive',
@@ -14067,7 +14069,7 @@ export const procoreEndpointMeta = {
 	},
 	'observations.createItem': {
 		riskLevel: 'destructive',
-		description: "Create Observation Item. Creates an Observation Item on the specified Project. `observation[name]` and `observation[type_id]` are required; `number`, `personal` and `due_date` default from the Project's Observations configuration when omitted. Every assignee must be a user the requesting user is permitted to assign, so check `GET /rest/v1.0/observations/assignees` first or the request is rejected with a `403`. Distribution members must be eligible to view the selected Observation category. A `403` response lists the rejected users as `{id, name}` objects in `ineligible_assignees` and `ineligible_distribution_members`. Needs approval: it can email the people named in distribution_member_ids.",
+		description: "Create Observation Item. Creates an Observation Item on the specified Project. `observation[name]` and `observation[type_id]` are required; `number`, `personal` and `due_date` default from the Project's Observations configuration when omitted. Every assignee must be a user the requesting user is permitted to assign, so check `GET /rest/v1.0/observations/assignees` first or the request is rejected with a `403`. Distribution members must be eligible to view the selected Observation category. A `403` response lists the rejected users as `{id, name}` objects in `ineligible_assignees` and `ineligible_distribution_members`. Needs approval: its answer carries a presigned download link Procore documents as temporary (anyone holding it can open the file until it expires).",
 	},
 	'observations.createItemResponseLog': {
 		riskLevel: 'write',
@@ -14078,12 +14080,12 @@ export const procoreEndpointMeta = {
 		description: "Delete Observation Item. Sends the specified Observation Item to the recycle bin.",
 	},
 	'observations.getItem': {
-		riskLevel: 'read',
-		description: "Show Observation Item. Returns a single Observation Item with its full detail payload, including attachments, drawing links, root-cause associations, distribution members and custom field values. Also returns `download_all_attachments_uuid`, a token for bulk-downloading every attachment on the Observation.",
+		riskLevel: 'destructive',
+		description: "Show Observation Item. Returns a single Observation Item with its full detail payload, including attachments, drawing links, root-cause associations, distribution members and custom field values. Also returns `download_all_attachments_uuid`, a token for bulk-downloading every attachment on the Observation. Needs approval: its answer carries a presigned download link Procore documents as temporary (anyone holding it can open the file until it expires).",
 	},
 	'observations.getItemPdfUrl': {
-		riskLevel: 'read',
-		description: "Get Observation Item PDF url. Generates a PDF of a single Observation Item and returns a time-limited download URL. This also records a \"PDF shared\" entry in the Observation's change history, so treat it as an action rather than a cacheable read.",
+		riskLevel: 'destructive',
+		description: "Get Observation Item PDF url. Generates a PDF of a single Observation Item and returns a time-limited download URL. This also records a \"PDF shared\" entry in the Observation's change history, so treat it as an action rather than a cacheable read. Needs approval: its answer carries a presigned download link Procore documents as temporary (anyone holding it can open the file until it expires).",
 	},
 	'observations.getRecycled': {
 		riskLevel: 'read',
@@ -14106,8 +14108,8 @@ export const procoreEndpointMeta = {
 		description: "List Observation Item Response Logs. Returns a collection of Response Logs for a given Observation Item.",
 	},
 	'observations.listItems': {
-		riskLevel: 'read',
-		description: "List Observation Items. Returns a collection of Observation Items.",
+		riskLevel: 'destructive',
+		description: "List Observation Items. Returns a collection of Observation Items. Needs approval: its answer carries a presigned download link Procore documents as temporary (anyone holding it can open the file until it expires).",
 	},
 	'observations.listNextAvailableNumberForItems': {
 		riskLevel: 'read',
@@ -14118,8 +14120,8 @@ export const procoreEndpointMeta = {
 		description: "List Observation Potential Distribution Members. Returns a collection of Potential Users for the Observations Distribution List.",
 	},
 	'observations.listRecycledItems': {
-		riskLevel: 'read',
-		description: "List Recycled Observation Items. Returns a collection of Recycled Observation Items.",
+		riskLevel: 'destructive',
+		description: "List Recycled Observation Items. Returns a collection of Recycled Observation Items. Needs approval: its answer carries a presigned download link Procore documents as temporary (anyone holding it can open the file until it expires).",
 	},
 	'observations.listResponseLogs': {
 		riskLevel: 'read',
@@ -14139,11 +14141,11 @@ export const procoreEndpointMeta = {
 	},
 	'observations.sendUnsentItems': {
 		riskLevel: 'destructive',
-		description: "Send unsent Observation Items. Sends the pending notification digests for every Observation on the Project that has not yet been notified, and stamps each one's `date_notified`. Users without permission to email all Observations only send their own. Use `GET /rest/v1.0/observations/items/stats` to check how many are pending first. Needs approval: its action (send) notifies people, moves money, changes access or removes data.",
+		description: "Send unsent Observation Items. Sends the pending notification digests for every Observation on the Project that has not yet been notified, and stamps each one's `date_notified`. Users without permission to email all Observations only send their own. Use `GET /rest/v1.0/observations/items/stats` to check how many are pending first. Needs approval: its answer carries a presigned download link Procore documents as temporary (anyone holding it can open the file until it expires).",
 	},
 	'observations.updateItem': {
 		riskLevel: 'destructive',
-		description: "Update Observation Item. Updates an Observation Item. Only the attributes you send are changed. Changing `status` appends a Response Log entry and notifies the distribution list; changing the assignee set notifies the users added. Assignees and distribution members must be eligible for the Observation category; a `403` response lists the rejected users as `{id, name}` objects in `ineligible_assignees` and `ineligible_distribution_members`. Changing `type_id` revalidates the existing assignees and distribution members against the new type's category. Needs approval: it can email the people named in distribution_member_ids.",
+		description: "Update Observation Item. Updates an Observation Item. Only the attributes you send are changed. Changing `status` appends a Response Log entry and notifies the distribution list; changing the assignee set notifies the users added. Assignees and distribution members must be eligible for the Observation category; a `403` response lists the rejected users as `{id, name}` objects in `ineligible_assignees` and `ineligible_distribution_members`. Changing `type_id` revalidates the existing assignees and distribution members against the new type's category. Needs approval: its answer carries a presigned download link Procore documents as temporary (anyone holding it can open the file until it expires).",
 	},
 	'observationsAssignees.listOptions': {
 		riskLevel: 'read',
@@ -14234,16 +14236,16 @@ export const procoreEndpointMeta = {
 		description: "Update Payment Application (Owner Invoice) for Prime Contract. Update a Payment Application (Owner Invoice) on a specified Prime Contract. Null or absent fields are left unchanged, so the billing period cannot be cleared; the payment application is found by `id` within the project, and `prime_contract_id` only has to be a prime contract the user can see. Changing `status` returns 403 when the payment application is in a workflow, the project has a workflow preset, or it was sent to or synced with the ERP; approving it also approves prefilled subcontractor invoices when the prime contract is set to do so. Needs approval: its action (payment) notifies people, moves money, changes access or removes data.",
 	},
 	'paymentReadinessManualHolds.createForInvoice': {
-		riskLevel: 'write',
-		description: "Create a manual hold for a given invoice. Create a manual hold for an invoice or vendor.",
+		riskLevel: 'destructive',
+		description: "Create a manual hold for a given invoice. Create a manual hold for an invoice or vendor. Needs approval: it records a payment, exports to the ERP, or holds or releases a payment.",
 	},
 	'paymentReadinessManualHolds.listForInvoice': {
 		riskLevel: 'read',
 		description: "List manual holds for a given invoice. Return a list of all manual holds for a given invoice.",
 	},
 	'paymentReadinessManualHolds.update': {
-		riskLevel: 'write',
-		description: "Update a manual hold with the ID specified in the URL Takes `id`, `project_id`, `invoice_id`, `manual_hold`.",
+		riskLevel: 'destructive',
+		description: "Update a manual hold with the ID specified in the URL Takes `id`, `project_id`, `invoice_id`, `manual_hold`. Needs approval: it records a payment, exports to the ERP, or holds or releases a payment.",
 	},
 	'paymentTerms.get': {
 		riskLevel: 'read',
@@ -14254,8 +14256,8 @@ export const procoreEndpointMeta = {
 		description: "List Payment Terms. Returns all company-level Payment Terms. Requires company payments read permission. Procore marks this endpoint beta.",
 	},
 	'paymentsSubtierWaivers.list': {
-		riskLevel: 'read',
-		description: "List payments subtier waivers. Returns list of payment subtier waivers.",
+		riskLevel: 'destructive',
+		description: "List payments subtier waivers. Returns list of payment subtier waivers. Needs approval: its answer carries a presigned download link Procore documents as temporary (anyone holding it can open the file until it expires).",
 	},
 	'paymentsSubtiers.listForCommitment': {
 		riskLevel: 'read',
@@ -14286,8 +14288,8 @@ export const procoreEndpointMeta = {
 		description: "Update a PDF Template Config. Company-level: takes the company id.",
 	},
 	'people.addPersonToGroup': {
-		riskLevel: 'write',
-		description: "Add Person to a Group. Grant a Person access to or to make them available to a new Group.",
+		riskLevel: 'destructive',
+		description: "Add Person to a Group. Grant a Person access to or to make them available to a new Group. Needs approval: it changes who can sign in or see what.",
 	},
 	'people.addTagInstanceToPerson': {
 		riskLevel: 'write',
@@ -15066,20 +15068,20 @@ export const procoreEndpointMeta = {
 		description: "Update Project Checklist Template. Updates an Inspection Checklist Template.",
 	},
 	'projectCurrencyConfigurations.confirm': {
-		riskLevel: 'write',
-		description: "Confirm Project Currency Configuration. Confirms the project's currency, locking it against further change. The endpoint confirms the currency already saved on the project, or, when the project has no currency configuration yet, creates one from the company base currency and confirms it in the same transaction. The request must name that currency in `currency_iso_code`; if the project or company currency has changed since the caller read it, nothing is confirmed and the response is 409 with `error.code` `CONFLICT`. Confirming an already-confirmed project with its currency succeeds without recording a further change.",
+		riskLevel: 'destructive',
+		description: "Confirm Project Currency Configuration. Confirms the project's currency, locking it against further change. The endpoint confirms the currency already saved on the project, or, when the project has no currency configuration yet, creates one from the company base currency and confirms it in the same transaction. The request must name that currency in `currency_iso_code`; if the project or company currency has changed since the caller read it, nothing is confirmed and the response is 409 with `error.code` `CONFLICT`. Confirming an already-confirmed project with its currency succeeds without recording a further change. Needs approval: it locks the project's currency settings against further change.",
 	},
 	'projectCurrencyConfigurations.create': {
-		riskLevel: 'write',
-		description: "Create Project Currency Configuration. Creates a project currency configuration. Requires the parent company to have multicurrency enabled, otherwise the API returns 400. The project currency may differ from the company base currency. Returns 400 if a configuration already exists for the project.",
+		riskLevel: 'destructive',
+		description: "Create Project Currency Configuration. Creates a project currency configuration. Requires the parent company to have multicurrency enabled, otherwise the API returns 400. The project currency may differ from the company base currency. Returns 400 if a configuration already exists for the project. Needs approval: it changes the currency settings or exchange rates every later financial record uses (`is_active` retires one).",
 	},
 	'projectCurrencyConfigurations.list': {
 		riskLevel: 'read',
 		description: "Get Project Currency Configuration. Returns the project's currency configuration (including `currency_status`, `confirmed_at`, and `confirmed_by`, with `currency_status` defaulting to `pending`); if none exists yet, returns 200 with null currency fields and populated defaults, and when `currency_iso_code` is null the company currency from GET /rest/v1.0/companies/{company_id}/currency_configuration applies. Readable by any user with project access. POST and PATCH on this path require Admin on the Project Admin tool.",
 	},
 	'projectCurrencyConfigurations.update': {
-		riskLevel: 'write',
-		description: "Update Project Currency Configuration. Updates the project's currency configuration. Send only the fields you want to change; omitted fields are left unchanged. Once the project currency is confirmed (`currency_status` is `confirmed`), `currency_iso_code` can no longer be changed: sending a different value returns 400. Sending the current value, and updating the other settings (display, exchange rate override, multicurrency), still succeeds.",
+		riskLevel: 'destructive',
+		description: "Update Project Currency Configuration. Updates the project's currency configuration. Send only the fields you want to change; omitted fields are left unchanged. Once the project currency is confirmed (`currency_status` is `confirmed`), `currency_iso_code` can no longer be changed: sending a different value returns 400. Sending the current value, and updating the other settings (display, exchange rate override, multicurrency), still succeeds. Needs approval: it changes the currency settings or exchange rates every later financial record uses (`is_active` retires one).",
 	},
 	'projectDates.createUpdates': {
 		riskLevel: 'write',
@@ -15182,16 +15184,16 @@ export const procoreEndpointMeta = {
 		description: "Update Project Entitlement. Updates the allocation balance for the Project Entitlement identified by the `funding_source_id` and `project_id` composite key. This endpoint reuses the existing project entitlement update contract and only supports mutable entitlement fields documented here. Requires the `update_project_entitlements` granular permission on the Funding Sources tool.",
 	},
 	'projectExchangeRates.create': {
-		riskLevel: 'write',
-		description: "Create Project Exchange Rates. Creates one or more exchange rates for the project. Requires the project to have multicurrency enabled, otherwise the API returns 400. Every rate is created against the supplied `base_currency_iso_code`, which must match the project's existing currency. When the project has no `company_currency_exchange_rate_override`, its rates are derived from the company rates, and a request that sends `exchange_rate` returns 400.",
+		riskLevel: 'destructive',
+		description: "Create Project Exchange Rates. Creates one or more exchange rates for the project. Requires the project to have multicurrency enabled, otherwise the API returns 400. Every rate is created against the supplied `base_currency_iso_code`, which must match the project's existing currency. When the project has no `company_currency_exchange_rate_override`, its rates are derived from the company rates, and a request that sends `exchange_rate` returns 400. Needs approval: it changes the currency settings or exchange rates every later financial record uses (`is_active` retires one).",
 	},
 	'projectExchangeRates.list': {
 		riskLevel: 'read',
 		description: "Get Project Exchange Rates. Returns project-level exchange rates (active only by default, or all when `include_inactive=true`, and an empty array if none exist). Readable by any user with project access; changes require Admin on the Project Admin tool.",
 	},
 	'projectExchangeRates.update': {
-		riskLevel: 'write',
-		description: "Update Project Exchange Rates. Updates existing project exchange rates in bulk. Requires the project to have multicurrency enabled. Each item in the `exchange_rates` array must include an integer `id` from a prior GET response; other fields are optional and only modified when present. Use `is_active` to soft-delete or reactivate a rate without losing its audit history. When the project has no `company_currency_exchange_rate_override`, its rates are derived from the company rates, and a request that sends `exchange_rate` returns 400.",
+		riskLevel: 'destructive',
+		description: "Update Project Exchange Rates. Updates existing project exchange rates in bulk. Requires the project to have multicurrency enabled. Each item in the `exchange_rates` array must include an integer `id` from a prior GET response; other fields are optional and only modified when present. Use `is_active` to soft-delete or reactivate a rate without losing its audit history. When the project has no `company_currency_exchange_rate_override`, its rates are derived from the company rates, and a request that sends `exchange_rate` returns 400. Needs approval: it changes the currency settings or exchange rates every later financial record uses (`is_active` retires one).",
 	},
 	'projectFieldRules.bulkCreateScope': {
 		riskLevel: 'write',
@@ -16812,8 +16814,8 @@ export const procoreEndpointMeta = {
 		description: "Show rounding configuration. Show time increments and rounding rules for company timesheets.",
 	},
 	'roundingConfiguration.update': {
-		riskLevel: 'write',
-		description: "Update rounding configuration. Company-level: takes the company id.",
+		riskLevel: 'destructive',
+		description: "Update rounding configuration. Company-level: takes the company id. Needs approval: it changes settings that every later record in the company or project follows.",
 	},
 	'safetyViolationLogs.create': {
 		riskLevel: 'write',
@@ -17300,8 +17302,8 @@ export const procoreEndpointMeta = {
 		description: "Update Sub Job. Update a specified Sub Job. Takes `id`, `project_id`, `sub_job`.",
 	},
 	'submittalApprovers.update': {
-		riskLevel: 'write',
-		description: "Update Submittal Approver for the specified Submittal Takes `id`, `project_id`, `submittal_id`; optional `send_emails`, `submittal_approver`.",
+		riskLevel: 'destructive',
+		description: "Update Submittal Approver for the specified Submittal Takes `id`, `project_id`, `submittal_id`; optional `send_emails`, `submittal_approver`. Needs approval: it approves, signs or answers an approval step for someone.",
 	},
 	'submittalPackages.listOnProject': {
 		riskLevel: 'read',
@@ -17524,8 +17526,8 @@ export const procoreEndpointMeta = {
 		description: "Update Submittal. Update the specified Submittal. Note: Updating the `workflow_data` field is only supported when using the `multipart/form-data` request format. If you attempt to update `workflow_data` using a `JSON` request format, the request will fail with a `400 Bad Request` response, along with the error message: \"Error Updating Approvers.\". Needs approval: it can email the people named in distribution_member_ids.",
 	},
 	'supportPins.create': {
-		riskLevel: 'write',
-		description: "Create support pin. Creates or refreshes a support pin for the current user in the company.",
+		riskLevel: 'destructive',
+		description: "Create support pin. Creates or refreshes a support pin for the current user in the company. Needs approval: it creates or replaces the live support PIN that lets Procore support sign in to the company (the answer masks it).",
 	},
 	'supportPins.getActive': {
 		riskLevel: 'read',
@@ -17708,8 +17710,8 @@ export const procoreEndpointMeta = {
 		description: "Get Tax Project Configuration. Returns whether tax is turned on for the project and its financial tools, and which tax codes the project allows. Requires read access to the project's Admin tool. Procore marks this endpoint beta.",
 	},
 	'taxProjectConfiguration.update': {
-		riskLevel: 'write',
-		description: "Update Tax Project Configuration for a given project Takes `company_id`, `project_id`; optional `enabled`, `financial_tools`, `codes`. Procore marks this endpoint beta.",
+		riskLevel: 'destructive',
+		description: "Update Tax Project Configuration for a given project Takes `company_id`, `project_id`; optional `enabled`, `financial_tools`, `codes`. Procore marks this endpoint beta. Needs approval: it changes settings that every later record in the company or project follows.",
 	},
 	'taxRates.create': {
 		riskLevel: 'write',
@@ -18028,8 +18030,8 @@ export const procoreEndpointMeta = {
 		description: "Update timecard entry (Project). Update a specific timecard entry.",
 	},
 	'timecardEntries.updateSignatureForProject': {
-		riskLevel: 'write',
-		description: "Update timecard entry signature (Project). Update timecard entry signature with the provided signature ID.",
+		riskLevel: 'destructive',
+		description: "Update timecard entry signature (Project). Update timecard entry signature with the provided signature ID. Needs approval: it approves, signs or answers an approval step for someone.",
 	},
 	'timecards.listTimeTypes': {
 		riskLevel: 'read',
@@ -18164,8 +18166,8 @@ export const procoreEndpointMeta = {
 		description: "Update Timesheet associated with the specific Project. Takes `project_id`, `id`; optional `timesheet`.",
 	},
 	'timesheets.updateStatus': {
-		riskLevel: 'write',
-		description: "Update Timesheet statuses as either pending/approved with the specific Project.",
+		riskLevel: 'destructive',
+		description: "Update Timesheet statuses as either pending/approved with the specific Project. Needs approval: it approves, signs or answers an approval step for someone.",
 	},
 	'timesheets.updateTimecardEntries': {
 		riskLevel: 'write',
@@ -18763,6 +18765,10 @@ export const procoreEndpointMeta = {
 		riskLevel: 'write',
 		description: "Create Workflow Bulk Replace Request. Creates a new workflows bulk replace request to replace assignees across workflow instances.",
 	},
+	'workflowBulkReplaceRequests.downloadErrorsCsv': {
+		riskLevel: 'read',
+		description: "Download Bulk Replace Request Errors CSV. Downloads a CSV of the errors recorded for a bulk replace request, with one row per project or company, tool, error type, and error message. Requests with no recorded errors return a JSON message instead of a CSV.",
+	},
 	'workflowBulkReplaceRequests.get': {
 		riskLevel: 'read',
 		description: "Show Workflow Bulk Replace Request. Returns a workflows bulk replace request.",
@@ -18788,12 +18794,12 @@ export const procoreEndpointMeta = {
 		description: "Add Additional Assignees to a Workflow Instance (Project). Adds additional assignees to a step occurrence on a project workflow instance. Needs approval: it changes who can see or do what (role_type).",
 	},
 	'workflowInstances.createCompanyPublic': {
-		riskLevel: 'write',
-		description: "Create a Workflow Instance (Company Public). Creates a new workflow instance for a given company. The template_id and preset_id options can be used to specify a specific template. If neither are specified, the default preset will be used. If both are specified, the preset_id will be used.",
+		riskLevel: 'destructive',
+		description: "Create a Workflow Instance (Company Public). Creates a new workflow instance for a given company. The template_id and preset_id options can be used to specify a specific template. If neither are specified, the default preset will be used. If both are specified, the preset_id will be used. Needs approval: it starts an approval workflow.",
 	},
 	'workflowInstances.createProjectPublic': {
-		riskLevel: 'write',
-		description: "Create a Workflow Instance (Project Public). Creates a new workflow instance for a given project. The template_id and preset_id options can be used to specify a specific template. If neither are specified, the default preset will be used. If both are specified, the preset_id will be used.",
+		riskLevel: 'destructive',
+		description: "Create a Workflow Instance (Project Public). Creates a new workflow instance for a given project. The template_id and preset_id options can be used to specify a specific template. If neither are specified, the default preset will be used. If both are specified, the preset_id will be used. Needs approval: it starts an approval workflow.",
 	},
 	'workflowInstances.getForCompany': {
 		riskLevel: 'read',
@@ -18812,44 +18818,44 @@ export const procoreEndpointMeta = {
 		description: "List Workflow Instances (Project). Returns a list of workflow instances for a given project.",
 	},
 	'workflowInstances.respondToCompany': {
-		riskLevel: 'write',
-		description: "Respond to a Workflow Instance (Company). Submit a response for the current step of a workflow instance. Idempotency: If the user has already submitted a response for the current step, the behavior depends on whether the resubmitted payload matches the original: - Identical resubmission (same response option and comment): returns 204 No Content as a successful no-op, making the operation safe to retry. - Conflicting resubmission (different response option or comment): returns 422 Unprocessable Entity, since the response has already been recorded with different values.",
+		riskLevel: 'destructive',
+		description: "Respond to a Workflow Instance (Company). Submit a response for the current step of a workflow instance. Idempotency: If the user has already submitted a response for the current step, the behavior depends on whether the resubmitted payload matches the original: - Identical resubmission (same response option and comment): returns 204 No Content as a successful no-op, making the operation safe to retry. - Conflicting resubmission (different response option or comment): returns 422 Unprocessable Entity, since the response has already been recorded with different values. Needs approval: it approves, signs or answers an approval step for someone.",
 	},
 	'workflowInstances.respondToProject': {
-		riskLevel: 'write',
-		description: "Respond to a Workflow Instance (Project). Submit a response for the current step of a workflow instance. Idempotency: If the user has already submitted a response for the current step, the behavior depends on whether the resubmitted payload matches the original: - Identical resubmission (same response option and comment): returns 204 No Content as a successful no-op, making the operation safe to retry. - Conflicting resubmission (different response option or comment): returns 422 Unprocessable Entity, since the response has already been recorded with different values.",
+		riskLevel: 'destructive',
+		description: "Respond to a Workflow Instance (Project). Submit a response for the current step of a workflow instance. Idempotency: If the user has already submitted a response for the current step, the behavior depends on whether the resubmitted payload matches the original: - Identical resubmission (same response option and comment): returns 204 No Content as a successful no-op, making the operation safe to retry. - Conflicting resubmission (different response option or comment): returns 422 Unprocessable Entity, since the response has already been recorded with different values. Needs approval: it approves, signs or answers an approval step for someone.",
 	},
 	'workflowInstancesBulk.bulkCreateCompanyPublic': {
-		riskLevel: 'write',
-		description: "Bulk Create Workflow Instances (Company) (Public). Asynchronously bulk create workflow instances for a list of company-level items. If an active instance already exists for an item, a failure will be returned for that item. The returned async operation id can be used to query for status using the `GET /rest/v2.0/companies/{company_id}/async_operations/{operation_id}` (https://developers.procore.com/reference/rest/operations?version=latest#get-operation-details) API. The result field of the operation contains a list of completed and failed items.",
+		riskLevel: 'destructive',
+		description: "Bulk Create Workflow Instances (Company) (Public). Asynchronously bulk create workflow instances for a list of company-level items. If an active instance already exists for an item, a failure will be returned for that item. The returned async operation id can be used to query for status using the `GET /rest/v2.0/companies/{company_id}/async_operations/{operation_id}` (https://developers.procore.com/reference/rest/operations?version=latest#get-operation-details) API. The result field of the operation contains a list of completed and failed items. Needs approval: it starts, restarts or ends an approval workflow.",
 	},
 	'workflowInstancesBulk.bulkCreateProjectPublic': {
-		riskLevel: 'write',
-		description: "Bulk Create Workflow Instances (Project) (Public). Asynchronously bulk create workflow instances for a list of project-level items. If an active instance already exists for an item, a failure will be returned for that item. The returned async operation id can be used to query for status using the `GET /rest/v2.0/companies/{company_id}/async_operations/{operation_id}` (https://developers.procore.com/reference/rest/operations?version=latest#get-operation-details) API. The result field of the operation contains a list of completed and failed items.",
+		riskLevel: 'destructive',
+		description: "Bulk Create Workflow Instances (Project) (Public). Asynchronously bulk create workflow instances for a list of project-level items. If an active instance already exists for an item, a failure will be returned for that item. The returned async operation id can be used to query for status using the `GET /rest/v2.0/companies/{company_id}/async_operations/{operation_id}` (https://developers.procore.com/reference/rest/operations?version=latest#get-operation-details) API. The result field of the operation contains a list of completed and failed items. Needs approval: it starts, restarts or ends an approval workflow.",
 	},
 	'workflowInstancesFlowControl.createRestartForCompany': {
-		riskLevel: 'write',
-		description: "Restart a Workflow Instance (Company). Terminates the current instance and starts a replacement instance from the first step, returning the new instance. Idempotency: If the instance is already terminated and an active sibling instance exists, that instance is returned instead of creating a duplicate.",
+		riskLevel: 'destructive',
+		description: "Restart a Workflow Instance (Company). Terminates the current instance and starts a replacement instance from the first step, returning the new instance. Idempotency: If the instance is already terminated and an active sibling instance exists, that instance is returned instead of creating a duplicate. Needs approval: it starts, restarts or ends an approval workflow.",
 	},
 	'workflowInstancesFlowControl.createRestartForProject': {
-		riskLevel: 'write',
-		description: "Restart a Workflow Instance (Project). Terminates the current instance and starts a replacement instance from the first step, returning the new instance. Idempotency: If the instance is already terminated and an active sibling instance exists, that instance is returned instead of creating a duplicate.",
+		riskLevel: 'destructive',
+		description: "Restart a Workflow Instance (Project). Terminates the current instance and starts a replacement instance from the first step, returning the new instance. Idempotency: If the instance is already terminated and an active sibling instance exists, that instance is returned instead of creating a duplicate. Needs approval: it starts, restarts or ends an approval workflow.",
 	},
 	'workflowInstancesFlowControl.createTerminateCompanyPublic': {
-		riskLevel: 'write',
-		description: "Terminate a Workflow Instance (Company) (Public). Terminates the instance. Idempotency: If the instance is already terminated, the endpoint returns 200 OK with the current instance state without modifying it.",
+		riskLevel: 'destructive',
+		description: "Terminate a Workflow Instance (Company) (Public). Terminates the instance. Idempotency: If the instance is already terminated, the endpoint returns 200 OK with the current instance state without modifying it. Needs approval: it starts, restarts or ends an approval workflow.",
 	},
 	'workflowInstancesFlowControl.createTerminateProjectPublic': {
-		riskLevel: 'write',
-		description: "Terminate a Workflow Instance (Project) (Public). Terminates the instance. Idempotency: If the instance is already terminated, the endpoint returns 200 OK with the current instance state without modifying it.",
+		riskLevel: 'destructive',
+		description: "Terminate a Workflow Instance (Project) (Public). Terminates the instance. Idempotency: If the instance is already terminated, the endpoint returns 200 OK with the current instance state without modifying it. Needs approval: it starts, restarts or ends an approval workflow.",
 	},
 	'workflowInstancesFlowControl.refreshForCompany': {
-		riskLevel: 'write',
-		description: "Refresh a Workflow Instance (Company). Re-resolves role-based assignees on a blocked company workflow instance and resumes it from the current step.",
+		riskLevel: 'destructive',
+		description: "Refresh a Workflow Instance (Company). Re-resolves role-based assignees on a blocked company workflow instance and resumes it from the current step. Needs approval: it starts, restarts or ends an approval workflow.",
 	},
 	'workflowInstancesFlowControl.refreshForProject': {
-		riskLevel: 'write',
-		description: "Refresh a Workflow Instance (Project). Re-resolves role-based assignees on a blocked project workflow instance and resumes it from the current step.",
+		riskLevel: 'destructive',
+		description: "Refresh a Workflow Instance (Project). Re-resolves role-based assignees on a blocked project workflow instance and resumes it from the current step. Needs approval: it starts, restarts or ends an approval workflow.",
 	},
 	'workflowInstancesHistory.getCompanyWorkflowableObject': {
 		riskLevel: 'read',
@@ -18916,12 +18922,12 @@ export const procoreEndpointMeta = {
 		description: "Update Assignees and Workflow Manager (Project). Updates assignees and workflow manager for a workflow preset for a project tool. Needs approval: it changes who can see or do what (role_type).",
 	},
 	'workflowPresets.updateForCompany': {
-		riskLevel: 'write',
-		description: "Update Workflow Preset (Company). Updates a workflow preset for a company tool.",
+		riskLevel: 'destructive',
+		description: "Update Workflow Preset (Company). Updates a workflow preset for a company tool. Needs approval: it changes settings that every later record in the company or project follows.",
 	},
 	'workflowPresets.updateForProject': {
-		riskLevel: 'write',
-		description: "Update Workflow Preset (Project). Updates a workflow preset for a project tool.",
+		riskLevel: 'destructive',
+		description: "Update Workflow Preset (Project). Updates a workflow preset for a project tool. Needs approval: it changes settings that every later record in the company or project follows.",
 	},
 	'workflowTemplateVersions.get': {
 		riskLevel: 'read',

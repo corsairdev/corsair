@@ -12,7 +12,7 @@ Part of the [Procore API reference](/plugins/procore/api), which lists every ope
 
 `observations.createItem`
 
-Create Observation Item. Creates an Observation Item on the specified Project. `observation[name]` and `observation[type_id]` are required; `number`, `personal` and `due_date` default from the Project's Observations configuration when omitted. Every assignee must be a user the requesting user is permitted to assign, so check `GET /rest/v1.0/observations/assignees` first or the request is rejected with a `403`. Distribution members must be eligible to view the selected Observation category. A `403` response lists the rejected users as `{id, name}` objects in `ineligible_assignees` and `ineligible_distribution_members`. Needs approval: it can email the people named in distribution_member_ids.
+Create Observation Item. Creates an Observation Item on the specified Project. `observation[name]` and `observation[type_id]` are required; `number`, `personal` and `due_date` default from the Project's Observations configuration when omitted. Every assignee must be a user the requesting user is permitted to assign, so check `GET /rest/v1.0/observations/assignees` first or the request is rejected with a `403`. Distribution members must be eligible to view the selected Observation category. A `403` response lists the rejected users as `{id, name}` objects in `ineligible_assignees` and `ineligible_distribution_members`. Needs approval: its answer carries a presigned download link Procore documents as temporary (anyone holding it can open the file until it expires).
 
 **Risk:** `destructive`
 
@@ -83,33 +83,33 @@ await corsair.procore.api.observations.createItem({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `number \| null` | No | — |
-| `number` | `string \| null` | No | — |
-| `name` | `string \| null` | No | — |
-| `description` | `string \| null` | No | — |
-| `description_rich_text` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `number` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `description_rich_text` | `string \| number \| null` | No | — |
 | `status` | `string \| null` | No | — |
 | `checklist_item` | `object \| null` | No | — |
 | `checklist_list` | `object \| null` | No | — |
 | `priority` | `string \| null` | No | — |
-| `date_notified` | `string \| null \| null` | No | — |
-| `due_date` | `string \| null \| null` | No | — |
-| `closed_at` | `string \| null \| null` | No | — |
-| `created_at` | `string \| null` | No | — |
-| `updated_at` | `string \| null` | No | — |
-| `deleted_at` | `string \| null \| null` | No | — |
+| `date_notified` | `string \| number \| null \| null` | No | — |
+| `due_date` | `string \| number \| null \| null` | No | — |
+| `closed_at` | `string \| number \| null \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `deleted_at` | `string \| number \| null \| null` | No | — |
 | `personal` | `boolean \| null` | No | — |
-| `asset_ids` | `string[] \| null` | No | — |
-| `current_drawing_revision_ids` | `number[] \| null` | No | — |
-| `drawing_revisions` | `number[] \| null` | No | — |
-| `drawing_ids` | `number[] \| null` | No | — |
+| `asset_ids` | `(string \| number)[] \| null` | No | — |
+| `current_drawing_revision_ids` | `(number \| string)[] \| null` | No | — |
+| `drawing_revisions` | `(number \| string)[] \| null` | No | — |
+| `drawing_ids` | `(number \| string)[] \| null` | No | — |
 | `origin` | `object \| null` | No | — |
 | `viewpoint` | `object \| null` | No | — |
 | `attachments` | `object[] \| null` | No | — |
 | `assignee` | `object \| null` | No | — |
 | `assignees` | `object[] \| null` | No | — |
 | `distribution_members` | `object[] \| null` | No | — |
-| `distribution_member_ids` | `number[] \| null` | No | — |
+| `distribution_member_ids` | `(number \| string)[] \| null` | No | — |
 | `created_by` | `object \| null` | No | — |
 | `specification_section` | `object \| null` | No | — |
 | `location` | `object \| null` | No | — |
@@ -118,7 +118,7 @@ await corsair.procore.api.observations.createItem({
 | `contributing_behavior` | `object \| null` | No | — |
 | `contributing_condition` | `object \| null` | No | — |
 | `hazard` | `object \| null` | No | — |
-| `download_all_attachments_uuid` | `string \| null` | No | — |
+| `download_all_attachments_uuid` | `string \| number \| null` | No | — |
 | `custom_fields` | `object \| null` | No | — |
 
 <AccordionGroup>
@@ -126,7 +126,7 @@ await corsair.procore.api.observations.createItem({
 
 ```text
 {
-  id?: number | null
+  id?: number | string | null
 } | null | null
 ```
 </Accordion>
@@ -135,7 +135,7 @@ await corsair.procore.api.observations.createItem({
 
 ```text
 {
-  id?: number | null
+  id?: number | string | null
 } | null | null
 ```
 </Accordion>
@@ -146,15 +146,15 @@ await corsair.procore.api.observations.createItem({
 {
   type?: string | null,
   payload?: {
-    checklist_item_id?: number | null,
-    checklist_list_id?: number | null,
-    coordination_issue_id?: number | null,
-    coordination_issue_number?: number | null,
-    incident_action_id?: number | null,
-    incident_id?: number | null,
-    bim_model_id?: number | null,
-    bim_model_name?: string | null,
-    name?: string | null
+    checklist_item_id?: number | string | null,
+    checklist_list_id?: number | string | null,
+    coordination_issue_id?: number | string | null,
+    coordination_issue_number?: number | string | null,
+    incident_action_id?: number | string | null,
+    incident_id?: number | string | null,
+    bim_model_id?: number | string | null,
+    bim_model_name?: string | number | null,
+    name?: string | number | null
   } | null
 } | null
 ```
@@ -164,9 +164,9 @@ await corsair.procore.api.observations.createItem({
 
 ```text
 {
-  id?: number | null,
-  name?: string | null,
-  bim_file_id?: number | null,
+  id?: number | string | null,
+  name?: string | number | null,
+  bim_file_id?: number | string | null,
   camera_data?: {
   } | null,
   redlines_data?: {
@@ -174,10 +174,10 @@ await corsair.procore.api.observations.createItem({
   sections_data?: {
   } | null,
   snapshot?: {
-    id?: number | null,
-    filename?: string | null,
-    name?: string | null,
-    url?: string | null
+    id?: number | string | null,
+    filename?: string | number | null,
+    name?: string | number | null,
+    url?: string | number | null
   } | null
 } | null
 ```
@@ -188,20 +188,20 @@ await corsair.procore.api.observations.createItem({
 ```text
 (
   {
-    attached_to_item_id?: string | null,
-    attached_to_item_type?: string | null,
-    viewer_url?: string | null | null
+    attached_to_item_id?: string | number | null,
+    attached_to_item_type?: string | number | null,
+    viewer_url?: string | number | null | null
   } | {
-    id?: number | null,
-    name?: string | null,
-    url?: string | null,
-    filename?: string | null,
+    id?: number | string | null,
+    name?: string | number | null,
+    url?: string | number | null,
+    filename?: string | number | null,
     can_be_viewed?: boolean | null,
     viewable?: boolean | null,
-    attached_to_item_id?: string | null | null,
-    attached_to_item_type?: string | null | null,
-    viewer_url?: string | null | null,
-    thumbnail_url?: string | null | null
+    attached_to_item_id?: string | number | null | null,
+    attached_to_item_type?: string | number | null | null,
+    viewer_url?: string | number | null | null,
+    thumbnail_url?: string | number | null | null
   }
 )[] | null
 ```
@@ -211,11 +211,11 @@ await corsair.procore.api.observations.createItem({
 
 ```text
 {
-  id?: number | null,
-  name?: string | null,
+  id?: number | string | null,
+  name?: string | number | null,
   vendor?: {
-    id?: number | null,
-    name?: string | null
+    id?: number | string | null,
+    name?: string | number | null
   } | null | null
 } | null
 ```
@@ -225,11 +225,11 @@ await corsair.procore.api.observations.createItem({
 
 ```text
 {
-  id?: number | null,
-  name?: string | null,
+  id?: number | string | null,
+  name?: string | number | null,
   vendor?: {
-    id?: number | null,
-    name?: string | null
+    id?: number | string | null,
+    name?: string | number | null
   } | null | null
 }[] | null
 ```
@@ -239,9 +239,9 @@ await corsair.procore.api.observations.createItem({
 
 ```text
 {
-  id?: number | null,
-  login?: string | null,
-  name?: string | null
+  id?: number | string | null,
+  login?: string | number | null,
+  name?: string | number | null
 }[] | null
 ```
 </Accordion>
@@ -250,12 +250,12 @@ await corsair.procore.api.observations.createItem({
 
 ```text
 {
-  id?: number | null,
-  name?: string | null,
-  login?: string | null,
+  id?: number | string | null,
+  name?: string | number | null,
+  login?: string | number | null,
   vendor?: {
-    id?: number | null,
-    name?: string | null
+    id?: number | string | null,
+    name?: string | number | null
   } | null | null
 } | null
 ```
@@ -265,13 +265,13 @@ await corsair.procore.api.observations.createItem({
 
 ```text
 {
-  id?: number | null,
-  description?: string | null,
-  number?: string | null,
-  section?: string | null,
-  latest_revision_url?: string | null | null,
-  current_revision_id?: number | null | null,
-  viewable_document_id?: number | null | null
+  id?: number | string | null,
+  description?: string | number | null,
+  number?: string | number | null,
+  section?: string | number | null,
+  latest_revision_url?: string | number | null | null,
+  current_revision_id?: number | string | null | null,
+  viewable_document_id?: number | string | null | null
 } | null | null
 ```
 </Accordion>
@@ -280,12 +280,12 @@ await corsair.procore.api.observations.createItem({
 
 ```text
 {
-  id?: number | null,
-  name?: string | null,
-  node_name?: string | null,
-  parent_id?: number | null,
-  created_at?: string | null,
-  updated_at?: string | null
+  id?: number | string | null,
+  name?: string | number | null,
+  node_name?: string | number | null,
+  parent_id?: number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
 } | null | null
 ```
 </Accordion>
@@ -294,10 +294,10 @@ await corsair.procore.api.observations.createItem({
 
 ```text
 {
-  id?: number | null,
-  name?: string | null,
+  id?: number | string | null,
+  name?: string | number | null,
   active?: boolean | null,
-  updated_at?: string | null
+  updated_at?: string | number | null
 } | null | null
 ```
 </Accordion>
@@ -306,29 +306,29 @@ await corsair.procore.api.observations.createItem({
 
 ```text
 {
-  id?: number | null,
-  category?: string | null,
-  category_key?: string | null,
-  category_id?: number | null,
-  name?: string | null,
+  id?: number | string | null,
+  category?: string | number | null,
+  category_key?: string | number | null,
+  category_id?: number | string | null,
+  name?: string | number | null,
   observations_category?: {
-    id?: number | null,
-    name?: string | null,
+    id?: number | string | null,
+    name?: string | number | null,
     grouping?: string | null | null,
-    updated_at?: string | null
+    updated_at?: string | number | null
   } | null,
   active?: boolean | null,
   company_active?: boolean | null,
   parent_inactive?: boolean | null,
   in_use?: boolean | null,
-  kind?: string | null,
+  kind?: string | number | null,
   name_translations?: {
-    en?: string | null,
-    es?: string | null,
-    fr-CA?: string | null,
-    en-AU?: string | null
+    en?: string | number | null,
+    es?: string | number | null,
+    fr-CA?: string | number | null,
+    en-AU?: string | number | null
   } | null | null,
-  localized_name?: string | null
+  localized_name?: string | number | null
 } | null
 ```
 </Accordion>
@@ -337,12 +337,12 @@ await corsair.procore.api.observations.createItem({
 
 ```text
 {
-  id?: number | null,
-  name?: string | null,
+  id?: number | string | null,
+  name?: string | number | null,
   active?: boolean | null,
   global?: boolean | null,
-  created_at?: string | null,
-  updated_at?: string | null
+  created_at?: string | number | null,
+  updated_at?: string | number | null
 } | null | null
 ```
 </Accordion>
@@ -351,12 +351,12 @@ await corsair.procore.api.observations.createItem({
 
 ```text
 {
-  id?: number | null,
-  name?: string | null,
+  id?: number | string | null,
+  name?: string | number | null,
   active?: boolean | null,
   global?: boolean | null,
-  created_at?: string | null,
-  updated_at?: string | null
+  created_at?: string | number | null,
+  updated_at?: string | number | null
 } | null | null
 ```
 </Accordion>
@@ -365,12 +365,12 @@ await corsair.procore.api.observations.createItem({
 
 ```text
 {
-  id?: number | null,
-  name?: string | null,
+  id?: number | string | null,
+  name?: string | number | null,
   active?: boolean | null,
   global?: boolean | null,
-  created_at?: string | null,
-  updated_at?: string | null
+  created_at?: string | number | null,
+  updated_at?: string | number | null
 } | null | null
 ```
 </Accordion>
@@ -382,37 +382,37 @@ await corsair.procore.api.observations.createItem({
   custom_field_%{
     custom_field_string_definition_id
   }?: {
-    data_type?: string | null,
-    value?: string | null
+    data_type?: string | number | null,
+    value?: string | number | null
   } | null,
   custom_field_%{
     custom_field_decimal_definition_id
   }?: {
-    data_type?: string | null,
-    value?: number | null
+    data_type?: string | number | null,
+    value?: number | string | null
   } | null,
   custom_field_%{
     custom_field_boolean_definition_id
   }?: {
-    data_type?: string | null,
+    data_type?: string | number | null,
     value?: boolean | null
   } | null,
   custom_field_%{
     custom_field_lov_entry_definition_id
   }?: {
-    data_type?: string | null,
+    data_type?: string | number | null,
     value?: {
-      id?: number | null,
-      label?: string | null
+      id?: number | string | null,
+      label?: string | number | null
     } | null
   } | null,
   custom_field_%{
     custom_field_lov_entries_definition_id
   }?: {
-    data_type?: string | null,
+    data_type?: string | number | null,
     value?: {
-      id?: number | null,
-      label?: string | null
+      id?: number | string | null,
+      label?: string | number | null
     }[] | null
   } | null
 } | null
@@ -472,13 +472,13 @@ await corsair.procore.api.observations.createItemResponseLog({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `number \| null` | No | — |
-| `item_id` | `number \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `item_id` | `number \| string \| null` | No | — |
 | `status` | `string \| null` | No | — |
-| `comment` | `string \| null \| null` | No | — |
-| `created_at` | `string \| null` | No | — |
-| `updated_at` | `string \| null` | No | — |
-| `created_by_name` | `string \| null` | No | — |
+| `comment` | `string \| number \| null \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `created_by_name` | `string \| number \| null` | No | — |
 | `attachments` | `object[] \| null` | No | — |
 | `created_by` | `object \| null` | No | — |
 | `custom_status` | `object \| null` | No | — |
@@ -489,20 +489,20 @@ await corsair.procore.api.observations.createItemResponseLog({
 ```text
 (
   {
-    id?: number | null,
-    name?: string | null,
-    url?: string | null,
-    filename?: string | null,
+    id?: number | string | null,
+    name?: string | number | null,
+    url?: string | number | null,
+    filename?: string | number | null,
     can_be_viewed?: boolean | null,
     viewable?: boolean | null,
-    attached_to_item_id?: string | null | null,
-    attached_to_item_type?: string | null | null,
-    viewer_url?: string | null | null,
-    thumbnail_url?: string | null | null
+    attached_to_item_id?: string | number | null | null,
+    attached_to_item_type?: string | number | null | null,
+    viewer_url?: string | number | null | null,
+    thumbnail_url?: string | number | null | null
   } | {
-    attached_to_item_id?: string | null,
-    attached_to_item_type?: string | null,
-    viewer_url?: string | null | null
+    attached_to_item_id?: string | number | null,
+    attached_to_item_type?: string | number | null,
+    viewer_url?: string | number | null | null
   }
 )[] | null
 ```
@@ -512,8 +512,8 @@ await corsair.procore.api.observations.createItemResponseLog({
 
 ```text
 {
-  id?: number | null,
-  name?: string | null
+  id?: number | string | null,
+  name?: string | number | null
 } | null
 ```
 </Accordion>
@@ -522,13 +522,13 @@ await corsair.procore.api.observations.createItemResponseLog({
 
 ```text
 {
-  id?: number | null,
-  name?: string | null,
+  id?: number | string | null,
+  name?: string | number | null,
   default?: boolean | null,
   is_active?: boolean | null,
   global_status?: {
-    id?: number | null,
-    name?: string | null
+    id?: number | string | null,
+    name?: string | number | null
   } | null
 } | null | null
 ```
@@ -575,9 +575,9 @@ await corsair.procore.api.observations.deleteItem({ project_id: 6778, id: 61524 
 
 `observations.getItem`
 
-Show Observation Item. Returns a single Observation Item with its full detail payload, including attachments, drawing links, root-cause associations, distribution members and custom field values. Also returns `download_all_attachments_uuid`, a token for bulk-downloading every attachment on the Observation.
+Show Observation Item. Returns a single Observation Item with its full detail payload, including attachments, drawing links, root-cause associations, distribution members and custom field values. Also returns `download_all_attachments_uuid`, a token for bulk-downloading every attachment on the Observation. Needs approval: its answer carries a presigned download link Procore documents as temporary (anyone holding it can open the file until it expires).
 
-**Risk:** `read`
+**Risk:** `destructive`
 
 ```ts
 await corsair.procore.api.observations.getItem({ id: 61524, project_id: 6778 });
@@ -598,33 +598,33 @@ await corsair.procore.api.observations.getItem({ id: 61524, project_id: 6778 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `number \| null` | No | — |
-| `number` | `string \| null` | No | — |
-| `name` | `string \| null` | No | — |
-| `description` | `string \| null` | No | — |
-| `description_rich_text` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `number` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `description_rich_text` | `string \| number \| null` | No | — |
 | `status` | `string \| null` | No | — |
 | `checklist_item` | `object \| null` | No | — |
 | `checklist_list` | `object \| null` | No | — |
 | `priority` | `string \| null` | No | — |
-| `date_notified` | `string \| null \| null` | No | — |
-| `due_date` | `string \| null \| null` | No | — |
-| `closed_at` | `string \| null \| null` | No | — |
-| `created_at` | `string \| null` | No | — |
-| `updated_at` | `string \| null` | No | — |
-| `deleted_at` | `string \| null \| null` | No | — |
+| `date_notified` | `string \| number \| null \| null` | No | — |
+| `due_date` | `string \| number \| null \| null` | No | — |
+| `closed_at` | `string \| number \| null \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `deleted_at` | `string \| number \| null \| null` | No | — |
 | `personal` | `boolean \| null` | No | — |
-| `asset_ids` | `string[] \| null` | No | — |
-| `current_drawing_revision_ids` | `number[] \| null` | No | — |
-| `drawing_revisions` | `number[] \| null` | No | — |
-| `drawing_ids` | `number[] \| null` | No | — |
+| `asset_ids` | `(string \| number)[] \| null` | No | — |
+| `current_drawing_revision_ids` | `(number \| string)[] \| null` | No | — |
+| `drawing_revisions` | `(number \| string)[] \| null` | No | — |
+| `drawing_ids` | `(number \| string)[] \| null` | No | — |
 | `origin` | `object \| null` | No | — |
 | `viewpoint` | `object \| null` | No | — |
 | `attachments` | `object[] \| null` | No | — |
 | `assignee` | `object \| null` | No | — |
 | `assignees` | `object[] \| null` | No | — |
 | `distribution_members` | `object[] \| null` | No | — |
-| `distribution_member_ids` | `number[] \| null` | No | — |
+| `distribution_member_ids` | `(number \| string)[] \| null` | No | — |
 | `created_by` | `object \| null` | No | — |
 | `specification_section` | `object \| null` | No | — |
 | `location` | `object \| null` | No | — |
@@ -633,7 +633,7 @@ await corsair.procore.api.observations.getItem({ id: 61524, project_id: 6778 });
 | `contributing_behavior` | `object \| null` | No | — |
 | `contributing_condition` | `object \| null` | No | — |
 | `hazard` | `object \| null` | No | — |
-| `download_all_attachments_uuid` | `string \| null` | No | — |
+| `download_all_attachments_uuid` | `string \| number \| null` | No | — |
 | `custom_fields` | `object \| null` | No | — |
 
 <AccordionGroup>
@@ -641,7 +641,7 @@ await corsair.procore.api.observations.getItem({ id: 61524, project_id: 6778 });
 
 ```text
 {
-  id?: number | null
+  id?: number | string | null
 } | null | null
 ```
 </Accordion>
@@ -650,7 +650,7 @@ await corsair.procore.api.observations.getItem({ id: 61524, project_id: 6778 });
 
 ```text
 {
-  id?: number | null
+  id?: number | string | null
 } | null | null
 ```
 </Accordion>
@@ -661,15 +661,15 @@ await corsair.procore.api.observations.getItem({ id: 61524, project_id: 6778 });
 {
   type?: string | null,
   payload?: {
-    checklist_item_id?: number | null,
-    checklist_list_id?: number | null,
-    coordination_issue_id?: number | null,
-    coordination_issue_number?: number | null,
-    incident_action_id?: number | null,
-    incident_id?: number | null,
-    bim_model_id?: number | null,
-    bim_model_name?: string | null,
-    name?: string | null
+    checklist_item_id?: number | string | null,
+    checklist_list_id?: number | string | null,
+    coordination_issue_id?: number | string | null,
+    coordination_issue_number?: number | string | null,
+    incident_action_id?: number | string | null,
+    incident_id?: number | string | null,
+    bim_model_id?: number | string | null,
+    bim_model_name?: string | number | null,
+    name?: string | number | null
   } | null
 } | null
 ```
@@ -679,9 +679,9 @@ await corsair.procore.api.observations.getItem({ id: 61524, project_id: 6778 });
 
 ```text
 {
-  id?: number | null,
-  name?: string | null,
-  bim_file_id?: number | null,
+  id?: number | string | null,
+  name?: string | number | null,
+  bim_file_id?: number | string | null,
   camera_data?: {
   } | null,
   redlines_data?: {
@@ -689,10 +689,10 @@ await corsair.procore.api.observations.getItem({ id: 61524, project_id: 6778 });
   sections_data?: {
   } | null,
   snapshot?: {
-    id?: number | null,
-    filename?: string | null,
-    name?: string | null,
-    url?: string | null
+    id?: number | string | null,
+    filename?: string | number | null,
+    name?: string | number | null,
+    url?: string | number | null
   } | null
 } | null
 ```
@@ -703,20 +703,20 @@ await corsair.procore.api.observations.getItem({ id: 61524, project_id: 6778 });
 ```text
 (
   {
-    attached_to_item_id?: string | null,
-    attached_to_item_type?: string | null,
-    viewer_url?: string | null | null
+    attached_to_item_id?: string | number | null,
+    attached_to_item_type?: string | number | null,
+    viewer_url?: string | number | null | null
   } | {
-    id?: number | null,
-    name?: string | null,
-    url?: string | null,
-    filename?: string | null,
+    id?: number | string | null,
+    name?: string | number | null,
+    url?: string | number | null,
+    filename?: string | number | null,
     can_be_viewed?: boolean | null,
     viewable?: boolean | null,
-    attached_to_item_id?: string | null | null,
-    attached_to_item_type?: string | null | null,
-    viewer_url?: string | null | null,
-    thumbnail_url?: string | null | null
+    attached_to_item_id?: string | number | null | null,
+    attached_to_item_type?: string | number | null | null,
+    viewer_url?: string | number | null | null,
+    thumbnail_url?: string | number | null | null
   }
 )[] | null
 ```
@@ -726,11 +726,11 @@ await corsair.procore.api.observations.getItem({ id: 61524, project_id: 6778 });
 
 ```text
 {
-  id?: number | null,
-  name?: string | null,
+  id?: number | string | null,
+  name?: string | number | null,
   vendor?: {
-    id?: number | null,
-    name?: string | null
+    id?: number | string | null,
+    name?: string | number | null
   } | null | null
 } | null
 ```
@@ -740,11 +740,11 @@ await corsair.procore.api.observations.getItem({ id: 61524, project_id: 6778 });
 
 ```text
 {
-  id?: number | null,
-  name?: string | null,
+  id?: number | string | null,
+  name?: string | number | null,
   vendor?: {
-    id?: number | null,
-    name?: string | null
+    id?: number | string | null,
+    name?: string | number | null
   } | null | null
 }[] | null
 ```
@@ -754,9 +754,9 @@ await corsair.procore.api.observations.getItem({ id: 61524, project_id: 6778 });
 
 ```text
 {
-  id?: number | null,
-  login?: string | null,
-  name?: string | null
+  id?: number | string | null,
+  login?: string | number | null,
+  name?: string | number | null
 }[] | null
 ```
 </Accordion>
@@ -765,12 +765,12 @@ await corsair.procore.api.observations.getItem({ id: 61524, project_id: 6778 });
 
 ```text
 {
-  id?: number | null,
-  name?: string | null,
-  login?: string | null,
+  id?: number | string | null,
+  name?: string | number | null,
+  login?: string | number | null,
   vendor?: {
-    id?: number | null,
-    name?: string | null
+    id?: number | string | null,
+    name?: string | number | null
   } | null | null
 } | null
 ```
@@ -780,13 +780,13 @@ await corsair.procore.api.observations.getItem({ id: 61524, project_id: 6778 });
 
 ```text
 {
-  id?: number | null,
-  description?: string | null,
-  number?: string | null,
-  section?: string | null,
-  latest_revision_url?: string | null | null,
-  current_revision_id?: number | null | null,
-  viewable_document_id?: number | null | null
+  id?: number | string | null,
+  description?: string | number | null,
+  number?: string | number | null,
+  section?: string | number | null,
+  latest_revision_url?: string | number | null | null,
+  current_revision_id?: number | string | null | null,
+  viewable_document_id?: number | string | null | null
 } | null | null
 ```
 </Accordion>
@@ -795,12 +795,12 @@ await corsair.procore.api.observations.getItem({ id: 61524, project_id: 6778 });
 
 ```text
 {
-  id?: number | null,
-  name?: string | null,
-  node_name?: string | null,
-  parent_id?: number | null,
-  created_at?: string | null,
-  updated_at?: string | null
+  id?: number | string | null,
+  name?: string | number | null,
+  node_name?: string | number | null,
+  parent_id?: number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
 } | null | null
 ```
 </Accordion>
@@ -809,10 +809,10 @@ await corsair.procore.api.observations.getItem({ id: 61524, project_id: 6778 });
 
 ```text
 {
-  id?: number | null,
-  name?: string | null,
+  id?: number | string | null,
+  name?: string | number | null,
   active?: boolean | null,
-  updated_at?: string | null
+  updated_at?: string | number | null
 } | null | null
 ```
 </Accordion>
@@ -821,29 +821,29 @@ await corsair.procore.api.observations.getItem({ id: 61524, project_id: 6778 });
 
 ```text
 {
-  id?: number | null,
-  category?: string | null,
-  category_key?: string | null,
-  category_id?: number | null,
-  name?: string | null,
+  id?: number | string | null,
+  category?: string | number | null,
+  category_key?: string | number | null,
+  category_id?: number | string | null,
+  name?: string | number | null,
   observations_category?: {
-    id?: number | null,
-    name?: string | null,
+    id?: number | string | null,
+    name?: string | number | null,
     grouping?: string | null | null,
-    updated_at?: string | null
+    updated_at?: string | number | null
   } | null,
   active?: boolean | null,
   company_active?: boolean | null,
   parent_inactive?: boolean | null,
   in_use?: boolean | null,
-  kind?: string | null,
+  kind?: string | number | null,
   name_translations?: {
-    en?: string | null,
-    es?: string | null,
-    fr-CA?: string | null,
-    en-AU?: string | null
+    en?: string | number | null,
+    es?: string | number | null,
+    fr-CA?: string | number | null,
+    en-AU?: string | number | null
   } | null | null,
-  localized_name?: string | null
+  localized_name?: string | number | null
 } | null
 ```
 </Accordion>
@@ -852,12 +852,12 @@ await corsair.procore.api.observations.getItem({ id: 61524, project_id: 6778 });
 
 ```text
 {
-  id?: number | null,
-  name?: string | null,
+  id?: number | string | null,
+  name?: string | number | null,
   active?: boolean | null,
   global?: boolean | null,
-  created_at?: string | null,
-  updated_at?: string | null
+  created_at?: string | number | null,
+  updated_at?: string | number | null
 } | null | null
 ```
 </Accordion>
@@ -866,12 +866,12 @@ await corsair.procore.api.observations.getItem({ id: 61524, project_id: 6778 });
 
 ```text
 {
-  id?: number | null,
-  name?: string | null,
+  id?: number | string | null,
+  name?: string | number | null,
   active?: boolean | null,
   global?: boolean | null,
-  created_at?: string | null,
-  updated_at?: string | null
+  created_at?: string | number | null,
+  updated_at?: string | number | null
 } | null | null
 ```
 </Accordion>
@@ -880,12 +880,12 @@ await corsair.procore.api.observations.getItem({ id: 61524, project_id: 6778 });
 
 ```text
 {
-  id?: number | null,
-  name?: string | null,
+  id?: number | string | null,
+  name?: string | number | null,
   active?: boolean | null,
   global?: boolean | null,
-  created_at?: string | null,
-  updated_at?: string | null
+  created_at?: string | number | null,
+  updated_at?: string | number | null
 } | null | null
 ```
 </Accordion>
@@ -897,37 +897,37 @@ await corsair.procore.api.observations.getItem({ id: 61524, project_id: 6778 });
   custom_field_%{
     custom_field_string_definition_id
   }?: {
-    data_type?: string | null,
-    value?: string | null
+    data_type?: string | number | null,
+    value?: string | number | null
   } | null,
   custom_field_%{
     custom_field_decimal_definition_id
   }?: {
-    data_type?: string | null,
-    value?: number | null
+    data_type?: string | number | null,
+    value?: number | string | null
   } | null,
   custom_field_%{
     custom_field_boolean_definition_id
   }?: {
-    data_type?: string | null,
+    data_type?: string | number | null,
     value?: boolean | null
   } | null,
   custom_field_%{
     custom_field_lov_entry_definition_id
   }?: {
-    data_type?: string | null,
+    data_type?: string | number | null,
     value?: {
-      id?: number | null,
-      label?: string | null
+      id?: number | string | null,
+      label?: string | number | null
     } | null
   } | null,
   custom_field_%{
     custom_field_lov_entries_definition_id
   }?: {
-    data_type?: string | null,
+    data_type?: string | number | null,
     value?: {
-      id?: number | null,
-      label?: string | null
+      id?: number | string | null,
+      label?: string | number | null
     }[] | null
   } | null
 } | null
@@ -943,9 +943,9 @@ await corsair.procore.api.observations.getItem({ id: 61524, project_id: 6778 });
 
 `observations.getItemPdfUrl`
 
-Get Observation Item PDF url. Generates a PDF of a single Observation Item and returns a time-limited download URL. This also records a "PDF shared" entry in the Observation's change history, so treat it as an action rather than a cacheable read.
+Get Observation Item PDF url. Generates a PDF of a single Observation Item and returns a time-limited download URL. This also records a "PDF shared" entry in the Observation's change history, so treat it as an action rather than a cacheable read. Needs approval: its answer carries a presigned download link Procore documents as temporary (anyone holding it can open the file until it expires).
 
-**Risk:** `read`
+**Risk:** `destructive`
 
 ```ts
 await corsair.procore.api.observations.getItemPdfUrl({ id: 61524, project_id: 6778 });
@@ -965,9 +965,9 @@ await corsair.procore.api.observations.getItemPdfUrl({ id: 61524, project_id: 67
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `number \| null` | No | — |
-| `url` | `string \| null` | No | — |
-| `pdf_url` | `string \| null \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `pdf_url` | `string \| number \| null \| null` | No | — |
 
 
 
@@ -999,23 +999,23 @@ await corsair.procore.api.observations.getRecycled({ project_id: 6778, id: 61524
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `number \| null` | No | — |
-| `number` | `string \| null` | No | — |
-| `name` | `string \| null` | No | — |
-| `description` | `string \| null` | No | — |
-| `description_rich_text` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `number` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `description_rich_text` | `string \| number \| null` | No | — |
 | `status` | `string \| null` | No | — |
 | `priority` | `string \| null \| null` | No | — |
-| `date_notified` | `string \| null \| null` | No | — |
-| `due_date` | `string \| null` | No | — |
-| `closed_at` | `string \| null \| null` | No | — |
-| `created_at` | `string \| null` | No | — |
-| `updated_at` | `string \| null` | No | — |
-| `deleted_at` | `string \| null \| null` | No | — |
+| `date_notified` | `string \| number \| null \| null` | No | — |
+| `due_date` | `string \| number \| null` | No | — |
+| `closed_at` | `string \| number \| null \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `deleted_at` | `string \| number \| null \| null` | No | — |
 | `personal` | `boolean \| null` | No | — |
-| `current_drawing_revision_ids` | `number[] \| null` | No | — |
-| `drawing_revisions` | `number[] \| null` | No | — |
-| `drawing_ids` | `number[] \| null` | No | — |
+| `current_drawing_revision_ids` | `(number \| string)[] \| null` | No | — |
+| `drawing_revisions` | `(number \| string)[] \| null` | No | — |
+| `drawing_ids` | `(number \| string)[] \| null` | No | — |
 | `origin` | `object \| null` | No | — |
 | `attachments` | `object[] \| null` | No | — |
 | `assignee` | `object \| null` | No | — |
@@ -1029,9 +1029,9 @@ await corsair.procore.api.observations.getRecycled({ project_id: 6778, id: 61524
 | `assignees` | `object[] \| null` | No | — |
 | `permissions` | `object \| null` | No | — |
 | `viewpoint` | `object \| null` | No | — |
-| `hazard_id` | `number \| null \| null` | No | — |
-| `location_id` | `number \| null \| null` | No | — |
-| `trade_id` | `number \| null \| null` | No | — |
+| `hazard_id` | `number \| string \| null \| null` | No | — |
+| `location_id` | `number \| string \| null \| null` | No | — |
+| `trade_id` | `number \| string \| null \| null` | No | — |
 | `overdue` | `boolean \| null` | No | — |
 | `contributing_behavior` | `object \| null` | No | — |
 | `contributing_condition` | `object \| null` | No | — |
@@ -1043,16 +1043,16 @@ await corsair.procore.api.observations.getRecycled({ project_id: 6778, id: 61524
 
 ```text
 {
-  type?: string | null,
+  type?: string | number | null,
   payload?: {
-    checklist_item_id?: number | null,
-    checklist_list_id?: number | null,
-    coordination_issue_id?: number | null,
-    coordination_issue_number?: number | null,
-    incident_action_id?: number | null,
-    incident_id?: number | null,
-    bim_model_id?: number | null,
-    bim_model_name?: string | null
+    checklist_item_id?: number | string | null,
+    checklist_list_id?: number | string | null,
+    coordination_issue_id?: number | string | null,
+    coordination_issue_number?: number | string | null,
+    incident_action_id?: number | string | null,
+    incident_id?: number | string | null,
+    bim_model_id?: number | string | null,
+    bim_model_name?: string | number | null
   } | null
 } | null
 ```
@@ -1062,10 +1062,10 @@ await corsair.procore.api.observations.getRecycled({ project_id: 6778, id: 61524
 
 ```text
 {
-  id?: number | null,
-  name?: string | null,
-  url?: string | null,
-  filename?: string | null
+  id?: number | string | null,
+  name?: string | number | null,
+  url?: string | number | null,
+  filename?: string | number | null
 }[] | null
 ```
 </Accordion>
@@ -1074,11 +1074,11 @@ await corsair.procore.api.observations.getRecycled({ project_id: 6778, id: 61524
 
 ```text
 {
-  id?: number | null,
-  name?: string | null,
+  id?: number | string | null,
+  name?: string | number | null,
   vendor?: {
-    id?: number | null,
-    name?: string | null
+    id?: number | string | null,
+    name?: string | number | null
   } | null | null
 } | null
 ```
@@ -1088,9 +1088,9 @@ await corsair.procore.api.observations.getRecycled({ project_id: 6778, id: 61524
 
 ```text
 {
-  id?: number | null,
-  login?: string | null,
-  name?: string | null
+  id?: number | string | null,
+  login?: string | number | null,
+  name?: string | number | null
 }[] | null
 ```
 </Accordion>
@@ -1099,12 +1099,12 @@ await corsair.procore.api.observations.getRecycled({ project_id: 6778, id: 61524
 
 ```text
 {
-  id?: number | null,
-  name?: string | null,
-  login?: string | null,
+  id?: number | string | null,
+  name?: string | number | null,
+  login?: string | number | null,
   vendor?: {
-    id?: number | null,
-    name?: string | null
+    id?: number | string | null,
+    name?: string | number | null
   } | null
 } | null
 ```
@@ -1114,11 +1114,11 @@ await corsair.procore.api.observations.getRecycled({ project_id: 6778, id: 61524
 
 ```text
 {
-  id?: number | null,
-  description?: string | null,
-  number?: string | null,
-  section?: string | null,
-  latest_revision_url?: string | null | null
+  id?: number | string | null,
+  description?: string | number | null,
+  number?: string | number | null,
+  section?: string | number | null,
+  latest_revision_url?: string | number | null | null
 } | null | null
 ```
 </Accordion>
@@ -1127,12 +1127,12 @@ await corsair.procore.api.observations.getRecycled({ project_id: 6778, id: 61524
 
 ```text
 {
-  id?: number | null,
-  name?: string | null,
-  node_name?: string | null,
-  parent_id?: number | null,
-  created_at?: string | null,
-  updated_at?: string | null
+  id?: number | string | null,
+  name?: string | number | null,
+  node_name?: string | number | null,
+  parent_id?: number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
 } | null
 ```
 </Accordion>
@@ -1141,10 +1141,10 @@ await corsair.procore.api.observations.getRecycled({ project_id: 6778, id: 61524
 
 ```text
 {
-  id?: number | null,
-  name?: string | null,
+  id?: number | string | null,
+  name?: string | number | null,
   active?: boolean | null,
-  updated_at?: string | null
+  updated_at?: string | number | null
 } | null
 ```
 </Accordion>
@@ -1153,16 +1153,16 @@ await corsair.procore.api.observations.getRecycled({ project_id: 6778, id: 61524
 
 ```text
 {
-  id?: number | null,
-  category?: string | null,
-  category_key?: string | null,
-  category_id?: number | null,
-  name?: string | null,
+  id?: number | string | null,
+  category?: string | number | null,
+  category_key?: string | number | null,
+  category_id?: number | string | null,
+  name?: string | number | null,
   observations_category?: {
-    id?: number | null,
-    name?: string | null,
+    id?: number | string | null,
+    name?: string | number | null,
     grouping?: string | null | null,
-    updated_at?: string | null
+    updated_at?: string | number | null
   } | null,
   active?: boolean | null,
   company_active?: boolean | null,
@@ -1170,12 +1170,12 @@ await corsair.procore.api.observations.getRecycled({ project_id: 6778, id: 61524
   in_use?: boolean | null,
   kind?: string | null,
   name_translations?: {
-    en?: string | null,
-    es?: string | null,
-    fr-CA?: string | null,
-    en-AU?: string | null
+    en?: string | number | null,
+    es?: string | number | null,
+    fr-CA?: string | number | null,
+    en-AU?: string | number | null
   } | null | null,
-  localized_name?: string | null
+  localized_name?: string | number | null
 } | null
 ```
 </Accordion>
@@ -1184,7 +1184,7 @@ await corsair.procore.api.observations.getRecycled({ project_id: 6778, id: 61524
 
 ```text
 {
-  name?: string | null,
+  name?: string | number | null,
   grouping?: string | null | null
 } | null | null
 ```
@@ -1194,12 +1194,12 @@ await corsair.procore.api.observations.getRecycled({ project_id: 6778, id: 61524
 
 ```text
 {
-  id?: number | null,
-  name?: string | null,
+  id?: number | string | null,
+  name?: string | number | null,
   current?: boolean | null,
   vendor?: {
-    id?: number | null,
-    name?: string | null
+    id?: number | string | null,
+    name?: string | number | null
   } | null | null
 }[] | null
 ```
@@ -1218,9 +1218,9 @@ await corsair.procore.api.observations.getRecycled({ project_id: 6778, id: 61524
 
 ```text
 {
-  id?: number | null,
-  name?: string | null,
-  bim_file_id?: number | null,
+  id?: number | string | null,
+  name?: string | number | null,
+  bim_file_id?: number | string | null,
   camera_data?: {
   } | null,
   redlines_data?: {
@@ -1235,12 +1235,12 @@ await corsair.procore.api.observations.getRecycled({ project_id: 6778, id: 61524
 
 ```text
 {
-  id?: number | null,
-  name?: string | null,
+  id?: number | string | null,
+  name?: string | number | null,
   active?: boolean | null,
   global?: boolean | null,
-  created_at?: string | null,
-  updated_at?: string | null
+  created_at?: string | number | null,
+  updated_at?: string | number | null
 } | null
 ```
 </Accordion>
@@ -1249,12 +1249,12 @@ await corsair.procore.api.observations.getRecycled({ project_id: 6778, id: 61524
 
 ```text
 {
-  id?: number | null,
-  name?: string | null,
+  id?: number | string | null,
+  name?: string | number | null,
   active?: boolean | null,
   global?: boolean | null,
-  created_at?: string | null,
-  updated_at?: string | null
+  created_at?: string | number | null,
+  updated_at?: string | number | null
 } | null
 ```
 </Accordion>
@@ -1263,12 +1263,12 @@ await corsair.procore.api.observations.getRecycled({ project_id: 6778, id: 61524
 
 ```text
 {
-  id?: number | null,
-  name?: string | null,
+  id?: number | string | null,
+  name?: string | number | null,
   active?: boolean | null,
   global?: boolean | null,
-  created_at?: string | null,
-  updated_at?: string | null
+  created_at?: string | number | null,
+  updated_at?: string | number | null
 } | null
 ```
 </Accordion>
@@ -1280,37 +1280,37 @@ await corsair.procore.api.observations.getRecycled({ project_id: 6778, id: 61524
   custom_field_%{
     custom_field_string_definition_id
   }?: {
-    data_type?: string | null,
-    value?: string | null
+    data_type?: string | number | null,
+    value?: string | number | null
   } | null,
   custom_field_%{
     custom_field_decimal_definition_id
   }?: {
-    data_type?: string | null,
-    value?: number | null
+    data_type?: string | number | null,
+    value?: number | string | null
   } | null,
   custom_field_%{
     custom_field_boolean_definition_id
   }?: {
-    data_type?: string | null,
+    data_type?: string | number | null,
     value?: boolean | null
   } | null,
   custom_field_%{
     custom_field_lov_entry_definition_id
   }?: {
-    data_type?: string | null,
+    data_type?: string | number | null,
     value?: {
-      id?: number | null,
-      label?: string | null
+      id?: number | string | null,
+      label?: string | number | null
     } | null
   } | null,
   custom_field_%{
     custom_field_lov_entries_definition_id
   }?: {
-    data_type?: string | null,
+    data_type?: string | number | null,
     value?: {
-      id?: number | null,
-      label?: string | null
+      id?: number | string | null,
+      label?: string | number | null
     }[] | null
   } | null
 } | null
@@ -1352,8 +1352,8 @@ await corsair.procore.api.observations.listAvailableItemStatusesWithLocalized({ 
 ```text
 {
   value?: string | null,
-  label?: string | null,
-  custom_status_id?: number | null
+  label?: string | number | null,
+  custom_status_id?: number | string | null
 }[]
 ```
 </Accordion>
@@ -1399,49 +1399,49 @@ await corsair.procore.api.observations.listCategoryConfigurableFieldSets({ proje
 
 ```text
 {
-  id?: number | null | null,
+  id?: number | string | null | null,
   category?: string | null,
-  category_key?: string | null,
-  observations_category_id?: number | null | null,
+  category_key?: string | number | null,
+  observations_category_id?: number | string | null | null,
   configurable_field_set?: {
-    id?: number | null | null,
-    name?: string | null | null,
-    category?: string | null,
-    class_name?: string | null,
+    id?: number | string | null | null,
+    name?: string | number | null | null,
+    category?: string | number | null,
+    class_name?: string | number | null,
     fields?: {
       field_1?: {
-        name?: string | null,
+        name?: string | number | null,
         visible?: boolean | null,
         required?: boolean | null
       } | null,
       custom_field_1?: {
-        id?: number | null,
-        name?: string | null,
-        label?: string | null,
-        description?: string | null,
-        custom_field_definition_id?: number | null,
+        id?: number | string | null,
+        name?: string | number | null,
+        label?: string | number | null,
+        description?: string | number | null,
+        custom_field_definition_id?: number | string | null,
         data_type?: string | null,
         variant?: string | null,
-        position?: number | null,
+        position?: number | string | null,
         required?: boolean | null,
         visible?: boolean | null,
-        row?: number | null,
-        column?: number | null,
-        column_width?: number | null
+        row?: number | string | null,
+        column?: number | string | null,
+        column_width?: number | string | null
       } | null
     } | null,
     sections?: {
-      id?: number | null,
-      name?: string | null,
-      description?: string | null,
-      position?: number | null,
+      id?: number | string | null,
+      name?: string | number | null,
+      description?: string | number | null,
+      position?: number | string | null,
       from_v1_custom_fields?: boolean | null
     }[] | null,
-    inspection_type_id?: number | null | null,
-    generic_tool_id?: number | null | null,
-    action_plan_type_id?: number | null | null,
-    observations_category_id?: number | null | null,
-    type?: string | null
+    inspection_type_id?: number | string | null | null,
+    generic_tool_id?: number | string | null | null,
+    action_plan_type_id?: number | string | null | null,
+    observations_category_id?: number | string | null | null,
+    type?: string | number | null
   } | null
 }[]
 ```
@@ -1489,9 +1489,9 @@ await corsair.procore.api.observations.listDefaultDistributionMembers({ project_
 
 ```text
 {
-  id?: number | null,
-  login?: string | null,
-  name?: string | null
+  id?: number | string | null,
+  login?: string | number | null,
+  name?: string | number | null
 }[]
 ```
 </Accordion>
@@ -1539,43 +1539,43 @@ await corsair.procore.api.observations.listItemResponseLogs({ item_id: 706429, p
 
 ```text
 {
-  id?: number | null,
-  item_id?: number | null,
+  id?: number | string | null,
+  item_id?: number | string | null,
   status?: string | null,
-  comment?: string | null | null,
-  created_at?: string | null,
-  updated_at?: string | null,
-  created_by_name?: string | null,
+  comment?: string | number | null | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  created_by_name?: string | number | null,
   attachments?: (
     {
-      id?: number | null,
-      name?: string | null,
-      url?: string | null,
-      filename?: string | null,
+      id?: number | string | null,
+      name?: string | number | null,
+      url?: string | number | null,
+      filename?: string | number | null,
       can_be_viewed?: boolean | null,
       viewable?: boolean | null,
-      attached_to_item_id?: string | null | null,
-      attached_to_item_type?: string | null | null,
-      viewer_url?: string | null | null,
-      thumbnail_url?: string | null | null
+      attached_to_item_id?: string | number | null | null,
+      attached_to_item_type?: string | number | null | null,
+      viewer_url?: string | number | null | null,
+      thumbnail_url?: string | number | null | null
     } | {
-      attached_to_item_id?: string | null,
-      attached_to_item_type?: string | null,
-      viewer_url?: string | null | null
+      attached_to_item_id?: string | number | null,
+      attached_to_item_type?: string | number | null,
+      viewer_url?: string | number | null | null
     }
   )[] | null,
   created_by?: {
-    id?: number | null,
-    name?: string | null
+    id?: number | string | null,
+    name?: string | number | null
   } | null,
   custom_status?: {
-    id?: number | null,
-    name?: string | null,
+    id?: number | string | null,
+    name?: string | number | null,
     default?: boolean | null,
     is_active?: boolean | null,
     global_status?: {
-      id?: number | null,
-      name?: string | null
+      id?: number | string | null,
+      name?: string | number | null
     } | null
   } | null | null
 }[]
@@ -1591,9 +1591,9 @@ await corsair.procore.api.observations.listItemResponseLogs({ item_id: 706429, p
 
 `observations.listItems`
 
-List Observation Items. Returns a collection of Observation Items.
+List Observation Items. Returns a collection of Observation Items. Needs approval: its answer carries a presigned download link Procore documents as temporary (anyone holding it can open the file until it expires).
 
-**Risk:** `read`
+**Risk:** `destructive`
 
 ```ts
 await corsair.procore.api.observations.listItems({ project_id: 6778 });
@@ -1655,97 +1655,97 @@ await corsair.procore.api.observations.listItems({ project_id: 6778 });
 
 ```text
 {
-  id?: number | null,
-  created_at?: string | null,
-  closed_at?: string | null | null,
-  deleted_at?: string | null | null,
-  updated_at?: string | null,
-  number?: string | null,
-  name?: string | null,
-  description?: string | null,
-  description_rich_text?: string | null,
+  id?: number | string | null,
+  created_at?: string | number | null,
+  closed_at?: string | number | null | null,
+  deleted_at?: string | number | null | null,
+  updated_at?: string | number | null,
+  number?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  description_rich_text?: string | number | null,
   status?: string | null,
   priority?: string | null,
-  date_notified?: string | null | null,
-  due_date?: string | null | null,
+  date_notified?: string | number | null | null,
+  due_date?: string | number | null | null,
   personal?: boolean | null,
   origin?: {
     type?: string | null,
     payload?: {
-      checklist_item_id?: number | null,
-      checklist_list_id?: number | null,
-      coordination_issue_id?: number | null,
-      coordination_issue_number?: number | null,
-      incident_action_id?: number | null,
-      incident_id?: number | null,
-      bim_model_id?: number | null,
-      bim_model_name?: string | null
+      checklist_item_id?: number | string | null,
+      checklist_list_id?: number | string | null,
+      coordination_issue_id?: number | string | null,
+      coordination_issue_number?: number | string | null,
+      incident_action_id?: number | string | null,
+      incident_id?: number | string | null,
+      bim_model_id?: number | string | null,
+      bim_model_name?: string | number | null
     } | null
   } | null | null,
   assignee?: {
-    id?: number | null,
-    name?: string | null,
+    id?: number | string | null,
+    name?: string | number | null,
     vendor?: {
-      id?: number | null,
-      name?: string | null
+      id?: number | string | null,
+      name?: string | number | null
     } | null | null
   } | null | null,
   assignees?: {
-    id?: number | null,
-    name?: string | null,
+    id?: number | string | null,
+    name?: string | number | null,
     current?: boolean | null,
     vendor?: {
-      id?: number | null,
-      name?: string | null
+      id?: number | string | null,
+      name?: string | number | null
     } | null | null
   }[] | null,
   created_by?: {
-    id?: number | null,
-    login?: string | null,
-    name?: string | null,
-    company_name?: string | null | null,
+    id?: number | string | null,
+    login?: string | number | null,
+    name?: string | number | null,
+    company_name?: string | number | null | null,
     vendor?: {
-      id?: number | null,
-      name?: string | null | null
+      id?: number | string | null,
+      name?: string | number | null | null
     } | null
   } | null,
   location?: {
-    id?: number | null,
-    name?: string | null,
-    node_name?: string | null,
-    parent_id?: number | null | null,
-    created_at?: string | null,
-    updated_at?: string | null
+    id?: number | string | null,
+    name?: string | number | null,
+    node_name?: string | number | null,
+    parent_id?: number | string | null | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
   } | null | null,
   specification_section?: {
-    id?: number | null,
-    description?: string | null,
-    number?: string | null,
-    latest_revision_url?: string | null | null,
-    current_revision_id?: number | null | null,
-    viewable_document_id?: number | null | null
+    id?: number | string | null,
+    description?: string | number | null,
+    number?: string | number | null,
+    latest_revision_url?: string | number | null | null,
+    current_revision_id?: number | string | null | null,
+    viewable_document_id?: number | string | null | null
   } | null | null,
   trade?: {
-    id?: number | null,
-    name?: string | null,
+    id?: number | string | null,
+    name?: string | number | null,
     active?: boolean | null,
-    updated_at?: string | null
+    updated_at?: string | number | null
   } | null | null,
   category?: {
-    name?: string | null,
+    name?: string | number | null,
     grouping?: string | null | null
   } | null | null,
   type?: {
-    id?: number | null,
-    category?: string | null,
-    category_key?: string | null,
-    category_id?: number | null,
-    name?: string | null,
+    id?: number | string | null,
+    category?: string | number | null,
+    category_key?: string | number | null,
+    category_id?: number | string | null,
+    name?: string | number | null,
     observations_category?: {
-      id?: number | null,
-      name?: string | null,
+      id?: number | string | null,
+      name?: string | number | null,
       grouping?: string | null | null,
-      updated_at?: string | null
+      updated_at?: string | number | null
     } | null,
     active?: boolean | null,
     company_active?: boolean | null,
@@ -1753,48 +1753,48 @@ await corsair.procore.api.observations.listItems({ project_id: 6778 });
     in_use?: boolean | null,
     kind?: string | null,
     name_translations?: {
-      en?: string | null,
-      es?: string | null,
-      fr-CA?: string | null,
-      en-AU?: string | null
+      en?: string | number | null,
+      es?: string | number | null,
+      fr-CA?: string | number | null,
+      en-AU?: string | number | null
     } | null | null,
-    localized_name?: string | null
+    localized_name?: string | number | null
   } | null,
   custom_fields?: {
     custom_field_%{
       custom_field_string_definition_id
     }?: {
-      data_type?: string | null,
-      value?: string | null
+      data_type?: string | number | null,
+      value?: string | number | null
     } | null,
     custom_field_%{
       custom_field_decimal_definition_id
     }?: {
-      data_type?: string | null,
-      value?: number | null
+      data_type?: string | number | null,
+      value?: number | string | null
     } | null,
     custom_field_%{
       custom_field_boolean_definition_id
     }?: {
-      data_type?: string | null,
+      data_type?: string | number | null,
       value?: boolean | null
     } | null,
     custom_field_%{
       custom_field_lov_entry_definition_id
     }?: {
-      data_type?: string | null,
+      data_type?: string | number | null,
       value?: {
-        id?: number | null,
-        label?: string | null
+        id?: number | string | null,
+        label?: string | number | null
       } | null
     } | null,
     custom_field_%{
       custom_field_lov_entries_definition_id
     }?: {
-      data_type?: string | null,
+      data_type?: string | number | null,
       value?: {
-        id?: number | null,
-        label?: string | null
+        id?: number | string | null,
+        label?: string | number | null
       }[] | null
     } | null
   } | null,
@@ -1835,7 +1835,7 @@ await corsair.procore.api.observations.listNextAvailableNumberForItems({ project
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `next_available_number` | `string \| null` | No | — |
+| `next_available_number` | `string \| number \| null` | No | — |
 
 
 
@@ -1891,9 +1891,9 @@ await corsair.procore.api.observations.listPotentialDistributionMembers({ projec
 
 ```text
 {
-  id?: number | null,
-  login?: string | null,
-  name?: string | null
+  id?: number | string | null,
+  login?: string | number | null,
+  name?: string | number | null
 }[]
 ```
 </Accordion>
@@ -1907,9 +1907,9 @@ await corsair.procore.api.observations.listPotentialDistributionMembers({ projec
 
 `observations.listRecycledItems`
 
-List Recycled Observation Items. Returns a collection of Recycled Observation Items.
+List Recycled Observation Items. Returns a collection of Recycled Observation Items. Needs approval: its answer carries a presigned download link Procore documents as temporary (anyone holding it can open the file until it expires).
 
-**Risk:** `read`
+**Risk:** `destructive`
 
 ```ts
 await corsair.procore.api.observations.listRecycledItems({ project_id: 6778 });
@@ -1952,97 +1952,97 @@ await corsair.procore.api.observations.listRecycledItems({ project_id: 6778 });
 
 ```text
 {
-  id?: number | null,
-  created_at?: string | null,
-  closed_at?: string | null | null,
-  deleted_at?: string | null | null,
-  updated_at?: string | null,
-  number?: string | null,
-  name?: string | null,
-  description?: string | null,
-  description_rich_text?: string | null,
+  id?: number | string | null,
+  created_at?: string | number | null,
+  closed_at?: string | number | null | null,
+  deleted_at?: string | number | null | null,
+  updated_at?: string | number | null,
+  number?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  description_rich_text?: string | number | null,
   status?: string | null,
   priority?: string | null,
-  date_notified?: string | null | null,
-  due_date?: string | null | null,
+  date_notified?: string | number | null | null,
+  due_date?: string | number | null | null,
   personal?: boolean | null,
   origin?: {
     type?: string | null,
     payload?: {
-      checklist_item_id?: number | null,
-      checklist_list_id?: number | null,
-      coordination_issue_id?: number | null,
-      coordination_issue_number?: number | null,
-      incident_action_id?: number | null,
-      incident_id?: number | null,
-      bim_model_id?: number | null,
-      bim_model_name?: string | null
+      checklist_item_id?: number | string | null,
+      checklist_list_id?: number | string | null,
+      coordination_issue_id?: number | string | null,
+      coordination_issue_number?: number | string | null,
+      incident_action_id?: number | string | null,
+      incident_id?: number | string | null,
+      bim_model_id?: number | string | null,
+      bim_model_name?: string | number | null
     } | null
   } | null | null,
   assignee?: {
-    id?: number | null,
-    name?: string | null,
+    id?: number | string | null,
+    name?: string | number | null,
     vendor?: {
-      id?: number | null,
-      name?: string | null
+      id?: number | string | null,
+      name?: string | number | null
     } | null | null
   } | null | null,
   assignees?: {
-    id?: number | null,
-    name?: string | null,
+    id?: number | string | null,
+    name?: string | number | null,
     current?: boolean | null,
     vendor?: {
-      id?: number | null,
-      name?: string | null
+      id?: number | string | null,
+      name?: string | number | null
     } | null | null
   }[] | null,
   created_by?: {
-    id?: number | null,
-    login?: string | null,
-    name?: string | null,
-    company_name?: string | null | null,
+    id?: number | string | null,
+    login?: string | number | null,
+    name?: string | number | null,
+    company_name?: string | number | null | null,
     vendor?: {
-      id?: number | null,
-      name?: string | null | null
+      id?: number | string | null,
+      name?: string | number | null | null
     } | null
   } | null,
   location?: {
-    id?: number | null,
-    name?: string | null,
-    node_name?: string | null,
-    parent_id?: number | null | null,
-    created_at?: string | null,
-    updated_at?: string | null
+    id?: number | string | null,
+    name?: string | number | null,
+    node_name?: string | number | null,
+    parent_id?: number | string | null | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
   } | null | null,
   specification_section?: {
-    id?: number | null,
-    description?: string | null,
-    number?: string | null,
-    latest_revision_url?: string | null | null,
-    current_revision_id?: number | null | null,
-    viewable_document_id?: number | null | null
+    id?: number | string | null,
+    description?: string | number | null,
+    number?: string | number | null,
+    latest_revision_url?: string | number | null | null,
+    current_revision_id?: number | string | null | null,
+    viewable_document_id?: number | string | null | null
   } | null | null,
   trade?: {
-    id?: number | null,
-    name?: string | null,
+    id?: number | string | null,
+    name?: string | number | null,
     active?: boolean | null,
-    updated_at?: string | null
+    updated_at?: string | number | null
   } | null | null,
   category?: {
-    name?: string | null,
+    name?: string | number | null,
     grouping?: string | null | null
   } | null | null,
   type?: {
-    id?: number | null,
-    category?: string | null,
-    category_key?: string | null,
-    category_id?: number | null,
-    name?: string | null,
+    id?: number | string | null,
+    category?: string | number | null,
+    category_key?: string | number | null,
+    category_id?: number | string | null,
+    name?: string | number | null,
     observations_category?: {
-      id?: number | null,
-      name?: string | null,
+      id?: number | string | null,
+      name?: string | number | null,
       grouping?: string | null | null,
-      updated_at?: string | null
+      updated_at?: string | number | null
     } | null,
     active?: boolean | null,
     company_active?: boolean | null,
@@ -2050,48 +2050,48 @@ await corsair.procore.api.observations.listRecycledItems({ project_id: 6778 });
     in_use?: boolean | null,
     kind?: string | null,
     name_translations?: {
-      en?: string | null,
-      es?: string | null,
-      fr-CA?: string | null,
-      en-AU?: string | null
+      en?: string | number | null,
+      es?: string | number | null,
+      fr-CA?: string | number | null,
+      en-AU?: string | number | null
     } | null | null,
-    localized_name?: string | null
+    localized_name?: string | number | null
   } | null,
   custom_fields?: {
     custom_field_%{
       custom_field_string_definition_id
     }?: {
-      data_type?: string | null,
-      value?: string | null
+      data_type?: string | number | null,
+      value?: string | number | null
     } | null,
     custom_field_%{
       custom_field_decimal_definition_id
     }?: {
-      data_type?: string | null,
-      value?: number | null
+      data_type?: string | number | null,
+      value?: number | string | null
     } | null,
     custom_field_%{
       custom_field_boolean_definition_id
     }?: {
-      data_type?: string | null,
+      data_type?: string | number | null,
       value?: boolean | null
     } | null,
     custom_field_%{
       custom_field_lov_entry_definition_id
     }?: {
-      data_type?: string | null,
+      data_type?: string | number | null,
       value?: {
-        id?: number | null,
-        label?: string | null
+        id?: number | string | null,
+        label?: string | number | null
       } | null
     } | null,
     custom_field_%{
       custom_field_lov_entries_definition_id
     }?: {
-      data_type?: string | null,
+      data_type?: string | number | null,
       value?: {
-        id?: number | null,
-        label?: string | null
+        id?: number | string | null,
+        label?: string | number | null
       }[] | null
     } | null
   } | null,
@@ -2156,43 +2156,43 @@ await corsair.procore.api.observations.listResponseLogs({ project_id: 6778 });
 
 ```text
 {
-  id?: number | null,
-  item_id?: number | null,
+  id?: number | string | null,
+  item_id?: number | string | null,
   status?: string | null,
-  comment?: string | null | null,
-  created_at?: string | null,
-  updated_at?: string | null,
-  created_by_name?: string | null,
+  comment?: string | number | null | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  created_by_name?: string | number | null,
   attachments?: (
     {
-      id?: number | null,
-      name?: string | null,
-      url?: string | null,
-      filename?: string | null,
+      id?: number | string | null,
+      name?: string | number | null,
+      url?: string | number | null,
+      filename?: string | number | null,
       can_be_viewed?: boolean | null,
       viewable?: boolean | null,
-      attached_to_item_id?: string | null | null,
-      attached_to_item_type?: string | null | null,
-      viewer_url?: string | null | null,
-      thumbnail_url?: string | null | null
+      attached_to_item_id?: string | number | null | null,
+      attached_to_item_type?: string | number | null | null,
+      viewer_url?: string | number | null | null,
+      thumbnail_url?: string | number | null | null
     } | {
-      attached_to_item_id?: string | null,
-      attached_to_item_type?: string | null,
-      viewer_url?: string | null | null
+      attached_to_item_id?: string | number | null,
+      attached_to_item_type?: string | number | null,
+      viewer_url?: string | number | null | null
     }
   )[] | null,
   created_by?: {
-    id?: number | null,
-    name?: string | null
+    id?: number | string | null,
+    name?: string | number | null
   } | null,
   custom_status?: {
-    id?: number | null,
-    name?: string | null,
+    id?: number | string | null,
+    name?: string | number | null,
     default?: boolean | null,
     is_active?: boolean | null,
     global_status?: {
-      id?: number | null,
-      name?: string | null
+      id?: number | string | null,
+      name?: string | number | null
     } | null
   } | null | null
 }[]
@@ -2241,23 +2241,23 @@ await corsair.procore.api.observations.listTypes({ project_id: 6778, company_id:
 
 ```text
 {
-  id?: number | null,
-  category?: string | null,
-  category_key?: string | null,
-  category_id?: number | null,
-  name?: string | null,
+  id?: number | string | null,
+  category?: string | number | null,
+  category_key?: string | number | null,
+  category_id?: number | string | null,
+  name?: string | number | null,
   active?: boolean | null,
   company_active?: boolean | null,
   parent_inactive?: boolean | null,
   in_use?: boolean | null,
   kind?: string | null,
   name_translations?: {
-    en?: string | null,
-    es?: string | null,
-    fr-CA?: string | null,
-    en-AU?: string | null
+    en?: string | number | null,
+    es?: string | number | null,
+    fr-CA?: string | number | null,
+    en-AU?: string | number | null
   } | null | null,
-  localized_name?: string | null
+  localized_name?: string | number | null
 }[]
 ```
 </Accordion>
@@ -2293,23 +2293,23 @@ await corsair.procore.api.observations.restore({ project_id: 6778, id: 61524 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `number \| null` | No | — |
-| `number` | `string \| null` | No | — |
-| `name` | `string \| null` | No | — |
-| `description` | `string \| null` | No | — |
-| `description_rich_text` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `number` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `description_rich_text` | `string \| number \| null` | No | — |
 | `status` | `string \| null` | No | — |
 | `priority` | `string \| null \| null` | No | — |
-| `date_notified` | `string \| null \| null` | No | — |
-| `due_date` | `string \| null` | No | — |
-| `closed_at` | `string \| null \| null` | No | — |
-| `created_at` | `string \| null` | No | — |
-| `updated_at` | `string \| null` | No | — |
-| `deleted_at` | `string \| null \| null` | No | — |
+| `date_notified` | `string \| number \| null \| null` | No | — |
+| `due_date` | `string \| number \| null` | No | — |
+| `closed_at` | `string \| number \| null \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `deleted_at` | `string \| number \| null \| null` | No | — |
 | `personal` | `boolean \| null` | No | — |
-| `current_drawing_revision_ids` | `number[] \| null` | No | — |
-| `drawing_revisions` | `number[] \| null` | No | — |
-| `drawing_ids` | `number[] \| null` | No | — |
+| `current_drawing_revision_ids` | `(number \| string)[] \| null` | No | — |
+| `drawing_revisions` | `(number \| string)[] \| null` | No | — |
+| `drawing_ids` | `(number \| string)[] \| null` | No | — |
 | `origin` | `object \| null` | No | — |
 | `attachments` | `object[] \| null` | No | — |
 | `assignee` | `object \| null` | No | — |
@@ -2323,9 +2323,9 @@ await corsair.procore.api.observations.restore({ project_id: 6778, id: 61524 });
 | `assignees` | `object[] \| null` | No | — |
 | `permissions` | `object \| null` | No | — |
 | `viewpoint` | `object \| null` | No | — |
-| `hazard_id` | `number \| null \| null` | No | — |
-| `location_id` | `number \| null \| null` | No | — |
-| `trade_id` | `number \| null \| null` | No | — |
+| `hazard_id` | `number \| string \| null \| null` | No | — |
+| `location_id` | `number \| string \| null \| null` | No | — |
+| `trade_id` | `number \| string \| null \| null` | No | — |
 | `overdue` | `boolean \| null` | No | — |
 | `contributing_behavior` | `object \| null` | No | — |
 | `contributing_condition` | `object \| null` | No | — |
@@ -2337,16 +2337,16 @@ await corsair.procore.api.observations.restore({ project_id: 6778, id: 61524 });
 
 ```text
 {
-  type?: string | null,
+  type?: string | number | null,
   payload?: {
-    checklist_item_id?: number | null,
-    checklist_list_id?: number | null,
-    coordination_issue_id?: number | null,
-    coordination_issue_number?: number | null,
-    incident_action_id?: number | null,
-    incident_id?: number | null,
-    bim_model_id?: number | null,
-    bim_model_name?: string | null
+    checklist_item_id?: number | string | null,
+    checklist_list_id?: number | string | null,
+    coordination_issue_id?: number | string | null,
+    coordination_issue_number?: number | string | null,
+    incident_action_id?: number | string | null,
+    incident_id?: number | string | null,
+    bim_model_id?: number | string | null,
+    bim_model_name?: string | number | null
   } | null
 } | null
 ```
@@ -2356,10 +2356,10 @@ await corsair.procore.api.observations.restore({ project_id: 6778, id: 61524 });
 
 ```text
 {
-  id?: number | null,
-  name?: string | null,
-  url?: string | null,
-  filename?: string | null
+  id?: number | string | null,
+  name?: string | number | null,
+  url?: string | number | null,
+  filename?: string | number | null
 }[] | null
 ```
 </Accordion>
@@ -2368,11 +2368,11 @@ await corsair.procore.api.observations.restore({ project_id: 6778, id: 61524 });
 
 ```text
 {
-  id?: number | null,
-  name?: string | null,
+  id?: number | string | null,
+  name?: string | number | null,
   vendor?: {
-    id?: number | null,
-    name?: string | null
+    id?: number | string | null,
+    name?: string | number | null
   } | null | null
 } | null
 ```
@@ -2382,9 +2382,9 @@ await corsair.procore.api.observations.restore({ project_id: 6778, id: 61524 });
 
 ```text
 {
-  id?: number | null,
-  login?: string | null,
-  name?: string | null
+  id?: number | string | null,
+  login?: string | number | null,
+  name?: string | number | null
 }[] | null
 ```
 </Accordion>
@@ -2393,12 +2393,12 @@ await corsair.procore.api.observations.restore({ project_id: 6778, id: 61524 });
 
 ```text
 {
-  id?: number | null,
-  name?: string | null,
-  login?: string | null,
+  id?: number | string | null,
+  name?: string | number | null,
+  login?: string | number | null,
   vendor?: {
-    id?: number | null,
-    name?: string | null
+    id?: number | string | null,
+    name?: string | number | null
   } | null
 } | null
 ```
@@ -2408,11 +2408,11 @@ await corsair.procore.api.observations.restore({ project_id: 6778, id: 61524 });
 
 ```text
 {
-  id?: number | null,
-  description?: string | null,
-  number?: string | null,
-  section?: string | null,
-  latest_revision_url?: string | null | null
+  id?: number | string | null,
+  description?: string | number | null,
+  number?: string | number | null,
+  section?: string | number | null,
+  latest_revision_url?: string | number | null | null
 } | null | null
 ```
 </Accordion>
@@ -2421,12 +2421,12 @@ await corsair.procore.api.observations.restore({ project_id: 6778, id: 61524 });
 
 ```text
 {
-  id?: number | null,
-  name?: string | null,
-  node_name?: string | null,
-  parent_id?: number | null,
-  created_at?: string | null,
-  updated_at?: string | null
+  id?: number | string | null,
+  name?: string | number | null,
+  node_name?: string | number | null,
+  parent_id?: number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
 } | null
 ```
 </Accordion>
@@ -2435,10 +2435,10 @@ await corsair.procore.api.observations.restore({ project_id: 6778, id: 61524 });
 
 ```text
 {
-  id?: number | null,
-  name?: string | null,
+  id?: number | string | null,
+  name?: string | number | null,
   active?: boolean | null,
-  updated_at?: string | null
+  updated_at?: string | number | null
 } | null
 ```
 </Accordion>
@@ -2447,16 +2447,16 @@ await corsair.procore.api.observations.restore({ project_id: 6778, id: 61524 });
 
 ```text
 {
-  id?: number | null,
-  category?: string | null,
-  category_key?: string | null,
-  category_id?: number | null,
-  name?: string | null,
+  id?: number | string | null,
+  category?: string | number | null,
+  category_key?: string | number | null,
+  category_id?: number | string | null,
+  name?: string | number | null,
   observations_category?: {
-    id?: number | null,
-    name?: string | null,
+    id?: number | string | null,
+    name?: string | number | null,
     grouping?: string | null | null,
-    updated_at?: string | null
+    updated_at?: string | number | null
   } | null,
   active?: boolean | null,
   company_active?: boolean | null,
@@ -2464,12 +2464,12 @@ await corsair.procore.api.observations.restore({ project_id: 6778, id: 61524 });
   in_use?: boolean | null,
   kind?: string | null,
   name_translations?: {
-    en?: string | null,
-    es?: string | null,
-    fr-CA?: string | null,
-    en-AU?: string | null
+    en?: string | number | null,
+    es?: string | number | null,
+    fr-CA?: string | number | null,
+    en-AU?: string | number | null
   } | null | null,
-  localized_name?: string | null
+  localized_name?: string | number | null
 } | null
 ```
 </Accordion>
@@ -2478,7 +2478,7 @@ await corsair.procore.api.observations.restore({ project_id: 6778, id: 61524 });
 
 ```text
 {
-  name?: string | null,
+  name?: string | number | null,
   grouping?: string | null | null
 } | null | null
 ```
@@ -2488,12 +2488,12 @@ await corsair.procore.api.observations.restore({ project_id: 6778, id: 61524 });
 
 ```text
 {
-  id?: number | null,
-  name?: string | null,
+  id?: number | string | null,
+  name?: string | number | null,
   current?: boolean | null,
   vendor?: {
-    id?: number | null,
-    name?: string | null
+    id?: number | string | null,
+    name?: string | number | null
   } | null | null
 }[] | null
 ```
@@ -2512,9 +2512,9 @@ await corsair.procore.api.observations.restore({ project_id: 6778, id: 61524 });
 
 ```text
 {
-  id?: number | null,
-  name?: string | null,
-  bim_file_id?: number | null,
+  id?: number | string | null,
+  name?: string | number | null,
+  bim_file_id?: number | string | null,
   camera_data?: {
   } | null,
   redlines_data?: {
@@ -2529,12 +2529,12 @@ await corsair.procore.api.observations.restore({ project_id: 6778, id: 61524 });
 
 ```text
 {
-  id?: number | null,
-  name?: string | null,
+  id?: number | string | null,
+  name?: string | number | null,
   active?: boolean | null,
   global?: boolean | null,
-  created_at?: string | null,
-  updated_at?: string | null
+  created_at?: string | number | null,
+  updated_at?: string | number | null
 } | null
 ```
 </Accordion>
@@ -2543,12 +2543,12 @@ await corsair.procore.api.observations.restore({ project_id: 6778, id: 61524 });
 
 ```text
 {
-  id?: number | null,
-  name?: string | null,
+  id?: number | string | null,
+  name?: string | number | null,
   active?: boolean | null,
   global?: boolean | null,
-  created_at?: string | null,
-  updated_at?: string | null
+  created_at?: string | number | null,
+  updated_at?: string | number | null
 } | null
 ```
 </Accordion>
@@ -2557,12 +2557,12 @@ await corsair.procore.api.observations.restore({ project_id: 6778, id: 61524 });
 
 ```text
 {
-  id?: number | null,
-  name?: string | null,
+  id?: number | string | null,
+  name?: string | number | null,
   active?: boolean | null,
   global?: boolean | null,
-  created_at?: string | null,
-  updated_at?: string | null
+  created_at?: string | number | null,
+  updated_at?: string | number | null
 } | null
 ```
 </Accordion>
@@ -2574,37 +2574,37 @@ await corsair.procore.api.observations.restore({ project_id: 6778, id: 61524 });
   custom_field_%{
     custom_field_string_definition_id
   }?: {
-    data_type?: string | null,
-    value?: string | null
+    data_type?: string | number | null,
+    value?: string | number | null
   } | null,
   custom_field_%{
     custom_field_decimal_definition_id
   }?: {
-    data_type?: string | null,
-    value?: number | null
+    data_type?: string | number | null,
+    value?: number | string | null
   } | null,
   custom_field_%{
     custom_field_boolean_definition_id
   }?: {
-    data_type?: string | null,
+    data_type?: string | number | null,
     value?: boolean | null
   } | null,
   custom_field_%{
     custom_field_lov_entry_definition_id
   }?: {
-    data_type?: string | null,
+    data_type?: string | number | null,
     value?: {
-      id?: number | null,
-      label?: string | null
+      id?: number | string | null,
+      label?: string | number | null
     } | null
   } | null,
   custom_field_%{
     custom_field_lov_entries_definition_id
   }?: {
-    data_type?: string | null,
+    data_type?: string | number | null,
     value?: {
-      id?: number | null,
-      label?: string | null
+      id?: number | string | null,
+      label?: string | number | null
     }[] | null
   } | null
 } | null
@@ -2657,7 +2657,7 @@ await corsair.procore.api.observations.sendItemEmail({ id: 61524, project_id: 67
 
 `observations.sendUnsentItems`
 
-Send unsent Observation Items. Sends the pending notification digests for every Observation on the Project that has not yet been notified, and stamps each one's `date_notified`. Users without permission to email all Observations only send their own. Use `GET /rest/v1.0/observations/items/stats` to check how many are pending first. Needs approval: its action (send) notifies people, moves money, changes access or removes data.
+Send unsent Observation Items. Sends the pending notification digests for every Observation on the Project that has not yet been notified, and stamps each one's `date_notified`. Users without permission to email all Observations only send their own. Use `GET /rest/v1.0/observations/items/stats` to check how many are pending first. Needs approval: its answer carries a presigned download link Procore documents as temporary (anyone holding it can open the file until it expires).
 
 **Risk:** `destructive`
 
@@ -2681,97 +2681,97 @@ await corsair.procore.api.observations.sendUnsentItems({ project_id: 123 });
 
 ```text
 {
-  id?: number | null,
-  created_at?: string | null,
-  closed_at?: string | null | null,
-  deleted_at?: string | null | null,
-  updated_at?: string | null,
-  number?: string | null,
-  name?: string | null,
-  description?: string | null,
-  description_rich_text?: string | null,
+  id?: number | string | null,
+  created_at?: string | number | null,
+  closed_at?: string | number | null | null,
+  deleted_at?: string | number | null | null,
+  updated_at?: string | number | null,
+  number?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  description_rich_text?: string | number | null,
   status?: string | null,
   priority?: string | null,
-  date_notified?: string | null | null,
-  due_date?: string | null | null,
+  date_notified?: string | number | null | null,
+  due_date?: string | number | null | null,
   personal?: boolean | null,
   origin?: {
     type?: string | null,
     payload?: {
-      checklist_item_id?: number | null,
-      checklist_list_id?: number | null,
-      coordination_issue_id?: number | null,
-      coordination_issue_number?: number | null,
-      incident_action_id?: number | null,
-      incident_id?: number | null,
-      bim_model_id?: number | null,
-      bim_model_name?: string | null
+      checklist_item_id?: number | string | null,
+      checklist_list_id?: number | string | null,
+      coordination_issue_id?: number | string | null,
+      coordination_issue_number?: number | string | null,
+      incident_action_id?: number | string | null,
+      incident_id?: number | string | null,
+      bim_model_id?: number | string | null,
+      bim_model_name?: string | number | null
     } | null
   } | null | null,
   assignee?: {
-    id?: number | null,
-    name?: string | null,
+    id?: number | string | null,
+    name?: string | number | null,
     vendor?: {
-      id?: number | null,
-      name?: string | null
+      id?: number | string | null,
+      name?: string | number | null
     } | null | null
   } | null | null,
   assignees?: {
-    id?: number | null,
-    name?: string | null,
+    id?: number | string | null,
+    name?: string | number | null,
     current?: boolean | null,
     vendor?: {
-      id?: number | null,
-      name?: string | null
+      id?: number | string | null,
+      name?: string | number | null
     } | null | null
   }[] | null,
   created_by?: {
-    id?: number | null,
-    login?: string | null,
-    name?: string | null,
-    company_name?: string | null | null,
+    id?: number | string | null,
+    login?: string | number | null,
+    name?: string | number | null,
+    company_name?: string | number | null | null,
     vendor?: {
-      id?: number | null,
-      name?: string | null | null
+      id?: number | string | null,
+      name?: string | number | null | null
     } | null
   } | null,
   location?: {
-    id?: number | null,
-    name?: string | null,
-    node_name?: string | null,
-    parent_id?: number | null | null,
-    created_at?: string | null,
-    updated_at?: string | null
+    id?: number | string | null,
+    name?: string | number | null,
+    node_name?: string | number | null,
+    parent_id?: number | string | null | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
   } | null | null,
   specification_section?: {
-    id?: number | null,
-    description?: string | null,
-    number?: string | null,
-    latest_revision_url?: string | null | null,
-    current_revision_id?: number | null | null,
-    viewable_document_id?: number | null | null
+    id?: number | string | null,
+    description?: string | number | null,
+    number?: string | number | null,
+    latest_revision_url?: string | number | null | null,
+    current_revision_id?: number | string | null | null,
+    viewable_document_id?: number | string | null | null
   } | null | null,
   trade?: {
-    id?: number | null,
-    name?: string | null,
+    id?: number | string | null,
+    name?: string | number | null,
     active?: boolean | null,
-    updated_at?: string | null
+    updated_at?: string | number | null
   } | null | null,
   category?: {
-    name?: string | null,
+    name?: string | number | null,
     grouping?: string | null | null
   } | null | null,
   type?: {
-    id?: number | null,
-    category?: string | null,
-    category_key?: string | null,
-    category_id?: number | null,
-    name?: string | null,
+    id?: number | string | null,
+    category?: string | number | null,
+    category_key?: string | number | null,
+    category_id?: number | string | null,
+    name?: string | number | null,
     observations_category?: {
-      id?: number | null,
-      name?: string | null,
+      id?: number | string | null,
+      name?: string | number | null,
       grouping?: string | null | null,
-      updated_at?: string | null
+      updated_at?: string | number | null
     } | null,
     active?: boolean | null,
     company_active?: boolean | null,
@@ -2779,48 +2779,48 @@ await corsair.procore.api.observations.sendUnsentItems({ project_id: 123 });
     in_use?: boolean | null,
     kind?: string | null,
     name_translations?: {
-      en?: string | null,
-      es?: string | null,
-      fr-CA?: string | null,
-      en-AU?: string | null
+      en?: string | number | null,
+      es?: string | number | null,
+      fr-CA?: string | number | null,
+      en-AU?: string | number | null
     } | null | null,
-    localized_name?: string | null
+    localized_name?: string | number | null
   } | null,
   custom_fields?: {
     custom_field_%{
       custom_field_string_definition_id
     }?: {
-      data_type?: string | null,
-      value?: string | null
+      data_type?: string | number | null,
+      value?: string | number | null
     } | null,
     custom_field_%{
       custom_field_decimal_definition_id
     }?: {
-      data_type?: string | null,
-      value?: number | null
+      data_type?: string | number | null,
+      value?: number | string | null
     } | null,
     custom_field_%{
       custom_field_boolean_definition_id
     }?: {
-      data_type?: string | null,
+      data_type?: string | number | null,
       value?: boolean | null
     } | null,
     custom_field_%{
       custom_field_lov_entry_definition_id
     }?: {
-      data_type?: string | null,
+      data_type?: string | number | null,
       value?: {
-        id?: number | null,
-        label?: string | null
+        id?: number | string | null,
+        label?: string | number | null
       } | null
     } | null,
     custom_field_%{
       custom_field_lov_entries_definition_id
     }?: {
-      data_type?: string | null,
+      data_type?: string | number | null,
       value?: {
-        id?: number | null,
-        label?: string | null
+        id?: number | string | null,
+        label?: string | number | null
       }[] | null
     } | null
   } | null,
@@ -2839,7 +2839,7 @@ await corsair.procore.api.observations.sendUnsentItems({ project_id: 123 });
 
 `observations.updateItem`
 
-Update Observation Item. Updates an Observation Item. Only the attributes you send are changed. Changing `status` appends a Response Log entry and notifies the distribution list; changing the assignee set notifies the users added. Assignees and distribution members must be eligible for the Observation category; a `403` response lists the rejected users as `{id, name}` objects in `ineligible_assignees` and `ineligible_distribution_members`. Changing `type_id` revalidates the existing assignees and distribution members against the new type's category. Needs approval: it can email the people named in distribution_member_ids.
+Update Observation Item. Updates an Observation Item. Only the attributes you send are changed. Changing `status` appends a Response Log entry and notifies the distribution list; changing the assignee set notifies the users added. Assignees and distribution members must be eligible for the Observation category; a `403` response lists the rejected users as `{id, name}` objects in `ineligible_assignees` and `ineligible_distribution_members`. Changing `type_id` revalidates the existing assignees and distribution members against the new type's category. Needs approval: its answer carries a presigned download link Procore documents as temporary (anyone holding it can open the file until it expires).
 
 **Risk:** `destructive`
 
@@ -2909,33 +2909,33 @@ await corsair.procore.api.observations.updateItem({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `number \| null` | No | — |
-| `number` | `string \| null` | No | — |
-| `name` | `string \| null` | No | — |
-| `description` | `string \| null` | No | — |
-| `description_rich_text` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `number` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `description_rich_text` | `string \| number \| null` | No | — |
 | `status` | `string \| null` | No | — |
 | `checklist_item` | `object \| null` | No | — |
 | `checklist_list` | `object \| null` | No | — |
 | `priority` | `string \| null` | No | — |
-| `date_notified` | `string \| null \| null` | No | — |
-| `due_date` | `string \| null \| null` | No | — |
-| `closed_at` | `string \| null \| null` | No | — |
-| `created_at` | `string \| null` | No | — |
-| `updated_at` | `string \| null` | No | — |
-| `deleted_at` | `string \| null \| null` | No | — |
+| `date_notified` | `string \| number \| null \| null` | No | — |
+| `due_date` | `string \| number \| null \| null` | No | — |
+| `closed_at` | `string \| number \| null \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `deleted_at` | `string \| number \| null \| null` | No | — |
 | `personal` | `boolean \| null` | No | — |
-| `asset_ids` | `string[] \| null` | No | — |
-| `current_drawing_revision_ids` | `number[] \| null` | No | — |
-| `drawing_revisions` | `number[] \| null` | No | — |
-| `drawing_ids` | `number[] \| null` | No | — |
+| `asset_ids` | `(string \| number)[] \| null` | No | — |
+| `current_drawing_revision_ids` | `(number \| string)[] \| null` | No | — |
+| `drawing_revisions` | `(number \| string)[] \| null` | No | — |
+| `drawing_ids` | `(number \| string)[] \| null` | No | — |
 | `origin` | `object \| null` | No | — |
 | `viewpoint` | `object \| null` | No | — |
 | `attachments` | `object[] \| null` | No | — |
 | `assignee` | `object \| null` | No | — |
 | `assignees` | `object[] \| null` | No | — |
 | `distribution_members` | `object[] \| null` | No | — |
-| `distribution_member_ids` | `number[] \| null` | No | — |
+| `distribution_member_ids` | `(number \| string)[] \| null` | No | — |
 | `created_by` | `object \| null` | No | — |
 | `specification_section` | `object \| null` | No | — |
 | `location` | `object \| null` | No | — |
@@ -2944,7 +2944,7 @@ await corsair.procore.api.observations.updateItem({
 | `contributing_behavior` | `object \| null` | No | — |
 | `contributing_condition` | `object \| null` | No | — |
 | `hazard` | `object \| null` | No | — |
-| `download_all_attachments_uuid` | `string \| null` | No | — |
+| `download_all_attachments_uuid` | `string \| number \| null` | No | — |
 | `custom_fields` | `object \| null` | No | — |
 
 <AccordionGroup>
@@ -2952,7 +2952,7 @@ await corsair.procore.api.observations.updateItem({
 
 ```text
 {
-  id?: number | null
+  id?: number | string | null
 } | null | null
 ```
 </Accordion>
@@ -2961,7 +2961,7 @@ await corsair.procore.api.observations.updateItem({
 
 ```text
 {
-  id?: number | null
+  id?: number | string | null
 } | null | null
 ```
 </Accordion>
@@ -2972,15 +2972,15 @@ await corsair.procore.api.observations.updateItem({
 {
   type?: string | null,
   payload?: {
-    checklist_item_id?: number | null,
-    checklist_list_id?: number | null,
-    coordination_issue_id?: number | null,
-    coordination_issue_number?: number | null,
-    incident_action_id?: number | null,
-    incident_id?: number | null,
-    bim_model_id?: number | null,
-    bim_model_name?: string | null,
-    name?: string | null
+    checklist_item_id?: number | string | null,
+    checklist_list_id?: number | string | null,
+    coordination_issue_id?: number | string | null,
+    coordination_issue_number?: number | string | null,
+    incident_action_id?: number | string | null,
+    incident_id?: number | string | null,
+    bim_model_id?: number | string | null,
+    bim_model_name?: string | number | null,
+    name?: string | number | null
   } | null
 } | null
 ```
@@ -2990,9 +2990,9 @@ await corsair.procore.api.observations.updateItem({
 
 ```text
 {
-  id?: number | null,
-  name?: string | null,
-  bim_file_id?: number | null,
+  id?: number | string | null,
+  name?: string | number | null,
+  bim_file_id?: number | string | null,
   camera_data?: {
   } | null,
   redlines_data?: {
@@ -3000,10 +3000,10 @@ await corsair.procore.api.observations.updateItem({
   sections_data?: {
   } | null,
   snapshot?: {
-    id?: number | null,
-    filename?: string | null,
-    name?: string | null,
-    url?: string | null
+    id?: number | string | null,
+    filename?: string | number | null,
+    name?: string | number | null,
+    url?: string | number | null
   } | null
 } | null
 ```
@@ -3014,20 +3014,20 @@ await corsair.procore.api.observations.updateItem({
 ```text
 (
   {
-    attached_to_item_id?: string | null,
-    attached_to_item_type?: string | null,
-    viewer_url?: string | null | null
+    attached_to_item_id?: string | number | null,
+    attached_to_item_type?: string | number | null,
+    viewer_url?: string | number | null | null
   } | {
-    id?: number | null,
-    name?: string | null,
-    url?: string | null,
-    filename?: string | null,
+    id?: number | string | null,
+    name?: string | number | null,
+    url?: string | number | null,
+    filename?: string | number | null,
     can_be_viewed?: boolean | null,
     viewable?: boolean | null,
-    attached_to_item_id?: string | null | null,
-    attached_to_item_type?: string | null | null,
-    viewer_url?: string | null | null,
-    thumbnail_url?: string | null | null
+    attached_to_item_id?: string | number | null | null,
+    attached_to_item_type?: string | number | null | null,
+    viewer_url?: string | number | null | null,
+    thumbnail_url?: string | number | null | null
   }
 )[] | null
 ```
@@ -3037,11 +3037,11 @@ await corsair.procore.api.observations.updateItem({
 
 ```text
 {
-  id?: number | null,
-  name?: string | null,
+  id?: number | string | null,
+  name?: string | number | null,
   vendor?: {
-    id?: number | null,
-    name?: string | null
+    id?: number | string | null,
+    name?: string | number | null
   } | null | null
 } | null
 ```
@@ -3051,11 +3051,11 @@ await corsair.procore.api.observations.updateItem({
 
 ```text
 {
-  id?: number | null,
-  name?: string | null,
+  id?: number | string | null,
+  name?: string | number | null,
   vendor?: {
-    id?: number | null,
-    name?: string | null
+    id?: number | string | null,
+    name?: string | number | null
   } | null | null
 }[] | null
 ```
@@ -3065,9 +3065,9 @@ await corsair.procore.api.observations.updateItem({
 
 ```text
 {
-  id?: number | null,
-  login?: string | null,
-  name?: string | null
+  id?: number | string | null,
+  login?: string | number | null,
+  name?: string | number | null
 }[] | null
 ```
 </Accordion>
@@ -3076,12 +3076,12 @@ await corsair.procore.api.observations.updateItem({
 
 ```text
 {
-  id?: number | null,
-  name?: string | null,
-  login?: string | null,
+  id?: number | string | null,
+  name?: string | number | null,
+  login?: string | number | null,
   vendor?: {
-    id?: number | null,
-    name?: string | null
+    id?: number | string | null,
+    name?: string | number | null
   } | null | null
 } | null
 ```
@@ -3091,13 +3091,13 @@ await corsair.procore.api.observations.updateItem({
 
 ```text
 {
-  id?: number | null,
-  description?: string | null,
-  number?: string | null,
-  section?: string | null,
-  latest_revision_url?: string | null | null,
-  current_revision_id?: number | null | null,
-  viewable_document_id?: number | null | null
+  id?: number | string | null,
+  description?: string | number | null,
+  number?: string | number | null,
+  section?: string | number | null,
+  latest_revision_url?: string | number | null | null,
+  current_revision_id?: number | string | null | null,
+  viewable_document_id?: number | string | null | null
 } | null | null
 ```
 </Accordion>
@@ -3106,12 +3106,12 @@ await corsair.procore.api.observations.updateItem({
 
 ```text
 {
-  id?: number | null,
-  name?: string | null,
-  node_name?: string | null,
-  parent_id?: number | null,
-  created_at?: string | null,
-  updated_at?: string | null
+  id?: number | string | null,
+  name?: string | number | null,
+  node_name?: string | number | null,
+  parent_id?: number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
 } | null | null
 ```
 </Accordion>
@@ -3120,10 +3120,10 @@ await corsair.procore.api.observations.updateItem({
 
 ```text
 {
-  id?: number | null,
-  name?: string | null,
+  id?: number | string | null,
+  name?: string | number | null,
   active?: boolean | null,
-  updated_at?: string | null
+  updated_at?: string | number | null
 } | null | null
 ```
 </Accordion>
@@ -3132,29 +3132,29 @@ await corsair.procore.api.observations.updateItem({
 
 ```text
 {
-  id?: number | null,
-  category?: string | null,
-  category_key?: string | null,
-  category_id?: number | null,
-  name?: string | null,
+  id?: number | string | null,
+  category?: string | number | null,
+  category_key?: string | number | null,
+  category_id?: number | string | null,
+  name?: string | number | null,
   observations_category?: {
-    id?: number | null,
-    name?: string | null,
+    id?: number | string | null,
+    name?: string | number | null,
     grouping?: string | null | null,
-    updated_at?: string | null
+    updated_at?: string | number | null
   } | null,
   active?: boolean | null,
   company_active?: boolean | null,
   parent_inactive?: boolean | null,
   in_use?: boolean | null,
-  kind?: string | null,
+  kind?: string | number | null,
   name_translations?: {
-    en?: string | null,
-    es?: string | null,
-    fr-CA?: string | null,
-    en-AU?: string | null
+    en?: string | number | null,
+    es?: string | number | null,
+    fr-CA?: string | number | null,
+    en-AU?: string | number | null
   } | null | null,
-  localized_name?: string | null
+  localized_name?: string | number | null
 } | null
 ```
 </Accordion>
@@ -3163,12 +3163,12 @@ await corsair.procore.api.observations.updateItem({
 
 ```text
 {
-  id?: number | null,
-  name?: string | null,
+  id?: number | string | null,
+  name?: string | number | null,
   active?: boolean | null,
   global?: boolean | null,
-  created_at?: string | null,
-  updated_at?: string | null
+  created_at?: string | number | null,
+  updated_at?: string | number | null
 } | null | null
 ```
 </Accordion>
@@ -3177,12 +3177,12 @@ await corsair.procore.api.observations.updateItem({
 
 ```text
 {
-  id?: number | null,
-  name?: string | null,
+  id?: number | string | null,
+  name?: string | number | null,
   active?: boolean | null,
   global?: boolean | null,
-  created_at?: string | null,
-  updated_at?: string | null
+  created_at?: string | number | null,
+  updated_at?: string | number | null
 } | null | null
 ```
 </Accordion>
@@ -3191,12 +3191,12 @@ await corsair.procore.api.observations.updateItem({
 
 ```text
 {
-  id?: number | null,
-  name?: string | null,
+  id?: number | string | null,
+  name?: string | number | null,
   active?: boolean | null,
   global?: boolean | null,
-  created_at?: string | null,
-  updated_at?: string | null
+  created_at?: string | number | null,
+  updated_at?: string | number | null
 } | null | null
 ```
 </Accordion>
@@ -3208,37 +3208,37 @@ await corsair.procore.api.observations.updateItem({
   custom_field_%{
     custom_field_string_definition_id
   }?: {
-    data_type?: string | null,
-    value?: string | null
+    data_type?: string | number | null,
+    value?: string | number | null
   } | null,
   custom_field_%{
     custom_field_decimal_definition_id
   }?: {
-    data_type?: string | null,
-    value?: number | null
+    data_type?: string | number | null,
+    value?: number | string | null
   } | null,
   custom_field_%{
     custom_field_boolean_definition_id
   }?: {
-    data_type?: string | null,
+    data_type?: string | number | null,
     value?: boolean | null
   } | null,
   custom_field_%{
     custom_field_lov_entry_definition_id
   }?: {
-    data_type?: string | null,
+    data_type?: string | number | null,
     value?: {
-      id?: number | null,
-      label?: string | null
+      id?: number | string | null,
+      label?: string | number | null
     } | null
   } | null,
   custom_field_%{
     custom_field_lov_entries_definition_id
   }?: {
-    data_type?: string | null,
+    data_type?: string | number | null,
     value?: {
-      id?: number | null,
-      label?: string | null
+      id?: number | string | null,
+      label?: string | number | null
     }[] | null
   } | null
 } | null

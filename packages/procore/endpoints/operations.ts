@@ -254,6 +254,17 @@ export function isUsableFile(
 	return !/^<(!doctype html|html)/i.test(head);
 }
 
+/** No body at all: `undefined`, `null` or blank text. */
+// `unknown` because the answer is untrusted until it is decoded.
+function isEmptyAnswer(value: unknown): boolean {
+	return (
+		value === undefined ||
+		value === null ||
+		(typeof value === 'string' && value.trim() === '') ||
+		(isBinaryResponse(value) && value.bytes.byteLength === 0)
+	);
+}
+
 // `unknown` because the value came from core's binary transport.
 function isBinaryResponse(value: unknown): value is BinaryResponse {
 	return (
@@ -288,6 +299,15 @@ export function queryValue(value: unknown, join?: string): unknown {
  * says, and everything else is the request body.
  */
 /**
+ * A list in Procore's query string is `key[]=a&key[]=b`: Rails keeps only the
+ * last of repeated bare keys, so a filter or a bulk delete would reach one
+ * record (Y112).
+ */
+export function railsListKey(key: string): string {
+	return key.endsWith('[]') ? key : `${key}[]`;
+}
+
+/**
  * Procore's `filters` (and `filter`, `scope`, `sort`) objects as their
  * documented query keys: `filters[status]=open`, `filters[ids][]=1`,
  * `filters[due_date][min]=...`. A key the reference doesn't list (a custom
@@ -314,10 +334,8 @@ export function groupedQuery(
 			}
 			continue;
 		}
-		const wire =
-			grouped.wires[name] ??
-			`${grouped.prefix}[${name}]${Array.isArray(inner) ? '[]' : ''}`;
-		query[wire] = inner;
+		const wire = grouped.wires[name] ?? `${grouped.prefix}[${name}]`;
+		query[Array.isArray(inner) ? railsListKey(wire) : wire] = inner;
 	}
 	return query;
 }
@@ -364,6 +382,26 @@ const HOOK_WRITES = new Set([
  * the URL as its origin (Y27, Y44).
  */
 // `unknown` because the answer is untrusted provider JSON, walked before the output schema parses it.
+/** Answer fields Procore documents as live credentials (support PINs in plaintext, Y101, Y114). */
+const CREDENTIAL_FIELDS = new Set(['pin_plaintext']);
+
+/** Masks every credential field at any depth, before the answer is parsed or returned raw (Y110). */
+// `unknown` because the answer is untrusted provider JSON.
+export function withoutCredentials(value: unknown, depth = 0): unknown {
+	if (depth > 32 || typeof value !== 'object' || value === null) return value;
+	if (Array.isArray(value)) {
+		return value.map((item) => withoutCredentials(item, depth + 1));
+	}
+	const out: Record<string, unknown> = {};
+	for (const [key, inner] of Object.entries(value)) {
+		out[key] =
+			CREDENTIAL_FIELDS.has(key) && inner !== null && inner !== undefined
+				? '[REDACTED]'
+				: withoutCredentials(inner, depth + 1);
+	}
+	return out;
+}
+
 export function withoutHookSecrets(value: unknown, depth = 0): unknown {
 	if (depth > 6 || typeof value !== 'object' || value === null) return value;
 	if (Array.isArray(value)) {
@@ -442,7 +480,11 @@ export function createProcoreOperation<Id extends ProcoreOperationId>(
 					if (field.grouped) {
 						Object.assign(query, groupedQuery(field.grouped, value));
 					} else {
-						query[field.wire] = queryValue(value, field.join);
+						query[
+							Array.isArray(value) && field.join === undefined
+								? railsListKey(field.wire)
+								: field.wire
+						] = queryValue(value, field.join);
 					}
 					break;
 			}
@@ -506,9 +548,21 @@ export function createProcoreOperation<Id extends ProcoreOperationId>(
 			const keys = ctx.keys as
 				| { get_webhook_signature?: () => Promise<string | null> }
 				| undefined;
-			const secret = await tryGetStoredKey(async () =>
-				keys?.get_webhook_signature ? keys.get_webhook_signature() : null,
-			);
+			const option =
+				(ctx.tenantId ?? 'default') === 'default'
+					? (ctx.options as { webhookSecret?: string } | undefined)
+							?.webhookSecret
+					: undefined;
+			const stored =
+				option ??
+				(await tryGetStoredKey(async () =>
+					keys?.get_webhook_signature ? keys.get_webhook_signature() : null,
+				));
+			// Several secrets are kept one per line; the hook sends the first.
+			const secret = stored
+				?.split(/[\r\n]+/)
+				.map((line) => line.trim())
+				.find(Boolean);
 			if (secret) body.destination_headers = { Authorization: secret };
 		}
 		if (operation.request === 'json') {
@@ -527,11 +581,24 @@ export function createProcoreOperation<Id extends ProcoreOperationId>(
 		let bodyOnly = false;
 		if (operation.response === 'file') {
 			request.responseType = 'binary';
+			if (operation.fileTypes?.length) {
+				request.headers = {
+					...(request.headers ?? {}),
+					// JSON (a status or a "no errors" message) is the fallback type.
+					Accept: operation.fileTypes
+						.map((type) => (type.includes('json') ? `${type};q=0.5` : type))
+						.join(', '),
+				};
+			}
 			const binary = await makeProcoreRequest(ctx, request);
 			if (!isBinaryResponse(binary))
 				throw new Error('Procore returned no file');
 			if (!isUsableFile(operation, binary.bytes, binary.contentType)) {
-				throw new Error(`Procore ${id} answered without a file`);
+				throw new Error(
+					binary.bytes.byteLength === 0
+						? `Procore ${id} has no file yet (it may still be being generated); call it again in a few seconds`
+						: `Procore ${id} answered without a file`,
+				);
 			}
 			response = toFileOutput(binary.bytes, binary.contentType, {
 				filename: fileNameFor(id, binary.contentType),
@@ -569,12 +636,20 @@ export function createProcoreOperation<Id extends ProcoreOperationId>(
 			) {
 				throw new Error(`Procore ${id} answered with an HTML page, not JSON`);
 			}
+			if (isEmptyAnswer(page.body)) {
+				// An empty 2xx is success (Y105).
+				return { success: true } as unknown as ProcoreOperationOutputs[Id];
+			}
 			if (page.body === undefined || typeof page.body === 'string') {
 				throw new Error(`Procore ${id} answered without a valid JSON body`);
 			}
 			response = { data: page.body, ...page.paging };
 		} else {
 			let result = await makeProcoreRequest(ctx, request);
+			if (isEmptyAnswer(result)) {
+				// An empty 2xx is success on every route (Y105).
+				return { success: true } as unknown as ProcoreOperationOutputs[Id];
+			}
 			// Core hands back a non-JSON body as a string; an HTML page there is a
 			// proxy or login page, never a Procore answer.
 			if (
@@ -601,6 +676,7 @@ export function createProcoreOperation<Id extends ProcoreOperationId>(
 			response = result === EMPTY ? { success: true } : result;
 		}
 
+		response = withoutCredentials(response);
 		if (id.startsWith('hooks.')) response = withoutHookSecrets(response);
 
 		// The output schema is built from the documented response; a body that

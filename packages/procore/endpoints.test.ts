@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { PROCORE_API_BASE } from './client';
 import { procoreEndpointsNested } from './endpoints/catalog';
 import { procoreDefinitions, procoreOperations } from './endpoints/manifest';
-import { queryValue } from './endpoints/operations';
+import { queryValue, railsListKey } from './endpoints/operations';
 import type { ProcoreContext } from './index';
 
 // Every call goes through the real client and core transport; only fetch is fake.
@@ -201,9 +201,13 @@ describe('every operation', () => {
 					!Array.isArray(value)
 				)
 					continue;
-				const wire =
-					(properties[name]?.['x-corsair-name'] as string | undefined) ?? name;
 				const join = properties[name]?.['x-corsair-join'] as string | undefined;
+				const named =
+					(properties[name]?.['x-corsair-name'] as string | undefined) ?? name;
+				const wire =
+					Array.isArray(value) && join === undefined
+						? railsListKey(named)
+						: named;
 				const sent = queryValue(value, join);
 				expect([wire, url.searchParams.getAll(wire)]).toEqual([
 					wire,

@@ -1,7 +1,7 @@
 ---
 title: "Procore API: Workflow Bulk Replace Requests"
 sidebarTitle: "Workflow Bulk Replace Requests"
-description: "Procore API reference for Workflow Bulk Replace Requests: 5 `procore.api.*` operations with input and output types."
+description: "Procore API reference for Workflow Bulk Replace Requests: 6 `procore.api.*` operations with input and output types."
 ---
 
 <Info>
@@ -68,12 +68,49 @@ await corsair.procore.api.workflowBulkReplaceRequests.create({
 
 ```text
 {
-  bulk_replace_request_id?: string | null,
-  operation_id?: string | null
+  bulk_replace_request_id?: string | number | null,
+  operation_id?: string | number | null
 } | null
 ```
 </Accordion>
 </AccordionGroup>
+
+
+
+---
+
+## downloadErrorsCsv
+
+`workflowBulkReplaceRequests.downloadErrorsCsv`
+
+Download Bulk Replace Request Errors CSV. Downloads a CSV of the errors recorded for a bulk replace request, with one row per project or company, tool, error type, and error message. Requests with no recorded errors return a JSON message instead of a CSV.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.workflowBulkReplaceRequests.downloadErrorsCsv({ company_id: '8', id: '373502' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `id` | `string` | Yes | Unique identifier for the workflow bulk replace request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
 
 
 
@@ -111,58 +148,58 @@ await corsair.procore.api.workflowBulkReplaceRequests.get({ company_id: '8', id:
 
 ```text
 {
-  id?: string | null,
+  id?: string | number | null,
   status?: string | null,
   replacement_type?: string | null,
   old_assignee?: {
-    id?: string | null,
-    name?: string | null,
-    login?: string | null
+    id?: string | number | null,
+    name?: string | number | null,
+    login?: string | number | null
   } | null | null,
   new_assignees?: (
     {
-      id?: string | null,
-      name?: string | null,
-      login?: string | null
+      id?: string | number | null,
+      name?: string | number | null,
+      login?: string | number | null
     } | null
   )[] | null,
   new_workflow_manager?: {
-    id?: string | null,
-    name?: string | null,
-    login?: string | null
+    id?: string | number | null,
+    name?: string | number | null,
+    login?: string | number | null
   } | null | null,
-  start_date?: string | null | null,
-  end_date?: string | null | null,
+  start_date?: string | number | null | null,
+  end_date?: string | number | null | null,
   modify_project_roles?: boolean | null,
-  reason?: string | null,
-  project_ids?: string[] | null,
+  reason?: string | number | null,
+  project_ids?: (string | number)[] | null,
   tools?: {
-    type?: string | null,
-    sub_type?: string | null | null
+    type?: string | number | null,
+    sub_type?: string | number | null | null
   }[] | null,
-  stopped_at?: string | null | null,
-  created_at?: string | null,
+  stopped_at?: string | number | null | null,
+  created_at?: string | number | null,
   created_by?: {
-    id?: string | null,
-    name?: string | null,
-    login?: string | null
+    id?: string | number | null,
+    name?: string | number | null,
+    login?: string | number | null
   } | null | null,
-  updated_at?: string | null,
+  updated_at?: string | number | null,
   updated_by?: {
-    id?: string | null,
-    name?: string | null,
-    login?: string | null
+    id?: string | number | null,
+    name?: string | number | null,
+    login?: string | number | null
   } | null | null,
   errors?: {
     tools?: {
-      type?: string | null,
-      subtype?: string | null | null
+      type?: string | number | null,
+      subtype?: string | number | null | null
     }[] | null,
-    provider_name?: string | null,
-    project_id?: string | null | null,
-    user_ids?: string[] | null,
-    error_type?: string | null,
-    error_message?: string | null
+    provider_name?: string | number | null,
+    project_id?: string | number | null | null,
+    user_ids?: (string | number)[] | null,
+    error_type?: string | number | null,
+    error_message?: string | number | null
   }[] | null | null
 } | null
 ```
@@ -230,47 +267,47 @@ await corsair.procore.api.workflowBulkReplaceRequests.list({ company_id: '8' });
 ```text
 {
   data?: {
-    id?: string | null,
+    id?: string | number | null,
     status?: string | null,
     replacement_type?: string | null,
     old_assignee?: {
-      id?: string | null,
-      name?: string | null,
-      login?: string | null
+      id?: string | number | null,
+      name?: string | number | null,
+      login?: string | number | null
     } | null | null,
     new_assignees?: (
       {
-        id?: string | null,
-        name?: string | null,
-        login?: string | null
+        id?: string | number | null,
+        name?: string | number | null,
+        login?: string | number | null
       } | null
     )[] | null,
     new_workflow_manager?: {
-      id?: string | null,
-      name?: string | null,
-      login?: string | null
+      id?: string | number | null,
+      name?: string | number | null,
+      login?: string | number | null
     } | null | null,
-    start_date?: string | null | null,
-    end_date?: string | null | null,
+    start_date?: string | number | null | null,
+    end_date?: string | number | null | null,
     modify_project_roles?: boolean | null,
-    reason?: string | null,
-    project_ids?: string[] | null,
+    reason?: string | number | null,
+    project_ids?: (string | number)[] | null,
     tools?: {
-      type?: string | null,
-      sub_type?: string | null | null
+      type?: string | number | null,
+      sub_type?: string | number | null | null
     }[] | null,
-    stopped_at?: string | null | null,
-    created_at?: string | null,
+    stopped_at?: string | number | null | null,
+    created_at?: string | number | null,
     created_by?: {
-      id?: string | null,
-      name?: string | null,
-      login?: string | null
+      id?: string | number | null,
+      name?: string | number | null,
+      login?: string | number | null
     } | null | null,
-    updated_at?: string | null,
+    updated_at?: string | number | null,
     updated_by?: {
-      id?: string | null,
-      name?: string | null,
-      login?: string | null
+      id?: string | number | null,
+      name?: string | number | null,
+      login?: string | number | null
     } | null | null,
     has_errors?: boolean | null
   }[] | null
@@ -315,7 +352,7 @@ await corsair.procore.api.workflowBulkReplaceRequests.stopTemporary({ company_id
 
 ```text
 {
-  operation_id?: string | null
+  operation_id?: string | number | null
 } | null
 ```
 </Accordion>
@@ -381,8 +418,8 @@ await corsair.procore.api.workflowBulkReplaceRequests.update({
 
 ```text
 {
-  bulk_replace_request_id?: string | null,
-  operation_id?: string | null
+  bulk_replace_request_id?: string | number | null,
+  operation_id?: string | number | null
 } | null
 ```
 </Accordion>

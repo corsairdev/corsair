@@ -2907,6 +2907,7 @@ export const PROCORE_OPERATION_IDS = [
 	'workOrderContracts.sync',
 	'workOrderContracts.update',
 	'workflowBulkReplaceRequests.create',
+	'workflowBulkReplaceRequests.downloadErrorsCsv',
 	'workflowBulkReplaceRequests.get',
 	'workflowBulkReplaceRequests.list',
 	'workflowBulkReplaceRequests.stopTemporary',
@@ -11294,6 +11295,31 @@ export type ProcoreContact = {
 	vendor_name?: string | null;
 };
 
+export type ProcoreContext = {
+	data?: ProcoreData30 | null;
+};
+
+export type ProcoreContext2 = {
+	id?: string | null;
+	name?: string | null;
+	context_type?: string | null;
+	context_type_id?: string | null;
+	sub_context_type?: string | null;
+	sub_context_type_id?: string | null;
+	company_id?: string | null;
+	project_id?: string | null;
+	created_at?: string | null;
+	updated_at?: string | null;
+	created_by_id?: string | null;
+	deleted?: boolean | null;
+	settings?: Record<string, ProcoreJsonValue> | null;
+	layers?: Array<ProcoreLayers> | null;
+};
+
+export type ProcoreContext3 = {
+	data?: ProcoreData31 | null;
+};
+
 export type ProcoreContractComplianceDocument = {
 	data?: ProcoreData87 | null;
 };
@@ -14649,6 +14675,14 @@ export type ProcoreData170 = {
 	} | null;
 };
 
+export type ProcoreData171 = {
+	markups?: Array<ProcoreMarkups> | null;
+	failed_markups?: Array<{
+		xfdf_id?: string | null;
+		reason?: string | null;
+	}> | null;
+};
+
 export type ProcoreData172 = {
 	id?: string | null;
 	status?: string | null;
@@ -15440,6 +15474,29 @@ export type ProcoreData3 = {
 	percentage?: string | null;
 	calculated_total?: string | null;
 	position?: number | null;
+};
+
+export type ProcoreData30 = {
+	id?: string | null;
+	name?: string | null;
+	context_type?: string | null;
+	context_type_id?: string | null;
+	sub_context_type?: string | null;
+	sub_context_type_id?: string | null;
+	scope_type?: string | null;
+	scope_id?: string | null;
+	company_id?: string | null;
+	project_id?: string | null;
+	created_at?: string | null;
+	updated_at?: string | null;
+	created_by_id?: string | null;
+	deleted?: boolean | null;
+	settings?: Record<string, ProcoreJsonValue> | null;
+};
+
+export type ProcoreData31 = {
+	context?: ProcoreContext2 | null;
+	created?: boolean | null;
 };
 
 export type ProcoreData32 = {
@@ -17191,6 +17248,21 @@ export type ProcoreData95 = {
 	} | null;
 };
 
+export type ProcoreData96 = {
+	operation_id?: string | null;
+	linearized_fas_id?: string | null;
+	total_page_count?: number | null;
+	already_applied?: boolean | null;
+	markups_shifted?: number | null;
+	markups_orphaned?: number | null;
+	pins_shifted?: number | null;
+	pins_orphaned?: number | null;
+	version?: number | null;
+	status?: string | null;
+	has_blank_cover_page?: boolean | null;
+	has_markup_in_blank_cover_page?: boolean | null;
+};
+
 export type ProcoreData97 = {
 	id?: string | null;
 	rule_id?: string | null;
@@ -17978,6 +18050,10 @@ export type ProcoreDumpsterLog = {
 	}> | null;
 };
 
+export type ProcoreEditDocumentPage = {
+	data?: ProcoreData96 | null;
+};
+
 export type ProcoreElectronicSignature = {
 	id?: number | null;
 	object_id?: number | null;
@@ -18753,6 +18829,19 @@ export type ProcoreFile4 = {
 	file_type?: string | null;
 };
 
+export type ProcoreFileThumbnailsBulk = {
+	data?: Array<{
+		item_id?: string | null;
+		thumbnails?: Array<{
+			url?: string | null;
+			width?: number | null;
+			height?: number | null;
+			size?: string | null;
+		}> | null;
+	}> | null;
+	error_message?: string | null;
+};
+
 export type ProcoreFiles = {
 	id?: number | null;
 	name?: string | null;
@@ -19153,6 +19242,27 @@ export type ProcoreGrandTotal = {
 	monthly_forecasts?: Record<string, string> | null;
 };
 
+export type ProcoreGroup = {
+	id?: string | null;
+	name?: string | null;
+	layer_id?: string | null;
+	company_id?: string | null;
+	project_id?: string | null;
+	created_at?: string | null;
+	updated_at?: string | null;
+	created_by_id?: string | null;
+	deleted?: boolean | null;
+	visibility?: boolean | null;
+	order_index?: number | null;
+	color?: string | null;
+	settings?: Record<string, ProcoreJsonValue> | null;
+	editable?: boolean | null;
+	allow_delete?: boolean | null;
+	system_generated_read_only?: boolean | null;
+	layer_type?: string | null;
+	sub_context_type_id?: string | null;
+};
+
 export type ProcoreGroup2 = {
 	id?: string | null;
 	name?: string | null;
@@ -19167,6 +19277,10 @@ export type ProcoreGroup2 = {
 	contact_name?: string | null;
 	contact_number?: string | null;
 	contact_email?: string | null;
+};
+
+export type ProcoreGroup3 = {
+	data?: ProcoreGroup | null;
 };
 
 export type ProcoreHistory = {
@@ -20113,6 +20227,45 @@ export type ProcoreLabel = {
 	}> | null;
 };
 
+export type ProcoreLayer = {
+	id?: string | null;
+	name?: string | null;
+	type?: string | null;
+	context_id?: string | null;
+	company_id?: string | null;
+	project_id?: string | null;
+	created_at?: string | null;
+	updated_at?: string | null;
+	created_by_id?: string | null;
+	deleted?: boolean | null;
+	visibility?: boolean | null;
+	order_index?: number | null;
+	settings?: Record<string, ProcoreJsonValue> | null;
+	editable?: boolean | null;
+};
+
+export type ProcoreLayer2 = {
+	data?: ProcoreLayer | null;
+};
+
+export type ProcoreLayers = {
+	id?: string | null;
+	name?: string | null;
+	type?: string | null;
+	context_id?: string | null;
+	company_id?: string | null;
+	project_id?: string | null;
+	created_at?: string | null;
+	updated_at?: string | null;
+	created_by_id?: string | null;
+	deleted?: boolean | null;
+	visibility?: boolean | null;
+	order_index?: number | null;
+	settings?: Record<string, ProcoreJsonValue> | null;
+	groups?: Array<ProcoreGroup> | null;
+	editable?: boolean | null;
+};
+
 export type ProcoreLegacyWorkflowActivityHistory = {
 	id?: number | null;
 	attachments?: Array<string> | null;
@@ -20740,6 +20893,10 @@ export type ProcoreMarkup4 = {
 	data?: (ProcoreData170 | Array<ProcoreData170>) | null;
 };
 
+export type ProcoreMarkup5 = {
+	data?: ProcoreData171 | null;
+};
+
 export type ProcoreMarkupConditions = {
 	id?: number | null;
 	match_type?: string | null;
@@ -20770,6 +20927,10 @@ export type ProcoreMarkupLineItems2 = {
 	currency_configuration?: {
 		currency_iso_code?: string | null;
 	} | null;
+};
+
+export type ProcoreMarkupStamp = {
+	data?: ProcoreData198 | null;
 };
 
 export type ProcoreMarkups = {
@@ -30954,7 +31115,7 @@ export type ProcoreOperationInputs = {
 		/** Bid Package ID */
 		bid_package_id: number;
 		/** The type of content to copy from the previous bid package. One of `items`, `bidders`, or `all`. Provide either `content` or `content_types`, but not both. `items` copies base bid and alternate items, `bidders` copies bidders, and `all` copies both. */
-		content?: string;
+		content?: "items" | "bidders" | "all";
 		/** The types of content to copy, in any combination. Provide either `content` or `content_types`, but not both. `base` copies base bid items, `alternates` copies alternate items, and `bidders` copies bidders. An empty array copies bid form names only. */
 		content_types?: Array<"bidders" | "base" | "alternates">;
 		/** Bid Form IDs from Previous Bid Package */
@@ -34624,7 +34785,7 @@ export type ProcoreOperationInputs = {
 		/** Item Response object */
 		item_response: {
 			/** Item Status - Value for Default-Typed items. Allowed values are 'conforming', 'non_conforming', 'not_applicable', and 'amber'. */
-			status?: string;
+			status?: "conforming" | "non_conforming" | "not_applicable" | "amber";
 			/** Response Option ID - Value for Multiple Choice Response Items */
 			response_option_id?: number;
 			/** Text Response - Value for Open Ended Text Items */
@@ -55103,7 +55264,7 @@ export type ProcoreOperationInputs = {
 		invoice_id?: number;
 		manual_hold: {
 			/** State of the hold. Either 'applied' or 'released'. */
-			status: string;
+			status: "applied" | "released";
 			/** Free-text explanation of why the hold is being placed. */
 			description?: string;
 			/** Scope of the hold. 'invoice' applies it to a single invoice; 'vendor' applies it to the vendor across invoices. */
@@ -55135,7 +55296,7 @@ export type ProcoreOperationInputs = {
 		invoice_id: number;
 		manual_hold: {
 			/** State of the hold. Either 'applied' or 'released'. */
-			status?: string;
+			status?: "applied" | "released";
 			/** Free-text explanation of why the hold is being placed or updated. */
 			description?: string;
 			/** Scope of the hold. 'invoice' applies it to a single invoice; 'vendor' applies it to the vendor across invoices. */
@@ -70550,7 +70711,7 @@ export type ProcoreOperationInputs = {
 			/** The ID of Timesheet to change the status of */
 			id?: number;
 			/** The status of the Timesheet - pending/approved */
-			status?: string;
+			status?: "pending" | "approved";
 		}>;
 	};
 	'timesheets.updateTimecardEntries': {
@@ -72684,6 +72845,12 @@ export type ProcoreOperationInputs = {
 			/** Subtype of the workflow tool. Required when `type` is `GenericToolItem`. */
 			sub_type?: string;
 		}>;
+	};
+	'workflowBulkReplaceRequests.downloadErrorsCsv': {
+		/** Unique identifier for the company. */
+		company_id: string;
+		/** Unique identifier for the workflow bulk replace request. */
+		id: string;
 	};
 	'workflowBulkReplaceRequests.get': {
 		/** Unique identifier for the company. */
@@ -78308,9 +78475,21 @@ export type ProcoreOperationOutputs = {
 		} | null;
 	};
 	'constructionVolume.sendUrgentError': Record<string, ProcoreJsonValue>;
-	'context.bulkGetCreate': FileOutput;
-	'context.createNew': FileOutput;
-	'context.createNewCompanyLevel': FileOutput;
+	'context.bulkGetCreate': {
+		data?: Array<{
+			context_type?: string | null;
+			context_type_id?: string | null;
+			sub_context_type?: string | null;
+			sub_context_type_id?: string | null;
+			scope_type?: string | null;
+			scope_id?: string | null;
+			context_id?: string | null;
+			created?: boolean | null;
+			layers?: Array<ProcoreLayers> | null;
+		}> | null;
+	};
+	'context.createNew': ProcoreContext;
+	'context.createNewCompanyLevel': ProcoreContext;
 	'context.deleteById': {
 		/** Procore accepted the call; it answered with no body. */
 		success: true;
@@ -78323,16 +78502,16 @@ export type ProcoreOperationOutputs = {
 		/** Procore accepted the call; it answered with no body. */
 		success: true;
 	};
-	'context.getById': FileOutput;
-	'context.getCompanyLevelById': FileOutput;
-	'context.getForCompany': FileOutput;
-	'context.getorcreateCompanyLevelWithHierarchy': FileOutput;
-	'context.getorcreateWithHierarchy': FileOutput;
-	'context.list': FileOutput;
-	'context.searchCompanyLevelLayerStructure': FileOutput;
-	'context.searchCompleteLayerStructure': FileOutput;
-	'context.update': FileOutput;
-	'context.updateForCompany': FileOutput;
+	'context.getById': ProcoreContext;
+	'context.getCompanyLevelById': ProcoreContext;
+	'context.getForCompany': ProcorePage<Record<string, ProcoreJsonValue>>;
+	'context.getorcreateCompanyLevelWithHierarchy': ProcoreContext3;
+	'context.getorcreateWithHierarchy': ProcoreContext3;
+	'context.list': ProcorePage<Record<string, ProcoreJsonValue>>;
+	'context.searchCompanyLevelLayerStructure': ProcoreContext3;
+	'context.searchCompleteLayerStructure': ProcoreContext3;
+	'context.update': ProcoreContext;
+	'context.updateForCompany': ProcoreContext;
 	'contractComplianceDocuments.create': ProcoreContractComplianceDocument;
 	'contractComplianceDocuments.delete': {
 		/** Procore accepted the call; it answered with no body. */
@@ -80261,7 +80440,7 @@ export type ProcoreOperationOutputs = {
 	'dumpsterLogs.get': ProcoreDumpsterLog;
 	'dumpsterLogs.list': ProcorePage<Array<ProcoreDumpsterLog>>;
 	'dumpsterLogs.update': ProcoreDumpsterLog;
-	'editDocumentPages.applyBatchInPlaceOperationsTo': FileOutput;
+	'editDocumentPages.applyBatchInPlaceOperationsTo': ProcoreEditDocumentPage;
 	'electronicSignatures.create': ProcoreElectronicSignature;
 	'electronicSignatures.get': ProcoreElectronicSignature;
 	'electronicSignatures.updateWithdraw': {
@@ -81038,10 +81217,26 @@ export type ProcoreOperationOutputs = {
 			}> | null;
 		}> | null;
 	}>;
-	'fileThumbnails.getForCompanyScope': FileOutput;
-	'fileThumbnails.getForProjectScope': FileOutput;
-	'fileThumbnailsBulk.searchForMultipleCompanyScope': FileOutput;
-	'fileThumbnailsBulk.searchForMultipleProjectScope': FileOutput;
+	'fileThumbnails.getForCompanyScope': {
+		data?: Array<{
+			url?: string | null;
+			width?: number | null;
+			height?: number | null;
+			size?: string | null;
+		}> | null;
+		error_message?: string | null;
+	};
+	'fileThumbnails.getForProjectScope': {
+		data?: Array<{
+			url?: string | null;
+			width?: number | null;
+			height?: number | null;
+			size?: string | null;
+		}> | null;
+		error_message?: string | null;
+	};
+	'fileThumbnailsBulk.searchForMultipleCompanyScope': ProcoreFileThumbnailsBulk;
+	'fileThumbnailsBulk.searchForMultipleProjectScope': ProcoreFileThumbnailsBulk;
 	'filingTypes.get': ProcoreFilingType;
 	'filingTypes.listIncident': ProcorePage<Array<ProcoreFilingType>>;
 	'filingTypes.update': ProcoreFilingType;
@@ -81308,17 +81503,28 @@ export type ProcoreOperationOutputs = {
 	'gpsPositions.create': ProcoreGpsPosition;
 	'gpsPositions.get': ProcoreGpsPosition;
 	'gpsPositions.list': ProcorePage<Array<ProcoreGpsPosition>>;
-	'group.bulkCreateInLayer': FileOutput;
-	'group.createNew': FileOutput;
-	'group.delete': FileOutput;
-	'group.findCreate': FileOutput;
-	'group.getAccessibleForAuthenticatedUserBy': FileOutput;
-	'group.getById': FileOutput;
-	'group.getForCompany': FileOutput;
-	'group.getForLayer': FileOutput;
-	'group.list': FileOutput;
-	'group.update': FileOutput;
-	'group.updateOrderRank': FileOutput;
+	'group.bulkCreateInLayer': {
+		groups?: Array<ProcoreGroup> | null;
+	};
+	'group.createNew': ProcoreGroup3;
+	'group.delete': {
+		data?: {
+			success?: boolean | null;
+			message?: string | null;
+			resource_id?: string | null;
+			resource_type?: string | null;
+			error_code?: string | null;
+			error_details?: string | null;
+		} | null;
+	};
+	'group.findCreate': ProcoreGroup;
+	'group.getAccessibleForAuthenticatedUserBy': ProcorePage<Record<string, ProcoreJsonValue>>;
+	'group.getById': ProcoreGroup3;
+	'group.getForCompany': ProcorePage<Record<string, ProcoreJsonValue>>;
+	'group.getForLayer': ProcorePage<Record<string, ProcoreJsonValue>>;
+	'group.list': ProcorePage<Record<string, ProcoreJsonValue>>;
+	'group.update': ProcoreGroup3;
+	'group.updateOrderRank': ProcoreGroup3;
 	'groups.create': {
 		id?: string | null;
 	};
@@ -82091,20 +82297,20 @@ export type ProcoreOperationOutputs = {
 		/** Procore accepted the call; it answered with no body. */
 		success: true;
 	};
-	'layer.convertPrivateToPublic': FileOutput;
-	'layer.createNew': FileOutput;
+	'layer.convertPrivateToPublic': ProcoreLayer2;
+	'layer.createNew': ProcoreLayer2;
 	'layer.delete': {
 		/** Procore accepted the call; it answered with no body. */
 		success: true;
 	};
-	'layer.findCreate': FileOutput;
-	'layer.getAccessibleForAuthenticatedUserBy': FileOutput;
-	'layer.getById': FileOutput;
-	'layer.getForCompany': FileOutput;
-	'layer.getForContext': FileOutput;
-	'layer.list': FileOutput;
-	'layer.update': FileOutput;
-	'layer.updateOrderRank': FileOutput;
+	'layer.findCreate': ProcoreLayer;
+	'layer.getAccessibleForAuthenticatedUserBy': ProcorePage<Record<string, ProcoreJsonValue>>;
+	'layer.getById': ProcoreLayer2;
+	'layer.getForCompany': ProcorePage<Record<string, ProcoreJsonValue>>;
+	'layer.getForContext': ProcorePage<Record<string, ProcoreJsonValue>>;
+	'layer.list': ProcorePage<Record<string, ProcoreJsonValue>>;
+	'layer.update': ProcoreLayer2;
+	'layer.updateOrderRank': ProcoreLayer2;
 	'legacyWorkflowActivityHistories.create': ProcoreLegacyWorkflowActivityHistory;
 	'legacyWorkflowActivityHistories.get': ProcoreLegacyWorkflowActivityHistory;
 	'legacyWorkflowActivityHistories.list': ProcorePage<Array<ProcoreLegacyWorkflowActivityHistory>>;
@@ -82421,9 +82627,9 @@ export type ProcoreOperationOutputs = {
 			receipt_id?: string | null;
 		} | null;
 	});
-	'markupGroups.createMove': FileOutput;
-	'markupIndicator.createCompanyByItems': FileOutput;
-	'markupIndicator.createProjectByItems': FileOutput;
+	'markupGroups.createMove': ProcoreMarkup5;
+	'markupIndicator.createCompanyByItems': Record<string, ProcoreJsonValue>;
+	'markupIndicator.createProjectByItems': Record<string, ProcoreJsonValue>;
 	'markupStamp.delete': {
 		/** Procore accepted the call; it answered with no body. */
 		success: true;
@@ -82432,10 +82638,17 @@ export type ProcoreOperationOutputs = {
 	'markupStamp.listStamps': ProcorePage<{
 		data?: Array<ProcoreData198> | null;
 	}>;
-	'markupStamp.save': FileOutput;
-	'markupStamp.update': FileOutput;
-	'markups.copy': FileOutput;
-	'markups.delete': FileOutput;
+	'markupStamp.save': ProcoreMarkupStamp;
+	'markupStamp.update': ProcoreMarkupStamp;
+	'markups.copy': {
+		data?: {
+			source_viewer_doc_id?: string | null;
+			target_viewer_doc_id?: string | null;
+			copied_count?: number | null;
+			markups?: Array<ProcoreMarkups> | null;
+		} | null;
+	};
+	'markups.delete': ProcoreMarkup5;
 	'markups.findCreateAnnotatedDocument': {
 		data?: ProcoreData170 | null;
 	};
@@ -82448,9 +82661,9 @@ export type ProcoreOperationOutputs = {
 	};
 	'markups.listDocumentPermissions': ProcoreMarkup4;
 	'markups.listItemScopedDocumentPermissions': ProcoreMarkup4;
-	'markups.save': FileOutput;
-	'markups.searchByGroups': FileOutput;
-	'markups.update': FileOutput;
+	'markups.save': ProcoreMarkup5;
+	'markups.searchByGroups': Record<string, ProcoreJsonValue>;
+	'markups.update': ProcoreMarkup5;
 	'material.bulkCreate': Array<ProcoreMaterial>;
 	'material.bulkDelete': Array<ProcoreMaterial>;
 	'material.bulkUpdate': Array<ProcoreMaterial>;
@@ -83256,8 +83469,18 @@ export type ProcoreOperationOutputs = {
 			} | null;
 		}> | null;
 	}>;
-	'pageEditStatus.getPollAsynchronousOperation': FileOutput;
-	'pageEditVersion.listCurrentDocumentForGatedReads': FileOutput;
+	'pageEditStatus.getPollAsynchronousOperation': ProcoreEditDocumentPage;
+	'pageEditVersion.listCurrentDocumentForGatedReads': {
+		data?: ({
+			item_id?: string | null;
+			item_type?: string | null;
+			version?: number | null;
+		} | Array<{
+			item_id?: string | null;
+			item_type?: string | null;
+			version?: number | null;
+		}>) | null;
+	};
 	'panels.list': {
 		panels?: Array<{
 			uuid?: string | null;
@@ -83873,10 +84096,10 @@ export type ProcoreOperationOutputs = {
 		name?: string | null;
 		locale?: string | null;
 	}>>;
-	'preprocessCompanyFile.createTriggerPreProcessingForScope': FileOutput;
-	'preprocessCompanyFile.getPreProcessedMetadataScopeV2': FileOutput;
-	'preprocessProjectFile.createTriggerPreProcessingForScope': FileOutput;
-	'preprocessProjectFile.getPreProcessedMetadataScopeV2': FileOutput;
+	'preprocessCompanyFile.createTriggerPreProcessingForScope': Record<string, ProcoreJsonValue>;
+	'preprocessCompanyFile.getPreProcessedMetadataScopeV2': Record<string, ProcoreJsonValue>;
+	'preprocessProjectFile.createTriggerPreProcessingForScope': Record<string, ProcoreJsonValue>;
+	'preprocessProjectFile.getPreProcessedMetadataScopeV2': Record<string, ProcoreJsonValue>;
 	'primeChangeOrderBatches.createBatch': ProcorePrimeChangeOrderBatche;
 	'primeChangeOrderBatches.deleteBatch': {
 		/** Procore accepted the call; it answered with no body. */
@@ -89298,7 +89521,10 @@ export type ProcoreOperationOutputs = {
 		/** Procore accepted the call; it answered with no body. */
 		success: true;
 	};
-	'telematics.saveAemp20DataLink': FileOutput;
+	'telematics.saveAemp20DataLink': ({
+		status?: string | null;
+		message?: string | null;
+	}) | { /** Procore accepted the call; it answered with no body. */ success: true; };
 	'telematics.saveStatsData': {
 		/** Procore accepted the call; it answered with no body. */
 		success: true;
@@ -90130,6 +90356,7 @@ export type ProcoreOperationOutputs = {
 			operation_id?: string | null;
 		} | null;
 	};
+	'workflowBulkReplaceRequests.downloadErrorsCsv': FileOutput;
 	'workflowBulkReplaceRequests.get': {
 		data?: {
 			id?: string | null;

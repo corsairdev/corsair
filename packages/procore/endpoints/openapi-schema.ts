@@ -131,6 +131,39 @@ function requiredAlternatives(list: unknown): string[][] {
 	);
 }
 
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+const ISO_DATE_TIME =
+	/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?$/i;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** The string formats a request input is checked against (Y103). */
+const FORMAT_CHECKS: Record<
+	string,
+	{ test: (text: string) => boolean; message: string }
+> = {
+	uuid: {
+		test: (text) => UUID.test(text),
+		message: 'Invalid input: expected a UUID',
+	},
+	date: {
+		test: (text) => ISO_DATE.test(text) || ISO_DATE_TIME.test(text),
+		message: 'Invalid input: expected a date (YYYY-MM-DD)',
+	},
+	'date-time': {
+		test: (text) => ISO_DATE_TIME.test(text) || ISO_DATE.test(text),
+		message:
+			'Invalid input: expected an ISO 8601 date-time (2026-12-10T09:30:00Z)',
+	},
+	email: {
+		test: (text) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text),
+		message: 'Invalid input: expected an email address',
+	},
+	uri: {
+		test: (text) => URL.canParse(text),
+		message: 'Invalid input: expected a URL',
+	},
+};
+
 /** Keys an allOf member can carry without adding a shape of its own (Y95). */
 const ANNOTATION_KEYS = new Set([
 	'required',
@@ -432,7 +465,14 @@ function schemaFromOpenApi(
 		}
 		const pattern = strict ? patternOf(value.pattern) : undefined;
 		if (pattern) stringSchema = stringSchema.regex(pattern);
-		schema = stringSchema;
+		const format = strict ? FORMAT_CHECKS[String(value.format)] : undefined;
+		if (format) {
+			stringSchema = stringSchema.refine(format.test, {
+				message: format.message,
+			});
+		}
+		// An answer's string field can come as a number (`full_number` 16.4) (Y13, Y74).
+		schema = strict ? stringSchema : z.union([stringSchema, z.number()]);
 		// The string member of a `["integer", "string"]` field (a page size) carries
 		// the field's range too: a digit string gets the same bounds as the number.
 		if (strict && hasNumericBounds(value)) {
@@ -467,7 +507,10 @@ function schemaFromOpenApi(
 		if (strict && typeof value.exclusiveMaximum === 'number') {
 			numberSchema = numberSchema.lt(value.exclusiveMaximum);
 		}
-		schema = numberSchema;
+		// An answer's number can come as a decimal string ("7.5") (Y13, Y35).
+		schema = strict
+			? numberSchema
+			: z.union([numberSchema, z.string().regex(NUMERIC_STRING)]);
 	} else if (type === 'boolean') {
 		schema = z.boolean();
 	} else if (type === 'null') {

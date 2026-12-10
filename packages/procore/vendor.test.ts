@@ -430,13 +430,40 @@ describe('files.download', () => {
 		});
 	});
 
-	it('refuses a link outside procore.com before sending the token anywhere', async () => {
+	it('follows a link on another public host without the token', async () => {
 		const { downloadProcoreFile } = await import('./endpoints/files');
-		await expect(
-			downloadProcoreFile(context(), {
-				url: 'https://attacker.example.net/steal',
-			}),
-		).rejects.toThrow('the url must be an https link on a procore.com host');
+		const seen: (string | null)[] = [];
+		jest.spyOn(globalThis, 'fetch').mockImplementation(async (_input, init) => {
+			seen.push(new Headers(init?.headers).get('authorization'));
+			return new Response(new Uint8Array([37, 80, 68, 70]), {
+				status: 200,
+				headers: { 'content-type': 'application/pdf' },
+			});
+		});
+		const file = await downloadProcoreFile(context(), {
+			url: 'https://files.harbor-storage.net/a101.pdf',
+		});
+		expect(seen).toEqual([null]);
+		expect(file).toMatchObject({
+			contentType: 'application/pdf',
+			byteLength: 4,
+		});
+	});
+
+	it('refuses an http link, an IP literal and an internal name', async () => {
+		const { downloadProcoreFile } = await import('./endpoints/files');
+		const fetchMock = jest.spyOn(globalThis, 'fetch');
+		for (const url of [
+			'http://app.procore.com/x',
+			'https://169.254.169.254/latest',
+			'https://localhost/x',
+			'https://files.internal/x',
+		]) {
+			await expect(downloadProcoreFile(context(), { url })).rejects.toThrow(
+				'the url must be an https link on a public host',
+			);
+		}
+		expect(fetchMock).not.toHaveBeenCalled();
 	});
 
 	it('keeps the reason: an expired storage link (403) and the size limit', async () => {
