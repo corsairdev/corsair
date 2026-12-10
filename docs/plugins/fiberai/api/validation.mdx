@@ -1,0 +1,245 @@
+---
+title: "Fiber AI API: Validation"
+sidebarTitle: "Validation"
+description: "Fiber AI API reference for Validation: 2 `fiberai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fiber AI API reference](/plugins/fiberai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## emailBounceDetection
+
+`validation.emailBounceDetection`
+
+Checks if a given email is likely to bounce using a waterfall of strategies. Works for catch-all email addresses, which are increasingly common yet hard for other APIs to validate. 1 credit per email validation.
+
+**Risk:** `write`
+
+```ts
+await corsair.fiberai.api.validation.emailBounceDetection({ email: 'jane.doe@acme.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | The email address to validate. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  email?: string | null,
+  is_catch_all?: boolean | null,
+  is_role_based?: boolean | null,
+  is_disposable?: boolean | null,
+  is_consumer?: boolean | null,
+  email_provider?: string | null,
+  verdict?: string | null,
+  deliverability_score?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## validatePhoneNumber
+
+`validation.validatePhoneNumber`
+
+Validates a phone number and returns detailed information including whether it's valid, reachable (active/alive), carrier information, and the caller ID name associated with the number. 3 credits per phone validation.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.validation.validatePhoneNumber({ phoneNumber: '+12025550123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phoneNumber` | `string` | Yes | Phone number to validate. E.164 (e.g. +14155551234) is recommended; other formats with spaces, dashes, or parentheses are accepted. |
+| `patience` | `MINIMUM \| LOW \| MEDIUM \| HIGH \| EXTREME \| MAXIMUM \| null` | No | How long to wait for phone-number verification after a number is found: LOW waits up to 15 seconds, MEDIUM 30 seconds, HIGH 60 seconds, EXTREME 2 minutes, and MAXIMUM 10 minutes. Higher patience increases average response time but improves identity and reachability accuracy. MINIMUM is the least thorough verification option. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  formattedNumber?: string | null | null,
+  nationalFormat?: string | null | null,
+  countryCallingCode?: string | null | null,
+  countryIsoCode?: string | null | null,
+  countryName?: string | null | null,
+  isValid?: boolean | null,
+  isReachable?: string | null,
+  isPorted?: boolean | null,
+  isRoaming?: boolean | null,
+  currentCarrier?: {
+    name?: string | null | null,
+    networkType?: string | null | null,
+    country?: string | null | null
+  } | null | null,
+  originalCarrier?: {
+    name?: string | null | null,
+    networkType?: string | null | null,
+    country?: string | null | null
+  } | null | null,
+  callerIdName?: string | null | null,
+  validationScore?: number | null,
+  validationStatus?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

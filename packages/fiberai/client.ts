@@ -1,0 +1,161 @@
+import { setTimeout as delay } from 'node:timers/promises';
+import { AuthMissingError } from 'corsair/core';
+import { ApiError } from 'corsair/http';
+import { asErrorRecord, redactProviderText } from './error-detail';
+
+const BASE_URL = 'https://api.fiber.ai';
+
+export async function tryGetStoredKey(
+	getter: () => Promise<string | null | undefined>,
+): Promise<string | undefined> {
+	try {
+		return (await getter()) ?? undefined;
+	} catch (error) {
+		if (error instanceof Error && /no dek found/i.test(error.message)) return;
+		throw error;
+	}
+}
+
+function retryAfterMs(header: string | null) {
+	if (!header) return undefined;
+	if (/^\d+$/.test(header)) return Number(header) * 1000;
+	const timestamp = Date.parse(header);
+	return Number.isFinite(timestamp)
+		? Math.max(0, timestamp - Date.now())
+		: undefined;
+}
+
+export function sanitizeResponse(value: unknown): unknown {
+	if (Array.isArray(value)) return value.map(sanitizeResponse);
+	if (typeof value !== 'object' || value === null) return value;
+	return Object.fromEntries(
+		Object.entries(value)
+			.filter(
+				([key]) =>
+					!/^(?:api.?key|token|access.?token|refresh.?token|secret|signing.?secret|client.?secret|authorization|password|headers|download.?url|upload.?url|webhook.?url)$/i.test(
+						key,
+					),
+			)
+			.map(([key, item]) => [key, sanitizeResponse(item)]),
+	);
+}
+
+function errorDetails(
+	data: unknown,
+	key: string,
+	input: Record<string, unknown>,
+) {
+	const provider = asErrorRecord(data);
+	const nested = asErrorRecord(provider.error);
+	const scrub = redactProviderText(key, input);
+	const redact = (value: unknown) =>
+		typeof value === 'string' ? scrub(value) : undefined;
+	const detail = Array.isArray(provider.detail)
+		? provider.detail.map((value: unknown) => {
+				const error = asErrorRecord(value);
+				return {
+					loc: Array.isArray(error.loc)
+						? error.loc.flatMap<string | number>((part: unknown) =>
+								typeof part === 'string'
+									? [scrub(part)]
+									: typeof part === 'number'
+										? [part]
+										: [],
+							)
+						: undefined,
+					type: redact(error.type),
+					msg: redact(error.msg),
+				};
+			})
+		: redact(
+				provider.detail ??
+					provider.message ??
+					nested.message ??
+					provider.error_description ??
+					provider.error,
+			);
+	const type = redact(provider.type ?? provider.code ?? nested.code);
+	const reason =
+		typeof detail === 'string'
+			? detail
+			: detail
+					?.map((error) =>
+						[error.loc?.join('.'), error.msg].filter(Boolean).join(': '),
+					)
+					.join('; ');
+	return { body: { detail, type }, reason };
+}
+
+export async function sendFiberAi(
+	key: string,
+	method: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE',
+	route: string,
+	path: string,
+	query: URLSearchParams,
+	body: Record<string, unknown> | undefined,
+	input: Record<string, unknown>,
+	retryTimedOut: boolean,
+): Promise<unknown> {
+	if (!key) throw new AuthMissingError('fiberai', 'api_key');
+	if (!/^[\x21-\x7e]+$/.test(key))
+		throw new Error('Fiber AI API key contains invalid characters');
+
+	const url = new URL(path, BASE_URL);
+	url.search = query.toString();
+	const headers = new Headers({
+		Accept: 'application/json',
+		'x-api-key': key,
+	});
+	if (body) headers.set('Content-Type', 'application/json');
+	for (let attempt = 0; ; attempt++) {
+		const signal = AbortSignal.timeout(90_000);
+		const response = await fetch(url, {
+			method,
+			headers,
+			body: body ? JSON.stringify(body) : undefined,
+			redirect: 'manual',
+			signal,
+		});
+		const retryAfter = retryAfterMs(response.headers.get('Retry-After'));
+		const wait = retryAfter ?? 1000 * 2 ** attempt;
+		if (
+			(response.status === 429 || (response.status === 503 && retryTimedOut)) &&
+			attempt < 2 &&
+			wait <= 60_000
+		) {
+			await response.body?.cancel().catch(() => undefined);
+			await delay(wait);
+			continue;
+		}
+		let data: unknown;
+		try {
+			data = await response.json();
+		} catch {
+			if (response.ok)
+				throw new Error(
+					signal.aborted
+						? 'FiberAi response timed out'
+						: 'FiberAi returned invalid JSON',
+				);
+		}
+		if (response.ok) {
+			if (response.status === 202 && retryAfter !== undefined) {
+				return { ...asErrorRecord(data), retryAfterSeconds: retryAfter / 1000 };
+			}
+			return sanitizeResponse(data);
+		}
+		const details = errorDetails(data, key, input);
+		throw new ApiError(
+			{ method, url: route },
+			{
+				url: BASE_URL + route,
+				ok: false,
+				status: response.status,
+				statusText: '',
+				body: details.body,
+			},
+			`FiberAi HTTP ${response.status}${details.reason ? `: ${details.reason}` : ''}`,
+			{ retryAfter },
+		);
+	}
+}

@@ -1,0 +1,1740 @@
+---
+title: "Fiber AI API: Reverse Lookup"
+sidebarTitle: "Reverse Lookup"
+description: "Fiber AI API reference for Reverse Lookup: 4 `fiberai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fiber AI API reference](/plugins/fiberai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## hemLookup
+
+`reverseLookup.hemLookup`
+
+Given up to 100 hashed email addresses (HEMs), return the address each one belongs to, plus the LinkedIn identifiers we have for that person.
+
+The response is one result per supplied hash, in the same order. 2 credits per resolved hash.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.reverseLookup.hemLookup({
+	hashedEmails: ['jane.doe@acme.com'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hashedEmails` | `string[]` | Yes | Up to 100 SHA-256, MD5, or SHA-1 digests of lowercased, trimmed email addresses. Each hash must be a hexadecimal digest, upper or lower case, of the lowercased and trimmed address — SHA-256 is 64 characters, MD5 is 32, and SHA-1 is 40. A hash that is not a valid digest is returned as a `rejected` result rather than failing the request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  data?: (
+    {
+      status?: string | null,
+      hashedEmail?: string | null,
+      originalEmail?: string | null,
+      linkedinUrl?: string | null | null,
+      linkedinUserID?: string | null | null
+    } | {
+      status?: string | null,
+      hashedEmail?: string | null,
+      message?: string | null
+    }
+  )[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## liteReverseEmailLookup
+
+`reverseLookup.liteReverseEmailLookup`
+
+Given an email address, find the person's LinkedIn profile.
+Lite version optimized for high-volume usage at lower cost. Skips expensive yield increasing operations. 1 credit per email lookup (lite).
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.reverseLookup.liteReverseEmailLookup({ email: 'jane.doe@acme.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | The email address of a person whose LinkedIn profile you want to find. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  data?: {
+    articles?: {
+      id?: string | null | null,
+      title?: string | null | null,
+      date_published?: string | null | null
+    }[] | null | null,
+    awards?: {
+      title?: string | null | null,
+      summary?: string | null | null,
+      linkedin_company_id?: string | null | null,
+      company_name?: string | null | null,
+      date?: string | null | null
+    }[] | null | null,
+    certifications?: {
+      title?: string | null | null,
+      credential_id?: string | null | null,
+      verify_url?: string | null | null,
+      summary?: string | null | null,
+      linkedin_company_id?: string | null | null,
+      company_name?: string | null | null,
+      date?: string | null | null
+    }[] | null | null,
+    connection_count?: number | null | null,
+    courses?: {
+      title?: string | null | null,
+      course_number?: string | null | null,
+      association?: null | null
+    }[] | null | null,
+    dob?: string | null | null,
+    education?: {
+      school_id?: string | null | null,
+      school_name?: string | null | null,
+      field_of_study_id?: string | null | null,
+      field_of_study_name?: string | null | null,
+      degree?: string | null | null,
+      degree_level?: string | null | null,
+      grade?: string | null | null,
+      start_date?: string | null | null,
+      end_date?: string | null | null,
+      activities?: string | null | null,
+      notes?: string | null | null
+    }[] | null | null,
+    experiences?: {
+      linkedin_company_id?: string | null | null,
+      is_current?: boolean | null | null,
+      company_name?: string | null | null,
+      locality?: string | null | null,
+      start_date?: string | null | null,
+      end_date?: string | null | null,
+      start_date_precision?: string | null | null,
+      end_date_precision?: string | null | null,
+      summary?: string | null | null,
+      title?: string | null | null,
+      seniority?: string | null | null,
+      job_function?: string[] | null | null,
+      job_function_v2?: string | null | null,
+      job_specialty?: string | null | null,
+      employment_type?: string[] | null | null,
+      academic_qualification?: string[] | null | null,
+      company_start_date?: string | null | null,
+      company_end_date?: string | null | null,
+      company_org_id?: string | null | null,
+      company_linkedin_ids?: string[] | null | null,
+      industry?: string | null | null,
+      cleaned_title?: string | null | null
+    }[] | null | null,
+    first_name?: string | null | null,
+    follower_count?: number | null | null,
+    headline?: string | null | null,
+    inferred_location?: {
+      street_address?: string | null | null,
+      neighborhood?: string | null | null,
+      city?: string | null | null,
+      state_name?: string | null | null,
+      state_code?: string | null | null,
+      county?: string | null | null,
+      postal_code?: string | null | null,
+      country_code?: string | null | null,
+      country_name?: string | null | null,
+      coordinates?: {
+        lat?: number | null,
+        lon?: number | null
+      } | null | null,
+      timezone?: string | null | null,
+      full_address?: string | null | null,
+      formatted_address?: string | null | null
+    } | null | null,
+    interests?: string[] | null | null,
+    last_name?: string | null | null,
+    locality?: string | null | null,
+    name?: string | null | null,
+    patents?: {
+      id?: string | null | null,
+      title?: string | null | null,
+      country?: string | null | null,
+      number?: string | null | null,
+      description?: string | null | null,
+      url?: string | null | null,
+      date?: string | null | null
+    }[] | null | null,
+    profile_pic?: string | null | null,
+    projects?: {
+      project_id?: string | null | null,
+      project_title?: string | null | null,
+      project_url?: string | null | null,
+      project_summary?: string | null | null,
+      is_current?: boolean | null | null,
+      start_date?: string | null | null,
+      end_date?: string | null | null
+    }[] | null | null,
+    publications?: {
+      collaborators?: {
+        name?: string | null | null,
+        url?: string | null | null
+      }[] | null | null,
+      date?: string | null | null,
+      id?: string | null | null,
+      publisher?: string | null | null,
+      summary?: string | null | null,
+      title?: string | null | null,
+      url?: string | null | null
+    }[] | null | null,
+    skills?: string[] | null | null,
+    primary_slug?: string | null,
+    slugs?: string[] | null | null,
+    summary?: string | null | null,
+    test_scores?: {
+      test_date?: string | null | null,
+      test_description?: string | null | null,
+      test_name?: string | null | null,
+      test_score?: string | null | null
+    }[] | null | null,
+    url?: string | null | null,
+    user_id?: string | null | null,
+    volunteering?: {
+      role?: string | null | null,
+      is_current?: boolean | null | null,
+      cause?: string | null | null,
+      summary?: string | null | null,
+      linkedin_company_id?: string | null | null,
+      company_name?: string | null | null,
+      start_date?: string | null | null,
+      end_date?: string | null | null
+    }[] | null | null,
+    tenures?: {
+      linkedin_company_id?: string | null | null,
+      company_name?: string | null | null,
+      date_range?: {
+        gte?: string | null | null,
+        lte?: string | null | null
+      } | null,
+      range_length_days?: number | null | null,
+      titles?: string[] | null,
+      localities?: string[] | null
+    }[] | null | null,
+    career_began_at?: string | null | null,
+    tags?: string[] | null | null,
+    entity_urn?: string | null | null,
+    open_to_work?: boolean | null | null,
+    premium?: boolean | null | null,
+    influencer?: boolean | null | null,
+    organizations?: {
+      name?: string | null | null,
+      end_date?: string | null | null,
+      title?: string | null | null,
+      start_date?: string | null | null
+    }[] | null | null,
+    entity_urns?: string[] | null | null,
+    is_hiring?: boolean | null | null,
+    websites?: string[] | null | null,
+    is_verified?: boolean | null | null,
+    verifications?: {
+      is_verified?: boolean | null | null,
+      joined_date?: string | null | null,
+      verification_types?: {
+        title?: string | null | null,
+        subtitle?: string | null | null,
+        description?: string | null | null
+      }[] | null | null
+    } | null | null,
+    is_top_voice?: boolean | null | null,
+    pronouns?: string | null | null,
+    current_job?: {
+      linkedin_company_id?: string | null | null,
+      is_current?: boolean | null | null,
+      company_name?: string | null | null,
+      locality?: string | null | null,
+      start_date?: string | null | null,
+      end_date?: string | null | null,
+      start_date_precision?: string | null | null,
+      end_date_precision?: string | null | null,
+      summary?: string | null | null,
+      title?: string | null | null,
+      seniority?: string | null | null,
+      job_function?: string[] | null | null,
+      job_function_v2?: string | null | null,
+      job_specialty?: string | null | null,
+      employment_type?: string[] | null | null,
+      academic_qualification?: string[] | null | null,
+      company_start_date?: string | null | null,
+      company_end_date?: string | null | null,
+      company_org_id?: string | null | null,
+      company_linkedin_ids?: string[] | null | null,
+      industry?: string | null | null,
+      cleaned_title?: string | null | null
+    } | null | null,
+    custom_data?: Record<string, string> | null | null,
+    relevance_score?: number | null | null,
+    last_sort_key?: string | null | null,
+    industry_name?: string | null | null,
+    last_updated_at?: string | null | null,
+    languages?: {
+      name?: string | null | null,
+      proficiency_id?: string | null | null,
+      proficiency_name?: string | null | null
+    }[] | null | null,
+    has_any_email_on_file?: boolean | null | null,
+    has_work_email_on_file?: boolean | null | null,
+    has_personal_email_on_file?: boolean | null | null,
+    has_phone_on_file?: boolean | null | null,
+    detailed_education?: {
+      school_details?: {
+        linkedin_ids?: string[] | null | null,
+        li_org_id?: string | null | null,
+        linkedin_primary_slug?: string | null | null,
+        domains?: string[] | null | null,
+        preferred_name?: string | null | null
+      } | null | null,
+      school_id?: string | null | null,
+      school_name?: string | null | null,
+      field_of_study_id?: string | null | null,
+      field_of_study_name?: string | null | null,
+      degree?: string | null | null,
+      degree_level?: string | null | null,
+      grade?: string | null | null,
+      start_date?: string | null | null,
+      end_date?: string | null | null,
+      activities?: string | null | null,
+      notes?: string | null | null
+    }[] | null | null,
+    detailed_work_experiences?: {
+      company_details?: {
+        linkedin_ids?: string[] | null | null,
+        li_org_id?: string | null | null,
+        linkedin_primary_slug?: string | null | null,
+        domains?: string[] | null | null,
+        preferred_name?: string | null | null,
+        crunchbase_slug?: string | null | null,
+        logo_url?: string | null | null,
+        standard_industries?: string[] | null | null,
+        li_industries?: string[] | null | null,
+        employee_count_consensus?: {
+          gte?: number | null | null,
+          lte?: number | null | null
+        } | null | null,
+        revenue_estimate?: {
+          sources?: string[] | null | null,
+          fiscal_year?: number | null | null,
+          value_usd?: {
+            gte?: number | null | null,
+            lte?: number | null | null
+          } | null
+        } | null | null
+      } | null | null,
+      linkedin_company_id?: string | null | null,
+      is_current?: boolean | null | null,
+      company_name?: string | null | null,
+      locality?: string | null | null,
+      start_date?: string | null | null,
+      end_date?: string | null | null,
+      start_date_precision?: string | null | null,
+      end_date_precision?: string | null | null,
+      summary?: string | null | null,
+      title?: string | null | null,
+      seniority?: string | null | null,
+      job_function?: string[] | null | null,
+      job_function_v2?: string | null | null,
+      job_specialty?: string | null | null,
+      employment_type?: string[] | null | null,
+      academic_qualification?: string[] | null | null,
+      company_start_date?: string | null | null,
+      company_end_date?: string | null | null,
+      company_org_id?: string | null | null,
+      company_linkedin_ids?: string[] | null | null,
+      industry?: string | null | null,
+      cleaned_title?: string | null | null
+    }[] | null | null
+  }[] | null,
+  rejection?: {
+    reason?: string | null,
+    message?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reverseEmailLookup
+
+`reverseLookup.reverseEmailLookup`
+
+Given an email address, find the person's LinkedIn profile and personal details.
+If the person's name, company, or other identifiers are also available, use the Kitchen Sink endpoint instead — it accepts all available signals and produces better matches.
+To avoid 429 errors, space requests evenly (such as 1/60th the rate limit per second) rather than bursting them all at once.
+
+Billing: you are charged for one lookup operation per request — a hit bills `emailToLinkedinUrl`, a completed miss bills `emailToLinkedinMiss` (including a not-found served from cache). Inputs rejected as invalid or flagged are not billed. 2 credits per email lookup.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.reverseLookup.reverseEmailLookup({ email: 'jane.doe@acme.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | The email address of a person whose LinkedIn profile you want to find. |
+| `refreshNotFoundResults` | `boolean \| null` | No | When true, an email we recently found no profile for is searched again instead of returning the saved not-found result. A retry takes as long as a first lookup and, if it still finds nothing, is billed as a miss; the saved not-found result is free. Omit for the normal behaviour. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  data?: {
+    articles?: {
+      id?: string | null | null,
+      title?: string | null | null,
+      date_published?: string | null | null
+    }[] | null | null,
+    awards?: {
+      title?: string | null | null,
+      summary?: string | null | null,
+      linkedin_company_id?: string | null | null,
+      company_name?: string | null | null,
+      date?: string | null | null
+    }[] | null | null,
+    certifications?: {
+      title?: string | null | null,
+      credential_id?: string | null | null,
+      verify_url?: string | null | null,
+      summary?: string | null | null,
+      linkedin_company_id?: string | null | null,
+      company_name?: string | null | null,
+      date?: string | null | null
+    }[] | null | null,
+    connection_count?: number | null | null,
+    courses?: {
+      title?: string | null | null,
+      course_number?: string | null | null,
+      association?: null | null
+    }[] | null | null,
+    dob?: string | null | null,
+    education?: {
+      school_id?: string | null | null,
+      school_name?: string | null | null,
+      field_of_study_id?: string | null | null,
+      field_of_study_name?: string | null | null,
+      degree?: string | null | null,
+      degree_level?: string | null | null,
+      grade?: string | null | null,
+      start_date?: string | null | null,
+      end_date?: string | null | null,
+      activities?: string | null | null,
+      notes?: string | null | null
+    }[] | null | null,
+    experiences?: {
+      linkedin_company_id?: string | null | null,
+      is_current?: boolean | null | null,
+      company_name?: string | null | null,
+      locality?: string | null | null,
+      start_date?: string | null | null,
+      end_date?: string | null | null,
+      start_date_precision?: string | null | null,
+      end_date_precision?: string | null | null,
+      summary?: string | null | null,
+      title?: string | null | null,
+      seniority?: string | null | null,
+      job_function?: string[] | null | null,
+      job_function_v2?: string | null | null,
+      job_specialty?: string | null | null,
+      employment_type?: string[] | null | null,
+      academic_qualification?: string[] | null | null,
+      company_start_date?: string | null | null,
+      company_end_date?: string | null | null,
+      company_org_id?: string | null | null,
+      company_linkedin_ids?: string[] | null | null,
+      industry?: string | null | null,
+      cleaned_title?: string | null | null
+    }[] | null | null,
+    first_name?: string | null | null,
+    follower_count?: number | null | null,
+    headline?: string | null | null,
+    inferred_location?: {
+      street_address?: string | null | null,
+      neighborhood?: string | null | null,
+      city?: string | null | null,
+      state_name?: string | null | null,
+      state_code?: string | null | null,
+      county?: string | null | null,
+      postal_code?: string | null | null,
+      country_code?: string | null | null,
+      country_name?: string | null | null,
+      coordinates?: {
+        lat?: number | null,
+        lon?: number | null
+      } | null | null,
+      timezone?: string | null | null,
+      full_address?: string | null | null,
+      formatted_address?: string | null | null
+    } | null | null,
+    interests?: string[] | null | null,
+    last_name?: string | null | null,
+    locality?: string | null | null,
+    name?: string | null | null,
+    patents?: {
+      id?: string | null | null,
+      title?: string | null | null,
+      country?: string | null | null,
+      number?: string | null | null,
+      description?: string | null | null,
+      url?: string | null | null,
+      date?: string | null | null
+    }[] | null | null,
+    profile_pic?: string | null | null,
+    projects?: {
+      project_id?: string | null | null,
+      project_title?: string | null | null,
+      project_url?: string | null | null,
+      project_summary?: string | null | null,
+      is_current?: boolean | null | null,
+      start_date?: string | null | null,
+      end_date?: string | null | null
+    }[] | null | null,
+    publications?: {
+      collaborators?: {
+        name?: string | null | null,
+        url?: string | null | null
+      }[] | null | null,
+      date?: string | null | null,
+      id?: string | null | null,
+      publisher?: string | null | null,
+      summary?: string | null | null,
+      title?: string | null | null,
+      url?: string | null | null
+    }[] | null | null,
+    skills?: string[] | null | null,
+    primary_slug?: string | null,
+    slugs?: string[] | null | null,
+    summary?: string | null | null,
+    test_scores?: {
+      test_date?: string | null | null,
+      test_description?: string | null | null,
+      test_name?: string | null | null,
+      test_score?: string | null | null
+    }[] | null | null,
+    url?: string | null | null,
+    user_id?: string | null | null,
+    volunteering?: {
+      role?: string | null | null,
+      is_current?: boolean | null | null,
+      cause?: string | null | null,
+      summary?: string | null | null,
+      linkedin_company_id?: string | null | null,
+      company_name?: string | null | null,
+      start_date?: string | null | null,
+      end_date?: string | null | null
+    }[] | null | null,
+    tenures?: {
+      linkedin_company_id?: string | null | null,
+      company_name?: string | null | null,
+      date_range?: {
+        gte?: string | null | null,
+        lte?: string | null | null
+      } | null,
+      range_length_days?: number | null | null,
+      titles?: string[] | null,
+      localities?: string[] | null
+    }[] | null | null,
+    career_began_at?: string | null | null,
+    tags?: string[] | null | null,
+    entity_urn?: string | null | null,
+    open_to_work?: boolean | null | null,
+    premium?: boolean | null | null,
+    influencer?: boolean | null | null,
+    organizations?: {
+      name?: string | null | null,
+      end_date?: string | null | null,
+      title?: string | null | null,
+      start_date?: string | null | null
+    }[] | null | null,
+    entity_urns?: string[] | null | null,
+    is_hiring?: boolean | null | null,
+    websites?: string[] | null | null,
+    is_verified?: boolean | null | null,
+    verifications?: {
+      is_verified?: boolean | null | null,
+      joined_date?: string | null | null,
+      verification_types?: {
+        title?: string | null | null,
+        subtitle?: string | null | null,
+        description?: string | null | null
+      }[] | null | null
+    } | null | null,
+    is_top_voice?: boolean | null | null,
+    pronouns?: string | null | null,
+    current_job?: {
+      linkedin_company_id?: string | null | null,
+      is_current?: boolean | null | null,
+      company_name?: string | null | null,
+      locality?: string | null | null,
+      start_date?: string | null | null,
+      end_date?: string | null | null,
+      start_date_precision?: string | null | null,
+      end_date_precision?: string | null | null,
+      summary?: string | null | null,
+      title?: string | null | null,
+      seniority?: string | null | null,
+      job_function?: string[] | null | null,
+      job_function_v2?: string | null | null,
+      job_specialty?: string | null | null,
+      employment_type?: string[] | null | null,
+      academic_qualification?: string[] | null | null,
+      company_start_date?: string | null | null,
+      company_end_date?: string | null | null,
+      company_org_id?: string | null | null,
+      company_linkedin_ids?: string[] | null | null,
+      industry?: string | null | null,
+      cleaned_title?: string | null | null
+    } | null | null,
+    custom_data?: Record<string, string> | null | null,
+    relevance_score?: number | null | null,
+    last_sort_key?: string | null | null,
+    industry_name?: string | null | null,
+    last_updated_at?: string | null | null,
+    languages?: {
+      name?: string | null | null,
+      proficiency_id?: string | null | null,
+      proficiency_name?: string | null | null
+    }[] | null | null,
+    has_any_email_on_file?: boolean | null | null,
+    has_work_email_on_file?: boolean | null | null,
+    has_personal_email_on_file?: boolean | null | null,
+    has_phone_on_file?: boolean | null | null,
+    detailed_education?: {
+      school_details?: {
+        linkedin_ids?: string[] | null | null,
+        li_org_id?: string | null | null,
+        linkedin_primary_slug?: string | null | null,
+        domains?: string[] | null | null,
+        preferred_name?: string | null | null
+      } | null | null,
+      school_id?: string | null | null,
+      school_name?: string | null | null,
+      field_of_study_id?: string | null | null,
+      field_of_study_name?: string | null | null,
+      degree?: string | null | null,
+      degree_level?: string | null | null,
+      grade?: string | null | null,
+      start_date?: string | null | null,
+      end_date?: string | null | null,
+      activities?: string | null | null,
+      notes?: string | null | null
+    }[] | null | null,
+    detailed_work_experiences?: {
+      company_details?: {
+        linkedin_ids?: string[] | null | null,
+        li_org_id?: string | null | null,
+        linkedin_primary_slug?: string | null | null,
+        domains?: string[] | null | null,
+        preferred_name?: string | null | null,
+        crunchbase_slug?: string | null | null,
+        logo_url?: string | null | null,
+        standard_industries?: string[] | null | null,
+        li_industries?: string[] | null | null,
+        employee_count_consensus?: {
+          gte?: number | null | null,
+          lte?: number | null | null
+        } | null | null,
+        revenue_estimate?: {
+          sources?: string[] | null | null,
+          fiscal_year?: number | null | null,
+          value_usd?: {
+            gte?: number | null | null,
+            lte?: number | null | null
+          } | null
+        } | null | null
+      } | null | null,
+      linkedin_company_id?: string | null | null,
+      is_current?: boolean | null | null,
+      company_name?: string | null | null,
+      locality?: string | null | null,
+      start_date?: string | null | null,
+      end_date?: string | null | null,
+      start_date_precision?: string | null | null,
+      end_date_precision?: string | null | null,
+      summary?: string | null | null,
+      title?: string | null | null,
+      seniority?: string | null | null,
+      job_function?: string[] | null | null,
+      job_function_v2?: string | null | null,
+      job_specialty?: string | null | null,
+      employment_type?: string[] | null | null,
+      academic_qualification?: string[] | null | null,
+      company_start_date?: string | null | null,
+      company_end_date?: string | null | null,
+      company_org_id?: string | null | null,
+      company_linkedin_ids?: string[] | null | null,
+      industry?: string | null | null,
+      cleaned_title?: string | null | null
+    }[] | null | null
+  }[] | null,
+  rejection?: {
+    reason?: string | null,
+    message?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reversePhoneLookup
+
+`reverseLookup.reversePhoneLookup`
+
+Given a phone number, find the associated LinkedIn profile or company.
+
+Mobile and home phones typically resolve to people, while front desk or business phones may resolve to companies.
+
+Credits are charged only when a result is found. No charge for invalid numbers or misses.
+
+If you have additional identifiers (name, company, email) beyond just the phone number, use the Kitchen Sink endpoint instead for better match quality. 3 credits per phone lookup.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.reverseLookup.reversePhoneLookup({ phoneNumber: '+12025550123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phoneNumber` | `string` | Yes | The phone number to look up. Accepts E.164 format (+12125551234) or various national formats. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  results?: (
+    {
+      type?: string | null,
+      profile?: {
+        articles?: {
+          id?: string | null | null,
+          title?: string | null | null,
+          date_published?: string | null | null
+        }[] | null | null,
+        awards?: {
+          title?: string | null | null,
+          summary?: string | null | null,
+          linkedin_company_id?: string | null | null,
+          company_name?: string | null | null,
+          date?: string | null | null
+        }[] | null | null,
+        certifications?: {
+          title?: string | null | null,
+          credential_id?: string | null | null,
+          verify_url?: string | null | null,
+          summary?: string | null | null,
+          linkedin_company_id?: string | null | null,
+          company_name?: string | null | null,
+          date?: string | null | null
+        }[] | null | null,
+        connection_count?: number | null | null,
+        courses?: {
+          title?: string | null | null,
+          course_number?: string | null | null,
+          association?: null | null
+        }[] | null | null,
+        dob?: string | null | null,
+        education?: {
+          school_id?: string | null | null,
+          school_name?: string | null | null,
+          field_of_study_id?: string | null | null,
+          field_of_study_name?: string | null | null,
+          degree?: string | null | null,
+          degree_level?: string | null | null,
+          grade?: string | null | null,
+          start_date?: string | null | null,
+          end_date?: string | null | null,
+          activities?: string | null | null,
+          notes?: string | null | null
+        }[] | null | null,
+        experiences?: {
+          linkedin_company_id?: string | null | null,
+          is_current?: boolean | null | null,
+          company_name?: string | null | null,
+          locality?: string | null | null,
+          start_date?: string | null | null,
+          end_date?: string | null | null,
+          start_date_precision?: string | null | null,
+          end_date_precision?: string | null | null,
+          summary?: string | null | null,
+          title?: string | null | null,
+          seniority?: string | null | null,
+          job_function?: string[] | null | null,
+          job_function_v2?: string | null | null,
+          job_specialty?: string | null | null,
+          employment_type?: string[] | null | null,
+          academic_qualification?: string[] | null | null,
+          company_start_date?: string | null | null,
+          company_end_date?: string | null | null,
+          company_org_id?: string | null | null,
+          company_linkedin_ids?: string[] | null | null,
+          industry?: string | null | null,
+          cleaned_title?: string | null | null
+        }[] | null | null,
+        first_name?: string | null | null,
+        follower_count?: number | null | null,
+        headline?: string | null | null,
+        inferred_location?: {
+          street_address?: string | null | null,
+          neighborhood?: string | null | null,
+          city?: string | null | null,
+          state_name?: string | null | null,
+          state_code?: string | null | null,
+          county?: string | null | null,
+          postal_code?: string | null | null,
+          country_code?: string | null | null,
+          country_name?: string | null | null,
+          coordinates?: {
+            lat?: number | null,
+            lon?: number | null
+          } | null | null,
+          timezone?: string | null | null,
+          full_address?: string | null | null,
+          formatted_address?: string | null | null
+        } | null | null,
+        interests?: string[] | null | null,
+        last_name?: string | null | null,
+        locality?: string | null | null,
+        name?: string | null | null,
+        patents?: {
+          id?: string | null | null,
+          title?: string | null | null,
+          country?: string | null | null,
+          number?: string | null | null,
+          description?: string | null | null,
+          url?: string | null | null,
+          date?: string | null | null
+        }[] | null | null,
+        profile_pic?: string | null | null,
+        projects?: {
+          project_id?: string | null | null,
+          project_title?: string | null | null,
+          project_url?: string | null | null,
+          project_summary?: string | null | null,
+          is_current?: boolean | null | null,
+          start_date?: string | null | null,
+          end_date?: string | null | null
+        }[] | null | null,
+        publications?: {
+          collaborators?: {
+            name?: string | null | null,
+            url?: string | null | null
+          }[] | null | null,
+          date?: string | null | null,
+          id?: string | null | null,
+          publisher?: string | null | null,
+          summary?: string | null | null,
+          title?: string | null | null,
+          url?: string | null | null
+        }[] | null | null,
+        skills?: string[] | null | null,
+        primary_slug?: string | null,
+        slugs?: string[] | null | null,
+        summary?: string | null | null,
+        test_scores?: {
+          test_date?: string | null | null,
+          test_description?: string | null | null,
+          test_name?: string | null | null,
+          test_score?: string | null | null
+        }[] | null | null,
+        url?: string | null | null,
+        user_id?: string | null | null,
+        volunteering?: {
+          role?: string | null | null,
+          is_current?: boolean | null | null,
+          cause?: string | null | null,
+          summary?: string | null | null,
+          linkedin_company_id?: string | null | null,
+          company_name?: string | null | null,
+          start_date?: string | null | null,
+          end_date?: string | null | null
+        }[] | null | null,
+        tenures?: {
+          linkedin_company_id?: string | null | null,
+          company_name?: string | null | null,
+          date_range?: {
+            gte?: string | null | null,
+            lte?: string | null | null
+          } | null,
+          range_length_days?: number | null | null,
+          titles?: string[] | null,
+          localities?: string[] | null
+        }[] | null | null,
+        career_began_at?: string | null | null,
+        tags?: string[] | null | null,
+        entity_urn?: string | null | null,
+        open_to_work?: boolean | null | null,
+        premium?: boolean | null | null,
+        influencer?: boolean | null | null,
+        organizations?: {
+          name?: string | null | null,
+          end_date?: string | null | null,
+          title?: string | null | null,
+          start_date?: string | null | null
+        }[] | null | null,
+        entity_urns?: string[] | null | null,
+        is_hiring?: boolean | null | null,
+        websites?: string[] | null | null,
+        is_verified?: boolean | null | null,
+        verifications?: {
+          is_verified?: boolean | null | null,
+          joined_date?: string | null | null,
+          verification_types?: {
+            title?: string | null | null,
+            subtitle?: string | null | null,
+            description?: string | null | null
+          }[] | null | null
+        } | null | null,
+        is_top_voice?: boolean | null | null,
+        pronouns?: string | null | null,
+        current_job?: {
+          linkedin_company_id?: string | null | null,
+          is_current?: boolean | null | null,
+          company_name?: string | null | null,
+          locality?: string | null | null,
+          start_date?: string | null | null,
+          end_date?: string | null | null,
+          start_date_precision?: string | null | null,
+          end_date_precision?: string | null | null,
+          summary?: string | null | null,
+          title?: string | null | null,
+          seniority?: string | null | null,
+          job_function?: string[] | null | null,
+          job_function_v2?: string | null | null,
+          job_specialty?: string | null | null,
+          employment_type?: string[] | null | null,
+          academic_qualification?: string[] | null | null,
+          company_start_date?: string | null | null,
+          company_end_date?: string | null | null,
+          company_org_id?: string | null | null,
+          company_linkedin_ids?: string[] | null | null,
+          industry?: string | null | null,
+          cleaned_title?: string | null | null
+        } | null | null,
+        custom_data?: Record<string, string> | null | null,
+        relevance_score?: number | null | null,
+        last_sort_key?: string | null | null,
+        industry_name?: string | null | null,
+        last_updated_at?: string | null | null,
+        languages?: {
+          name?: string | null | null,
+          proficiency_id?: string | null | null,
+          proficiency_name?: string | null | null
+        }[] | null | null,
+        has_any_email_on_file?: boolean | null | null,
+        has_work_email_on_file?: boolean | null | null,
+        has_personal_email_on_file?: boolean | null | null,
+        has_phone_on_file?: boolean | null | null,
+        detailed_education?: {
+          school_details?: {
+            linkedin_ids?: string[] | null | null,
+            li_org_id?: string | null | null,
+            linkedin_primary_slug?: string | null | null,
+            domains?: string[] | null | null,
+            preferred_name?: string | null | null
+          } | null | null,
+          school_id?: string | null | null,
+          school_name?: string | null | null,
+          field_of_study_id?: string | null | null,
+          field_of_study_name?: string | null | null,
+          degree?: string | null | null,
+          degree_level?: string | null | null,
+          grade?: string | null | null,
+          start_date?: string | null | null,
+          end_date?: string | null | null,
+          activities?: string | null | null,
+          notes?: string | null | null
+        }[] | null | null,
+        detailed_work_experiences?: {
+          company_details?: {
+            linkedin_ids?: string[] | null | null,
+            li_org_id?: string | null | null,
+            linkedin_primary_slug?: string | null | null,
+            domains?: string[] | null | null,
+            preferred_name?: string | null | null,
+            crunchbase_slug?: string | null | null,
+            logo_url?: string | null | null,
+            standard_industries?: string[] | null | null,
+            li_industries?: string[] | null | null,
+            employee_count_consensus?: {
+              gte?: number | null | null,
+              lte?: number | null | null
+            } | null | null,
+            revenue_estimate?: {
+              sources?: string[] | null | null,
+              fiscal_year?: number | null | null,
+              value_usd?: {
+                gte?: number | null | null,
+                lte?: number | null | null
+              } | null
+            } | null | null
+          } | null | null,
+          linkedin_company_id?: string | null | null,
+          is_current?: boolean | null | null,
+          company_name?: string | null | null,
+          locality?: string | null | null,
+          start_date?: string | null | null,
+          end_date?: string | null | null,
+          start_date_precision?: string | null | null,
+          end_date_precision?: string | null | null,
+          summary?: string | null | null,
+          title?: string | null | null,
+          seniority?: string | null | null,
+          job_function?: string[] | null | null,
+          job_function_v2?: string | null | null,
+          job_specialty?: string | null | null,
+          employment_type?: string[] | null | null,
+          academic_qualification?: string[] | null | null,
+          company_start_date?: string | null | null,
+          company_end_date?: string | null | null,
+          company_org_id?: string | null | null,
+          company_linkedin_ids?: string[] | null | null,
+          industry?: string | null | null,
+          cleaned_title?: string | null | null
+        }[] | null | null
+      } | null
+    } | {
+      type?: string | null,
+      company?: {
+        headline?: string | null | null,
+        description?: string | null | null,
+        employee_count?: number | null | null,
+        follower_count?: number | null | null,
+        founded_year?: number | null | null,
+        industries?: {
+          id?: string | null,
+          name?: string | null,
+          primary?: boolean | null | null
+        }[] | null | null,
+        inferred_location?: {
+          street_address?: string | null | null,
+          neighborhood?: string | null | null,
+          city?: string | null | null,
+          state_name?: string | null | null,
+          state_code?: string | null | null,
+          county?: string | null | null,
+          postal_code?: string | null | null,
+          country_code?: string | null | null,
+          country_name?: string | null | null,
+          coordinates?: {
+            lat?: number | null,
+            lon?: number | null
+          } | null | null,
+          timezone?: string | null | null,
+          full_address?: string | null | null,
+          formatted_address?: string | null | null
+        } | null | null,
+        linkedin_url?: string | null | null,
+        locations?: {
+          address?: string | null | null,
+          is_primary?: boolean | null | null,
+          location?: {
+            street_address?: string | null | null,
+            neighborhood?: string | null | null,
+            city?: string | null | null,
+            state_name?: string | null | null,
+            state_code?: string | null | null,
+            county?: string | null | null,
+            postal_code?: string | null | null,
+            country_code?: string | null | null,
+            country_name?: string | null | null,
+            coordinates?: {
+              lat?: number | null,
+              lon?: number | null
+            } | null | null,
+            timezone?: string | null | null,
+            full_address?: string | null | null,
+            formatted_address?: string | null | null
+          } | null | null
+        }[] | null | null,
+        naics_codes?: string[] | null | null,
+        name?: string | null | null,
+        org_id?: string | null | null,
+        slug?: string | null,
+        specialties?: string[] | null | null,
+        ticker?: string | null | null,
+        type?: string | null | null,
+        domain?: string | null | null,
+        website?: string | null | null,
+        est_employee_count_lower_bound?: number | null | null,
+        est_employee_count_upper_bound?: number | null | null,
+        standardized_industries?: string[] | null | null,
+        locations_stats?: {
+          USA?: number | null,
+          GBR?: number | null,
+          FRA?: number | null,
+          IND?: number | null,
+          BRA?: number | null,
+          DEU?: number | null,
+          ESP?: number | null,
+          CAN?: number | null,
+          AUS?: number | null,
+          NLD?: number | null,
+          ITA?: number | null,
+          ZAF?: number | null,
+          BEL?: number | null,
+          CHN?: number | null,
+          TUR?: number | null,
+          MEX?: number | null,
+          CHE?: number | null,
+          NOR?: number | null,
+          ARE?: number | null,
+          SWE?: number | null,
+          POL?: number | null,
+          IDN?: number | null,
+          ARG?: number | null,
+          PRT?: number | null,
+          COL?: number | null,
+          CHL?: number | null,
+          PAK?: number | null,
+          DNK?: number | null,
+          JPN?: number | null,
+          NGA?: number | null,
+          SGP?: number | null,
+          PER?: number | null,
+          NZL?: number | null,
+          AUT?: number | null,
+          IRL?: number | null,
+          MYS?: number | null,
+          BGD?: number | null,
+          EGY?: number | null,
+          ISR?: number | null,
+          SAU?: number | null,
+          PHL?: number | null,
+          FIN?: number | null,
+          IRN?: number | null,
+          ROU?: number | null,
+          CZE?: number | null,
+          GRC?: number | null,
+          HKG?: number | null,
+          HUN?: number | null,
+          KEN?: number | null,
+          MAR?: number | null,
+          VNM?: number | null,
+          RUS?: number | null,
+          UKR?: number | null,
+          ECU?: number | null,
+          THA?: number | null,
+          LKA?: number | null,
+          KOR?: number | null,
+          BGR?: number | null,
+          GHA?: number | null,
+          SRB?: number | null,
+          TWN?: number | null,
+          HRV?: number | null,
+          LTU?: number | null,
+          PRI?: number | null,
+          SVK?: number | null,
+          TUN?: number | null,
+          EST?: number | null,
+          VEN?: number | null,
+          CRI?: number | null,
+          PAN?: number | null,
+          URY?: number | null,
+          LBN?: number | null,
+          LUX?: number | null,
+          CYP?: number | null,
+          NPL?: number | null,
+          JOR?: number | null,
+          SVN?: number | null,
+          MTQ?: number | null,
+          QAT?: number | null,
+          GLP?: number | null,
+          UGA?: number | null,
+          DZA?: number | null,
+          GTM?: number | null,
+          CMR?: number | null,
+          LVA?: number | null,
+          DOM?: number | null,
+          AZE?: number | null,
+          GEO?: number | null,
+          SEN?: number | null,
+          TZA?: number | null,
+          ZWE?: number | null,
+          KWT?: number | null,
+          MLT?: number | null,
+          OMN?: number | null,
+          BOL?: number | null,
+          SLV?: number | null,
+          ARM?: number | null,
+          PRY?: number | null,
+          IRQ?: number | null,
+          KHM?: number | null,
+          BIH?: number | null,
+          AGO?: number | null,
+          BHR?: number | null,
+          ALB?: number | null,
+          KAZ?: number | null,
+          CIV?: number | null,
+          ETH?: number | null,
+          MUS?: number | null,
+          ZMB?: number | null,
+          MKD?: number | null,
+          COD?: number | null,
+          BLR?: number | null,
+          MOZ?: number | null,
+          REU?: number | null,
+          TTO?: number | null,
+          GUF?: number | null,
+          ISL?: number | null,
+          MMR?: number | null,
+          HND?: number | null,
+          RWA?: number | null,
+          MDG?: number | null,
+          BEN?: number | null,
+          UZB?: number | null,
+          NAM?: number | null,
+          BWA?: number | null,
+          MDA?: number | null,
+          JEY?: number | null,
+          NIC?: number | null,
+          SDN?: number | null,
+          JAM?: number | null,
+          IMN?: number | null,
+          BFA?: number | null,
+          MNG?: number | null,
+          MNE?: number | null,
+          MCO?: number | null,
+          TGO?: number | null,
+          AFG?: number | null,
+          LBY?: number | null,
+          XKX?: number | null,
+          CYM?: number | null,
+          MWI?: number | null,
+          SOM?: number | null,
+          PNG?: number | null,
+          MDV?: number | null,
+          MLI?: number | null,
+          GIN?: number | null,
+          PSE?: number | null,
+          GAB?: number | null,
+          LIE?: number | null,
+          HTI?: number | null,
+          SYR?: number | null,
+          BRB?: number | null,
+          YEM?: number | null,
+          GGY?: number | null,
+          NCL?: number | null,
+          AND?: number | null,
+          SUR?: number | null,
+          MYT?: number | null,
+          KGZ?: number | null,
+          BHS?: number | null,
+          GIB?: number | null,
+          COG?: number | null,
+          FJI?: number | null,
+          BLM?: number | null,
+          CUW?: number | null,
+          CUB?: number | null,
+          SLE?: number | null,
+          BLZ?: number | null,
+          NER?: number | null,
+          LBR?: number | null,
+          VIR?: number | null,
+          PYF?: number | null,
+          GUM?: number | null,
+          MRT?: number | null,
+          ABW?: number | null,
+          SYC?: number | null,
+          GUY?: number | null,
+          LSO?: number | null,
+          SWZ?: number | null,
+          SSD?: number | null,
+          LCA?: number | null,
+          MAC?: number | null,
+          SMR?: number | null,
+          LAO?: number | null,
+          BRN?: number | null,
+          TCD?: number | null,
+          BMU?: number | null,
+          VGB?: number | null,
+          PRK?: number | null,
+          BTN?: number | null,
+          BDI?: number | null,
+          FRO?: number | null,
+          TJK?: number | null,
+          GMB?: number | null,
+          STP?: number | null,
+          ANT?: number | null,
+          VCT?: number | null,
+          DJI?: number | null,
+          CPV?: number | null,
+          TKM?: number | null,
+          ATG?: number | null,
+          TCA?: number | null,
+          KNA?: number | null,
+          GRD?: number | null,
+          ASM?: number | null,
+          VUT?: number | null,
+          GNQ?: number | null,
+          GRL?: number | null,
+          SXM?: number | null,
+          MNP?: number | null,
+          COM?: number | null,
+          TLS?: number | null,
+          SJM?: number | null,
+          CAF?: number | null,
+          DMA?: number | null,
+          MAF?: number | null,
+          WSM?: number | null,
+          BES?: number | null,
+          MHL?: number | null,
+          AIA?: number | null,
+          TON?: number | null,
+          COK?: number | null,
+          SLB?: number | null,
+          SPM?: number | null,
+          GNB?: number | null,
+          ATA?: number | null,
+          TUV?: number | null,
+          ALA?: number | null,
+          IOT?: number | null,
+          ERI?: number | null,
+          PLW?: number | null,
+          FSM?: number | null,
+          NRU?: number | null,
+          PCN?: number | null,
+          FLK?: number | null,
+          MSR?: number | null,
+          VAT?: number | null,
+          KIR?: number | null,
+          SHN?: number | null,
+          NIU?: number | null,
+          WLF?: number | null,
+          HMD?: number | null,
+          CXR?: number | null,
+          NFK?: number | null,
+          ATF?: number | null,
+          CCK?: number | null,
+          SGS?: number | null,
+          BVT?: number | null,
+          UMI?: number | null,
+          ESH?: number | null,
+          TKL?: number | null,
+          X-SOUTH_ASIA?: number | null,
+          X-SOUTH_EAST_EUROPE?: number | null,
+          X-NORTHERN_AFRICA?: number | null,
+          X-PACIFIC?: number | null,
+          X-SOUTH_WEST_EUROPE?: number | null,
+          X-SOUTHERN_AFRICA?: number | null,
+          X-WEST_INDIES?: number | null,
+          X-SOUTH_AMERICA?: number | null,
+          X-SOUTH_WEST_ASIA?: number | null,
+          X-CENTRAL_EUROPE?: number | null,
+          X-EASTERN_EUROPE?: number | null,
+          X-WESTERN_EUROPE?: number | null,
+          X-CENTRAL_AMERICA?: number | null,
+          X-WESTERN_AFRICA?: number | null,
+          X-SOUTH_ATLANTIC_OCEAN?: number | null,
+          X-SOUTH_EAST_ASIA?: number | null,
+          X-CENTRAL_AFRICA?: number | null,
+          X-NORTH_AMERICA?: number | null,
+          X-EAST_ASIA?: number | null,
+          X-NORTHERN_EUROPE?: number | null,
+          X-EASTERN_AFRICA?: number | null,
+          X-SOUTHERN_INDIAN_OCEAN?: number | null,
+          X-SOUTHERN_EUROPE?: number | null,
+          X-CENTRAL_ASIA?: number | null,
+          X-NORTHERN_ASIA?: number | null,
+          X-ASIA?: number | null,
+          X-EUROPE?: number | null,
+          X-AFRICA?: number | null,
+          X-OCEANIA?: number | null,
+          X-AMERICAS?: number | null,
+          X-ANTARCTICA?: number | null,
+          X-ATLANTIC_OCEAN?: number | null,
+          X-INDIAN_OCEAN?: number | null,
+          X-MIDDLE_EAST?: number | null,
+          X-MENA?: number | null,
+          X-EMEA?: number | null,
+          X-EUROPEAN_UNION?: number | null,
+          X-EFTA?: number | null,
+          X-APAC?: number | null,
+          X-LATAM?: number | null,
+          X-ANGLOSPHERE?: number | null,
+          X-DACH?: number | null,
+          X-NORDICS?: number | null,
+          X-BENELUX?: number | null,
+          X-GCC?: number | null,
+          X-BRICS?: number | null,
+          X-G20?: number | null,
+          X-OECD?: number | null,
+          X-SANCTIONED?: number | null
+        } | null | null,
+        logo_url?: string | null | null,
+        historical_headcount?: {
+          latest_snapshot_date?: string | null,
+          snapshots?: {
+            date?: string | null,
+            employees?: number | null
+          }[] | null,
+          growth?: {
+            1m?: {
+              percent?: number | null,
+              quantity?: number | null
+            } | null | null,
+            2m?: {
+              percent?: number | null,
+              quantity?: number | null
+            } | null | null,
+            3m?: {
+              percent?: number | null,
+              quantity?: number | null
+            } | null | null,
+            6m?: {
+              percent?: number | null,
+              quantity?: number | null
+            } | null | null,
+            12m?: {
+              percent?: number | null,
+              quantity?: number | null
+            } | null | null,
+            18m?: {
+              percent?: number | null,
+              quantity?: number | null
+            } | null | null,
+            24m?: {
+              percent?: number | null,
+              quantity?: number | null
+            } | null | null,
+            36m?: {
+              percent?: number | null,
+              quantity?: number | null
+            } | null | null
+          } | null
+        } | null | null,
+        revenue_usd_lower_bound?: string | null | null,
+        revenue_usd_upper_bound?: string | null | null
+      } | null
+    }
+  )[] | null,
+  rejectionReason?: {
+    reason?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

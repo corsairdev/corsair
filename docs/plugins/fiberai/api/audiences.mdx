@@ -1,0 +1,2838 @@
+---
+title: "Fiber AI API: Audiences"
+sidebarTitle: "Audiences"
+description: "Fiber AI API reference for Audiences: 14 `fiberai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fiber AI API reference](/plugins/fiberai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## buildAudience
+
+`audiences.buildAudience`
+
+Triggers the audience building process. This runs a company and prospect search based on the configured search parameters and saves results to the database. The build runs asynchronously - use the get-audience-status endpoint to poll for completion. Status transitions: DRAFT → BUILDING → NORMAL (success) or FAILED (error). Credits are charged after the build completes based on results: 1 credits per company and 1 credits per profile found.
+
+**Risk:** `write`
+
+```ts
+await corsair.fiberai.api.audiences.buildAudience({ audienceId: 'aud_1a2b3c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audienceId` | `string` | Yes | The unique ID of the audience. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  audienceId?: string | null,
+  status?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createAudience
+
+`audiences.createAudience`
+
+Creates a new audience in DRAFT status. After creation, use the update-search-params endpoint to set filters, then use the build endpoint to populate the audience with companies and prospects. No credits charged.
+
+**Risk:** `write`
+
+```ts
+await corsair.fiberai.api.audiences.createAudience({ name: 'London SaaS prospects' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the audience (e.g. 'Fintech VPs in NYC'). |
+| `creationMethod` | `NORMAL \| START_FROM_PROSPECTS \| null` | No | How the audience will be created. NORMAL: search companies then prospects. START_FROM_PROSPECTS: search prospects only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  audienceId?: string | null,
+  name?: string | null,
+  status?: string | null,
+  createdAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteAudience
+
+`audiences.deleteAudience`
+
+Archives an audience by hiding it from the user. The audience and its data are preserved for audit trail and enrichment history. Audiences that are currently BUILDING cannot be archived. Pass your apiKey in the query string. No credits charged.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.fiberai.api.audiences.deleteAudience({ audienceId: 'aud_1a2b3c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audienceId` | `string` | Yes | The unique ID of the audience. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  audienceId?: string | null,
+  archived?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## estimateEnrichmentCost
+
+`audiences.estimateEnrichmentCost`
+
+Estimates the credit cost for an audience enrichment run before triggering it. Returns detailed breakdown by operation type (Sales Navigator, live enrichment, contact enrichment, validation) and estimated completion time. This endpoint is free and does not charge any credits. No credits charged.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.audiences.estimateEnrichmentCost({
+	audienceId: 'aud_1a2b3c4d',
+	maxProspectsToEnrich: 1,
+	enrichmentType: { getWorkEmails: true, getPersonalEmails: false, getPhoneNumbers: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audienceId` | `string` | Yes | The unique ID of the audience. |
+| `maxProspectsToEnrich` | `number` | Yes | Maximum number of prospects to include when estimating enrichment cost (must be a positive integer; very large values may be rejected by internal safety limits). |
+| `enrichmentType` | `object` | Yes | Enrichment types to estimate costs for |
+| `runCompanyLiveEnrichment` | `boolean` | No | Whether to include company live enrichment in estimate |
+| `runProfileLiveEnrichment` | `boolean` | No | Whether to include profile live enrichment in estimate |
+| `runProfileSalesNav` | `boolean` | No | Whether to include Sales Navigator enrichment in estimate |
+| `runContactEnrichment` | `boolean` | No | Whether to include contact enrichment in estimate |
+
+<AccordionGroup>
+<Accordion title="enrichmentType full type">
+
+```text
+{
+  getWorkEmails?: boolean,
+  getPersonalEmails?: boolean,
+  getPhoneNumbers?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  totalCredits?: number | null,
+  breakdown?: {
+    salesNav?: {
+      credits?: number | null,
+      isFree?: boolean | null
+    } | null,
+    liveCompany?: {
+      credits?: number | null,
+      discounted?: boolean | null
+    } | null,
+    liveProspect?: {
+      credits?: number | null,
+      discounted?: boolean | null
+    } | null,
+    waterfall?: {
+      credits?: number | null,
+      originalCredits?: number | null,
+      discount?: number | null,
+      operations?: {
+        workEmail?: number | null,
+        personalEmail?: number | null,
+        phone?: number | null
+      } | null
+    } | null,
+    validation?: {
+      credits?: number | null,
+      isFree?: boolean | null
+    } | null
+  } | null,
+  timeEstimate?: {
+    totalSeconds?: number | null,
+    formatted?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## exportCompanies
+
+`audiences.exportCompanies`
+
+Triggers CSV export of companies in an audience. The export runs asynchronously - CSV links will be sent to the provided email address (if userEmail is provided) or returned in the API response. Export quota limits apply per usage period. No credits charged.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fiberai.api.audiences.exportCompanies({ audienceId: 'aud_1a2b3c4d', format: 'COMPANY_GENERIC_CSV' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audienceId` | `string` | Yes | The unique ID of the audience. |
+| `format` | `PROSPECT_GENERIC_CSV \| PROSPECT_LI_ADS_CSV \| PROSPECT_GOOGLE_ADS_CSV \| PROSPECT_META_ADS_CSV \| COMPANY_GENERIC_CSV \| COMPANY_LI_ADS_CSV \| LI_PROFILE_URL_FIXUP \| LI_COMPANY_URL_FIXUP \| GOOGLE_MAPS_CSV \| DOMAIN_AGENT_CSV \| MOSAIC_CSV` | Yes | The format of the exported file. |
+| `maxRowsToExport` | `number \| null` | No | Maximum number of rows to export. Defaults to your remaining export quota for the usage period; an export never exceeds 1,000,000 rows. Large exports are split across several files. |
+| `excludeFields` | `(fiber_id \| name \| all_names \| website \| domain \| linkedin_url \| linkedin_org_id \| logo_url \| headline \| description \| standard_industries \| linkedin_industries \| naics_codes \| hq_full_address \| hq_street_address \| hq_city \| hq_state \| hq_country \| hq_country_code \| hq_latitude \| hq_longitude \| num_offices \| all_office_addresses \| office_countries \| category \| employee_count_lower \| employee_count_upper \| founded_on \| num_followers \| office_locations \| office_locations_raw \| funding_stage \| last_funded_at \| last_funding_usd \| total_funding_usd \| market_cap_usd \| revenue_usd \| accelerators \| investors \| acquisitions \| funding_rounds \| stock_ticker \| num_exits \| tags \| job_posting_stats \| specialties \| phone_numbers \| facebook_urls \| x_urls \| github_usernames \| wellfound_urls \| blog_urls \| instagram_urls \| youtube_urls \| short_description \| long_description \| roles \| primary_role \| is_subsidiary \| parent \| matching_job_posting_urls \| matching_job_postings_json \| matching_job_postings_titles \| num_matching_job_postings \| num_role_matches \| custom)[]` | No | The fields to exclude from the export. |
+| `userEmail` | `string \| null` | No | Optional email address to receive CSV export links. If not provided, no email will be sent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  message?: string | null,
+  estimatedRows?: number | null,
+  maxRowsAllowed?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## exportProspects
+
+`audiences.exportProspects`
+
+Triggers CSV export of prospects (people) in an audience. The export runs asynchronously - CSV links will be sent to the provided email address (if userEmail is provided) or returned in the API response. Export quota limits apply per usage period. Optionally filter to only export prospects with verified emails or phones. No credits charged.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fiberai.api.audiences.exportProspects({ audienceId: 'aud_1a2b3c4d', format: 'PROSPECT_GENERIC_CSV' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audienceId` | `string` | Yes | The unique ID of the audience. |
+| `format` | `PROSPECT_GENERIC_CSV \| PROSPECT_LI_ADS_CSV \| PROSPECT_GOOGLE_ADS_CSV \| PROSPECT_META_ADS_CSV \| COMPANY_GENERIC_CSV \| COMPANY_LI_ADS_CSV \| LI_PROFILE_URL_FIXUP \| LI_COMPANY_URL_FIXUP \| GOOGLE_MAPS_CSV \| DOMAIN_AGENT_CSV \| MOSAIC_CSV` | Yes | The format of the exported file. |
+| `maxRowsToExport` | `number \| null` | No | Maximum number of rows to export. Defaults to your remaining export quota for the usage period; an export never exceeds 1,000,000 rows. Large exports are split across several files. |
+| `excludeFields` | `(fiber_id \| first_name \| last_name \| full_name \| profile_url \| company \| company_domain \| company_description \| company_linkedin_url \| work_location \| employment_type \| job_title \| headline \| summary \| job_summary \| job_start_date \| months_in_current_job \| months_in_current_company \| city \| state \| country \| country_code \| timezone \| latitude \| longitude \| work_email_1 \| work_email_2 \| personal_email_1 \| personal_email_2 \| other_emails \| emails_verified \| phone_number_1 \| phone_number_2 \| other_phone_numbers \| profile_pic_url \| num_followers \| num_connections \| age \| education \| years_of_experience \| num_jobs \| past_jobs \| languages \| tags \| skills \| tenures \| industry \| past_jobs_raw \| job_academic_qualifications \| job_seniority \| job_function \| certifications \| certifications_raw \| patents \| patents_raw \| articles \| articles_raw \| num_recommendations_received \| volunteering \| volunteering_raw \| projects \| projects_raw \| tenures_raw \| courses \| courses_raw \| is_in_stealth \| publications \| publications_raw \| company_hq_city \| company_hq_state \| company_hq_country \| company_hq_country_code \| company_hq_latitude \| company_hq_longitude \| company_stock_ticker \| company_employee_trends \| company_founding_date \| company_employee_count_lower \| company_employee_count_upper \| company_industries \| company_num_followers \| company_naics_codes \| company_funding_rounds \| company_funding_stage \| company_total_funding_usd \| company_last_funded_at \| company_last_funding_usd \| company_revenue_usd \| company_investors \| company_tags \| company_market_cap_usd \| company_office_countries \| company_num_offices \| company_accelerators \| company_job_posting_stats \| custom)[]` | No | The fields to exclude from the export. |
+| `onlyWithContacts` | `boolean` | No | If true, only export prospects with verified emails or phones |
+| `userEmail` | `string \| null` | No | Optional email address to receive CSV export links. If not provided, no email will be sent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  message?: string | null,
+  estimatedRows?: number | null,
+  maxRowsAllowed?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAudienceCompanies
+
+`audiences.getAudienceCompanies`
+
+Gets the companies in an audience with pagination. Use the nextCursor from the response to fetch the next page. Pass your apiKey in the query string. No credits charged.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.audiences.getAudienceCompanies({ audienceId: 'aud_1a2b3c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | The number of companies to return per page (max 500). |
+| `cursor` | `string \| null` | No | The pagination cursor from the previous page. |
+| `audienceId` | `string` | Yes | The unique ID of the audience. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  audienceId?: string | null,
+  companies?: {
+    companyId?: string | null,
+    name?: string | null | null,
+    linkedinUrl?: string | null | null,
+    domain?: string | null | null,
+    industry?: string | null | null,
+    headcount?: number | null | null
+  }[] | null,
+  totalCount?: number | null,
+  nextCursor?: string | null | null,
+  hasMore?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAudienceProspects
+
+`audiences.getAudienceProspects`
+
+Gets the prospects (people) in an audience with pagination. Use the nextCursor from the response to fetch the next page. Pass your apiKey in the query string. No credits charged.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.audiences.getAudienceProspects({ audienceId: 'aud_1a2b3c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | The number of prospects to return per page (max 500). |
+| `cursor` | `string \| null` | No | The pagination cursor from the previous page. |
+| `audienceId` | `string` | Yes | The unique ID of the audience. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  audienceId?: string | null,
+  prospects?: {
+    prospectId?: string | null,
+    firstName?: string | null | null,
+    lastName?: string | null | null,
+    linkedinUrl?: string | null | null,
+    jobTitle?: string | null | null,
+    companyName?: string | null | null,
+    location?: string | null | null
+  }[] | null,
+  totalCount?: number | null,
+  nextCursor?: string | null | null,
+  hasMore?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAudienceStatus
+
+`audiences.getAudienceStatus`
+
+Gets the status and basic statistics of an audience. Use this to poll for build completion after triggering a build. Status values: DRAFT (waiting for configuration), BUILDING (search in progress), NORMAL (ready to use), FAILED (build failed). Pass your apiKey in the query string. No credits charged.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.audiences.getAudienceStatus({ audienceId: 'aud_1a2b3c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audienceId` | `string` | Yes | The unique ID of the audience. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  audienceId?: string | null,
+  name?: string | null,
+  status?: string | null,
+  creationMethod?: string | null,
+  createdAt?: string | null,
+  buildingStartedAt?: string | null | null,
+  buildingFinishedAt?: string | null | null,
+  companiesCount?: number | null | null,
+  prospectsCount?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEnrichmentStatus
+
+`audiences.getEnrichmentStatus`
+
+Gets the current status of an audience enrichment run. Returns progress information including current stage, progress percentage, completed steps, and remaining steps. Use this endpoint to poll for enrichment completion. Pass your apiKey in the query string. No credits charged.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.audiences.getEnrichmentStatus({ audienceId: 'aud_1a2b3c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audienceId` | `string` | Yes | The unique ID of the audience. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  enrichmentId?: string | null,
+  currentStage?: string | null,
+  progressPercent?: number | null,
+  stepsCompleted?: string[] | null,
+  currentStep?: string | null | null,
+  stepsRemaining?: string[] | null,
+  createdAt?: string | null,
+  completedAt?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAudiences
+
+`audiences.listAudiences`
+
+Lists all audiences for your organization. Returns basic info and counts for each audience. Only visible audiences are returned (hidden system audiences are excluded). Pass your apiKey in the query string. No credits charged.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.audiences.listAudiences({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  audiences?: {
+    audienceId?: string | null,
+    name?: string | null,
+    status?: string | null,
+    creationMethod?: string | null,
+    createdAt?: string | null,
+    companiesCount?: number | null,
+    prospectsCount?: number | null
+  }[] | null,
+  totalCount?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## triggerEnrichment
+
+`audiences.triggerEnrichment`
+
+Triggers the audience enrichment process. This runs company and prospect enrichment (live data, Sales Navigator, contact details) based on the configured enrichment types. The enrichment runs asynchronously - use the get-enrichment-status endpoint to poll for completion. Credits are charged immediately based on the estimated cost. Credits are charged immediately: 2 per work email, 2 per personal email, 3 per phone number, 1 per prospect live enrichment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fiberai.api.audiences.triggerEnrichment({
+	audienceId: 'aud_1a2b3c4d',
+	maxProspectsToEnrich: 1,
+	enrichmentType: { getWorkEmails: true, getPersonalEmails: false, getPhoneNumbers: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audienceId` | `string` | Yes | The unique ID of the audience. |
+| `maxProspectsToEnrich` | `number` | Yes | Maximum number of prospects to enrich for this run (must be a positive integer; very large values may be rejected by internal safety limits). |
+| `enrichmentType` | `object` | Yes | Enrichment types to request. Credits are charged only for selected types. |
+| `runCompanyLiveEnrichment` | `boolean` | No | Whether to run live enrichment for companies |
+| `runProfileLiveEnrichment` | `boolean` | No | Whether to run live enrichment for profiles |
+| `runProfileSalesNav` | `boolean` | No | Whether to run Sales Navigator profile enrichment |
+| `runContactEnrichment` | `boolean` | No | Whether to run contact enrichment (emails/phones) |
+| `userEmail` | `string \| null` | No | Optional email address to receive completion notifications. If not provided, no email will be sent. |
+
+<AccordionGroup>
+<Accordion title="enrichmentType full type">
+
+```text
+{
+  getWorkEmails?: boolean,
+  getPersonalEmails?: boolean,
+  getPhoneNumbers?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  enrichmentId?: string | null,
+  status?: string | null,
+  estimatedCredits?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAudience
+
+`audiences.updateAudience`
+
+Renames an audience. The audience can be renamed in any status, and renaming does not change its search parameters, companies, or prospects. Returns the audience ID, its new name, and when it was updated. No credits charged.
+
+**Risk:** `write`
+
+```ts
+await corsair.fiberai.api.audiences.updateAudience({ audienceId: 'aud_1a2b3c4d', name: 'London SaaS prospects' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audienceId` | `string` | Yes | The unique ID of the audience. |
+| `name` | `string` | Yes | The new name for the audience. Leading and trailing whitespace is removed. Names do not need to be unique. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  audienceId?: string | null,
+  name?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAudienceSearchParams
+
+`audiences.updateAudienceSearchParams`
+
+Updates the search parameters (filters) for an audience. You can set company filters (e.g., industry, headcount) and prospect filters (e.g., job title, location). This endpoint converts the API-friendly search parameters into the internal format used by the search engine. The audience must be in DRAFT status. No credits charged.
+
+**Risk:** `write`
+
+```ts
+await corsair.fiberai.api.audiences.updateAudienceSearchParams({
+	audienceId: 'aud_1a2b3c4d',
+	companySearchParams: {
+		exactCompanyV2: {
+			anyOf: [{ identifier: 'domain', domain: 'google.com' }],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audienceId` | `string` | Yes | The unique ID of the audience. |
+| `companySearchParams` | `object \| null` | No | The search parameters to filter companies. |
+| `prospectSearchParams` | `object \| null` | No | The search parameters to filter prospects. |
+
+<AccordionGroup>
+<Accordion title="companySearchParams full type">
+
+```text
+{
+  exactCompanyV2?: {
+    anyOf?: (
+      {
+        identifier: domain,
+        domain: string
+      } | {
+        identifier: linkedin-url,
+        linkedin_url: string
+      } | {
+        identifier: linkedin-org-id,
+        org_id: string
+      } | {
+        identifier: advanced,
+        linkedin_id?: string | null,
+        li_org_id: string,
+        preferred_name?: string | null,
+        names?: string[] | null,
+        linkedin_primary_slug?: string | null,
+        domains?: string[] | null,
+        logo_url?: string | null,
+        source?: csv | null
+      }
+    )[] | null,
+    noneOf?: (
+      {
+        identifier: domain,
+        domain: string
+      } | {
+        identifier: linkedin-url,
+        linkedin_url: string
+      } | {
+        identifier: linkedin-org-id,
+        org_id: string
+      } | {
+        identifier: advanced,
+        linkedin_id?: string | null,
+        li_org_id: string,
+        preferred_name?: string | null,
+        names?: string[] | null,
+        linkedin_primary_slug?: string | null,
+        domains?: string[] | null,
+        logo_url?: string | null,
+        source?: csv | null
+      }
+    )[] | null
+  } | null,
+  domains?: string[] | null,
+  headquartersCountryCode?: {
+    anyOf?: (USA | GBR | FRA | IND | BRA | DEU | ESP | CAN | AUS | NLD | ITA | ZAF | BEL | CHN | TUR | MEX | CHE | NOR | ARE | SWE | POL | IDN | ARG | PRT | COL | CHL | PAK | DNK | JPN | NGA | SGP | PER | NZL | AUT | IRL | MYS | BGD | EGY | ISR | SAU | PHL | FIN | IRN | ROU | CZE | GRC | HKG | HUN | KEN | MAR | VNM | RUS | UKR | ECU | THA | LKA | KOR | BGR | GHA | SRB | TWN | HRV | LTU | PRI | SVK | TUN | EST | VEN | CRI | PAN | URY | LBN | LUX | CYP | NPL | JOR | SVN | MTQ | QAT | GLP | UGA | DZA | GTM | CMR | LVA | DOM | AZE | GEO | SEN | TZA | ZWE | KWT | MLT | OMN | BOL | SLV | ARM | PRY | IRQ | KHM | BIH | AGO | BHR | ALB | KAZ | CIV | ETH | MUS | ZMB | MKD | COD | BLR | MOZ | REU | TTO | GUF | ISL | MMR | HND | RWA | MDG | BEN | UZB | NAM | BWA | MDA | JEY | NIC | SDN | JAM | IMN | BFA | MNG | MNE | MCO | TGO | AFG | LBY | XKX | CYM | MWI | SOM | PNG | MDV | MLI | GIN | PSE | GAB | LIE | HTI | SYR | BRB | YEM | GGY | NCL | AND | SUR | MYT | KGZ | BHS | GIB | COG | FJI | BLM | CUW | CUB | SLE | BLZ | NER | LBR | VIR | PYF | GUM | MRT | ABW | SYC | GUY | LSO | SWZ | SSD | LCA | MAC | SMR | LAO | BRN | TCD | BMU | VGB | PRK | BTN | BDI | FRO | TJK | GMB | STP | ANT | VCT | DJI | CPV | TKM | ATG | TCA | KNA | GRD | ASM | VUT | GNQ | GRL | SXM | MNP | COM | TLS | SJM | CAF | DMA | MAF | WSM | BES | MHL | AIA | TON | COK | SLB | SPM | GNB | ATA | TUV | ALA | IOT | ERI | PLW | FSM | NRU | PCN | FLK | MSR | VAT | KIR | SHN | NIU | WLF | HMD | CXR | NFK | ATF | CCK | SGS | BVT | UMI | ESH | TKL | X-SOUTH_ASIA | X-SOUTH_EAST_EUROPE | X-NORTHERN_AFRICA | X-PACIFIC | X-SOUTH_WEST_EUROPE | X-SOUTHERN_AFRICA | X-WEST_INDIES | X-SOUTH_AMERICA | X-SOUTH_WEST_ASIA | X-CENTRAL_EUROPE | X-EASTERN_EUROPE | X-WESTERN_EUROPE | X-CENTRAL_AMERICA | X-WESTERN_AFRICA | X-SOUTH_ATLANTIC_OCEAN | X-SOUTH_EAST_ASIA | X-CENTRAL_AFRICA | X-NORTH_AMERICA | X-EAST_ASIA | X-NORTHERN_EUROPE | X-EASTERN_AFRICA | X-SOUTHERN_INDIAN_OCEAN | X-SOUTHERN_EUROPE | X-CENTRAL_ASIA | X-NORTHERN_ASIA | X-ASIA | X-EUROPE | X-AFRICA | X-OCEANIA | X-AMERICAS | X-ANTARCTICA | X-ATLANTIC_OCEAN | X-INDIAN_OCEAN | X-MIDDLE_EAST | X-MENA | X-EMEA | X-EUROPEAN_UNION | X-EFTA | X-APAC | X-LATAM | X-ANGLOSPHERE | X-DACH | X-NORDICS | X-BENELUX | X-GCC | X-BRICS | X-G20 | X-OECD | X-SANCTIONED)[] | null,
+    noneOf?: (USA | GBR | FRA | IND | BRA | DEU | ESP | CAN | AUS | NLD | ITA | ZAF | BEL | CHN | TUR | MEX | CHE | NOR | ARE | SWE | POL | IDN | ARG | PRT | COL | CHL | PAK | DNK | JPN | NGA | SGP | PER | NZL | AUT | IRL | MYS | BGD | EGY | ISR | SAU | PHL | FIN | IRN | ROU | CZE | GRC | HKG | HUN | KEN | MAR | VNM | RUS | UKR | ECU | THA | LKA | KOR | BGR | GHA | SRB | TWN | HRV | LTU | PRI | SVK | TUN | EST | VEN | CRI | PAN | URY | LBN | LUX | CYP | NPL | JOR | SVN | MTQ | QAT | GLP | UGA | DZA | GTM | CMR | LVA | DOM | AZE | GEO | SEN | TZA | ZWE | KWT | MLT | OMN | BOL | SLV | ARM | PRY | IRQ | KHM | BIH | AGO | BHR | ALB | KAZ | CIV | ETH | MUS | ZMB | MKD | COD | BLR | MOZ | REU | TTO | GUF | ISL | MMR | HND | RWA | MDG | BEN | UZB | NAM | BWA | MDA | JEY | NIC | SDN | JAM | IMN | BFA | MNG | MNE | MCO | TGO | AFG | LBY | XKX | CYM | MWI | SOM | PNG | MDV | MLI | GIN | PSE | GAB | LIE | HTI | SYR | BRB | YEM | GGY | NCL | AND | SUR | MYT | KGZ | BHS | GIB | COG | FJI | BLM | CUW | CUB | SLE | BLZ | NER | LBR | VIR | PYF | GUM | MRT | ABW | SYC | GUY | LSO | SWZ | SSD | LCA | MAC | SMR | LAO | BRN | TCD | BMU | VGB | PRK | BTN | BDI | FRO | TJK | GMB | STP | ANT | VCT | DJI | CPV | TKM | ATG | TCA | KNA | GRD | ASM | VUT | GNQ | GRL | SXM | MNP | COM | TLS | SJM | CAF | DMA | MAF | WSM | BES | MHL | AIA | TON | COK | SLB | SPM | GNB | ATA | TUV | ALA | IOT | ERI | PLW | FSM | NRU | PCN | FLK | MSR | VAT | KIR | SHN | NIU | WLF | HMD | CXR | NFK | ATF | CCK | SGS | BVT | UMI | ESH | TKL | X-SOUTH_ASIA | X-SOUTH_EAST_EUROPE | X-NORTHERN_AFRICA | X-PACIFIC | X-SOUTH_WEST_EUROPE | X-SOUTHERN_AFRICA | X-WEST_INDIES | X-SOUTH_AMERICA | X-SOUTH_WEST_ASIA | X-CENTRAL_EUROPE | X-EASTERN_EUROPE | X-WESTERN_EUROPE | X-CENTRAL_AMERICA | X-WESTERN_AFRICA | X-SOUTH_ATLANTIC_OCEAN | X-SOUTH_EAST_ASIA | X-CENTRAL_AFRICA | X-NORTH_AMERICA | X-EAST_ASIA | X-NORTHERN_EUROPE | X-EASTERN_AFRICA | X-SOUTHERN_INDIAN_OCEAN | X-SOUTHERN_EUROPE | X-CENTRAL_ASIA | X-NORTHERN_ASIA | X-ASIA | X-EUROPE | X-AFRICA | X-OCEANIA | X-AMERICAS | X-ANTARCTICA | X-ATLANTIC_OCEAN | X-INDIAN_OCEAN | X-MIDDLE_EAST | X-MENA | X-EMEA | X-EUROPEAN_UNION | X-EFTA | X-APAC | X-LATAM | X-ANGLOSPHERE | X-DACH | X-NORDICS | X-BENELUX | X-GCC | X-BRICS | X-G20 | X-OECD | X-SANCTIONED)[] | null
+  } | null,
+  headquartersStateName?: {
+    anyOf?: string[] | null,
+    noneOf?: string[] | null
+  } | null,
+  employeeCountV2?: {
+    lowerBoundExclusive?: number | null,
+    upperBoundInclusive?: number | null
+  } | null,
+  employeeCountRanges?: {
+    anyOf?: {
+      lowerBoundExclusive?: number | null,
+      upperBoundInclusive?: number | null
+    }[] | null,
+    noneOf?: {
+      lowerBoundExclusive?: number | null,
+      upperBoundInclusive?: number | null
+    }[] | null
+  } | null,
+  keywords?: {
+    containsAll?: string[] | null,
+    containsAny?: string[] | null,
+    containsNone?: string[] | null
+  } | null,
+  industriesV2?: {
+    anyOf?: (Administrative Services | Aerospace & Military | Artificial Intelligence | Arts & Music | Automotive | Business Services | Cloud | Construction | Consulting | Consumer Goods | Consumer Services | Design | Education | Energy | Entertainment | Environmental | Events | Farming & Agriculture | Finance | Food & Beverage | Gaming | Government | Hardware | Healthcare | Hospitality | Industrials | Information Technology | Insurance | Legal | Life Sciences | Logistics | Manufacturing | Marketing & Advertising | Media | Mining | Nonprofit | Publishing | Real Estate | Retail | Science & Engineering | Security | Software | Sports | Telecom | Trade | Transportation | Travel & Tourism | Utilities | Venture Capital)[] | null,
+    noneOf?: (Administrative Services | Aerospace & Military | Artificial Intelligence | Arts & Music | Automotive | Business Services | Cloud | Construction | Consulting | Consumer Goods | Consumer Services | Design | Education | Energy | Entertainment | Environmental | Events | Farming & Agriculture | Finance | Food & Beverage | Gaming | Government | Hardware | Healthcare | Hospitality | Industrials | Information Technology | Insurance | Legal | Life Sciences | Logistics | Manufacturing | Marketing & Advertising | Media | Mining | Nonprofit | Publishing | Real Estate | Retail | Science & Engineering | Security | Software | Sports | Telecom | Trade | Transportation | Travel & Tourism | Utilities | Venture Capital)[] | null,
+    allOf?: (Administrative Services | Aerospace & Military | Artificial Intelligence | Arts & Music | Automotive | Business Services | Cloud | Construction | Consulting | Consumer Goods | Consumer Services | Design | Education | Energy | Entertainment | Environmental | Events | Farming & Agriculture | Finance | Food & Beverage | Gaming | Government | Hardware | Healthcare | Hospitality | Industrials | Information Technology | Insurance | Legal | Life Sciences | Logistics | Manufacturing | Marketing & Advertising | Media | Mining | Nonprofit | Publishing | Real Estate | Retail | Science & Engineering | Security | Software | Sports | Telecom | Trade | Transportation | Travel & Tourism | Utilities | Venture Capital)[] | null
+  } | null,
+  stage?: {
+    anyOf?: (acquired | public | closed | pre_seed | seed | series_a | series_b | series_c | series_d | series_e | series_f | series_g | series_h | series_i | series_j | venture_other | private_equity | unknown | no_funding_yet)[] | null,
+    noneOf?: (acquired | public | closed | pre_seed | seed | series_a | series_b | series_c | series_d | series_e | series_f | series_g | series_h | series_i | series_j | venture_other | private_equity | unknown | no_funding_yet)[] | null
+  } | null,
+  totalFundingUSD?: {
+    lowerBound?: number | null,
+    upperBound?: number | null
+  } | null,
+  lastFundingUSD?: {
+    lowerBound?: number | null,
+    upperBound?: number | null
+  } | null,
+  lastFundedOn?: {
+    strategy: absolute,
+    range?: {
+      lowerBound?: string | null,
+      upperBound?: string | null
+    } | null
+  } | {
+    strategy: relative,
+    window?: {
+      method: lastN,
+      period: day | week | month | quarter | year,
+      quantity: number
+    } | {
+      method: within,
+      period: day | week | month | quarter | year,
+      lowerBound?: number | null,
+      upperBound?: number | null
+    } | {
+      method: calendar,
+      which: current | previous,
+      period: day | week | month | quarter | year
+    } | null
+  } | null,
+  foundedOn?: {
+    strategy: absolute,
+    range?: {
+      lowerBound?: string | null,
+      upperBound?: string | null
+    } | null
+  } | {
+    strategy: relative,
+    window?: {
+      method: lastN,
+      period: day | week | month | quarter | year,
+      quantity: number
+    } | {
+      method: within,
+      period: day | week | month | quarter | year,
+      lowerBound?: number | null,
+      upperBound?: number | null
+    } | {
+      method: calendar,
+      which: current | previous,
+      period: day | week | month | quarter | year
+    } | null
+  } | null,
+  nameLike?: {
+    anyOf?: string[] | null,
+    noneOf?: string[] | null
+  } | null,
+  exactCompany?: {
+    anyOf?: {
+      linkedin_id?: string | null,
+      li_org_id: string,
+      preferred_name?: string | null,
+      names?: string[] | null,
+      linkedin_primary_slug?: string | null,
+      domains?: string[] | null,
+      logo_url?: string | null,
+      source?: csv | null
+    }[] | null,
+    noneOf?: {
+      linkedin_id?: string | null,
+      li_org_id: string,
+      preferred_name?: string | null,
+      names?: string[] | null,
+      linkedin_primary_slug?: string | null,
+      domains?: string[] | null,
+      logo_url?: string | null,
+      source?: csv | null
+    }[] | null
+  } | null,
+  acceleratorsV2?: {
+    anyOf?: {
+      acceleratorName: a16z_speedrun | accel_atoms | ai2_incubator | alchemist_accelerator | alliance | antler | berkeley_skydeck | founders_inc | google_startups | launch_accelerator | neo | pear_x | plug_and_play | sosv | south_park_commons | startx | techstars | the_mint | ycombinator,
+      batchSelection?: {
+        strategy: all-batches
+      } | {
+        strategy: only-these-batches,
+        batches: string[]
+      } | null,
+      years?: {
+        lowerBound?: number | null,
+        upperBound?: number | null
+      } | null
+    }[] | null,
+    noneOf?: {
+      acceleratorName: a16z_speedrun | accel_atoms | ai2_incubator | alchemist_accelerator | alliance | antler | berkeley_skydeck | founders_inc | google_startups | launch_accelerator | neo | pear_x | plug_and_play | sosv | south_park_commons | startx | techstars | the_mint | ycombinator,
+      batchSelection?: {
+        strategy: all-batches
+      } | {
+        strategy: only-these-batches,
+        batches: string[]
+      } | null,
+      years?: {
+        lowerBound?: number | null,
+        upperBound?: number | null
+      } | null
+    }[] | null
+  } | null,
+  headquartersLocation?: {
+    unionAll?: (
+      {
+        strategy: radial-distance,
+        center: {
+          name?: string | null,
+          address?: string | null,
+          latitude: number,
+          longitude: number
+        },
+        radius: {
+          unit: miles,
+          quantity: number
+        } | {
+          unit: kilometers,
+          quantity: number
+        }
+      } | {
+        strategy: free-form-city,
+        city: string,
+        countryCode?: string | null,
+        radius: {
+          unit: miles,
+          quantity: number
+        } | {
+          unit: kilometers,
+          quantity: number
+        }
+      } | {
+        strategy: polygon,
+        vertices: {
+          latitude: number,
+          longitude: number
+        }[]
+      } | {
+        strategy: preset-region,
+        region: sf-bay-area | sf-north-bay | sf-east-bay | sf-south-bay | sf-peninsula | greater-new-york | chicagoland | washington-dmv | greater-los-angeles | inland-empire | greater-philadelphia | boston-route-128 | greater-austin | toronto-golden-horseshoe | greater-london | greater-tokyo | research-triangle | seattle-puget-sound | dallas-fort-worth | miami-south-florida | slc-silicon-slopes | denver-front-range
+      }
+    )[] | null,
+    subtractAll?: (
+      {
+        strategy: radial-distance,
+        center: {
+          name?: string | null,
+          address?: string | null,
+          latitude: number,
+          longitude: number
+        },
+        radius: {
+          unit: miles,
+          quantity: number
+        } | {
+          unit: kilometers,
+          quantity: number
+        }
+      } | {
+        strategy: free-form-city,
+        city: string,
+        countryCode?: string | null,
+        radius: {
+          unit: miles,
+          quantity: number
+        } | {
+          unit: kilometers,
+          quantity: number
+        }
+      } | {
+        strategy: polygon,
+        vertices: {
+          latitude: number,
+          longitude: number
+        }[]
+      } | {
+        strategy: preset-region,
+        region: sf-bay-area | sf-north-bay | sf-east-bay | sf-south-bay | sf-peninsula | greater-new-york | chicagoland | washington-dmv | greater-los-angeles | inland-empire | greater-philadelphia | boston-route-128 | greater-austin | toronto-golden-horseshoe | greater-london | greater-tokyo | research-triangle | seattle-puget-sound | dallas-fort-worth | miami-south-florida | slc-silicon-slopes | denver-front-range
+      }
+    )[] | null
+  } | null,
+  linkedinSlugs?: string[] | null,
+  specialFlags?: {
+    excludeYcCompanies?: boolean | null
+  } | null,
+  employees?: {
+    rules: {
+      employeesToMatch: {
+        tag: all
+      } | {
+        tag: finiteRange,
+        lowerBound?: number | null,
+        upperBound?: number | null
+      },
+      employeeFilters?: {
+        countryCode?: string[] | null,
+        jobTitle?: string[] | null,
+        recentlyHired?: {
+          hiredAt?: {
+            strategy: absolute,
+            range?: {
+              lowerBound?: string | null,
+              upperBound?: string | null
+            } | null
+          } | {
+            strategy: relative,
+            window?: {
+              method: lastN,
+              period: day | week | month | quarter | year,
+              quantity: number
+            } | {
+              method: within,
+              period: day | week | month | quarter | year,
+              lowerBound?: number | null,
+              upperBound?: number | null
+            } | {
+              method: calendar,
+              which: current | previous,
+              period: day | week | month | quarter | year
+            } | null
+          } | null,
+          jobTitle?: string[] | null
+        }[] | null
+      } | null,
+      jobStatus?: {
+        status: currently-employed
+      } | {
+        status: previously-employed,
+        leftAt?: {
+          strategy: absolute,
+          range?: {
+            lowerBound?: string | null,
+            upperBound?: string | null
+          } | null
+        } | {
+          strategy: relative,
+          window?: {
+            method: lastN,
+            period: day | week | month | quarter | year,
+            quantity: number
+          } | {
+            method: within,
+            period: day | week | month | quarter | year,
+            lowerBound?: number | null,
+            upperBound?: number | null
+          } | {
+            method: calendar,
+            which: current | previous,
+            period: day | week | month | quarter | year
+          } | null
+        } | null
+      } | {
+        status: ever-employed
+      } | null
+    }[],
+    joiner: AND | OR
+  } | null,
+  naicsCodes?: {
+    anyOf?: {
+      code: string,
+      title: string
+    }[] | null,
+    allOf?: {
+      code: string,
+      title: string
+    }[] | null,
+    noneOf?: {
+      code: string,
+      title: string
+    }[] | null
+  } | null,
+  fortuneRankings?: {
+    anyOf?: {
+      list: fortune-500-usa | forbes-global-2000,
+      range: {
+        low: number,
+        high: number,
+        name?: string | null
+      },
+      year: number
+    }[] | null,
+    noneOf?: {
+      list: fortune-500-usa | forbes-global-2000,
+      range: {
+        low: number,
+        high: number,
+        name?: string | null
+      },
+      year: number
+    }[] | null
+  } | null,
+  vestingSchedule?: {
+    scope?: main | any | null,
+    shapes?: (frontloaded | backloaded | even | erratic)[] | null,
+    totalYears?: {
+      lowerBound?: number | null,
+      upperBound?: number | null
+    } | null,
+    cadences?: (annually | semi-annually | quarterly | monthly | other | mixed)[] | null,
+    hasOneYearCliff?: boolean | null
+  } | null,
+  salaries?: {
+    jobFamilySlugs?: string[] | null,
+    medianTotalCompensationUsd?: {
+      lowerBound?: number | null,
+      upperBound?: number | null
+    } | null,
+    maxLevelTotalCompensationUsd?: {
+      lowerBound?: number | null,
+      upperBound?: number | null
+    } | null,
+    minLevelTotalCompensationUsd?: {
+      lowerBound?: number | null,
+      upperBound?: number | null
+    } | null
+  } | null,
+  jobPostingsV2?: {
+    anyOf?: {
+      jobPostingStatus?: active | closed | either | null,
+      jobTitle?: string[] | null,
+      keywords?: string[] | null,
+      postedAt?: {
+        strategy: absolute,
+        range?: {
+          lowerBound?: string | null,
+          upperBound?: string | null
+        } | null
+      } | {
+        strategy: relative,
+        window?: {
+          method: lastN,
+          period: day | week | month | quarter | year,
+          quantity: number
+        } | {
+          method: within,
+          period: day | week | month | quarter | year,
+          lowerBound?: number | null,
+          upperBound?: number | null
+        } | {
+          method: calendar,
+          which: current | previous,
+          period: day | week | month | quarter | year
+        } | null
+      } | null,
+      numApplicants?: {
+        lowerBound?: number | null,
+        upperBound?: number | null
+      } | null,
+      annualPayUSD?: {
+        lowerBound?: number | null,
+        upperBound?: number | null
+      } | null,
+      yearsOfExperience?: {
+        lowerBound?: number | null,
+        upperBound?: number | null
+      } | null,
+      geoLocation?: {
+        strategy: radial-distance,
+        center: {
+          name?: string | null,
+          address?: string | null,
+          latitude: number,
+          longitude: number
+        },
+        radius: {
+          unit: miles,
+          quantity: number
+        } | {
+          unit: kilometers,
+          quantity: number
+        }
+      } | {
+        strategy: free-form-city,
+        city: string,
+        countryCode?: string | null,
+        radius: {
+          unit: miles,
+          quantity: number
+        } | {
+          unit: kilometers,
+          quantity: number
+        }
+      } | {
+        strategy: polygon,
+        vertices: {
+          latitude: number,
+          longitude: number
+        }[]
+      } | {
+        strategy: preset-region,
+        region: sf-bay-area | sf-north-bay | sf-east-bay | sf-south-bay | sf-peninsula | greater-new-york | chicagoland | washington-dmv | greater-los-angeles | inland-empire | greater-philadelphia | boston-route-128 | greater-austin | toronto-golden-horseshoe | greater-london | greater-tokyo | research-triangle | seattle-puget-sound | dallas-fort-worth | miami-south-florida | slc-silicon-slopes | denver-front-range
+      } | null,
+      countryOrRegionCode?: (USA | GBR | FRA | IND | BRA | DEU | ESP | CAN | AUS | NLD | ITA | ZAF | BEL | CHN | TUR | MEX | CHE | NOR | ARE | SWE | POL | IDN | ARG | PRT | COL | CHL | PAK | DNK | JPN | NGA | SGP | PER | NZL | AUT | IRL | MYS | BGD | EGY | ISR | SAU | PHL | FIN | IRN | ROU | CZE | GRC | HKG | HUN | KEN | MAR | VNM | RUS | UKR | ECU | THA | LKA | KOR | BGR | GHA | SRB | TWN | HRV | LTU | PRI | SVK | TUN | EST | VEN | CRI | PAN | URY | LBN | LUX | CYP | NPL | JOR | SVN | MTQ | QAT | GLP | UGA | DZA | GTM | CMR | LVA | DOM | AZE | GEO | SEN | TZA | ZWE | KWT | MLT | OMN | BOL | SLV | ARM | PRY | IRQ | KHM | BIH | AGO | BHR | ALB | KAZ | CIV | ETH | MUS | ZMB | MKD | COD | BLR | MOZ | REU | TTO | GUF | ISL | MMR | HND | RWA | MDG | BEN | UZB | NAM | BWA | MDA | JEY | NIC | SDN | JAM | IMN | BFA | MNG | MNE | MCO | TGO | AFG | LBY | XKX | CYM | MWI | SOM | PNG | MDV | MLI | GIN | PSE | GAB | LIE | HTI | SYR | BRB | YEM | GGY | NCL | AND | SUR | MYT | KGZ | BHS | GIB | COG | FJI | BLM | CUW | CUB | SLE | BLZ | NER | LBR | VIR | PYF | GUM | MRT | ABW | SYC | GUY | LSO | SWZ | SSD | LCA | MAC | SMR | LAO | BRN | TCD | BMU | VGB | PRK | BTN | BDI | FRO | TJK | GMB | STP | ANT | VCT | DJI | CPV | TKM | ATG | TCA | KNA | GRD | ASM | VUT | GNQ | GRL | SXM | MNP | COM | TLS | SJM | CAF | DMA | MAF | WSM | BES | MHL | AIA | TON | COK | SLB | SPM | GNB | ATA | TUV | ALA | IOT | ERI | PLW | FSM | NRU | PCN | FLK | MSR | VAT | KIR | SHN | NIU | WLF | HMD | CXR | NFK | ATF | CCK | SGS | BVT | UMI | ESH | TKL | X-SOUTH_ASIA | X-SOUTH_EAST_EUROPE | X-NORTHERN_AFRICA | X-PACIFIC | X-SOUTH_WEST_EUROPE | X-SOUTHERN_AFRICA | X-WEST_INDIES | X-SOUTH_AMERICA | X-SOUTH_WEST_ASIA | X-CENTRAL_EUROPE | X-EASTERN_EUROPE | X-WESTERN_EUROPE | X-CENTRAL_AMERICA | X-WESTERN_AFRICA | X-SOUTH_ATLANTIC_OCEAN | X-SOUTH_EAST_ASIA | X-CENTRAL_AFRICA | X-NORTH_AMERICA | X-EAST_ASIA | X-NORTHERN_EUROPE | X-EASTERN_AFRICA | X-SOUTHERN_INDIAN_OCEAN | X-SOUTHERN_EUROPE | X-CENTRAL_ASIA | X-NORTHERN_ASIA | X-ASIA | X-EUROPE | X-AFRICA | X-OCEANIA | X-AMERICAS | X-ANTARCTICA | X-ATLANTIC_OCEAN | X-INDIAN_OCEAN | X-MIDDLE_EAST | X-MENA | X-EMEA | X-EUROPEAN_UNION | X-EFTA | X-APAC | X-LATAM | X-ANGLOSPHERE | X-DACH | X-NORDICS | X-BENELUX | X-GCC | X-BRICS | X-G20 | X-OECD | X-SANCTIONED)[] | null,
+      seniority?: (Entry level | Director | Associate | Mid-Senior level | Internship | Executive | Not Applicable)[] | null,
+      employmentType?: (Full-time | Temporary | Internship | Contract | Part-time | Volunteer | Other)[] | null,
+      jobFunction?: (Arts and Design | Business Development | Community & Social Services | Consulting | Education | Engineering | Entrepreneurship | Healthcare Services | Human Resources | Information Technology | Legal | Military & Protective Services | Operations | Program & Product Management | Real Estate | Sales | Support | Administrative | Finance | Marketing | Purchasing | Product Management | Advertising | Analyst | Customer Service | Distribution | Design | General Business | Management | Manufacturing | Other | Public Relations | Project Management | Production | Quality Assurance | Research | Science | Supply Chain | Training | Health Care Provider | Accounting | Art / Creative | Strategy / Planning | Writing / Editing)[] | null,
+      industry?: (Administrative Services | Aerospace & Military | Artificial Intelligence | Arts & Music | Automotive | Business Services | Cloud | Construction | Consulting | Consumer Goods | Consumer Services | Design | Education | Energy | Entertainment | Environmental | Events | Farming & Agriculture | Finance | Food & Beverage | Gaming | Government | Hardware | Healthcare | Hospitality | Industrials | Information Technology | Insurance | Legal | Life Sciences | Logistics | Manufacturing | Marketing & Advertising | Media | Mining | Nonprofit | Publishing | Real Estate | Retail | Science & Engineering | Security | Software | Sports | Telecom | Trade | Transportation | Travel & Tourism | Utilities | Venture Capital)[] | null,
+      jobLocationType?: (On-site | Remote | Hybrid)[] | null,
+      jobModality?: (On-site | Remote | Hybrid)[] | null
+    }[] | null,
+    allOf?: {
+      jobPostingStatus?: active | closed | either | null,
+      jobTitle?: string[] | null,
+      keywords?: string[] | null,
+      postedAt?: {
+        strategy: absolute,
+        range?: {
+          lowerBound?: string | null,
+          upperBound?: string | null
+        } | null
+      } | {
+        strategy: relative,
+        window?: {
+          method: lastN,
+          period: day | week | month | quarter | year,
+          quantity: number
+        } | {
+          method: within,
+          period: day | week | month | quarter | year,
+          lowerBound?: number | null,
+          upperBound?: number | null
+        } | {
+          method: calendar,
+          which: current | previous,
+          period: day | week | month | quarter | year
+        } | null
+      } | null,
+      numApplicants?: {
+        lowerBound?: number | null,
+        upperBound?: number | null
+      } | null,
+      annualPayUSD?: {
+        lowerBound?: number | null,
+        upperBound?: number | null
+      } | null,
+      yearsOfExperience?: {
+        lowerBound?: number | null,
+        upperBound?: number | null
+      } | null,
+      geoLocation?: {
+        strategy: radial-distance,
+        center: {
+          name?: string | null,
+          address?: string | null,
+          latitude: number,
+          longitude: number
+        },
+        radius: {
+          unit: miles,
+          quantity: number
+        } | {
+          unit: kilometers,
+          quantity: number
+        }
+      } | {
+        strategy: free-form-city,
+        city: string,
+        countryCode?: string | null,
+        radius: {
+          unit: miles,
+          quantity: number
+        } | {
+          unit: kilometers,
+          quantity: number
+        }
+      } | {
+        strategy: polygon,
+        vertices: {
+          latitude: number,
+          longitude: number
+        }[]
+      } | {
+        strategy: preset-region,
+        region: sf-bay-area | sf-north-bay | sf-east-bay | sf-south-bay | sf-peninsula | greater-new-york | chicagoland | washington-dmv | greater-los-angeles | inland-empire | greater-philadelphia | boston-route-128 | greater-austin | toronto-golden-horseshoe | greater-london | greater-tokyo | research-triangle | seattle-puget-sound | dallas-fort-worth | miami-south-florida | slc-silicon-slopes | denver-front-range
+      } | null,
+      countryOrRegionCode?: (USA | GBR | FRA | IND | BRA | DEU | ESP | CAN | AUS | NLD | ITA | ZAF | BEL | CHN | TUR | MEX | CHE | NOR | ARE | SWE | POL | IDN | ARG | PRT | COL | CHL | PAK | DNK | JPN | NGA | SGP | PER | NZL | AUT | IRL | MYS | BGD | EGY | ISR | SAU | PHL | FIN | IRN | ROU | CZE | GRC | HKG | HUN | KEN | MAR | VNM | RUS | UKR | ECU | THA | LKA | KOR | BGR | GHA | SRB | TWN | HRV | LTU | PRI | SVK | TUN | EST | VEN | CRI | PAN | URY | LBN | LUX | CYP | NPL | JOR | SVN | MTQ | QAT | GLP | UGA | DZA | GTM | CMR | LVA | DOM | AZE | GEO | SEN | TZA | ZWE | KWT | MLT | OMN | BOL | SLV | ARM | PRY | IRQ | KHM | BIH | AGO | BHR | ALB | KAZ | CIV | ETH | MUS | ZMB | MKD | COD | BLR | MOZ | REU | TTO | GUF | ISL | MMR | HND | RWA | MDG | BEN | UZB | NAM | BWA | MDA | JEY | NIC | SDN | JAM | IMN | BFA | MNG | MNE | MCO | TGO | AFG | LBY | XKX | CYM | MWI | SOM | PNG | MDV | MLI | GIN | PSE | GAB | LIE | HTI | SYR | BRB | YEM | GGY | NCL | AND | SUR | MYT | KGZ | BHS | GIB | COG | FJI | BLM | CUW | CUB | SLE | BLZ | NER | LBR | VIR | PYF | GUM | MRT | ABW | SYC | GUY | LSO | SWZ | SSD | LCA | MAC | SMR | LAO | BRN | TCD | BMU | VGB | PRK | BTN | BDI | FRO | TJK | GMB | STP | ANT | VCT | DJI | CPV | TKM | ATG | TCA | KNA | GRD | ASM | VUT | GNQ | GRL | SXM | MNP | COM | TLS | SJM | CAF | DMA | MAF | WSM | BES | MHL | AIA | TON | COK | SLB | SPM | GNB | ATA | TUV | ALA | IOT | ERI | PLW | FSM | NRU | PCN | FLK | MSR | VAT | KIR | SHN | NIU | WLF | HMD | CXR | NFK | ATF | CCK | SGS | BVT | UMI | ESH | TKL | X-SOUTH_ASIA | X-SOUTH_EAST_EUROPE | X-NORTHERN_AFRICA | X-PACIFIC | X-SOUTH_WEST_EUROPE | X-SOUTHERN_AFRICA | X-WEST_INDIES | X-SOUTH_AMERICA | X-SOUTH_WEST_ASIA | X-CENTRAL_EUROPE | X-EASTERN_EUROPE | X-WESTERN_EUROPE | X-CENTRAL_AMERICA | X-WESTERN_AFRICA | X-SOUTH_ATLANTIC_OCEAN | X-SOUTH_EAST_ASIA | X-CENTRAL_AFRICA | X-NORTH_AMERICA | X-EAST_ASIA | X-NORTHERN_EUROPE | X-EASTERN_AFRICA | X-SOUTHERN_INDIAN_OCEAN | X-SOUTHERN_EUROPE | X-CENTRAL_ASIA | X-NORTHERN_ASIA | X-ASIA | X-EUROPE | X-AFRICA | X-OCEANIA | X-AMERICAS | X-ANTARCTICA | X-ATLANTIC_OCEAN | X-INDIAN_OCEAN | X-MIDDLE_EAST | X-MENA | X-EMEA | X-EUROPEAN_UNION | X-EFTA | X-APAC | X-LATAM | X-ANGLOSPHERE | X-DACH | X-NORDICS | X-BENELUX | X-GCC | X-BRICS | X-G20 | X-OECD | X-SANCTIONED)[] | null,
+      seniority?: (Entry level | Director | Associate | Mid-Senior level | Internship | Executive | Not Applicable)[] | null,
+      employmentType?: (Full-time | Temporary | Internship | Contract | Part-time | Volunteer | Other)[] | null,
+… 1,120 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+
+<Accordion title="prospectSearchParams full type">
+
+```text
+{
+  country3LetterCode?: {
+    anyOf?: (USA | GBR | FRA | IND | BRA | DEU | ESP | CAN | AUS | NLD | ITA | ZAF | BEL | CHN | TUR | MEX | CHE | NOR | ARE | SWE | POL | IDN | ARG | PRT | COL | CHL | PAK | DNK | JPN | NGA | SGP | PER | NZL | AUT | IRL | MYS | BGD | EGY | ISR | SAU | PHL | FIN | IRN | ROU | CZE | GRC | HKG | HUN | KEN | MAR | VNM | RUS | UKR | ECU | THA | LKA | KOR | BGR | GHA | SRB | TWN | HRV | LTU | PRI | SVK | TUN | EST | VEN | CRI | PAN | URY | LBN | LUX | CYP | NPL | JOR | SVN | MTQ | QAT | GLP | UGA | DZA | GTM | CMR | LVA | DOM | AZE | GEO | SEN | TZA | ZWE | KWT | MLT | OMN | BOL | SLV | ARM | PRY | IRQ | KHM | BIH | AGO | BHR | ALB | KAZ | CIV | ETH | MUS | ZMB | MKD | COD | BLR | MOZ | REU | TTO | GUF | ISL | MMR | HND | RWA | MDG | BEN | UZB | NAM | BWA | MDA | JEY | NIC | SDN | JAM | IMN | BFA | MNG | MNE | MCO | TGO | AFG | LBY | XKX | CYM | MWI | SOM | PNG | MDV | MLI | GIN | PSE | GAB | LIE | HTI | SYR | BRB | YEM | GGY | NCL | AND | SUR | MYT | KGZ | BHS | GIB | COG | FJI | BLM | CUW | CUB | SLE | BLZ | NER | LBR | VIR | PYF | GUM | MRT | ABW | SYC | GUY | LSO | SWZ | SSD | LCA | MAC | SMR | LAO | BRN | TCD | BMU | VGB | PRK | BTN | BDI | FRO | TJK | GMB | STP | ANT | VCT | DJI | CPV | TKM | ATG | TCA | KNA | GRD | ASM | VUT | GNQ | GRL | SXM | MNP | COM | TLS | SJM | CAF | DMA | MAF | WSM | BES | MHL | AIA | TON | COK | SLB | SPM | GNB | ATA | TUV | ALA | IOT | ERI | PLW | FSM | NRU | PCN | FLK | MSR | VAT | KIR | SHN | NIU | WLF | HMD | CXR | NFK | ATF | CCK | SGS | BVT | UMI | ESH | TKL | X-SOUTH_ASIA | X-SOUTH_EAST_EUROPE | X-NORTHERN_AFRICA | X-PACIFIC | X-SOUTH_WEST_EUROPE | X-SOUTHERN_AFRICA | X-WEST_INDIES | X-SOUTH_AMERICA | X-SOUTH_WEST_ASIA | X-CENTRAL_EUROPE | X-EASTERN_EUROPE | X-WESTERN_EUROPE | X-CENTRAL_AMERICA | X-WESTERN_AFRICA | X-SOUTH_ATLANTIC_OCEAN | X-SOUTH_EAST_ASIA | X-CENTRAL_AFRICA | X-NORTH_AMERICA | X-EAST_ASIA | X-NORTHERN_EUROPE | X-EASTERN_AFRICA | X-SOUTHERN_INDIAN_OCEAN | X-SOUTHERN_EUROPE | X-CENTRAL_ASIA | X-NORTHERN_ASIA | X-ASIA | X-EUROPE | X-AFRICA | X-OCEANIA | X-AMERICAS | X-ANTARCTICA | X-ATLANTIC_OCEAN | X-INDIAN_OCEAN | X-MIDDLE_EAST | X-MENA | X-EMEA | X-EUROPEAN_UNION | X-EFTA | X-APAC | X-LATAM | X-ANGLOSPHERE | X-DACH | X-NORDICS | X-BENELUX | X-GCC | X-BRICS | X-G20 | X-OECD | X-SANCTIONED)[] | null,
+    noneOf?: (USA | GBR | FRA | IND | BRA | DEU | ESP | CAN | AUS | NLD | ITA | ZAF | BEL | CHN | TUR | MEX | CHE | NOR | ARE | SWE | POL | IDN | ARG | PRT | COL | CHL | PAK | DNK | JPN | NGA | SGP | PER | NZL | AUT | IRL | MYS | BGD | EGY | ISR | SAU | PHL | FIN | IRN | ROU | CZE | GRC | HKG | HUN | KEN | MAR | VNM | RUS | UKR | ECU | THA | LKA | KOR | BGR | GHA | SRB | TWN | HRV | LTU | PRI | SVK | TUN | EST | VEN | CRI | PAN | URY | LBN | LUX | CYP | NPL | JOR | SVN | MTQ | QAT | GLP | UGA | DZA | GTM | CMR | LVA | DOM | AZE | GEO | SEN | TZA | ZWE | KWT | MLT | OMN | BOL | SLV | ARM | PRY | IRQ | KHM | BIH | AGO | BHR | ALB | KAZ | CIV | ETH | MUS | ZMB | MKD | COD | BLR | MOZ | REU | TTO | GUF | ISL | MMR | HND | RWA | MDG | BEN | UZB | NAM | BWA | MDA | JEY | NIC | SDN | JAM | IMN | BFA | MNG | MNE | MCO | TGO | AFG | LBY | XKX | CYM | MWI | SOM | PNG | MDV | MLI | GIN | PSE | GAB | LIE | HTI | SYR | BRB | YEM | GGY | NCL | AND | SUR | MYT | KGZ | BHS | GIB | COG | FJI | BLM | CUW | CUB | SLE | BLZ | NER | LBR | VIR | PYF | GUM | MRT | ABW | SYC | GUY | LSO | SWZ | SSD | LCA | MAC | SMR | LAO | BRN | TCD | BMU | VGB | PRK | BTN | BDI | FRO | TJK | GMB | STP | ANT | VCT | DJI | CPV | TKM | ATG | TCA | KNA | GRD | ASM | VUT | GNQ | GRL | SXM | MNP | COM | TLS | SJM | CAF | DMA | MAF | WSM | BES | MHL | AIA | TON | COK | SLB | SPM | GNB | ATA | TUV | ALA | IOT | ERI | PLW | FSM | NRU | PCN | FLK | MSR | VAT | KIR | SHN | NIU | WLF | HMD | CXR | NFK | ATF | CCK | SGS | BVT | UMI | ESH | TKL | X-SOUTH_ASIA | X-SOUTH_EAST_EUROPE | X-NORTHERN_AFRICA | X-PACIFIC | X-SOUTH_WEST_EUROPE | X-SOUTHERN_AFRICA | X-WEST_INDIES | X-SOUTH_AMERICA | X-SOUTH_WEST_ASIA | X-CENTRAL_EUROPE | X-EASTERN_EUROPE | X-WESTERN_EUROPE | X-CENTRAL_AMERICA | X-WESTERN_AFRICA | X-SOUTH_ATLANTIC_OCEAN | X-SOUTH_EAST_ASIA | X-CENTRAL_AFRICA | X-NORTH_AMERICA | X-EAST_ASIA | X-NORTHERN_EUROPE | X-EASTERN_AFRICA | X-SOUTHERN_INDIAN_OCEAN | X-SOUTHERN_EUROPE | X-CENTRAL_ASIA | X-NORTHERN_ASIA | X-ASIA | X-EUROPE | X-AFRICA | X-OCEANIA | X-AMERICAS | X-ANTARCTICA | X-ATLANTIC_OCEAN | X-INDIAN_OCEAN | X-MIDDLE_EAST | X-MENA | X-EMEA | X-EUROPEAN_UNION | X-EFTA | X-APAC | X-LATAM | X-ANGLOSPHERE | X-DACH | X-NORDICS | X-BENELUX | X-GCC | X-BRICS | X-G20 | X-OECD | X-SANCTIONED)[] | null
+  } | null,
+  numConnections?: {
+    lowerBound?: number | null,
+    upperBound?: number | null
+  } | null,
+  numFollowers?: {
+    lowerBound?: number | null,
+    upperBound?: number | null
+  } | null,
+  approxAge?: {
+    lowerBound?: number | null,
+    upperBound?: number | null
+  } | null,
+  keywords?: {
+    containsAll?: string[] | null,
+    containsAny?: string[] | null,
+    containsNone?: string[] | null
+  } | null,
+  keywordsV2?: {
+    operator?: AND | OR,
+    clauses: {
+      operator?: AND | OR,
+      terms: string[],
+      negate?: boolean
+    }[],
+    options?: {
+      fieldSelectionMode?: default | opt-in,
+      fieldsToSearchOver?: {
+        summary?: boolean,
+        headline?: boolean,
+        pastJobTitles?: boolean,
+        pastJobSummaries?: boolean,
+        pastCompanyNames?: boolean,
+        currentJobTitles?: boolean,
+        currentJobSummaries?: boolean,
+        currentCompanyNames?: boolean,
+        interests?: boolean,
+        skills?: boolean,
+        industry?: boolean,
+        education?: boolean,
+        publications?: boolean,
+        certifications?: boolean,
+        articles?: boolean,
+        courses?: boolean,
+        projects?: boolean,
+        patents?: boolean,
+        volunteering?: boolean,
+        languages?: boolean
+      } | null
+    } | null
+  } | null,
+  keywordSearchOptions?: {
+    fieldSelectionMode?: default | opt-in,
+    fieldsToSearchOver?: {
+      summary?: boolean,
+      headline?: boolean,
+      pastJobTitles?: boolean,
+      pastJobSummaries?: boolean,
+      pastCompanyNames?: boolean,
+      currentJobTitles?: boolean,
+      currentJobSummaries?: boolean,
+      currentCompanyNames?: boolean,
+      interests?: boolean,
+      skills?: boolean,
+      industry?: boolean,
+      education?: boolean,
+      publications?: boolean,
+      certifications?: boolean,
+      articles?: boolean,
+      courses?: boolean,
+      projects?: boolean,
+      patents?: boolean,
+      volunteering?: boolean,
+      languages?: boolean
+    } | null
+  } | null,
+  jobTitleV2?: {
+    anyOf?: (
+      {
+        type: term,
+        term: string
+      } | {
+        type: static-groups,
+        groups: (founder | c-suite | board-member)[]
+      } | {
+        type: dynamic-groups,
+        groups: (vp | director | management | entry-level | assistant | intern)[],
+        keywords?: string[]
+      }
+    )[] | null,
+    noneOf?: (
+      {
+        type: term,
+        term: string
+      } | {
+        type: static-groups,
+        groups: (founder | c-suite | board-member)[]
+      } | {
+        type: dynamic-groups,
+        groups: (vp | director | management | entry-level | assistant | intern)[],
+        keywords?: string[]
+      }
+    )[] | null,
+    allOf?: (
+      {
+        type: term,
+        term: string
+      } | {
+        type: static-groups,
+        groups: (founder | c-suite | board-member)[]
+      } | {
+        type: dynamic-groups,
+        groups: (vp | director | management | entry-level | assistant | intern)[],
+        keywords?: string[]
+      }
+    )[] | null
+  } | null,
+  jobFunction?: {
+    anyOf?: (Arts and Design | Business Development | Community & Social Services | Consulting | Education | Engineering | Entrepreneurship | Healthcare Services | Human Resources | Information Technology | Legal | Military & Protective Services | Operations | Program & Product Management | Real Estate | Sales | Support | Administrative | Finance | Marketing | Purchasing | Product Management | Advertising | Analyst | Customer Service | Distribution | Design | General Business | Management | Manufacturing | Other | Public Relations | Project Management | Production | Quality Assurance | Research | Science | Supply Chain | Training | Health Care Provider | Accounting | Art / Creative | Strategy / Planning | Writing / Editing)[] | null,
+    noneOf?: (Arts and Design | Business Development | Community & Social Services | Consulting | Education | Engineering | Entrepreneurship | Healthcare Services | Human Resources | Information Technology | Legal | Military & Protective Services | Operations | Program & Product Management | Real Estate | Sales | Support | Administrative | Finance | Marketing | Purchasing | Product Management | Advertising | Analyst | Customer Service | Distribution | Design | General Business | Management | Manufacturing | Other | Public Relations | Project Management | Production | Quality Assurance | Research | Science | Supply Chain | Training | Health Care Provider | Accounting | Art / Creative | Strategy / Planning | Writing / Editing)[] | null
+  } | null,
+  exactProfile?: {
+    anyOf?: {
+      profile_id?: string | null,
+      primary_slug?: string | null
+    }[] | null,
+    noneOf?: {
+      profile_id?: string | null,
+      primary_slug?: string | null
+    }[] | null
+  } | null,
+  exactProfileV2?: {
+    anyOf?: (
+      {
+        identifier: linkedin-slug,
+        linkedin_slug: string
+      } | {
+        identifier: linkedin-url,
+        linkedin_url: string
+      } | {
+        identifier: linkedin-user-id,
+        user_id: string
+      } | {
+        identifier: crunchbase-slug,
+        crunchbase_slug: string
+      }
+    )[] | null,
+    noneOf?: (
+      {
+        identifier: linkedin-slug,
+        linkedin_slug: string
+      } | {
+        identifier: linkedin-url,
+        linkedin_url: string
+      } | {
+        identifier: linkedin-user-id,
+        user_id: string
+      } | {
+        identifier: crunchbase-slug,
+        crunchbase_slug: string
+      }
+    )[] | null
+  } | null,
+  startedInRole?: {
+    strategy: absolute,
+    range?: {
+      lowerBound?: string | null,
+      upperBound?: string | null
+    } | null
+  } | {
+    strategy: relative,
+    window?: {
+      method: lastN,
+      period: day | week | month | quarter | year,
+      quantity: number
+    } | {
+      method: within,
+      period: day | week | month | quarter | year,
+      lowerBound?: number | null,
+      upperBound?: number | null
+    } | {
+      method: calendar,
+      which: current | previous,
+      period: day | week | month | quarter | year
+    } | null
+  } | null,
+  startedAtCompany?: {
+    strategy: absolute,
+    range?: {
+      lowerBound?: string | null,
+      upperBound?: string | null
+    } | null
+  } | {
+    strategy: relative,
+    window?: {
+      method: lastN,
+      period: day | week | month | quarter | year,
+      quantity: number
+    } | {
+      method: within,
+      period: day | week | month | quarter | year,
+      lowerBound?: number | null,
+      upperBound?: number | null
+    } | {
+      method: calendar,
+      which: current | previous,
+      period: day | week | month | quarter | year
+    } | null
+  } | null,
+  location?: {
+    unionAll?: (
+      {
+        strategy: radial-distance,
+        center: {
+          name?: string | null,
+          address?: string | null,
+          latitude: number,
+          longitude: number
+        },
+        radius: {
+          unit: miles,
+          quantity: number
+        } | {
+          unit: kilometers,
+          quantity: number
+        }
+      } | {
+        strategy: free-form-city,
+        city: string,
+        countryCode?: string | null,
+        radius: {
+          unit: miles,
+          quantity: number
+        } | {
+          unit: kilometers,
+          quantity: number
+        }
+      } | {
+        strategy: polygon,
+        vertices: {
+          latitude: number,
+          longitude: number
+        }[]
+      } | {
+        strategy: preset-region,
+        region: sf-bay-area | sf-north-bay | sf-east-bay | sf-south-bay | sf-peninsula | greater-new-york | chicagoland | washington-dmv | greater-los-angeles | inland-empire | greater-philadelphia | boston-route-128 | greater-austin | toronto-golden-horseshoe | greater-london | greater-tokyo | research-triangle | seattle-puget-sound | dallas-fort-worth | miami-south-florida | slc-silicon-slopes | denver-front-range
+      }
+    )[] | null,
+    subtractAll?: (
+      {
+        strategy: radial-distance,
+        center: {
+          name?: string | null,
+          address?: string | null,
+          latitude: number,
+          longitude: number
+        },
+        radius: {
+          unit: miles,
+          quantity: number
+        } | {
+          unit: kilometers,
+          quantity: number
+        }
+      } | {
+        strategy: free-form-city,
+        city: string,
+        countryCode?: string | null,
+        radius: {
+          unit: miles,
+          quantity: number
+        } | {
+          unit: kilometers,
+          quantity: number
+        }
+      } | {
+        strategy: polygon,
+        vertices: {
+          latitude: number,
+          longitude: number
+        }[]
+      } | {
+        strategy: preset-region,
+        region: sf-bay-area | sf-north-bay | sf-east-bay | sf-south-bay | sf-peninsula | greater-new-york | chicagoland | washington-dmv | greater-los-angeles | inland-empire | greater-philadelphia | boston-route-128 | greater-austin | toronto-golden-horseshoe | greater-london | greater-tokyo | research-triangle | seattle-puget-sound | dallas-fort-worth | miami-south-florida | slc-silicon-slopes | denver-front-range
+      }
+    )[] | null
+  } | null,
+  languages?: {
+    anyOf?: (Afrikaans | Akan | Albanian | Alsatian | Amharic | Arabic | Armenian | Assamese | Assyrian | Awadhi | Azerbaijani | Balinese | Balochi | Bambara | Basque | Belarusian | Bemba | Bengali | Bhojpuri | Bisaya | Bosnian | Breton | Bulgarian | Burmese | Cantonese | Catalan | Cebuano | Croatian | Czech | Danish | Dari | Dhivehi | Dholuo | Dogri | Dutch | Dzongkha | Efik | English | Esperanto | Estonian | Ewe | Fante | Faroese | Fijian | Finnish | Flemish | Fon | French | Frisian | Fula | Ga | Galician | Garhwali | Georgian | German | Greek | Guarani | Gujarati | Haitian Creole | Hakka | Haryanvi | Hausa | Hawaiian | Hebrew | Hiligaynon | Hindi | Hindko | Hmong | Hungarian | Iban | Ibibio | Icelandic | Igala | Igbo | Ilocano | Indonesian | Irish | Italian | Japanese | Javanese | Kabyle | Kamba | Kannada | Kapampangan | Kashmiri | Kazakh | Khmer | Kikuyu | Kinyarwanda | Kirundi | Kongo | Konkani | Korean | Krio | Kurdish | Kutchi | Kyrgyz | Lao | Latin | Latvian | Limburgish | Lingala | Lithuanian | Lozi | Luganda | Luhya | Luxembourgish | Macedonian | Magahi | Maithili | Malagasy | Malay | Malayalam | Maltese | Mandarin | Mandinka | Manipuri | Maori | Marathi | Marwari | Mauritian Creole | Minangkabau | Mongolian | Montenegrin | Navajo | Nepali | Newar | North Frisian | Northern Ndebele | Northern Sotho | Norwegian | Nyanja | Odia | Oromo | Ovambo | Papiamento | Pashto | Persian | Polish | Portuguese | Punjabi | Putonghua | Quechua | Rajasthani | Romanian | Russian | Samoan | Sanskrit | Saraiki | Saurashtra | Scottish Gaelic | Serbian | Shanghainese | Shona | Sign Languages | Sindhi | Sinhalese | Slovak | Slovenian | Soga | Somali | Southern Min | Southern Ndebele | Southern Sotho | Spanish | Sranan Tongo | Sundanese | Swahili | Swazi | Swedish | Tagalog/Filipino | Taiwanese Hokkien | Tajik | Tamazight | Tamil | Tatar | Telugu | Teochew | Tetum | Thai | Tibetan | Tigrinya | Tok Pisin | Tongan | Tsonga | Tswana | Tulu | Tumbuka | Turkish | Turkmen | Twi | Ukrainian | Urdu | Uyghur | Uzbek | Valencian | Venda | Vietnamese | Waray | Welsh | Wolof | Xhosa | Yiddish | Yoruba | Zulu)[] | null,
+    allOf?: (Afrikaans | Akan | Albanian | Alsatian | Amharic | Arabic | Armenian | Assamese | Assyrian | Awadhi | Azerbaijani | Balinese | Balochi | Bambara | Basque | Belarusian | Bemba | Bengali | Bhojpuri | Bisaya | Bosnian | Breton | Bulgarian | Burmese | Cantonese | Catalan | Cebuano | Croatian | Czech | Danish | Dari | Dhivehi | Dholuo | Dogri | Dutch | Dzongkha | Efik | English | Esperanto | Estonian | Ewe | Fante | Faroese | Fijian | Finnish | Flemish | Fon | French | Frisian | Fula | Ga | Galician | Garhwali | Georgian | German | Greek | Guarani | Gujarati | Haitian Creole | Hakka | Haryanvi | Hausa | Hawaiian | Hebrew | Hiligaynon | Hindi | Hindko | Hmong | Hungarian | Iban | Ibibio | Icelandic | Igala | Igbo | Ilocano | Indonesian | Irish | Italian | Japanese | Javanese | Kabyle | Kamba | Kannada | Kapampangan | Kashmiri | Kazakh | Khmer | Kikuyu | Kinyarwanda | Kirundi | Kongo | Konkani | Korean | Krio | Kurdish | Kutchi | Kyrgyz | Lao | Latin | Latvian | Limburgish | Lingala | Lithuanian | Lozi | Luganda | Luhya | Luxembourgish | Macedonian | Magahi | Maithili | Malagasy | Malay | Malayalam | Maltese | Mandarin | Mandinka | Manipuri | Maori | Marathi | Marwari | Mauritian Creole | Minangkabau | Mongolian | Montenegrin | Navajo | Nepali | Newar | North Frisian | Northern Ndebele | Northern Sotho | Norwegian | Nyanja | Odia | Oromo | Ovambo | Papiamento | Pashto | Persian | Polish | Portuguese | Punjabi | Putonghua | Quechua | Rajasthani | Romanian | Russian | Samoan | Sanskrit | Saraiki | Saurashtra | Scottish Gaelic | Serbian | Shanghainese | Shona | Sign Languages | Sindhi | Sinhalese | Slovak | Slovenian | Soga | Somali | Southern Min | Southern Ndebele | Southern Sotho | Spanish | Sranan Tongo | Sundanese | Swahili | Swazi | Swedish | Tagalog/Filipino | Taiwanese Hokkien | Tajik | Tamazight | Tamil | Tatar | Telugu | Teochew | Tetum | Thai | Tibetan | Tigrinya | Tok Pisin | Tongan | Tsonga | Tswana | Tulu | Tumbuka | Turkish | Turkmen | Twi | Ukrainian | Urdu | Uyghur | Uzbek | Valencian | Venda | Vietnamese | Waray | Welsh | Wolof | Xhosa | Yiddish | Yoruba | Zulu)[] | null,
+    noneOf?: (Afrikaans | Akan | Albanian | Alsatian | Amharic | Arabic | Armenian | Assamese | Assyrian | Awadhi | Azerbaijani | Balinese | Balochi | Bambara | Basque | Belarusian | Bemba | Bengali | Bhojpuri | Bisaya | Bosnian | Breton | Bulgarian | Burmese | Cantonese | Catalan | Cebuano | Croatian | Czech | Danish | Dari | Dhivehi | Dholuo | Dogri | Dutch | Dzongkha | Efik | English | Esperanto | Estonian | Ewe | Fante | Faroese | Fijian | Finnish | Flemish | Fon | French | Frisian | Fula | Ga | Galician | Garhwali | Georgian | German | Greek | Guarani | Gujarati | Haitian Creole | Hakka | Haryanvi | Hausa | Hawaiian | Hebrew | Hiligaynon | Hindi | Hindko | Hmong | Hungarian | Iban | Ibibio | Icelandic | Igala | Igbo | Ilocano | Indonesian | Irish | Italian | Japanese | Javanese | Kabyle | Kamba | Kannada | Kapampangan | Kashmiri | Kazakh | Khmer | Kikuyu | Kinyarwanda | Kirundi | Kongo | Konkani | Korean | Krio | Kurdish | Kutchi | Kyrgyz | Lao | Latin | Latvian | Limburgish | Lingala | Lithuanian | Lozi | Luganda | Luhya | Luxembourgish | Macedonian | Magahi | Maithili | Malagasy | Malay | Malayalam | Maltese | Mandarin | Mandinka | Manipuri | Maori | Marathi | Marwari | Mauritian Creole | Minangkabau | Mongolian | Montenegrin | Navajo | Nepali | Newar | North Frisian | Northern Ndebele | Northern Sotho | Norwegian | Nyanja | Odia | Oromo | Ovambo | Papiamento | Pashto | Persian | Polish | Portuguese | Punjabi | Putonghua | Quechua | Rajasthani | Romanian | Russian | Samoan | Sanskrit | Saraiki | Saurashtra | Scottish Gaelic | Serbian | Shanghainese | Shona | Sign Languages | Sindhi | Sinhalese | Slovak | Slovenian | Soga | Somali | Southern Min | Southern Ndebele | Southern Sotho | Spanish | Sranan Tongo | Sundanese | Swahili | Swazi | Swedish | Tagalog/Filipino | Taiwanese Hokkien | Tajik | Tamazight | Tamil | Tatar | Telugu | Teochew | Tetum | Thai | Tibetan | Tigrinya | Tok Pisin | Tongan | Tsonga | Tswana | Tulu | Tumbuka | Turkish | Turkmen | Twi | Ukrainian | Urdu | Uyghur | Uzbek | Valencian | Venda | Vietnamese | Waray | Welsh | Wolof | Xhosa | Yiddish | Yoruba | Zulu)[] | null
+  } | null,
+  leftStealthAt?: {
+    strategy: absolute,
+    range?: {
+      lowerBound?: string | null,
+      upperBound?: string | null
+    } | null
+  } | {
+    strategy: relative,
+    window?: {
+      method: lastN,
+      period: day | week | month | quarter | year,
+      quantity: number
+    } | {
+      method: within,
+      period: day | week | month | quarter | year,
+      lowerBound?: number | null,
+      upperBound?: number | null
+    } | {
+      method: calendar,
+      which: current | previous,
+      period: day | week | month | quarter | year
+    } | null
+  } | null,
+  isInStealth?: boolean | null,
+  stealthV2?: {
+    status: currently-in-stealth,
+    enteredStealthAt?: {
+      strategy: absolute,
+      range?: {
+        lowerBound?: string | null,
+        upperBound?: string | null
+      } | null
+    } | {
+      strategy: relative,
+      window?: {
+        method: lastN,
+        period: day | week | month | quarter | year,
+        quantity: number
+      } | {
+        method: within,
+        period: day | week | month | quarter | year,
+        lowerBound?: number | null,
+        upperBound?: number | null
+      } | {
+        method: calendar,
+        which: current | previous,
+        period: day | week | month | quarter | year
+      } | null
+    } | null
+  } | {
+    status: left-stealth,
+    leftStealthAt?: {
+      strategy: absolute,
+      range?: {
+        lowerBound?: string | null,
+        upperBound?: string | null
+      } | null
+    } | {
+      strategy: relative,
+      window?: {
+        method: lastN,
+        period: day | week | month | quarter | year,
+        quantity: number
+      } | {
+        method: within,
+        period: day | week | month | quarter | year,
+        lowerBound?: number | null,
+        upperBound?: number | null
+      } | {
+        method: calendar,
+        which: current | previous,
+        period: day | week | month | quarter | year
+      } | null
+    } | null,
+    enteredStealthAt?: {
+      strategy: absolute,
+      range?: {
+        lowerBound?: string | null,
+        upperBound?: string | null
+      } | null
+    } | {
+      strategy: relative,
+      window?: {
+        method: lastN,
+        period: day | week | month | quarter | year,
+        quantity: number
+      } | {
+        method: within,
+        period: day | week | month | quarter | year,
+        lowerBound?: number | null,
+        upperBound?: number | null
+      } | {
+        method: calendar,
+        which: current | previous,
+        period: day | week | month | quarter | year
+      } | null
+    } | null,
+    stealthDuration?: {
+      range: {
+        lowerBound: number,
+        upperBound: number
+      },
+      period: day | week | month | quarter | year
+    } | null
+  } | null,
+  educationV2?: {
+    anyOf?: {
+      keywords?: {
+        anyOf?: string[] | null,
+        noneOf?: string[] | null
+      } | null,
+      degree?: {
+        method: text,
+        criteria: {
+          anyOf?: string[] | null,
+          noneOf?: string[] | null
+        }
+      } | {
+        method: level,
+        criteria: {
+          anyOf?: (High School | Associate | Bachelor | Master | Doctorate | Business | Law | Medicine | Dentistry | Nursing | Pharmacy | Public Health | Public Policy | Education | Social Work | Divinity | Architecture | Certificate)[] | null,
+          noneOf?: (High School | Associate | Bachelor | Master | Doctorate | Business | Law | Medicine | Dentistry | Nursing | Pharmacy | Public Health | Public Policy | Education | Social Work | Divinity | Architecture | Certificate)[] | null
+        }
+      } | null,
+      fieldOfStudy?: {
+        anyOf?: string[] | null,
+        noneOf?: string[] | null
+      } | null,
+      school?: {
+        $ref?: any
+      } | null,
+      years?: {
+        startedSchoolAt?: {
+          strategy: absolute,
+          range?: {
+            lowerBound?: string | null,
+            upperBound?: string | null
+          } | null
+        } | {
+          strategy: relative,
+          window?: {
+            method: lastN,
+            period: day | week | month | quarter | year,
+            quantity: number
+          } | {
+            method: within,
+            period: day | week | month | quarter | year,
+            lowerBound?: number | null,
+            upperBound?: number | null
+          } | {
+            method: calendar,
+            which: current | previous,
+            period: day | week | month | quarter | year
+          } | null
+        } | null,
+        finishedSchoolAt?: {
+          strategy: absolute,
+          range?: {
+            lowerBound?: string | null,
+            upperBound?: string | null
+          } | null
+        } | {
+          strategy: relative,
+          window?: {
+            method: lastN,
+            period: day | week | month | quarter | year,
+            quantity: number
+          } | {
+            method: within,
+            period: day | week | month | quarter | year,
+            lowerBound?: number | null,
+            upperBound?: number | null
+          } | {
+            method: calendar,
+            which: current | previous,
+            period: day | week | month | quarter | year
+          } | null
+        } | null,
+        isCurrentlyStudent?: boolean | null
+      } | null
+    }[] | null,
+    allOf?: {
+      keywords?: {
+        anyOf?: string[] | null,
+        noneOf?: string[] | null
+      } | null,
+      degree?: {
+        method: text,
+        criteria: {
+          anyOf?: string[] | null,
+          noneOf?: string[] | null
+        }
+      } | {
+        method: level,
+        criteria: {
+          anyOf?: (High School | Associate | Bachelor | Master | Doctorate | Business | Law | Medicine | Dentistry | Nursing | Pharmacy | Public Health | Public Policy | Education | Social Work | Divinity | Architecture | Certificate)[] | null,
+          noneOf?: (High School | Associate | Bachelor | Master | Doctorate | Business | Law | Medicine | Dentistry | Nursing | Pharmacy | Public Health | Public Policy | Education | Social Work | Divinity | Architecture | Certificate)[] | null
+        }
+      } | null,
+      fieldOfStudy?: {
+        anyOf?: string[] | null,
+        noneOf?: string[] | null
+      } | null,
+      school?: {
+        $ref?: any
+      } | null,
+      years?: {
+        startedSchoolAt?: {
+          strategy: absolute,
+          range?: {
+            lowerBound?: string | null,
+            upperBound?: string | null
+          } | null
+        } | {
+          strategy: relative,
+          window?: {
+            method: lastN,
+            period: day | week | month | quarter | year,
+            quantity: number
+          } | {
+            method: within,
+            period: day | week | month | quarter | year,
+            lowerBound?: number | null,
+            upperBound?: number | null
+          } | {
+            method: calendar,
+            which: current | previous,
+            period: day | week | month | quarter | year
+          } | null
+        } | null,
+        finishedSchoolAt?: {
+          strategy: absolute,
+          range?: {
+            lowerBound?: string | null,
+            upperBound?: string | null
+          } | null
+        } | {
+          strategy: relative,
+          window?: {
+            method: lastN,
+            period: day | week | month | quarter | year,
+            quantity: number
+          } | {
+            method: within,
+            period: day | week | month | quarter | year,
+            lowerBound?: number | null,
+            upperBound?: number | null
+          } | {
+            method: calendar,
+            which: current | previous,
+            period: day | week | month | quarter | year
+          } | null
+        } | null,
+        isCurrentlyStudent?: boolean | null
+      } | null
+    }[] | null
+  } | null,
+  jobStatus?: {
+    status: currently-employed
+  } | {
+    status: previously-employed,
+    leftAt?: {
+      strategy: absolute,
+      range?: {
+        lowerBound?: string | null,
+        upperBound?: string | null
+      } | null
+    } | {
+      strategy: relative,
+      window?: {
+        method: lastN,
+        period: day | week | month | quarter | year,
+        quantity: number
+      } | {
+        method: within,
+        period: day | week | month | quarter | year,
+        lowerBound?: number | null,
+        upperBound?: number | null
+      } | {
+        method: calendar,
+        which: current | previous,
+        period: day | week | month | quarter | year
+      } | null
+    } | null
+  } | {
+    status: ever-employed
+  } | null,
+  timeZone?: {
+    anyOf: {
+      strategy: {
+        mode: midpoint-with-buffer,
+        midpointTimeZoneName: string,
+        maxMinutesWestward: number,
+        maxMinutesEastward: number,
+        includePartialYearMatches: boolean
+      }
+    }[]
+  } | null,
+  pastJobText?: {
+    joiner: and | or,
+    criteria: {
+      field: title | summary | anywhere,
+      rule: includes | excludes,
+      text?: string | null
+    }[]
+  } | null,
+  fuzzyName?: {
+    anyOf: {
+      name: string
+    }[]
+  } | null,
+  companyMatchMode?: {
+    mode: strict
+  } | {
+    mode: loose
+  } | null,
+  yearsOfExperience?: {
+    lowerBound?: number | null,
+    upperBound?: number | null
+  } | null,
+  jobTitleV3?: {
+    anyOf?: (
+      {
+        type: plain,
+        term: string,
+        exact?: boolean | null,
+        mode?: normal | prefix | phrase | null,
+        stemming?: boolean | null
+      } | {
+        type: functional,
+        keywords?: string[] | null,
+        seniority: (senior | staff | principal | lead | manager | head | director | vp | svp | c-suite)[]
+      } | {
+        type: cartesian,
+        keywordArrays: string[][]
+      }
+    )[] | null,
+    allOf?: (
+      {
+        type: plain,
+        term: string,
+        exact?: boolean | null,
+        mode?: normal | prefix | phrase | null,
+        stemming?: boolean | null
+… 608 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  audienceId?: string | null,
+  companySearchParams?: {
+  } | null | null,
+  prospectSearchParams?: {
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

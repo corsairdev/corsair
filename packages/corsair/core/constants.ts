@@ -354,6 +354,7 @@ export const BaseProviders = [
 	'fathomai',
 	'fellow',
 	'felt',
+	'fiberai',
 	'fibery',
 	'fidel',
 	'figma',
@@ -1451,6 +1452,7 @@ export const ProviderDisplayNames = {
 	fathomai: 'Fathom AI Notetaker',
 	fellow: 'Fellow',
 	felt: 'Felt',
+	fiberai: 'Fiber AI',
 	fibery: 'Fibery',
 	fidel: 'Fidel',
 	figma: 'Figma',
@@ -2555,6 +2557,7 @@ export type AllProviders =
 	| 'fathomai'
 	| 'fellow'
 	| 'felt'
+	| 'fiberai'
 	| 'fibery'
 	| 'fidel'
 	| 'figma'
