@@ -178,8 +178,9 @@ export function rebrandlySecretOf(
 	if (direct) return direct;
 	const header = headerValue(headers, 'authorization')?.trim();
 	if (!header) return undefined;
-	const bearer = /^bearer\s+(.+)$/i.exec(header);
-	return (bearer ? bearer[1] : header)?.trim() || undefined;
+	// A prefix check, not a `\s+(.+)$` regex, which backtracks on long runs of spaces.
+	const bearer = /^bearer\s/i.test(header.slice(0, 7));
+	return (bearer ? header.slice(7).trim() : header) || undefined;
 }
 
 /**
