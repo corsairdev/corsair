@@ -924,6 +924,7 @@ export const BaseProviders = [
 	'simplero',
 	'simplesat',
 	'sitespeakai',
+	'sixtyfour',
 	'skyvern',
 	'slack',
 	'slackbot',
@@ -2062,6 +2063,7 @@ export const ProviderDisplayNames = {
 	simplero: 'Simplero',
 	simplesat: 'Simplesat',
 	sitespeakai: 'SiteSpeakAI',
+	sixtyfour: 'Sixtyfour',
 	skyvern: 'Skyvern',
 	slack: 'Slack',
 	slackbot: 'Slackbot',
@@ -3207,6 +3209,7 @@ export type AllProviders =
 	| 'simplero'
 	| 'simplesat'
 	| 'sitespeakai'
+	| 'sixtyfour'
 	| 'skyvern'
 	| 'slack'
 	| 'slackbot'
