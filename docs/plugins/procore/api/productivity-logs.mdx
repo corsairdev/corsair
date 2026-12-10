@@ -1,0 +1,868 @@
+---
+title: "Procore API: Productivity Logs"
+sidebarTitle: "Productivity Logs"
+description: "Procore API reference for Productivity Logs: 5 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`productivityLogs.create`
+
+Create Productivity Log. Creates single Productivity Log Click - Daily Log guide (https://developers.procore.com/documentation/daily-logs) - for additional info on * Attachments Note: The required Line Item ID to create a Productivity Log must be from an approved Contract How to find a Line Item ID * If the Line Item comes from a Work Order Contract use the `Work Order Contracts List` endpoint * If the Line Item comes from a Purchase Order Contract use the `Purchase Order Contracts List` endpoint * Use filter - `filters[status] 'Approved'` - to get list of approved Contracts * Use the Contract ID to the Show endpoint to get the Line Item ID associated with the Contract.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.productivityLogs.create({
+	project_id: 6778,
+	productivity_log: { line_item_id: 403236 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `productivity_log` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="productivity_log full type">
+
+```text
+{
+  date?: string,
+  datetime?: string,
+  line_item_id: number,
+  location_id?: number,
+  daily_log_segment_id?: number | null,
+  notes?: string,
+  quantity_delivered?: string,
+  quantity_used?: string,
+  drawing_revision_ids?: number[],
+  file_version_ids?: number[],
+  form_ids?: number[],
+  image_ids?: number[],
+  upload_ids?: string[],
+  document_management_document_revision_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rejection_reason` | `string \| number \| null \| null` | No | — |
+| `rejected_by` | `object \| null` | No | — |
+| `rejected_at` | `string \| number \| null \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `company` | `string \| number \| null` | No | — |
+| `contract` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `date` | `string \| number \| null` | No | — |
+| `datetime` | `string \| number \| null` | No | — |
+| `line_item_id` | `number \| string \| null` | No | — |
+| `line_item_description` | `string \| number \| null` | No | — |
+| `line_item_holder` | `object \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `previously_delivered` | `string \| number \| null` | No | — |
+| `previously_used` | `string \| number \| null` | No | — |
+| `quantity_delivered` | `string \| number \| null` | No | — |
+| `quantity_used` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `daily_log_segment_id` | `number \| string \| null \| null` | No | — |
+| `daily_log_segment` | `object \| null` | No | — |
+| `deleted_at` | `string \| number \| null \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_by_collaborator` | `boolean \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+| `permissions` | `object \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rejected_by full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  company?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="line_item_holder full type">
+
+```text
+{
+  id?: number | string | null,
+  title?: string | number | null,
+  number?: string | number | null,
+  type?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | string | null,
+  login?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  node_name?: string | number | null,
+  parent_id?: number | string | null | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="daily_log_segment full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  description?: string | number | null | null,
+  deleted_at?: string | number | null | null,
+  deleted?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: string | number | null,
+    variant?: string | number | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: number | string | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    } | null,
+    variant?: string | number | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+  can_update?: boolean | null,
+  can_delete?: boolean | null,
+  can_delete_related_items?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | string | null,
+  content_type?: string | number | null | null,
+  name?: string | number | null | null,
+  url?: string | number | null,
+  filename?: string | number | null | null,
+  share_url?: string | number | null,
+  viewable_type?: string | number | null,
+  viewable_url?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`productivityLogs.delete`
+
+Delete Productivity Log. Delete single Productivity Log. Takes `project_id`, `id`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.productivityLogs.delete({ project_id: 6778, id: 573619 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Productivity Log ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`productivityLogs.get`
+
+Show Productivity Logs. Returns single Productivity Log. Takes `project_id`, `id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.productivityLogs.get({ project_id: 6778, id: 573619 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Productivity Log ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rejection_reason` | `string \| number \| null \| null` | No | — |
+| `rejected_by` | `object \| null` | No | — |
+| `rejected_at` | `string \| number \| null \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `company` | `string \| number \| null` | No | — |
+| `contract` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `date` | `string \| number \| null` | No | — |
+| `datetime` | `string \| number \| null` | No | — |
+| `line_item_id` | `number \| string \| null` | No | — |
+| `line_item_description` | `string \| number \| null` | No | — |
+| `line_item_holder` | `object \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `previously_delivered` | `string \| number \| null` | No | — |
+| `previously_used` | `string \| number \| null` | No | — |
+| `quantity_delivered` | `string \| number \| null` | No | — |
+| `quantity_used` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `daily_log_segment_id` | `number \| string \| null \| null` | No | — |
+| `daily_log_segment` | `object \| null` | No | — |
+| `deleted_at` | `string \| number \| null \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_by_collaborator` | `boolean \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+| `permissions` | `object \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rejected_by full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  company?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="line_item_holder full type">
+
+```text
+{
+  id?: number | string | null,
+  title?: string | number | null,
+  number?: string | number | null,
+  type?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | string | null,
+  login?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  node_name?: string | number | null,
+  parent_id?: number | string | null | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="daily_log_segment full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  description?: string | number | null | null,
+  deleted_at?: string | number | null | null,
+  deleted?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: string | number | null,
+    variant?: string | number | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: number | string | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    } | null,
+    variant?: string | number | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+  can_update?: boolean | null,
+  can_delete?: boolean | null,
+  can_delete_related_items?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | string | null,
+  content_type?: string | number | null | null,
+  name?: string | number | null | null,
+  url?: string | number | null,
+  filename?: string | number | null | null,
+  share_url?: string | number | null,
+  viewable_type?: string | number | null,
+  viewable_url?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`productivityLogs.list`
+
+List Productivity Logs. Returns all Productivity Logs for the current date.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.productivityLogs.list({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `log_date` | `string` | No | Date of specific logs desired in YYYY-MM-DD format |
+| `start_date` | `string` | No | Start date of specific logs desired in YYYY-MM-DD format (use together with end_date) |
+| `end_date` | `string` | No | End date of specific logs desired in YYYY-MM-DD format (use together with start_date) |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  created_by_id?: number[],
+  daily_log_segment_id?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  rejection_reason?: string | number | null | null,
+  rejected_by?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    company?: {
+      id?: number | string | null,
+      name?: string | number | null
+    } | null | null
+  } | null | null,
+  rejected_at?: string | number | null | null,
+  id?: number | string | null,
+  company?: string | number | null,
+  contract?: string | number | null,
+  created_at?: string | number | null,
+  date?: string | number | null,
+  datetime?: string | number | null,
+  line_item_id?: number | string | null,
+  line_item_description?: string | number | null,
+  line_item_holder?: {
+    id?: number | string | null,
+    title?: string | number | null,
+    number?: string | number | null,
+    type?: string | number | null
+  } | null,
+  notes?: string | number | null,
+  position?: number | string | null,
+  previously_delivered?: string | number | null,
+  previously_used?: string | number | null,
+  quantity_delivered?: string | number | null,
+  quantity_used?: string | number | null,
+  updated_at?: string | number | null,
+  created_by?: {
+    id?: number | string | null,
+    login?: string | number | null,
+    name?: string | number | null
+  } | null,
+  location?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    node_name?: string | number | null,
+    parent_id?: number | string | null | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null | null,
+  daily_log_segment_id?: number | string | null | null,
+  daily_log_segment?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    description?: string | number | null | null,
+    deleted_at?: string | number | null | null,
+    deleted?: boolean | null
+  } | null | null,
+  deleted_at?: string | number | null | null,
+  status?: string | null,
+  created_by_collaborator?: boolean | null,
+  custom_fields?: {
+    custom_field_%{
+      custom_field_string_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: string | number | null,
+      variant?: string | number | null
+    } | null,
+    custom_field_%{
+      custom_field_decimal_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: number | string | null
+    } | null,
+    custom_field_%{
+      custom_field_boolean_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: boolean | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entry_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: {
+        id?: number | string | null,
+        label?: string | number | null
+      } | null,
+      variant?: string | number | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entries_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: {
+        id?: number | string | null,
+        label?: string | number | null
+      }[] | null
+    } | null
+  } | null,
+  permissions?: {
+    can_update?: boolean | null,
+    can_delete?: boolean | null,
+    can_delete_related_items?: boolean | null
+  } | null,
+  attachments?: {
+    id?: number | string | null,
+    content_type?: string | number | null | null,
+    name?: string | number | null | null,
+    url?: string | number | null,
+    filename?: string | number | null | null,
+    share_url?: string | number | null,
+    viewable_type?: string | number | null,
+    viewable_url?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`productivityLogs.update`
+
+Update Productivity Log. Update single Productivity Log. Takes `project_id`, `id`, `productivity_log`.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.productivityLogs.update({
+	project_id: 6778,
+	id: 573619,
+	productivity_log: { rejection_reason: 'You forgot to attach the completed forms.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | Productivity Log ID |
+| `productivity_log` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="productivity_log full type">
+
+```text
+{
+  rejection_reason?: string | null,
+  date?: string,
+  datetime?: string,
+  line_item_id?: number,
+  location_id?: number,
+  daily_log_segment_id?: number | null,
+  notes?: string,
+  quantity_delivered?: string,
+  quantity_used?: string,
+  drawing_revision_ids?: number[],
+  file_version_ids?: number[],
+  form_ids?: number[],
+  image_ids?: number[],
+  upload_ids?: string[],
+  document_management_document_revision_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rejection_reason` | `string \| number \| null \| null` | No | — |
+| `rejected_by` | `object \| null` | No | — |
+| `rejected_at` | `string \| number \| null \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `company` | `string \| number \| null` | No | — |
+| `contract` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `date` | `string \| number \| null` | No | — |
+| `datetime` | `string \| number \| null` | No | — |
+| `line_item_id` | `number \| string \| null` | No | — |
+| `line_item_description` | `string \| number \| null` | No | — |
+| `line_item_holder` | `object \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `previously_delivered` | `string \| number \| null` | No | — |
+| `previously_used` | `string \| number \| null` | No | — |
+| `quantity_delivered` | `string \| number \| null` | No | — |
+| `quantity_used` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `daily_log_segment_id` | `number \| string \| null \| null` | No | — |
+| `daily_log_segment` | `object \| null` | No | — |
+| `deleted_at` | `string \| number \| null \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_by_collaborator` | `boolean \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+| `permissions` | `object \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rejected_by full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  company?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="line_item_holder full type">
+
+```text
+{
+  id?: number | string | null,
+  title?: string | number | null,
+  number?: string | number | null,
+  type?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | string | null,
+  login?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  node_name?: string | number | null,
+  parent_id?: number | string | null | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="daily_log_segment full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  description?: string | number | null | null,
+  deleted_at?: string | number | null | null,
+  deleted?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: string | number | null,
+    variant?: string | number | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: number | string | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    } | null,
+    variant?: string | number | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+  can_update?: boolean | null,
+  can_delete?: boolean | null,
+  can_delete_related_items?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | string | null,
+  content_type?: string | number | null | null,
+  name?: string | number | null | null,
+  url?: string | number | null,
+  filename?: string | number | null | null,
+  share_url?: string | number | null,
+  viewable_type?: string | number | null,
+  viewable_url?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

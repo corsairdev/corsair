@@ -1,0 +1,481 @@
+---
+title: "Reddit Ads API: Ad Accounts"
+sidebarTitle: "Ad Accounts"
+description: "Reddit Ads API reference for Ad Accounts: 5 `redditads.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Reddit Ads API reference](/plugins/redditads/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`adAccounts.get`
+
+Retrieve ad account by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.redditads.api.adAccounts.get({ ad_account_id: 'a2_abcdefg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | Yes | The ad account ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  admin_approval?: string | null,
+  attribution_type?: string | null,
+  app_attribution_type?: string | null,
+  app_click_attribution_window?: string | null,
+  app_view_attribution_window?: string | null,
+  business_id?: string | null,
+  click_attribution_window?: string | null,
+  created_at?: string | null,
+  currency?: string | null,
+  id?: string | null,
+  modified_at?: string | null,
+  name?: string | null,
+  pixel_partner_preferences?: string[] | null | null,
+  primary_contact_member_id?: string | null,
+  suspension_reason?: string | null | null,
+  time_zone_id?: string & (string | null) | null,
+  type?: string | null,
+  view_attribution_window?: string | null,
+  excluded_communities?: string[] | null | null,
+  excluded_keywords?: string[] | null | null,
+  spend_cap_type?: string | null | null,
+  ugc_addon_default_on?: boolean | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByBusiness
+
+`adAccounts.listByBusiness`
+
+Retrieve the ad accounts in a business. Note: Ad accounts [shared with the business](https://business.reddithelp.com/s/article/partner-sharing) won't be returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.redditads.api.adAccounts.listByBusiness({ business_id: '1e200a0b-4e98-32cc-dd47-3006e4c85bb2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_id` | `string` | Yes | The business ID. |
+| `ids` | `string` | No | Filter by ad account IDs. |
+| `page_size` | `number` | No | The number of items to be returned by page. |
+| `page_token` | `string` | No | The token for the page to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `next_page_token` | `string \| null \| null` | No | The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  admin_approval?: string | null,
+  attribution_type?: string | null,
+  app_attribution_type?: string | null,
+  app_click_attribution_window?: string | null,
+  app_view_attribution_window?: string | null,
+  business_id?: string | null,
+  click_attribution_window?: string | null,
+  created_at?: string | null,
+  currency?: string | null,
+  id?: string | null,
+  modified_at?: string | null,
+  name?: string | null,
+  pixel_partner_preferences?: string[] | null | null,
+  primary_contact_member_id?: string | null,
+  suspension_reason?: string | null | null,
+  time_zone_id?: string & (string | null) | null,
+  type?: string | null,
+  view_attribution_window?: string | null,
+  excluded_communities?: string[] | null | null,
+  excluded_keywords?: string[] | null | null,
+  spend_cap_type?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_url?: string | null | null,
+  previous_url?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listHistory
+
+`adAccounts.listHistory`
+
+Retrieve the changelog for an ad account. Tip: Send an empty JSON object (`{}`) to return all changes made to the ad account.
+
+**Risk:** `read`
+
+```ts
+await corsair.redditads.api.adAccounts.listHistory({
+	ad_account_id: 'a2_abcdefg',
+	data: {
+		start_time: '2023-11-20T03:00:00Z',
+		end_time: '2023-11-20T03:00:00Z',
+		member_ids: ['t2_123', 't2_456'],
+		change_types: ['AD_ACCOUNT', 'TARGETING'],
+		entity_id_filters: [{
+			entity_ids: ['123', '456'],
+			entity_type: 'AD',
+		}],
+		entity_field_filters: [{
+			entity_fields: ['id', 'name', 'configured_status'],
+			entity_type: 'AD',
+		}],
+		entity_name_filters: [{
+			entity_names: ['Ad 1', 'Ad 2'],
+			entity_type: 'AD',
+			operator: 'LIKE',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | Yes | The ad account ID. |
+| `page_token` | `string` | No | The token for the page to retrieve. |
+| `page_size` | `number` | No | The number of items to be returned by page. |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  start_time?: string,
+  end_time?: string,
+  member_ids?: string[],
+  change_types?: (AD_ACCOUNT | AD | AD_GROUP | AUDIENCE | BID | BUDGET | CAMPAIGN | STATUS | TARGETING)[],
+  entity_id_filters?: {
+    entity_ids: string[],
+    entity_type: AD | AD_GROUP | CAMPAIGN,
+    include_child_entities?: boolean
+  }[],
+  entity_field_filters?: {
+    entity_fields: string[],
+    entity_type: AD | AD_ACCOUNT | AD_GROUP | AUDIENCE | CAMPAIGN
+  }[],
+  entity_name_filters?: {
+    entity_names: string[],
+    entity_type: AD | AD_GROUP | CAMPAIGN,
+    operator: EQUALS | LIKE,
+    include_child_entities?: boolean
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `next_page_token` | `string \| null \| null` | No | The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  cause?: {
+    member_id?: string | null | null,
+    reddit_username?: string | null | null,
+    email?: string | null | null,
+    fullname?: string | null | null,
+    partner_business_name?: string | null | null,
+    changed_at?: string | null
+  } | null,
+  change?: {
+    after_value?: string | null | null,
+    before_value?: string | null | null,
+    entity_id?: string | null,
+    entity_name?: string | null | null,
+    entity_type?: string | null,
+    field_name?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_url?: string | null | null,
+  previous_url?: string | null | null,
+  page_index?: number | null | null,
+  total_count?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## query
+
+`adAccounts.query`
+
+Find ad accounts in a business.
+
+**Risk:** `read`
+
+```ts
+await corsair.redditads.api.adAccounts.query({
+	business_id: '1e200a0b-4e98-32cc-dd47-3006e4c85bb2',
+	data: {
+		filter: 'id==a2_foo,name=@foo',
+		actors: [{ id: '1238-1234-1234-1234-1212', type: 'MEMBER' }],
+		roles: ['ADMIN'],
+		assets: [{ id: '1238-1234-1234-1234-1212', type: 'AD_ACCOUNT' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_id` | `string` | Yes | The business ID. |
+| `page_token` | `string` | No | The token for the page to retrieve. |
+| `page_size` | `number` | No | The number of items to be returned by page. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  filter?: string | null,
+  actors?: {
+    id?: string,
+    type?: AD_ACCOUNT | BUSINESS | INVITATION | MEMBER | DEVELOPER_APP
+  }[] | null,
+  roles?: (ADMIN | ANALYST | CATALOG_ADMIN | BUSINESS_ADMIN | CREATOR | USE_ASSET | PARTNER_ADMIN | PARTNER_CREATOR | PARTNER_ANALYST)[] | null,
+  assets?: {
+    id?: string,
+    type?: AD_ACCOUNT | BILLING_ADDRESS | CUSTOM_AUDIENCE | FUNDING_INSTRUMENT | PIXEL | PRODUCT_CATALOG | PROFILE
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `next_page_token` | `string \| null \| null` | No | The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  admin_approval?: string | null,
+  attribution_type?: string | null,
+  app_attribution_type?: string | null,
+  app_click_attribution_window?: string | null,
+  app_view_attribution_window?: string | null,
+  business_id?: string | null,
+  click_attribution_window?: string | null,
+  created_at?: string | null,
+  currency?: string | null,
+  id?: string | null,
+  modified_at?: string | null,
+  name?: string | null,
+  pixel_partner_preferences?: string[] | null | null,
+  primary_contact_member_id?: string | null,
+  suspension_reason?: string | null | null,
+  time_zone_id?: string & (string | null) | null,
+  type?: string | null,
+  view_attribution_window?: string | null,
+  excluded_communities?: string[] | null | null,
+  excluded_keywords?: string[] | null | null,
+  spend_cap_type?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_url?: string | null | null,
+  previous_url?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`adAccounts.update`
+
+Update an ad account. Changes the account's spend cap type, attribution windows and excluded communities, so the call needs approval.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.redditads.api.adAccounts.update({
+	ad_account_id: 'a2_abcdefg',
+	data: {
+		admin_approval: 'VALID',
+		attribution_type: 'CLICK_THROUGH_CONVERSION',
+		app_attribution_type: 'CLICK_THROUGH_CONVERSION',
+		app_click_attribution_window: 'DAY',
+		app_view_attribution_window: 'DAY',
+		business_id: '1e200a0b-4e98-32cc-dd47-3006e4c85bb2',
+		click_attribution_window: 'DAY',
+		primary_contact_member_id: 't2_123456',
+		type: 'SELF_SERVE',
+		view_attribution_window: 'MONTH',
+		excluded_communities: ['gaming'],
+		excluded_keywords: ['guns'],
+		spend_cap_type: 'LIFETIME',
+		ugc_addon_default_on: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | Yes | The ad account ID. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  admin_approval?: ADMIN | BANNED | NEEDS_ID_VERIFICATION | PENDING | SUSPENDED | SUSPICIOUS | TRUSTED | VALID,
+  attribution_type?: ALL_CONVERSION | CLICK_THROUGH_CONVERSION | VIEW_THROUGH_CONVERSION,
+  app_attribution_type?: ALL_CONVERSION | CLICK_THROUGH_CONVERSION | VIEW_THROUGH_CONVERSION,
+  app_click_attribution_window?: DAY | WEEK | MONTH,
+  app_view_attribution_window?: DAY | WEEK | MONTH,
+  business_id?: string,
+  click_attribution_window?: DAY | MONTH | WEEK,
+  name?: string,
+  primary_contact_member_id?: string,
+  type?: MANAGED | SELF_SERVE,
+  view_attribution_window?: DAY | MONTH | WEEK,
+  excluded_communities?: string[] | null,
+  excluded_keywords?: string[] | null,
+  spend_cap_type?: LIFETIME | null,
+  ugc_addon_default_on?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  admin_approval?: string | null,
+  attribution_type?: string | null,
+  app_attribution_type?: string | null,
+  app_click_attribution_window?: string | null,
+  app_view_attribution_window?: string | null,
+  business_id?: string | null,
+  click_attribution_window?: string | null,
+  created_at?: string | null,
+  currency?: string | null,
+  id?: string | null,
+  modified_at?: string | null,
+  name?: string | null,
+  pixel_partner_preferences?: string[] | null | null,
+  primary_contact_member_id?: string | null,
+  suspension_reason?: string | null | null,
+  time_zone_id?: string & (string | null) | null,
+  type?: string | null,
+  view_attribution_window?: string | null,
+  excluded_communities?: string[] | null | null,
+  excluded_keywords?: string[] | null | null,
+  spend_cap_type?: string | null | null,
+  ugc_addon_default_on?: boolean | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

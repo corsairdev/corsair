@@ -1,0 +1,105 @@
+---
+title: "Clio API: Log Entries"
+sidebarTitle: "Log Entries"
+description: "Clio API reference for Log Entries: 1 `clio.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Clio API reference](/plugins/clio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`logEntries.list`
+
+Return the data for all LogEntries. Returns what Clio holds for it. Clio returns only `id` and `etag` unless `fields` names more: id, etag, type, accessed_at, created_at, updated_at, item, user.
+
+**Risk:** `read`
+
+```ts
+await corsair.clio.api.logEntries.list({ fields: 'id,type,accessed_at,created_at' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_since` | `string` | No | Filter LogEntry records to those having the `created_at` field after a specific time. (Expects an ISO-8601 timestamp). |
+| `fields` | `string` | No | The fields to be returned. See response samples for what fields are available. For more information see the [fields section](#section/Fields). |
+| `ids` | `number[]` | No | Filter LogEntry records to those having the specified unique identifiers. |
+| `limit` | `number` | No | A limit on the number of LogEntry records to be returned. Limit can range between 1 and 200. Default: `200`. |
+| `order` | `id(asc) \| id(desc) \| accessed_at(asc) \| accessed_at(desc)` | No | Orders the LogEntry records by the given field. Default: `id(asc)`. |
+| `page_token` | `string` | No | A token specifying which page to return. |
+| `updated_since` | `string` | No | Filter LogEntry records to those having the `updated_at` field after a specific time. (Expects an ISO-8601 timestamp). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | LogEntry List Response |
+| `meta` | `object \| null` | No | Paging: follow `paging.next` (or pass its `page_token`) for the next page. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  etag?: string | number | null,
+  type?: string | null,
+  accessed_at?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  item?: {
+    id?: number | string | null,
+    type?: string | null,
+    identifier?: string | number | null,
+    secondary_identifier?: string | number | null,
+    tertiary_identifier?: string | number | null
+  } | null,
+  user?: {
+    account_owner?: boolean | null,
+    clio_connect?: boolean | null,
+    court_rules_default_attendee?: boolean | null,
+    created_at?: string | number | null,
+    default_calendar_id?: number | string | null,
+    email?: string | number | null,
+    enabled?: boolean | null,
+    etag?: string | number | null,
+    first_name?: string | number | null,
+    id?: number | string | null,
+    initials?: string | number | null,
+    last_name?: string | number | null,
+    name?: string | number | null,
+    phone_number?: string | number | null,
+    rate?: number | string | null,
+    roles?: (string | number)[] | null,
+    subscription_type?: string | null,
+    time_zone?: string | number | null,
+    updated_at?: string | number | null,
+    locale?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  paging?: {
+    previous?: string | number | null,
+    next?: string | number | null
+  } | null,
+  records?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

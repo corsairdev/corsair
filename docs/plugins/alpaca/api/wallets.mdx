@@ -1,0 +1,138 @@
+---
+title: "Alpaca API: Wallets"
+sidebarTitle: "Wallets"
+description: "Alpaca API reference for Wallets: 3 `alpaca.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Alpaca API reference](/plugins/alpaca/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## estimateTransferFee
+
+`wallets.estimateTransferFee`
+
+Returns the estimated on-chain network (gas) fee for a proposed crypto withdrawal at current chain conditions. Pass the `asset`, `from_address`, `to_address`, and `amount` you intend to send; the response reports the network fee that would be charged for the corresponding transaction.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.wallets.estimateTransferFee({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset` | `string` | No | The asset for the proposed transaction |
+| `from_address` | `string` | No | The originating address of the proposed transaction |
+| `to_address` | `string` | No | The destination address of the proposed transaction |
+| `amount` | `string` | No | The amount, denoted in the specified asset, of the proposed transaction |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fee` | `string \| null` | No | — |
+| `network_fee` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`wallets.list`
+
+Lists wallets for the account given in the path parameter. If an asset is specified and no wallet for the account and asset pair exists one will be created. If no asset is specified only existing wallets will be listed for the account. An account may have at most one wallet per asset.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.wallets.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset` | `string` | No | Filter by crypto asset symbol, e.g. BTC, ETH, USDT. If specified and no wallet exists, one will be created. |
+| `chain` | `SOL \| ETH \| BTC \| XRP \| ARB` | No | Chain identifier for multi-chain crypto assets. |
+| `network` | `ethereum \| solana` | No | Deprecation notice: Use `chain` instead. Since: 2026-11-02 Sunset: 2027-02-02 --- Deprecated. Use chain instead. Optional network identifier which is used to request wallets for a specific network when asset is a multi-chain crypto asset. When both 'chain' and 'network' are specified, 'chain' will take precedence and 'network' will be ignored. If 'chain' and 'network' are not specified, the default 'network' (ethereum) will be used. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string \| null` | No | — |
+| `chain` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | Timestamp (RFC3339) of account creation. |
+
+
+
+---
+
+## searchVasps
+
+`wallets.searchVasps`
+
+Search for Virtual Asset Service Providers, or crypto exchanges, on Notabene's network. This endpoint can be used to find the VASP DID for your beneficiary's exchange when submitting travel rule information for your whitelisted wallets. Use the `q` parameter to search for exchanges.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.wallets.searchVasps({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | General search query string. |
+| `emailDomain` | `string` | No | Filter by VASP email domain. |
+| `chainalysisName` | `string` | No | Filter by Chainalysis-specific VASP name. |
+| `fields` | `string` | No | Specify which fields to return (comma-separated). |
+| `page` | `number` | No | The zero-based page number to retrieve. |
+| `per_page` | `number` | No | Number of items per page. |
+| `order` | `string` | No | Field-based sort expression, such as name:ASC. Multiple expressions may be comma-separated. Defaults to name:ASC. |
+| `includeSubsidiaryVASPs` | `boolean` | No | Whether to include child/subsidiary entities. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `pages` | `number \| null` | No | — |
+| `total` | `number \| null` | No | Total count of matching records. |
+| `vasps` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="vasps full type">
+
+```text
+{
+  address?: string | null,
+  city?: string | null,
+  country?: string | null,
+  did?: string | null,
+  emailDomain?: string | null,
+  id?: string | null,
+  name?: string | null,
+  postalCode?: string | null,
+  state?: string | null,
+  website?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

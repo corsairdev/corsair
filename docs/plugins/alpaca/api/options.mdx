@@ -1,0 +1,465 @@
+---
+title: "Alpaca API: Options"
+sidebarTitle: "Options"
+description: "Alpaca API reference for Options: 8 `alpaca.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Alpaca API reference](/plugins/alpaca/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bars
+
+`options.bars`
+
+The historical option bars API provides aggregates for a list of option symbols between the specified dates. The returned results are sorted by symbol first, then by bar timestamp. This means that you are likely to see only one symbol in your first response if there are enough bars for that symbol to hit the limit you requested. In these situations, if you keep requesting again with the `next_page_token` from the previous response, you will eventually reach the other symbols if any bars were found for them.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.options.bars({ symbols: 'AAPL241220C00300000,AAPL240315C00225000', timeframe: '1Min' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `symbols` | `string` | Yes | A comma-separated list of contract symbols with a limit of 100. |
+| `timeframe` | `string` | Yes | The timeframe represented by each bar in aggregation. You can use any of the following values: `[1-59]Min` or `[1-59]T`, e.g. `5Min` or `5T` creates 5-minute aggregations; `[1-23]Hour` or `[1-23]H`, e.g. `12Hour` or `12H` creates 12-hour aggregations; `1Day` or `1D` creates 1-day aggregations; `1Week` or `1W` creates 1-week aggregations; `[1,2,3,4,6,12]Month` or `[1,2,3,4,6,12]M`, e.g. `3Month` or `3M` creates 3-month aggregations. |
+| `start` | `string` | No | The inclusive start of the interval. Format: RFC-3339 or YYYY-MM-DD. Default: the beginning of the current day, but at least 15 minutes ago if the user doesn't have real-time access for the feed. |
+| `end` | `string` | No | The inclusive end of the interval. Format: RFC-3339 or YYYY-MM-DD. Default: the current time if the user has a real-time access for the feed, otherwise 15 minutes before the current time. |
+| `limit` | `number` | No | The maximum number of data points to return in the response page. The API may return less, even if there are more available data points in the requested interval. Always check the `next_page_token` for more pages. The limit applies to the total number of data points, not per symbol! |
+| `page_token` | `string` | No | The pagination token from which to continue. The value to pass here is returned in specific requests when more data is available, usually because of a response result limit. |
+| `sort` | `(asc \| desc) & string` | No | Sort data in ascending or descending order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bars` | `object \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `next_page_token` | `string \| null \| null` | No | Pagination token for the next page. |
+
+<AccordionGroup>
+<Accordion title="bars full type">
+
+```text
+Record<string, {
+  c?: number | null,
+  h?: number | null,
+  l?: number | null,
+  n?: number | null,
+  o?: number | null,
+  t?: string | null,
+  v?: number | null,
+  vw?: number | null
+}[]> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## chain
+
+`options.chain`
+
+The option chain endpoint provides the latest trade, latest quote, and greeks for each contract symbol of the underlying symbol.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.options.chain({ underlying_symbol: 'AAPL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `underlying_symbol` | `string` | Yes | The financial instrument on which an option contract is based or derived. |
+| `feed` | `opra \| indicative` | No | — |
+| `limit` | `number` | No | Number of maximum snapshots to return in a response. The limit applies to the total number of data points, not the number per symbol! Use `next_page_token` to fetch the next set of responses. |
+| `updated_since` | `string` | No | Filter to snapshots that were updated since this timestamp, meaning that the timestamp of the trade or the quote is greater than or equal to this value. Format: RFC-3339 or YYYY-MM-DD. If missing, all values are returned. |
+| `page_token` | `string` | No | The pagination token from which to continue. The value to pass here is returned in specific requests when more data is available, usually because of a response result limit. |
+| `type` | `call \| put` | No | Filter contracts by the type (call or put). |
+| `strike_price_gte` | `number` | No | Filter contracts with strike price greater than or equal to the specified value. |
+| `strike_price_lte` | `number` | No | Filter contracts with strike price less than or equal to the specified value. |
+| `expiration_date` | `string` | No | Filter contracts by the exact expiration date (format: YYYY-MM-DD). |
+| `expiration_date_gte` | `string` | No | Filter contracts with expiration date greater than or equal to the specified date. |
+| `expiration_date_lte` | `string` | No | Filter contracts with expiration date less than or equal to the specified date. |
+| `root_symbol` | `string` | No | Filter contracts by the root symbol. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_page_token` | `string \| null \| null` | No | Pagination token for the next page. |
+| `snapshots` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="snapshots full type">
+
+```text
+Record<string, {
+  dailyBar?: {
+    c?: number | null,
+    h?: number | null,
+    l?: number | null,
+    n?: number | null,
+    o?: number | null,
+    t?: string | null,
+    v?: number | null,
+    vw?: number | null
+  } | null,
+  greeks?: {
+    delta?: number | null,
+    gamma?: number | null,
+    rho?: number | null,
+    theta?: number | null,
+    vega?: number | null
+  } | null,
+  impliedVolatility?: number | null,
+  latestQuote?: {
+    ap?: number | null,
+    as?: number | null,
+    ax?: string | null,
+    bp?: number | null,
+    bs?: number | null,
+    bx?: string | null,
+    c?: string | null,
+    t?: string | null
+  } | null,
+  latestTrade?: {
+    c?: string | null,
+    p?: number | null,
+    s?: number | null,
+    t?: string | null,
+    x?: string | null
+  } | null,
+  minuteBar?: {
+    c?: number | null,
+    h?: number | null,
+    l?: number | null,
+    n?: number | null,
+    o?: number | null,
+    t?: string | null,
+    v?: number | null,
+    vw?: number | null
+  } | null,
+  prevDailyBar?: {
+    c?: number | null,
+    h?: number | null,
+    l?: number | null,
+    n?: number | null,
+    o?: number | null,
+    t?: string | null,
+    v?: number | null,
+    vw?: number | null
+  } | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## conditions
+
+`options.conditions`
+
+Returns the mapping between the condition codes and names.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.options.conditions({ ticktype: 'trade' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticktype` | `trade \| quote` | Yes | The type of ticks. |
+
+
+
+**Output:** `Record<string, string>`
+
+
+---
+
+## exchanges
+
+`options.exchanges`
+
+Returns the mapping between the option exchange codes and the corresponding exchange names.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.options.exchanges({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `Record<string, string>`
+
+
+---
+
+## latestQuotes
+
+`options.latestQuotes`
+
+The latest multi-quotes endpoint provides the latest bid and ask prices for each given contract symbol.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.options.latestQuotes({ symbols: 'AAPL241220C00300000,AAPL240315C00225000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `symbols` | `string` | Yes | A comma-separated list of contract symbols with a limit of 100. |
+| `feed` | `opra \| indicative` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `quotes` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="quotes full type">
+
+```text
+Record<string, {
+  ap?: number | null,
+  as?: number | null,
+  ax?: string | null,
+  bp?: number | null,
+  bs?: number | null,
+  bx?: string | null,
+  c?: string | null,
+  t?: string | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## latestTrades
+
+`options.latestTrades`
+
+The latest multi-trades endpoint provides the latest historical trade data for multiple given contract symbols.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.options.latestTrades({ symbols: 'AAPL241220C00300000,AAPL240315C00225000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `symbols` | `string` | Yes | A comma-separated list of contract symbols with a limit of 100. |
+| `feed` | `opra \| indicative` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trades` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="trades full type">
+
+```text
+Record<string, {
+  c?: string | null,
+  p?: number | null,
+  s?: number | null,
+  t?: string | null,
+  x?: string | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## snapshots
+
+`options.snapshots`
+
+The snapshots endpoint provides the latest trade, latest quote and greeks for each given contract symbol.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.options.snapshots({ symbols: 'AAPL241220C00300000,AAPL240315C00225000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `symbols` | `string` | Yes | A comma-separated list of contract symbols with a limit of 100. |
+| `feed` | `opra \| indicative` | No | — |
+| `updated_since` | `string` | No | Filter to snapshots that were updated since this timestamp, meaning that the timestamp of the trade or the quote is greater than or equal to this value. Format: RFC-3339 or YYYY-MM-DD. If missing, all values are returned. |
+| `limit` | `number` | No | Number of maximum snapshots to return in a response. The limit applies to the total number of data points, not the number per symbol! Use `next_page_token` to fetch the next set of responses. |
+| `page_token` | `string` | No | The pagination token from which to continue. The value to pass here is returned in specific requests when more data is available, usually because of a response result limit. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_page_token` | `string \| null \| null` | No | Pagination token for the next page. |
+| `snapshots` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="snapshots full type">
+
+```text
+Record<string, {
+  dailyBar?: {
+    c?: number | null,
+    h?: number | null,
+    l?: number | null,
+    n?: number | null,
+    o?: number | null,
+    t?: string | null,
+    v?: number | null,
+    vw?: number | null
+  } | null,
+  greeks?: {
+    delta?: number | null,
+    gamma?: number | null,
+    rho?: number | null,
+    theta?: number | null,
+    vega?: number | null
+  } | null,
+  impliedVolatility?: number | null,
+  latestQuote?: {
+    ap?: number | null,
+    as?: number | null,
+    ax?: string | null,
+    bp?: number | null,
+    bs?: number | null,
+    bx?: string | null,
+    c?: string | null,
+    t?: string | null
+  } | null,
+  latestTrade?: {
+    c?: string | null,
+    p?: number | null,
+    s?: number | null,
+    t?: string | null,
+    x?: string | null
+  } | null,
+  minuteBar?: {
+    c?: number | null,
+    h?: number | null,
+    l?: number | null,
+    n?: number | null,
+    o?: number | null,
+    t?: string | null,
+    v?: number | null,
+    vw?: number | null
+  } | null,
+  prevDailyBar?: {
+    c?: number | null,
+    h?: number | null,
+    l?: number | null,
+    n?: number | null,
+    o?: number | null,
+    t?: string | null,
+    v?: number | null,
+    vw?: number | null
+  } | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## trades
+
+`options.trades`
+
+The historical option trades API provides trade data for a list of contract symbols between the specified dates. The returned results are sorted by symbol first then by trade timestamp. This means that you are likely to see only one symbol in your first response if there are enough trades for that symbol to hit the limit you requested. In these situations, if you keep requesting again with the `next_page_token` from the previous response, you will eventually reach the other symbols if any trades were found for them.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.options.trades({ symbols: 'AAPL241220C00300000,AAPL240315C00225000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `symbols` | `string` | Yes | A comma-separated list of contract symbols with a limit of 100. |
+| `start` | `string` | No | The inclusive start of the interval. Format: RFC-3339 or YYYY-MM-DD. Default: the beginning of the current day, but at least 15 minutes ago if the user doesn't have real-time access for the feed. |
+| `end` | `string` | No | The inclusive end of the interval. Format: RFC-3339 or YYYY-MM-DD. Default: the current time if the user has a real-time access for the feed, otherwise 15 minutes before the current time. |
+| `limit` | `number` | No | The maximum number of data points to return in the response page. The API may return less, even if there are more available data points in the requested interval. Always check the `next_page_token` for more pages. The limit applies to the total number of data points, not per symbol! |
+| `page_token` | `string` | No | The pagination token from which to continue. The value to pass here is returned in specific requests when more data is available, usually because of a response result limit. |
+| `sort` | `(asc \| desc) & string` | No | Sort data in ascending or descending order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currency` | `string \| null` | No | — |
+| `next_page_token` | `string \| null \| null` | No | Pagination token for the next page. |
+| `trades` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="trades full type">
+
+```text
+Record<string, {
+  c?: string | null,
+  p?: number | null,
+  s?: number | null,
+  t?: string | null,
+  x?: string | null
+}[]> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

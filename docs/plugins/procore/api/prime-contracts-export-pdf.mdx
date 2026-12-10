@@ -1,0 +1,86 @@
+---
+title: "Procore API: Prime Contracts Export Pdf"
+sidebarTitle: "Prime Contracts Export Pdf"
+description: "Procore API reference for Prime Contracts Export Pdf: 2 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createFor
+
+`primeContractsExportPdf.createFor`
+
+Create PDF export for a Prime Contract. Creates a PDF export for a given Prime Contract. Procore marks this endpoint beta.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.primeContractsExportPdf.createFor({
+	company_id: '8',
+	project_id: '6778',
+	prime_contract_id: '391515',
+	wbs_pdf_groups: ['123', '456,0'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `prime_contract_id` | `string` | Yes | Unique identifier for the Prime Contract. |
+| `wbs_pdf_groups` | `string[]` | No | Optional list of Work Breakdown Structure (WBS) segment grouping descriptors used to group line items in the rendered PDF. Each element is either `<segment_id>` (group by segment) or `<segment_id>,<tier>` (group by segment and a 0-indexed tier). Omit to render with the default grouping. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## download
+
+`primeContractsExportPdf.download`
+
+Check PDF generation status. Check the status of a PDF document generation for a prime contract. Procore answers with a redirect to the file; the plugin follows it and returns the file. While the export is still being generated Procore answers 202 with no file, and the call fails with "answered without a file": call again shortly. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.primeContractsExportPdf.download({ company_id: '8', project_id: '6778', prime_contract_id: '391515' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `prime_contract_id` | `string` | Yes | Unique identifier for the Prime Contract. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+

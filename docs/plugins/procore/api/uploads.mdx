@@ -1,0 +1,1071 @@
+---
+title: "Procore API: Uploads"
+sidebarTitle: "Uploads"
+description: "Procore API reference for Uploads: 15 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## completeForCompany
+
+`uploads.completeForCompany`
+
+Complete Company Upload. Completes or updates progress for a company-level unified upload. Send part_etags: one ETag per segment (from each PUT response), same order as POST segments. Single-part: one ETag. Segmented: one per segment; null for not-yet-uploaded segments (partial progress). All non-null completes the upload; response includes upload_id and status: 'scanning' when a malware scan is pending, otherwise 'available'. Partial progress returns 'receiving'. Procore marks this endpoint beta.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.uploads.completeForCompany({
+	company_id: '8',
+	upload_id: '638605',
+	part_etags: ['Upload part etag'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `upload_id` | `string` | Yes | Unique identifier for the upload. |
+| `locale` | `string` | No | Optional BCP 47 language tag, for example fr-FR. When present and supported, user-facing upload error messages are translated and Content-Language names the language actually used. Technical messages stay English. Supported tags: de-DE, en-AU, en-CA, en-GB, en, es-ES, es, fr-CA, fr-FR, is-IS, it-IT, ja-JP, nb-NO, pl-PL, pt-BR, pt-PT, th-TH, zh-SG, zh-TW. Procore custom locales map as follows: en-international, en-ae, and en-sg to en-GB; en-owner and en-US-x-owner to en; es-419 to es. An unsupported or malformed value falls back to English with Content-Language en and never causes a 4xx. Accept-Language is ignored. A missing locale header keeps today's English messages. |
+| `part_etags` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  upload_id?: string | number | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## completeUnified
+
+`uploads.completeUnified`
+
+Complete Unified Upload. Completes or updates progress for a unified upload. Send part_etags: one ETag per segment (from each PUT response), same order as POST segments. Single-part: one ETag. Segmented: one per segment; null for not-yet-uploaded segments (partial progress). All non-null completes the upload; response includes upload_id and status: 'scanning' when a malware scan is pending, otherwise 'available'. Partial progress returns 'receiving'. Procore marks this endpoint beta.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.uploads.completeUnified({
+	company_id: '8',
+	project_id: '6778',
+	upload_id: '638605',
+	part_etags: ['Upload part etag'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `upload_id` | `string` | Yes | Unique identifier for the upload. |
+| `locale` | `string` | No | Optional BCP 47 language tag, for example fr-FR. When present and supported, user-facing upload error messages are translated and Content-Language names the language actually used. Technical messages stay English. Supported tags: de-DE, en-AU, en-CA, en-GB, en, es-ES, es, fr-CA, fr-FR, is-IS, it-IT, ja-JP, nb-NO, pl-PL, pt-BR, pt-PT, th-TH, zh-SG, zh-TW. Procore custom locales map as follows: en-international, en-ae, and en-sg to en-GB; en-owner and en-US-x-owner to en; es-419 to es. An unsupported or malformed value falls back to English with Content-Language en and never causes a 4xx. Accept-Language is ignored. A missing locale header keeps today's English messages. |
+| `part_etags` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  upload_id?: string | number | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createForProject
+
+`uploads.createForProject`
+
+Create Project Upload. Creating an Upload is the first step in associating a file to a resource in Procore. Creating an Upload can be seen as fetching instruction on how to post your file directly to Procore's storage service. The instructions contain three properties: a UUID to reference the Upload, a URL which has to be used to post the file, and fields which need to be posted together with the file. To upload the file you must POST to the URL in the _url_ property with a multipart/form-data body (see RFC 2388). Make sure to include all the names and values from _fields_ without altering them. Needs approval: it returns a presigned storage upload URL and its signed fields or headers (anyone holding them can upload to this slot until they expire); the plugin doesn't send the file bytes itself.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.uploads.createForProject({ project_id: 6778, response_filename: 'Contract.pdf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `response_filename` | `string` | Yes | Filename the storage service uses when the file is downloaded. Without it, the file saves to the end user's device with no readable name or extension. |
+| `response_content_type` | `string` | No | Content-Type the storage service uses when the file is downloaded. |
+| `attachment_content_disposition` | `boolean` | No | When true, sets Content-Disposition so the file downloads as an attachment rather than rendering inline. |
+| `size` | `number` | No | File size in bytes |
+| `segments` | `object[]` | No | Parts of a multipart upload, each with a size and a SHA-256 checksum. |
+
+<AccordionGroup>
+<Accordion title="segments full type">
+
+```text
+{
+  size: number,
+  sha256: string,
+  md5?: string,
+  etag?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  uuid?: string | number | null,
+  url?: string | number | null,
+  fields?: {
+    key?: string | number | null,
+    Content-Type?: string | number | null,
+    Content-Disposition?: string | number | null,
+    policy?: string | number | null,
+    x-amz-credential?: string | number | null,
+    x-amz-algorithm?: string | number | null,
+    x-amz-date?: string | number | null,
+    x-amz-signature?: string | number | null
+  } | null
+} | {
+  uuid?: string | number | null,
+  status?: string | null,
+  segments?: {
+    etag?: string | number | null,
+    md5?: string | number | null,
+    sha256?: string | number | null,
+    size?: string | number | number | string | null,
+    url?: string | number | null,
+    headers?: {
+      x-amz-content-sha256?: string | number | null,
+      content-length?: string | number | null,
+      content-md5?: string | number | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createUnified
+
+`uploads.createUnified`
+
+Create Unified Upload. Creates a project-level file upload for the given company and project. Supports both standard (single-part) and segmented (multi-part) uploads with a unified request and response. Returns a segments array containing signed upload URL(s)—one segment for standard uploads, multiple for segmented—each with url, url_expires_at, and headers. The client uploads the file (or parts) to the returned URL(s), then completes via PATCH. Polling the upload status until it is available is mandatory before the file can be downloaded. Procore marks this endpoint beta. Needs approval: it returns a presigned storage upload URL and its signed fields or headers (anyone holding them can upload to this slot until they expire); the plugin doesn't send the file bytes itself.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.uploads.createUnified({
+	company_id: '8',
+	project_id: '6778',
+	content_type: 'Upload content type',
+	file_name: 'Upload file name',
+	file_size: 1,
+	segments: [{ sha256: 'a3f1c2e4a3f1c2e4a3f1c2e4a3f1c2e4a3f1c2e4a3f1c2e4a3f1c2e4a3f1c2e4' }],
+	uploader_tool_name: 'certifications',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `locale` | `string` | No | Optional BCP 47 language tag, for example fr-FR. When present and supported, user-facing upload error messages are translated and Content-Language names the language actually used. Technical messages stay English. Supported tags: de-DE, en-AU, en-CA, en-GB, en, es-ES, es, fr-CA, fr-FR, is-IS, it-IT, ja-JP, nb-NO, pl-PL, pt-BR, pt-PT, th-TH, zh-SG, zh-TW. Procore custom locales map as follows: en-international, en-ae, and en-sg to en-GB; en-owner and en-US-x-owner to en; es-419 to es. An unsupported or malformed value falls back to English with Content-Language en and never causes a 4xx. Accept-Language is ignored. A missing locale header keeps today's English messages. |
+| `file_name` | `string` | Yes | — |
+| `file_size` | `number` | Yes | File size in bytes. Minimum: 1 byte. Maximum: 1 TB. |
+| `content_type` | `string` | Yes | — |
+| `sha256` | `string` | No | — |
+| `md5` | `string` | No | — |
+| `url_expires_in` | `number` | No | — |
+| `segments` | `object[]` | Yes | Upload file segments. Files up to 104857600 bytes (100 MB) require a single segment, while larger files may be split into multiple segments. A maximum of 10000 segments is permitted per file. |
+| `uploader_tool_name` | `certifications \| daily_hazard_analyses \| document_management \| estimating \| lessons_learned \| observations \| orientations \| scheduling \| tool_studio \| toolbox_talks` | Yes | Destination Procore tool for this file. Must match an allowed value. Not the originating client or service. |
+| `analytics` | `object` | No | Analytics metadata for uploads. Strongly recommended for API governance and analytics. Client SDKs can populate these fields automatically. |
+| `custom_metadata` | `Record<string, string>` | No | — |
+
+<AccordionGroup>
+<Accordion title="segments full type">
+
+```text
+{
+  size?: number,
+  sha256: string,
+  md5?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="analytics full type">
+
+```text
+{
+  application?: {
+    procore_os_name?: string,
+    procore_app_version?: string,
+    client_sdk_name?: string,
+    client_sdk_version?: string
+  },
+  network?: {
+    network_type?: string,
+    network_info?: Record<string, any>
+  },
+  device?: {
+    device_type?: string,
+    device_model?: string,
+    device_manufacturer?: string,
+    screen_resolution?: string,
+    browser_name?: string,
+    browser_version?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  upload_id?: string | number | null,
+  file_name?: string | number | null,
+  file_size?: number | string | null,
+  content_type?: string | number | null,
+  uploader_tool_name?: string | number | null,
+  upload_expires_at?: number | string | null,
+  segments?: {
+    url?: string | number | null,
+    url_expires_at?: number | string | null,
+    headers?: Record<string, string | number> | null
+  }[] | null,
+  status?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createUnifiedForCompany
+
+`uploads.createUnifiedForCompany`
+
+Create Unified Company Upload. Creates a company-level file upload (no project scope) for the given company. Supports both standard (single-part) and segmented (multi-part) uploads with the same request and response shape as project-level create. Returns signed upload URL(s) in the segments array; the client completes the flow with PATCH when applicable. Procore marks this endpoint beta. Needs approval: it returns a presigned storage upload URL and its signed fields or headers (anyone holding them can upload to this slot until they expire); the plugin doesn't send the file bytes itself.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.uploads.createUnifiedForCompany({
+	company_id: '8',
+	content_type: 'Upload content type',
+	file_name: 'Upload file name',
+	file_size: 1,
+	segments: [{ sha256: 'a3f1c2e4a3f1c2e4a3f1c2e4a3f1c2e4a3f1c2e4a3f1c2e4a3f1c2e4a3f1c2e4' }],
+	uploader_tool_name: 'certifications',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `locale` | `string` | No | Optional BCP 47 language tag, for example fr-FR. When present and supported, user-facing upload error messages are translated and Content-Language names the language actually used. Technical messages stay English. Supported tags: de-DE, en-AU, en-CA, en-GB, en, es-ES, es, fr-CA, fr-FR, is-IS, it-IT, ja-JP, nb-NO, pl-PL, pt-BR, pt-PT, th-TH, zh-SG, zh-TW. Procore custom locales map as follows: en-international, en-ae, and en-sg to en-GB; en-owner and en-US-x-owner to en; es-419 to es. An unsupported or malformed value falls back to English with Content-Language en and never causes a 4xx. Accept-Language is ignored. A missing locale header keeps today's English messages. |
+| `file_name` | `string` | Yes | — |
+| `file_size` | `number` | Yes | File size in bytes. Minimum: 1 byte. Maximum: 1 TB. |
+| `content_type` | `string` | Yes | — |
+| `sha256` | `string` | No | — |
+| `md5` | `string` | No | — |
+| `url_expires_in` | `number` | No | — |
+| `segments` | `object[]` | Yes | Upload file segments. Files up to 104857600 bytes (100 MB) require a single segment, while larger files may be split into multiple segments. A maximum of 10000 segments is permitted per file. |
+| `uploader_tool_name` | `certifications \| daily_hazard_analyses \| document_management \| estimating \| lessons_learned \| observations \| orientations \| scheduling \| tool_studio \| toolbox_talks` | Yes | Destination Procore tool for this file. Must match an allowed value. Not the originating client or service. |
+| `analytics` | `object` | No | Analytics metadata for uploads. Strongly recommended for API governance and analytics. Client SDKs can populate these fields automatically. |
+| `custom_metadata` | `Record<string, string>` | No | — |
+
+<AccordionGroup>
+<Accordion title="segments full type">
+
+```text
+{
+  size?: number,
+  sha256: string,
+  md5?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="analytics full type">
+
+```text
+{
+  application?: {
+    procore_os_name?: string,
+    procore_app_version?: string,
+    client_sdk_name?: string,
+    client_sdk_version?: string
+  },
+  network?: {
+    network_type?: string,
+    network_info?: Record<string, any>
+  },
+  device?: {
+    device_type?: string,
+    device_model?: string,
+    device_manufacturer?: string,
+    screen_resolution?: string,
+    browser_name?: string,
+    browser_version?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  upload_id?: string | number | null,
+  file_name?: string | number | null,
+  file_size?: number | string | null,
+  content_type?: string | number | null,
+  uploader_tool_name?: string | number | null,
+  upload_expires_at?: number | string | null,
+  segments?: {
+    url?: string | number | null,
+    url_expires_at?: number | string | null,
+    headers?: Record<string, string | number> | null
+  }[] | null,
+  status?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCompanyPartUrl
+
+`uploads.getCompanyPartUrl`
+
+Get Company Part Upload URL. Gets the upload URL for a specific part by upload ID and part number with signature verification (company-level). This endpoint validates HMAC signatures for URI integrity. Procore marks this endpoint beta. Needs approval: it returns a presigned storage upload URL and its signed fields or headers (anyone holding them can upload to this slot until they expire); the plugin doesn't send the file bytes itself.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.uploads.getCompanyPartUrl({
+	company_id: '8',
+	upload_id: '638605',
+	part_number: 10000,
+	user_id: '5447',
+	sig: '330845',
+	expires_at: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `upload_id` | `string` | Yes | Unique identifier for the upload (file ID). |
+| `part_number` | `number` | Yes | Part number for the upload segment. |
+| `user_id` | `string` | Yes | Unique identifier for the user. |
+| `sig` | `string` | Yes | HMAC-SHA256 signature for URI integrity verification. |
+| `expires_at` | `number` | Yes | Expiration timestamp (Unix timestamp in seconds). The request will be rejected if this timestamp has expired. |
+| `locale` | `string` | No | Optional BCP 47 language tag, for example fr-FR. When present and supported, user-facing upload error messages are translated and Content-Language names the language actually used. Technical messages stay English. Supported tags: de-DE, en-AU, en-CA, en-GB, en, es-ES, es, fr-CA, fr-FR, is-IS, it-IT, ja-JP, nb-NO, pl-PL, pt-BR, pt-PT, th-TH, zh-SG, zh-TW. Procore custom locales map as follows: en-international, en-ae, and en-sg to en-GB; en-owner and en-US-x-owner to en; es-419 to es. An unsupported or malformed value falls back to English with Content-Language en and never causes a 4xx. Accept-Language is ignored. A missing locale header keeps today's English messages. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  upload_id?: string | number | null,
+  part_number?: string | number | null,
+  upload_url?: string | number | null,
+  headers?: Record<string, string | number> | null
+} | {
+  upload_id?: string | number | null,
+  part_number?: string | number | null,
+  upload_url?: string | number | null,
+  headers?: Record<string, string | number> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCompanyStatus
+
+`uploads.getCompanyStatus`
+
+Get Company Upload Status. Retrieves status and metadata for a company-level unified upload by upload ID. Response includes upload_id, file_name, sanitized_file_name, content_type, file_size, status, and custom_metadata. Polling until status is available is mandatory before the file can be downloaded. Use this endpoint to poll upload progress (e.g. receiving → scanning → available) or inspect upload details after creation. When malware scanning is not enabled, status transitions directly from receiving → available. Procore marks this endpoint beta. Needs approval: it returns a presigned storage upload URL and its signed fields or headers (anyone holding them can upload to this slot until they expire); the plugin doesn't send the file bytes itself.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.uploads.getCompanyStatus({ company_id: '8', upload_id: '638605' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `upload_id` | `string` | Yes | Unique identifier for the upload. |
+| `url_expires_in` | `number` | No | Presigned URL TTL in seconds (for URL refresh). Minimum: 60, Maximum: 3600, Default: 3600 |
+| `locale` | `string` | No | Optional BCP 47 language tag, for example fr-FR. When present and supported, user-facing upload error messages are translated and Content-Language names the language actually used. Technical messages stay English. Supported tags: de-DE, en-AU, en-CA, en-GB, en, es-ES, es, fr-CA, fr-FR, is-IS, it-IT, ja-JP, nb-NO, pl-PL, pt-BR, pt-PT, th-TH, zh-SG, zh-TW. Procore custom locales map as follows: en-international, en-ae, and en-sg to en-GB; en-owner and en-US-x-owner to en; es-419 to es. An unsupported or malformed value falls back to English with Content-Language en and never causes a 4xx. Accept-Language is ignored. A missing locale header keeps today's English messages. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  upload_id?: string | number | null,
+  file_name?: string | number | null,
+  sanitized_file_name?: string | number | null,
+  content_type?: string | number | null,
+  uploader_tool_name?: string | number | null,
+  file_size?: number | string | null,
+  status?: string | null,
+  error?: {
+    type?: string | null,
+    message?: string | number | null,
+    retryable?: boolean | null
+  } | null,
+  custom_metadata?: Record<string, any> | null,
+  segments?: {
+    url?: string | number | null,
+    url_expires_at?: number | string | null,
+    headers?: Record<string, string | number> | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getForCompany
+
+`uploads.getForCompany`
+
+Show Company Upload. Returns storage instructions or segmented-upload status for an existing upload. Needs approval: it returns a presigned storage upload URL and its signed fields or headers (anyone holding them can upload to this slot until they expire); the plugin doesn't send the file bytes itself.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.uploads.getForCompany({ company_id: 8, uuid: '00000000-0000-0000-4000-00007cd096ff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `uuid` | `string` | Yes | Unique identifier for the upload. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  uuid?: string | number | null,
+  url?: string | number | null,
+  fields?: {
+    key?: string | number | null,
+    Content-Type?: string | number | null,
+    Content-Disposition?: string | number | null,
+    policy?: string | number | null,
+    x-amz-credential?: string | number | null,
+    x-amz-algorithm?: string | number | null,
+    x-amz-date?: string | number | null,
+    x-amz-signature?: string | number | null
+  } | null
+} | {
+  uuid?: string | number | null,
+  status?: string | null,
+  segments?: {
+    etag?: string | number | null,
+    md5?: string | number | null,
+    sha256?: string | number | null,
+    size?: string | number | number | string | null,
+    url?: string | number | null,
+    headers?: {
+      x-amz-content-sha256?: string | number | null,
+      content-length?: string | number | null,
+      content-md5?: string | number | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getForProject
+
+`uploads.getForProject`
+
+Show Project Upload. Returns storage instructions or segmented-upload status for an existing upload. Needs approval: it returns a presigned storage upload URL and its signed fields or headers (anyone holding them can upload to this slot until they expire); the plugin doesn't send the file bytes itself.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.uploads.getForProject({ project_id: 6778, uuid: '00000000-0000-0000-4000-00007cd096ff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `uuid` | `string` | Yes | Unique identifier for the upload. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  uuid?: string | number | null,
+  url?: string | number | null,
+  fields?: {
+    key?: string | number | null,
+    Content-Type?: string | number | null,
+    Content-Disposition?: string | number | null,
+    policy?: string | number | null,
+    x-amz-credential?: string | number | null,
+    x-amz-algorithm?: string | number | null,
+    x-amz-date?: string | number | null,
+    x-amz-signature?: string | number | null
+  } | null
+} | {
+  uuid?: string | number | null,
+  status?: string | null,
+  segments?: {
+    etag?: string | number | null,
+    md5?: string | number | null,
+    sha256?: string | number | null,
+    size?: string | number | number | string | null,
+    url?: string | number | null,
+    headers?: {
+      x-amz-content-sha256?: string | number | null,
+      content-length?: string | number | null,
+      content-md5?: string | number | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getUnifiedCompanyUrl
+
+`uploads.getUnifiedCompanyUrl`
+
+Get Unified Company Upload URL. Gets the upload URL for a company-level file by ID with signature verification. This endpoint validates HMAC signatures for URI integrity. Used by the content streaming proxy to resolve the S3 presigned URL before upload. Procore marks this endpoint beta. Needs approval: it returns a presigned storage upload URL and its signed fields or headers (anyone holding them can upload to this slot until they expire); the plugin doesn't send the file bytes itself.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.uploads.getUnifiedCompanyUrl({
+	company_id: '8',
+	upload_id: '638605',
+	user_id: '5447',
+	sig: '330845',
+	expires_at: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `upload_id` | `string` | Yes | Unique identifier for the upload (file ID). |
+| `user_id` | `string` | Yes | Unique identifier for the user. |
+| `sig` | `string` | Yes | HMAC-SHA256 signature for URI integrity verification. |
+| `expires_at` | `number` | Yes | Expiration timestamp (Unix timestamp in seconds). The request will be rejected if this timestamp has expired. |
+| `locale` | `string` | No | Optional BCP 47 language tag, for example fr-FR. When present and supported, user-facing upload error messages are translated and Content-Language names the language actually used. Technical messages stay English. Supported tags: de-DE, en-AU, en-CA, en-GB, en, es-ES, es, fr-CA, fr-FR, is-IS, it-IT, ja-JP, nb-NO, pl-PL, pt-BR, pt-PT, th-TH, zh-SG, zh-TW. Procore custom locales map as follows: en-international, en-ae, and en-sg to en-GB; en-owner and en-US-x-owner to en; es-419 to es. An unsupported or malformed value falls back to English with Content-Language en and never causes a 4xx. Accept-Language is ignored. A missing locale header keeps today's English messages. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  upload_id?: string | number | null,
+  upload_url?: string | number | null,
+  headers?: Record<string, string | number> | null
+} | {
+  upload_id?: string | number | null,
+  upload_url?: string | number | null,
+  headers?: Record<string, string | number> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUnifiedPartUrl
+
+`uploads.getUnifiedPartUrl`
+
+Get Unified Part Upload URL. Gets the upload URL for a specific part by upload ID and part number with signature verification. This endpoint validates HMAC signatures for URI integrity. Procore marks this endpoint beta. Needs approval: it returns a presigned storage upload URL and its signed fields or headers (anyone holding them can upload to this slot until they expire); the plugin doesn't send the file bytes itself.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.uploads.getUnifiedPartUrl({
+	company_id: '8',
+	project_id: '6778',
+	upload_id: '638605',
+	part_number: 10000,
+	user_id: '5447',
+	sig: '330845',
+	expires_at: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `upload_id` | `string` | Yes | Unique identifier for the upload (file ID). |
+| `part_number` | `number` | Yes | Part number for the upload segment. |
+| `user_id` | `string` | Yes | Unique identifier for the user. |
+| `sig` | `string` | Yes | HMAC-SHA256 signature for URI integrity verification. |
+| `expires_at` | `number` | Yes | Expiration timestamp (Unix timestamp in seconds). The request will be rejected if this timestamp has expired. |
+| `locale` | `string` | No | Optional BCP 47 language tag, for example fr-FR. When present and supported, user-facing upload error messages are translated and Content-Language names the language actually used. Technical messages stay English. Supported tags: de-DE, en-AU, en-CA, en-GB, en, es-ES, es, fr-CA, fr-FR, is-IS, it-IT, ja-JP, nb-NO, pl-PL, pt-BR, pt-PT, th-TH, zh-SG, zh-TW. Procore custom locales map as follows: en-international, en-ae, and en-sg to en-GB; en-owner and en-US-x-owner to en; es-419 to es. An unsupported or malformed value falls back to English with Content-Language en and never causes a 4xx. Accept-Language is ignored. A missing locale header keeps today's English messages. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  upload_id?: string | number | null,
+  part_number?: string | number | null,
+  upload_url?: string | number | null,
+  headers?: Record<string, string | number> | null
+} | {
+  upload_id?: string | number | null,
+  part_number?: string | number | null,
+  upload_url?: string | number | null,
+  headers?: Record<string, string | number> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUnifiedStatus
+
+`uploads.getUnifiedStatus`
+
+Get Unified Upload Status. Retrieves status and metadata for a unified upload by upload ID. Response includes upload_id, file_name, sanitized_file_name, content_type, file_size, status, and custom_metadata. Polling until status is available is mandatory before the file can be downloaded. Use this endpoint to poll upload progress (e.g. receiving → scanning → available) or inspect upload details after creation. When malware scanning is not enabled, status transitions directly from receiving → available. Procore marks this endpoint beta. Needs approval: it returns a presigned storage upload URL and its signed fields or headers (anyone holding them can upload to this slot until they expire); the plugin doesn't send the file bytes itself.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.uploads.getUnifiedStatus({ company_id: '8', project_id: '6778', upload_id: '638605' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `upload_id` | `string` | Yes | Unique identifier for the upload. |
+| `url_expires_in` | `number` | No | Presigned URL TTL in seconds (for URL refresh). Minimum: 60, Maximum: 3600, Default: 3600 |
+| `locale` | `string` | No | Optional BCP 47 language tag, for example fr-FR. When present and supported, user-facing upload error messages are translated and Content-Language names the language actually used. Technical messages stay English. Supported tags: de-DE, en-AU, en-CA, en-GB, en, es-ES, es, fr-CA, fr-FR, is-IS, it-IT, ja-JP, nb-NO, pl-PL, pt-BR, pt-PT, th-TH, zh-SG, zh-TW. Procore custom locales map as follows: en-international, en-ae, and en-sg to en-GB; en-owner and en-US-x-owner to en; es-419 to es. An unsupported or malformed value falls back to English with Content-Language en and never causes a 4xx. Accept-Language is ignored. A missing locale header keeps today's English messages. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  upload_id?: string | number | null,
+  file_name?: string | number | null,
+  sanitized_file_name?: string | number | null,
+  content_type?: string | number | null,
+  uploader_tool_name?: string | number | null,
+  file_size?: number | string | null,
+  status?: string | null,
+  error?: {
+    type?: string | null,
+    message?: string | number | null,
+    retryable?: boolean | null
+  } | null,
+  custom_metadata?: Record<string, any> | null,
+  segments?: {
+    url?: string | number | null,
+    url_expires_at?: number | string | null,
+    headers?: Record<string, string | number> | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUnifiedUrl
+
+`uploads.getUnifiedUrl`
+
+Get Unified Upload URL. Gets the upload URL for a file by ID with signature verification. This endpoint validates HMAC signatures for URI integrity. Procore marks this endpoint beta. Needs approval: it returns a presigned storage upload URL and its signed fields or headers (anyone holding them can upload to this slot until they expire); the plugin doesn't send the file bytes itself.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.uploads.getUnifiedUrl({
+	company_id: '8',
+	project_id: '6778',
+	upload_id: '638605',
+	user_id: '5447',
+	sig: '330845',
+	expires_at: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `upload_id` | `string` | Yes | Unique identifier for the upload (file ID). |
+| `user_id` | `string` | Yes | Unique identifier for the user. |
+| `sig` | `string` | Yes | HMAC-SHA256 signature for URI integrity verification. |
+| `expires_at` | `number` | Yes | Expiration timestamp (Unix timestamp in seconds). The request will be rejected if this timestamp has expired. |
+| `locale` | `string` | No | Optional BCP 47 language tag, for example fr-FR. When present and supported, user-facing upload error messages are translated and Content-Language names the language actually used. Technical messages stay English. Supported tags: de-DE, en-AU, en-CA, en-GB, en, es-ES, es, fr-CA, fr-FR, is-IS, it-IT, ja-JP, nb-NO, pl-PL, pt-BR, pt-PT, th-TH, zh-SG, zh-TW. Procore custom locales map as follows: en-international, en-ae, and en-sg to en-GB; en-owner and en-US-x-owner to en; es-419 to es. An unsupported or malformed value falls back to English with Content-Language en and never causes a 4xx. Accept-Language is ignored. A missing locale header keeps today's English messages. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  upload_id?: string | number | null,
+  upload_url?: string | number | null,
+  headers?: Record<string, string | number> | null
+} | {
+  upload_id?: string | number | null,
+  upload_url?: string | number | null,
+  headers?: Record<string, string | number> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateForCompany
+
+`uploads.updateForCompany`
+
+Update Company Upload. Records each segment etag after the part is stored. For a segmented upload, once every segment has an etag the multipart upload is completed and the status becomes `complete`. Needs approval: it returns a presigned storage upload URL and its signed fields or headers (anyone holding them can upload to this slot until they expire); the plugin doesn't send the file bytes itself.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.uploads.updateForCompany({
+	company_id: 8,
+	uuid: '00000000-0000-0000-4000-00007cd096ff',
+	segments: [{ size: 5242880, sha256: '70c50ce1892d79bc900a0e753b12126273ea8e80051386531b3c10dc68d33926' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `uuid` | `string` | Yes | Unique identifier for the upload. |
+| `segments` | `object[]` | No | Parts of a multipart upload, each with a size and a SHA-256 checksum. |
+
+<AccordionGroup>
+<Accordion title="segments full type">
+
+```text
+{
+  size: number,
+  sha256: string,
+  md5?: string,
+  etag?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  uuid?: string | number | null,
+  url?: string | number | null,
+  fields?: {
+    key?: string | number | null,
+    Content-Type?: string | number | null,
+    Content-Disposition?: string | number | null,
+    policy?: string | number | null,
+    x-amz-credential?: string | number | null,
+    x-amz-algorithm?: string | number | null,
+    x-amz-date?: string | number | null,
+    x-amz-signature?: string | number | null
+  } | null
+} | {
+  uuid?: string | number | null,
+  status?: string | null,
+  segments?: {
+    etag?: string | number | null,
+    md5?: string | number | null,
+    sha256?: string | number | null,
+    size?: string | number | number | string | null,
+    url?: string | number | null,
+    headers?: {
+      x-amz-content-sha256?: string | number | null,
+      content-length?: string | number | null,
+      content-md5?: string | number | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateForProject
+
+`uploads.updateForProject`
+
+Update Project Upload. Records each segment etag after the part is stored. For a segmented upload, once every segment has an etag the multipart upload is completed and the status becomes `complete`. Needs approval: it returns a presigned storage upload URL and its signed fields or headers (anyone holding them can upload to this slot until they expire); the plugin doesn't send the file bytes itself.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.uploads.updateForProject({
+	project_id: 6778,
+	uuid: '00000000-0000-0000-4000-00007cd096ff',
+	segments: [{ size: 5242880, sha256: '70c50ce1892d79bc900a0e753b12126273ea8e80051386531b3c10dc68d33926' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `uuid` | `string` | Yes | Unique identifier for the upload. |
+| `segments` | `object[]` | No | Parts of a multipart upload, each with a size and a SHA-256 checksum. |
+
+<AccordionGroup>
+<Accordion title="segments full type">
+
+```text
+{
+  size: number,
+  sha256: string,
+  md5?: string,
+  etag?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  uuid?: string | number | null,
+  url?: string | number | null,
+  fields?: {
+    key?: string | number | null,
+    Content-Type?: string | number | null,
+    Content-Disposition?: string | number | null,
+    policy?: string | number | null,
+    x-amz-credential?: string | number | null,
+    x-amz-algorithm?: string | number | null,
+    x-amz-date?: string | number | null,
+    x-amz-signature?: string | number | null
+  } | null
+} | {
+  uuid?: string | number | null,
+  status?: string | null,
+  segments?: {
+    etag?: string | number | null,
+    md5?: string | number | null,
+    sha256?: string | number | null,
+    size?: string | number | number | string | null,
+    url?: string | number | null,
+    headers?: {
+      x-amz-content-sha256?: string | number | null,
+      content-length?: string | number | null,
+      content-md5?: string | number | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
