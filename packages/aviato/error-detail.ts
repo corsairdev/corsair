@@ -45,9 +45,12 @@ export function redactProviderText(
 	}
 	for (const [name, value] of Object.entries(sent)) visit(value, name);
 	const literals = [...values].sort((a, b) => b.length - a.length);
-	const pattern = literals.length
+	// Avoid compiling an upload-sized CSV or base64 value as a regular expression.
+	const large = literals.filter((value) => value.length > 512);
+	const small = literals.filter((value) => value.length <= 512);
+	const pattern = small.length
 		? new RegExp(
-				literals
+				small
 					.map((value) => {
 						const literal = value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 						return `(?<![\\p{L}\\p{N}])${literal}(?![\\p{L}\\p{N}])`;
@@ -61,6 +64,7 @@ export function redactProviderText(
 		if (key)
 			for (const encoding of encodings(key))
 				text = text.replaceAll(encoding, '[REDACTED]');
+		for (const value of large) text = text.replaceAll(value, '[REDACTED]');
 		if (pattern) text = text.replace(pattern, '[REDACTED]');
 		return text
 			.replace(/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/g, (email) =>

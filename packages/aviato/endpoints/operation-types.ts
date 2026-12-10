@@ -1,3 +1,5 @@
+import type { FileOutput } from 'corsair/http';
+
 // Generated from Aviato's OpenAPI spec (https://docs.data.aviato.co/openapi.json,
 // fetched 2026-12-09); aviato-manifest.json is the same contract as JSON.
 // Inputs are the published parameters and request bodies in one object. Outputs
@@ -29,7 +31,7 @@ export const AVIATO_OPERATION_IDS = [
 	'companies.listInvestments',
 	'companies.listOutboundInvestments',
 	'companies.search',
-	'exports.getChunkLink',
+	'exports.downloadChunk',
 	'exports.getLinks',
 	'exports.list',
 	'exports.listChunks',
@@ -2145,7 +2147,7 @@ export type AviatoOperationInputs = {
 			filters: Array<AviatoCorsairAviatoFilterInput>;
 		};
 	};
-	'exports.getChunkLink': {
+	'exports.downloadChunk': {
 		/** The ID of the export you would like to get chunks for */
 		exportID: string;
 		team?: AviatoDataengineTeamIDInput;
@@ -2510,7 +2512,7 @@ export type AviatoOperationOutputs = {
 	'companies.listInvestments': AviatoCompanyCompanyInvestmentsPagination;
 	'companies.listOutboundInvestments': AviatoCompanyCompanyOutboundInvestmentsPagination;
 	'companies.search': AviatoCompanyCompanyDSLResponse;
-	'exports.getChunkLink': string;
+	'exports.downloadChunk': FileOutput;
 	'exports.getLinks': Array<string>;
 	'exports.list': Array<AviatoDataexportDataExportWithoutS3Keys>;
 	'exports.listChunks': Array<string>;

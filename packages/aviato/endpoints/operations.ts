@@ -35,7 +35,7 @@ const nonLookupIds = new Set<string>([
 	'billing.getBalance',
 	'exports.list',
 	'exports.listChunks',
-	'exports.getChunkLink',
+	'exports.downloadChunk',
 	'exports.getLinks',
 	'geocoder.search',
 ]);
@@ -150,6 +150,7 @@ export function createAviatoOperation<Id extends AviatoOperationId>(
 			operation.request === 'json' ? body : undefined,
 			searchIds.has(id),
 			errorEchoInput(values, operation.input),
+			operation.response === 'file',
 		);
 		const result = getAviatoOutputSchema(id).safeParse(output);
 		if (!result.success) {

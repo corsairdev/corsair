@@ -1,6 +1,6 @@
 import { setTimeout as delay } from 'node:timers/promises';
 import { AuthMissingError } from 'corsair/core';
-import { ApiError } from 'corsair/http';
+import { ApiError, downloadPublicFile, toFileOutput } from 'corsair/http';
 import { asErrorRecord, redactProviderText } from './error-detail';
 
 const BASE_URL = 'https://data.api.aviato.co';
@@ -37,6 +37,27 @@ function sanitizeLinks(value: unknown): unknown {
 	return value;
 }
 
+const MAX_EXPORT_BYTES = 16 * 1024 * 1024;
+
+async function downloadExport(value: unknown) {
+	const url = typeof value === 'string' ? URL.parse(value) : null;
+	if (!url || url.protocol !== 'https:')
+		throw new Error('Aviato returned no HTTPS export link');
+	// The shared downloader checks DNS and redirects and does not send API credentials.
+	const file = await downloadPublicFile(url.href, {
+		maxBytes: MAX_EXPORT_BYTES,
+		timeoutMs: 60_000,
+	}).catch(() => {
+		throw new Error(
+			'Aviato could not download the export within the 16 MiB file limit',
+		);
+	});
+	return toFileOutput(file.bytes, file.contentType, {
+		filename: file.filename,
+		maxBytes: MAX_EXPORT_BYTES,
+	});
+}
+
 export async function sendAviato(
 	key: string,
 	method: 'GET' | 'POST',
@@ -46,6 +67,7 @@ export async function sendAviato(
 	body: Record<string, unknown> | undefined,
 	retryAdmission: boolean,
 	input: Record<string, unknown>,
+	download: boolean,
 ): Promise<unknown> {
 	if (!key) throw new AuthMissingError('aviato', 'api_key');
 	if (!/^[\x21-\x7e]+$/.test(key))
@@ -99,7 +121,8 @@ export async function sendAviato(
 				);
 			}
 		}
-		if (response.ok) return sanitizeLinks(data);
+		if (response.ok)
+			return download ? downloadExport(data) : sanitizeLinks(data);
 		const message = asErrorRecord(data).message;
 		const vendorReason =
 			typeof message === 'string'

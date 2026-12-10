@@ -29,7 +29,10 @@ it('validates the 35 supported routes and initializes their schemas', () => {
 });
 
 it('marks export links destructive and classifies hash lookups as reads', () => {
-	const ids: AviatoOperationId[] = ['exports.getChunkLink', 'exports.getLinks'];
+	const ids: AviatoOperationId[] = [
+		'exports.downloadChunk',
+		'exports.getLinks',
+	];
 	for (const id of ids)
 		expect(aviatoEndpointMeta[id].riskLevel).toBe('destructive');
 	expect(aviatoEndpointMeta['exports.listChunks'].riskLevel).toBe('read');
@@ -38,7 +41,7 @@ it('marks export links destructive and classifies hash lookups as reads', () => 
 });
 
 it('requires the export ID and accepts expiry in minutes', () => {
-	const schema = getAviatoInputSchema('exports.getChunkLink');
+	const schema = getAviatoInputSchema('exports.downloadChunk');
 	expect(schema.safeParse({ chunk: 'chunk', expiry: 10 }).success).toBe(false);
 	expect(
 		schema.safeParse({ exportID: 'exportID', chunk: 'chunk', expiry: 9 })

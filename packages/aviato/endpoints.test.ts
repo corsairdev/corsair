@@ -1,4 +1,5 @@
 import { createCorsair } from 'corsair/core';
+import { downloadPublicFile } from 'corsair/http';
 import { getAviatoOutputSchema } from './endpoints';
 import type { AviatoOperationId } from './endpoints/operation-types';
 import { aviato } from './index';
@@ -146,23 +147,6 @@ it('posts bulk contact lookups with the documented work filter', async () => {
 	);
 });
 
-it('passes a capped link expiry and export ID in the documented locations', async () => {
-	fetchMock.mockImplementationOnce(
-		wire(
-			'GET',
-			'/exports/exportID/download-url?chunk=chunk&expiry=10',
-			'https://download.example.com/export.csv',
-		),
-	);
-	await expect(
-		api.exports.getChunkLink({
-			exportID: 'exportID',
-			chunk: 'chunk',
-			expiry: 10,
-		}),
-	).resolves.toBe('https://download.example.com/export.csv');
-});
-
 it('rejects unexpected nested fields and batches larger than the documented cap', async () => {
 	await expect(
 		api.people.enrichBulk({
@@ -258,21 +242,28 @@ it('keeps enum values in a provider validation reason and joins platforms with c
 	).rejects.toThrow('google, meta and reddit are allowed for [REDACTED]');
 });
 
-it('omits credentials from an export link', async () => {
+it('downloads export bytes without exposing the signed URL', async () => {
+	const url =
+		'https://download.example.com/export.csv?X-Amz-Signature=fake-signature';
+	jest.mocked(downloadPublicFile).mockResolvedValueOnce({
+		url,
+		bytes: Buffer.from('a,b'),
+		contentType: 'text/csv',
+	});
 	fetchMock.mockImplementationOnce(
-		wire(
-			'GET',
-			'/exports/exportID/download-url?chunk=chunk&expiry=10',
-			'https://download.example.com/export.csv?X-Amz-Signature=fake-signature',
-		),
+		wire('GET', '/exports/exportID/download-url?chunk=chunk&expiry=10', url),
 	);
-	await expect(
-		api.exports.getChunkLink({
-			exportID: 'exportID',
-			chunk: 'chunk',
-			expiry: 10,
-		}),
-	).resolves.toBe('https://download.example.com/export.csv');
+	const result = await api.exports.downloadChunk({
+		exportID: 'exportID',
+		chunk: 'chunk',
+		expiry: 10,
+	});
+	expect(result).toMatchObject({ contentType: 'text/csv', byteLength: 3 });
+	expect(result).not.toHaveProperty('url');
+	expect(downloadPublicFile).toHaveBeenCalledWith(url, {
+		maxBytes: 16777216,
+		timeoutMs: 60000,
+	});
 });
 
 it('retries the documented 503 for search admission', async () => {
@@ -296,4 +287,16 @@ it('retries the documented 503 for search admission', async () => {
 		api.people.searchSimple({ page: 1, perPage: 1 }),
 	).resolves.toEqual(data);
 	expect(fetchMock).toHaveBeenCalledTimes(2);
+});
+
+it('omits signature parameters from the export links listing', async () => {
+	fetchMock.mockImplementationOnce(
+		wire('GET', '/exports/exportID/download-urls?expiry=10', [
+			'https://download.example.com/export.csv?X-Amz-Signature=fake-signature',
+		]),
+	);
+	await expect(
+		api.exports.getLinks({ exportID: 'exportID', expiry: 10 }),
+	).resolves.toEqual(['https://download.example.com/export.csv']);
+	expect(downloadPublicFile).not.toHaveBeenCalled();
 });

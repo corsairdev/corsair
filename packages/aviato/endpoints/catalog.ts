@@ -30,7 +30,7 @@ export const aviatoEndpointsNested = {
 		search: op('companies.search'),
 	},
 	exports: {
-		getChunkLink: op('exports.getChunkLink'),
+		downloadChunk: op('exports.downloadChunk'),
 		getLinks: op('exports.getLinks'),
 		list: op('exports.list'),
 		listChunks: op('exports.listChunks'),
@@ -79,7 +79,7 @@ export const aviatoEndpointSchemas = {
 		'companies.listOutboundInvestments',
 	),
 	'companies.search': aviatoSchemaEntry('companies.search'),
-	'exports.getChunkLink': aviatoSchemaEntry('exports.getChunkLink'),
+	'exports.downloadChunk': aviatoSchemaEntry('exports.downloadChunk'),
 	'exports.getLinks': aviatoSchemaEntry('exports.getLinks'),
 	'exports.list': aviatoSchemaEntry('exports.list'),
 	'exports.listChunks': aviatoSchemaEntry('exports.listChunks'),
@@ -179,15 +179,15 @@ export const aviatoEndpointMeta = {
 		description:
 			'Search using the Aviato DSL. There is no application clause-count cap. Filter nesting is capped at 100 groups; excessive nesting returns 400. Backend query limits, request-size limits, and runtime/resource limits can still constrain searches. A customer may run at most 15 searches concurrently, shared across all API keys, person GET/POST search and company search. Excess concurrency returns 429 with Retry-After. Admission failures return 503 rather than bypassing the limit. Enrichment rate limits are unchanged. Request up to 250 matches at a time. Offset plus limit must be at most 10,000. Searches can consume credits. Aviato does not publish a unit rate.',
 	},
-	'exports.getChunkLink': {
+	'exports.downloadChunk': {
 		riskLevel: 'destructive',
 		description:
-			'Get the download link for a specific chunk. Set expiry in minutes. Corsair removes credential parameters from presigned links.',
+			'Download one export chunk as a file, up to 16 MiB. Set expiry in minutes. Corsair uses the private URL without exposing it.',
 	},
 	'exports.getLinks': {
 		riskLevel: 'destructive',
 		description:
-			'Get a download link for each chunk in the export. Set expiry in minutes. Corsair removes credential parameters from presigned links.',
+			'Inspect export link destinations with credentials removed. Use exports.listChunks and exports.downloadChunk to retrieve the files.',
 	},
 	'exports.list': {
 		riskLevel: 'read',
