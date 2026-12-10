@@ -347,9 +347,17 @@ export function withoutRequestData(
 		...(key ? [{ text: key, wholeWord: false }] : []),
 		...sentStrings(error.request),
 	].sort((a, b) => b.text.length - a.text.length);
-	const body = scrubContacts(scrubSent(withoutEchoedValues(error.body), sent));
+	const budget =
+		diagnosticsSize(error.body) + diagnosticsSize(error.statusText);
+	const patterns = sent.reduce((sum, item) => sum + item.text.length + 1, 1);
+	const withinBudget = budget <= 32_768 && patterns * budget <= 4_000_000;
+	const body = withinBudget
+		? scrubContacts(scrubSent(withoutEchoedValues(error.body), sent))
+		: REDACTED;
 	// A proxy can send its own reason phrase: it is scrubbed like the body.
-	const scrubbedStatus = scrubContacts(scrubSent(error.statusText, sent));
+	const scrubbedStatus = withinBudget
+		? scrubContacts(scrubSent(error.statusText, sent))
+		: REDACTED;
 	const statusText = typeof scrubbedStatus === 'string' ? scrubbedStatus : '';
 	const message = cometapiErrorMessage(error.status, statusText, body);
 	return new ApiError(
@@ -388,6 +396,7 @@ function textOf(value: unknown): string | undefined {
 	}
 	if (Array.isArray(value)) {
 		const parts = value
+			.slice(0, 5)
 			.map((item) => {
 				if (typeof item === 'string') return item;
 				if (typeof item !== 'object' || item === null) return undefined;
@@ -395,11 +404,22 @@ function textOf(value: unknown): string | undefined {
 				const entry = item as Record<string, unknown>;
 				const text = textOf(entry.msg) ?? textOf(entry.message);
 				const where = Array.isArray(entry.loc)
-					? entry.loc.filter((part) => part !== 'body').join('.')
+					? entry.loc
+							.filter(
+								(part) =>
+									(typeof part === 'string' && part !== 'body') ||
+									typeof part === 'number',
+							)
+							.join('.')
 					: typeof entry.path === 'string'
 						? entry.path
 						: Array.isArray(entry.path)
-							? entry.path.join('.')
+							? entry.path
+									.filter(
+										(part) =>
+											typeof part === 'string' || typeof part === 'number',
+									)
+									.join('.')
 							: undefined;
 				return text && where ? `${where}: ${text}` : text;
 			})
@@ -463,8 +483,21 @@ type SentString = { text: string; wholeWord: boolean };
  */
 function sentStrings(request: ApiError['request']): SentString[] {
 	const found = new Map<string, boolean>();
+	const callerMaps = new Set([
+		'metadata',
+		'logit_bias',
+		'parameters',
+		'json_schema',
+		'input_schema',
+	]);
+
 	// `unknown` because the sent values are any validated JSON.
-	const visit = (value: unknown, depth: number, secret: boolean) => {
+	const visit = (
+		value: unknown,
+		depth: number,
+		secret: boolean,
+		callerMap = false,
+	) => {
 		// Deep enough for any request body a route takes; still bounded.
 		if (depth > 64 || value === undefined || value === null) return;
 		if (typeof value === 'string') {
@@ -479,7 +512,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 			return;
 		}
 		if (Array.isArray(value)) {
-			for (const item of value) visit(item, depth + 1, secret);
+			for (const item of value) visit(item, depth + 1, secret, callerMap);
 			return;
 		}
 		if (typeof FormData !== 'undefined' && value instanceof FormData) {
@@ -495,16 +528,42 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		if (value instanceof Uint8Array || value instanceof ArrayBuffer) return;
 		if (typeof value === 'object') {
 			for (const [key, inner] of Object.entries(value)) {
-				visit(inner, depth + 1, secret || SECRET_KEY.test(key));
+				if (callerMap) visit(key, depth + 1, false);
+				visit(
+					inner,
+					depth + 1,
+					secret || SECRET_KEY.test(key),
+					callerMap || callerMaps.has(key),
+				);
 			}
 		}
 	};
 	visit(request.body, 0, false);
 	visit(request.query, 0, false);
 	visit(request.path, 0, true);
+	visit(request.headers, 0, true);
 	return [...found]
 		.map(([text, wholeWord]) => ({ text, wholeWord }))
 		.sort((a, b) => b.text.length - a.text.length);
+}
+
+/** A budget for redaction before inspecting diagnostics with all sent patterns. */
+function diagnosticsSize(
+	value: unknown,
+	remaining = 32_768,
+	depth = 0,
+): number {
+	if (depth > MAX_ERROR_DEPTH) return 1;
+	if (typeof value === 'string') return value.length + 1;
+	if (value === null || typeof value !== 'object') return 1;
+	let used = 1;
+	for (const [key, child] of Object.entries(value)) {
+		used += key.length + 1;
+		if (used > remaining) return 32_769;
+		used += diagnosticsSize(child, remaining - used, depth + 1);
+		if (used > remaining) return 32_769;
+	}
+	return used;
 }
 
 function escapeRegExp(text: string): string {
@@ -538,9 +597,7 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 		return Object.fromEntries(
 			Object.entries(value).map(([field, child]) => [
 				field,
-				field === 'loc' || field === 'type'
-					? child
-					: scrubSent(child, sent, depth + 1),
+				field === 'type' ? child : scrubSent(child, sent, depth + 1),
 			]),
 		);
 	}

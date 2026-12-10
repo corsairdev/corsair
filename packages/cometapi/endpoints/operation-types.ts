@@ -2642,7 +2642,7 @@ export type CometApiOperationOutputs = {
 			/** The index of this embedding in the input array (starting from 0). */
 			index?: number | null;
 			/** The embedding vector as an array of floating-point numbers. The length depends on the model and `dimensions` parameter. */
-			embedding?: Array<number> | null;
+			embedding?: Array<number> | string | null;
 		}> | null;
 		/** The model used to generate the embeddings. */
 		model?: string | null;

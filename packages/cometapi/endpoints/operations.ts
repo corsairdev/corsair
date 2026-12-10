@@ -96,7 +96,12 @@ export function fileFields(
 		// `unknown` because a property schema is raw provider JSON Schema.
 		const record = schema as Record<string, unknown>;
 		const items = record.items as Record<string, unknown> | undefined;
-		if (record.format === 'binary' || items?.format === 'binary') {
+		if (
+			record.format === 'binary' ||
+			items?.format === 'binary' ||
+			(Array.isArray(record.anyOf) &&
+				record.anyOf.some((member) => member?.format === 'binary'))
+		) {
 			names.add(name);
 		}
 	}
@@ -131,7 +136,13 @@ async function buildForm(
 		if (files.has(name)) {
 			const list = Array.isArray(value) ? value : [value];
 			for (const item of list) {
-				if (isFileValue(item) || typeof item === 'string') {
+				if (
+					operation.id === 'videos.generate' &&
+					(name === 'first_frame' || name === 'last_frame') &&
+					typeof item === 'string'
+				) {
+					form.append(key, item);
+				} else if (isFileValue(item) || typeof item === 'string') {
 					const resolved = await bytesOf(item, operation.maxUploadBytes);
 					form.append(key, resolved.file, resolved.filename);
 				}

@@ -171,3 +171,108 @@ it.each(['assetGroups.list', 'assets.list'] as const)(
 		).toBe(false);
 	},
 );
+
+it('accepts an embedding returned in the requested base64 encoding', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({
+			object: 'list',
+			model: 'text-embedding-3-small',
+			data: [{ object: 'embedding', index: 0, embedding: 'AAAAAA==' }],
+		}),
+	);
+	const result = await api().embeddings.create({
+		model: 'text-embedding-3-small',
+		input: 'hello',
+		encoding_format: 'base64',
+	});
+	expect(result.data?.[0]?.embedding).toBe('AAAAAA==');
+});
+
+it('sends a Flux frame file as bytes and a reference URL as text', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ id: 'video_test' }));
+	await api().videos.generate({
+		model: 'flux-3',
+		prompt: 'A quiet cedar forest at sunrise',
+		first_frame: {
+			filename: 'opening.png',
+			contentType: 'image/png',
+			base64: 'iVBORw0KGgo=',
+		},
+		last_frame: 'https://example.com/closing.png',
+	});
+	const form = fetch.mock.calls[0]?.[1]?.body;
+	expect(form).toBeInstanceOf(FormData);
+	if (!(form instanceof FormData))
+		throw new Error('Expected a multipart Flux request');
+	expect(form.get('last_frame')).toBe('https://example.com/closing.png');
+	const part = form.get('first_frame');
+	expect(part).toBeInstanceOf(File);
+	if (!(part instanceof File))
+		throw new Error('Expected a binary opening frame');
+	expect(part.name).toBe('opening.png');
+	expect(new Uint8Array(await part.arrayBuffer())).toEqual(
+		new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]),
+	);
+});
+
+it('accepts documented free-form chat content parts', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({ id: 'chatcmpl_mock' }));
+	const messages = [
+		{
+			role: 'user' as const,
+			content: [{ type: 'text', text: 'Summarize this.' }],
+		},
+	];
+	await api().chat.create({
+		model: 'gpt-4.1',
+		messages,
+		logit_bias: { '100': 0.2 },
+	});
+	expect(JSON.parse(String(fetch.mock.calls[0]?.[1]?.body))).toMatchObject({
+		messages,
+		logit_bias: { '100': 0.2 },
+	});
+});
+
+it('redacts caller-defined metadata keys from validation locations', async () => {
+	const privateField = 'private-customer-reference';
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json(
+			{
+				detail: [
+					{
+						loc: ['body', 'metadata', privateField],
+						msg: 'Invalid metadata key',
+						type: 'value_error',
+					},
+				],
+			},
+			{ status: 422 },
+		),
+	);
+	await expect(
+		api().responses.create({
+			model: 'gpt-4.1',
+			input: 'Hello',
+			metadata: { [privateField]: 'example' },
+		}),
+	).rejects.toMatchObject({
+		status: 422,
+		message: expect.stringContaining(
+			'metadata.[REDACTED]: Invalid metadata key',
+		),
+		body: {
+			detail: [
+				{
+					loc: ['body', 'metadata', '[REDACTED]'],
+					msg: 'Invalid metadata key',
+					type: 'value_error',
+				},
+			],
+		},
+	});
+});
