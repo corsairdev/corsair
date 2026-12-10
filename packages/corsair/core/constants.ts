@@ -1012,6 +1012,7 @@ export const BaseProviders = [
 	'tinyfish',
 	'tinypng',
 	'tinyurl',
+	'tipalti',
 	'tisane',
 	'tldv',
 	'todoist',
@@ -2144,6 +2145,7 @@ export const ProviderDisplayNames = {
 	tinyfish: 'TinyFish',
 	tinypng: 'TinyPNG',
 	tinyurl: 'TinyURL',
+	tipalti: 'Tipalti',
 	tisane: 'Tisane',
 	tldv: 'tl;dv',
 	todoist: 'Todoist',
@@ -3283,6 +3285,7 @@ export type AllProviders =
 	| 'tinyfish'
 	| 'tinypng'
 	| 'tinyurl'
+	| 'tipalti'
 	| 'tisane'
 	| 'tldv'
 	| 'todoist'
