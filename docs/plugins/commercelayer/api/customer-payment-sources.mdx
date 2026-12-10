@@ -1,0 +1,973 @@
+---
+title: "Commerce Layer API: Customer Payment Sources"
+sidebarTitle: "Customer Payment Sources"
+description: "Commerce Layer API reference for Customer Payment Sources: 7 `commercelayer.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Commerce Layer API reference](/plugins/commercelayer/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customerPaymentSources.create`
+
+Create a customer payment source. Attributes: customer_token, payment_source_token, reference, reference_origin, metadata. Relationships: customer (required), payment_source.
+
+**Risk:** `write`
+
+```ts
+await corsair.commercelayer.api.customerPaymentSources.create({
+	attributes: { customer_token: 'cus_xxxyyyzzz' },
+	relationships: {
+		customer: {
+			data: { type: 'customers', id: 'hbhfNUbxzK' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attributes` | `object` | No | — |
+| `relationships` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  customer_token?: string,
+  payment_source_token?: string,
+  reference?: string,
+  reference_origin?: string,
+  metadata?: Record<string, any>
+}
+```
+</Accordion>
+
+<Accordion title="relationships full type">
+
+```text
+{
+  customer: {
+    data: {
+      type: customers,
+      id: string
+    }
+  },
+  payment_source?: {
+    data: {
+      type: adyen_payments | axerve_payments | braintree_payments | checkout_com_payments | external_payments | klarna_payments | paypal_payments | satispay_payments | stripe_payments | wire_transfers,
+      id: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | Document meta: the API version answered (api_version), the versions the resource exists on, mode, organization_id, trace_id and any deprecations on this version. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: {
+    name?: string | null | null,
+    customer_token?: string | null | null,
+    payment_source_token?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    reference?: string | null | null,
+    reference_origin?: string | null | null,
+    metadata?: {
+    } | null | null
+  } | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: Record<string, any> | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  api_version?: string | null,
+  api_versions?: string[] | null,
+  mode?: string | null,
+  organization_id?: string | null,
+  trace_id?: string | null,
+  deprecations?: {
+    type?: string | null,
+    name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`customerPaymentSources.delete`
+
+Delete a customer payment source: Commerce Layer removes it for good (there is no undo).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.commercelayer.api.customerPaymentSources.delete({ customerPaymentSourceId: 'vupmiABiIN' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerPaymentSourceId` | `string` | Yes | The customerPaymentSource id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Commerce Layer accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`customerPaymentSources.get`
+
+Retrieve a customer payment source. Returns name, customer_token, payment_source_token; include any of customer, payment_source, event_stores.
+
+**Risk:** `read`
+
+```ts
+await corsair.commercelayer.api.customerPaymentSources.get({ customerPaymentSourceId: 'vupmiABiIN' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerPaymentSourceId` | `string` | Yes | The customerPaymentSource id. |
+| `include` | `string` | No | Comma-separated relationships (named in the description) to return in `included`; dot paths reach further (`line_items.item`). |
+| `fields` | `Record<string, string>` | No | Sparse fieldsets: resource type to comma-separated fields (`{"orders": "number,status"}`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | Document meta: the API version answered (api_version), the versions the resource exists on, mode, organization_id, trace_id and any deprecations on this version. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: {
+    name?: string | null | null,
+    customer_token?: string | null | null,
+    payment_source_token?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    reference?: string | null | null,
+    reference_origin?: string | null | null,
+    metadata?: {
+    } | null | null
+  } | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: Record<string, any> | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  api_version?: string | null,
+  api_versions?: string[] | null,
+  mode?: string | null,
+  organization_id?: string | null,
+  trace_id?: string | null,
+  deprecations?: {
+    type?: string | null,
+    name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCustomer
+
+`customerPaymentSources.getCustomer`
+
+Retrieve the customer associated to the customer payment source. The customer of a customer payment source, as one customer record (include and fields as customers.get takes them).
+
+**Risk:** `read`
+
+```ts
+await corsair.commercelayer.api.customerPaymentSources.getCustomer({ customerPaymentSourceId: 'vupmiABiIN' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerPaymentSourceId` | `string` | Yes | The customerPaymentSource id. |
+| `include` | `string` | No | Comma-separated relationships (named in the description) to return in `included`; dot paths reach further (`line_items.item`). |
+| `fields` | `Record<string, string>` | No | Sparse fieldsets: resource type to comma-separated fields (`{"orders": "number,status"}`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | Document meta: the API version answered (api_version), the versions the resource exists on, mode, organization_id, trace_id and any deprecations on this version. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: {
+    email?: string | null,
+    status?: string | null,
+    has_password?: boolean | null | null,
+    total_orders_count?: number | null | null,
+    shopper_reference?: string | null | null,
+    profile_id?: string | null | null,
+    tax_exemption_code?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    reference?: string | null | null,
+    reference_origin?: string | null | null,
+    jwt_custom_claim?: {
+    } | null | null,
+    metadata?: {
+    } | null | null,
+    anonymization_info?: {
+      status?: string | null,
+      requested_at?: string | null,
+      started_at?: string | null,
+      completed_at?: string | null,
+      failed_at?: string | null,
+      cancelled_at?: string | null,
+      requester?: {
+        id?: string | null,
+        first_name?: string | null,
+        last_name?: string | null,
+        email?: string | null
+      } | null,
+      cancellation_requester?: {
+        id?: string | null,
+        first_name?: string | null,
+        last_name?: string | null,
+        email?: string | null
+      } | null
+    } | null | null,
+    anonymization_status?: string | null | null
+  } | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: Record<string, any> | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  api_version?: string | null,
+  api_versions?: string[] | null,
+  mode?: string | null,
+  organization_id?: string | null,
+  trace_id?: string | null,
+  deprecations?: {
+    type?: string | null,
+    name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`customerPaymentSources.list`
+
+List all customer payment sources. Each customer payment source has name, customer_token, payment_source_token. Relationships to include: customer, payment_source, event_stores. Sorts by any attribute above (`-created_at`).
+
+**Risk:** `read`
+
+```ts
+await corsair.commercelayer.api.customerPaymentSources.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `Record<string, string \| number \| boolean \| (string \| number)[]>` | No | Predicate to value, sent as `filter[q][<predicate>]`: an attribute or relationship path plus a matcher (eq, not_eq, cont, i_cont, start, end, matches, lt, lteq, gt, gteq, in, not_in, null, not_null, present, blank, jcont, with _any/_all/_or_null forms), e.g. `{"email_cont": "acme", "created_at_gt": "2026-11-01"}`; a list is sent comma-separated. |
+| `sort` | `string` | No | Comma-separated attributes, `-` for descending (`-created_at`). |
+| `include` | `string` | No | Comma-separated relationships (named in the description) to return in `included`; dot paths reach further (`line_items.item`). |
+| `fields` | `Record<string, string>` | No | Sparse fieldsets: resource type to comma-separated fields (`{"orders": "number,status"}`). |
+| `pageNumber` | `number` | No | The page to read, from 1. |
+| `pageSize` | `number` | No | Records per page, 1 to 25 (10 by default). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | Paging totals: record_count (all matching records) and page_count (pages at this page size); both are approximate above 10,000 records. Also the document meta fields (api_version, mode, organization_id, trace_id, deprecations). |
+| `links` | `object \| null` | No | Page links (first, prev, next, last) with the same filters; next is absent on the last page. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: {
+    name?: string | null | null,
+    customer_token?: string | null | null,
+    payment_source_token?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    reference?: string | null | null,
+    reference_origin?: string | null | null,
+    metadata?: {
+    } | null | null
+  } | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: Record<string, any> | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  record_count?: number | null,
+  page_count?: number | null,
+  api_version?: string | null,
+  api_versions?: string[] | null,
+  mode?: string | null,
+  organization_id?: string | null,
+  trace_id?: string | null,
+  deprecations?: {
+    type?: string | null,
+    name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  prev?: string | null,
+  next?: string | null,
+  last?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEventStores
+
+`customerPaymentSources.listEventStores`
+
+Retrieve the event stores associated to the customer payment source. The event stores of a customer payment source, as event store records: page, filter and sort them as eventStores.list does.
+
+**Risk:** `read`
+
+```ts
+await corsair.commercelayer.api.customerPaymentSources.listEventStores({ customerPaymentSourceId: 'vupmiABiIN' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerPaymentSourceId` | `string` | Yes | The customerPaymentSource id. |
+| `filter` | `Record<string, string \| number \| boolean \| (string \| number)[]>` | No | Predicate to value, sent as `filter[q][<predicate>]`: an attribute or relationship path plus a matcher (eq, not_eq, cont, i_cont, start, end, matches, lt, lteq, gt, gteq, in, not_in, null, not_null, present, blank, jcont, with _any/_all/_or_null forms), e.g. `{"email_cont": "acme", "created_at_gt": "2026-11-01"}`; a list is sent comma-separated. |
+| `sort` | `string` | No | Comma-separated attributes, `-` for descending (`-created_at`). |
+| `include` | `string` | No | Comma-separated relationships (named in the description) to return in `included`; dot paths reach further (`line_items.item`). |
+| `fields` | `Record<string, string>` | No | Sparse fieldsets: resource type to comma-separated fields (`{"orders": "number,status"}`). |
+| `pageNumber` | `number` | No | The page to read, from 1. |
+| `pageSize` | `number` | No | Records per page, 1 to 25 (10 by default). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | Paging totals: record_count (all matching records) and page_count (pages at this page size); both are approximate above 10,000 records. Also the document meta fields (api_version, mode, organization_id, trace_id, deprecations). |
+| `links` | `object \| null` | No | Page links (first, prev, next, last) with the same filters; next is absent on the last page. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: {
+    resource_type?: string | null | null,
+    resource_id?: string | null | null,
+    event?: string | null | null,
+    payload?: {
+    } | null | null,
+    who?: {
+    } | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    reference?: string | null | null,
+    reference_origin?: string | null | null,
+    metadata?: {
+    } | null | null
+  } | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: Record<string, any> | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  record_count?: number | null,
+  page_count?: number | null,
+  api_version?: string | null,
+  api_versions?: string[] | null,
+  mode?: string | null,
+  organization_id?: string | null,
+  trace_id?: string | null,
+  deprecations?: {
+    type?: string | null,
+    name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  prev?: string | null,
+  next?: string | null,
+  last?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`customerPaymentSources.update`
+
+Update a customer payment source. Attributes: customer_token, payment_source_token, reference, reference_origin, metadata. Relationships: customer, payment_source.
+
+**Risk:** `write`
+
+```ts
+await corsair.commercelayer.api.customerPaymentSources.update({
+	customerPaymentSourceId: 'vupmiABiIN',
+	attributes: { customer_token: 'cus_xxxyyyzzz' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerPaymentSourceId` | `string` | Yes | The customerPaymentSource id. |
+| `attributes` | `object` | No | — |
+| `relationships` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  customer_token?: string | null,
+  payment_source_token?: string | null,
+  reference?: string | null,
+  reference_origin?: string | null,
+  metadata?: Record<string, any> | null
+}
+```
+</Accordion>
+
+<Accordion title="relationships full type">
+
+```text
+{
+  customer?: {
+    data: {
+      type: customers,
+      id: string
+    }
+  },
+  payment_source?: {
+    data: {
+      type: adyen_payments | axerve_payments | braintree_payments | checkout_com_payments | external_payments | klarna_payments | paypal_payments | satispay_payments | stripe_payments | wire_transfers,
+      id: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | Document meta: the API version answered (api_version), the versions the resource exists on, mode, organization_id, trace_id and any deprecations on this version. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: {
+    name?: string | null | null,
+    customer_token?: string | null | null,
+    payment_source_token?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    reference?: string | null | null,
+    reference_origin?: string | null | null,
+    metadata?: {
+    } | null | null
+  } | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  links?: {
+    self?: string | null
+  } | null,
+  attributes?: Record<string, any> | null,
+  relationships?: Record<string, {
+    links?: {
+      self?: string | null,
+      related?: string | null
+    } | null,
+    data?: {
+      type?: string | null,
+      id?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null
+    }[] | null | null,
+    meta?: {
+    } | null
+  }> | null,
+  meta?: {
+    mode?: string | null,
+    organization_id?: string | null,
+    created_with_version?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  api_version?: string | null,
+  api_versions?: string[] | null,
+  mode?: string | null,
+  organization_id?: string | null,
+  trace_id?: string | null,
+  deprecations?: {
+    type?: string | null,
+    name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

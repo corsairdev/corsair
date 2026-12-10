@@ -235,6 +235,7 @@ export const BaseProviders = [
 	'collegefootballdata',
 	'cometapi',
 	'commcare',
+	'commercelayer',
 	'companieshouse',
 	'companyenrich',
 	'composio',
@@ -1379,6 +1380,7 @@ export const ProviderDisplayNames = {
 	collegefootballdata: 'College Football Data',
 	cometapi: 'CometAPI',
 	commcare: 'CommCare',
+	commercelayer: 'Commerce Layer',
 	companieshouse: 'Companies House',
 	companyenrich: 'CompanyEnrich',
 	composio: 'Composio',
@@ -2530,6 +2532,7 @@ export type AllProviders =
 	| 'collegefootballdata'
 	| 'cometapi'
 	| 'commcare'
+	| 'commercelayer'
 	| 'companieshouse'
 	| 'companyenrich'
 	| 'composio'
