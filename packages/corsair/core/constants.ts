@@ -48,6 +48,7 @@ export const BaseProviders = [
 	'algolia',
 	'alibaba',
 	'allimagesai',
+	'alpaca',
 	'alphavantage',
 	'altoviz',
 	'alttextai',
@@ -1183,6 +1184,7 @@ export const ProviderDisplayNames = {
 	algolia: 'Algolia',
 	alibaba: 'Alibaba Cloud Model Studio',
 	allimagesai: 'All Images AI',
+	alpaca: 'Alpaca',
 	alphavantage: 'Alpha Vantage',
 	altoviz: 'Altoviz',
 	alttextai: 'AltText.ai',
@@ -2325,6 +2327,7 @@ export type AllProviders =
 	| 'algolia'
 	| 'alibaba'
 	| 'allimagesai'
+	| 'alpaca'
 	| 'alphavantage'
 	| 'altoviz'
 	| 'alttextai'
