@@ -19,6 +19,12 @@ const runReads = new Set<SkyvernOperationId>([
 	'runs.listByAgent',
 	'agents.run',
 	'runs.cancel',
+	'runs.retry',
+	'tasks.run',
+	'tasks.login',
+	'tasks.downloadFiles',
+	'jobApplications.submit',
+	'jobApplications.extract',
 ]);
 
 const privateRunFields = new Set([

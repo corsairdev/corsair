@@ -320,12 +320,12 @@ export const skyvernEndpointMeta = {
 	'browserSessions.extend': {
 		riskLevel: 'destructive',
 		description:
-			"Extend a live browser session by a number of minutes. Sessions are created with a timeout of at most 240 minutes and can be extended, one or more times, up to a total lifetime of 360 minutes (6 hours). The minutes are added to the session's current deadline. A request for more than the remaining headroom is granted the remainder, and the response carries a warning. The response's `timeout` is the session's new total budget in minutes, counted from when the session started.",
+			"Extend a live browser session by a number of minutes. Sessions are created with a timeout of at most 240 minutes and can be extended, one or more times, up to a total lifetime of 360 minutes (6 hours). The minutes are added to the session's current deadline. A request for more than the remaining headroom is granted the remainder, and the response carries a warning. The response's `timeout` is the session's new total budget in minutes, counted from when the session started. Browser uptime costs 200 credits per hour, up to 1,200 credits across a 360-minute session.",
 	},
 	'browserSessions.get': {
 		riskLevel: 'destructive',
 		description:
-			'Get details about a specific browser session, including the browser address for cdp connection. Browser uptime costs 200 credits per hour, up to 1,200 credits across a 360-minute session.',
+			'Get details about a specific browser session, including the browser address for cdp connection.',
 	},
 	'browserSessions.list': {
 		riskLevel: 'destructive',
@@ -443,7 +443,8 @@ export const skyvernEndpointMeta = {
 	},
 	'runs.retry': {
 		riskLevel: 'destructive',
-		description: 'Retry a workflow run using the original run parameters.',
+		description:
+			'Retry a workflow run using its original parameters. Each action costs up to 30 credits (15 for a cached action), with steps capped per task.',
 	},
 	'schedules.cancel': {
 		riskLevel: 'destructive',
@@ -453,7 +454,7 @@ export const skyvernEndpointMeta = {
 	'schedules.create': {
 		riskLevel: 'destructive',
 		description:
-			'Create a cron, fixed-interval or one-time schedule that runs the given agent automatically with a fixed set of parameters. An interval schedule first runs at first_fire_at, or one interval after creation. A one-time schedule runs once at run_at. Returns the stored schedule and its next upcoming run times.',
+			'Create a cron, fixed-interval or one-time schedule that runs the given agent automatically with a fixed set of parameters. An interval schedule first runs at first_fire_at, or one interval after creation. A one-time schedule runs once at run_at. Returns the stored schedule and its next upcoming run times. Each triggered run incurs ordinary agent charges, up to 30 credits per action (15 for a cached action).',
 	},
 	'schedules.delete': {
 		riskLevel: 'destructive',
@@ -463,7 +464,7 @@ export const skyvernEndpointMeta = {
 	'schedules.disable': {
 		riskLevel: 'write',
 		description:
-			'Pause a schedule so it stops triggering runs, without deleting it. Returns the updated schedule.',
+			'Pause a schedule so it stops triggering runs, without deleting it. Returns the updated schedule. Each triggered run incurs ordinary agent charges, up to 30 credits per action (15 for a cached action).',
 	},
 	'schedules.enable': {
 		riskLevel: 'destructive',

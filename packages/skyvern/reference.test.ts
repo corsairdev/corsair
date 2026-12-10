@@ -427,3 +427,40 @@ it('sends task and agent run inputs without changing their wire names', async ()
 		new Headers(fetch.mock.calls[1]?.[1]?.headers).get('x-max-steps-override'),
 	).toBe('17');
 });
+
+it('masks signed artifacts and live browser addresses on workflow retry', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({
+			run_id: 'wr_123',
+			run_type: 'workflow_run',
+			status: 'running',
+			recording_url: 'https://example.com/recording?signature=mock-signature',
+			run_request: { browser_address: 'wss://example.com/live?key=mock-key' },
+		}),
+	);
+	const run = await api().runs.retry({ workflow_run_id: 'wr_122' });
+	expect(run).toMatchObject({ run_id: 'wr_123', status: 'running' });
+	expect(run).not.toHaveProperty('recording_url');
+	expect(run).not.toHaveProperty('run_request.browser_address');
+});
+
+it('preserves the full error when a two-letter proxy country appears in it', async () => {
+	const message = 'No proxy is available in US region for this run';
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json(
+				{ message, error_code: 'proxy_unavailable' },
+				{ status: 422 },
+			),
+		);
+	await expect(
+		api().tasks.run({
+			prompt: 'Read the title',
+			proxy_location: { country: 'US' },
+		}),
+	).rejects.toHaveProperty(
+		'message',
+		`Skyvern 422: ${message} (proxy_unavailable)`,
+	);
+});
