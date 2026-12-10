@@ -1,0 +1,309 @@
+---
+title: "dbt Cloud API: License Maps"
+sidebarTitle: "License Maps"
+description: "dbt Cloud API reference for License Maps: 5 `dbtcloud.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [dbt Cloud API reference](/plugins/dbtcloud/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`licenseMaps.create`
+
+Map SSO groups to a license type (developer, read_only, it or analyst). Needs approval: Maps an SSO group to a license type, which decides what its members can do.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dbtcloud.api.licenseMaps.create({ account_id: 43786, license_type: 'developer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `license_type` | `developer \| read_only \| analyst \| it` | Yes | * `developer` - DEVELOPER * `read_only` - READ_ONLY * `analyst` - ANALYST * `it` - IT |
+| `sso_license_mapping_groups` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  account_id?: number | null,
+  license_type?: string | null,
+  state?: number | null,
+  sso_license_mapping_groups?: string[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`licenseMaps.delete`
+
+Delete a mapping from SSO groups to a license type. Needs approval: Removes the SSO group to license mapping.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dbtcloud.api.licenseMaps.delete({ account_id: 43786, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | dbt Cloud accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`licenseMaps.get`
+
+Get one mapping from SSO groups to a license type.
+
+**Risk:** `read`
+
+```ts
+await corsair.dbtcloud.api.licenseMaps.get({ account_id: 43786, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `id` | `number` | Yes | — |
+| `include_related` | `string` | No | Comma-separated list of related objects to include in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  account_id?: number | null,
+  license_type?: string | null,
+  state?: number | null,
+  sso_license_mapping_groups?: string[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`licenseMaps.list`
+
+List the mappings from SSO groups to license types.
+
+**Risk:** `read`
+
+```ts
+await corsair.dbtcloud.api.licenseMaps.list({ account_id: 43786 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `include_related` | `string` | No | Comma-separated list of related objects to include in the response. |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `order_by` | `string` | No | Field to order results by. Prefix with '-' for descending order. |
+| `pk` | `number` | No | — |
+| `state` | `number \| active \| deleted \| all` | No | Filters by soft deletion state. &lt;ul&gt; &lt;li&gt; &lt;strong&gt;"active"&lt;/strong&gt; / &lt;strong&gt;1&lt;/strong&gt;: Only active resources &lt;/li&gt; &lt;li&gt; &lt;strong&gt;"deleted"&lt;/strong&gt; / &lt;strong&gt;2&lt;/strong&gt;: Only deleted resources &lt;/li&gt; &lt;li&gt; &lt;strong&gt;"all"&lt;/strong&gt;: All resources &lt;/li&gt; &lt;/ul&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `extra` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  account_id?: number | null,
+  license_type?: string | null,
+  state?: number | null,
+  sso_license_mapping_groups?: string[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="extra full type">
+
+```text
+{
+  filters?: Record<string, any> | null,
+  order_by?: string | null,
+  pagination?: {
+    count?: number | null,
+    total_count?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`licenseMaps.update`
+
+Update a mapping from SSO groups to a license type. Needs approval: Changes the license an SSO group maps to.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dbtcloud.api.licenseMaps.update({ account_id: 43786, id: 1, license_type: 'developer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `id` | `number` | Yes | — |
+| `license_type` | `developer \| read_only \| analyst \| it` | Yes | * `developer` - DEVELOPER * `read_only` - READ_ONLY * `analyst` - ANALYST * `it` - IT |
+| `sso_license_mapping_groups` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  account_id?: number | null,
+  license_type?: string | null,
+  state?: number | null,
+  sso_license_mapping_groups?: string[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,497 @@
+---
+title: "dbt Cloud API: Service Tokens"
+sidebarTitle: "Service Tokens"
+description: "dbt Cloud API reference for Service Tokens: 6 `dbtcloud.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [dbt Cloud API reference](/plugins/dbtcloud/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`serviceTokens.create`
+
+This endpoint is used to generate a new service token for the account. Needs approval: Creates a service token and returns it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dbtcloud.api.serviceTokens.create({ account_id: 43786, name: 'Airflow scheduler' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `limit` | `number` | No | The maximum number of items to return. |
+| `offset` | `number` | No | The number of items to skip before starting to collect the result set. |
+| `name` | `string` | Yes | The name of the service token |
+| `permission_grants` | `object[]` | No | Permissions to assign to the service token |
+| `expires_at` | `string` | No | When the token stops authenticating. Omit for no expiry. Must be in the future, no more than 365 days out, with a timezone offset. |
+| `service_principal_id` | `number` | No | Issues the token on this service principal, which holds its permissions. Takes no permission grants. |
+| `metadata_only` | `boolean` | No | Deprecated. Use the metadata_only permission set instead. |
+| `webhooks_only` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="permission_grants full type">
+
+```text
+{
+  permission_set: account_admin | account_viewer | admin | analyst | analyst_read | billing_admin | cost_insights_admin | cost_insights_viewer | cost_management_admin | cost_management_viewer | database_admin | developer | fusion_admin | git_admin | job_admin | job_creator | job_runner | job_viewer | manage_marketplace_apps | member | metadata_only | notification_manager | owner | project_creator | readonly | scim_only | security_admin | semantic_layer_only | stakeholder | team_admin | webhooks_only,
+  project_id?: number,
+  writable_environment_categories?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `extra` | `object \| null` | No | — |
+| `error_code` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  account_id?: number | null,
+  uid?: string | null,
+  name?: string | null,
+  state?: number | null,
+  permission_grants?: {
+    permission_set?: string | null,
+    project_id?: number | null,
+    writable_environment_categories?: string[] | null
+  }[] | null,
+  last_used?: string | null,
+  expires_at?: string | null,
+  semantic_layer_credentials?: {
+  }[] | null,
+  metadata_only?: boolean | null,
+  webhooks_only?: boolean | null,
+  service_principal_id?: number | null,
+  is_expired?: boolean | null,
+  token?: string | null,
+  token_string?: string | null,
+  last_identify?: string | null,
+  user_id?: number | null,
+  user?: {
+  } | null,
+  type?: number | null,
+  service_token_permissions?: {
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="extra full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`serviceTokens.delete`
+
+Delete a service token. Needs approval: Deletes the service token; anything using it stops working.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dbtcloud.api.serviceTokens.delete({ account_id: 43786, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | dbt Cloud accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`serviceTokens.get`
+
+Get one service token with its permissions (its value is removed).
+
+**Risk:** `read`
+
+```ts
+await corsair.dbtcloud.api.serviceTokens.get({ account_id: 43786, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `id` | `number` | Yes | — |
+| `include_related` | `string` | No | Comma-separated list of related objects to include in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `extra` | `object \| null` | No | — |
+| `error_code` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  account_id?: number | null,
+  uid?: string | null,
+  name?: string | null,
+  state?: number | null,
+  permission_grants?: {
+    permission_set?: string | null,
+    project_id?: number | null,
+    writable_environment_categories?: string[] | null
+  }[] | null,
+  last_used?: string | null,
+  expires_at?: string | null,
+  semantic_layer_credentials?: {
+  }[] | null,
+  metadata_only?: boolean | null,
+  webhooks_only?: boolean | null,
+  service_principal_id?: number | null,
+  is_expired?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="extra full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`serviceTokens.list`
+
+Lists the tokens the caller can see. With `service_principal_id`, that principal's tokens, or none if the caller can't see it. Without it, a caller who can read service tokens gets the account's tokens as before; anyone else gets the tokens of every principal they can see.
+
+**Risk:** `read`
+
+```ts
+await corsair.dbtcloud.api.serviceTokens.list({ account_id: 43786 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `include_related` | `string` | No | Comma-separated list of related objects to include in the response. |
+| `limit` | `number` | No | The maximum number of items to return. |
+| `offset` | `number` | No | The number of items to skip before starting to collect the result set. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `extra` | `object \| null` | No | — |
+| `error_code` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  account_id?: number | null,
+  uid?: string | null,
+  name?: string | null,
+  state?: number | null,
+  permission_grants?: {
+    permission_set?: string | null,
+    project_id?: number | null,
+    writable_environment_categories?: string[] | null
+  }[] | null,
+  last_used?: string | null,
+  expires_at?: string | null,
+  semantic_layer_credentials?: {
+  }[] | null,
+  metadata_only?: boolean | null,
+  webhooks_only?: boolean | null,
+  service_principal_id?: number | null,
+  is_expired?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="extra full type">
+
+```text
+{
+  filters?: {
+  } | null,
+  order_by?: string | string[] | null,
+  pagination?: {
+    count?: number | null,
+    total_count?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPermissions
+
+`serviceTokens.listPermissions`
+
+List permissions of a given ServiceToken for an account.
+
+**Risk:** `read`
+
+```ts
+await corsair.dbtcloud.api.serviceTokens.listPermissions({ account_id: 43786, service_token_id: 9021 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `include_related` | `string` | No | Comma-separated list of related objects to include in the response. |
+| `service_token_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `extra` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  account_id?: number | null,
+  service_token_id?: number | null,
+  project_id?: number | null,
+  all_projects?: boolean | null,
+  permission_set?: string | null,
+  state?: number | null,
+  writable_environment_categories?: string[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="extra full type">
+
+```text
+{
+  filters?: Record<string, any> | null,
+  order_by?: string | null,
+  pagination?: {
+    count?: number | null,
+    total_count?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`serviceTokens.update`
+
+Update a service token's name, state or permission sets. Needs approval: Changes the token's name, state or permissions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dbtcloud.api.serviceTokens.update({ account_id: 43786, id: 1, name: 'Airflow scheduler' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `id` | `number` | Yes | — |
+| `name` | `string` | Yes | The name of the service token |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `extra` | `object \| null` | No | — |
+| `error_code` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  account_id?: number | null,
+  uid?: string | null,
+  name?: string | null,
+  state?: number | null,
+  permission_grants?: {
+    permission_set?: string | null,
+    project_id?: number | null,
+    writable_environment_categories?: string[] | null
+  }[] | null,
+  last_used?: string | null,
+  expires_at?: string | null,
+  semantic_layer_credentials?: {
+  }[] | null,
+  metadata_only?: boolean | null,
+  webhooks_only?: boolean | null,
+  service_principal_id?: number | null,
+  is_expired?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="extra full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

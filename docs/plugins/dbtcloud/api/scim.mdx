@@ -1,0 +1,1510 @@
+---
+title: "dbt Cloud API: Scim"
+sidebarTitle: "Scim"
+description: "dbt Cloud API reference for Scim: 17 `dbtcloud.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [dbt Cloud API reference](/plugins/dbtcloud/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getResourceType
+
+`scim.getResourceType`
+
+Get Supported SCIM Resource Type Details.
+
+**Risk:** `read`
+
+```ts
+await corsair.dbtcloud.api.scim.getResourceType({ account_id: 43786, resource_type: 'User' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `include_related` | `string` | No | Comma-separated list of related objects to include in the response. |
+| `resource_type` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `extra` | `object \| null` | No | — |
+| `error_code` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  schemas?: string[] | null,
+  id?: string | null,
+  name?: string | null,
+  endpoint?: string | null,
+  description?: string | null,
+  schema?: string | null,
+  schemaExtensions?: {
+    schema?: string | null,
+    required?: boolean | null
+  }[] | null,
+  meta?: {
+    resourceType?: string | null,
+    location?: string | null,
+    created?: string | null,
+    lastModified?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="extra full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSchema
+
+`scim.getSchema`
+
+Get Supported SCIM Schema Details.
+
+**Risk:** `read`
+
+```ts
+await corsair.dbtcloud.api.scim.getSchema({ account_id: 43786, schema_uri: 'urn:ietf:params:scim:schemas:core:2.0:User' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `include_related` | `string` | No | Comma-separated list of related objects to include in the response. |
+| `schema_uri` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `extra` | `object \| null` | No | — |
+| `error_code` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  schemas?: string[] | null,
+  id?: string | null,
+  name?: string | null,
+  endpoint?: string | null,
+  description?: string | null,
+  schema?: string | null,
+  schemaExtensions?: {
+    schema?: string | null,
+    required?: boolean | null
+  }[] | null,
+  meta?: {
+    resourceType?: string | null,
+    location?: string | null,
+    created?: string | null,
+    lastModified?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="extra full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getServiceProviderConfig
+
+`scim.getServiceProviderConfig`
+
+Get the SCIM Service Provider Config.
+
+**Risk:** `read`
+
+```ts
+await corsair.dbtcloud.api.scim.getServiceProviderConfig({ account_id: 43786 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `include_related` | `string` | No | Comma-separated list of related objects to include in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | dbt Cloud accepted the call; it answered with no body. |
+
+
+
+---
+
+## groups.create
+
+`scim.groups.create`
+
+Create a group via SCIM. Needs approval: Provisions a group and its members.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dbtcloud.api.scim.groups.create({
+	account_id: 43786,
+	schemas: ['urn:ietf:params:scim:schemas:core:2.0:Group'],
+	displayName: 'Analytics Engineers',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `schemas` | `string[]` | Yes | The SCIM schema of the request |
+| `externalId` | `string` | No | The external ID of the group |
+| `displayName` | `string` | Yes | The display name of the group |
+| `members` | `object[]` | No | The members of the group |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  value: string,
+  display: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `extra` | `object \| null` | No | — |
+| `error_code` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  externalId?: string | null,
+  displayName?: string | null,
+  members?: {
+    value?: string | null,
+    display?: string | null
+  }[] | null,
+  meta?: {
+    resourceType?: string | null,
+    location?: string | null,
+    created?: string | null,
+    lastModified?: string | null
+  } | null,
+  schemas?: any[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="extra full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## groups.delete
+
+`scim.groups.delete`
+
+Delete a group via SCIM. Needs approval: Deletes the group.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dbtcloud.api.scim.groups.delete({ account_id: 43786, group_id: '531' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `group_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | dbt Cloud accepted the call; it answered with no body. |
+
+
+
+---
+
+## groups.get
+
+`scim.groups.get`
+
+Get a group via SCIM.
+
+**Risk:** `read`
+
+```ts
+await corsair.dbtcloud.api.scim.groups.get({ account_id: 43786, group_id: '531' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `group_id` | `string` | Yes | — |
+| `include_related` | `string` | No | Comma-separated list of related objects to include in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `extra` | `object \| null` | No | — |
+| `error_code` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  externalId?: string | null,
+  displayName?: string | null,
+  members?: {
+    value?: string | null,
+    display?: string | null
+  }[] | null,
+  meta?: {
+    resourceType?: string | null,
+    location?: string | null,
+    created?: string | null,
+    lastModified?: string | null
+  } | null,
+  schemas?: any[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="extra full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## groups.list
+
+`scim.groups.list`
+
+List all groups via SCIM.
+
+**Risk:** `read`
+
+```ts
+await corsair.dbtcloud.api.scim.groups.list({ account_id: 43786 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `include_related` | `string` | No | Comma-separated list of related objects to include in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `extra` | `object \| null` | No | — |
+| `error_code` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  externalId?: string | null,
+  displayName?: string | null,
+  members?: {
+    value?: string | null,
+    display?: string | null
+  }[] | null,
+  meta?: {
+    resourceType?: string | null,
+    location?: string | null,
+    created?: string | null,
+    lastModified?: string | null
+  } | null,
+  schemas?: any[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="extra full type">
+
+```text
+{
+  filters?: {
+  } | null,
+  order_by?: string | string[] | null,
+  pagination?: {
+    count?: number | null,
+    total_count?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## groups.replace
+
+`scim.groups.replace`
+
+Update a group via SCIM using PUT. Needs approval: Replaces the group's members.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dbtcloud.api.scim.groups.replace({
+	account_id: 43786,
+	group_id: '531',
+	schemas: ['urn:ietf:params:scim:schemas:core:2.0:Group'],
+	displayName: 'Analytics Engineers',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `group_id` | `string` | Yes | — |
+| `schemas` | `string[]` | Yes | The SCIM schema of the request |
+| `externalId` | `string` | No | The external ID of the group |
+| `displayName` | `string` | Yes | The display name of the group |
+| `members` | `object[]` | No | The members of the group |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  value: string,
+  display: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `extra` | `object \| null` | No | — |
+| `error_code` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  externalId?: string | null,
+  displayName?: string | null,
+  members?: {
+    value?: string | null,
+    display?: string | null
+  }[] | null,
+  meta?: {
+    resourceType?: string | null,
+    location?: string | null,
+    created?: string | null,
+    lastModified?: string | null
+  } | null,
+  schemas?: any[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="extra full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## groups.update
+
+`scim.groups.update`
+
+Update a group via SCIM using PATCH. Needs approval: Changes the group's members.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dbtcloud.api.scim.groups.update({
+	account_id: 43786,
+	group_id: '531',
+	Operations: [{ op: 'add' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `group_id` | `string` | Yes | — |
+| `Operations` | `object[]` | Yes | The operations to perform |
+| `schemas` | `any[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="Operations full type">
+
+```text
+{
+  op: add | remove | replace,
+  path?: string,
+  value?: any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `extra` | `object \| null` | No | — |
+| `error_code` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  externalId?: string | null,
+  displayName?: string | null,
+  members?: {
+    value?: string | null,
+    display?: string | null
+  }[] | null,
+  meta?: {
+    resourceType?: string | null,
+    location?: string | null,
+    created?: string | null,
+    lastModified?: string | null
+  } | null,
+  schemas?: any[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="extra full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listResourceTypes
+
+`scim.listResourceTypes`
+
+Get Supported SCIM Resource Types.
+
+**Risk:** `read`
+
+```ts
+await corsair.dbtcloud.api.scim.listResourceTypes({ account_id: 43786 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `include_related` | `string` | No | Comma-separated list of related objects to include in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `extra` | `object \| null` | No | — |
+| `error_code` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  schemas?: string[] | null,
+  totalResults?: number | null,
+  startIndex?: number | null,
+  itemsPerPage?: number | null,
+  Resources?: any[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="extra full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSchemas
+
+`scim.listSchemas`
+
+Get Supported SCIM Schemas.
+
+**Risk:** `read`
+
+```ts
+await corsair.dbtcloud.api.scim.listSchemas({ account_id: 43786 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `include_related` | `string` | No | Comma-separated list of related objects to include in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `extra` | `object \| null` | No | — |
+| `error_code` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  schemas?: string[] | null,
+  totalResults?: number | null,
+  startIndex?: number | null,
+  itemsPerPage?: number | null,
+  Resources?: any[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="extra full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## users.create
+
+`scim.users.create`
+
+Create a user via SCIM. SCIM create and replace user calls are limited to 20 every 5 seconds per account; dbt answers 429 with a Retry-After. Needs approval: Provisions a user into the account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dbtcloud.api.scim.users.create({
+	account_id: 43786,
+	schemas: ['urn:ietf:params:scim:schemas:core:2.0:User'],
+	userName: 'priya.natarajan@acmeanalytics.dev',
+	active: true,
+	name: { givenName: 'Priya', familyName: 'Natarajan' },
+	emails: [{ value: 'john.smith@acme.com', primary: true }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `schemas` | `string[]` | Yes | The user schemas supported by the SCIM provider |
+| `externalId` | `string` | No | The external ID of the user (user's scim id) |
+| `userName` | `string` | Yes | The username for the user which is their email address |
+| `active` | `boolean` | Yes | Whether the user is active |
+| `name` | `object` | Yes | The user's name components |
+| `emails` | `object[]` | Yes | The user's email addresses |
+| `urn:ietf:params:scim:schemas:extension:dbtLabs:2.0:User` | `object` | No | Custom attributes for the user. This is where licenseType will be stored. When omitted, the account's default license type is used. |
+
+<AccordionGroup>
+<Accordion title="name full type">
+
+```text
+{
+  givenName?: string,
+  familyName?: string
+}
+```
+</Accordion>
+
+<Accordion title="emails full type">
+
+```text
+{
+  value?: string,
+  primary?: boolean,
+  type?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="urn:ietf:params:scim:schemas:extension:dbtLabs:2.0:User full type">
+
+```text
+{
+  licenseType: developer | read_only | analyst | it
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `extra` | `object \| null` | No | — |
+| `error_code` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  externalId?: string | null,
+  userName?: string | null,
+  active?: boolean | null,
+  schemas?: string[] | null,
+  name?: {
+    givenName?: string | null,
+    familyName?: string | null
+  } | null,
+  emails?: {
+    value?: string | null,
+    primary?: boolean | null,
+    type?: string | null
+  }[] | null,
+  groups?: {
+    id?: string | null,
+    externalId?: string | null,
+    displayName?: string | null,
+    members?: {
+      value?: string | null,
+      display?: string | null
+    }[] | null,
+    meta?: {
+      resourceType?: string | null,
+      location?: string | null,
+      created?: string | null,
+      lastModified?: string | null
+    } | null,
+    schemas?: any[] | null,
+    value?: string | null,
+    display?: string | null
+  }[] | null,
+  meta?: {
+    resourceType?: string | null,
+    location?: string | null,
+    created?: string | null,
+    lastModified?: string | null
+  } | null,
+  urn:ietf:params:scim:schemas:extension:dbtLabs:2.0:User?: {
+    licenseType?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="extra full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## users.delete
+
+`scim.users.delete`
+
+Delete a user via SCIM. This endpoint will remove the users license from the account. Needs approval: Removes the user from the account.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dbtcloud.api.scim.users.delete({ account_id: 43786, user_id: '82041' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `user_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | dbt Cloud accepted the call; it answered with no body. |
+
+
+
+---
+
+## users.get
+
+`scim.users.get`
+
+Get a user via SCIM.
+
+**Risk:** `read`
+
+```ts
+await corsair.dbtcloud.api.scim.users.get({ account_id: 43786, user_id: '82041' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `include_related` | `string` | No | Comma-separated list of related objects to include in the response. |
+| `user_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `extra` | `object \| null` | No | — |
+| `error_code` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  externalId?: string | null,
+  userName?: string | null,
+  active?: boolean | null,
+  schemas?: string[] | null,
+  name?: {
+    givenName?: string | null,
+    familyName?: string | null
+  } | null,
+  emails?: {
+    value?: string | null,
+    primary?: boolean | null,
+    type?: string | null
+  }[] | null,
+  groups?: {
+    id?: string | null,
+    externalId?: string | null,
+    displayName?: string | null,
+    members?: {
+      value?: string | null,
+      display?: string | null
+    }[] | null,
+    meta?: {
+      resourceType?: string | null,
+      location?: string | null,
+      created?: string | null,
+      lastModified?: string | null
+    } | null,
+    schemas?: any[] | null,
+    value?: string | null,
+    display?: string | null
+  }[] | null,
+  meta?: {
+    resourceType?: string | null,
+    location?: string | null,
+    created?: string | null,
+    lastModified?: string | null
+  } | null,
+  urn:ietf:params:scim:schemas:extension:dbtLabs:2.0:User?: {
+    licenseType?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="extra full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## users.list
+
+`scim.users.list`
+
+List all users via SCIM.
+
+**Risk:** `read`
+
+```ts
+await corsair.dbtcloud.api.scim.users.list({ account_id: 43786 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `include_related` | `string` | No | Comma-separated list of related objects to include in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `extra` | `object \| null` | No | — |
+| `error_code` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  externalId?: string | null,
+  userName?: string | null,
+  active?: boolean | null,
+  schemas?: string[] | null,
+  name?: {
+    givenName?: string | null,
+    familyName?: string | null
+  } | null,
+  emails?: {
+    value?: string | null,
+    primary?: boolean | null,
+    type?: string | null
+  }[] | null,
+  groups?: {
+    id?: string | null,
+    externalId?: string | null,
+    displayName?: string | null,
+    members?: {
+      value?: string | null,
+      display?: string | null
+    }[] | null,
+    meta?: {
+      resourceType?: string | null,
+      location?: string | null,
+      created?: string | null,
+      lastModified?: string | null
+    } | null,
+    schemas?: any[] | null,
+    value?: string | null,
+    display?: string | null
+  }[] | null,
+  meta?: {
+    resourceType?: string | null,
+    location?: string | null,
+    created?: string | null,
+    lastModified?: string | null
+  } | null,
+  urn:ietf:params:scim:schemas:extension:dbtLabs:2.0:User?: {
+    licenseType?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="extra full type">
+
+```text
+{
+  filters?: {
+  } | null,
+  order_by?: string | string[] | null,
+  pagination?: {
+    count?: number | null,
+    total_count?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## users.replace
+
+`scim.users.replace`
+
+Replace a user via SCIM using PUT. SCIM create and replace user calls are limited to 20 every 5 seconds per account; dbt answers 429 with a Retry-After. Needs approval: Replaces the user's SCIM record, including whether they are active.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dbtcloud.api.scim.users.replace({
+	account_id: 43786,
+	user_id: '82041',
+	schemas: ['urn:ietf:params:scim:schemas:core:2.0:User'],
+	userName: 'priya.natarajan@acmeanalytics.dev',
+	active: true,
+	name: { givenName: 'Priya', familyName: 'Natarajan' },
+	emails: [{ value: 'john.smith@acme.com', primary: true }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `user_id` | `string` | Yes | — |
+| `schemas` | `string[]` | Yes | The user schemas supported by the SCIM provider |
+| `externalId` | `string` | No | The external ID of the user (user's scim id) |
+| `userName` | `string` | Yes | The username for the user which is their email address |
+| `active` | `boolean` | Yes | Whether the user is active |
+| `name` | `object` | Yes | The user's name components |
+| `emails` | `object[]` | Yes | The user's email addresses |
+| `urn:ietf:params:scim:schemas:extension:dbtLabs:2.0:User` | `object` | No | Custom attributes for the user. This is where licenseType will be stored |
+
+<AccordionGroup>
+<Accordion title="name full type">
+
+```text
+{
+  givenName?: string,
+  familyName?: string
+}
+```
+</Accordion>
+
+<Accordion title="emails full type">
+
+```text
+{
+  value?: string,
+  primary?: boolean,
+  type?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="urn:ietf:params:scim:schemas:extension:dbtLabs:2.0:User full type">
+
+```text
+{
+  licenseType: developer | read_only | analyst | it
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `extra` | `object \| null` | No | — |
+| `error_code` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  externalId?: string | null,
+  userName?: string | null,
+  active?: boolean | null,
+  schemas?: string[] | null,
+  name?: {
+    givenName?: string | null,
+    familyName?: string | null
+  } | null,
+  emails?: {
+    value?: string | null,
+    primary?: boolean | null,
+    type?: string | null
+  }[] | null,
+  groups?: {
+    id?: string | null,
+    externalId?: string | null,
+    displayName?: string | null,
+    members?: {
+      value?: string | null,
+      display?: string | null
+    }[] | null,
+    meta?: {
+      resourceType?: string | null,
+      location?: string | null,
+      created?: string | null,
+      lastModified?: string | null
+    } | null,
+    schemas?: any[] | null,
+    value?: string | null,
+    display?: string | null
+  }[] | null,
+  meta?: {
+    resourceType?: string | null,
+    location?: string | null,
+    created?: string | null,
+    lastModified?: string | null
+  } | null,
+  urn:ietf:params:scim:schemas:extension:dbtLabs:2.0:User?: {
+    licenseType?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="extra full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## users.update
+
+`scim.users.update`
+
+Update a user attribute(s) via SCIM. Needs approval: Changes the user's SCIM record, including whether they are active.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dbtcloud.api.scim.users.update({
+	account_id: 43786,
+	user_id: '82041',
+	schemas: ['urn:ietf:params:scim:schemas:core:2.0:User'],
+	Operations: [{
+		op: 'add',
+		value: { active: true },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `user_id` | `string` | Yes | — |
+| `schemas` | `string[]` | Yes | The user schemas supported by the SCIM provider |
+| `Operations` | `object[]` | Yes | The operations to perform on the user |
+
+<AccordionGroup>
+<Accordion title="Operations full type">
+
+```text
+{
+  op: add | remove | replace,
+  value: {
+    active: boolean
+  } | string,
+  path?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `extra` | `object \| null` | No | — |
+| `error_code` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  externalId?: string | null,
+  userName?: string | null,
+  active?: boolean | null,
+  schemas?: string[] | null,
+  name?: {
+    givenName?: string | null,
+    familyName?: string | null
+  } | null,
+  emails?: {
+    value?: string | null,
+    primary?: boolean | null,
+    type?: string | null
+  }[] | null,
+  groups?: {
+    id?: string | null,
+    externalId?: string | null,
+    displayName?: string | null,
+    members?: {
+      value?: string | null,
+      display?: string | null
+    }[] | null,
+    meta?: {
+      resourceType?: string | null,
+      location?: string | null,
+      created?: string | null,
+      lastModified?: string | null
+    } | null,
+    schemas?: any[] | null,
+    value?: string | null,
+    display?: string | null
+  }[] | null,
+  meta?: {
+    resourceType?: string | null,
+    location?: string | null,
+    created?: string | null,
+    lastModified?: string | null
+  } | null,
+  urn:ietf:params:scim:schemas:extension:dbtLabs:2.0:User?: {
+    licenseType?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="extra full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

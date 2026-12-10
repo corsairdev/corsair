@@ -1,0 +1,405 @@
+---
+title: "dbt Cloud API: Profiles"
+sidebarTitle: "Profiles"
+description: "dbt Cloud API reference for Profiles: 5 `dbtcloud.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [dbt Cloud API reference](/plugins/dbtcloud/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`profiles.create`
+
+Create a new profile. Profiles are the set of connection, credentials, and attributes used to connect to a data warehouse. They can be assigned to deployment environments to run jobs.
+
+**Risk:** `write`
+
+```ts
+await corsair.dbtcloud.api.profiles.create({
+	account_id: 43786,
+	project_id: 270542,
+	key: 'snowflake_prod',
+	connection_id: 213409,
+	credentials_id: 361870,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `limit` | `number` | No | The maximum number of items to return. |
+| `offset` | `number` | No | The number of items to skip before starting to collect the result set. |
+| `project_id` | `number` | Yes | — |
+| `key` | `string` | Yes | Unique name for the profile. The profile key must be unique per project and can only contain letters, numbers, dashes, and underscores. It must begin with a letter and end with a letter or number. It cannot contain consecutive dashes or underscores. |
+| `connection_id` | `number` | Yes | The ID of the connection |
+| `credentials_id` | `number` | Yes | The ID of the credentials |
+| `extended_attributes_id` | `number` | No | The ID of the extended attributes |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `extra` | `object \| null` | No | — |
+| `error_code` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  account_id?: number | null,
+  project_id?: number | null,
+  key?: string | null,
+  connection_id?: number | null,
+  credentials_id?: number | null,
+  extended_attributes_id?: number | null,
+  primary_bindings?: {
+    id?: number | null,
+    name?: string | null,
+    type?: string | null,
+    deployment_type?: string | null
+  }[] | null,
+  catalog_bindings?: {
+    id?: number | null,
+    name?: string | null,
+    type?: string | null,
+    deployment_type?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="extra full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`profiles.delete`
+
+Delete an existing profile. The profile must not be assigned to any deployment environments in order to be deleted. Profiles are the set of connection, credentials, and attributes used to connect to a data warehouse. They can be assigned to deployment environments to run jobs. Needs approval: Deletes the profile.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dbtcloud.api.profiles.delete({ account_id: 43786, id: 1, project_id: 270542 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `id` | `number` | Yes | — |
+| `project_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | dbt Cloud accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`profiles.get`
+
+Retrieve a specific profile. Profiles are the set of connection, credentials, and attributes used to connect to a data warehouse. They can be assigned to deployment environments to run jobs.
+
+**Risk:** `read`
+
+```ts
+await corsair.dbtcloud.api.profiles.get({ account_id: 43786, id: 1, project_id: 270542 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `id` | `number` | Yes | — |
+| `include_related` | `string` | No | Comma-separated list of related objects to include in the response. |
+| `project_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `extra` | `object \| null` | No | — |
+| `error_code` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  account_id?: number | null,
+  project_id?: number | null,
+  key?: string | null,
+  connection_id?: number | null,
+  credentials_id?: number | null,
+  extended_attributes_id?: number | null,
+  primary_bindings?: {
+    id?: number | null,
+    name?: string | null,
+    type?: string | null,
+    deployment_type?: string | null
+  }[] | null,
+  catalog_bindings?: {
+    id?: number | null,
+    name?: string | null,
+    type?: string | null,
+    deployment_type?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="extra full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`profiles.list`
+
+List profiles. Profiles are the set of connection, credentials, and attributes used to connect to a data warehouse. They can be assigned to deployment environments to run jobs.
+
+**Risk:** `read`
+
+```ts
+await corsair.dbtcloud.api.profiles.list({ account_id: 43786, project_id: 270542 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `connection_id` | `number` | No | The ID of the connection for the profile |
+| `include_related` | `string` | No | Comma-separated list of related objects to include in the response. |
+| `key` | `string` | No | Filter profiles whose key contains this value, case-insensitive |
+| `limit` | `number` | No | The maximum number of items to return. |
+| `offset` | `number` | No | The number of items to skip before starting to collect the result set. |
+| `profile_ids` | `any` | No | A list of profile IDs to fetch |
+| `project_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `extra` | `object \| null` | No | — |
+| `error_code` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  account_id?: number | null,
+  project_id?: number | null,
+  key?: string | null,
+  connection_id?: number | null,
+  credentials_id?: number | null,
+  extended_attributes_id?: number | null,
+  primary_bindings?: {
+    id?: number | null,
+    name?: string | null,
+    type?: string | null,
+    deployment_type?: string | null
+  }[] | null,
+  catalog_bindings?: {
+    id?: number | null,
+    name?: string | null,
+    type?: string | null,
+    deployment_type?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="extra full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`profiles.update`
+
+Update an existing profile. Profiles are the set of connection, credentials, and attributes used to connect to a data warehouse. They can be assigned to deployment environments to run jobs. Needs approval: Can swap the connection or warehouse credentials the profile gives the environment's runs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dbtcloud.api.profiles.update({
+	account_id: 43786,
+	id: 1,
+	project_id: 270542,
+	key: 'snowflake_prod',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `id` | `number` | Yes | — |
+| `project_id` | `number` | Yes | — |
+| `key` | `string` | No | Unique name for the profile. The profile key must be unique per project and can only contain letters, numbers, dashes, and underscores. It must begin with a letter and end with a letter or number. It cannot contain consecutive dashes or underscores. |
+| `connection_id` | `number` | No | The ID of the connection. Null is only accepted for a profile that has no connection; a profile's connection cannot be removed once set. |
+| `credentials_id` | `number` | No | The ID of the credentials. Null is only accepted for a profile that has no credentials; credentials cannot be removed once set. |
+| `extended_attributes_id` | `number \| null` | No | The ID of the extended attributes. Set to null to unset. |
+| `pk` | `number` | No | Read-only, ignored. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `extra` | `object \| null` | No | — |
+| `error_code` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  account_id?: number | null,
+  project_id?: number | null,
+  key?: string | null,
+  connection_id?: number | null,
+  credentials_id?: number | null,
+  extended_attributes_id?: number | null,
+  primary_bindings?: {
+    id?: number | null,
+    name?: string | null,
+    type?: string | null,
+    deployment_type?: string | null
+  }[] | null,
+  catalog_bindings?: {
+    id?: number | null,
+    name?: string | null,
+    type?: string | null,
+    deployment_type?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="extra full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

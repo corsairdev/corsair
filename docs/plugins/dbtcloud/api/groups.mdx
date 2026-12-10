@@ -1,0 +1,549 @@
+---
+title: "dbt Cloud API: Groups"
+sidebarTitle: "Groups"
+description: "dbt Cloud API reference for Groups: 6 `dbtcloud.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [dbt Cloud API reference](/plugins/dbtcloud/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assignPermissions
+
+`groups.assignPermissions`
+
+Replace a group's permission sets (each a permission set, optionally limited to projects and environment types). Needs approval: Replaces the group's permissions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dbtcloud.api.groups.assignPermissions({
+	account_id: 43786,
+	group_id: 531,
+	'': [{
+		account_id: 43786,
+		all_projects: true,
+		group_id: 531,
+		permission_set: 'account_admin',
+		writable_environment_categories: ['development', 'staging'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `group_id` | `number` | Yes | — |
+| `` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title=" full type">
+
+```text
+{
+  account_id: number,
+  group_id: number,
+  project_id?: number,
+  all_projects: boolean,
+  permission_set: account_admin | account_viewer | admin | analyst | analyst_read | billing_admin | cost_insights_admin | cost_insights_viewer | cost_management_admin | cost_management_viewer | database_admin | developer | fusion_admin | git_admin | job_admin | job_creator | job_runner | job_viewer | manage_marketplace_apps | member | metadata_only | notification_manager | owner | project_creator | readonly | scim_only | security_admin | semantic_layer_only | stakeholder | team_admin | webhooks_only,
+  permission_level?: number,
+  state?: number,
+  writable_environment_categories: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `extra` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  account_id?: number | null,
+  group_id?: number | null,
+  project_id?: number | null,
+  all_projects?: boolean | null,
+  permission_set?: string | null,
+  permission_level?: number | null,
+  state?: number | null,
+  writable_environment_categories?: string[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="extra full type">
+
+```text
+{
+  filters?: Record<string, any> | null,
+  order_by?: string | null,
+  pagination?: {
+    count?: number | null,
+    total_count?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## assignUser
+
+`groups.assignUser`
+
+Set the permission groups of a user in the account. Needs approval: Changes the user's groups, and so their permissions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dbtcloud.api.groups.assignUser({ account_id: 43786, user_id: 82041 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `user_id` | `number` | Yes | — |
+| `desired_group_ids` | `number[]` | No | — |
+| `add_group_ids` | `number[]` | No | — |
+| `remove_group_ids` | `number[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `extra` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  account_id?: number | null,
+  name?: string | null,
+  state?: number | null,
+  assign_by_default?: boolean | null,
+  sso_mapping_groups?: string[] | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  group_permissions?: {
+    account_id?: number | null,
+    group_id?: number | null,
+    project_id?: number | null,
+    all_projects?: boolean | null,
+    permission_set?: string | null,
+    permission_level?: number | null,
+    state?: number | null,
+    writable_environment_categories?: string[] | null
+  }[] | null,
+  member_count?: number | null,
+  scim_managed?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="extra full type">
+
+```text
+{
+  filters?: Record<string, any> | null,
+  order_by?: string | null,
+  pagination?: {
+    count?: number | null,
+    total_count?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`groups.create`
+
+Create a permission group, optionally mapped to SSO groups and assigned to every new user. Needs approval: Creates a permission group; its SSO mappings and permissions decide who gets access.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dbtcloud.api.groups.create({ account_id: 43786, name: 'Analysts' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `assign_by_default` | `boolean` | No | — |
+| `sso_mapping_groups` | `string[]` | No | — |
+| `id` | `number` | No | Read-only, ignored. |
+| `created_at` | `string` | No | Read-only, ignored. |
+| `updated_at` | `string` | No | Read-only, ignored. |
+| `group_permissions` | `Record<string, any>[]` | No | Read-only, ignored. |
+| `member_count` | `number` | No | Read-only, ignored. |
+| `scim_managed` | `boolean` | No | Read-only, ignored. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  account_id?: number | null,
+  name?: string | null,
+  state?: number | null,
+  assign_by_default?: boolean | null,
+  sso_mapping_groups?: string[] | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  group_permissions?: {
+    account_id?: number | null,
+    group_id?: number | null,
+    project_id?: number | null,
+    all_projects?: boolean | null,
+    permission_set?: string | null,
+    permission_level?: number | null,
+    state?: number | null,
+    writable_environment_categories?: string[] | null
+  }[] | null,
+  member_count?: number | null,
+  scim_managed?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`groups.get`
+
+Get a permission group with its permissions and SSO group mappings.
+
+**Risk:** `read`
+
+```ts
+await corsair.dbtcloud.api.groups.get({ account_id: 43786, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `id` | `number` | Yes | — |
+| `include_related` | `string` | No | Comma-separated list of related objects to include in the response. Available: group_permissions. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  account_id?: number | null,
+  name?: string | null,
+  state?: number | null,
+  assign_by_default?: boolean | null,
+  sso_mapping_groups?: string[] | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  group_permissions?: {
+    account_id?: number | null,
+    group_id?: number | null,
+    project_id?: number | null,
+    all_projects?: boolean | null,
+    permission_set?: string | null,
+    permission_level?: number | null,
+    state?: number | null,
+    writable_environment_categories?: string[] | null
+  }[] | null,
+  member_count?: number | null,
+  scim_managed?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`groups.list`
+
+List the permission groups of the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.dbtcloud.api.groups.list({ account_id: 43786 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `include_related` | `string` | No | Comma-separated list of related objects to include in the response. Available: group_permissions. |
+| `limit` | `number` | No | — |
+| `name` | `string` | No | — |
+| `name__icontains` | `string` | No | — |
+| `offset` | `number` | No | — |
+| `order_by` | `string` | No | Field to order results by. Prefix with '-' for descending order. |
+| `pk` | `number` | No | — |
+| `pk__in` | `number[]` | No | — |
+| `state` | `number \| active \| deleted \| all` | No | Filters by soft deletion state. &lt;ul&gt; &lt;li&gt; &lt;strong&gt;"active"&lt;/strong&gt; / &lt;strong&gt;1&lt;/strong&gt;: Only active resources &lt;/li&gt; &lt;li&gt; &lt;strong&gt;"deleted"&lt;/strong&gt; / &lt;strong&gt;2&lt;/strong&gt;: Only deleted resources &lt;/li&gt; &lt;li&gt; &lt;strong&gt;"all"&lt;/strong&gt;: All resources &lt;/li&gt; &lt;/ul&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `extra` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  account_id?: number | null,
+  name?: string | null,
+  state?: number | null,
+  assign_by_default?: boolean | null,
+  sso_mapping_groups?: string[] | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  group_permissions?: {
+    account_id?: number | null,
+    group_id?: number | null,
+    project_id?: number | null,
+    all_projects?: boolean | null,
+    permission_set?: string | null,
+    permission_level?: number | null,
+    state?: number | null,
+    writable_environment_categories?: string[] | null
+  }[] | null,
+  member_count?: number | null,
+  scim_managed?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="extra full type">
+
+```text
+{
+  filters?: Record<string, any> | null,
+  order_by?: string | null,
+  pagination?: {
+    count?: number | null,
+    total_count?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`groups.update`
+
+Update a permission group's name, SSO mappings or default assignment. Needs approval: Changes who the group covers and what it allows; `state: 2` deletes the group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dbtcloud.api.groups.update({
+	account_id: 43786,
+	id: 1,
+	assign_by_default: true,
+	name: 'Analysts',
+	state: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `id` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `state` | `number` | Yes | A value of 1 means this entity is active and a value of 2 means this entity is deleted |
+| `assign_by_default` | `boolean` | Yes | — |
+| `sso_mapping_groups` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  account_id?: number | null,
+  name?: string | null,
+  state?: number | null,
+  assign_by_default?: boolean | null,
+  sso_mapping_groups?: string[] | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  group_permissions?: {
+    account_id?: number | null,
+    group_id?: number | null,
+    project_id?: number | null,
+    all_projects?: boolean | null,
+    permission_set?: string | null,
+    permission_level?: number | null,
+    state?: number | null,
+    writable_environment_categories?: string[] | null
+  }[] | null,
+  member_count?: number | null,
+  scim_managed?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

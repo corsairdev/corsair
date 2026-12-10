@@ -1,0 +1,1112 @@
+---
+title: "dbt Cloud API: Runs"
+sidebarTitle: "Runs"
+description: "dbt Cloud API reference for Runs: 8 `dbtcloud.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [dbt Cloud API reference](/plugins/dbtcloud/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`runs.cancel`
+
+Cancel a queued or running job run. A run that already finished is left as it is.
+
+**Risk:** `write`
+
+```ts
+await corsair.dbtcloud.api.runs.cancel({ account_id: 43786, run_id: 70403103930 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `run_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  trigger_id?: number | null,
+  account_id?: number | null,
+  environment_id?: number | null,
+  project_id?: number | null,
+  job_definition_id?: number | null,
+  status?: number | null,
+  dbt_version?: string | null,
+  git_branch?: string | null,
+  git_sha?: string | null,
+  status_message?: string | null,
+  owner_thread_id?: string | null,
+  executed_by_thread_id?: string | null,
+  deferring_run_id?: number | null,
+  artifacts_saved?: boolean | null,
+  artifact_s3_path?: string | null,
+  has_docs_generated?: boolean | null,
+  has_sources_generated?: boolean | null,
+  notifications_sent?: boolean | null,
+  blocked_by?: number[] | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  dequeued_at?: string | null,
+  started_at?: string | null,
+  finished_at?: string | null,
+  last_checked_at?: string | null,
+  last_heartbeat_at?: string | null,
+  should_start_at?: string | null,
+  trigger?: {
+    cause?: string | null,
+    job_definition_id?: number | null,
+    git_branch?: string | null,
+    git_sha?: string | null,
+    azure_pull_request_id?: number | null,
+    github_pull_request_id?: number | null,
+    gitlab_merge_request_id?: number | null,
+    non_native_pull_request_id?: number | null,
+    schema_override?: string | null,
+    dbt_version_override?: string | null,
+    threads_override?: number | null,
+    target_name_override?: string | null,
+    generate_docs_override?: boolean | null,
+    timeout_seconds_override?: number | null,
+    steps_override?: string[] | null,
+    cause_category?: string | null
+  } | null,
+  job?: {
+    account_id?: number | null,
+    project_id?: number | null,
+    environment_id?: number | null,
+    name?: string | null,
+    dbt_version?: string | null,
+    deferring_environment_id?: number | null,
+    deferring_job_definition_id?: number | null,
+    description?: string | null,
+    execute_steps?: string[] | null,
+    execution?: {
+      timeout_seconds?: number | null
+    } | null,
+    generate_docs?: boolean | null,
+    job_type?: string | null,
+    lifecycle_webhooks?: boolean | null,
+    run_compare_changes?: boolean | null,
+    compare_changes_flags?: string | null,
+    run_generate_sources?: boolean | null,
+    run_lint?: boolean | null,
+    errors_on_lint_failure?: boolean | null,
+    cost_optimization_features?: string[] | null,
+    settings?: {
+      threads?: number | null,
+      target_name?: string | null
+    } | null,
+    state?: number | null,
+    triggers_on_draft_pr?: boolean | null,
+    triggers?: {
+      github_webhook?: boolean | null,
+      schedule?: boolean | null,
+      git_provider_webhook?: boolean | null,
+      on_merge?: boolean | null,
+      custom_branch_only?: boolean | null
+    } | null,
+    schedule?: {
+      cron?: string | null,
+      date?: string | null,
+      time?: string | null
+    } | null
+  } | null,
+  environment?: {
+    account_id?: number | null,
+    project_id?: number | null,
+    name?: string | null,
+    connection_id?: number | null,
+    credentials_id?: number | null,
+    repository_id?: number | null,
+    extended_attributes_id?: number | null,
+    custom_branch?: string | null,
+    use_custom_branch?: boolean | null,
+    dbt_project_subdirectory?: string | null,
+    dbt_version?: string | null,
+    supports_docs?: boolean | null,
+    deployment_type?: string | null,
+    type?: string | null,
+    created_by_id?: number | null,
+    state?: number | null
+  } | null,
+  run_steps?: {
+    run_id?: number | null,
+    account_id?: number | null,
+    index?: number | null,
+    status?: number | null,
+    name?: string | null,
+    logs?: string | null,
+    debug_logs?: string | null,
+    log_path?: string | null,
+    debug_log_path?: string | null
+  }[] | null,
+  deprecation?: {
+    count?: number | null
+  } | null,
+  status_humanized?: string | null,
+  in_progress?: boolean | null,
+  is_complete?: boolean | null,
+  is_success?: boolean | null,
+  is_error?: boolean | null,
+  is_cancelled?: boolean | null,
+  duration?: string | null,
+  queued_duration?: string | null,
+  run_duration?: string | null,
+  duration_humanized?: string | null,
+  queued_duration_humanized?: string | null,
+  run_duration_humanized?: string | null,
+  created_at_humanized?: string | null,
+  finished_at_humanized?: string | null,
+  retrying_run_id?: number | null,
+  can_retry?: boolean | null,
+  retry_not_supported_reason?: string | null,
+  job_id?: number | null,
+  is_running?: boolean | null,
+  href?: string | null,
+  used_repo_cache?: boolean | null,
+  audit?: {
+    trigger?: {
+      actor?: {
+        id?: string | null,
+        type?: string | null,
+        name?: string | null
+      } | null
+    } | null,
+    cancellation?: {
+      actor?: {
+        id?: string | null,
+        type?: string | null,
+        name?: string | null
+      } | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`runs.get`
+
+Retrieve details of a run.
+
+**Risk:** `read`
+
+```ts
+await corsair.dbtcloud.api.runs.get({ account_id: 43786, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `id` | `number` | Yes | — |
+| `include_related` | `string` | No | A list of related objects to include in the response. Valid values are `trigger`, `job`, `environment`, `repository`, `run_steps`, `run_retries`, `used_repo_cache`, `repo_cache_restore`, `audit`, and `debug_logs`. If `debug_logs` is not provided, then the included debug logs will be truncated to the last 1,000 lines of the debug log output file. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  trigger_id?: number | null,
+  account_id?: number | null,
+  environment_id?: number | null,
+  project_id?: number | null,
+  job_definition_id?: number | null,
+  status?: number | null,
+  dbt_version?: string | null,
+  git_branch?: string | null,
+  git_sha?: string | null,
+  status_message?: string | null,
+  owner_thread_id?: string | null,
+  executed_by_thread_id?: string | null,
+  deferring_run_id?: number | null,
+  artifacts_saved?: boolean | null,
+  artifact_s3_path?: string | null,
+  has_docs_generated?: boolean | null,
+  has_sources_generated?: boolean | null,
+  notifications_sent?: boolean | null,
+  blocked_by?: number[] | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  dequeued_at?: string | null,
+  started_at?: string | null,
+  finished_at?: string | null,
+  last_checked_at?: string | null,
+  last_heartbeat_at?: string | null,
+  should_start_at?: string | null,
+  trigger?: {
+    cause?: string | null,
+    job_definition_id?: number | null,
+    git_branch?: string | null,
+    git_sha?: string | null,
+    azure_pull_request_id?: number | null,
+    github_pull_request_id?: number | null,
+    gitlab_merge_request_id?: number | null,
+    non_native_pull_request_id?: number | null,
+    schema_override?: string | null,
+    dbt_version_override?: string | null,
+    threads_override?: number | null,
+    target_name_override?: string | null,
+    generate_docs_override?: boolean | null,
+    timeout_seconds_override?: number | null,
+    steps_override?: string[] | null,
+    cause_category?: string | null
+  } | null,
+  job?: {
+    account_id?: number | null,
+    project_id?: number | null,
+    environment_id?: number | null,
+    name?: string | null,
+    dbt_version?: string | null,
+    deferring_environment_id?: number | null,
+    deferring_job_definition_id?: number | null,
+    description?: string | null,
+    execute_steps?: string[] | null,
+    execution?: {
+      timeout_seconds?: number | null
+    } | null,
+    generate_docs?: boolean | null,
+    job_type?: string | null,
+    lifecycle_webhooks?: boolean | null,
+    run_compare_changes?: boolean | null,
+    compare_changes_flags?: string | null,
+    run_generate_sources?: boolean | null,
+    run_lint?: boolean | null,
+    errors_on_lint_failure?: boolean | null,
+    cost_optimization_features?: string[] | null,
+    settings?: {
+      threads?: number | null,
+      target_name?: string | null
+    } | null,
+    state?: number | null,
+    triggers_on_draft_pr?: boolean | null,
+    triggers?: {
+      github_webhook?: boolean | null,
+      schedule?: boolean | null,
+      git_provider_webhook?: boolean | null,
+      on_merge?: boolean | null,
+      custom_branch_only?: boolean | null
+    } | null,
+    schedule?: {
+      cron?: string | null,
+      date?: string | null,
+      time?: string | null
+    } | null
+  } | null,
+  environment?: {
+    account_id?: number | null,
+    project_id?: number | null,
+    name?: string | null,
+    connection_id?: number | null,
+    credentials_id?: number | null,
+    repository_id?: number | null,
+    extended_attributes_id?: number | null,
+    custom_branch?: string | null,
+    use_custom_branch?: boolean | null,
+    dbt_project_subdirectory?: string | null,
+    dbt_version?: string | null,
+    supports_docs?: boolean | null,
+    deployment_type?: string | null,
+    type?: string | null,
+    created_by_id?: number | null,
+    state?: number | null
+  } | null,
+  run_steps?: {
+    run_id?: number | null,
+    account_id?: number | null,
+    index?: number | null,
+    status?: number | null,
+    name?: string | null,
+    logs?: string | null,
+    debug_logs?: string | null,
+    log_path?: string | null,
+    debug_log_path?: string | null
+  }[] | null,
+  deprecation?: {
+    count?: number | null
+  } | null,
+  status_humanized?: string | null,
+  in_progress?: boolean | null,
+  is_complete?: boolean | null,
+  is_success?: boolean | null,
+  is_error?: boolean | null,
+  is_cancelled?: boolean | null,
+  duration?: string | null,
+  queued_duration?: string | null,
+  run_duration?: string | null,
+  duration_humanized?: string | null,
+  queued_duration_humanized?: string | null,
+  run_duration_humanized?: string | null,
+  created_at_humanized?: string | null,
+  finished_at_humanized?: string | null,
+  retrying_run_id?: number | null,
+  can_retry?: boolean | null,
+  retry_not_supported_reason?: string | null,
+  job_id?: number | null,
+  is_running?: boolean | null,
+  href?: string | null,
+  used_repo_cache?: boolean | null,
+  audit?: {
+    trigger?: {
+      actor?: {
+        id?: string | null,
+        type?: string | null,
+        name?: string | null
+      } | null
+    } | null,
+    cancellation?: {
+      actor?: {
+        id?: string | null,
+        type?: string | null,
+        name?: string | null
+      } | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getArtifact
+
+`runs.getArtifact`
+
+Download one artifact of a completed run, such as `manifest.json`, `run_results.json`, `catalog.json` or `sources.json` (`remainder` is its path; nested paths keep their slashes). Pass `step` for the artifacts of one step.
+
+**Risk:** `read`
+
+```ts
+await corsair.dbtcloud.api.runs.getArtifact({ account_id: 43786, remainder: 'manifest.json', run_id: 70403103930 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `include_related` | `string` | No | Comma-separated list of related objects to include in the response. |
+| `remainder` | `string` | Yes | — |
+| `run_id` | `number` | Yes | — |
+| `step` | `number` | No | The index of the Step in the Run to query for artifacts. The first step in the run has the index `1`. If the `step` parameter is omitted, then this endpoint will return the artifacts compiled for the last step in the run. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getFailureDetails
+
+`runs.getFailureDetails`
+
+Use this endpoint to get details about a retryable run that has failed.
+
+**Risk:** `read`
+
+```ts
+await corsair.dbtcloud.api.runs.getFailureDetails({ account_id: 43786, run_id: 70403103930 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `include_related` | `string` | No | Comma-separated list of related objects to include in the response. |
+| `run_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  failed_step?: string | null,
+  skipped_steps?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStep
+
+`runs.getStep`
+
+Retrieve the details of a specific step of a run.
+
+**Risk:** `read`
+
+```ts
+await corsair.dbtcloud.api.runs.getStep({ account_id: 43786, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `id` | `number` | Yes | — |
+| `include_related` | `string` | No | A list of related objects to include in the response. Valid values are `trigger`, `job`, and `debug_logs`. If `debug_logs` is not provided, then the included debug logs will be truncated to the last 1,000 lines of the debug log output file. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  run_id?: number | null,
+  account_id?: number | null,
+  index?: number | null,
+  status?: number | null,
+  name?: string | null,
+  logs?: string | null,
+  debug_logs?: string | null,
+  log_path?: string | null,
+  debug_log_path?: string | null,
+  truncated_debug_logs?: string | null,
+  started_at?: string | null,
+  finished_at?: string | null,
+  status_color?: string | null,
+  status_humanized?: string | null,
+  duration?: string | null,
+  duration_humanized?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  run_step_command?: {
+    run_step_id?: number | null,
+    dbt_command?: string | null
+  } | null,
+  run_step_invocation?: {
+    run_step_id?: number | null,
+    run_id?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`runs.list`
+
+List runs for an account. Pass array query parameters, such as `finished_at__range`, `created_at__range`, and `status__in`, as a single URL-encoded JSON array string rather than repeated query parameters. For date ranges, pass two ISO 8601 UTC timestamps (`YYYY-MM-DDTHH:MM:SSZ`). For example, use `curl -G` with `--data-urlencode` to filter runs by `finished_at__range`: ``shell curl -G "https://YOUR_ACCESS_URL/api/v2/accounts/YOUR_ACCOUNT_ID/runs/" \ --header "Authorization: Token YOUR_TOKEN" \ --data-urlencode 'finished_at__range=["2026-11-01T00:00:00Z","2026-11-02T00:00:00Z"]' ``
+
+**Risk:** `read`
+
+```ts
+await corsair.dbtcloud.api.runs.list({ account_id: 43786 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `created_at__range` | `string[]` | No | Filters runs created between two ISO 8601 UTC timestamps, passed as a URL-encoded JSON array string. For example, `["2026-11-01T00:00:00Z","2026-11-02T00:00:00Z"]`. |
+| `dbt_version` | `string` | No | — |
+| `dbt_version__in` | `string[]` | No | — |
+| `deferring_run_id` | `number` | No | — |
+| `environment_id` | `number` | No | — |
+| `finished_at__range` | `string[]` | No | Filters runs that finished between two ISO 8601 UTC timestamps, passed as a URL-encoded JSON array string. For example, `["2026-11-01T00:00:00Z","2026-11-02T00:00:00Z"]`. |
+| `has_docs_generated` | `boolean` | No | — |
+| `has_sources_generated` | `boolean` | No | — |
+| `id__gt` | `number` | No | — |
+| `include_related` | `string` | No | A list of related objects to include in the response. Valid values are `trigger`, `job`, `audit`, and `debug_logs`. If `debug_logs` is not provided, then the included debug logs will be truncated to the last 1,000 lines of the debug log output file. |
+| `job_definition_id` | `number` | No | Filters the results to a specific Job |
+| `limit` | `number` | No | Pagination limit |
+| `offset` | `number` | No | Pagination offset |
+| `order_by` | `string` | No | Field to order the results by. Use `-` to reverse the order. Options are `id`, `created_at`, and `finished_at` |
+| `pk` | `number` | No | — |
+| `pk__in` | `number[]` | No | — |
+| `project_id` | `number` | No | Filters the results to a specific Project |
+| `project_id__in` | `number[]` | No | — |
+| `state` | `number \| active \| deleted \| all` | No | — |
+| `status` | `number` | No | Filters the results to a specific run status |
+| `status__in` | `number[]` | No | Filters the results to a specific set of run statuses, passed as a URL-encoded JSON array string (for example, `[10, 20]`). `1: Queued`, `2: Starting`, `3: Running`, `10: Success`, `20: Error`, `30: Cancelled` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `extra` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  trigger_id?: number | null,
+  account_id?: number | null,
+  environment_id?: number | null,
+  project_id?: number | null,
+  job_definition_id?: number | null,
+  status?: number | null,
+  dbt_version?: string | null,
+  git_branch?: string | null,
+  git_sha?: string | null,
+  status_message?: string | null,
+  owner_thread_id?: string | null,
+  executed_by_thread_id?: string | null,
+  deferring_run_id?: number | null,
+  artifacts_saved?: boolean | null,
+  artifact_s3_path?: string | null,
+  has_docs_generated?: boolean | null,
+  has_sources_generated?: boolean | null,
+  notifications_sent?: boolean | null,
+  blocked_by?: number[] | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  dequeued_at?: string | null,
+  started_at?: string | null,
+  finished_at?: string | null,
+  last_checked_at?: string | null,
+  last_heartbeat_at?: string | null,
+  should_start_at?: string | null,
+  trigger?: {
+    cause?: string | null,
+    job_definition_id?: number | null,
+    git_branch?: string | null,
+    git_sha?: string | null,
+    azure_pull_request_id?: number | null,
+    github_pull_request_id?: number | null,
+    gitlab_merge_request_id?: number | null,
+    non_native_pull_request_id?: number | null,
+    schema_override?: string | null,
+    dbt_version_override?: string | null,
+    threads_override?: number | null,
+    target_name_override?: string | null,
+    generate_docs_override?: boolean | null,
+    timeout_seconds_override?: number | null,
+    steps_override?: string[] | null,
+    cause_category?: string | null
+  } | null,
+  job?: {
+    account_id?: number | null,
+    project_id?: number | null,
+    environment_id?: number | null,
+    name?: string | null,
+    dbt_version?: string | null,
+    deferring_environment_id?: number | null,
+    deferring_job_definition_id?: number | null,
+    description?: string | null,
+    execute_steps?: string[] | null,
+    execution?: {
+      timeout_seconds?: number | null
+    } | null,
+    generate_docs?: boolean | null,
+    job_type?: string | null,
+    lifecycle_webhooks?: boolean | null,
+    run_compare_changes?: boolean | null,
+    compare_changes_flags?: string | null,
+    run_generate_sources?: boolean | null,
+    run_lint?: boolean | null,
+    errors_on_lint_failure?: boolean | null,
+    cost_optimization_features?: string[] | null,
+    settings?: {
+      threads?: number | null,
+      target_name?: string | null
+    } | null,
+    state?: number | null,
+    triggers_on_draft_pr?: boolean | null,
+    triggers?: {
+      github_webhook?: boolean | null,
+      schedule?: boolean | null,
+      git_provider_webhook?: boolean | null,
+      on_merge?: boolean | null,
+      custom_branch_only?: boolean | null
+    } | null,
+    schedule?: {
+      cron?: string | null,
+      date?: string | null,
+      time?: string | null
+    } | null
+  } | null,
+  environment?: {
+    account_id?: number | null,
+    project_id?: number | null,
+    name?: string | null,
+    connection_id?: number | null,
+    credentials_id?: number | null,
+    repository_id?: number | null,
+    extended_attributes_id?: number | null,
+    custom_branch?: string | null,
+    use_custom_branch?: boolean | null,
+    dbt_project_subdirectory?: string | null,
+    dbt_version?: string | null,
+    supports_docs?: boolean | null,
+    deployment_type?: string | null,
+    type?: string | null,
+    created_by_id?: number | null,
+    state?: number | null
+  } | null,
+  run_steps?: {
+    run_id?: number | null,
+    account_id?: number | null,
+    index?: number | null,
+    status?: number | null,
+    name?: string | null,
+    logs?: string | null,
+    debug_logs?: string | null,
+    log_path?: string | null,
+    debug_log_path?: string | null
+  }[] | null,
+  deprecation?: {
+    count?: number | null
+  } | null,
+  status_humanized?: string | null,
+  in_progress?: boolean | null,
+  is_complete?: boolean | null,
+  is_success?: boolean | null,
+  is_error?: boolean | null,
+  is_cancelled?: boolean | null,
+  duration?: string | null,
+  queued_duration?: string | null,
+  run_duration?: string | null,
+  duration_humanized?: string | null,
+  queued_duration_humanized?: string | null,
+  run_duration_humanized?: string | null,
+  created_at_humanized?: string | null,
+  finished_at_humanized?: string | null,
+  retrying_run_id?: number | null,
+  can_retry?: boolean | null,
+  retry_not_supported_reason?: string | null,
+  job_id?: number | null,
+  is_running?: boolean | null,
+  href?: string | null,
+  used_repo_cache?: boolean | null,
+  audit?: {
+    trigger?: {
+      actor?: {
+        id?: string | null,
+        type?: string | null,
+        name?: string | null
+      } | null
+    } | null,
+    cancellation?: {
+      actor?: {
+        id?: string | null,
+        type?: string | null,
+        name?: string | null
+      } | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="extra full type">
+
+```text
+{
+  filters?: Record<string, any> | null,
+  order_by?: string | null,
+  pagination?: {
+    count?: number | null,
+    total_count?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listArtifacts
+
+`runs.listArtifacts`
+
+Retrieve the list of artifacts generated for a run.
+
+**Risk:** `read`
+
+```ts
+await corsair.dbtcloud.api.runs.listArtifacts({ account_id: 43786, run_id: 70403103930 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `include_related` | `string` | No | Comma-separated list of related objects to include in the response. |
+| `run_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `string[] \| null` | No | List of artifact paths. Can be used to fetch individual artifacts via the Retrieve Run Artifact endpoint. |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retry
+
+`runs.retry`
+
+Use this endpoint to retry a failed run. When this endpoint returns a successful response, a new run will be enqueued. Users can poll the Get Run endpoint until it completes. After the run has completed, users can use the Get Run Artifact endpoint to download artifacts generated by the run.
+
+**Risk:** `write`
+
+```ts
+await corsair.dbtcloud.api.runs.retry({ account_id: 43786, run_id: 70403103930 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `run_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  trigger_id?: number | null,
+  account_id?: number | null,
+  environment_id?: number | null,
+  project_id?: number | null,
+  job_definition_id?: number | null,
+  status?: number | null,
+  dbt_version?: string | null,
+  git_branch?: string | null,
+  git_sha?: string | null,
+  status_message?: string | null,
+  owner_thread_id?: string | null,
+  executed_by_thread_id?: string | null,
+  deferring_run_id?: number | null,
+  artifacts_saved?: boolean | null,
+  artifact_s3_path?: string | null,
+  has_docs_generated?: boolean | null,
+  has_sources_generated?: boolean | null,
+  notifications_sent?: boolean | null,
+  blocked_by?: number[] | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  dequeued_at?: string | null,
+  started_at?: string | null,
+  finished_at?: string | null,
+  last_checked_at?: string | null,
+  last_heartbeat_at?: string | null,
+  should_start_at?: string | null,
+  trigger?: {
+    cause?: string | null,
+    job_definition_id?: number | null,
+    git_branch?: string | null,
+    git_sha?: string | null,
+    azure_pull_request_id?: number | null,
+    github_pull_request_id?: number | null,
+    gitlab_merge_request_id?: number | null,
+    non_native_pull_request_id?: number | null,
+    schema_override?: string | null,
+    dbt_version_override?: string | null,
+    threads_override?: number | null,
+    target_name_override?: string | null,
+    generate_docs_override?: boolean | null,
+    timeout_seconds_override?: number | null,
+    steps_override?: string[] | null,
+    cause_category?: string | null
+  } | null,
+  job?: {
+    account_id?: number | null,
+    project_id?: number | null,
+    environment_id?: number | null,
+    name?: string | null,
+    dbt_version?: string | null,
+    deferring_environment_id?: number | null,
+    deferring_job_definition_id?: number | null,
+    description?: string | null,
+    execute_steps?: string[] | null,
+    execution?: {
+      timeout_seconds?: number | null
+    } | null,
+    generate_docs?: boolean | null,
+    job_type?: string | null,
+    lifecycle_webhooks?: boolean | null,
+    run_compare_changes?: boolean | null,
+    compare_changes_flags?: string | null,
+    run_generate_sources?: boolean | null,
+    run_lint?: boolean | null,
+    errors_on_lint_failure?: boolean | null,
+    cost_optimization_features?: string[] | null,
+    settings?: {
+      threads?: number | null,
+      target_name?: string | null
+    } | null,
+    state?: number | null,
+    triggers_on_draft_pr?: boolean | null,
+    triggers?: {
+      github_webhook?: boolean | null,
+      schedule?: boolean | null,
+      git_provider_webhook?: boolean | null,
+      on_merge?: boolean | null,
+      custom_branch_only?: boolean | null
+    } | null,
+    schedule?: {
+      cron?: string | null,
+      date?: string | null,
+      time?: string | null
+    } | null
+  } | null,
+  environment?: {
+    account_id?: number | null,
+    project_id?: number | null,
+    name?: string | null,
+    connection_id?: number | null,
+    credentials_id?: number | null,
+    repository_id?: number | null,
+    extended_attributes_id?: number | null,
+    custom_branch?: string | null,
+    use_custom_branch?: boolean | null,
+    dbt_project_subdirectory?: string | null,
+    dbt_version?: string | null,
+    supports_docs?: boolean | null,
+    deployment_type?: string | null,
+    type?: string | null,
+    created_by_id?: number | null,
+    state?: number | null
+  } | null,
+  run_steps?: {
+    run_id?: number | null,
+    account_id?: number | null,
+    index?: number | null,
+    status?: number | null,
+    name?: string | null,
+    logs?: string | null,
+    debug_logs?: string | null,
+    log_path?: string | null,
+    debug_log_path?: string | null
+  }[] | null,
+  deprecation?: {
+    count?: number | null
+  } | null,
+  status_humanized?: string | null,
+  in_progress?: boolean | null,
+  is_complete?: boolean | null,
+  is_success?: boolean | null,
+  is_error?: boolean | null,
+  is_cancelled?: boolean | null,
+  duration?: string | null,
+  queued_duration?: string | null,
+  run_duration?: string | null,
+  duration_humanized?: string | null,
+  queued_duration_humanized?: string | null,
+  run_duration_humanized?: string | null,
+  created_at_humanized?: string | null,
+  finished_at_humanized?: string | null,
+  retrying_run_id?: number | null,
+  can_retry?: boolean | null,
+  retry_not_supported_reason?: string | null,
+  job_id?: number | null,
+  is_running?: boolean | null,
+  href?: string | null,
+  used_repo_cache?: boolean | null,
+  audit?: {
+    trigger?: {
+      actor?: {
+        id?: string | null,
+        type?: string | null,
+        name?: string | null
+      } | null
+    } | null,
+    cancellation?: {
+      actor?: {
+        id?: string | null,
+        type?: string | null,
+        name?: string | null
+      } | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

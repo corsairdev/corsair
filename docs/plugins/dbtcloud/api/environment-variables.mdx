@@ -1,0 +1,653 @@
+---
+title: "dbt Cloud API: Environment Variables"
+sidebarTitle: "Environment Variables"
+description: "dbt Cloud API reference for Environment Variables: 9 `dbtcloud.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [dbt Cloud API reference](/plugins/dbtcloud/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`environmentVariables.create`
+
+Create a project environment variable (name starting `DBT_`) with its project-wide default value.
+
+**Risk:** `write`
+
+```ts
+await corsair.dbtcloud.api.environmentVariables.create({
+	account_id: 43786,
+	project_id: 270542,
+	name: 'DBT_TARGET_SCHEMA',
+	type: 'project',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `project_id` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `type` | `project \| environment \| job \| user` | Yes | * `project` - project * `environment` - environment * `job` - job * `user` - user |
+| `user_id` | `number` | No | — |
+| `environment_id` | `number` | No | — |
+| `job_definition_id` | `number` | No | — |
+| `raw_value` | `string` | No | — |
+| `display_value` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  account_id?: number | null,
+  project_id?: number | null,
+  name?: string | null,
+  type?: string | null,
+  user_id?: number | null,
+  environment_id?: number | null,
+  job_definition_id?: number | null,
+  display_value?: string | null,
+  state?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  environment?: {
+    account_id?: number | null,
+    project_id?: number | null,
+    credentials_id?: number | null,
+    connection_id?: number | null,
+    extended_attributes_id?: number | null,
+    name?: string | null,
+    dbt_version?: string | null,
+    type?: string | null,
+    use_custom_branch?: boolean | null,
+    custom_branch?: string | null,
+    supports_docs?: boolean | null,
+    deployment_type?: string | null,
+    enable_model_query_history?: boolean | null,
+    enable_dbt_state?: boolean | null,
+    enable_dbt_state_model_lock?: boolean | null,
+    state?: number | null,
+    primary_profile_id?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createBulk
+
+`environmentVariables.createBulk`
+
+Create several project environment variables at once, each with values per environment.
+
+**Risk:** `write`
+
+```ts
+await corsair.dbtcloud.api.environmentVariables.createBulk({
+	account_id: 43786,
+	project_id: 270542,
+	env_var: [{ new_name: 'DBT_TARGET_SCHEMA_V2' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `project_id` | `number` | Yes | — |
+| `env_var` | `object[] \| object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="env_var full type">
+
+```text
+{
+  new_name: string,
+  project?: string
+}[] | {
+  new_name: string,
+  project?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: string | null,
+  status_code?: number | null,
+  key_name?: string | null,
+  data?: {
+    message?: string | null,
+    new_var_ids?: number[] | null,
+    failures?: any | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`environmentVariables.delete`
+
+Delete a project environment variable. Needs approval: Deletes the environment variable.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dbtcloud.api.environmentVariables.delete({ account_id: 43786, id: 1, project_id: 270542 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `id` | `number` | Yes | — |
+| `project_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | dbt Cloud accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteBulk
+
+`environmentVariables.deleteBulk`
+
+Delete several project environment variables at once, by id. Needs approval: Deletes the environment variables.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dbtcloud.api.environmentVariables.deleteBulk({ account_id: 43786, project_id: 270542 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `project_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | dbt Cloud accepted the call; it answered with no body. |
+
+
+
+---
+
+## listForEnvironments
+
+`environmentVariables.listForEnvironments`
+
+List the project's environment variables with each environment's value and the project default. Values of `DBT_ENV_SECRET` variables come back masked.
+
+**Risk:** `read`
+
+```ts
+await corsair.dbtcloud.api.environmentVariables.listForEnvironments({ account_id: 43786, project_id: 270542 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `include_related` | `string` | No | Comma-separated list of related objects to include in the response. |
+| `project_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `extra` | `object \| null` | No | — |
+| `error_code` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  environments?: string[] | null,
+  variables?: Record<string, Record<string, {
+    id?: number | null,
+    value?: string | null
+  }>> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="extra full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForJob
+
+`environmentVariables.listForJob`
+
+List the environment variables a job runs with: the job's overrides, its environment's values and the project defaults.
+
+**Risk:** `read`
+
+```ts
+await corsair.dbtcloud.api.environmentVariables.listForJob({ account_id: 43786, job_definition_id: 1, project_id: 270542 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `include_related` | `string` | No | Comma-separated list of related objects to include in the response. |
+| `job_definition_id` | `number` | Yes | The ID of the job definition to retrieve environment variables for |
+| `project_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `extra` | `object \| null` | No | — |
+| `error_code` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+Record<string, {
+  project?: {
+    id?: number | null,
+    value?: string | null
+  } | null,
+  environment?: {
+    id?: number | null,
+    value?: string | null
+  } | null,
+  job?: {
+    id?: number | null,
+    value?: string | null
+  } | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="extra full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForUser
+
+`environmentVariables.listForUser`
+
+List the environment variables a user's development credentials override.
+
+**Risk:** `read`
+
+```ts
+await corsair.dbtcloud.api.environmentVariables.listForUser({ account_id: 43786, project_id: 270542, user_id: 82041 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `include_related` | `string` | No | Comma-separated list of related objects to include in the response. |
+| `project_id` | `number` | Yes | — |
+| `user_id` | `number` | Yes | The ID of the user to retrieve environment variables for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `extra` | `object \| null` | No | — |
+| `error_code` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+Record<string, {
+  project?: {
+    id?: number | null,
+    value?: string | null
+  } | null,
+  environment?: {
+    id?: number | null,
+    value?: string | null
+  } | null,
+  user?: {
+    id?: number | null,
+    value?: string | null
+  } | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="extra full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`environmentVariables.update`
+
+Update a project environment variable's name, default or per-environment values.
+
+**Risk:** `write`
+
+```ts
+await corsair.dbtcloud.api.environmentVariables.update({
+	account_id: 43786,
+	id: 1,
+	project_id: 270542,
+	name: 'Analytics',
+	type: 'project',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `id` | `number` | Yes | — |
+| `project_id` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `type` | `project \| environment \| job \| user` | Yes | * `project` - project * `environment` - environment * `job` - job * `user` - user |
+| `user_id` | `number` | No | — |
+| `environment_id` | `number` | No | — |
+| `job_definition_id` | `number` | No | — |
+| `raw_value` | `string` | No | — |
+| `display_value` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  account_id?: number | null,
+  project_id?: number | null,
+  name?: string | null,
+  type?: string | null,
+  user_id?: number | null,
+  environment_id?: number | null,
+  job_definition_id?: number | null,
+  display_value?: string | null,
+  state?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  environment?: {
+    account_id?: number | null,
+    project_id?: number | null,
+    credentials_id?: number | null,
+    connection_id?: number | null,
+    extended_attributes_id?: number | null,
+    name?: string | null,
+    dbt_version?: string | null,
+    type?: string | null,
+    use_custom_branch?: boolean | null,
+    custom_branch?: string | null,
+    supports_docs?: boolean | null,
+    deployment_type?: string | null,
+    enable_model_query_history?: boolean | null,
+    enable_dbt_state?: boolean | null,
+    enable_dbt_state_model_lock?: boolean | null,
+    state?: number | null,
+    primary_profile_id?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateBulk
+
+`environmentVariables.updateBulk`
+
+Update several project environment variables at once (rename them or change their values).
+
+**Risk:** `write`
+
+```ts
+await corsair.dbtcloud.api.environmentVariables.updateBulk({
+	account_id: 43786,
+	project_id: 270542,
+	env_vars: { name: 'Analytics' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `project_id` | `number` | Yes | — |
+| `env_vars` | `object` | Yes | A variable, keyed by its current `name`, and its new name and values. |
+
+<AccordionGroup>
+<Accordion title="env_vars full type">
+
+```text
+{
+  name: string,
+  new_name?: string,
+  ids?: any[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message?: string | null,
+  new_var_ids?: number[] | null,
+  deleted_var_ids?: number[] | null,
+  failures?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

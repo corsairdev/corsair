@@ -1,0 +1,428 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from dbt Cloud's OpenAPI spec;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: dbt Cloud
+domain: getdbt.com
+category: analytics
+description: "Run dbt Cloud jobs and read their runs and artifacts, and manage projects, environments, connections, credentials, users, groups, tokens, SCIM and webhooks through the Administrative API v2 and v3 (201 operations)."
+recommendedAuth: api_key
+overviewNote: |
+  One account, one token: a service account token (Account settings > Service tokens) or a personal access token, stored as `api_key` and sent as `Authorization: Bearer <token>`. Most operations take the dbt Cloud `account_id` (accounts.list shows the accounts a token reaches).
+
+  Store the account's access URL as `access_url` (Account settings > Account information > Access URLs), such as `https://ab123.us1.dbt.com` or `https://emea.dbt.com`. Accounts that store none use `https://cloud.getdbt.com`. Hosts outside dbt's own domains (`*.getdbt.com`, `*.dbt.com`) are refused, so the token only goes to dbt.
+
+  dbt allows 5,000 Administrative API requests a minute per account and answers 429 with a five-minute cooldown past it; SCIM user creates and replaces allow 20 every 5 seconds.
+
+  Webhooks: `webhooks.create` returns the subscription's `hmac_secret`. Store it on the account as `webhook_signature`, with the numeric dbt Cloud `account_id`: deliveries (`job.run.started`, `job.run.completed`, `job.run.errored`) name their account, which routes them to this connection, and are verified with that secret. dbt only returns `hmac_secret` from `webhooks.create`.
+examples:
+  read:
+    path: runs.list
+    title: List recent runs of a job
+    args: {"account_id": 43786, "job_definition_id": 567183, "order_by": "-id", "limit": 10}
+  write:
+    path: jobs.rerun
+    title: Rerun a failed job from the point of failure
+    args: {"account_id": 43786, "job_id": 567183}
+apiExamples:
+  accounts.get:
+    args: {"account_id": 43786}
+  accounts.list:
+    args: {}
+  accounts.patch:
+    args: {"account_id": 43786, "default_license_type": "developer", "name": "Acme Analytics"}
+  accounts.update:
+    args: {"account_id": 43786, "default_license_type": "developer", "name": "Acme Analytics"}
+  adapters.create:
+    args: {"account_id": 43786, "project_id": 270542, "adapter_version": "apache_spark_v0", "metadata_json": {"type": "snowflake"}}
+  adapters.delete:
+    args: {"account_id": 43786, "id": 1, "project_id": 270542}
+  adapters.get:
+    args: {"account_id": 43786, "id": 1, "project_id": 270542}
+  adapters.getSchema:
+    args: {"adapter_version": "apache_spark_v0"}
+  adapters.update:
+    args: {"account_id": 43786, "id": 1, "project_id": 270542, "adapter_version": "apache_spark_v0", "metadata_json": {"type": "snowflake"}}
+  analyticsCredentials.create:
+    args: {"account_id": 43786, "connection_id": 213409, "config": {"user": "DBT_QUERY_HISTORY", "warehouse": "ANALYTICS_WH"}}
+  analyticsCredentials.delete:
+    args: {"account_id": 43786, "id": 1}
+  analyticsCredentials.get:
+    args: {"account_id": 43786, "id": 1}
+  analyticsCredentials.list:
+    args: {"account_id": 43786}
+  analyticsCredentials.update:
+    args: {"account_id": 43786, "id": 12, "config": {"user": "DBT_QUERY_HISTORY", "warehouse": "ANALYTICS_XS_WH"}}
+  auditLogs.createExport:
+    args: {"account_id": 43786}
+  auditLogs.downloadCsv:
+    args: {"account_id": 43786}
+  auditLogs.getExportDownload:
+    args: {"account_id": 43786, "job_identifier": "aud_exp_2NRnhFgUSEsbq"}
+  auditLogs.getExportStatus:
+    args: {"account_id": 43786}
+  auditLogs.list:
+    args: {"account_id": 43786}
+  connections.create:
+    args: {"account_id": 43786, "name": "Snowflake prod", "adapter_version": "snowflake_v0", "config": {"account": "ab12345.us-east-1", "database": "ANALYTICS", "warehouse": "TRANSFORMING"}}
+  connections.delete:
+    args: {"account_id": 43786, "id": 1}
+  connections.get:
+    args: {"account_id": 43786, "id": 1}
+  connections.list:
+    args: {"account_id": 43786}
+  connections.update:
+    args: {"account_id": 43786, "id": 213409, "name": "Snowflake prod"}
+  credentials.create:
+    args: {"account_id": 43786, "project_id": 270542, "default_schema": "dbt_priya", "state": 1, "target_name": "dev", "threads": 1, "type": "postgres", "username": "DBT_TRANSFORMER"}
+  credentials.delete:
+    args: {"account_id": 43786, "id": 1, "project_id": 270542}
+  credentials.get:
+    args: {"account_id": 43786, "id": 1, "project_id": 270542}
+  credentials.list:
+    args: {"account_id": 43786, "project_id": 270542}
+  credentials.replace:
+    args: {"account_id": 43786, "id": 1, "project_id": 270542, "default_schema": "dbt_priya", "state": 1, "target_name": "dev", "threads": 1, "type": "postgres", "username": "DBT_TRANSFORMER"}
+  credentials.update:
+    args: {"account_id": 43786, "id": 1, "project_id": 270542, "default_schema": "dbt_priya", "state": 1, "target_name": "dev", "threads": 1, "type": "postgres", "username": "DBT_TRANSFORMER"}
+  environmentVariables.create:
+    args: {"account_id": 43786, "project_id": 270542, "name": "DBT_TARGET_SCHEMA", "type": "project"}
+  environmentVariables.createBulk:
+    args: {"account_id": 43786, "project_id": 270542, "env_var": [{"new_name": "DBT_TARGET_SCHEMA_V2"}]}
+  environmentVariables.delete:
+    args: {"account_id": 43786, "id": 1, "project_id": 270542}
+  environmentVariables.deleteBulk:
+    args: {"account_id": 43786, "project_id": 270542}
+  environmentVariables.listForEnvironments:
+    args: {"account_id": 43786, "project_id": 270542}
+  environmentVariables.listForJob:
+    args: {"account_id": 43786, "job_definition_id": 1, "project_id": 270542}
+  environmentVariables.listForUser:
+    args: {"account_id": 43786, "project_id": 270542, "user_id": 82041}
+  environmentVariables.update:
+    args: {"account_id": 43786, "id": 1, "project_id": 270542, "name": "Analytics", "type": "project"}
+  environmentVariables.updateBulk:
+    args: {"account_id": 43786, "project_id": 270542, "env_vars": {"name": "Analytics"}}
+  environments.clearSaoCache:
+    args: {"account_id": 43786, "environment_id": 218762}
+  environments.create:
+    args: {"account_id": 43786, "project_id": 270542, "dbt_version": "latest", "enable_dbt_state_model_lock": true, "name": "Production", "supports_docs": true, "type": "development", "use_custom_branch": true}
+  environments.delete:
+    args: {"account_id": 43786, "id": 1, "project_id": 270542}
+  environments.get:
+    args: {"account_id": 43786, "id": 1, "project_id": 270542}
+  environments.list:
+    args: {"account_id": 43786, "project_id": 270542}
+  environments.update:
+    args: {"account_id": 43786, "id": 1, "project_id": 270542, "dbt_version": "latest", "enable_dbt_state_model_lock": true, "name": "Production", "supports_docs": true, "type": "development", "use_custom_branch": true}
+  extendedAttributes.create:
+    args: {"account_id": 43786, "project_id": 270542, "extended_attributes": {"warehouse": "TRANSFORMING_XL", "threads": 8}}
+  extendedAttributes.delete:
+    args: {"account_id": 43786, "id": 1, "project_id": 270542}
+  extendedAttributes.get:
+    args: {"account_id": 43786, "id": 1, "project_id": 270542}
+  extendedAttributes.update:
+    args: {"account_id": 43786, "project_id": 270542, "id": 4812, "extended_attributes": {"warehouse": "TRANSFORMING_XL", "threads": 16}}
+  favoriteAssets.list:
+    args: {"account_id": 43786}
+  githubApplications.create:
+    args: {"account_id": 43786, "github_base_url": "https://hooks.corsair.dev/events", "app_id": 1, "client_id": "Iv23liQ7mZ3n1xKp", "private_key": "github-app-private-key", "client_secret": "gh-app-client-secret-4c7e"}
+  githubApplications.delete:
+    args: {"account_id": 43786, "id": 1}
+  githubApplications.get:
+    args: {"account_id": 43786, "id": 1}
+  githubApplications.list:
+    args: {"account_id": 43786}
+  githubApplications.update:
+    args: {"account_id": 43786, "id": 1, "client_id": "Iv23liQ7mZ3n1xKp"}
+  groups.assignPermissions:
+    args: {"account_id": 43786, "group_id": 531, "": [{"account_id": 43786, "all_projects": true, "group_id": 531, "permission_set": "account_admin", "writable_environment_categories": ["development", "staging"]}]}
+  groups.assignUser:
+    args: {"account_id": 43786, "user_id": 82041}
+  groups.create:
+    args: {"account_id": 43786, "name": "Analysts"}
+  groups.get:
+    args: {"account_id": 43786, "id": 1}
+  groups.list:
+    args: {"account_id": 43786}
+  groups.update:
+    args: {"account_id": 43786, "id": 1, "assign_by_default": true, "name": "Analysts", "state": 1}
+  invites.create:
+    args: {"account_id": 43786, "email_addresses": ["priya.natarajan@acmeanalytics.dev"], "license_type": "developer"}
+  invites.get:
+    args: {"account_id": 43786, "id": 1}
+  invites.list:
+    args: {"account_id": 43786}
+  ipRestrictions.create:
+    args: {"account_id": 43786, "name": "Analytics", "type": 1}
+  ipRestrictions.delete:
+    args: {"account_id": 43786, "id": 1}
+  ipRestrictions.enable:
+    args: {"account_id": 43786, "enabled": true}
+  ipRestrictions.get:
+    args: {"account_id": 43786, "id": 1}
+  ipRestrictions.list:
+    args: {"account_id": 43786}
+  ipRestrictions.update:
+    args: {"account_id": 43786, "id": 1, "name": "Analytics", "type": 1}
+  ipRestrictions.validateClientIp:
+    args: {"account_id": 43786, "id": 1}
+  ipRestrictions.validateClientIpWithout:
+    args: {"account_id": 43786, "id": 1, "rule_id": 77}
+  jobs.create:
+    args: {"account_id": 43786, "environment_id": 218762, "errors_on_lint_failure": true, "execution": {"timeout_seconds": 1}, "generate_docs": true, "lifecycle_webhooks": true, "name": "Nightly build", "project_id": 270542, "run_compare_changes": true, "run_generate_sources": true, "run_lint": true, "settings": {"target_name": "prod", "threads": 1}, "triggers": {"github_webhook": true, "schedule": true}}
+  jobs.delete:
+    args: {"account_id": 43786, "id": 1}
+  jobs.get:
+    args: {"account_id": 43786, "id": 1}
+  jobs.getLatestArtifact:
+    args: {"account_id": 43786, "job_id": 567183, "remainder": "manifest.json"}
+  jobs.list:
+    args: {"account_id": 43786}
+  jobs.listTimezones:
+    args: {"account_id": 43786}
+  jobs.rerun:
+    args: {"account_id": 43786, "job_id": 567183}
+  jobs.run:
+    args: {"account_id": 43786, "job_id": 567183, "cause": "Triggered by the nightly scheduler"}
+  jobs.update:
+    args: {"account_id": 43786, "id": 1, "environment_id": 218762, "errors_on_lint_failure": true, "execution": {"timeout_seconds": 1}, "generate_docs": true, "lifecycle_webhooks": true, "name": "Nightly build", "project_id": 270542, "run_compare_changes": true, "run_generate_sources": true, "run_lint": true, "settings": {"target_name": "prod", "threads": 1}, "triggers": {"github_webhook": true, "schedule": true}}
+  licenseMaps.create:
+    args: {"account_id": 43786, "license_type": "developer"}
+  licenseMaps.delete:
+    args: {"account_id": 43786, "id": 1}
+  licenseMaps.get:
+    args: {"account_id": 43786, "id": 1}
+  licenseMaps.list:
+    args: {"account_id": 43786}
+  licenseMaps.update:
+    args: {"account_id": 43786, "id": 1, "license_type": "developer"}
+  licenses.list:
+    args: {"account_id": 43786}
+  licenses.updatePermissions:
+    args: {"account_id": 43786, "id": 1, "license_type": "developer", "state": 1}
+  lineageIntegrations.create:
+    args: {"account_id": 43786, "project_id": 270542, "name": "tableau"}
+  lineageIntegrations.delete:
+    args: {"account_id": 43786, "id": 1, "project_id": 270542}
+  lineageIntegrations.get:
+    args: {"account_id": 43786, "id": 1, "project_id": 270542}
+  lineageIntegrations.list:
+    args: {"account_id": 43786, "project_id": 270542}
+  lineageIntegrations.listChildCollections:
+    args: {"account_id": 43786, "collection_id": "c3a1f9e2", "id": 1, "project_id": 270542}
+  lineageIntegrations.listCollections:
+    args: {"account_id": 43786, "id": 1, "project_id": 270542}
+  lineageIntegrations.update:
+    args: {"account_id": 43786, "id": 1, "project_id": 270542, "name": "tableau"}
+  lineageIntegrations.updateSelections:
+    args: {"account_id": 43786, "id": 1, "project_id": 270542, "to_add": [{"identifier": "proj-sales-dashboards", "name": "tableau", "type": "folder"}]}
+  managedRepositories.create:
+    args: {"account_id": 43786, "project_id": 270542, "name": "Analytics"}
+  managedRepositories.download:
+    args: {"account_id": 43786, "project_id": 270542, "repository_id": 136955}
+  migration.getEligibility:
+    args: {"account_id": 43786, "project_ids": [1]}
+  migrationInventory.commitEnvironmentOverrides:
+    args: {"account_id": 43786, "environment_ids": [218762]}
+  migrationInventory.disableEnvironmentOverrides:
+    args: {"account_id": 43786, "environment_ids": [218762]}
+  migrationInventory.enableEnvironmentOverrides:
+    args: {"account_id": 43786, "environment_ids": [218762], "target_dbt_version": "latest"}
+  migrationInventory.getSummary:
+    args: {"account_id": 43786}
+  migrationInventory.listEnvironments:
+    args: {"account_id": 43786}
+  migrationInventory.listJobGroups:
+    args: {"account_id": 43786, "environment_id": 218762}
+  notifications.create:
+    args: {"account_id": 43786, "on_cancel": [1], "on_failure": [1], "on_success": [1], "on_warning": [1], "type": 1, "user_id": 82041}
+  notifications.delete:
+    args: {"account_id": 43786, "id": 1}
+  notifications.get:
+    args: {"account_id": 43786, "id": 1}
+  notifications.list:
+    args: {"account_id": 43786}
+  notifications.unsubscribe:
+    args: {}
+  notifications.update:
+    args: {"account_id": 43786, "id": 1, "on_cancel": [1], "on_failure": [1], "on_success": [1], "on_warning": [1], "type": 1, "user_id": 82041}
+  oauthConfigurations.create:
+    args: {"account_id": 43786, "type": "okta"}
+  oauthConfigurations.delete:
+    args: {"account_id": 43786, "id": 1}
+  oauthConfigurations.get:
+    args: {"account_id": 43786, "id": 1}
+  oauthConfigurations.list:
+    args: {"account_id": 43786}
+  oauthConfigurations.update:
+    args: {"account_id": 43786, "id": 1, "type": "okta"}
+  personalAccessTokens.create:
+    args: {"account_id": 43786, "user_id": 82041, "name": "Local CLI"}
+  personalAccessTokens.delete:
+    args: {"account_id": 43786, "id": 1, "user_id": 82041}
+  personalAccessTokens.get:
+    args: {"account_id": 43786, "id": 1, "user_id": 82041}
+  personalAccessTokens.list:
+    args: {"account_id": 43786, "user_id": 82041}
+  personalAccessTokens.rotate:
+    args: {"account_id": 43786, "id": 1, "user_id": 82041, "expires_at": "2026-04-09T10:00:00Z"}
+  privateEndpoints.create:
+    args: {"account_id": 43786}
+  privateEndpoints.delete:
+    args: {"account_id": 43786, "pl_endpoint_ksuid": "2NRnhFgUSEsbqVv7mF1Tu3l8kvB"}
+  privateEndpoints.get:
+    args: {"account_id": 43786, "pl_endpoint_ksuid": "2NRnhFgUSEsbqVv7mF1Tu3l8kvB"}
+  privateEndpoints.list:
+    args: {"account_id": 43786}
+  privateEndpoints.update:
+    args: {"account_id": 43786, "pl_endpoint_ksuid": "2NRnhFgUSEsbqVv7mF1Tu3l8kvB"}
+  profiles.create:
+    args: {"account_id": 43786, "project_id": 270542, "key": "snowflake_prod", "connection_id": 213409, "credentials_id": 361870}
+  profiles.delete:
+    args: {"account_id": 43786, "id": 1, "project_id": 270542}
+  profiles.get:
+    args: {"account_id": 43786, "id": 1, "project_id": 270542}
+  profiles.list:
+    args: {"account_id": 43786, "project_id": 270542}
+  profiles.update:
+    args: {"account_id": 43786, "id": 1, "project_id": 270542, "key": "snowflake_prod"}
+  projects.create:
+    args: {"account_id": 43786, "name": "Analytics", "type": 0}
+  projects.delete:
+    args: {"account_id": 43786, "id": 1}
+  projects.get:
+    args: {"account_id": 43786, "id": 1}
+  projects.list:
+    args: {"account_id": 43786}
+  projects.update:
+    args: {"account_id": 43786, "id": 1, "name": "Analytics (prod)", "type": 0}
+  repositories.create:
+    args: {"account_id": 43786, "project_id": 270542, "remote_backend": "github", "full_name": "acme-analytics/dbt-analytics", "git_clone_strategy": "github_app", "github_installation_id": 41896204}
+  repositories.delete:
+    args: {"account_id": 43786, "id": 1, "project_id": 270542}
+  repositories.get:
+    args: {"account_id": 43786, "id": 1, "project_id": 270542}
+  repositories.list:
+    args: {"account_id": 43786, "project_id": 270542}
+  repositories.update:
+    args: {"account_id": 43786, "project_id": 270542, "id": 136955, "full_name": "acme-analytics/dbt-warehouse"}
+  runs.cancel:
+    args: {"account_id": 43786, "run_id": 70403103930}
+  runs.get:
+    args: {"account_id": 43786, "id": 1}
+  runs.getArtifact:
+    args: {"account_id": 43786, "remainder": "manifest.json", "run_id": 70403103930}
+  runs.getFailureDetails:
+    args: {"account_id": 43786, "run_id": 70403103930}
+  runs.getStep:
+    args: {"account_id": 43786, "id": 1}
+  runs.list:
+    args: {"account_id": 43786}
+  runs.listArtifacts:
+    args: {"account_id": 43786, "run_id": 70403103930}
+  runs.retry:
+    args: {"account_id": 43786, "run_id": 70403103930}
+  scim.getResourceType:
+    args: {"account_id": 43786, "resource_type": "User"}
+  scim.getSchema:
+    args: {"account_id": 43786, "schema_uri": "urn:ietf:params:scim:schemas:core:2.0:User"}
+  scim.getServiceProviderConfig:
+    args: {"account_id": 43786}
+  scim.groups.create:
+    args: {"account_id": 43786, "schemas": ["urn:ietf:params:scim:schemas:core:2.0:Group"], "displayName": "Analytics Engineers"}
+  scim.groups.delete:
+    args: {"account_id": 43786, "group_id": "531"}
+  scim.groups.get:
+    args: {"account_id": 43786, "group_id": "531"}
+  scim.groups.list:
+    args: {"account_id": 43786}
+  scim.groups.replace:
+    args: {"account_id": 43786, "group_id": "531", "schemas": ["urn:ietf:params:scim:schemas:core:2.0:Group"], "displayName": "Analytics Engineers"}
+  scim.groups.update:
+    args: {"account_id": 43786, "group_id": "531", "Operations": [{"op": "add"}]}
+  scim.listResourceTypes:
+    args: {"account_id": 43786}
+  scim.listSchemas:
+    args: {"account_id": 43786}
+  scim.users.create:
+    args: {"account_id": 43786, "schemas": ["urn:ietf:params:scim:schemas:core:2.0:User"], "userName": "priya.natarajan@acmeanalytics.dev", "active": true, "name": {"givenName": "Priya", "familyName": "Natarajan"}, "emails": [{"value": "john.smith@acme.com", "primary": true}]}
+  scim.users.delete:
+    args: {"account_id": 43786, "user_id": "82041"}
+  scim.users.get:
+    args: {"account_id": 43786, "user_id": "82041"}
+  scim.users.list:
+    args: {"account_id": 43786}
+  scim.users.replace:
+    args: {"account_id": 43786, "user_id": "82041", "schemas": ["urn:ietf:params:scim:schemas:core:2.0:User"], "userName": "priya.natarajan@acmeanalytics.dev", "active": true, "name": {"givenName": "Priya", "familyName": "Natarajan"}, "emails": [{"value": "john.smith@acme.com", "primary": true}]}
+  scim.users.update:
+    args: {"account_id": 43786, "user_id": "82041", "schemas": ["urn:ietf:params:scim:schemas:core:2.0:User"], "Operations": [{"op": "add", "value": {"active": true}}]}
+  scimConfig.create:
+    args: {"account_id": 43786, "enabled": true, "manual_updates_allowed": true}
+  scimConfig.createToken:
+    args: {"account_id": 43786, "name": "Analytics"}
+  scimConfig.deleteToken:
+    args: {"account_id": 43786, "id": 1}
+  scimConfig.get:
+    args: {"account_id": 43786}
+  scimConfig.getToken:
+    args: {"account_id": 43786, "id": 1}
+  scimConfig.listTokens:
+    args: {"account_id": 43786}
+  semanticLayerCredentials.list:
+    args: {"account_id": 43786}
+  serviceTokens.create:
+    args: {"account_id": 43786, "name": "Airflow scheduler"}
+  serviceTokens.delete:
+    args: {"account_id": 43786, "id": 1}
+  serviceTokens.get:
+    args: {"account_id": 43786, "id": 1}
+  serviceTokens.list:
+    args: {"account_id": 43786}
+  serviceTokens.listPermissions:
+    args: {"account_id": 43786, "service_token_id": 9021}
+  serviceTokens.update:
+    args: {"account_id": 43786, "id": 1, "name": "Airflow scheduler"}
+  sshTunnels.create:
+    args: {"account_id": 43786, "connection_id": 213409, "hostname": "bastion.acmeanalytics.dev", "port": 1, "username": "dbtcloud"}
+  sshTunnels.delete:
+    args: {"account_id": 43786, "id": 1}
+  sshTunnels.get:
+    args: {"account_id": 43786, "id": 1}
+  sshTunnels.list:
+    args: {"account_id": 43786}
+  sshTunnels.update:
+    args: {"account_id": 43786, "id": 1, "connection_id": 213409, "hostname": "bastion.acmeanalytics.dev", "port": 1, "username": "dbtcloud"}
+  userCredentials.create:
+    args: {"user_id": 82041, "account_id": 43786, "credentials_id": 361870, "project_id": 270542}
+  userCredentials.delete:
+    args: {"id": 1, "user_id": 82041}
+  userCredentials.get:
+    args: {"id": 1, "user_id": 82041}
+  userCredentials.list:
+    args: {"user_id": 82041}
+  userCredentials.update:
+    args: {"id": 1, "user_id": 82041, "account_id": 43786, "credentials_id": 361870, "project_id": 270542}
+  users.get:
+    args: {"account_id": 43786, "id": 1}
+  users.getProfile:
+    args: {"id": 1}
+  users.list:
+    args: {"account_id": 43786}
+  users.updateProfile:
+    args: {"id": 1, "first_name": "Priya", "last_name": "Natarajan"}
+  webhooks.create:
+    args: {"account_id": 43786, "active": true, "client_url": "https://hooks.acmeanalytics.dev/dbt", "event_types": ["job.run.completed"], "name": "Run alerts"}
+  webhooks.delete:
+    args: {"account_id": 43786, "subscription_id": "wsu_12345abcde"}
+  webhooks.get:
+    args: {"account_id": 43786, "subscription_id": "wsu_12345abcde"}
+  webhooks.list:
+    args: {"account_id": 43786}
+  webhooks.listEventReceipts:
+    args: {"account_id": 43786, "event_id": "wev_2iQ8ko5h4Hbe1u2KANNCkRbwBdr", "subscription_id": "wsu_12345abcde"}
+  webhooks.listEvents:
+    args: {"account_id": 43786, "subscription_id": "wsu_12345abcde"}
+  webhooks.test:
+    args: {"account_id": 43786, "subscription_id": "wsu_12345abcde"}
+  webhooks.update:
+    args: {"account_id": 43786, "subscription_id": "wsu_12345abcde", "active": true, "client_url": "https://hooks.acmeanalytics.dev/dbt", "event_types": ["job.run.completed"], "name": "Run alerts"}

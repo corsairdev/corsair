@@ -1,0 +1,446 @@
+---
+title: "dbt Cloud API: Repositories"
+sidebarTitle: "Repositories"
+description: "dbt Cloud API reference for Repositories: 5 `dbtcloud.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [dbt Cloud API reference](/plugins/dbtcloud/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`repositories.create`
+
+Create a new repository for the given project.
+
+**Risk:** `write`
+
+```ts
+await corsair.dbtcloud.api.repositories.create({
+	account_id: 43786,
+	project_id: 270542,
+	remote_backend: 'github',
+	full_name: 'acme-analytics/dbt-analytics',
+	git_clone_strategy: 'github_app',
+	github_installation_id: 41896204,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `project_id` | `number` | Yes | — |
+| `full_name` | `string` | No | (Deprecated) The name of the repo. The returned value is computed from the remote URL, for example 'your_org/your_repo_name' for 'git://github.com/your_org/your_repo_name.git'. |
+| `remote_backend` | `ado \| github \| managed \| gitlab \| manual_config` | No | The associated git provider⚠️ If not set to the correct values, CI jobs may not trigger and the branch link from the dbt Cloud IDE may not work. * `ado` - ado * `github` - github * `managed` - managed * `gitlab` - gitlab * `manual_config` - manual_config |
+| `git_clone_strategy` | `azure_active_directory_app \| deploy_key \| deploy_token \| github_app \| git_token` | No | The strategy to use when cloning the repo * `azure_active_directory_app` - azure_active_directory_app * `deploy_key` - deploy_key * `deploy_token` - deploy_token * `github_app` - github_app * `git_token` - git_token |
+| `deploy_key_id` | `number` | No | — |
+| `repository_credentials_id` | `number` | No | — |
+| `github_installation_id` | `number` | No | — |
+| `github_webhook_id` | `number` | No | — |
+| `private_link_endpoint_id` | `string` | No | — |
+| `git_provider_id` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  account_id?: number | null,
+  project_id?: number | null,
+  full_name?: string | null,
+  remote_backend?: string | null,
+  git_clone_strategy?: string | null,
+  deploy_key_id?: number | null,
+  repository_credentials_id?: number | null,
+  github_installation_id?: number | null,
+  github_webhook_id?: number | null,
+  state?: number | null,
+  private_link_endpoint_id?: string | null,
+  git_provider_id?: number | null,
+  github_repo?: string | null,
+  name?: string | null,
+  web_url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deploy_key?: {
+    account_id?: number | null,
+    public_key?: string | null,
+    state?: number | null
+  } | null,
+  git_provider?: any | null,
+  gitlab?: {
+    account_id?: number | null,
+    repository_id?: number | null,
+    gitlab_project_id?: number | null,
+    state?: number | null,
+    project_access_token_id?: number | null,
+    expires_at?: string | null
+  } | null,
+  is_private_link_enabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`repositories.delete`
+
+Delete a repository. Needs approval: Removes the project's repository.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dbtcloud.api.repositories.delete({ account_id: 43786, id: 1, project_id: 270542 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `id` | `number` | Yes | — |
+| `project_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | dbt Cloud accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`repositories.get`
+
+Get a repository by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.dbtcloud.api.repositories.get({ account_id: 43786, id: 1, project_id: 270542 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `id` | `number` | Yes | — |
+| `include_related` | `string` | No | Comma-separated list of related objects to include in the response. Available: deploy_key. |
+| `project_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  account_id?: number | null,
+  project_id?: number | null,
+  full_name?: string | null,
+  remote_backend?: string | null,
+  git_clone_strategy?: string | null,
+  deploy_key_id?: number | null,
+  repository_credentials_id?: number | null,
+  github_installation_id?: number | null,
+  github_webhook_id?: number | null,
+  state?: number | null,
+  private_link_endpoint_id?: string | null,
+  git_provider_id?: number | null,
+  github_repo?: string | null,
+  name?: string | null,
+  web_url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deploy_key?: {
+    account_id?: number | null,
+    public_key?: string | null,
+    state?: number | null
+  } | null,
+  git_provider?: any | null,
+  gitlab?: {
+    account_id?: number | null,
+    repository_id?: number | null,
+    gitlab_project_id?: number | null,
+    state?: number | null,
+    project_access_token_id?: number | null,
+    expires_at?: string | null
+  } | null,
+  is_private_link_enabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`repositories.list`
+
+List repositories for the given project.
+
+**Risk:** `read`
+
+```ts
+await corsair.dbtcloud.api.repositories.list({ account_id: 43786, project_id: 270542 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `include_related` | `string` | No | Comma-separated list of related objects to include in the response. Available: deploy_key. |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `order_by` | `string` | No | Field to order results by. Prefix with '-' for descending order. |
+| `pk` | `number` | No | — |
+| `project_id` | `number` | Yes | — |
+| `project_id__in` | `number[]` | No | — |
+| `remote_url` | `string` | No | — |
+| `state` | `number \| active \| deleted \| all` | No | Filters by soft deletion state. &lt;ul&gt; &lt;li&gt; &lt;strong&gt;"active"&lt;/strong&gt; / &lt;strong&gt;1&lt;/strong&gt;: Only active resources &lt;/li&gt; &lt;li&gt; &lt;strong&gt;"deleted"&lt;/strong&gt; / &lt;strong&gt;2&lt;/strong&gt;: Only deleted resources &lt;/li&gt; &lt;li&gt; &lt;strong&gt;"all"&lt;/strong&gt;: All resources &lt;/li&gt; &lt;/ul&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `extra` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  account_id?: number | null,
+  project_id?: number | null,
+  full_name?: string | null,
+  remote_backend?: string | null,
+  git_clone_strategy?: string | null,
+  deploy_key_id?: number | null,
+  repository_credentials_id?: number | null,
+  github_installation_id?: number | null,
+  github_webhook_id?: number | null,
+  state?: number | null,
+  private_link_endpoint_id?: string | null,
+  git_provider_id?: number | null,
+  github_repo?: string | null,
+  name?: string | null,
+  web_url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deploy_key?: {
+    account_id?: number | null,
+    public_key?: string | null,
+    state?: number | null
+  } | null,
+  git_provider?: any | null,
+  gitlab?: {
+    account_id?: number | null,
+    repository_id?: number | null,
+    gitlab_project_id?: number | null,
+    state?: number | null,
+    project_access_token_id?: number | null,
+    expires_at?: string | null
+  } | null,
+  is_private_link_enabled?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="extra full type">
+
+```text
+{
+  filters?: Record<string, any> | null,
+  order_by?: string | null,
+  pagination?: {
+    count?: number | null,
+    total_count?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`repositories.update`
+
+Update a repository. Needs approval: Can point the project at another Git repository; its jobs then run that code.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dbtcloud.api.repositories.update({
+	account_id: 43786,
+	project_id: 270542,
+	id: 136955,
+	full_name: 'acme-analytics/dbt-warehouse',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `id` | `number` | Yes | — |
+| `project_id` | `number` | Yes | — |
+| `full_name` | `string` | No | (Deprecated) The name of the repo. The returned value is computed from the remote URL, for example 'your_org/your_repo_name' for 'git://github.com/your_org/your_repo_name.git'. |
+| `remote_backend` | `ado \| github \| managed \| gitlab \| manual_config` | No | The associated git provider⚠️ If not set to the correct values, CI jobs may not trigger and the branch link from the dbt Cloud IDE may not work. * `ado` - ado * `github` - github * `managed` - managed * `gitlab` - gitlab * `manual_config` - manual_config |
+| `git_clone_strategy` | `azure_active_directory_app \| deploy_key \| deploy_token \| github_app \| git_token` | No | The strategy to use when cloning the repo * `azure_active_directory_app` - azure_active_directory_app * `deploy_key` - deploy_key * `deploy_token` - deploy_token * `github_app` - github_app * `git_token` - git_token |
+| `deploy_key_id` | `number` | No | — |
+| `repository_credentials_id` | `number` | No | — |
+| `github_installation_id` | `number` | No | — |
+| `github_webhook_id` | `number` | No | — |
+| `private_link_endpoint_id` | `string` | No | — |
+| `git_provider_id` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  account_id?: number | null,
+  project_id?: number | null,
+  full_name?: string | null,
+  remote_backend?: string | null,
+  git_clone_strategy?: string | null,
+  deploy_key_id?: number | null,
+  repository_credentials_id?: number | null,
+  github_installation_id?: number | null,
+  github_webhook_id?: number | null,
+  state?: number | null,
+  private_link_endpoint_id?: string | null,
+  git_provider_id?: number | null,
+  github_repo?: string | null,
+  name?: string | null,
+  web_url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deploy_key?: {
+    account_id?: number | null,
+    public_key?: string | null,
+    state?: number | null
+  } | null,
+  git_provider?: any | null,
+  gitlab?: {
+    account_id?: number | null,
+    repository_id?: number | null,
+    gitlab_project_id?: number | null,
+    state?: number | null,
+    project_access_token_id?: number | null,
+    expires_at?: string | null
+  } | null,
+  is_private_link_enabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

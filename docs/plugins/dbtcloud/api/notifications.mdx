@@ -1,0 +1,413 @@
+---
+title: "dbt Cloud API: Notifications"
+sidebarTitle: "Notifications"
+description: "dbt Cloud API reference for Notifications: 6 `dbtcloud.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [dbt Cloud API reference](/plugins/dbtcloud/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`notifications.create`
+
+Create a new Job Notification configuration to trigger notifications for job successes, failures, or cancelations. Notifications can be sent to a dbt Cloud user, an external email address, or a Slack channel. Needs approval: Sends run results to the email address or Slack channel it names.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dbtcloud.api.notifications.create({
+	account_id: 43786,
+	on_cancel: [1],
+	on_failure: [1],
+	on_success: [1],
+	on_warning: [1],
+	type: 1,
+	user_id: 82041,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `user_id` | `number` | Yes | For internal email notifications, the ID of the user to send notifications to. For all other notifications, the ID of the user who created the configuration. |
+| `type` | `1 \| 2 \| 3 \| 4 \| 5` | Yes | The destination type. 1: Internal Email 2: Slack 3: Deprecated - do not use 4: External Email * `1` - EMAIL * `2` - SLACK * `3` - WEBHOOK * `4` - EXTERNAL_EMAIL * `5` - SLACK_V2 |
+| `external_email` | `string` | No | The external email to send notifications to. Required for External Email types. |
+| `slack_channel_id` | `string` | No | The ID of the Slack channel to send notifications to. Required for Slack notification types. |
+| `slack_channel_name` | `string` | No | The name of the Slack channel to send notifications to. Required for Slack notification types. |
+| `on_cancel` | `number[]` | Yes | List of job IDs to send notifications for when the job is cancelled. |
+| `on_failure` | `number[]` | Yes | List of job IDs to send notifications for when the job fails. |
+| `on_success` | `number[]` | Yes | List of job IDs to send notifications for when the job succeeds. |
+| `on_warning` | `number[]` | Yes | List of job IDs to send notifications for when the job warns. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  account_id?: number | null,
+  user_id?: number | null,
+  type?: number | null,
+  external_email?: string | null,
+  slack_channel_id?: string | null,
+  slack_channel_name?: string | null,
+  on_cancel?: number[] | null,
+  on_failure?: number[] | null,
+  on_success?: number[] | null,
+  on_warning?: number[] | null,
+  state?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  user?: {
+    first_name?: string | null,
+    last_name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`notifications.delete`
+
+Delete a job notification. Needs approval: Stops the notification.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dbtcloud.api.notifications.delete({ account_id: 43786, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | dbt Cloud accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`notifications.get`
+
+Fetch notification configurations.
+
+**Risk:** `read`
+
+```ts
+await corsair.dbtcloud.api.notifications.get({ account_id: 43786, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `id` | `number` | Yes | — |
+| `include_related` | `string` | No | Comma-separated list of related objects to include in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  account_id?: number | null,
+  user_id?: number | null,
+  type?: number | null,
+  external_email?: string | null,
+  slack_channel_id?: string | null,
+  slack_channel_name?: string | null,
+  on_cancel?: number[] | null,
+  on_failure?: number[] | null,
+  on_success?: number[] | null,
+  on_warning?: number[] | null,
+  state?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  user?: {
+    first_name?: string | null,
+    last_name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`notifications.list`
+
+List notification configurations.
+
+**Risk:** `read`
+
+```ts
+await corsair.dbtcloud.api.notifications.list({ account_id: 43786 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `external_email` | `string` | No | — |
+| `include_related` | `string` | No | Comma-separated list of related objects to include in the response. |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `order_by` | `string` | No | Field to order results by. Prefix with '-' for descending order. |
+| `pk` | `number` | No | — |
+| `slack_channel_id` | `string` | No | — |
+| `state` | `number \| active \| deleted \| all` | No | Filters by soft deletion state. &lt;ul&gt; &lt;li&gt; &lt;strong&gt;"active"&lt;/strong&gt; / &lt;strong&gt;1&lt;/strong&gt;: Only active resources &lt;/li&gt; &lt;li&gt; &lt;strong&gt;"deleted"&lt;/strong&gt; / &lt;strong&gt;2&lt;/strong&gt;: Only deleted resources &lt;/li&gt; &lt;li&gt; &lt;strong&gt;"all"&lt;/strong&gt;: All resources &lt;/li&gt; &lt;/ul&gt; |
+| `type` | `1 \| 2 \| 3 \| 4 \| 5` | No | — |
+| `user_id` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `extra` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  account_id?: number | null,
+  user_id?: number | null,
+  type?: number | null,
+  external_email?: string | null,
+  slack_channel_id?: string | null,
+  slack_channel_name?: string | null,
+  on_cancel?: number[] | null,
+  on_failure?: number[] | null,
+  on_success?: number[] | null,
+  on_warning?: number[] | null,
+  state?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  user?: {
+    first_name?: string | null,
+    last_name?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="extra full type">
+
+```text
+{
+  filters?: Record<string, any> | null,
+  order_by?: string | null,
+  pagination?: {
+    count?: number | null,
+    total_count?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unsubscribe
+
+`notifications.unsubscribe`
+
+Clear out all email notification configurations for the user making the request. Needs approval: Removes every email notification set up for the token's user.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dbtcloud.api.notifications.unsubscribe({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | dbt Cloud accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`notifications.update`
+
+Update an existing Job Notification configuration. Needs approval: Can change where run results go.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dbtcloud.api.notifications.update({
+	account_id: 43786,
+	id: 1,
+	on_cancel: [1],
+	on_failure: [1],
+	on_success: [1],
+	on_warning: [1],
+	type: 1,
+	user_id: 82041,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `id` | `number` | Yes | — |
+| `user_id` | `number` | Yes | For internal email notifications, the ID of the user to send notifications to. For all other notifications, the ID of the user who created the configuration. |
+| `type` | `1 \| 2 \| 3 \| 4 \| 5` | Yes | The destination type. 1: Internal Email 2: Slack 3: Deprecated - do not use 4: External Email * `1` - EMAIL * `2` - SLACK * `3` - WEBHOOK * `4` - EXTERNAL_EMAIL * `5` - SLACK_V2 |
+| `external_email` | `string` | No | The external email to send notifications to. Required for External Email types. |
+| `slack_channel_id` | `string` | No | The ID of the Slack channel to send notifications to. Required for Slack notification types. |
+| `slack_channel_name` | `string` | No | The name of the Slack channel to send notifications to. Required for Slack notification types. |
+| `on_cancel` | `number[]` | Yes | List of job IDs to send notifications for when the job is cancelled. |
+| `on_failure` | `number[]` | Yes | List of job IDs to send notifications for when the job fails. |
+| `on_success` | `number[]` | Yes | List of job IDs to send notifications for when the job succeeds. |
+| `on_warning` | `number[]` | Yes | List of job IDs to send notifications for when the job warns. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  account_id?: number | null,
+  user_id?: number | null,
+  type?: number | null,
+  external_email?: string | null,
+  slack_channel_id?: string | null,
+  slack_channel_name?: string | null,
+  on_cancel?: number[] | null,
+  on_failure?: number[] | null,
+  on_success?: number[] | null,
+  on_warning?: number[] | null,
+  state?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  user?: {
+    first_name?: string | null,
+    last_name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

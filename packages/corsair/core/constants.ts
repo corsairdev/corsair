@@ -270,6 +270,7 @@ export const BaseProviders = [
 	'dataforseo',
 	'datarobot',
 	'daytona',
+	'dbtcloud',
 	'deepgram',
 	'deepl',
 	'deepline',
@@ -1367,6 +1368,7 @@ export const ProviderDisplayNames = {
 	dataforseo: 'DataForSEO',
 	datarobot: 'DataRobot',
 	daytona: 'Daytona',
+	dbtcloud: 'dbt Cloud',
 	deepgram: 'Deepgram',
 	deepl: 'DeepL',
 	deepline: 'Deepline',
@@ -2471,6 +2473,7 @@ export type AllProviders =
 	| 'dataforseo'
 	| 'datarobot'
 	| 'daytona'
+	| 'dbtcloud'
 	| 'deepgram'
 	| 'deepl'
 	| 'deepline'

@@ -1,0 +1,1346 @@
+---
+title: "dbt Cloud API: Connections"
+sidebarTitle: "Connections"
+description: "dbt Cloud API reference for Connections: 5 `dbtcloud.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [dbt Cloud API reference](/plugins/dbtcloud/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`connections.create`
+
+Create a new Account Connection. Needs approval: Adds a warehouse connection, with any OAuth client secret or key it holds.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dbtcloud.api.connections.create({
+	account_id: 43786,
+	name: 'Snowflake prod',
+	adapter_version: 'snowflake_v0',
+	config: { account: 'ab12345.us-east-1', database: 'ANALYTICS', warehouse: 'TRANSFORMING' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `limit` | `number` | No | The maximum number of items to return. |
+| `offset` | `number` | No | The number of items to skip before starting to collect the result set. |
+| `name` | `string` | Yes | The name of the connection |
+| `adapter_version` | `apache_spark_v0 \| databricks_spark_v0 \| databricks_v0 \| trino_v0 \| snowflake_v0 \| bigquery_v0 \| bigquery_v1 \| postgres_v0 \| redshift_v0 \| salesforce_v0 \| synapse_v0 \| fabric_v0 \| athena_v0 \| teradata_v0 \| clickhouse_v0` | Yes | Identifies the warehouse and version of its adapter. Please note that Clickhouse is in private beta; to request access, contact your account representative. |
+| `private_link_endpoint_id` | `string` | No | — |
+| `is_ssh_tunnel_enabled` | `boolean` | No | — |
+| `oauth_configuration_id` | `number` | No | — |
+| `config` | `object` | Yes | The adapter-specific configuration for the connection |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  account: string,
+  database: string,
+  warehouse: string,
+  client_session_keep_alive?: boolean,
+  role?: string,
+  allow_sso?: boolean,
+  oauth_client_id?: string,
+  oauth_client_secret?: string
+} | {
+  hostname: string,
+  dbname: string,
+  port?: number,
+  retries?: number
+} | {
+  hostname: string,
+  dbname: string,
+  port?: number,
+  retries?: number
+} | {
+  project_id: string,
+  timeout_seconds: number,
+  private_key_id: string,
+  private_key: string,
+  client_email: string,
+  client_id: string,
+  auth_uri: string,
+  token_uri: string,
+  auth_provider_x509_cert_url: string,
+  client_x509_cert_url: string,
+  priority?: interactive | batch,
+  scopes?: string[],
+  location?: string,
+  maximum_bytes_billed?: number,
+  execution_project?: string,
+  impersonate_service_account?: string,
+  retries?: number,
+  job_retry_deadline_seconds?: number,
+  job_creation_timeout_seconds?: number,
+  application_id?: string,
+  application_secret?: string,
+  gcs_bucket?: string,
+  dataproc_region?: string,
+  dataproc_cluster_name?: string,
+  api_endpoint?: string
+} | {
+  deployment_env_auth_type?: service-account-json | external-oauth-wif,
+  project_id: string,
+  private_key_id?: string,
+  private_key?: string,
+  client_email?: string,
+  client_id?: string,
+  auth_uri?: string,
+  token_uri?: string,
+  auth_provider_x509_cert_url?: string,
+  client_x509_cert_url?: string,
+  job_execution_timeout_seconds?: number,
+  priority?: interactive | batch,
+  scopes?: string[],
+  location?: string,
+  maximum_bytes_billed?: number,
+  execution_project?: string,
+  impersonate_service_account?: string,
+  retries?: number,
+  job_retry_deadline_seconds?: number,
+  job_creation_timeout_seconds?: number,
+  application_id?: string,
+  application_secret?: string,
+  gcs_bucket?: string,
+  dataproc_region?: string,
+  dataproc_cluster_name?: string,
+  api_endpoint?: string,
+  adapter_id?: number
+} | {
+  host: string,
+  port?: number,
+  database?: string,
+  adapter_id?: number
+} | {
+  host: string,
+  http_path: string,
+  catalog?: string,
+  client_id?: string,
+  client_secret?: string,
+  scopes?: string[],
+  adapter_id?: number
+} | {
+  host: string,
+  method?: odbc,
+  port?: number,
+  cluster?: string,
+  endpoint?: string,
+  driver?: string,
+  organization?: string,
+  user?: string,
+  adapter_id?: number
+} | {
+  host: string,
+  method?: string,
+  port?: number,
+  adapter_id?: number
+} | {
+  server: string,
+  database: string,
+  driver?: string,
+  port?: number,
+  retries?: number,
+  login_timeout?: number,
+  query_timeout?: number,
+  adapter_id?: number
+} | {
+  host: string,
+  database: string,
+  driver?: string,
+  port?: number,
+  retries?: number,
+  login_timeout?: number,
+  query_timeout?: number,
+  adapter_id?: number
+} | {
+  host: string,
+  cluster: string,
+  method?: http | thrift,
+  connect_timeout?: number,
+  connect_retries?: number,
+  organization?: string,
+  user?: string,
+  auth?: string,
+  kerberos_service_name?: string,
+  port?: number,
+  adapter_id?: number
+} | {
+  region_name: string,
+  database: string,
+  work_group?: string,
+  spark_work_group?: string,
+  s3_staging_dir: string,
+  s3_data_dir?: string,
+  s3_data_naming?: string,
+  s3_tmp_table_dir?: string,
+  poll_interval?: number,
+  num_retries?: number,
+  num_boto3_retries?: number,
+  num_iceberg_retries?: number,
+  adapter_id?: number
+} | {
+  login_url: string,
+  database?: string,
+  data_transform_run_timeout?: number,
+  auth_type?: jwt_bearer,
+  adapter_id?: number
+} | {
+  port?: string,
+  tmode?: ANSI,
+  host: string,
+  retries?: number,
+  request_timeout?: number,
+  adapter_id?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `extra` | `object \| null` | No | — |
+| `error_code` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  account_id?: number | null,
+  name?: string | null,
+  adapter_version?: string | null,
+  private_link_endpoint_id?: string | null,
+  is_ssh_tunnel_enabled?: boolean | null,
+  oauth_redirect_uri?: string | null,
+  oauth_configuration_id?: number | null,
+  is_configured_for_native_oauth?: boolean | null,
+  platform_metadata_credentials_id?: number | null,
+  analytics_credentials_id?: number | null,
+  config?: {
+    account?: string | null,
+    database?: string | null,
+    warehouse?: string | null,
+    client_session_keep_alive?: boolean | null,
+    role?: string | null,
+    allow_sso?: boolean | null,
+    oauth_client_id?: string | null,
+    oauth_client_secret?: string | null
+  } | {
+    hostname?: string | null,
+    dbname?: string | null,
+    port?: number | null,
+    retries?: number | null
+  } | {
+    hostname?: string | null,
+    dbname?: string | null,
+    port?: number | null,
+    retries?: number | null
+  } | {
+    project_id?: string | null,
+    timeout_seconds?: number | null,
+    private_key_id?: string | null,
+    private_key?: string | null,
+    client_email?: string | null,
+    client_id?: string | null,
+    auth_uri?: string | null,
+    token_uri?: string | null,
+    auth_provider_x509_cert_url?: string | null,
+    client_x509_cert_url?: string | null,
+    priority?: string | null,
+    scopes?: string[] | null,
+    location?: string | null,
+    maximum_bytes_billed?: number | null,
+    execution_project?: string | null,
+    impersonate_service_account?: string | null,
+    retries?: number | null,
+    job_retry_deadline_seconds?: number | null,
+    job_creation_timeout_seconds?: number | null,
+    application_id?: string | null,
+    application_secret?: string | null,
+    gcs_bucket?: string | null,
+    dataproc_region?: string | null,
+    dataproc_cluster_name?: string | null,
+    api_endpoint?: string | null
+  } | {
+    deployment_env_auth_type?: string | null,
+    project_id?: string | null,
+    private_key_id?: string | null,
+    private_key?: string | null,
+    client_email?: string | null,
+    client_id?: string | null,
+    auth_uri?: string | null,
+    token_uri?: string | null,
+    auth_provider_x509_cert_url?: string | null,
+    client_x509_cert_url?: string | null,
+    job_execution_timeout_seconds?: number | null,
+    priority?: string | null,
+    scopes?: string[] | null,
+    location?: string | null,
+    maximum_bytes_billed?: number | null,
+    execution_project?: string | null,
+    impersonate_service_account?: string | null,
+    retries?: number | null,
+    job_retry_deadline_seconds?: number | null,
+    job_creation_timeout_seconds?: number | null,
+    application_id?: string | null,
+    application_secret?: string | null,
+    gcs_bucket?: string | null,
+    dataproc_region?: string | null,
+    dataproc_cluster_name?: string | null,
+    api_endpoint?: string | null,
+    adapter_id?: number | null
+  } | {
+    host?: string | null,
+    port?: number | null,
+    database?: string | null,
+    adapter_id?: number | null
+  } | {
+    host?: string | null,
+    http_path?: string | null,
+    catalog?: string | null,
+    client_id?: string | null,
+    client_secret?: string | null,
+    scopes?: string[] | null,
+    adapter_id?: number | null
+  } | {
+    host?: string | null,
+    method?: string | null,
+    port?: number | null,
+    cluster?: string | null,
+    endpoint?: string | null,
+    driver?: string | null,
+    organization?: string | null,
+    user?: string | null,
+    adapter_id?: number | null
+  } | {
+    host?: string | null,
+    method?: string | null,
+    port?: number | null,
+    adapter_id?: number | null
+  } | {
+    server?: string | null,
+    database?: string | null,
+    driver?: string | null,
+    port?: number | null,
+    retries?: number | null,
+    login_timeout?: number | null,
+    query_timeout?: number | null,
+    adapter_id?: number | null
+  } | {
+    host?: string | null,
+    database?: string | null,
+    driver?: string | null,
+    port?: number | null,
+    retries?: number | null,
+    login_timeout?: number | null,
+    query_timeout?: number | null,
+    adapter_id?: number | null
+  } | {
+    host?: string | null,
+    cluster?: string | null,
+    method?: string | null,
+    connect_timeout?: number | null,
+    connect_retries?: number | null,
+    organization?: string | null,
+    user?: string | null,
+    auth?: string | null,
+    kerberos_service_name?: string | null,
+    port?: number | null,
+    adapter_id?: number | null
+  } | {
+    region_name?: string | null,
+    database?: string | null,
+    work_group?: string | null,
+    spark_work_group?: string | null,
+    s3_staging_dir?: string | null,
+    s3_data_dir?: string | null,
+    s3_data_naming?: string | null,
+    s3_tmp_table_dir?: string | null,
+    poll_interval?: number | null,
+    num_retries?: number | null,
+    num_boto3_retries?: number | null,
+    num_iceberg_retries?: number | null,
+    adapter_id?: number | null
+  } | {
+    login_url?: string | null,
+    database?: string | null,
+    data_transform_run_timeout?: number | null,
+    auth_type?: string | null,
+    adapter_id?: number | null
+  } | {
+    port?: string | null,
+    tmode?: string | null,
+    host?: string | null,
+    retries?: number | null,
+    request_timeout?: number | null,
+    adapter_id?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="extra full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`connections.delete`
+
+Delete an existing Account Connection Delete. Needs approval: Deletes the warehouse connection.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dbtcloud.api.connections.delete({ account_id: 43786, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | dbt Cloud accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`connections.get`
+
+Retrieve details of a specific Account Connection.
+
+**Risk:** `read`
+
+```ts
+await corsair.dbtcloud.api.connections.get({ account_id: 43786, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `id` | `number` | Yes | — |
+| `include_related` | `string` | No | Comma-separated list of related objects to include in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `extra` | `object \| null` | No | — |
+| `error_code` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  account_id?: number | null,
+  name?: string | null,
+  adapter_version?: string | null,
+  private_link_endpoint_id?: string | null,
+  is_ssh_tunnel_enabled?: boolean | null,
+  oauth_redirect_uri?: string | null,
+  oauth_configuration_id?: number | null,
+  is_configured_for_native_oauth?: boolean | null,
+  platform_metadata_credentials_id?: number | null,
+  analytics_credentials_id?: number | null,
+  config?: {
+    account?: string | null,
+    database?: string | null,
+    warehouse?: string | null,
+    client_session_keep_alive?: boolean | null,
+    role?: string | null,
+    allow_sso?: boolean | null,
+    oauth_client_id?: string | null,
+    oauth_client_secret?: string | null
+  } | {
+    hostname?: string | null,
+    dbname?: string | null,
+    port?: number | null,
+    retries?: number | null
+  } | {
+    hostname?: string | null,
+    dbname?: string | null,
+    port?: number | null,
+    retries?: number | null
+  } | {
+    project_id?: string | null,
+    timeout_seconds?: number | null,
+    private_key_id?: string | null,
+    private_key?: string | null,
+    client_email?: string | null,
+    client_id?: string | null,
+    auth_uri?: string | null,
+    token_uri?: string | null,
+    auth_provider_x509_cert_url?: string | null,
+    client_x509_cert_url?: string | null,
+    priority?: string | null,
+    scopes?: string[] | null,
+    location?: string | null,
+    maximum_bytes_billed?: number | null,
+    execution_project?: string | null,
+    impersonate_service_account?: string | null,
+    retries?: number | null,
+    job_retry_deadline_seconds?: number | null,
+    job_creation_timeout_seconds?: number | null,
+    application_id?: string | null,
+    application_secret?: string | null,
+    gcs_bucket?: string | null,
+    dataproc_region?: string | null,
+    dataproc_cluster_name?: string | null,
+    api_endpoint?: string | null
+  } | {
+    deployment_env_auth_type?: string | null,
+    project_id?: string | null,
+    private_key_id?: string | null,
+    private_key?: string | null,
+    client_email?: string | null,
+    client_id?: string | null,
+    auth_uri?: string | null,
+    token_uri?: string | null,
+    auth_provider_x509_cert_url?: string | null,
+    client_x509_cert_url?: string | null,
+    job_execution_timeout_seconds?: number | null,
+    priority?: string | null,
+    scopes?: string[] | null,
+    location?: string | null,
+    maximum_bytes_billed?: number | null,
+    execution_project?: string | null,
+    impersonate_service_account?: string | null,
+    retries?: number | null,
+    job_retry_deadline_seconds?: number | null,
+    job_creation_timeout_seconds?: number | null,
+    application_id?: string | null,
+    application_secret?: string | null,
+    gcs_bucket?: string | null,
+    dataproc_region?: string | null,
+    dataproc_cluster_name?: string | null,
+    api_endpoint?: string | null,
+    adapter_id?: number | null
+  } | {
+    host?: string | null,
+    port?: number | null,
+    database?: string | null,
+    adapter_id?: number | null
+  } | {
+    host?: string | null,
+    http_path?: string | null,
+    catalog?: string | null,
+    client_id?: string | null,
+    client_secret?: string | null,
+    scopes?: string[] | null,
+    adapter_id?: number | null
+  } | {
+    host?: string | null,
+    method?: string | null,
+    port?: number | null,
+    cluster?: string | null,
+    endpoint?: string | null,
+    driver?: string | null,
+    organization?: string | null,
+    user?: string | null,
+    adapter_id?: number | null
+  } | {
+    host?: string | null,
+    method?: string | null,
+    port?: number | null,
+    adapter_id?: number | null
+  } | {
+    server?: string | null,
+    database?: string | null,
+    driver?: string | null,
+    port?: number | null,
+    retries?: number | null,
+    login_timeout?: number | null,
+    query_timeout?: number | null,
+    adapter_id?: number | null
+  } | {
+    host?: string | null,
+    database?: string | null,
+    driver?: string | null,
+    port?: number | null,
+    retries?: number | null,
+    login_timeout?: number | null,
+    query_timeout?: number | null,
+    adapter_id?: number | null
+  } | {
+    host?: string | null,
+    cluster?: string | null,
+    method?: string | null,
+    connect_timeout?: number | null,
+    connect_retries?: number | null,
+    organization?: string | null,
+    user?: string | null,
+    auth?: string | null,
+    kerberos_service_name?: string | null,
+    port?: number | null,
+    adapter_id?: number | null
+  } | {
+    region_name?: string | null,
+    database?: string | null,
+    work_group?: string | null,
+    spark_work_group?: string | null,
+    s3_staging_dir?: string | null,
+    s3_data_dir?: string | null,
+    s3_data_naming?: string | null,
+    s3_tmp_table_dir?: string | null,
+    poll_interval?: number | null,
+    num_retries?: number | null,
+    num_boto3_retries?: number | null,
+    num_iceberg_retries?: number | null,
+    adapter_id?: number | null
+  } | {
+    login_url?: string | null,
+    database?: string | null,
+    data_transform_run_timeout?: number | null,
+    auth_type?: string | null,
+    adapter_id?: number | null
+  } | {
+    port?: string | null,
+    tmode?: string | null,
+    host?: string | null,
+    retries?: number | null,
+    request_timeout?: number | null,
+    adapter_id?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="extra full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`connections.list`
+
+List all Account Connections.
+
+**Risk:** `read`
+
+```ts
+await corsair.dbtcloud.api.connections.list({ account_id: 43786 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `adapter_version` | `apache_spark_v0 \| athena_v0 \| bigquery_v0 \| bigquery_v1 \| clickhouse_v0 \| databricks_spark_v0 \| databricks_v0 \| fabric_v0 \| postgres_v0 \| redshift_v0 \| salesforce_v0 \| snowflake_v0 \| synapse_v0 \| teradata_v0 \| trino_v0` | No | The adapter to fetch the connections for. Please note that Clickhouse is in private beta; to request access, contact your account representative. |
+| `has_analytics_credentials` | `boolean` | No | Connections with analytics credentials |
+| `has_catalog_ingestion_enabled` | `boolean` | No | Connections with catalog ingestion enabled |
+| `has_cost_insights_enabled` | `boolean` | No | Connections with cost insights enabled |
+| `has_cost_management_enabled` | `boolean` | No | Connections with cost management enabled |
+| `has_platform_metadata_credentials` | `boolean` | No | Connections with platform metadata credentials |
+| `include_related` | `string` | No | Comma-separated list of related objects to include in the response. |
+| `limit` | `number` | No | The maximum number of items to return. |
+| `name__icontains` | `string` | No | Connection's name, case-insensitive |
+| `offset` | `number` | No | The number of items to skip before starting to collect the result set. |
+| `private_endpoint_id` | `string` | No | Filter by private endpoint ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `extra` | `object \| null` | No | — |
+| `error_code` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  account_id?: number | null,
+  name?: string | null,
+  adapter_version?: string | null,
+  private_link_endpoint_id?: string | null,
+  is_ssh_tunnel_enabled?: boolean | null,
+  oauth_configuration_id?: number | null,
+  environment__count?: number | null,
+  platform_metadata_credentials_id?: number | null,
+  analytics_credentials_id?: number | null,
+  config?: {
+    account?: string | null,
+    database?: string | null,
+    warehouse?: string | null,
+    client_session_keep_alive?: boolean | null,
+    role?: string | null,
+    allow_sso?: boolean | null,
+    oauth_client_id?: string | null,
+    oauth_client_secret?: string | null
+  } | {
+    hostname?: string | null,
+    dbname?: string | null,
+    port?: number | null,
+    retries?: number | null
+  } | {
+    hostname?: string | null,
+    dbname?: string | null,
+    port?: number | null,
+    retries?: number | null
+  } | {
+    project_id?: string | null,
+    timeout_seconds?: number | null,
+    private_key_id?: string | null,
+    private_key?: string | null,
+    client_email?: string | null,
+    client_id?: string | null,
+    auth_uri?: string | null,
+    token_uri?: string | null,
+    auth_provider_x509_cert_url?: string | null,
+    client_x509_cert_url?: string | null,
+    priority?: string | null,
+    scopes?: string[] | null,
+    location?: string | null,
+    maximum_bytes_billed?: number | null,
+    execution_project?: string | null,
+    impersonate_service_account?: string | null,
+    retries?: number | null,
+    job_retry_deadline_seconds?: number | null,
+    job_creation_timeout_seconds?: number | null,
+    application_id?: string | null,
+    application_secret?: string | null,
+    gcs_bucket?: string | null,
+    dataproc_region?: string | null,
+    dataproc_cluster_name?: string | null,
+    api_endpoint?: string | null
+  } | {
+    deployment_env_auth_type?: string | null,
+    project_id?: string | null,
+    private_key_id?: string | null,
+    private_key?: string | null,
+    client_email?: string | null,
+    client_id?: string | null,
+    auth_uri?: string | null,
+    token_uri?: string | null,
+    auth_provider_x509_cert_url?: string | null,
+    client_x509_cert_url?: string | null,
+    job_execution_timeout_seconds?: number | null,
+    priority?: string | null,
+    scopes?: string[] | null,
+    location?: string | null,
+    maximum_bytes_billed?: number | null,
+    execution_project?: string | null,
+    impersonate_service_account?: string | null,
+    retries?: number | null,
+    job_retry_deadline_seconds?: number | null,
+    job_creation_timeout_seconds?: number | null,
+    application_id?: string | null,
+    application_secret?: string | null,
+    gcs_bucket?: string | null,
+    dataproc_region?: string | null,
+    dataproc_cluster_name?: string | null,
+    api_endpoint?: string | null,
+    adapter_id?: number | null
+  } | {
+    host?: string | null,
+    port?: number | null,
+    database?: string | null,
+    adapter_id?: number | null
+  } | {
+    host?: string | null,
+    http_path?: string | null,
+    catalog?: string | null,
+    client_id?: string | null,
+    client_secret?: string | null,
+    scopes?: string[] | null,
+    adapter_id?: number | null
+  } | {
+    host?: string | null,
+    method?: string | null,
+    port?: number | null,
+    cluster?: string | null,
+    endpoint?: string | null,
+    driver?: string | null,
+    organization?: string | null,
+    user?: string | null,
+    adapter_id?: number | null
+  } | {
+    host?: string | null,
+    method?: string | null,
+    port?: number | null,
+    adapter_id?: number | null
+  } | {
+    server?: string | null,
+    database?: string | null,
+    driver?: string | null,
+    port?: number | null,
+    retries?: number | null,
+    login_timeout?: number | null,
+    query_timeout?: number | null,
+    adapter_id?: number | null
+  } | {
+    host?: string | null,
+    database?: string | null,
+    driver?: string | null,
+    port?: number | null,
+    retries?: number | null,
+    login_timeout?: number | null,
+    query_timeout?: number | null,
+    adapter_id?: number | null
+  } | {
+    host?: string | null,
+    cluster?: string | null,
+    method?: string | null,
+    connect_timeout?: number | null,
+    connect_retries?: number | null,
+    organization?: string | null,
+    user?: string | null,
+    auth?: string | null,
+    kerberos_service_name?: string | null,
+    port?: number | null,
+    adapter_id?: number | null
+  } | {
+    region_name?: string | null,
+    database?: string | null,
+    work_group?: string | null,
+    spark_work_group?: string | null,
+    s3_staging_dir?: string | null,
+    s3_data_dir?: string | null,
+    s3_data_naming?: string | null,
+    s3_tmp_table_dir?: string | null,
+    poll_interval?: number | null,
+    num_retries?: number | null,
+    num_boto3_retries?: number | null,
+    num_iceberg_retries?: number | null,
+    adapter_id?: number | null
+  } | {
+    login_url?: string | null,
+    database?: string | null,
+    data_transform_run_timeout?: number | null,
+    auth_type?: string | null,
+    adapter_id?: number | null
+  } | {
+    port?: string | null,
+    tmode?: string | null,
+    host?: string | null,
+    retries?: number | null,
+    request_timeout?: number | null,
+    adapter_id?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="extra full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`connections.update`
+
+Update an existing Account Connection. Needs approval: Changes the warehouse connection; a new host gets the credentials stored for it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dbtcloud.api.connections.update({ account_id: 43786, id: 213409, name: 'Snowflake prod' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `id` | `number` | Yes | — |
+| `name` | `string` | No | The name of the connection |
+| `private_link_endpoint_id` | `string` | No | — |
+| `is_ssh_tunnel_enabled` | `boolean` | No | — |
+| `oauth_configuration_id` | `number` | No | — |
+| `config` | `object` | No | The adapter-specific configuration for the connection |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  account?: string,
+  database?: string,
+  warehouse?: string,
+  client_session_keep_alive?: boolean,
+  role?: string,
+  allow_sso?: boolean,
+  oauth_client_id?: string,
+  oauth_client_secret?: string
+} | {
+  hostname?: string,
+  dbname?: string,
+  port?: number,
+  retries?: number
+} | {
+  hostname?: string,
+  dbname?: string,
+  port?: number,
+  retries?: number
+} | {
+  project_id?: string,
+  timeout_seconds?: number,
+  private_key_id?: string,
+  private_key?: string,
+  client_email?: string,
+  client_id?: string,
+  auth_uri?: string,
+  token_uri?: string,
+  auth_provider_x509_cert_url?: string,
+  client_x509_cert_url?: string,
+  priority?: interactive | batch,
+  scopes?: string[],
+  location?: string,
+  maximum_bytes_billed?: number,
+  execution_project?: string,
+  impersonate_service_account?: string,
+  retries?: number,
+  job_retry_deadline_seconds?: number,
+  job_creation_timeout_seconds?: number,
+  application_id?: string,
+  application_secret?: string,
+  gcs_bucket?: string,
+  dataproc_region?: string,
+  dataproc_cluster_name?: string,
+  api_endpoint?: string
+} | {
+  deployment_env_auth_type?: service-account-json | external-oauth-wif,
+  project_id?: string,
+  private_key_id?: string,
+  private_key?: string,
+  client_email?: string,
+  client_id?: string,
+  auth_uri?: string,
+  token_uri?: string,
+  auth_provider_x509_cert_url?: string,
+  client_x509_cert_url?: string,
+  job_execution_timeout_seconds?: number,
+  priority?: interactive | batch,
+  scopes?: string[],
+  location?: string,
+  maximum_bytes_billed?: number,
+  execution_project?: string,
+  impersonate_service_account?: string,
+  retries?: number,
+  job_retry_deadline_seconds?: number,
+  job_creation_timeout_seconds?: number,
+  application_id?: string,
+  application_secret?: string,
+  gcs_bucket?: string,
+  dataproc_region?: string,
+  dataproc_cluster_name?: string,
+  api_endpoint?: string,
+  adapter_id?: number
+} | {
+  host?: string,
+  port?: number,
+  database?: string,
+  adapter_id?: number
+} | {
+  host?: string,
+  http_path?: string,
+  catalog?: string,
+  client_id?: string,
+  client_secret?: string,
+  scopes?: string[],
+  adapter_id?: number
+} | {
+  host?: string,
+  method?: odbc,
+  port?: number,
+  cluster?: string,
+  endpoint?: string,
+  driver?: string,
+  organization?: string,
+  user?: string,
+  adapter_id?: number
+} | {
+  host?: string,
+  method?: string,
+  port?: number,
+  adapter_id?: number
+} | {
+  server?: string,
+  database?: string,
+  driver?: string,
+  port?: number,
+  retries?: number,
+  login_timeout?: number,
+  query_timeout?: number,
+  adapter_id?: number
+} | {
+  host?: string,
+  database?: string,
+  driver?: string,
+  port?: number,
+  retries?: number,
+  login_timeout?: number,
+  query_timeout?: number,
+  adapter_id?: number
+} | {
+  host?: string,
+  cluster?: string,
+  method?: http | thrift,
+  connect_timeout?: number,
+  connect_retries?: number,
+  organization?: string,
+  user?: string,
+  auth?: string,
+  kerberos_service_name?: string,
+  port?: number,
+  adapter_id?: number
+} | {
+  region_name?: string,
+  database?: string,
+  work_group?: string,
+  spark_work_group?: string,
+  s3_staging_dir?: string,
+  s3_data_dir?: string,
+  s3_data_naming?: string,
+  s3_tmp_table_dir?: string,
+  poll_interval?: number,
+  num_retries?: number,
+  num_boto3_retries?: number,
+  num_iceberg_retries?: number,
+  adapter_id?: number
+} | {
+  login_url?: string,
+  database?: string,
+  data_transform_run_timeout?: number,
+  auth_type?: jwt_bearer,
+  adapter_id?: number
+} | {
+  port?: string,
+  tmode?: string,
+  host?: string,
+  retries?: number,
+  request_timeout?: number,
+  adapter_id?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `extra` | `object \| null` | No | — |
+| `error_code` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  account_id?: number | null,
+  name?: string | null,
+  adapter_version?: string | null,
+  private_link_endpoint_id?: string | null,
+  is_ssh_tunnel_enabled?: boolean | null,
+  oauth_redirect_uri?: string | null,
+  oauth_configuration_id?: number | null,
+  is_configured_for_native_oauth?: boolean | null,
+  platform_metadata_credentials_id?: number | null,
+  analytics_credentials_id?: number | null,
+  config?: {
+    account?: string | null,
+    database?: string | null,
+    warehouse?: string | null,
+    client_session_keep_alive?: boolean | null,
+    role?: string | null,
+    allow_sso?: boolean | null,
+    oauth_client_id?: string | null,
+    oauth_client_secret?: string | null
+  } | {
+    hostname?: string | null,
+    dbname?: string | null,
+    port?: number | null,
+    retries?: number | null
+  } | {
+    hostname?: string | null,
+    dbname?: string | null,
+    port?: number | null,
+    retries?: number | null
+  } | {
+    project_id?: string | null,
+    timeout_seconds?: number | null,
+    private_key_id?: string | null,
+    private_key?: string | null,
+    client_email?: string | null,
+    client_id?: string | null,
+    auth_uri?: string | null,
+    token_uri?: string | null,
+    auth_provider_x509_cert_url?: string | null,
+    client_x509_cert_url?: string | null,
+    priority?: string | null,
+    scopes?: string[] | null,
+    location?: string | null,
+    maximum_bytes_billed?: number | null,
+    execution_project?: string | null,
+    impersonate_service_account?: string | null,
+    retries?: number | null,
+    job_retry_deadline_seconds?: number | null,
+    job_creation_timeout_seconds?: number | null,
+    application_id?: string | null,
+    application_secret?: string | null,
+    gcs_bucket?: string | null,
+    dataproc_region?: string | null,
+    dataproc_cluster_name?: string | null,
+    api_endpoint?: string | null
+  } | {
+    deployment_env_auth_type?: string | null,
+    project_id?: string | null,
+    private_key_id?: string | null,
+    private_key?: string | null,
+    client_email?: string | null,
+    client_id?: string | null,
+    auth_uri?: string | null,
+    token_uri?: string | null,
+    auth_provider_x509_cert_url?: string | null,
+    client_x509_cert_url?: string | null,
+    job_execution_timeout_seconds?: number | null,
+    priority?: string | null,
+    scopes?: string[] | null,
+    location?: string | null,
+    maximum_bytes_billed?: number | null,
+    execution_project?: string | null,
+    impersonate_service_account?: string | null,
+    retries?: number | null,
+    job_retry_deadline_seconds?: number | null,
+    job_creation_timeout_seconds?: number | null,
+    application_id?: string | null,
+    application_secret?: string | null,
+    gcs_bucket?: string | null,
+    dataproc_region?: string | null,
+    dataproc_cluster_name?: string | null,
+    api_endpoint?: string | null,
+    adapter_id?: number | null
+  } | {
+    host?: string | null,
+    port?: number | null,
+    database?: string | null,
+    adapter_id?: number | null
+  } | {
+    host?: string | null,
+    http_path?: string | null,
+    catalog?: string | null,
+    client_id?: string | null,
+    client_secret?: string | null,
+    scopes?: string[] | null,
+    adapter_id?: number | null
+  } | {
+    host?: string | null,
+    method?: string | null,
+    port?: number | null,
+    cluster?: string | null,
+    endpoint?: string | null,
+    driver?: string | null,
+    organization?: string | null,
+    user?: string | null,
+    adapter_id?: number | null
+  } | {
+    host?: string | null,
+    method?: string | null,
+    port?: number | null,
+    adapter_id?: number | null
+  } | {
+    server?: string | null,
+    database?: string | null,
+    driver?: string | null,
+    port?: number | null,
+    retries?: number | null,
+    login_timeout?: number | null,
+    query_timeout?: number | null,
+    adapter_id?: number | null
+  } | {
+    host?: string | null,
+    database?: string | null,
+    driver?: string | null,
+    port?: number | null,
+    retries?: number | null,
+    login_timeout?: number | null,
+    query_timeout?: number | null,
+    adapter_id?: number | null
+  } | {
+    host?: string | null,
+    cluster?: string | null,
+    method?: string | null,
+    connect_timeout?: number | null,
+    connect_retries?: number | null,
+    organization?: string | null,
+    user?: string | null,
+    auth?: string | null,
+    kerberos_service_name?: string | null,
+    port?: number | null,
+    adapter_id?: number | null
+  } | {
+    region_name?: string | null,
+    database?: string | null,
+    work_group?: string | null,
+    spark_work_group?: string | null,
+    s3_staging_dir?: string | null,
+    s3_data_dir?: string | null,
+    s3_data_naming?: string | null,
+    s3_tmp_table_dir?: string | null,
+    poll_interval?: number | null,
+    num_retries?: number | null,
+    num_boto3_retries?: number | null,
+    num_iceberg_retries?: number | null,
+    adapter_id?: number | null
+  } | {
+    login_url?: string | null,
+    database?: string | null,
+    data_transform_run_timeout?: number | null,
+    auth_type?: string | null,
+    adapter_id?: number | null
+  } | {
+    port?: string | null,
+    tmode?: string | null,
+    host?: string | null,
+    retries?: number | null,
+    request_timeout?: number | null,
+    adapter_id?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="extra full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

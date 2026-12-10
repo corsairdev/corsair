@@ -1,0 +1,907 @@
+---
+title: "dbt Cloud API: Projects"
+sidebarTitle: "Projects"
+description: "dbt Cloud API reference for Projects: 5 `dbtcloud.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [dbt Cloud API reference](/plugins/dbtcloud/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`projects.create`
+
+Create a new Project.
+
+**Risk:** `write`
+
+```ts
+await corsair.dbtcloud.api.projects.create({ account_id: 43786, name: 'Analytics', type: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `name` | `string` | Yes | The name of the project |
+| `description` | `string` | No | The description of the project |
+| `connection_id` | `number` | No | The active connection |
+| `repository_id` | `number` | No | The active repository |
+| `semantic_layer_config_id` | `number` | No | The active semantic layer configuration |
+| `dbt_project_subdirectory` | `string` | No | The path in the associated repository where a dbt project can be found |
+| `docs_job_id` | `number` | No | The job used for docs generation |
+| `freshness_job_id` | `number` | No | The job used for source freshness generation |
+| `type` | `0 \| 1` | Yes | The type of the project * `0` - DEFAULT * `1` - HYBRID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  account_id?: number | null,
+  description?: string | null,
+  connection_id?: number | null,
+  repository_id?: number | null,
+  semantic_layer_config_id?: number | null,
+  state?: number | null,
+  dbt_project_subdirectory?: string | null,
+  docs_job_id?: number | null,
+  freshness_job_id?: number | null,
+  type?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  connection?: {
+    account_id?: number | null,
+    project_id?: number | null,
+    name?: string | null,
+    type?: string | null,
+    adapter_version?: string | null,
+    created_by_id?: number | null,
+    created_by_service_token_id?: number | null,
+    state?: number | null,
+    private_link_endpoint_id?: string | null,
+    oauth_configuration_id?: number | null
+  } | null,
+  environments?: {
+    account_id?: number | null,
+    project_id?: number | null,
+    credentials_id?: number | null,
+    connection_id?: number | null,
+    extended_attributes_id?: number | null,
+    name?: string | null,
+    dbt_version?: string | null,
+    type?: string | null,
+    use_custom_branch?: boolean | null,
+    custom_branch?: string | null,
+    supports_docs?: boolean | null,
+    deployment_type?: string | null,
+    enable_model_query_history?: boolean | null,
+    enable_dbt_state?: boolean | null,
+    enable_dbt_state_model_lock?: boolean | null,
+    state?: number | null,
+    primary_profile_id?: number | null
+  }[] | null,
+  repository?: {
+    account_id?: number | null,
+    project_id?: number | null,
+    full_name?: string | null,
+    remote_backend?: string | null,
+    git_clone_strategy?: string | null,
+    deploy_key_id?: number | null,
+    repository_credentials_id?: number | null,
+    github_installation_id?: number | null,
+    github_webhook_id?: number | null,
+    state?: number | null,
+    private_link_endpoint_id?: string | null,
+    git_provider_id?: number | null
+  } | null,
+  group_permissions?: {
+    account_id?: number | null,
+    group_id?: number | null,
+    project_id?: number | null,
+    all_projects?: boolean | null,
+    permission_set?: string | null,
+    permission_level?: number | null,
+    state?: number | null,
+    writable_environment_categories?: string[] | null
+  }[] | null,
+  docs_job?: {
+    environment_id?: number | null,
+    account_id?: number | null,
+    project_id?: number | null,
+    name?: string | null,
+    description?: string | null,
+    generate_docs?: boolean | null,
+    run_generate_sources?: boolean | null,
+    state?: number | null,
+    dbt_version?: string | null,
+    triggers?: {
+      github_webhook?: boolean | null,
+      schedule?: boolean | null,
+      git_provider_webhook?: boolean | null,
+      on_merge?: boolean | null,
+      custom_branch_only?: boolean | null
+    } | null,
+    settings?: {
+      threads?: number | null,
+      target_name?: string | null
+    } | null,
+    execution?: {
+      timeout_seconds?: number | null
+    } | null,
+    schedule?: {
+      cron?: string | null,
+      date?: string | null,
+      time?: string | null
+    } | null,
+    execute_steps?: string[] | null,
+    job_type?: string | null,
+    triggers_on_draft_pr?: boolean | null,
+    run_compare_changes?: boolean | null,
+    compare_changes_flags?: string | null,
+    run_lint?: boolean | null,
+    errors_on_lint_failure?: boolean | null,
+    deferring_environment_id?: number | null,
+    deferring_job_definition_id?: number | null,
+    cost_optimization_features?: string[] | null
+  } | null,
+  freshness_job?: {
+    environment_id?: number | null,
+    account_id?: number | null,
+    project_id?: number | null,
+    name?: string | null,
+    description?: string | null,
+    generate_docs?: boolean | null,
+    run_generate_sources?: boolean | null,
+    state?: number | null,
+    dbt_version?: string | null,
+    triggers?: {
+      github_webhook?: boolean | null,
+      schedule?: boolean | null,
+      git_provider_webhook?: boolean | null,
+      on_merge?: boolean | null,
+      custom_branch_only?: boolean | null
+    } | null,
+    settings?: {
+      threads?: number | null,
+      target_name?: string | null
+    } | null,
+    execution?: {
+      timeout_seconds?: number | null
+    } | null,
+    schedule?: {
+      cron?: string | null,
+      date?: string | null,
+      time?: string | null
+    } | null,
+    execute_steps?: string[] | null,
+    job_type?: string | null,
+    triggers_on_draft_pr?: boolean | null,
+    run_compare_changes?: boolean | null,
+    compare_changes_flags?: string | null,
+    run_lint?: boolean | null,
+    errors_on_lint_failure?: boolean | null,
+    deferring_environment_id?: number | null,
+    deferring_job_definition_id?: number | null,
+    cost_optimization_features?: string[] | null
+  } | null,
+  fusion_readiness?: any | null,
+  default_version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`projects.delete`
+
+Delete Project. Needs approval: Deletes the project with its environments, jobs and run history.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dbtcloud.api.projects.delete({ account_id: 43786, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | dbt Cloud accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`projects.get`
+
+Get one project with its connection, repository and settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.dbtcloud.api.projects.get({ account_id: 43786, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `id` | `number` | Yes | — |
+| `include_related` | `string` | No | Comma-separated list of related objects to include in the response. Available: repository, connection, group_permissions, docs_job, freshness_job. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  account_id?: number | null,
+  description?: string | null,
+  connection_id?: number | null,
+  repository_id?: number | null,
+  semantic_layer_config_id?: number | null,
+  state?: number | null,
+  dbt_project_subdirectory?: string | null,
+  docs_job_id?: number | null,
+  freshness_job_id?: number | null,
+  type?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  connection?: {
+    account_id?: number | null,
+    project_id?: number | null,
+    name?: string | null,
+    type?: string | null,
+    adapter_version?: string | null,
+    created_by_id?: number | null,
+    created_by_service_token_id?: number | null,
+    state?: number | null,
+    private_link_endpoint_id?: string | null,
+    oauth_configuration_id?: number | null
+  } | null,
+  environments?: {
+    account_id?: number | null,
+    project_id?: number | null,
+    credentials_id?: number | null,
+    connection_id?: number | null,
+    extended_attributes_id?: number | null,
+    name?: string | null,
+    dbt_version?: string | null,
+    type?: string | null,
+    use_custom_branch?: boolean | null,
+    custom_branch?: string | null,
+    supports_docs?: boolean | null,
+    deployment_type?: string | null,
+    enable_model_query_history?: boolean | null,
+    enable_dbt_state?: boolean | null,
+    enable_dbt_state_model_lock?: boolean | null,
+    state?: number | null,
+    primary_profile_id?: number | null
+  }[] | null,
+  repository?: {
+    account_id?: number | null,
+    project_id?: number | null,
+    full_name?: string | null,
+    remote_backend?: string | null,
+    git_clone_strategy?: string | null,
+    deploy_key_id?: number | null,
+    repository_credentials_id?: number | null,
+    github_installation_id?: number | null,
+    github_webhook_id?: number | null,
+    state?: number | null,
+    private_link_endpoint_id?: string | null,
+    git_provider_id?: number | null
+  } | null,
+  group_permissions?: {
+    account_id?: number | null,
+    group_id?: number | null,
+    project_id?: number | null,
+    all_projects?: boolean | null,
+    permission_set?: string | null,
+    permission_level?: number | null,
+    state?: number | null,
+    writable_environment_categories?: string[] | null
+  }[] | null,
+  docs_job?: {
+    environment_id?: number | null,
+    account_id?: number | null,
+    project_id?: number | null,
+    name?: string | null,
+    description?: string | null,
+    generate_docs?: boolean | null,
+    run_generate_sources?: boolean | null,
+    state?: number | null,
+    dbt_version?: string | null,
+    triggers?: {
+      github_webhook?: boolean | null,
+      schedule?: boolean | null,
+      git_provider_webhook?: boolean | null,
+      on_merge?: boolean | null,
+      custom_branch_only?: boolean | null
+    } | null,
+    settings?: {
+      threads?: number | null,
+      target_name?: string | null
+    } | null,
+    execution?: {
+      timeout_seconds?: number | null
+    } | null,
+    schedule?: {
+      cron?: string | null,
+      date?: string | null,
+      time?: string | null
+    } | null,
+    execute_steps?: string[] | null,
+    job_type?: string | null,
+    triggers_on_draft_pr?: boolean | null,
+    run_compare_changes?: boolean | null,
+    compare_changes_flags?: string | null,
+    run_lint?: boolean | null,
+    errors_on_lint_failure?: boolean | null,
+    deferring_environment_id?: number | null,
+    deferring_job_definition_id?: number | null,
+    cost_optimization_features?: string[] | null
+  } | null,
+  freshness_job?: {
+    environment_id?: number | null,
+    account_id?: number | null,
+    project_id?: number | null,
+    name?: string | null,
+    description?: string | null,
+    generate_docs?: boolean | null,
+    run_generate_sources?: boolean | null,
+    state?: number | null,
+    dbt_version?: string | null,
+    triggers?: {
+      github_webhook?: boolean | null,
+      schedule?: boolean | null,
+      git_provider_webhook?: boolean | null,
+      on_merge?: boolean | null,
+      custom_branch_only?: boolean | null
+    } | null,
+    settings?: {
+      threads?: number | null,
+      target_name?: string | null
+    } | null,
+    execution?: {
+      timeout_seconds?: number | null
+    } | null,
+    schedule?: {
+      cron?: string | null,
+      date?: string | null,
+      time?: string | null
+    } | null,
+    execute_steps?: string[] | null,
+    job_type?: string | null,
+    triggers_on_draft_pr?: boolean | null,
+    run_compare_changes?: boolean | null,
+    compare_changes_flags?: string | null,
+    run_lint?: boolean | null,
+    errors_on_lint_failure?: boolean | null,
+    deferring_environment_id?: number | null,
+    deferring_job_definition_id?: number | null,
+    cost_optimization_features?: string[] | null
+  } | null,
+  fusion_readiness?: any | null,
+  default_version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`projects.list`
+
+List the account's projects, with paging and name filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.dbtcloud.api.projects.list({ account_id: 43786 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `include_related` | `string` | No | Comma-separated list of related objects to include in the response. Available: repository, connection, group_permissions, docs_job, freshness_job. |
+| `limit` | `number` | No | — |
+| `name__icontains` | `string` | No | — |
+| `offset` | `number` | No | — |
+| `order_by` | `string` | No | Field to order results by. Prefix with '-' for descending order. |
+| `pk` | `number` | No | — |
+| `pk__gt` | `number` | No | — |
+| `pk__in` | `number[]` | No | — |
+| `state` | `number \| active \| deleted \| all` | No | Filters by soft deletion state. &lt;ul&gt; &lt;li&gt; &lt;strong&gt;"active"&lt;/strong&gt; / &lt;strong&gt;1&lt;/strong&gt;: Only active resources &lt;/li&gt; &lt;li&gt; &lt;strong&gt;"deleted"&lt;/strong&gt; / &lt;strong&gt;2&lt;/strong&gt;: Only deleted resources &lt;/li&gt; &lt;li&gt; &lt;strong&gt;"all"&lt;/strong&gt;: All resources &lt;/li&gt; &lt;/ul&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `extra` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  account_id?: number | null,
+  description?: string | null,
+  connection_id?: number | null,
+  repository_id?: number | null,
+  semantic_layer_config_id?: number | null,
+  state?: number | null,
+  dbt_project_subdirectory?: string | null,
+  docs_job_id?: number | null,
+  freshness_job_id?: number | null,
+  type?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  connection?: {
+    account_id?: number | null,
+    project_id?: number | null,
+    name?: string | null,
+    type?: string | null,
+    adapter_version?: string | null,
+    created_by_id?: number | null,
+    created_by_service_token_id?: number | null,
+    state?: number | null,
+    private_link_endpoint_id?: string | null,
+    oauth_configuration_id?: number | null
+  } | null,
+  environments?: {
+    account_id?: number | null,
+    project_id?: number | null,
+    credentials_id?: number | null,
+    connection_id?: number | null,
+    extended_attributes_id?: number | null,
+    name?: string | null,
+    dbt_version?: string | null,
+    type?: string | null,
+    use_custom_branch?: boolean | null,
+    custom_branch?: string | null,
+    supports_docs?: boolean | null,
+    deployment_type?: string | null,
+    enable_model_query_history?: boolean | null,
+    enable_dbt_state?: boolean | null,
+    enable_dbt_state_model_lock?: boolean | null,
+    state?: number | null,
+    primary_profile_id?: number | null
+  }[] | null,
+  repository?: {
+    account_id?: number | null,
+    project_id?: number | null,
+    full_name?: string | null,
+    remote_backend?: string | null,
+    git_clone_strategy?: string | null,
+    deploy_key_id?: number | null,
+    repository_credentials_id?: number | null,
+    github_installation_id?: number | null,
+    github_webhook_id?: number | null,
+    state?: number | null,
+    private_link_endpoint_id?: string | null,
+    git_provider_id?: number | null
+  } | null,
+  group_permissions?: {
+    account_id?: number | null,
+    group_id?: number | null,
+    project_id?: number | null,
+    all_projects?: boolean | null,
+    permission_set?: string | null,
+    permission_level?: number | null,
+    state?: number | null,
+    writable_environment_categories?: string[] | null
+  }[] | null,
+  docs_job?: {
+    environment_id?: number | null,
+    account_id?: number | null,
+    project_id?: number | null,
+    name?: string | null,
+    description?: string | null,
+    generate_docs?: boolean | null,
+    run_generate_sources?: boolean | null,
+    state?: number | null,
+    dbt_version?: string | null,
+    triggers?: {
+      github_webhook?: boolean | null,
+      schedule?: boolean | null,
+      git_provider_webhook?: boolean | null,
+      on_merge?: boolean | null,
+      custom_branch_only?: boolean | null
+    } | null,
+    settings?: {
+      threads?: number | null,
+      target_name?: string | null
+    } | null,
+    execution?: {
+      timeout_seconds?: number | null
+    } | null,
+    schedule?: {
+      cron?: string | null,
+      date?: string | null,
+      time?: string | null
+    } | null,
+    execute_steps?: string[] | null,
+    job_type?: string | null,
+    triggers_on_draft_pr?: boolean | null,
+    run_compare_changes?: boolean | null,
+    compare_changes_flags?: string | null,
+    run_lint?: boolean | null,
+    errors_on_lint_failure?: boolean | null,
+    deferring_environment_id?: number | null,
+    deferring_job_definition_id?: number | null,
+    cost_optimization_features?: string[] | null
+  } | null,
+  freshness_job?: {
+    environment_id?: number | null,
+    account_id?: number | null,
+    project_id?: number | null,
+    name?: string | null,
+    description?: string | null,
+    generate_docs?: boolean | null,
+    run_generate_sources?: boolean | null,
+    state?: number | null,
+    dbt_version?: string | null,
+    triggers?: {
+      github_webhook?: boolean | null,
+      schedule?: boolean | null,
+      git_provider_webhook?: boolean | null,
+      on_merge?: boolean | null,
+      custom_branch_only?: boolean | null
+    } | null,
+    settings?: {
+      threads?: number | null,
+      target_name?: string | null
+    } | null,
+    execution?: {
+      timeout_seconds?: number | null
+    } | null,
+    schedule?: {
+      cron?: string | null,
+      date?: string | null,
+      time?: string | null
+    } | null,
+    execute_steps?: string[] | null,
+    job_type?: string | null,
+    triggers_on_draft_pr?: boolean | null,
+    run_compare_changes?: boolean | null,
+    compare_changes_flags?: string | null,
+    run_lint?: boolean | null,
+    errors_on_lint_failure?: boolean | null,
+    deferring_environment_id?: number | null,
+    deferring_job_definition_id?: number | null,
+    cost_optimization_features?: string[] | null
+  } | null,
+  fusion_readiness?: any | null,
+  default_version?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="extra full type">
+
+```text
+{
+  filters?: Record<string, any> | null,
+  order_by?: string | null,
+  pagination?: {
+    count?: number | null,
+    total_count?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`projects.update`
+
+Update a project's name, description, repository, connection or other settings. Needs approval: Can point the project, and every job in it, at another warehouse connection or Git repository.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dbtcloud.api.projects.update({
+	account_id: 43786,
+	id: 1,
+	name: 'Analytics (prod)',
+	type: 0,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `id` | `number` | Yes | — |
+| `name` | `string` | Yes | The name of the project |
+| `description` | `string` | No | The description of the project |
+| `connection_id` | `number` | No | The active connection |
+| `repository_id` | `number` | No | The active repository |
+| `semantic_layer_config_id` | `number` | No | The active semantic layer configuration |
+| `dbt_project_subdirectory` | `string` | No | The path in the associated repository where a dbt project can be found |
+| `docs_job_id` | `number` | No | The job used for docs generation |
+| `freshness_job_id` | `number` | No | The job used for source freshness generation |
+| `type` | `0 \| 1` | Yes | The type of the project * `0` - DEFAULT * `1` - HYBRID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  account_id?: number | null,
+  description?: string | null,
+  connection_id?: number | null,
+  repository_id?: number | null,
+  semantic_layer_config_id?: number | null,
+  state?: number | null,
+  dbt_project_subdirectory?: string | null,
+  docs_job_id?: number | null,
+  freshness_job_id?: number | null,
+  type?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  connection?: {
+    account_id?: number | null,
+    project_id?: number | null,
+    name?: string | null,
+    type?: string | null,
+    adapter_version?: string | null,
+    created_by_id?: number | null,
+    created_by_service_token_id?: number | null,
+    state?: number | null,
+    private_link_endpoint_id?: string | null,
+    oauth_configuration_id?: number | null
+  } | null,
+  environments?: {
+    account_id?: number | null,
+    project_id?: number | null,
+    credentials_id?: number | null,
+    connection_id?: number | null,
+    extended_attributes_id?: number | null,
+    name?: string | null,
+    dbt_version?: string | null,
+    type?: string | null,
+    use_custom_branch?: boolean | null,
+    custom_branch?: string | null,
+    supports_docs?: boolean | null,
+    deployment_type?: string | null,
+    enable_model_query_history?: boolean | null,
+    enable_dbt_state?: boolean | null,
+    enable_dbt_state_model_lock?: boolean | null,
+    state?: number | null,
+    primary_profile_id?: number | null
+  }[] | null,
+  repository?: {
+    account_id?: number | null,
+    project_id?: number | null,
+    full_name?: string | null,
+    remote_backend?: string | null,
+    git_clone_strategy?: string | null,
+    deploy_key_id?: number | null,
+    repository_credentials_id?: number | null,
+    github_installation_id?: number | null,
+    github_webhook_id?: number | null,
+    state?: number | null,
+    private_link_endpoint_id?: string | null,
+    git_provider_id?: number | null
+  } | null,
+  group_permissions?: {
+    account_id?: number | null,
+    group_id?: number | null,
+    project_id?: number | null,
+    all_projects?: boolean | null,
+    permission_set?: string | null,
+    permission_level?: number | null,
+    state?: number | null,
+    writable_environment_categories?: string[] | null
+  }[] | null,
+  docs_job?: {
+    environment_id?: number | null,
+    account_id?: number | null,
+    project_id?: number | null,
+    name?: string | null,
+    description?: string | null,
+    generate_docs?: boolean | null,
+    run_generate_sources?: boolean | null,
+    state?: number | null,
+    dbt_version?: string | null,
+    triggers?: {
+      github_webhook?: boolean | null,
+      schedule?: boolean | null,
+      git_provider_webhook?: boolean | null,
+      on_merge?: boolean | null,
+      custom_branch_only?: boolean | null
+    } | null,
+    settings?: {
+      threads?: number | null,
+      target_name?: string | null
+    } | null,
+    execution?: {
+      timeout_seconds?: number | null
+    } | null,
+    schedule?: {
+      cron?: string | null,
+      date?: string | null,
+      time?: string | null
+    } | null,
+    execute_steps?: string[] | null,
+    job_type?: string | null,
+    triggers_on_draft_pr?: boolean | null,
+    run_compare_changes?: boolean | null,
+    compare_changes_flags?: string | null,
+    run_lint?: boolean | null,
+    errors_on_lint_failure?: boolean | null,
+    deferring_environment_id?: number | null,
+    deferring_job_definition_id?: number | null,
+    cost_optimization_features?: string[] | null
+  } | null,
+  freshness_job?: {
+    environment_id?: number | null,
+    account_id?: number | null,
+    project_id?: number | null,
+    name?: string | null,
+    description?: string | null,
+    generate_docs?: boolean | null,
+    run_generate_sources?: boolean | null,
+    state?: number | null,
+    dbt_version?: string | null,
+    triggers?: {
+      github_webhook?: boolean | null,
+      schedule?: boolean | null,
+      git_provider_webhook?: boolean | null,
+      on_merge?: boolean | null,
+      custom_branch_only?: boolean | null
+    } | null,
+    settings?: {
+      threads?: number | null,
+      target_name?: string | null
+    } | null,
+    execution?: {
+      timeout_seconds?: number | null
+    } | null,
+    schedule?: {
+      cron?: string | null,
+      date?: string | null,
+      time?: string | null
+    } | null,
+    execute_steps?: string[] | null,
+    job_type?: string | null,
+    triggers_on_draft_pr?: boolean | null,
+    run_compare_changes?: boolean | null,
+    compare_changes_flags?: string | null,
+    run_lint?: boolean | null,
+    errors_on_lint_failure?: boolean | null,
+    deferring_environment_id?: number | null,
+    deferring_job_definition_id?: number | null,
+    cost_optimization_features?: string[] | null
+  } | null,
+  fusion_readiness?: any | null,
+  default_version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
