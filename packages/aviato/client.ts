@@ -57,10 +57,18 @@ async function downloadExport(value: unknown) {
 			error.code === 'ERR_INVALID_URL'
 		)
 			throw new Error('Aviato storage returned an invalid redirect URL.');
-		const reason =
-			error instanceof Error
-				? error.message.replace(/https?:\/\/[^\s"'<>]+/gi, '[REDACTED]')
-				: 'Aviato could not retrieve the export.';
+		// Read `message` by shape: a timeout DOMException from another realm is
+		// not `instanceof Error` here.
+		const message =
+			typeof error === 'object' &&
+			error !== null &&
+			'message' in error &&
+			typeof error.message === 'string'
+				? error.message
+				: '';
+		const reason = message
+			? message.replace(/https?:\/\/[^\s"'<>]+/gi, '[REDACTED]')
+			: 'Aviato could not retrieve the export.';
 		throw new Error(reason);
 	});
 	return toFileOutput(file.bytes, file.contentType, {

@@ -338,6 +338,22 @@ it.each([
 	).rejects.toThrow(reason);
 });
 
+it('keeps the reason of a timeout raised in another realm', async () => {
+	const url =
+		'https://download.example.com/export.csv?X-Amz-Signature=fake-signature';
+	fetchMock.mockResolvedValueOnce(Response.json(url));
+	// A DOMException from another realm fails `instanceof Error` here.
+	jest.mocked(downloadPublicFile).mockRejectedValueOnce({
+		name: 'TimeoutError',
+		message: `The operation was aborted due to timeout fetching ${url}`,
+	});
+	await expect(
+		api.exports.downloadChunk({ exportID: 'exportID', chunk: 'chunk' }),
+	).rejects.toThrow(
+		'The operation was aborted due to timeout fetching [REDACTED]',
+	);
+});
+
 it('preserves an invalid storage redirect reason without retaining its signed URL', async () => {
 	const url =
 		'https://downloads.example.com/export.csv?X-Amz-Signature=synthetic';
@@ -404,3 +420,34 @@ it('strips both Google and Azure storage signatures from export links', async ()
 		'https://blob.example.com/report.csv',
 	]);
 });
+
+it.each([
+	[
+		'an identifier',
+		() => api.companies.enrich({ id: ' ', linkedinID: 'acme-inc' } as never),
+	],
+	[
+		'a person name',
+		() =>
+			api.people.searchSimple({
+				page: 1,
+				perPage: 10,
+				fullName: ' ',
+			} as never),
+	],
+])(
+	'keeps the vendor reason whole when %s is a lone space',
+	async (_label, call) => {
+		fetchMock.mockResolvedValueOnce(
+			Response.json(
+				{ message: 'Invalid value: "" (empty) - add a value, then retry.' },
+				{ status: 400 },
+			),
+		);
+		await expect(call()).rejects.toMatchObject({
+			message:
+				'Aviato HTTP 400: Invalid value: "" (empty) - add a value, then retry.',
+		});
+		expect(fetchMock).toHaveBeenCalledTimes(1);
+	},
+);
