@@ -33,6 +33,20 @@ export const FITBIT_OPERATION_IDS = [
 ] as const;
 
 /**
+ * An empty 2xx answer (Y105: a day with no data), or the documented 204 with its reason.
+ */
+export type FitbitNoData = { noData: true; status?: number; reason?: string };
+
+/** A documented answer, or no data; the answer's fields read as undefined on the no-data side. */
+export type FitbitOrNoData<T> = T extends readonly unknown[]
+	? T | FitbitNoData
+	:
+			| T
+			| (FitbitNoData & {
+					[K in Exclude<keyof T, keyof FitbitNoData>]?: undefined;
+			  });
+
+/**
  * A write Fitbit accepted (2xx) whose answer isn't the documented shape: no
  * body, a body on a route documented without one, or a body the output schema
  * refused (`schemaMismatch` says how). The write still happened (Y90).
@@ -4011,21 +4025,21 @@ export type FitbitOperationInputs = {
 };
 
 export type FitbitOperationOutputs = {
-	'settings.get': FitbitSettings;
-	'settings.update': FitbitSettings | FitbitLandedWrite;
-	'profile.get': FitbitProfile;
-	'profile.update': FitbitProfile | FitbitLandedWrite;
-	'irnProfile.get': FitbitIrnProfile;
-	'identity.get': FitbitIdentity;
-	'dataPoints.exportTcx': FitbitExportExerciseTcxResponse;
-	'dataPoints.list': FitbitListDataPointsResponse;
-	'dataPoints.create': FitbitOperation | FitbitLandedWrite;
-	'dataPoints.reconcile': FitbitReconcileDataPointsResponse;
-	'dataPoints.dailyRollUp': FitbitDailyRollUpDataPointsResponse;
-	'dataPoints.rollUp': FitbitRollUpDataPointsResponse;
-	'dataPoints.get': FitbitDataPoint;
-	'dataPoints.update': FitbitOperation | FitbitLandedWrite;
-	'dataPoints.deleteMany': FitbitOperation | FitbitLandedWrite;
-	'pairedDevices.get': FitbitPairedDevice;
-	'pairedDevices.list': FitbitListPairedDevicesResponse;
+	'settings.get': FitbitOrNoData<FitbitSettings>;
+	'settings.update': FitbitOrNoData<FitbitSettings> | FitbitLandedWrite;
+	'profile.get': FitbitOrNoData<FitbitProfile>;
+	'profile.update': FitbitOrNoData<FitbitProfile> | FitbitLandedWrite;
+	'irnProfile.get': FitbitOrNoData<FitbitIrnProfile>;
+	'identity.get': FitbitOrNoData<FitbitIdentity>;
+	'dataPoints.exportTcx': FitbitOrNoData<FitbitExportExerciseTcxResponse>;
+	'dataPoints.list': FitbitOrNoData<FitbitListDataPointsResponse>;
+	'dataPoints.create': FitbitOrNoData<FitbitOperation> | FitbitLandedWrite;
+	'dataPoints.reconcile': FitbitOrNoData<FitbitReconcileDataPointsResponse>;
+	'dataPoints.dailyRollUp': FitbitOrNoData<FitbitDailyRollUpDataPointsResponse>;
+	'dataPoints.rollUp': FitbitOrNoData<FitbitRollUpDataPointsResponse>;
+	'dataPoints.get': FitbitOrNoData<FitbitDataPoint>;
+	'dataPoints.update': FitbitOrNoData<FitbitOperation> | FitbitLandedWrite;
+	'dataPoints.deleteMany': FitbitOrNoData<FitbitOperation> | FitbitLandedWrite;
+	'pairedDevices.get': FitbitOrNoData<FitbitPairedDevice>;
+	'pairedDevices.list': FitbitOrNoData<FitbitListPairedDevicesResponse>;
 };

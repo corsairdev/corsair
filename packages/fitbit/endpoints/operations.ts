@@ -203,6 +203,10 @@ export function createFitbitOperation<Id extends FitbitOperationId>(
 					...(answer.body === undefined ? {} : { body: answer.body }),
 				});
 			}
+			// Y105: an empty 2xx (a day with no data) is an answer, not an error.
+			if (answer.body === undefined) {
+				return done({ noData: true, status: answer.status });
+			}
 			// The body itself stays out of the message: it can hold user data.
 			throw new Error(`Fitbit ${id} answered without a valid JSON body`);
 		}

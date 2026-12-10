@@ -534,6 +534,10 @@ function protectedRanges(text: string): { start: number; end: number }[] {
 	return ranges;
 }
 
+/** A value that is only a date or a date-time. */
+const DATE_VALUE =
+	/^\d{4}-\d{2}-\d{2}([T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?)?$/i;
+
 /** Sent strings shorter than this are not scrubbed unless they are credentials or identifiers (Y49). */
 const SHORT_VALUE_FLOOR = 3;
 
@@ -566,6 +570,9 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		// Deep enough for any request body a route takes; still bounded.
 		if (depth > 64 || value === undefined || value === null) return;
 		if (typeof value === 'string') {
+			// A date or time the call names (a range, a day) is not a secret, and
+			// the vendor's reason quotes it ("Invalid date range ...").
+			if (!secret && DATE_VALUE.test(value)) return;
 			// Never an empty string (Y91). Under 3 characters only for a credential
 			// or an identifier: a short word ("is", "US") is too common to scrub (Y49).
 			const floor = secret || identifier ? 1 : SHORT_VALUE_FLOOR;
