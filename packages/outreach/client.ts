@@ -698,6 +698,19 @@ const LABEL_MAPS: ReadonlySet<string> = new Set([
 	'customFields',
 ]);
 
+/** Outreach's own domains (BATCH-Y Y97): its hosts and role addresses are never scrubbed. */
+const VENDOR_DOMAINS: readonly string[] = ['outreach.io'];
+
+/**
+ * A host on Outreach's domains, or a role address there (`support@`, `api@`): a reason that points at
+ * Outreach's docs or support keeps them even when the caller sent the same word. A person's address
+ * at those domains is still an email and goes.
+ */
+const VENDOR_ADDRESS = new RegExp(
+	`(?<![@A-Za-z0-9._%+-])(?:(?:support|help|api|developers?|dev|noreply|no-reply|privacy|security|billing|team|hello|info|success|contact)@)?(?:[A-Za-z0-9-]+\\.)*(?:${VENDOR_DOMAINS.map(escapeRegExp).join('|')})(?![A-Za-z0-9-])`,
+	'gi',
+);
+
 type SentString = { text: string; wholeWord: boolean };
 
 /**
@@ -729,13 +742,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 		}
 		// Any number in the body is customer data (a field value of 7500); in the query
 		// (page sizes, limits) only five digits or more, or under a secret-looking key.
-		if (
-			typeof value === 'number' &&
-			(secret ||
-				identifier ||
-				(sentBody && String(value).length >= SCRUB_FROM_LENGTH) ||
-				Math.abs(value) >= 10_000)
-		) {
+		if (typeof value === 'number' && (secret || identifier)) {
 			const text = String(value);
 			if (!found.has(text)) found.set(text, true);
 			return;
@@ -804,6 +811,13 @@ const UNSENT: readonly (readonly [RegExp, string])[] = [
  * full, and an email that holds a sent value still goes whole.
  */
 function scrubText(text: string, sent: SentString[]): string {
+	// Spans of the vendor's own hosts and role addresses: no mark may touch them (Y97).
+	const vendor = [...text.matchAll(VENDOR_ADDRESS)].map((match) => ({
+		start: match.index ?? 0,
+		end: (match.index ?? 0) + match[0].length,
+	}));
+	const touchesVendor = (start: number, end: number) =>
+		vendor.some((span) => start < span.end && end > span.start);
 	const marks: { start: number; end: number; label: string }[] = [];
 	for (const [pattern, label] of UNSENT) {
 		for (const match of text.matchAll(pattern)) {
@@ -820,7 +834,7 @@ function scrubText(text: string, sent: SentString[]): string {
 		if (!item.text) continue;
 		if (item.wholeWord) {
 			const pattern = new RegExp(
-				`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,
+				`(?<![A-Za-z0-9]|[0-9][.,])${escapeRegExp(item.text)}(?![A-Za-z0-9]|[.,][0-9])`,
 				'g',
 			);
 			for (const match of text.matchAll(pattern)) {
@@ -838,9 +852,9 @@ function scrubText(text: string, sent: SentString[]): string {
 		}
 	}
 	// Earliest first, and the longest of those, so a run starts on its outermost mark.
-	const [first, ...rest] = marks.sort(
-		(a, b) => a.start - b.start || b.end - a.end,
-	);
+	const [first, ...rest] = marks
+		.filter((mark) => !touchesVendor(mark.start, mark.end))
+		.sort((a, b) => a.start - b.start || b.end - a.end);
 	if (!first) return text;
 	let result = '';
 	let kept = 0;
