@@ -158,6 +158,23 @@ export function createCoresignalOperation<Id extends CoresignalOperationId>(
 			singleAttempt: operation.singleAttempt,
 		});
 
+		// A write Coresignal answered with a 2xx has landed (a bulk start has
+		// already deducted credits, and nothing dedupes a resend): an answer of
+		// another shape comes back as `{ status, raw }`, after the same masks a
+		// normal answer gets, instead of an error that invites a second, billed
+		// send (Y90/Y110). Reads still refuse it.
+		const landed = operation.method !== 'GET';
+		// Cast through `unknown`: the landed shape is outside the documented outputs.
+		const asLanded = (raw: unknown) =>
+			({
+				status: response.status,
+				raw: id.startsWith('subscriptions.')
+					? typeof raw === 'string'
+						? raw.replace(/\bhttps?:\/\/\S+/gi, '[REDACTED]')
+						: stripSubscriptionDestination(raw)
+					: raw,
+			}) as unknown as CoresignalOperationOutputs[Id];
+
 		let output: unknown;
 		if (operation.response === 'file') {
 			output = toFileOutput(await downloadFile(response), 'application/gzip', {
@@ -171,9 +188,11 @@ export function createCoresignalOperation<Id extends CoresignalOperationId>(
 			// 202 represents a still-running job and there are no files to download.
 			output = { data_request_files: [] };
 		} else {
+			const text = await response.text();
 			try {
-				output = await response.json();
+				output = JSON.parse(text);
 			} catch {
+				if (landed) return asLanded(text.slice(0, 2000));
 				throw new Error(`Coresignal ${id} returned invalid JSON`);
 			}
 			if (operation.path.endsWith('/preview')) {
@@ -196,6 +215,7 @@ export function createCoresignalOperation<Id extends CoresignalOperationId>(
 						? output
 						: undefined;
 				if (semantic && !Array.isArray(envelope?.results)) {
+					if (landed) return asLanded(output);
 					throw new Error(
 						'Invalid Coresignal semantic search response: expected results array',
 					);
@@ -242,6 +262,7 @@ export function createCoresignalOperation<Id extends CoresignalOperationId>(
 
 		const result = getCoresignalOutputSchema(id).safeParse(output);
 		if (!result.success) {
+			if (landed) return asLanded(output);
 			const fields = result.error.issues.map(
 				(issue) => maskedIssuePath(id, issue.path, 'output') || 'response body',
 			);
@@ -260,6 +281,7 @@ export function createCoresignalOperation<Id extends CoresignalOperationId>(
 				}).success
 			)
 		) {
+			if (landed) return asLanded(output);
 			throw new Error('Coresignal did not return a valid bulk request ID');
 		}
 		await logEventFromContext(

@@ -1,22 +1,53 @@
 import { errorEchoInput } from './endpoints/error-echo-input';
 import { redactProviderText } from './error-detail';
 
-it('leaves an empty value under secret and ordinary fields out of the echo scrub', () => {
-	const scrub = redactProviderText('mock-key', { api_key: '', freeText: '' });
-	expect(scrub('Invalid value: add a value, then retry.')).toBe(
-		'Invalid value: add a value, then retry.',
+it.each([
+	['empty', ''],
+	['space', ' '],
+	['dash', '-'],
+	['quotes', '""'],
+])(
+	'leaves a %s value under secret, identifier, name and ordinary fields out of the echo scrub',
+	(_label, value) => {
+		const scrub = redactProviderText('mock-key', {
+			api_key: value,
+			record_id: value,
+			first_name: value,
+			freeText: value,
+		});
+		const message = 'Invalid value: "" (empty) - add a value, then retry.';
+		expect(scrub(message)).toBe(message);
+	},
+);
+
+it('keeps the vendor address and hosts but still masks the rest of a sent value', () => {
+	const scrub = redactProviderText(
+		'mock-key',
+		{
+			company: 'vendor.example',
+			note: 'Private Client help@vendor.example',
+			email: 'bob@notvendor.example',
+			website: 'vendor.example.evil.net',
+			slug: 'acme-private',
+		},
+		'vendor.example',
+	);
+	expect(
+		scrub(
+			'Private Client help@vendor.example was refused; bob@notvendor.example and vendor.example.evil.net are unknown. See https://docs.vendor.example/errors and https://vendor.example/orgs/acme-private, or write to help@vendor.example.',
+		),
+	).toBe(
+		'[REDACTED] help@vendor.example was refused; [REDACTED] and [REDACTED] are unknown. See https://docs.vendor.example/errors and https://vendor.example/orgs/[REDACTED], or write to help@vendor.example.',
 	);
 });
 
-it('preserves the support address before masking a caller-supplied domain', () => {
-	const scrub = redactProviderText(
-		'mock-key',
-		{ company: 'vendor.example' },
-		'vendor.example',
-	);
-	expect(scrub('Check vendor.example. Contact help@vendor.example.')).toBe(
-		'Check [REDACTED]. Contact help@vendor.example.',
-	);
+it('masks other addresses at the vendor domain the call did not send', () => {
+	const scrub = redactProviderText('mock-key', {}, 'vendor.example');
+	expect(
+		scrub(
+			'jane@vendor.example and xsupport@vendor.example are not support@vendor.example.',
+		),
+	).toBe('[REDACTED] and [REDACTED] are not support@vendor.example.');
 });
 
 it('keeps amounts and coordinates while masking an actual identifier', () => {

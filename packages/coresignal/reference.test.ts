@@ -439,7 +439,7 @@ it('decodes the documented semantic results and metadata alongside the cursor', 
 	expect(mock).toHaveBeenCalledTimes(1);
 });
 
-it('rejects an invalid bulk request ID before returning it to the caller', async () => {
+it('returns a landed bulk start with an invalid request ID as its raw answer', async () => {
 	jest
 		.spyOn(globalThis, 'fetch')
 		.mockImplementationOnce(
@@ -450,9 +450,46 @@ it('rejects an invalid bulk request ID before returning it to the caller', async
 				{ ids: [1] },
 			),
 		);
-	await expect(api.companies.startByIds({ ids: [1] })).rejects.toThrow(
-		'valid bulk request ID',
+	// Credits are already deducted: a throw would invite a second billed job (Y90).
+	await expect(api.companies.startByIds({ ids: [1] })).resolves.toEqual({
+		status: 201,
+		raw: { request_id: 'not-a-uuid' },
+	});
+});
+
+it.each([
+	['an HTML page', '<html><body>Accepted</body></html>'],
+	['an empty body', ''],
+])(
+	'returns a landed bulk start that answered with %s',
+	async (_label, body) => {
+		jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(new Response(body, { status: 201 }));
+		await expect(
+			api.employees.startByIds({ ids: [1] } as never),
+		).resolves.toEqual({
+			status: 201,
+			raw: body,
+		});
+	},
+);
+
+it('masks the destination in a landed subscription answer of another shape', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json(
+			{
+				id: 42,
+				webhook_url: 'https://hooks.example.com/private?token=abc',
+			},
+			{ status: 201 },
+		),
 	);
+	const result = await api.subscriptions.renew({
+		subscription_id: 'c8e295c0-2f85-473d-8bef-350526e6b30a',
+	} as never);
+	expect(JSON.stringify(result)).not.toContain('hooks.example.com');
+	expect(result).toMatchObject({ status: 201 });
 });
 
 it('does not send an empty second company selector', async () => {
@@ -488,7 +525,7 @@ it('returns a larger gzip inline to a standalone client', async () => {
 });
 
 it.each([{}, { results: null }])(
-	'rejects a malformed semantic success response (%j)',
+	'returns a malformed semantic answer raw instead of inviting a billed retry (%j)',
 	async (body) => {
 		const query = {
 			match_phrase: { active_experience_title: 'Software Engineer' },
@@ -499,7 +536,7 @@ it.each([{}, { results: null }])(
 			.mockResolvedValueOnce(Response.json(body));
 		await expect(
 			api.employees.searchSemantically({ query, threshold: 0.9 }),
-		).rejects.toThrow(/expected results array/);
+		).resolves.toEqual({ status: 200, raw: body });
 		expect(mock).toHaveBeenCalledTimes(1);
 	},
 );
@@ -718,3 +755,30 @@ it('lists accepted fields for a nested bulk query typo', async () => {
 	);
 	expect(fetch).not.toHaveBeenCalled();
 });
+
+it.each([
+	[
+		'an identifier',
+		() => api.subscriptions.listAttempts({ webhook_id: ' ' } as never),
+	],
+	[
+		'a person name',
+		() => api.employees.searchByFilters({ full_name: ' ' } as never),
+	],
+])(
+	'keeps the vendor reason whole when %s is a lone space',
+	async (_label, call) => {
+		jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				Response.json(
+					{ message: 'Invalid value: "" (empty) - add a value, then retry.' },
+					{ status: 400 },
+				),
+			);
+		await expect(call()).rejects.toMatchObject({
+			message:
+				'Coresignal HTTP 400: Invalid value: "" (empty) - add a value, then retry.',
+		});
+	},
+);
