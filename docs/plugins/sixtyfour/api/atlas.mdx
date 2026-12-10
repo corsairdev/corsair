@@ -31,14 +31,14 @@ await corsair.sixtyfour.api.atlas.continueInvestigation({
 |------|------|----------|-------------|
 | `investigation_id` | `string` | Yes | Investigation id, as returned by list or by an xhigh enrichment. |
 | `idempotencyKey` | `string` | Yes | — |
-| `resume` | `boolean` | No | — |
+| `resume` | `boolean` | No | Defaults to false. |
 | `research_direction` | `string \| null` | No | — |
 | `engine` | `xhigh \| scout \| null` | No | — |
 | `relentless` | `boolean \| null` | No | — |
 | `max_credits` | `number \| null` | No | — |
 | `max_minutes` | `number \| null` | No | — |
-| `use_saved_instructions` | `boolean` | No | — |
-| `keep_direction` | `boolean` | No | — |
+| `use_saved_instructions` | `boolean` | No | Defaults to true. |
+| `keep_direction` | `boolean` | No | Defaults to true. |
 | `files` | `string[]` | No | Uploaded file_&lt;uuid&gt; IDs or bare UUIDs. |
 
 
@@ -165,7 +165,7 @@ await corsair.sixtyfour.api.atlas.generateReport({ retry_failed: true, investiga
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `investigation_id` | `string` | Yes | Investigation id, as returned by list or by an xhigh enrichment. |
-| `retry_failed` | `boolean` | No | Retry after a failed attempt on the same workspace. |
+| `retry_failed` | `boolean` | No | Retry after a failed attempt on the same workspace. Defaults to false. |
 
 
 
@@ -586,7 +586,7 @@ await corsair.sixtyfour.api.atlas.getReportDocument({ investigation_id: '3f0e6a2
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `investigation_id` | `string` | Yes | Investigation id, as returned by list or by an xhigh enrichment. |
-| `cached_only` | `boolean` | No | — |
+| `cached_only` | `boolean` | No | Defaults to false. |
 
 
 
@@ -637,7 +637,7 @@ await corsair.sixtyfour.api.atlas.getReportHistory({ investigation_id: '3f0e6a2c
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `investigation_id` | `string` | Yes | Investigation id, as returned by list or by an xhigh enrichment. |
-| `page_size` | `number` | No | — |
+| `page_size` | `number` | No | Defaults to 20. |
 | `cursor` | `string \| null` | No | — |
 
 
@@ -762,7 +762,7 @@ await corsair.sixtyfour.api.atlas.listFileEntries({ investigation_id: '3f0e6a2c-
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `investigation_id` | `string` | Yes | Investigation id, as returned by list or by an xhigh enrichment. |
-| `limit` | `number` | No | — |
+| `limit` | `number` | No | Defaults to 50. |
 | `after` | `string \| null` | No | Opaque cursor from a previous page's `next_cursor`. |
 
 
@@ -859,7 +859,7 @@ await corsair.sixtyfour.api.atlas.listFindings({ investigation_id: '3f0e6a2c-8b1
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `investigation_id` | `string` | Yes | Investigation id, as returned by list or by an xhigh enrichment. |
-| `limit` | `number` | No | — |
+| `limit` | `number` | No | Defaults to 50. |
 | `after` | `string \| null` | No | Opaque cursor from a previous page's `next_cursor`. |
 
 
@@ -925,8 +925,8 @@ await corsair.sixtyfour.api.atlas.listInvestigations({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `limit` | `number` | No | — |
-| `shared` | `all \| owned \| shared` | No | Your team's own investigations, the ones other teams shared with it, or both. |
+| `limit` | `number` | No | Defaults to 50. |
+| `shared` | `all \| owned \| shared` | No | Your team's own investigations, the ones other teams shared with it, or both. Defaults to "all". |
 | `after` | `string \| null` | No | Cursor from a previous page's `next_cursor`. |
 | `status` | `created \| running \| stalled \| completed \| failed \| null` | No | Only investigations in this state. |
 | `created_after` | `string \| null` | No | Only investigations created at or after this time (ISO 8601). |
@@ -993,7 +993,7 @@ await corsair.sixtyfour.api.atlas.listLinks({ investigation_id: '3f0e6a2c-8b1d-4
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `investigation_id` | `string` | Yes | Investigation id, as returned by list or by an xhigh enrichment. |
-| `limit` | `number` | No | — |
+| `limit` | `number` | No | Defaults to 50. |
 | `after` | `string \| null` | No | Opaque cursor from a previous page's `next_cursor`. |
 
 
@@ -1045,7 +1045,7 @@ await corsair.sixtyfour.api.atlas.reviseReport({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `investigation_id` | `string` | Yes | Investigation id, as returned by list or by an xhigh enrichment. |
-| `idempotencyKey` | `string` | No | Identifies a revision so an unchanged retry returns the same report job for 24 hours. Reusing a key with a different body returns 409. |
+| `idempotencyKey` | `string` | Yes | Identifies a revision so an unchanged retry returns the same report job for 24 hours. Reusing a key with a different body returns 409. |
 | `feedback` | `string` | Yes | The corrections to use when rewriting the report. An empty string clears the custom brief. |
 | `evidence` | `string[]` | No | Uploaded file_&lt;uuid&gt; IDs or bare UUIDs to add as evidence. People may use their own uploads; API keys may use only files uploaded by that key. Default: no added files. |
 
@@ -1079,6 +1079,7 @@ Start up to 10 Atlas investigations, up to 25,000 total xhigh credits or 5,000 S
 
 ```ts
 await corsair.sixtyfour.api.atlas.startBatch({
+	idempotencyKey: 'atlas-batch-1',
 	leads: [{
 		lead_info: { name: 'Jane Doe', company: 'Acme' },
 		dispatch_id: 'customer-lead-001',
@@ -1090,15 +1091,15 @@ await corsair.sixtyfour.api.atlas.startBatch({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `idempotencyKey` | `string` | No | — |
+| `idempotencyKey` | `string` | Yes | — |
 | `leads` | `object[]` | Yes | — |
 | `engine` | `xhigh \| scout \| null` | No | — |
 | `max_credits` | `number \| null` | No | — |
 | `max_minutes` | `number \| null` | No | — |
 | `research_direction` | `string \| null` | No | — |
 | `folder_id` | `string \| null` | No | — |
-| `private` | `boolean` | No | — |
-| `use_saved_instructions` | `boolean` | No | — |
+| `private` | `boolean` | No | Defaults to false. |
+| `use_saved_instructions` | `boolean` | No | Defaults to true. |
 | `files` | `string[]` | No | Uploaded file_&lt;uuid&gt; IDs or bare UUIDs. |
 
 <AccordionGroup>
@@ -1198,7 +1199,7 @@ await corsair.sixtyfour.api.atlas.startInvestigation({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `engine` | `xhigh \| scout` | No | Research engine. `GET /v1/atlas/access` reports which ones this organization may run, and what each costs. |
+| `engine` | `xhigh \| scout` | No | Research engine. `GET /v1/atlas/access` reports which ones this organization may run, and what each costs. Defaults to "xhigh". |
 | `research_plan` | `string \| null` | No | Direction for this run. On a continue, what to look into next. |
 | `struct` | `object \| null` | No | Optional output schema. Atlas researches open-endedly into the workspace either way. |
 | `relentless` | `boolean` | No | Research until the budget runs out (the Atlas default). Set false to let a run with `struct` stop once every field is answered, charging the turns it used (at least one unit). |
@@ -1212,7 +1213,7 @@ await corsair.sixtyfour.api.atlas.startInvestigation({
 | `skills` | `string[] \| null` | No | Skills to apply by name, such as team/my-skill or sixtyfour/my-skill. Not available for org charts. |
 | `connections` | `string[] \| null` | No | Team connections the run may use. Omit to allow all, or pass an empty list to allow none. Not available for org charts. |
 | `name` | `string \| null` | No | Title for the investigation. Derived from lead_info when unset. |
-| `private` | `boolean` | No | Visible only to you, not your team. With an API key, the run is private to the person who created the key. Your team must allow private runs. |
+| `private` | `boolean` | No | Visible only to you, not your team. With an API key, the run is private to the person who created the key. Your team must allow private runs. Defaults to false. |
 
 <AccordionGroup>
 <Accordion title="struct full type">

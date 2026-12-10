@@ -103,7 +103,7 @@ await corsair.sixtyfour.api.jobs.cancelJob({ job_id: 'job_3f8b2c1e-9d4a-4c1b-8e2
 
 Download one file up to 16 MiB from a succeeded job, including export, bulk intelligence, and workflow results. Select a file by its zero-based position in the job result array. Corsair uses the job’s private link internally or resolves its file ID.
 
-**Risk:** `destructive`
+**Risk:** `read`
 
 ```ts
 await corsair.sixtyfour.api.jobs.downloadResult({ job_id: 'job_3f8b2c1e-9d4a-4c1b-8e2f-6a7b5c4d3e21', resultIndex: 0 });
@@ -114,7 +114,7 @@ await corsair.sixtyfour.api.jobs.downloadResult({ job_id: 'job_3f8b2c1e-9d4a-4c1
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `job_id` | `string` | Yes | Job ID, exactly as returned by a start. |
-| `resultIndex` | `number` | No | Zero-based index in the Job result array. Leave at zero for a single result object. |
+| `resultIndex` | `number` | No | Zero-based index in the Job result array. Leave at zero for a single result object. Defaults to 0. |
 
 
 
@@ -239,7 +239,7 @@ await corsair.sixtyfour.api.jobs.listJobItems({ job_id: 'job_3f8b2c1e-9d4a-4c1b-
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `job_id` | `string` | Yes | — |
-| `page_size` | `number` | No | — |
+| `page_size` | `number` | No | Defaults to 100. |
 | `cursor` | `string \| null` | No | — |
 | `start_index` | `number \| null` | No | Start at the item with this zero-based index instead of a cursor. |
 | `fields` | `string[] \| null` | No | Return only these top-level fields of each result. |
@@ -294,7 +294,7 @@ await corsair.sixtyfour.api.jobs.listJobs({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `page_size` | `number` | No | — |
+| `page_size` | `number` | No | Defaults to 100. |
 | `cursor` | `string \| null` | No | — |
 | `status` | `queued \| running \| succeeded \| failed \| canceled \| null` | No | — |
 | `operation` | `people.search \| companies.search \| people.contacts \| people.contacts.reverse \| people.intelligence \| companies.intelligence \| lists.create \| exports.create \| workflows.run \| qa-agent.run \| verify-age.run \| verify.run \| people.linkedin-enrichment \| null` | No | — |
@@ -359,7 +359,7 @@ await corsair.sixtyfour.api.jobs.listJobs({});
 
 Start an export of Job results or list members to CSV, JSON or NDJSON. Poll jobs.getJob until it succeeds, then use jobs.downloadResult.
 
-**Risk:** `destructive`
+**Risk:** `write`
 
 ```ts
 await corsair.sixtyfour.api.jobs.startExport({

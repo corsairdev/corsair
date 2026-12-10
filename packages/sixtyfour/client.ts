@@ -27,12 +27,15 @@ function retryAfterMs(header: string | null) {
 
 const maxFileBytes = 16 * 1024 * 1024;
 const secrets =
-	/^(secret|api_key|access_token|refresh_token|password|auth_headers|authorization|upload_url|upload_ticket|webhook_url|definition|workflow_definition)$/i;
+	/^(secret|api_key|access_token|refresh_token|password|auth_headers|authorization|upload_url|upload_ticket|webhook_url|workflow_definition)$/i;
 const link = /(?:download|signed)_urls?$/i;
 const capabilityLink =
 	/https?:\/\/[^\s"'<>]*(?:\/v1\/media\/|\/storage\/download\/)[^\s"'<>]+/gi;
 
-export function sanitizeResponse(value: unknown): unknown {
+export function sanitizeResponse(
+	value: unknown,
+	stripWorkflowDefinition = false,
+): unknown {
 	if (typeof value === 'string') {
 		return value
 			.replace(capabilityLink, '[REDACTED]')
@@ -44,12 +47,21 @@ export function sanitizeResponse(value: unknown): unknown {
 					: link,
 			);
 	}
-	if (Array.isArray(value)) return value.map(sanitizeResponse);
+	if (Array.isArray(value))
+		return value.map((item) => sanitizeResponse(item, stripWorkflowDefinition));
 	if (typeof value !== 'object' || value === null) return value;
 	return Object.fromEntries(
 		Object.entries(value)
-			.filter(([name]) => !secrets.test(name) && !link.test(name))
-			.map(([name, item]) => [name, sanitizeResponse(item)]),
+			.filter(
+				([name]) =>
+					!secrets.test(name) &&
+					!link.test(name) &&
+					!(stripWorkflowDefinition && name === 'definition'),
+			)
+			.map(([name, item]) => [
+				name,
+				sanitizeResponse(item, stripWorkflowDefinition),
+			]),
 	);
 }
 
@@ -105,7 +117,7 @@ function errorDetails(
 	input: Record<string, unknown>,
 ) {
 	const vendor = asErrorRecord(data);
-	const sanitize = redactProviderText(key, input);
+	const sanitize = redactProviderText(key, input, 'sixtyfour.ai');
 	const clean = (value: unknown) =>
 		typeof value === 'string' ? sanitize(value) : undefined;
 	const detail = clean(
@@ -132,11 +144,11 @@ function errorDetails(
 	return {
 		detail,
 		errors,
-		error_code: clean(vendor.error_code),
+		error_code: clean(vendor.error_code ?? vendor.code),
 		param: clean(vendor.param),
 		retryable:
 			typeof vendor.retryable === 'boolean' ? vendor.retryable : undefined,
-		request_id: clean(vendor.request_id),
+		request_id: clean(vendor.request_id ?? vendor.correlation_id),
 	};
 }
 
@@ -219,6 +231,8 @@ export async function sendSixtyfour(
 	const retrySafely =
 		request.read || Boolean(headers.get('Idempotency-Key')?.trim());
 
+	let retryWaitRemaining = 60_000;
+
 	for (let attempt = 0; ; attempt++) {
 		const signal = AbortSignal.timeout(90_000);
 		const response = await fetch(url, {
@@ -268,7 +282,7 @@ export async function sendSixtyfour(
 		}
 		if (response.ok && request.jobResultIndex !== undefined) {
 			const job = asErrorRecord(data);
-			if (job.status !== 'succeeded')
+			if (job.status !== 'succeeded' && job.status !== 'failed')
 				throw new Error(
 					'Sixtyfour job must succeed before downloading a result file',
 				);
@@ -314,15 +328,20 @@ export async function sendSixtyfour(
 				route.endsWith('/events')
 					? redactAtlasEventPayloads(data)
 					: data;
-			return sanitizeResponse(output);
+			return sanitizeResponse(output, route.startsWith('/v1/workflows'));
 		}
 		const error = errorDetails(data, key, input);
 		const retry =
 			(response.status === 429 && error.retryable !== false) ||
 			(retrySafely &&
-				error.retryable === true &&
+				(error.retryable === true ||
+					(error.retryable === undefined &&
+						method === 'GET' &&
+						route.startsWith('/v1/atlas/') &&
+						response.status !== 409)) &&
 				[409, 500, 503].includes(response.status));
-		if (retry && attempt < 2 && wait <= 60_000) {
+		if (retry && attempt < 2 && wait <= retryWaitRemaining) {
+			retryWaitRemaining -= wait;
 			await delay(wait);
 			continue;
 		}
@@ -335,7 +354,7 @@ export async function sendSixtyfour(
 				statusText: '',
 				body: error,
 			},
-			`Sixtyfour HTTP ${response.status}${error.detail ? `: ${error.detail}` : ''}`,
+			`Sixtyfour HTTP ${response.status}${error.detail ? `: ${error.detail}` : ''}${error.error_code ? ` (${error.error_code})` : ''}`,
 			{ retryAfter },
 		);
 	}

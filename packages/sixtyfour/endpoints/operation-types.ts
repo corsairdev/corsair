@@ -116,6 +116,7 @@ export const SIXTYFOUR_OPERATION_IDS = [
 	'workflows.getWorkflow',
 	'workflows.listBlocks',
 	'workflows.listWorkflows',
+	'workflows.runWorkflow',
 ] as const;
 
 export type SixtyfourOperationId = (typeof SIXTYFOUR_OPERATION_IDS)[number];
@@ -1764,6 +1765,14 @@ export type SixtyfourWorkspaceFileList = {
 };
 
 export type SixtyfourOperationInputs = {
+	'workflows.runWorkflow': {
+		workflow_id: string;
+		idempotencyKey?: string;
+		input?: Array<Record<string, SixtyfourJsonValue>> | null;
+		result_formats?: string[] | null;
+		revision?: number | null;
+		wait_seconds?: number;
+	};
 	'account.getBalance': Record<string, never>;
 	'account.getCapabilities': Record<string, never>;
 	'atlas.continueInvestigation': {
@@ -2605,6 +2614,7 @@ export type SixtyfourOperationInputs = {
 };
 
 export type SixtyfourOperationOutputs = {
+	'workflows.runWorkflow': SixtyfourJob;
 	'account.getBalance': SixtyfourBalance;
 	'account.getCapabilities': SixtyfourAccountCapabilities;
 	'atlas.continueInvestigation': SixtyfourJob;

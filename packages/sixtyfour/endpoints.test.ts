@@ -63,7 +63,12 @@ it('sends a contact request with an idempotency header and polls the returned ID
 			expect(new Headers(init?.headers).get('Idempotency-Key')).toBe(
 				'contact-lookup-1',
 			);
-			expect(JSON.parse(String(init?.body))).toEqual(input);
+			expect(JSON.parse(String(init?.body))).toEqual({
+				...input,
+				verify_emails: true,
+				include_match_status: false,
+				wait_seconds: 5,
+			});
 			return Response.json(
 				{ job_id: jobId, status: 'queued' },
 				{ status: 202 },
@@ -248,12 +253,17 @@ it('fetches an export file server-side without returning its download URL', asyn
 			expect(JSON.parse(String(init?.body))).toEqual({
 				from: { job_id },
 				format: 'csv',
+				include_failed: false,
 			});
 			return Response.json({ job_id, status: 'queued' }, { status: 202 });
 		})
 		.mockImplementationOnce(async (url, init) => {
 			assertRequest(url, init, 'GET', `/v1/jobs/${job_id}`);
-			return Response.json({ job_id, status: 'succeeded', result: metadata });
+			return Response.json({
+				job_id,
+				status: 'succeeded',
+				result: { output_file_id: file_id },
+			});
 		})
 		.mockImplementationOnce(async (url, init) => {
 			assertRequest(url, init, 'GET', `/v1/files/${file_id}`);
@@ -269,7 +279,7 @@ it('fetches an export file server-side without returning its download URL', asyn
 		api.jobs.startExport({ from: { job_id }, format: 'csv' }),
 	).resolves.toMatchObject({ job_id });
 	await expect(api.jobs.getJob({ job_id })).resolves.toMatchObject({
-		result: { file_id },
+		result: { output_file_id: file_id },
 	});
 	const file = await api.files.download({ file_id });
 	expect(file).toMatchObject({ contentType: 'text/csv', byteLength: 7 });
@@ -397,7 +407,11 @@ it('continues Atlas through the documented idempotent route', async () => {
 		expect(new Headers(init?.headers).get('Idempotency-Key')).toBe(
 			'continue-atlas',
 		);
-		expect(JSON.parse(String(init?.body))).toEqual(body);
+		expect(JSON.parse(String(init?.body))).toEqual({
+			...body,
+			use_saved_instructions: true,
+			keep_direction: true,
+		});
 		return Response.json(
 			{ job_id: 'job_atlas', status: 'running' },
 			{ status: 202 },
@@ -434,4 +448,27 @@ it('drops Atlas raw tool payloads while preserving event metadata', async () => 
 	).resolves.toEqual({
 		events: [{ id: 'evt_1', payload: { event_id: 'evt_1' } }],
 	});
+});
+
+it('starts a saved workflow with capped inline rows and the vendor poll default', async () => {
+	const workflow_id = '11111111-1111-4111-8111-111111111111';
+	const input = [{ company_name: 'Sixtyfour' }];
+	fetchMock.mockImplementationOnce(async (url, init) => {
+		assertRequest(url, init, 'POST', `/v1/workflows/${workflow_id}/runs`);
+		expect(new Headers(init?.headers).get('Idempotency-Key')).toBe(
+			'workflow-run-1',
+		);
+		expect(JSON.parse(String(init?.body))).toEqual({ input, wait_seconds: 0 });
+		return Response.json(
+			{ job_id: 'job_test', status: 'running' },
+			{ status: 202 },
+		);
+	});
+	await expect(
+		api.workflows.runWorkflow({
+			workflow_id,
+			input,
+			idempotencyKey: 'workflow-run-1',
+		}),
+	).resolves.toMatchObject({ job_id: 'job_test' });
 });

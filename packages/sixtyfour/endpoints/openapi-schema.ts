@@ -385,7 +385,9 @@ function schemaFromOpenApi(
 					strict && required.includes(name)
 						? propertySchema
 						: strict
-							? propertySchema.optional()
+							? isRecord(property) && property.default !== undefined
+								? propertySchema.prefault(property.default)
+								: propertySchema.optional()
 							: propertySchema.nullish();
 			}
 			// Unknown keys are kept (see SchemaMode), except in a request object the

@@ -47,7 +47,7 @@ pnpm add @corsair-dev/sixtyfour
 | `feedback.listFeedback` | `sixtyfour.api.feedback.listFeedback` | `read` | Lists the feedback your team sent, newest first. |
 | `feedback.sendFeedback` | `sixtyfour.api.feedback.sendFeedback` | `write` | Tells Sixtyfour a result was right or wrong: a rating, a comment, or corrected field values. Send at least one of `comment`, `rating` or `corrections`. Name the Job with `job_id` so the feedback reaches the result it is about. Free. |
 | `files.createFile` | `sixtyfour.api.files.createFile` | `write` | Upload one CSV, JSON, JSONL or NDJSON file as multipart up to 16 MiB. |
-| `files.download` | `sixtyfour.api.files.download` | `destructive` | Download one accessible file up to 16 MiB. For export jobs, take the file ID from jobs.getJob after success. Corsair retrieves its fresh private URL and returns the file bytes. |
+| `files.download` | `sixtyfour.api.files.download` | `read` | Download one accessible file up to 16 MiB. For export jobs, take the file ID from jobs.getJob after success. Corsair retrieves its fresh private URL and returns the file bytes. |
 | `files.getFile` | `sixtyfour.api.files.getFile` | `read` | Read one file’s metadata. Use files.download for the file contents. |
 | `files.getFiles` | `sixtyfour.api.files.getFiles` | `read` | Lists files you can access, from newest to oldest. |
 | `files.removeFile` | `sixtyfour.api.files.removeFile` | `destructive` | Removes a file from your library. Existing Jobs keep their data. |
@@ -56,20 +56,20 @@ pnpm add @corsair-dev/sixtyfour
 | `intelligence.researchPeople` | `sixtyfour.api.intelligence.researchPeople` | `destructive` | Start a paid person research job. At most 25 rows. Pricing is 0.3, 1, 20 or 40 credits per row by tier, up to 1,000 credits per request. |
 | `intelligence.verifyBusiness` | `sixtyfour.api.intelligence.verifyBusiness` | `destructive` | Verify the supplied facts against public sources. An Agentic KYB check costs 50 credits per record. |
 | `jobs.cancelJob` | `sixtyfour.api.jobs.cancelJob` | `destructive` | Requests cancellation. Finished Jobs stay unchanged. Completed work stays charged. |
-| `jobs.downloadResult` | `sixtyfour.api.jobs.downloadResult` | `destructive` | Download one file up to 16 MiB from a succeeded job, including export, bulk intelligence, and workflow results. Select a file by its zero-based position in the job result array. Corsair uses the job’s private link internally or resolves its file ID. |
+| `jobs.downloadResult` | `sixtyfour.api.jobs.downloadResult` | `read` | Download one file up to 16 MiB from a succeeded job, including export, bulk intelligence, and workflow results. Select a file by its zero-based position in the job result array. Corsair uses the job’s private link internally or resolves its file ID. |
 | `jobs.getJob` | `sixtyfour.api.jobs.getJob` | `read` | Returns a Job with its current status and results. Poll again after `next_poll_after` seconds while it is queued or running. When the job succeeds, use jobs.downloadResult for a result file. |
 | `jobs.listJobItems` | `sixtyfour.api.jobs.listJobItems` | `read` | Lists the results for each input record. |
 | `jobs.listJobs` | `sixtyfour.api.jobs.listJobs` | `read` | Lists Jobs you can access, from newest to oldest. |
-| `jobs.startExport` | `sixtyfour.api.jobs.startExport` | `destructive` | Start an export of Job results or list members to CSV, JSON or NDJSON. Poll jobs.getJob until it succeeds, then use jobs.downloadResult. |
+| `jobs.startExport` | `sixtyfour.api.jobs.startExport` | `write` | Start an export of Job results or list members to CSV, JSON or NDJSON. Poll jobs.getJob until it succeeds, then use jobs.downloadResult. |
 | `lists.createList` | `sixtyfour.api.lists.createList` | `write` | Creates a fixed list of people or companies from IDs, a file or search results. |
 | `lists.deleteList` | `sixtyfour.api.lists.deleteList` | `destructive` | Deletes a list. Source files and searches stay unchanged. |
 | `lists.getList` | `sixtyfour.api.lists.getList` | `read` | Returns a list's size and build status. |
 | `lists.listLists` | `sixtyfour.api.lists.listLists` | `read` | Lists saved lists your team can access. |
 | `lists.listRows` | `sixtyfour.api.lists.listRows` | `read` | Lists the people or company IDs in a saved list. |
-| `monitors.addMonitorRows` | `sixtyfour.api.monitors.addMonitorRows` | `destructive` | Add either `rows` (1–100) or `input_file_id` (CSV: up to 100,000 rows and 100 MB), plus `key_columns`. CSV identity columns must match the monitor; watched columns are optional. Invalid or duplicate rows reject the batch. Adding rows is free, preserves settings and starts no check. Retry the same body and `Idempotency-Key` for the same result. CSV returns a row count; inline input returns rows. See [examples, column rules and billing](https://docs.sixtyfour.ai/api-reference/monitors/monitors-endpoints#add-rows). |
+| `monitors.addMonitorRows` | `sixtyfour.api.monitors.addMonitorRows` | `destructive` | Add 1–25 inline rows and their key_columns. Invalid or duplicate rows reject the batch. Adding rows is free, preserves settings and starts no check. Retry the same body and `Idempotency-Key` for the same result. CSV returns a row count; inline input returns rows. See [examples, column rules and billing](https://docs.sixtyfour.ai/api-reference/monitors/monitors-endpoints#add-rows). |
 | `monitors.atlasMonitorCheckPrice` | `sixtyfour.api.monitors.atlasMonitorCheckPrice` | `read` | Returns this account’s initial Atlas investigation price and recurring check price in credits. A check costs one fifth of the account’s investigation rate. |
 | `monitors.cancelMonitor` | `sixtyfour.api.monitors.cancelMonitor` | `destructive` | Cancels a monitor for good. It stops checking and cannot be resumed. Its history stays readable. To stop a monitor for a while, update it with `is_active: false` instead. |
-| `monitors.createMonitor` | `sixtyfour.api.monitors.createMonitor` | `destructive` | Create a monitor for up to 25 rows. Each check costs up to 50 credits per row at xhigh, and Atlas monitors can cost 250 credits per check. Charges recur on the configured schedule. |
+| `monitors.createMonitor` | `sixtyfour.api.monitors.createMonitor` | `destructive` | Create a monitor for up to 25 rows. Each check costs up to 50 credits per row at xhigh, including Atlas monitors. Starting a new Atlas query adds a one-time 250-credit investigation. Charges recur on the configured schedule. |
 | `monitors.downloadSnapshot` | `sixtyfour.api.monitors.downloadSnapshot` | `read` | Downloads the whole table as it was at one point in time, as CSV. |
 | `monitors.exportSnapshots` | `sixtyfour.api.monitors.exportSnapshots` | `read` | Downloads several snapshots as one ZIP archive with a CSV per snapshot. |
 | `monitors.getMonitor` | `sixtyfour.api.monitors.getMonitor` | `read` | Returns a monitor, its status and its next check times. |
@@ -86,7 +86,7 @@ pnpm add @corsair-dev/sixtyfour
 | `monitors.listUpdates` | `sixtyfour.api.monitors.listUpdates` | `read` | Changes visible to this caller, newest first. Requires Atlas monitoring access. Filter by investigation or folder; follow next_cursor even after an empty page. |
 | `monitors.markRead` | `sixtyfour.api.monitors.markRead` | `write` | Marks this exact update as read for the signed-in user. Repeated calls are safe and do not mark later updates as read. |
 | `monitors.prepareAtlas` | `sixtyfour.api.monitors.prepareAtlas` | `write` | Saves monitor settings for an existing Atlas investigation without running research. Prefer creating directly with atlas.investigation_id on POST /v1/monitors; preparation remains available for existing clients. |
-| `monitors.startMonitorRun` | `sixtyfour.api.monitors.startMonitorRun` | `destructive` | Start a monitor run without waiting for the next scheduled check. The per-row charge follows the monitor tier, up to 50 credits per xhigh row or 250 credits per Atlas check. |
+| `monitors.startMonitorRun` | `sixtyfour.api.monitors.startMonitorRun` | `destructive` | Start a monitor run without waiting for the next scheduled check. The per-row charge follows the monitor tier, up to 50 credits per xhigh row including Atlas checks. |
 | `monitors.updateMonitor` | `sixtyfour.api.monitors.updateMonitor` | `destructive` | Updates a monitor. Fields you omit keep their current value. Atlas monitors accept new watched fields and instructions. Other monitor types keep their watched fields fixed. |
 | `monitors.updateMonitorRow` | `sixtyfour.api.monitors.updateMonitorRow` | `destructive` | Switches one row on or off. A row that is off is not checked and not charged. |
 | `schedules.createSchedule` | `sixtyfour.api.schedules.createSchedule` | `destructive` | Creates a schedule that runs a workflow on a cron expression. Each run starts a Job, the same as running the workflow yourself. New scheduled runs appear in `GET /v1/jobs?workflow_id={workflow_id}` after a short delay. The schedule keeps running if the person who created it leaves the team. Each scheduled run incurs the selected workflow’s own charges. |
@@ -113,6 +113,7 @@ pnpm add @corsair-dev/sixtyfour
 | `workflows.getWorkflow` | `sixtyfour.api.workflows.getWorkflow` | `read` | Read workflow metadata. The raw workflow definition is omitted. |
 | `workflows.listBlocks` | `sixtyfour.api.workflows.listBlocks` | `read` | Lists the blocks you can use in a workflow definition, with the settings each one accepts. |
 | `workflows.listWorkflows` | `sixtyfour.api.workflows.listWorkflows` | `read` | Lists the workflows you can access, without their definitions. |
+| `workflows.runWorkflow` | `sixtyfour.api.workflows.runWorkflow` | `destructive` | Run a saved workflow. You can provide up to 25 inline rows for an Incoming Webhooks source. Each run costs the configured workflow’s credits, including any saved source results. Provide an idempotency key for safe retries, then poll jobs.getJob and use jobs.downloadResult. |
 
 ## Auth
 

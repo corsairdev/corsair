@@ -4,8 +4,7 @@ import type { FileInput } from 'corsair/http';
 import { resolveFileInput } from 'corsair/http';
 import { sendSixtyfour } from '../client';
 import type { SixtyfourContext } from '../index';
-import { sixtyfourEndpointMeta } from './catalog';
-import { errorEchoInput } from './error-echo-input';
+import { errorEchoInput, inputFieldsAt } from './error-echo-input';
 import {
 	getSixtyfourInputSchema,
 	getSixtyfourOutputSchema,
@@ -24,31 +23,54 @@ type InputIssue = {
 	path: readonly PropertyKey[];
 	message: string;
 	keys?: readonly string[];
+	errors?: readonly (readonly InputIssue[])[];
 };
+
+function mostSpecificIssues(issues: readonly InputIssue[]): InputIssue[] {
+	return issues.flatMap((issue) => {
+		if (issue.code !== 'invalid_union' || !issue.errors?.length) return [issue];
+		const ranked = issue.errors.map(mostSpecificIssues).sort((a, b) => {
+			const score = (branch: InputIssue[]) =>
+				branch.reduce(
+					(sum, child) =>
+						sum +
+						(child.message.includes('received undefined')
+							? -10
+							: child.path.length + 1),
+					0,
+				);
+			return score(b) - score(a);
+		});
+		return (ranked[0] ?? [issue]).map((child) => ({
+			...child,
+			path: [...issue.path, ...child.path],
+		}));
+	});
+}
 
 function describeInputIssues(
 	id: string,
 	issues: readonly InputIssue[],
 ): string {
-	return issues
+	const schema = sixtyfourOperationFor(id).input;
+	return mostSpecificIssues(issues)
 		.slice(0, 3)
 		.map((issue) => {
 			const where = maskedIssuePath(id, issue.path, 'input') || 'input';
 			const unknown = issue.keys?.length ?? 0;
+			if (issue.code === 'unrecognized_keys') {
+				const accepted = inputFieldsAt(schema, issue.path);
+				const fields = accepted.length
+					? '; ' +
+						(issue.path.length ? `${where} takes ` : 'this operation takes ') +
+						accepted.join(', ')
+					: '';
+				return `${where}: ${unknown} unknown field${unknown === 1 ? '' : 's'}${fields}`;
+			}
 			const message =
-				issue.code === 'unrecognized_keys'
-					? `${unknown} unknown field${unknown === 1 ? '' : 's'}${
-							issue.path.length === 0
-								? `; this operation takes ${
-										sixtyfourInputFields(id)
-											.map((field) => field.name)
-											.join(', ') || 'no fields'
-									}`
-								: ''
-						}`
-					: issue.message.length > 400
-						? `${issue.message.slice(0, 400)}… (see the input schema for details)`
-						: issue.message;
+				issue.message.length > 400
+					? `${issue.message.slice(0, 400)}… (see the input schema for details)`
+					: issue.message;
 			return `${where}: ${message}`;
 		})
 		.join('; ');
@@ -137,7 +159,7 @@ export function createSixtyfourOperation<Id extends SixtyfourOperationId>(
 					: undefined,
 			fileFromMetadata: id === 'files.download',
 			currentReport: id === 'atlas.getCurrentReportPdf',
-			read: sixtyfourEndpointMeta[id].riskLevel === 'read',
+			read: operation.retryOnServerError ?? false,
 		});
 		const result = getSixtyfourOutputSchema(id).safeParse(output);
 		if (!result.success) {

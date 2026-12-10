@@ -1,7 +1,7 @@
 ---
 title: "Sixtyfour API: Workflows"
 sidebarTitle: "Workflows"
-description: "Sixtyfour API reference for Workflows: 4 `sixtyfour.api.*` operations with input and output types."
+description: "Sixtyfour API reference for Workflows: 5 `sixtyfour.api.*` operations with input and output types."
 ---
 
 <Info>
@@ -186,6 +186,113 @@ await corsair.sixtyfour.api.workflows.listWorkflows({});
   updated_at?: string | null,
   last_run_at?: string | null | null
 }[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## runWorkflow
+
+`workflows.runWorkflow`
+
+Run a saved workflow. You can provide up to 25 inline rows for an Incoming Webhooks source. Each run costs the configured workflow’s credits, including any saved source results. Provide an idempotency key for safe retries, then poll jobs.getJob and use jobs.downloadResult.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sixtyfour.api.workflows.runWorkflow({
+	workflow_id: '11111111-1111-4111-8111-111111111111',
+	input: [{ company_name: 'Sixtyfour' }],
+	idempotencyKey: 'workflow-run-1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflow_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+| `input` | `object[] \| null` | No | Rows to run the workflow on, one object per row. Only for workflows whose first block is Incoming Webhooks. The plugin accepts at most 25 rows. |
+| `result_formats` | `string[] \| null` | No | File formats to save results in, such as `csv` or `ndjson`. Default: `csv`. |
+| `revision` | `number \| null` | No | Run only if the workflow's `revision` still equals this value. Otherwise the run is refused with 409. |
+| `wait_seconds` | `number` | No | Seconds to wait for the Job to finish before responding. Default: 0. Range: 0 to 20. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | Job identifier, normally prefixed with `job_`. Store it exactly as returned. GET /v1/jobs/&#123;job_id&#125; also accepts IDs returned by unversioned endpoints. |
+| `status` | `string \| null` | No | Current Job status. Stop polling on `succeeded`, `failed` or `canceled`. |
+| `created_at` | `string \| null` | No | UTC timestamp when the job was created, in ISO 8601 format. |
+| `next_poll_after` | `number \| null \| null` | No | Seconds before the next poll. Present only while the Job is queued or running. |
+| `progress` | `object \| null` | No | Operation-specific progress while queued or running; omitted when unavailable. |
+| `result` | `any \| null` | No | Successful output when available; bulk jobs may return download links. |
+| `error` | `object \| null` | No | Failure details when available; omitted otherwise. |
+| `feedback` | `string \| null \| null` | No | Feedback instructions naming this public Job, accepted by POST /v1/feedback. |
+| `output_fields` | `string[] \| null \| null` | No | Fields belonging to standalone intelligence structured data, including echoed input fields. |
+| `run_id` | `string \| null \| null` | No | Execution attempt identifier, when available. |
+| `workspace_url` | `string \| null \| null` | No | Browser link to the run workspace, when available. |
+| `contact_types` | `string[] \| null \| null` | No | Contact lookups requested by this Job, in execution order. |
+| `investigation` | `object \| null` | No | Atlas investigation this research run belongs to. |
+| `completed_at` | `string \| null \| null` | No | UTC time the Job completed, when available. |
+| `operation` | `string \| null` | No | — |
+| `counts` | `object \| null` | No | Input record counts, when available. |
+| `charge_credits` | `number \| null \| null` | No | Net credits captured at retrieval, including refunds. May change after the Job finishes; null when unavailable, unknown, or withheld by spend permissions. |
+
+<AccordionGroup>
+<Accordion title="progress full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  error_code?: string | null,
+  detail?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="investigation full type">
+
+```text
+{
+  investigation_id?: string | null,
+  workspace_url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="counts full type">
+
+```text
+{
+  total?: number | null,
+  succeeded?: number | null,
+  failed?: number | null,
+  pending?: number | null
+} | null | null
 ```
 </Accordion>
 </AccordionGroup>

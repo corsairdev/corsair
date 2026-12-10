@@ -9,6 +9,7 @@ import type {
 import { firstString, readBodyRecord } from 'corsair/core';
 import { z } from 'zod';
 import { sanitizeResponse } from '../client';
+import { asErrorRecord } from '../error-detail';
 import type { InternalSixtyfourPlugin, SixtyfourContext } from '../index';
 
 export function verifySixtyfourSignature(
@@ -56,7 +57,12 @@ function event<Schema extends z.ZodType>(
 					error: 'Invalid Sixtyfour signature',
 				};
 			}
-			const result = payload.safeParse(sanitizeResponse(request.payload));
+			const result = payload.safeParse(
+				sanitizeResponse(
+					request.payload,
+					asErrorRecord(request.payload).event === 'outgoing_webhook.completed',
+				),
+			);
 			if (!result.success)
 				return {
 					success: false,

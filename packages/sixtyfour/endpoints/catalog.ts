@@ -137,6 +137,7 @@ export const sixtyfourEndpointsNested = {
 		sendTestEvent: op('webhooks.sendTestEvent'),
 	},
 	workflows: {
+		runWorkflow: op('workflows.runWorkflow'),
 		deleteWorkflow: op('workflows.deleteWorkflow'),
 		getWorkflow: op('workflows.getWorkflow'),
 		listBlocks: op('workflows.listBlocks'),
@@ -145,6 +146,7 @@ export const sixtyfourEndpointsNested = {
 } as const;
 
 export const sixtyfourEndpointSchemas = {
+	'workflows.runWorkflow': sixtyfourSchemaEntry('workflows.runWorkflow'),
 	'account.getBalance': sixtyfourSchemaEntry('account.getBalance'),
 	'account.getCapabilities': sixtyfourSchemaEntry('account.getCapabilities'),
 	'atlas.continueInvestigation': sixtyfourSchemaEntry(
@@ -285,6 +287,11 @@ export const sixtyfourEndpointSchemas = {
 } satisfies RequiredPluginEndpointSchemas<typeof sixtyfourEndpointsNested>;
 
 export const sixtyfourEndpointMeta = {
+	'workflows.runWorkflow': {
+		riskLevel: 'destructive',
+		description:
+			'Run a saved workflow. You can provide up to 25 inline rows for an Incoming Webhooks source. Each run costs the configured workflow’s credits, including any saved source results. Provide an idempotency key for safe retries, then poll jobs.getJob and use jobs.downloadResult.',
+	},
 	'account.getBalance': {
 		riskLevel: 'read',
 		description: "Returns your organization's credit balance. Free.",
@@ -455,7 +462,7 @@ export const sixtyfourEndpointMeta = {
 			'Upload one CSV, JSON, JSONL or NDJSON file as multipart up to 16 MiB.',
 	},
 	'files.download': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
 			'Download one accessible file up to 16 MiB. For export jobs, take the file ID from jobs.getJob after success. Corsair retrieves its fresh private URL and returns the file bytes.',
 	},
@@ -500,7 +507,7 @@ export const sixtyfourEndpointMeta = {
 			'Requests cancellation. Finished Jobs stay unchanged. Completed work stays charged.',
 	},
 	'jobs.downloadResult': {
-		riskLevel: 'destructive',
+		riskLevel: 'read',
 		description:
 			'Download one file up to 16 MiB from a succeeded job, including export, bulk intelligence, and workflow results. Select a file by its zero-based position in the job result array. Corsair uses the job’s private link internally or resolves its file ID.',
 	},
@@ -518,7 +525,7 @@ export const sixtyfourEndpointMeta = {
 		description: 'Lists Jobs you can access, from newest to oldest.',
 	},
 	'jobs.startExport': {
-		riskLevel: 'destructive',
+		riskLevel: 'write',
 		description:
 			'Start an export of Job results or list members to CSV, JSON or NDJSON. Poll jobs.getJob until it succeeds, then use jobs.downloadResult.',
 	},
@@ -547,7 +554,7 @@ export const sixtyfourEndpointMeta = {
 	'monitors.addMonitorRows': {
 		riskLevel: 'destructive',
 		description:
-			'Add either `rows` (1–100) or `input_file_id` (CSV: up to 100,000 rows and 100 MB), plus `key_columns`. CSV identity columns must match the monitor; watched columns are optional. Invalid or duplicate rows reject the batch. Adding rows is free, preserves settings and starts no check. Retry the same body and `Idempotency-Key` for the same result. CSV returns a row count; inline input returns rows. See [examples, column rules and billing](https://docs.sixtyfour.ai/api-reference/monitors/monitors-endpoints#add-rows).',
+			'Add 1–25 inline rows and their key_columns. Invalid or duplicate rows reject the batch. Adding rows is free, preserves settings and starts no check. Retry the same body and `Idempotency-Key` for the same result. CSV returns a row count; inline input returns rows. See [examples, column rules and billing](https://docs.sixtyfour.ai/api-reference/monitors/monitors-endpoints#add-rows).',
 	},
 	'monitors.atlasMonitorCheckPrice': {
 		riskLevel: 'read',
@@ -563,7 +570,7 @@ export const sixtyfourEndpointMeta = {
 	'monitors.createMonitor': {
 		riskLevel: 'destructive',
 		description:
-			'Create a monitor for up to 25 rows. Each check costs up to 50 credits per row at xhigh, and Atlas monitors can cost 250 credits per check. Charges recur on the configured schedule.',
+			'Create a monitor for up to 25 rows. Each check costs up to 50 credits per row at xhigh, including Atlas monitors. Starting a new Atlas query adds a one-time 250-credit investigation. Charges recur on the configured schedule.',
 	},
 	'monitors.downloadSnapshot': {
 		riskLevel: 'read',
@@ -638,7 +645,7 @@ export const sixtyfourEndpointMeta = {
 	'monitors.startMonitorRun': {
 		riskLevel: 'destructive',
 		description:
-			'Start a monitor run without waiting for the next scheduled check. The per-row charge follows the monitor tier, up to 50 credits per xhigh row or 250 credits per Atlas check.',
+			'Start a monitor run without waiting for the next scheduled check. The per-row charge follows the monitor tier, up to 50 credits per xhigh row including Atlas checks.',
 	},
 	'monitors.updateMonitor': {
 		riskLevel: 'destructive',
