@@ -199,3 +199,25 @@ describe('secret-looking keys (Y78)', () => {
 		}
 	});
 });
+
+describe('empty sent values (Y91)', () => {
+	it('keep the whole message when a secret, id or plain field is sent empty', () => {
+		const message =
+			'status: one of ACTIVE, BLOCKED (see the reference); amount must be > 0.';
+		const error = withoutRequestData(
+			failed(
+				{
+					method: 'POST',
+					url: '/api/v2/companies/{companyId}/contacts',
+					body: { password: '', accountId: '', note: '' },
+					path: { id: '' },
+				},
+				{ message },
+			),
+			'key-7d1e9c',
+			'https://rest.avatax.com',
+		);
+		expect(error.message).toContain(message);
+		expect(error.message).not.toContain('[REDACTED]');
+	});
+});
