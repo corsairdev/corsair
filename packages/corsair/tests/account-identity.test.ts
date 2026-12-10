@@ -180,6 +180,48 @@ describe('listAccounts / resolveAccount', () => {
 		expect((await resolveAccount(input(t, 'r1')))?.id).toBe('x1');
 	});
 
+	test('resolveAccount matches the part of an email before the @ (any case)', async () => {
+		await seedTwo();
+		expect((await resolveAccount(input(t, 'old')))?.id).toBe('old');
+		expect((await resolveAccount(input(t, 'OLD')))?.id).toBe('old');
+	});
+
+	test('resolveAccount matches a short name inside "Name <email>" and a handle without its @', async () => {
+		await seedAccount(t, 'a', '2026-01-01', {
+			ref: 'u-1',
+			label: 'Pranay Haldiya <pranay@corsair.dev>',
+		});
+		await seedAccount(t, 'b', '2026-01-02', {
+			ref: 'u-2',
+			label: '@corsairdev',
+		});
+		expect((await resolveAccount(input(t, 'pranay')))?.id).toBe('a');
+		expect((await resolveAccount(input(t, 'corsairdev')))?.id).toBe('b');
+		expect((await resolveAccount(input(t, '@corsairdev')))?.id).toBe('b');
+	});
+
+	test('a short name two accounts share is refused, naming both in full', async () => {
+		await seedAccount(t, 'w', '2026-01-01', { ref: 'pranay@corsair.dev' });
+		await seedAccount(t, 'p', '2026-01-02', { ref: 'pranay@gmail.com' });
+		const err = await resolveAccount(input(t, 'pranay')).catch((e) => e);
+		expect(err).toBeInstanceOf(AccountSelectionError);
+		expect(err.code).toBe('account_required');
+		expect(err.message).toBe(
+			'"pranay" matches 2 accounts for "gmail" (tenant "t1"): pranay@corsair.dev, pranay@gmail.com. Name one in full.',
+		);
+		expect((await resolveAccount(input(t, 'pranay@gmail.com')))?.id).toBe('p');
+	});
+
+	test('a full match wins over another account’s short name', async () => {
+		// Account "x" is labelled "team"; account "y" is team@x.com, whose short name is also "team".
+		await seedAccount(t, 'x', '2026-01-01', { ref: 'r-x', label: 'team' });
+		await seedAccount(t, 'y', '2026-01-02', {
+			ref: 'r-y',
+			label: 'team@x.com',
+		});
+		expect((await resolveAccount(input(t, 'team')))?.id).toBe('x');
+	});
+
 	test('resolveAccount returns undefined when the tenant has no account', async () => {
 		expect(await resolveAccount(input(t))).toBeUndefined();
 	});
@@ -397,6 +439,15 @@ describe('account key manager scope', () => {
 	};
 	const storedToken = async (id: string) =>
 		(await storedConfig(id)).access_token;
+
+	test('account scope by short name reaches that account on every call', async () => {
+		const m = km({ ref: 'new' });
+		await m.set_access_token('tok-new');
+		// The second call re-checks the pinned row against "new": it must still answer to it.
+		expect(await m.get_access_token()).toBe('tok-new');
+		expect(await storedToken('a-new')).toBe('tok-new');
+		expect(await storedToken('a-old')).toBeUndefined();
+	});
 
 	test("account scope by provider id writes and reads that account's token only", async () => {
 		const m = km({ ref: 'new@x.com' });
