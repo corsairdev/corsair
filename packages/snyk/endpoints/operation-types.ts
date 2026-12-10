@@ -13269,7 +13269,7 @@ export type SnykOperationInputs = {
 	'slack.getChannel': {
 		/** Org ID */
 		org_id: string;
-		/** Slack Channel ID */
+		/** Slack channel ID (C04QF2H7L8R). Snyk's spec marks it `format: uri`; it is a Slack id, not a URL. */
 		channel_id: string;
 		/** Tenant ID */
 		tenant_id: string;

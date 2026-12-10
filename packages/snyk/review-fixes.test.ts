@@ -1,7 +1,10 @@
 import { ApiError } from 'corsair/http';
 import { snykRetryWaitMs, withoutRequestData } from './client';
 import { snykEndpointMeta } from './endpoints/catalog';
-import { customerMapKeys } from './endpoints/openapi-schema';
+import {
+	customerMapKeys,
+	getSnykOutputSchema,
+} from './endpoints/openapi-schema';
 import { errorHandlers } from './error-handlers';
 import type { SnykContext } from './index';
 import { createSnykOperation } from './index';
@@ -525,5 +528,65 @@ describe('a write that landed (Y90, Y110)', () => {
 		expect(String((result as { note?: unknown }).note)).toMatch(
 			/without a Location that names the search_id/,
 		);
+	});
+});
+
+// Y103: the spec's string formats are checked on inputs, never on answers.
+describe('request formats (Y103)', () => {
+	it.each([
+		[
+			'projects.get',
+			{ org_id: 'my-org', project_id: PROJECT },
+			'org_id: Invalid UUID',
+		],
+		[
+			'auditLogs.search',
+			{ org_id: ORG, from: 'yesterday' },
+			'from: Invalid date-time',
+		],
+		[
+			'auditLogs.search',
+			{ org_id: ORG, to: '2026-02-30T10:00:00Z' },
+			'to: Invalid date-time',
+		],
+	])(
+		'refuses %s with a value its format rules out, before any call',
+		async (id, args, reason) => {
+			const fetch = jest.spyOn(globalThis, 'fetch');
+			await expect(
+				createSnykOperation(id as 'projects.get')(ctx(), args as never),
+			).rejects.toThrow(reason);
+			expect(fetch).not.toHaveBeenCalled();
+		},
+	);
+
+	it('sends an upper-case UUID and a date-time with an offset', async () => {
+		const fetch = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				answer(404, { errors: [{ status: '404', detail: 'Not Found' }] }),
+			);
+		const error = await failureOf(
+			createSnykOperation('auditLogs.search')(ctx(), {
+				org_id: ORG.toUpperCase(),
+				from: '2026-12-01T09:30:00+05:30',
+			}),
+		);
+		expect(error.status).toBe(404);
+		expect(String(fetch.mock.calls[0]?.[0])).toContain(
+			'from=2026-12-01T09%3A30%3A00%2B05%3A30',
+		);
+	});
+
+	it("reads an answer whose id isn't a UUID: answers are not checked", () => {
+		const parsed = getSnykOutputSchema('uploadRevisions.seal').safeParse({
+			jsonapi: { version: '1.0' },
+			data: {
+				id: 'revision-7',
+				type: 'upload_revision',
+				attributes: { revision_type: 'snapshot', sealed: true },
+			},
+		});
+		expect(parsed.success).toBe(true);
 	});
 });
