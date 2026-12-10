@@ -26,6 +26,9 @@ import { createTestDatabase } from './setup-db';
 
 const KEK = 'test-kek-with-at-least-32-characters!!';
 
+// What a test does in the middle of a `tokenThenNote` call, between its token and its write.
+let midCall: () => Promise<void> = async () => {};
+
 const demo = {
 	id: 'demo',
 	options: { authType: 'oauth_2' as const },
@@ -40,7 +43,15 @@ const demo = {
 			await ctx.db.notes.upsertByEntityId('n1', { title: 'hi' });
 			return true;
 		},
+		readToken: async (ctx: EndpointCtx) => ctx.keys.get_access_token(),
+		tokenThenNote: async (ctx: EndpointCtx) => {
+			const key = await ctx.keys.get_access_token();
+			await midCall();
+			await ctx.db.notes.upsertByEntityId('n-mid', { title: String(key) });
+			return key;
+		},
 	},
+	endpointMeta: { readToken: { riskLevel: 'read' } },
 } as unknown as CorsairPlugin;
 
 describe('withTenant account scope', () => {
@@ -119,6 +130,67 @@ describe('withTenant account scope', () => {
 			await t.demo.api.token().then(neverResolves, (e) => e),
 		);
 		expect(err.code).toBe('account_not_found');
+	});
+
+	it('a call naming no account keeps the default it started with for its key and its data, and the next call takes the new one', async () => {
+		await addAccount('a', 'a@x.com', 'tok-a');
+		await addAccount('b', 'b@x.com', 'tok-b');
+		const manage = corsair.manage;
+		await manage.accounts.update({
+			tenantId: 't1',
+			plugin: 'demo',
+			account: 'a',
+			default: true,
+		});
+		// The person moves the default to b while the provider is answering.
+		midCall = async () => {
+			await manage.accounts.update({
+				tenantId: 't1',
+				plugin: 'demo',
+				account: 'b',
+				default: true,
+			});
+		};
+		const t = tenants().withTenant('t1');
+		try {
+			expect(
+				await (
+					t.demo.api as unknown as { tokenThenNote(): Promise<string> }
+				).tokenThenNote(),
+			).toBe('tok-a');
+		} finally {
+			midCall = async () => {};
+		}
+		const stored = await env.db
+			.selectFrom('corsair_entities')
+			.select(['account_id'])
+			.where('entity_id', '=', 'n-mid')
+			.execute();
+		// Filed under a, whose key the call used, not under b.
+		expect(stored.map((r) => r.account_id)).toEqual(['acct-a']);
+		expect(await t.demo.api.token()).toBe('tok-b');
+	});
+
+	it('a default stands in only for writes: a read naming no account among several is still refused', async () => {
+		await addAccount('a', 'a@x.com', 'tok-a');
+		await addAccount('b', 'b@x.com', 'tok-b');
+		await corsair.manage.accounts.update({
+			tenantId: 't1',
+			plugin: 'demo',
+			account: 'b',
+			default: true,
+		});
+		const api = tenants().withTenant('t1').demo.api as unknown as {
+			readToken(): Promise<string>;
+			token(): Promise<string>;
+		};
+		// A read: Corsair Cloud asks each account in turn on this refusal, as before any default.
+		const err = asSelectionError(
+			await api.readToken().then(neverResolves, (e) => e),
+		);
+		expect(err.code).toBe('account_required');
+		// A call that may change something (undeclared counts as a write) takes the default.
+		expect(await api.token()).toBe('tok-b');
 	});
 
 	it('a client bound by short name stops, for calls and data, when its row passes to another login with that short name', async () => {
