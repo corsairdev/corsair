@@ -12,7 +12,7 @@ Part of the [Fiber AI API reference](/plugins/fiberai/api), which lists every op
 
 `tracker.addTrackerCompanies`
 
-Add companies to a company tracker list. Identify companies by LinkedIn URL, organization ID, slug, or website domain. At least one identifier is required per company. No credits charged. The plugin caps each call at 25 entries. Cost: no credits for this request.
+Add companies to a company tracker list. Identify companies by LinkedIn URL, organization ID, slug, or website domain. At least one identifier is required per company. No credits charged.
 
 **Risk:** `destructive`
 
@@ -155,7 +155,7 @@ await corsair.fiberai.api.tracker.addTrackerCompanies({
 
 `tracker.addTrackerPeople`
 
-Add people to a person tracker list. Identify each person by LinkedIn URL, user ID or slug, or by Crunchbase person slug. At least one identifier is required per person. No credits charged. The plugin caps each call at 25 entries. Cost: no credits for this request.
+Add people to a person tracker list. Identify each person by LinkedIn URL, user ID or slug, or by Crunchbase person slug. At least one identifier is required per person. No credits charged.
 
 **Risk:** `destructive`
 
@@ -299,7 +299,7 @@ await corsair.fiberai.api.tracker.addTrackerPeople({
 
 `tracker.createTrackerCompanyList`
 
-Create a new company tracker list. By default you add companies manually and we periodically check them for changes matching your tracking rules. Provide `companySearchParams` to instead create a DYNAMIC list that auto-populates with companies matching a query and refreshes over time. Credits are charged per entity per refresh cycle; lists containing premium rules (marked `isPremium` in GET /tracker/rules) bill at a minimum per-entity rate (see your plan's pricing for exact rates). Creating the list itself is free. No credits charged. The plugin caps each call at 25 entries. Cost: no credits for this request.
+Create a new company tracker list. By default you add companies manually and we periodically check them for changes matching your tracking rules. Provide `companySearchParams` to instead create a DYNAMIC list that auto-populates with companies matching a query and refreshes over time. Credits are charged per entity per refresh cycle; lists containing premium rules (marked `isPremium` in GET /tracker/rules) bill at a minimum per-entity rate (see your plan's pricing for exact rates). Creating the list itself is free. A dynamic list holds at most 100 members in this plugin. Fiber charges each member per refresh, so a full list bills 100 times the account’s per-member refresh rate.
 
 **Risk:** `destructive`
 
@@ -313,9 +313,9 @@ await corsair.fiberai.api.tracker.createTrackerCompanyList({ name: 'SaaS company
 |------|------|----------|-------------|
 | `name` | `string` | Yes | Human-readable name for the tracker list. |
 | `refreshIntervalDays` | `number` | Yes | How often to check tracked companies for changes, in days. |
-| `trackingRules` | `object[] \| null` | No | Tracking rules to evaluate against this list's entities. Multiple rules can be active simultaneously. Rules marked `isPremium` in GET /tracker/rules make the list bill at a minimum per-entity rate — see your plan's pricing for rates. This plugin accepts at most 25 entries per call. |
+| `trackingRules` | `object[] \| null` | No | Tracking rules to evaluate against this list's entities. Multiple rules can be active simultaneously. Rules marked `isPremium` in GET /tracker/rules make the list bill at a minimum per-entity rate — see your plan's pricing for rates. Fiber allows up to 25 rules. |
 | `companySearchParams` | `object \| null` | No | If provided, this list becomes DYNAMIC: rather than adding companies manually, the list auto-populates with companies matching these filters and refreshes over time (new matches are added; companies that no longer match are dropped). Uses the same filters as the company search endpoint. Omit to create a static, manually-managed list. |
-| `maxDynamicMembers` | `number \| null` | No | For dynamic lists only: the maximum number of companies to keep in the list. Defaults to 10000. Ignored for static lists. |
+| `maxDynamicMembers` | `number \| null` | No | Maximum membership of a dynamic list. This plugin defaults to 100 and caps the field at 100. Fiber’s default is 10,000. Ignored for static lists. |
 
 <AccordionGroup>
 <Accordion title="trackingRules full type">
@@ -1397,7 +1397,7 @@ await corsair.fiberai.api.tracker.createTrackerCompanyList({ name: 'SaaS company
 
 `tracker.createTrackerPersonList`
 
-Create a new person tracker list. By default you add people manually and we periodically check them for changes matching your tracking rules. Provide `prospectSearchParams` to instead create a DYNAMIC list that auto-populates with people matching a query and refreshes over time. Credits are charged per entity per refresh cycle; lists containing premium rules (marked `isPremium` in GET /tracker/rules) bill at a minimum per-entity rate (see your plan's pricing for exact rates). Creating the list itself is free. No credits charged. The plugin caps each call at 25 entries. Cost: no credits for this request.
+Create a new person tracker list. By default you add people manually and we periodically check them for changes matching your tracking rules. Provide `prospectSearchParams` to instead create a DYNAMIC list that auto-populates with people matching a query and refreshes over time. Credits are charged per entity per refresh cycle; lists containing premium rules (marked `isPremium` in GET /tracker/rules) bill at a minimum per-entity rate (see your plan's pricing for exact rates). Creating the list itself is free. A dynamic list holds at most 100 members in this plugin. Fiber charges each member per refresh, so a full list bills 100 times the account’s per-member refresh rate.
 
 **Risk:** `destructive`
 
@@ -1411,10 +1411,10 @@ await corsair.fiberai.api.tracker.createTrackerPersonList({ name: 'SaaS company 
 |------|------|----------|-------------|
 | `name` | `string` | Yes | Human-readable name for the tracker list. |
 | `refreshIntervalDays` | `number` | Yes | How often to check tracked people for changes, in days. |
-| `trackingRules` | `object[] \| null` | No | Tracking rules to evaluate against this list's entities. Multiple rules can be active simultaneously. Rules marked `isPremium` in GET /tracker/rules make the list bill at a minimum per-entity rate — see your plan's pricing for rates. This plugin accepts at most 25 entries per call. |
+| `trackingRules` | `object[] \| null` | No | Tracking rules to evaluate against this list's entities. Multiple rules can be active simultaneously. Rules marked `isPremium` in GET /tracker/rules make the list bill at a minimum per-entity rate — see your plan's pricing for rates. Fiber allows up to 25 rules. |
 | `prospectSearchParams` | `object \| null` | No | If provided, this list becomes DYNAMIC: rather than adding people manually, the list auto-populates with people matching these filters and refreshes over time (new matches are added; people who no longer match are dropped). Uses the same filters as the people search endpoint. Omit to create a static, manually-managed list. |
 | `companySearchParams` | `object \| null` | No | Optional company filter for a dynamic people list: only people at companies matching these filters are included. Requires prospectSearchParams. Ignored for static lists. |
-| `maxDynamicMembers` | `number \| null` | No | For dynamic lists only: the maximum number of people to keep in the list. Defaults to 10000. Ignored for static lists. |
+| `maxDynamicMembers` | `number \| null` | No | Maximum membership of a dynamic list. This plugin defaults to 100 and caps the field at 100. Fiber’s default is 10,000. Ignored for static lists. |
 
 <AccordionGroup>
 <Accordion title="trackingRules full type">
@@ -1643,61 +1643,61 @@ await corsair.fiberai.api.tracker.createTrackerPersonList({ name: 'SaaS company 
     containsNone?: string[] | null
   } | null,
   keywordsV2?: {
-    operator?: AND | OR,
+    operator: AND | OR,
     clauses: {
-      operator?: AND | OR,
+      operator: AND | OR,
       terms: string[],
-      negate?: boolean
+      negate: boolean
     }[],
     options?: {
-      fieldSelectionMode?: default | opt-in,
+      fieldSelectionMode: default | opt-in,
       fieldsToSearchOver?: {
-        summary?: boolean,
-        headline?: boolean,
-        pastJobTitles?: boolean,
-        pastJobSummaries?: boolean,
-        pastCompanyNames?: boolean,
-        currentJobTitles?: boolean,
-        currentJobSummaries?: boolean,
-        currentCompanyNames?: boolean,
-        interests?: boolean,
-        skills?: boolean,
-        industry?: boolean,
-        education?: boolean,
-        publications?: boolean,
-        certifications?: boolean,
-        articles?: boolean,
-        courses?: boolean,
-        projects?: boolean,
-        patents?: boolean,
-        volunteering?: boolean,
-        languages?: boolean
+        summary: boolean,
+        headline: boolean,
+        pastJobTitles: boolean,
+        pastJobSummaries: boolean,
+        pastCompanyNames: boolean,
+        currentJobTitles: boolean,
+        currentJobSummaries: boolean,
+        currentCompanyNames: boolean,
+        interests: boolean,
+        skills: boolean,
+        industry: boolean,
+        education: boolean,
+        publications: boolean,
+        certifications: boolean,
+        articles: boolean,
+        courses: boolean,
+        projects: boolean,
+        patents: boolean,
+        volunteering: boolean,
+        languages: boolean
       } | null
     } | null
   } | null,
   keywordSearchOptions?: {
-    fieldSelectionMode?: default | opt-in,
+    fieldSelectionMode: default | opt-in,
     fieldsToSearchOver?: {
-      summary?: boolean,
-      headline?: boolean,
-      pastJobTitles?: boolean,
-      pastJobSummaries?: boolean,
-      pastCompanyNames?: boolean,
-      currentJobTitles?: boolean,
-      currentJobSummaries?: boolean,
-      currentCompanyNames?: boolean,
-      interests?: boolean,
-      skills?: boolean,
-      industry?: boolean,
-      education?: boolean,
-      publications?: boolean,
-      certifications?: boolean,
-      articles?: boolean,
-      courses?: boolean,
-      projects?: boolean,
-      patents?: boolean,
-      volunteering?: boolean,
-      languages?: boolean
+      summary: boolean,
+      headline: boolean,
+      pastJobTitles: boolean,
+      pastJobSummaries: boolean,
+      pastCompanyNames: boolean,
+      currentJobTitles: boolean,
+      currentJobSummaries: boolean,
+      currentCompanyNames: boolean,
+      interests: boolean,
+      skills: boolean,
+      industry: boolean,
+      education: boolean,
+      publications: boolean,
+      certifications: boolean,
+      articles: boolean,
+      courses: boolean,
+      projects: boolean,
+      patents: boolean,
+      volunteering: boolean,
+      languages: boolean
     } | null
   } | null,
   jobTitleV2?: {
@@ -5094,7 +5094,7 @@ await corsair.fiberai.api.tracker.listTrackerSignals({ listId: 'trk_1a2b3c4d' })
 |------|------|----------|-------------|
 | `since` | `string \| null` | No | Only return signals observed after this date. Example: '2024-06-01T00:00:00Z'. |
 | `cursor` | `string \| null` | No | Pass the nextCursor value from the previous response to fetch the next page. Omit or pass null to start from the beginning. |
-| `pageSize` | `number` | No | Number of results per page. |
+| `pageSize` | `number` | No | Number of results per page. Defaults to 50. |
 | `filter` | `all \| real \| dummy` | No | Filter signals by type. 'real' (default) returns only production signals. 'dummy' returns only test signals generated via the fire-dummy endpoint — use this to validate your integration without needing webhooks. 'all' returns both. |
 | `listId` | `string` | Yes | The unique ID of the tracker list. |
 
@@ -5497,7 +5497,7 @@ await corsair.fiberai.api.tracker.listTrackerUnresolvedIdentifiers({ listId: 'tr
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `cursor` | `string \| null` | No | Pass the nextCursor value from the previous response to fetch the next page. Omit or pass null to start from the beginning. |
-| `pageSize` | `number` | No | Number of results per page. |
+| `pageSize` | `number` | No | Number of results per page. Defaults to 50. |
 | `listId` | `string` | Yes | The unique ID of the tracker list. |
 
 
@@ -6300,7 +6300,7 @@ await corsair.fiberai.api.tracker.refreshTrackerPersonList({ listId: 'trk_1a2b3c
 
 `tracker.removeTrackerCompanies`
 
-Remove companies from a company tracker list. Deactivates them so they are no longer monitored, but preserves their signal history. Uses the same identifier format as add-companies. No credits charged. The plugin caps each call at 25 entries. Cost: no credits for this request.
+Remove companies from a company tracker list. Deactivates them so they are no longer monitored, but preserves their signal history. Uses the same identifier format as add-companies. No credits charged.
 
 **Risk:** `write`
 
@@ -6426,7 +6426,7 @@ await corsair.fiberai.api.tracker.removeTrackerCompanies({
 
 `tracker.removeTrackerPeople`
 
-Remove people from a person tracker list. Deactivates them so they are no longer monitored, but preserves their signal history. Uses the same identifier format as add-people. No credits charged. The plugin caps each call at 25 entries. Cost: no credits for this request.
+Remove people from a person tracker list. Deactivates them so they are no longer monitored, but preserves their signal history. Uses the same identifier format as add-people. No credits charged.
 
 **Risk:** `write`
 
@@ -6764,7 +6764,7 @@ await corsair.fiberai.api.tracker.rescheduleTrackerPersonList({ listId: 'trk_1a2
 
 `tracker.updateTrackerCompanyList`
 
-Update a company tracker list. Supports replace-all (`trackingRules`) or granular (`addRules`/`removeRuleIds`) rule management — but not both in one request. Adding a premium rule (marked `isPremium` in GET /tracker/rules) makes the list bill at a minimum per-entity rate — see your plan's pricing for rates. No credits charged. The plugin caps each call at 25 entries. Cost: no credits for this request.
+Update a company tracker list. Supports replace-all (`trackingRules`) or granular (`addRules`/`removeRuleIds`) rule management — but not both in one request. Adding a premium rule (marked `isPremium` in GET /tracker/rules) makes the list bill at a minimum per-entity rate — see your plan's pricing for rates. No credits charged.
 
 **Risk:** `destructive`
 
@@ -7620,7 +7620,7 @@ await corsair.fiberai.api.tracker.updateTrackerEntityLimit({ entityType: 'compan
 
 `tracker.updateTrackerPersonList`
 
-Update a person tracker list. Supports replace-all (`trackingRules`) or granular (`addRules`/`removeRuleIds`) rule management — but not both in one request. Adding a premium rule (marked `isPremium` in GET /tracker/rules) makes the list bill at a minimum per-entity rate — see your plan's pricing for rates. No credits charged. The plugin caps each call at 25 entries. Cost: no credits for this request.
+Update a person tracker list. Supports replace-all (`trackingRules`) or granular (`addRules`/`removeRuleIds`) rule management — but not both in one request. Adding a premium rule (marked `isPremium` in GET /tracker/rules) makes the list bill at a minimum per-entity rate — see your plan's pricing for rates. No credits charged.
 
 **Risk:** `destructive`
 

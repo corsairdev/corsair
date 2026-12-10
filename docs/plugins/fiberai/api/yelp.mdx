@@ -1,0 +1,378 @@
+---
+title: "Fiber AI API: Yelp"
+sidebarTitle: "Yelp"
+description: "Fiber AI API reference for Yelp: 3 `fiberai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fiber AI API reference](/plugins/fiberai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## yelpPlace
+
+`yelp.yelpPlace`
+
+Get detailed information about a Yelp Place. Search for Yelp places via /yelp/search endpoint. Business details can be up to 7 days old. 2 credits per business page.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.yelp.yelpPlace({ placeId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `placeId` | `string` | Yes | Yelp business ID, or the business slug from its yelp.com page (e.g. 'juniors-restaurant-new-york-9'). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  place?: {
+    placeId?: string | null,
+    slug?: string | null | null,
+    name?: string | null,
+    url?: string | null | null,
+    rating?: number | null | null,
+    reviewCount?: number | null | null,
+    isClaimed?: boolean | null | null,
+    priceLevel?: number | null | null,
+    phoneNumber?: string | null | null,
+    address?: string | null | null,
+    websiteUrl?: string | null | null,
+    directionsUrl?: string | null | null,
+    categories?: string[] | null,
+    neighborhoods?: string[] | null,
+    countryCode?: string | null | null,
+    openingHours?: {
+      dayOfWeek?: string | null,
+      hours?: string | null
+    }[] | null,
+    services?: {
+      name?: string | null,
+      isActive?: boolean | null
+    }[] | null,
+    imageUrls?: string[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## yelpReviews
+
+`yelp.yelpReviews`
+
+Get reviews of a Yelp business, paginated, with reviewer details, ratings, and full review text. Obtain the business ID via the /yelp/search endpoint. Reviews can be up to 7 days old. 2 credits per reviews page.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.yelp.yelpReviews({ placeId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `placeId` | `string` | Yes | Yelp business ID (e.g. 'U5hCNNyJmb7f3dmC1HTzSQ'). Obtain it from the `placeId` of a result returned by the Yelp search endpoint (`POST /v1/yelp/search`). |
+| `sortBy` | `relevance \| newestFirst \| oldestFirst \| highestRated \| lowestRated \| elitesFirst \| null` | No | Sort criterion for reviews. 'relevance' is the platform's default ranking. 'elitesFirst' puts reviews from elite reviewers first. Omit to sort by relevance. |
+| `ratings` | `number[] \| null` | No | Only return reviews with these star ratings (e.g. [5] for five-star reviews only, [5, 4] for five- and four-star reviews). Omit (or pass []) to include all ratings. |
+| `keywords` | `string[] \| null` | No | Only return reviews whose text matches these keywords (e.g. ['crust', 'delivery']). Omit (or pass []) to include all reviews. |
+| `languageCode` | `string \| null` | No | Language for review text (e.g. 'en', 'es', 'fr'). Omit for English. |
+| `nextPageToken` | `string \| null` | No | Pagination token from a prior reviews response's `nextPageToken`. Omit (or pass null) to fetch the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  reviews?: {
+    authorName?: string | null | null,
+    authorLocation?: string | null | null,
+    authorIsElite?: boolean | null | null,
+    rating?: number | null,
+    date?: string | null | null,
+    text?: string | null | null,
+    languageCode?: string | null | null,
+    photoUrls?: string[] | null,
+    usefulCount?: number | null | null,
+    funnyCount?: number | null | null,
+    coolCount?: number | null | null
+  }[] | null,
+  totalReviewCount?: number | null | null,
+  nextPageToken?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## yelpSearch
+
+`yelp.yelpSearch`
+
+Searches Yelp for businesses matching a query in a location, and returns matching businesses with ratings, review counts, and contact details. 2 credits per search.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.yelp.yelpSearch({ location: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categories` | `string[] \| null` | No | Categories or terms to search for (e.g. ['pizza', 'italian'] or ['coffee shop']). A business name ('Sushi Ran') also works as a term. Omit (or pass []) to browse all businesses in the location. |
+| `location` | `string` | Yes | Where to search. Accepts a city and state ('Austin, TX'), a full address ('706 Mission St, San Francisco, CA'), or a ZIP code ('94103'). |
+| `sortBy` | `relevance \| highestRated \| mostReviewed \| null` | No | Sort criterion for results. 'relevance' ranks by overall match. 'highestRated' sorts by rating. 'mostReviewed' sorts by review count. Omit to sort by relevance. |
+| `nextPageToken` | `string \| null` | No | Pagination token from a prior search response's `nextPageToken`. Omit (or pass null) to fetch the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  businesses?: {
+    placeId?: string | null,
+    name?: string | null,
+    url?: string | null | null,
+    rating?: number | null | null,
+    reviewCount?: number | null | null,
+    phoneNumber?: string | null | null,
+    priceLevel?: number | null | null,
+    categories?: string[] | null,
+    neighborhood?: string | null | null,
+    thumbnailUrl?: string | null | null
+  }[] | null,
+  nextPageToken?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

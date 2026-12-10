@@ -1,0 +1,330 @@
+---
+title: "Fiber AI API: Repair Data"
+sidebarTitle: "Repair Data"
+description: "Fiber AI API reference for Repair Data: 3 `fiberai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fiber AI API reference](/plugins/fiberai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## standardizeCompany
+
+`repairData.standardizeCompany`
+
+Resolves a company LinkedIn identifier (slug, organization ID, or URL) to a standardized LinkedIn company URL with metadata. Useful for normalizing company identifiers from different sources. 1 credit per company standardized.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.repairData.standardizeCompany({ identifier: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | The company's LinkedIn slug (e.g., 'microsoft'), numeric LinkedIn organization ID (e.g., '1035'), or full LinkedIn URL (e.g., 'https://www.linkedin.com/company/microsoft'). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  linkedinUrl?: string | null,
+  name?: string | null | null,
+  websiteUrl?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## standardizeCompanyBulk
+
+`repairData.standardizeCompanyBulk`
+
+Resolves many company LinkedIn identifiers (slug, organization ID, or URL) to standardized LinkedIn company URLs with metadata. Unresolved identifiers are listed separately and are not charged. If you have company names or domains instead of LinkedIn identifiers, use the bulk kitchen sink endpoint (POST /v1/kitchen-sink/bulk/company) instead. 1 credit per company standardized.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.repairData.standardizeCompanyBulk({
+	identifiers: ['example'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifiers` | `string[]` | Yes | Company identifiers to standardize. This plugin accepts up to 25 per request. Duplicate identifiers — including the same company submitted as a slug, a full LinkedIn URL, or in different letter casing — are deduped and charged only once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  companiesFound?: {
+    linkedinUrl?: string | null,
+    name?: string | null | null,
+    websiteUrl?: string | null | null,
+    identifier?: string | null
+  }[] | null,
+  unresolvedIdentifiers?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## standardizeProfile
+
+`repairData.standardizeProfile`
+
+Resolves a LinkedIn entity URN to a proper LinkedIn profile URL. Supports a variety of URN formats from different LinkedIn sources (including ACoAA... and ACwAA... prefixes). Accepts either a raw entity URN or a full LinkedIn URL containing an entity URN in the slug position (e.g., 'https://www.linkedin.com/in/ACoAADVMtbkB...'). 1 credit per profile standardization.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.repairData.standardizeProfile({ identifier: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string` | Yes | A LinkedIn entity URN (e.g., 'ACoAADVMtbkBbZIxJxJjGEQV7SrQCMml8ni7qyg') or a full LinkedIn profile URL containing an entity URN (e.g., 'https://www.linkedin.com/in/ACoAADVMtbkBbZIxJxJjGEQV7SrQCMml8ni7qyg'). Entity URNs typically start with 'ACo' or 'ACw'. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  linkedinUrl?: string | null,
+  fullName?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

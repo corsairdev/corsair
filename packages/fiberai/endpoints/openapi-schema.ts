@@ -417,7 +417,9 @@ function schemaFromOpenApi(
 					strict && required.includes(name)
 						? propertySchema
 						: strict
-							? propertySchema.optional()
+							? isRecord(property) && property.default !== undefined
+								? propertySchema.prefault(property.default)
+								: propertySchema.optional()
 							: propertySchema.nullish();
 			}
 			// Close declared request objects, including tracker rule variants.

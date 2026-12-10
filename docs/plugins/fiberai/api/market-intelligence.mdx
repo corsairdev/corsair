@@ -1,0 +1,1944 @@
+---
+title: "Fiber AI API: Market Intelligence"
+sidebarTitle: "Market Intelligence"
+description: "Fiber AI API reference for Market Intelligence: 9 `fiberai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fiber AI API reference](/plugins/fiberai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bookingProperty
+
+`marketIntelligence.bookingProperty`
+
+Retrieves full details for a single Booking.com property, including amenities, photos, scores, and house rules. 2 credits per property lookup.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.marketIntelligence.bookingProperty({ propertyUrl: 'https://www.booking.com/hotel/hr/sumratin-dubrovnik.html' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyUrl` | `string` | Yes | Full Booking.com property URL (e.g. 'https://www.booking.com/hotel/hr/sumratin-dubrovnik.html'). Obtain it from a result returned by POST /v1/booking/search — pass the `propertyUrl`, not the `propertyId`. |
+| `languageCode` | `string \| null` | No | Language for property names, descriptions, and labels. Pass a BCP-47 language tag such as 'en', 'en-US', 'fr', 'de', or 'es'. Omit for English. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  property?: {
+    propertyId?: string | null,
+    name?: string | null,
+    propertyUrl?: string | null,
+    address?: string | null | null,
+    city?: string | null | null,
+    district?: string | null | null,
+    countryCode?: string | null | null,
+    coordinates?: {
+      latitude?: number | null,
+      longitude?: number | null
+    } | null | null,
+    hotelStarClass?: number | null | null,
+    reviewScore?: number | null | null,
+    reviewCount?: number | null | null,
+    thumbnailUrl?: string | null | null,
+    isPreferred?: boolean | null | null,
+    description?: string | null | null,
+    accommodationType?: string | null | null,
+    amenities?: string[] | null,
+    photoUrls?: string[] | null,
+    languagesSpoken?: string[] | null,
+    checkInTime?: string | null | null,
+    checkOutTime?: string | null | null,
+    scoreBreakdown?: {
+      staff?: number | null | null,
+      facilities?: number | null | null,
+      cleanliness?: number | null | null,
+      comfort?: number | null | null,
+      value?: number | null | null,
+      location?: number | null | null,
+      breakfast?: number | null | null,
+      wifi?: number | null | null
+    } | null | null,
+    houseRules?: {
+      ageRestriction?: string | null | null,
+      childrenPolicy?: string | null | null,
+      petsPolicy?: string | null | null,
+      smokingPolicy?: string | null | null,
+      partiesPolicy?: string | null | null,
+      groupPolicy?: string | null | null,
+      paymentMethods?: string[] | null,
+      isCashAccepted?: boolean | null | null
+    } | null | null,
+    isSustainable?: boolean | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## bookingSearch
+
+`marketIntelligence.bookingSearch`
+
+Searches Booking.com stays for a destination and returns matching properties with rates, ratings, and availability. 2 credits per search.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.marketIntelligence.bookingSearch({ query: 'example', checkInDate: '2027-01-15', checkOutDate: '2027-01-16' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Destination to search (city, region, or landmark). For example, 'Dubrovnik' or 'Rome, Italy'. |
+| `checkInDate` | `string` | Yes | Check-in date for the stay. |
+| `checkOutDate` | `string` | Yes | Check-out date for the stay. Must be at least one calendar day after `checkInDate`. |
+| `hotelStarClasses` | `number[] \| null` | No | Filter to specific hotel star classes. This is a list of exact classes, not a range: [3, 5] returns only 3- and 5-star properties and excludes 4-star, so list every class you want (e.g. [3, 4, 5]). |
+| `sortBy` | `relevance \| lowestPrice \| highestRating \| mostReviewed \| null` | No | Sort criterion for results. 'relevance' ranks by overall match. 'lowestPrice' sorts cheapest first. 'highestRating' sorts by guest review score. 'mostReviewed' uses Booking.com's top-reviewed ranking, which weighs review score by review volume. Omit to sort by relevance. |
+| `nextPageToken` | `string \| null` | No | Opaque pagination token from a prior search response's `nextPageToken`. Send it with the same search parameters that produced it. Omit (or pass null) to fetch the first page. |
+| `adults` | `number` | No | Number of adult guests (at least 1). Total guests (`adults` + `children`) must not exceed 30. Defaults to 2. |
+| `children` | `number` | No | Number of child guests. Total guests (`adults` + `children`) must not exceed 30. Defaults to 0. |
+| `childrenAges` | `number[]` | No | Ages of each child guest. Must contain exactly `children` entries when `children` is greater than zero. |
+| `rooms` | `number` | No | Number of rooms to search for. Defaults to 1. |
+| `currencyCode` | `string` | No | ISO 4217 currency code for prices in the response (e.g. 'EUR', 'GBP', 'CAD'). Case-insensitive. Defaults to USD. |
+| `languageCode` | `string \| null` | No | Language for property names, descriptions, and labels. Pass a BCP-47 language tag such as 'en', 'en-US', 'fr', 'de', or 'es'. Omit for English. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  properties?: {
+    propertyId?: string | null,
+    name?: string | null,
+    propertyUrl?: string | null,
+    address?: string | null | null,
+    city?: string | null | null,
+    district?: string | null | null,
+    countryCode?: string | null | null,
+    coordinates?: {
+      latitude?: number | null,
+      longitude?: number | null
+    } | null | null,
+    hotelStarClass?: number | null | null,
+    reviewScore?: number | null | null,
+    reviewCount?: number | null | null,
+    thumbnailUrl?: string | null | null,
+    isPreferred?: boolean | null | null,
+    totalPrice?: {
+      currencyCode?: string | null,
+      amount?: number | null
+    } | null | null,
+    nightlyPrice?: {
+      currencyCode?: string | null,
+      amount?: number | null
+    } | null | null,
+    originalPrice?: {
+      currencyCode?: string | null,
+      amount?: number | null
+    } | null | null,
+    hasFreeCancellation?: boolean | null | null,
+    isSoldOut?: boolean | null | null,
+    mealPlan?: string | null | null
+  }[] | null,
+  nextPageToken?: string | null | null,
+  currencyCode?: string | null | null,
+  searchInformation?: {
+    totalResultCount?: number | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## fetchRealEstateListings
+
+`marketIntelligence.fetchRealEstateListings`
+
+Fetches real estate listings by location and optional filters such as listing status, price ranges, home types, and property features. Data is available for all 50 US states, D.C., Puerto Rico, and all 13 Canadian provinces and territories. 2 credits per page of results.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.marketIntelligence.fetchRealEstateListings({
+	location: { type: 'raw', rawQuery: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `object` | Yes | Location input for listing search. Use `raw` for user-provided text and `structured` for exact city/state precision. |
+| `nextPageToken` | `string \| null` | No | Pagination token from a previous response. Omit for the first page. |
+| `sortBy` | `relevance \| newest \| priceAscending \| priceDescending \| paymentAscending \| paymentDescending \| bedroomCountDescending \| bathroomCountDescending \| floorAreaSqFtDescending \| lotAreaSqFtDescending \| estimatedPriceDescending \| estimatedPriceAscending \| null` | No | Sort order for search results. |
+| `listingStatus` | `forSale \| forRent \| sold \| null` | No | Listing category to search. |
+| `homeTypes` | `(house \| condo \| townhouse \| multi_family \| apartment \| land \| manufactured)[] \| null` | No | Property types to include. |
+| `price` | `object \| null` | No | Price range filter for sale and sold listings. Values must use the local market currency for the location (for example, CAD for Canada and USD for the United States). |
+| `rent` | `object \| null` | No | Monthly rent range filter for rental listings. Values must use the local market currency for the location (for example, CAD for Canada and USD for the United States). |
+| `bedrooms` | `object \| null` | No | Bedroom count filter. Use `min` to set the lower bound. |
+| `bathrooms` | `object \| null` | No | Bathroom count filter. Use `min` to set the lower bound. |
+| `floorAreaSqFt` | `object \| null` | No | Interior living-area range in square feet. |
+| `lotAreaSqFt` | `object \| null` | No | Lot-size range in square feet. |
+| `yearBuilt` | `object \| null` | No | Year-built range. |
+| `parkingSpots` | `object \| null` | No | Parking spots filter. |
+| `keywords` | `string \| null` | No | Additional keyword terms to match in listing text. For broader matching, separate terms with commas (for example: 'pool,garage'). |
+| `features` | `object \| null` | No | Optional property feature filters. |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  type: raw,
+  rawQuery: string
+} | {
+  type: structured,
+  city: string,
+  stateCode: string
+}
+```
+</Accordion>
+
+<Accordion title="price full type">
+
+```text
+{
+  min?: number | null,
+  max?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="rent full type">
+
+```text
+{
+  min?: number | null,
+  max?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="bedrooms full type">
+
+```text
+{
+  min: number
+} | null
+```
+</Accordion>
+
+<Accordion title="bathrooms full type">
+
+```text
+{
+  min: number
+} | null
+```
+</Accordion>
+
+<Accordion title="floorAreaSqFt full type">
+
+```text
+{
+  min?: number | null,
+  max?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lotAreaSqFt full type">
+
+```text
+{
+  min?: number | null,
+  max?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="yearBuilt full type">
+
+```text
+{
+  min?: number | null,
+  max?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="parkingSpots full type">
+
+```text
+{
+  min: number
+} | null
+```
+</Accordion>
+
+<Accordion title="features full type">
+
+```text
+{
+  hasPool?: boolean | null,
+  hasGarage?: boolean | null,
+  hasAirConditioning?: boolean | null,
+  isWaterfront?: boolean | null,
+  isSingleStory?: boolean | null,
+  hasOpenHouse?: boolean | null,
+  includeUnderContract?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  runId?: string | null,
+  totalResultCount?: number | null | null,
+  regionName?: string | null | null,
+  nextPageToken?: string | null | null,
+  properties?: {
+    price?: {
+      usd?: {
+        currency?: string | null | null,
+        amount?: number | null | null
+      } | null,
+      local?: {
+        currency?: string | null | null,
+        amount?: number | null | null
+      } | null
+    } | null | null,
+    position?: number | null | null,
+    listingId?: string | null,
+    address?: string | null | null,
+    street?: string | null | null,
+    city?: string | null | null,
+    state?: string | null | null,
+    postalCode?: string | null | null,
+    unitNumber?: string | null | null,
+    bedroomCount?: number | null | null,
+    bathroomCount?: number | null | null,
+    estimatedPrice?: {
+      usd?: {
+        currency?: string | null | null,
+        amount?: number | null | null
+      } | null,
+      local?: {
+        currency?: string | null | null,
+        amount?: number | null | null
+      } | null
+    } | null | null,
+    estimatedMonthlyRent?: {
+      usd?: {
+        currency?: string | null | null,
+        amount?: number | null | null
+      } | null,
+      local?: {
+        currency?: string | null | null,
+        amount?: number | null | null
+      } | null
+    } | null | null,
+    priceChangeAmount?: {
+      usd?: {
+        currency?: string | null | null,
+        amount?: number | null | null
+      } | null,
+      local?: {
+        currency?: string | null | null,
+        amount?: number | null | null
+      } | null
+    } | null | null,
+    priceReductionNote?: string | null | null,
+    taxAssessedValue?: {
+      usd?: {
+        currency?: string | null | null,
+        amount?: number | null | null
+      } | null,
+      local?: {
+        currency?: string | null | null,
+        amount?: number | null | null
+      } | null
+    } | null | null,
+    floorAreaSqFt?: number | null | null,
+    lotAreaSqFt?: number | null | null,
+    homeType?: string | null | null,
+    listingLifecycleStatus?: string | null | null,
+    listingStatusLabel?: string | null | null,
+    listingType?: string | null | null,
+    dateSold?: string | null | null,
+    datePriceChanged?: string | null | null,
+    newConstructionType?: string | null | null,
+    timeOnMarketDays?: number | null | null,
+    url?: string | null | null,
+    thumbnailUrl?: string | null | null,
+    imageUrls?: string[] | null | null,
+    streetViewUrl?: string | null | null,
+    has3dModel?: boolean | null | null,
+    brokerName?: string | null | null,
+    builderName?: string | null | null,
+    isShowcaseListing?: boolean | null | null,
+    isFeaturedListing?: boolean | null | null,
+    primaryTag?: {
+      type?: string | null | null,
+      text?: string | null | null
+    } | null | null,
+    listingTags?: {
+      type?: string | null | null,
+      text?: string | null | null
+    }[] | null | null,
+    contactPhone?: string | null | null,
+    openHouse?: {
+      description?: string | null | null,
+      startDate?: string | null | null,
+      endDate?: string | null | null
+    } | null | null,
+    buildingName?: string | null | null,
+    rentalUnits?: {
+      price?: {
+        usd?: {
+          currency?: string | null | null,
+          amount?: number | null | null
+        } | null,
+        local?: {
+          currency?: string | null | null,
+          amount?: number | null | null
+        } | null
+      } | null | null,
+      bedroomCount?: number | null | null,
+      isRoomForRent?: boolean | null | null
+    }[] | null | null,
+    availabilityCount?: number | null | null,
+    baseRent?: {
+      min?: {
+        usd?: {
+          currency?: string | null | null,
+          amount?: number | null | null
+        } | null,
+        local?: {
+          currency?: string | null | null,
+          amount?: number | null | null
+        } | null
+      } | null | null,
+      max?: {
+        usd?: {
+          currency?: string | null | null,
+          amount?: number | null | null
+        } | null,
+        local?: {
+          currency?: string | null | null,
+          amount?: number | null | null
+        } | null
+      } | null | null
+    } | null | null,
+    availabilityDate?: string | null | null,
+    isInstantTourEnabled?: boolean | null | null,
+    factsAndFeatures?: Record<string, any> | null | null,
+    countryCode?: string | null | null,
+    latitude?: number | null | null,
+    longitude?: number | null | null
+  }[] | null,
+  warnings?: string[] | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## financialInstrumentLookup
+
+`marketIntelligence.financialInstrumentLookup`
+
+Returns live market data for a stock, index, currency pair, or fund, including the headline quote, price movement, company facts, financial statements, related news, and a price history series. 2 credits per financial instrument lookup.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.marketIntelligence.financialInstrumentLookup({
+	instrument: { type: 'index', index: 'SP_500' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instrument` | `object` | Yes | How to identify the instrument. Use `index` for a named market index, `mutualFund` for a mutual fund, `stockOrEtf` for a stock or ETF, `currencyPair` for a forex or crypto pair, or `customSymbol` for any other format. |
+| `window` | `1D \| 5D \| 1M \| 6M \| YTD \| 1Y \| 5Y \| MAX \| null` | No | Time range for the price history graph. Omit for `1D` (default, recommended). Setting a non-default window may result in less information being available, so we suggest leaving this null unless you have a strong reason not to. |
+
+<AccordionGroup>
+<Accordion title="instrument full type">
+
+```text
+{
+  type: index,
+  index: SP_500 | DOW_JONES | NASDAQ_100 | NASDAQ_COMPOSITE | RUSSELL_1000 | RUSSELL_2000 | RUSSELL_3000 | FTSE_100
+} | {
+  type: mutualFund,
+  ticker: string
+} | {
+  type: stockOrEtf,
+  ticker: string,
+  exchange: string
+} | {
+  type: currencyPair,
+  base: string,
+  quote: string
+} | {
+  type: customSymbol,
+  symbol: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  instrument?: {
+    name?: string | null | null,
+    ticker?: string | null | null,
+    exchange?: string | null | null,
+    currency?: string | null | null
+  } | null | null,
+  quote?: {
+    price?: number | null | null,
+    currency?: string | null | null,
+    priceChange?: {
+      percentage?: number | null | null,
+      amount?: number | null | null,
+      direction?: string | null | null,
+      currency?: string | null | null
+    } | null | null,
+    quotedAt?: string | null | null
+  } | null | null,
+  extendedHoursQuote?: {
+    price?: number | null | null,
+    currency?: string | null | null,
+    priceChange?: {
+      percentage?: number | null | null,
+      amount?: number | null | null,
+      direction?: string | null | null,
+      currency?: string | null | null
+    } | null | null,
+    quotedAt?: string | null | null
+  } | null | null,
+  keyStats?: {
+    currency?: string | null | null,
+    open?: number | null | null,
+    high?: number | null | null,
+    low?: number | null | null,
+    marketCap?: number | null | null,
+    averageVolume?: number | null | null,
+    volume?: number | null | null,
+    dividendYieldPercentage?: number | null | null,
+    peRatio?: number | null | null,
+    fiftyTwoWeekHigh?: number | null | null,
+    fiftyTwoWeekLow?: number | null | null,
+    earningsPerShare?: number | null | null,
+    beta?: number | null | null,
+    sharesOutstanding?: number | null | null
+  } | null | null,
+  companyInfo?: {
+    description?: string | null | null,
+    descriptionUrl?: string | null | null,
+    ceoName?: string | null | null,
+    employeeCount?: number | null | null,
+    foundedDate?: string | null | null,
+    headquarters?: string | null | null,
+    sector?: string | null | null,
+    websiteUrl?: string | null | null
+  } | null | null,
+  financials?: {
+    statement?: string | null,
+    periods?: {
+      periodEndDate?: string | null | null,
+      periodLabel?: string | null | null,
+      periodType?: string | null | null,
+      currency?: string | null | null,
+      lineItems?: {
+        name?: string | null | null,
+        value?: number | null | null,
+        changePercentage?: number | null | null
+      }[] | null | null
+    }[] | null | null
+  }[] | null | null,
+  news?: {
+    title?: string | null | null,
+    url?: string | null | null,
+    source?: string | null | null,
+    publishedAt?: string | null | null,
+    isPublishedAtEstimated?: boolean | null | null,
+    thumbnailUrl?: string | null | null
+  }[] | null | null,
+  priceHistory?: {
+    price?: number | null | null,
+    currency?: string | null | null,
+    at?: string | null | null,
+    volume?: number | null | null
+  }[] | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## flightBookingOptions
+
+`marketIntelligence.flightBookingOptions`
+
+Retrieves booking options (providers, fares, booking links, and available cabin classes) for a single itinerary selected from a flight search. Pass the `bookingToken` returned on an itinerary from `POST /v1/flights/search` along with the same trip configuration. 2 credits per lookup.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.marketIntelligence.flightBookingOptions({
+	bookingToken: 'example',
+	trip: {
+		flightType: 'one_way',
+		departureAirports: 'example',
+		arrivalAirports: 'example',
+		outboundDate: '2027-01-15',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookingToken` | `string` | Yes | Booking token from the `bookingToken` field of an itinerary returned by the flight search endpoint (`POST /v1/flights/search`). |
+| `trip` | `object` | Yes | Trip configuration. The shape is determined by flightType — see each variant for its required fields. |
+| `currencyCode` | `string` | No | ISO 4217 currency code for prices in the response (e.g. 'EUR', 'GBP', 'CAD'). Case-insensitive. Defaults to USD. Match the value used in the original search so prices stay comparable. |
+| `searchMarketCountryCode` | `string` | No | ISO 3166-1 alpha-3 country code that sets the search market. Match the value used in the original search for consistent pricing and availability. Case-insensitive. Defaults to "USA". |
+| `languageCode` | `string` | No | Language for booking option labels (e.g. fare names). Pass a BCP-47 language tag such as 'en', 'en-US', 'pt-BR', 'zh-CN', 'ja', 'ko', 'fr', 'de', 'es'. Defaults to "en". |
+
+<AccordionGroup>
+<Accordion title="trip full type">
+
+```text
+{
+  flightType: one_way,
+  departureAirports: string,
+  arrivalAirports: string,
+  outboundDate: string
+} | {
+  flightType: round_trip,
+  departureAirports: string,
+  arrivalAirports: string,
+  outboundDate: string,
+  returnDate: string
+} | {
+  flightType: multi_city,
+  segments: {
+    departureAirports: string,
+    arrivalAirports: string,
+    outboundDate: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  bookingOptions?: {
+    providerName?: string | null,
+    airlineLogoUrls?: string[] | null,
+    flightNumbers?: string[] | null,
+    price?: number | null | null,
+    fareType?: string | null | null,
+    isSplitBooking?: boolean | null | null,
+    bookingLink?: {
+      url?: string | null,
+      postData?: string | null | null
+    } | null | null,
+    bookingPhone?: string | null | null,
+    estimatedPhoneServiceFee?: number | null | null,
+    fareConditions?: string[] | null,
+    baggageDetails?: string[] | null
+  }[] | null,
+  currencyCode?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## flightDeals
+
+`marketIntelligence.flightDeals`
+
+Returns cheap round-trip flight deals from a given departure location, ranked by how much cheaper they are than usual. Dates and destinations are chosen per deal; use flight search when you already know the route and dates. 2 credits per request.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.marketIntelligence.flightDeals({ departureAirports: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `departureAirports` | `string` | Yes | Where to find deals from. Accepts a single 3-letter IATA airport code (e.g. 'JFK'), an X- metro alias that covers every airport in a metro area (e.g. 'X-NYC' — call GET /v1/enums/flight-regions for the full list), or a Freebase ID — a stable location identifier beginning with '/m/' or '/g/' (e.g. '/m/02_286' for New York City), listed as `freebaseId` in GET /v1/enums/flight-regions. Comma-separated airport lists are not supported; use an X- alias instead. Case-insensitive except Freebase IDs. |
+| `currencyCode` | `string` | No | ISO 4217 currency code for prices in the response (e.g. 'EUR', 'GBP', 'CAD'). Case-insensitive. Defaults to USD. |
+| `languageCode` | `string` | No | Language for destination names and descriptions. Pass a BCP-47 language tag such as 'en', 'en-US', 'pt-BR', 'zh-CN', 'ja', 'ko', 'fr', 'de', 'es'. Does not change which deals are returned. Defaults to en. |
+| `discovery` | `object \| null` | No | How to narrow the deals. Omit to return the cheapest round-trip deals from the departure location. Use the `freeText` mode to describe the kind of destinations you want in plain language (e.g. 'beaches and islands'); use the `filters` mode for precise constraints on price, stops, cabin class, or airline. Provide exactly one mode — they cannot be combined. |
+
+<AccordionGroup>
+<Accordion title="discovery full type">
+
+```text
+{
+  mode: freeText,
+  freeText: string
+} | {
+  mode: filters,
+  maxPrice?: number | null,
+  maxStops?: number | null,
+  travelClass?: economy | premiumEconomy | business | first | null,
+  airlines?: {
+    include?: string[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  deals?: {
+    destination?: {
+      name?: string | null,
+      freebaseId?: string | null,
+      countryCode?: string | null | null,
+      iataCode?: string | null | null,
+      tagline?: string | null | null,
+      description?: string | null | null,
+      thumbnailUrl?: string | null | null
+    } | null,
+    departureIataCode?: string | null | null,
+    outboundDate?: string | null | null,
+    returnDate?: string | null | null,
+    tripLengthDays?: number | null | null,
+    price?: number | null,
+    typicalPrice?: number | null | null,
+    savingsAmount?: number | null | null,
+    savingsPercentage?: number | null | null,
+    stopCount?: number | null | null,
+    durationMinutes?: number | null | null,
+    airlineName?: string | null | null,
+    airlineCode?: string | null | null,
+    bookingUrl?: string | null | null
+  }[] | null,
+  currencyCode?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## flightSearch
+
+`marketIntelligence.flightSearch`
+
+Searches flight itineraries between cities of interest and returns trips, fares, timing, etc. 2 credits per search.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.marketIntelligence.flightSearch({
+	trip: {
+		flightType: 'one_way',
+		departureAirports: 'example',
+		arrivalAirports: 'example',
+		outboundDate: '2027-01-15',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `travelClass` | `economy \| premiumEconomy \| business \| first \| null` | No | Preferred cabin class. Omit to consider flights across all cabin classes. |
+| `adults` | `number` | No | Number of adult passengers (ages 12+). Defaults to 1. |
+| `children` | `number` | No | Number of child passengers (ages 2-11). Defaults to 0. |
+| `infantsInSeat` | `number` | No | Number of infants (under 2) with their own seat. Defaults to 0. |
+| `infantsOnLap` | `number` | No | Number of infants (under 2) on an adult's lap. Defaults to 0. |
+| `maxStops` | `number \| null` | No | Maximum number of stops allowed. 0 = nonstop only, 1 = one stop or fewer, 2 = two stops or fewer. Omit to allow any number of stops. |
+| `sortBy` | `top \| price \| departureTime \| arrivalTime \| duration \| emissions \| null` | No | Sort criterion for results. 'top' ranks by overall value. 'price' sorts cheapest first. 'departureTime' and 'arrivalTime' sort earliest first. 'duration' sorts shortest first. 'emissions' sorts lowest carbon first. Direction is always ascending and cannot be changed. Omit to sort by 'top'. |
+| `airlines` | `object \| null` | No | Filter by airline. By default all airlines are considered. If you pass 'include', only flights from those airlines are returned. If you pass 'exclude', flights from those airlines are removed. |
+| `minCarryOnBags` | `number \| null` | No | Minimum carry-on bags the itinerary must include. Omit for no requirement. |
+| `minCheckedBags` | `number \| null` | No | Minimum checked bags the itinerary must include. Omit for no requirement. Honored on a best-effort basis: not every itinerary exposes checked-bag inclusion. |
+| `maxPrice` | `number \| null` | No | Maximum total itinerary price in whole currency units. You may want to set `currencyCode` as well so the price cap is in the currency you expect (default currency is USD). Omit for no price cap. |
+| `outboundTimeWindow` | `object \| null` | No | Time-of-day window for outbound flights. For multi-city trips this constrains the first segment. Both startHour and endHour must be provided together per sub-window. |
+| `returnTimeWindow` | `object \| null` | No | Time-of-day window for return flights (round-trip only). Both startHour and endHour must be provided together per sub-window. |
+| `layoverDuration` | `object \| null` | No | Constrain layover duration. Omit to allow any layover length. |
+| `maxFlightDurationMinutes` | `number \| null` | No | Maximum total flight duration in minutes. Omit for no limit. |
+| `connectingAirports` | `object \| null` | No | Filter by connecting airports. By default all connecting airports are allowed. We recommend not passing this unless you have a good reason — it significantly reduces the number of results returned. |
+| `onlyShowLowEmissionFlights` | `boolean` | No | When true, only return flights with lower-than-typical carbon emissions. When false (default), return all flights. |
+| `showHidden` | `boolean` | No | When true, include itineraries that would normally be hidden (e.g. very late or undesirable schedules). Defaults to true. |
+| `hideSeparateTickets` | `boolean` | No | When true, drop itineraries that combine separately-issued tickets (which carry higher disruption risk). Defaults to false. |
+| `currencyCode` | `string` | No | ISO 4217 currency code for prices in the response (e.g. 'EUR', 'GBP', 'CAD'). Case-insensitive. Defaults to USD. |
+| `searchMarketCountryCode` | `string` | No | ISO 3166-1 alpha-3 country code that sets the search market (e.g. 'GBR', 'BRA'). This affects regional pricing and flight availability — the same route may show different prices and options depending on the market. Case-insensitive. Defaults to "USA". |
+| `languageCode` | `string` | No | Language for search results (airport names, airline names, labels). Pass a BCP-47 language tag such as 'en', 'en-US', 'pt-BR', 'zh-CN', 'ja', 'ko', 'fr', 'de', 'es'. Defaults to "en". |
+| `nextPageToken` | `string \| null` | No | Token to retrieve the next page. Pass as nextPageToken in the next request. Null if no more pages. |
+| `trip` | `object` | Yes | Trip configuration. The shape is determined by flightType — see each variant for its required fields. |
+
+<AccordionGroup>
+<Accordion title="airlines full type">
+
+```text
+{
+  include?: string[] | null,
+  exclude?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="outboundTimeWindow full type">
+
+```text
+{
+  departure?: {
+    startHour: number,
+    endHour: number
+  } | null,
+  arrival?: {
+    startHour: number,
+    endHour: number
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="returnTimeWindow full type">
+
+```text
+{
+  departure?: {
+    startHour: number,
+    endHour: number
+  } | null,
+  arrival?: {
+    startHour: number,
+    endHour: number
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="layoverDuration full type">
+
+```text
+{
+  minMinutes?: number | null,
+  maxMinutes?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="connectingAirports full type">
+
+```text
+{
+  include?: string[] | null,
+  exclude?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="trip full type">
+
+```text
+{
+  flightType: one_way,
+  departureAirports: string,
+  arrivalAirports: string,
+  outboundDate: string
+} | {
+  flightType: round_trip,
+  departureAirports: string,
+  arrivalAirports: string,
+  outboundDate: string,
+  returnDate: string
+} | {
+  flightType: multi_city,
+  segments: {
+    departureAirports: string,
+    arrivalAirports: string,
+    outboundDate: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  bestFlights?: {
+    segments?: {
+      departureAirport?: {
+        iataCode?: string | null | null,
+        name?: string | null | null,
+        localDateTime?: string | null | null
+      } | null,
+      arrivalAirport?: {
+        iataCode?: string | null | null,
+        name?: string | null | null,
+        localDateTime?: string | null | null
+      } | null,
+      durationMinutes?: number | null | null,
+      airlineName?: string | null | null,
+      airlineLogoUrl?: string | null | null,
+      travelClass?: string | null | null,
+      flightNumber?: string | null | null,
+      aircraftModel?: string | null | null,
+      legroom?: string | null | null,
+      isOvernight?: boolean | null | null,
+      isOftenDelayed?: boolean | null | null,
+      carbonEmissionKg?: number | null | null
+    }[] | null,
+    layovers?: {
+      iataCode?: string | null | null,
+      airportName?: string | null | null,
+      durationMinutes?: number | null | null,
+      isOvernight?: boolean | null | null
+    }[] | null,
+    totalDurationMinutes?: number | null | null,
+    price?: number | null | null,
+    bookingToken?: string | null | null,
+    flightType?: string | null | null,
+    mainAirlineLogoUrl?: string | null | null,
+    carbonEmissions?: {
+      thisFlightKg?: number | null | null,
+      typicalForRouteKg?: number | null | null,
+      differencePercent?: number | null | null
+    } | null | null,
+    alsoSoldBy?: string[] | null | null,
+    operatingCarrier?: string | null | null
+  }[] | null,
+  otherFlights?: {
+    segments?: {
+      departureAirport?: {
+        iataCode?: string | null | null,
+        name?: string | null | null,
+        localDateTime?: string | null | null
+      } | null,
+      arrivalAirport?: {
+        iataCode?: string | null | null,
+        name?: string | null | null,
+        localDateTime?: string | null | null
+      } | null,
+      durationMinutes?: number | null | null,
+      airlineName?: string | null | null,
+      airlineLogoUrl?: string | null | null,
+      travelClass?: string | null | null,
+      flightNumber?: string | null | null,
+      aircraftModel?: string | null | null,
+      legroom?: string | null | null,
+      isOvernight?: boolean | null | null,
+      isOftenDelayed?: boolean | null | null,
+      carbonEmissionKg?: number | null | null
+    }[] | null,
+    layovers?: {
+      iataCode?: string | null | null,
+      airportName?: string | null | null,
+      durationMinutes?: number | null | null,
+      isOvernight?: boolean | null | null
+    }[] | null,
+    totalDurationMinutes?: number | null | null,
+    price?: number | null | null,
+    bookingToken?: string | null | null,
+    flightType?: string | null | null,
+    mainAirlineLogoUrl?: string | null | null,
+    carbonEmissions?: {
+      thisFlightKg?: number | null | null,
+      typicalForRouteKg?: number | null | null,
+      differencePercent?: number | null | null
+    } | null | null,
+    alsoSoldBy?: string[] | null | null,
+    operatingCarrier?: string | null | null
+  }[] | null,
+  nextPageToken?: string | null | null,
+  currencyCode?: string | null | null,
+  priceInsights?: {
+    lowestPrice?: number | null | null,
+    priceLevel?: string | null | null,
+    typicalPriceRange?: {
+      lowerBound?: number | null | null,
+      upperBound?: number | null | null
+    } | null | null,
+    history?: {
+      snapshotDate?: string | null | null,
+      price?: number | null
+    }[] | null
+  } | null | null,
+  airports?: {
+    departure?: {
+      iataCode?: string | null | null,
+      name?: string | null | null,
+      city?: string | null | null,
+      countryCode?: string | null | null
+    }[] | null,
+    arrival?: {
+      iataCode?: string | null | null,
+      name?: string | null | null,
+      city?: string | null | null,
+      countryCode?: string | null | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## hotelProperty
+
+`marketIntelligence.hotelProperty`
+
+Retrieves full details for a single hotel or vacation rental, including amenities, images, and booking offers. 2 credits per property lookup.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.marketIntelligence.hotelProperty({ propertyToken: 'example', checkInDate: '2027-01-15', checkOutDate: '2027-01-16' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyToken` | `string` | Yes | Opaque identifier for a specific hotel or vacation rental. Obtain it from the `propertyToken` of a result returned by the hotel search endpoint (`POST /v1/hotels/search`). |
+| `checkInDate` | `string` | Yes | Check-in date for the stay. |
+| `checkOutDate` | `string` | Yes | Check-out date for the stay. |
+| `adults` | `number` | No | Number of adult guests (at least 1). Total guests (`adults` + `children`) must not exceed 6 for hotels or 10 for vacation rentals. Defaults to 2. |
+| `children` | `number` | No | Number of child guests. Total guests (`adults` + `children`) must not exceed 6 for hotels or 10 for vacation rentals. Defaults to 0. |
+| `childrenAges` | `number[]` | No | Ages of each child guest. Must contain exactly `children` entries when `children` is greater than zero. |
+| `currencyCode` | `string` | No | ISO 4217 currency code for prices in the response (e.g. 'EUR', 'GBP', 'CAD'). Case-insensitive. Defaults to USD. |
+| `searchMarketCountryCode` | `string` | No | ISO 3166-1 alpha-3 country code that sets the search market (e.g. 'GBR', 'BRA'). This affects regional pricing and availability. Case-insensitive. Defaults to "USA". |
+| `languageCode` | `string` | No | Language for results such as property names and amenity labels. Pass a BCP-47 language tag such as 'en', 'en-US', 'pt-BR', 'zh-CN', 'ja', 'ko', 'fr', 'de', or 'es'. Defaults to en. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  property?: {
+    type?: string | null | null,
+    propertyToken?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    url?: string | null | null,
+    coordinates?: {
+      latitude?: number | null,
+      longitude?: number | null
+    } | null | null,
+    city?: string | null | null,
+    countryCode?: string | null | null,
+    checkInTime?: string | null | null,
+    checkOutTime?: string | null | null,
+    ratePerNight?: {
+      currencyCode?: string | null,
+      allInCost?: number | null | null,
+      baseCost?: number | null | null
+    } | null | null,
+    totalRate?: {
+      currencyCode?: string | null,
+      allInCost?: number | null | null,
+      baseCost?: number | null | null
+    } | null | null,
+    rating?: number | null | null,
+    reviewCount?: number | null | null,
+    reviewsBreakdown?: {
+      name?: string | null | null,
+      description?: string | null | null,
+      totalCount?: number | null | null,
+      positiveCount?: number | null | null,
+      neutralCount?: number | null | null,
+      negativeCount?: number | null | null
+    }[] | null,
+    hotelStarClass?: number | null | null,
+    amenities?: string[] | null,
+    excludedAmenities?: string[] | null,
+    images?: {
+      thumbnailUrl?: string | null | null,
+      originalUrl?: string | null | null
+    }[] | null,
+    nearbyPlaces?: {
+      name?: string | null | null,
+      transportations?: {
+        type?: string | null | null,
+        durationMinutes?: number | null | null
+      }[] | null
+    }[] | null,
+    locationRating?: number | null | null,
+    deal?: string | null | null,
+    dealDescription?: string | null | null,
+    essentialInfo?: string[] | null,
+    address?: string | null | null,
+    phone?: string | null | null,
+    directionsUrl?: string | null | null,
+    amenitiesDetailed?: string[] | null,
+    offers?: {
+      sourceName?: string | null | null,
+      logoUrl?: string | null | null,
+      url?: string | null | null,
+      isOfficial?: boolean | null | null,
+      ratePerNight?: {
+        currencyCode?: string | null,
+        allInCost?: number | null | null,
+        baseCost?: number | null | null
+      } | null | null,
+      totalRate?: {
+        currencyCode?: string | null,
+        allInCost?: number | null | null,
+        baseCost?: number | null | null
+      } | null | null
+    }[] | null,
+    typicalPriceRange?: {
+      currencyCode?: string | null,
+      lowerBound?: number | null | null,
+      upperBound?: number | null | null
+    } | null | null,
+    ratingsBreakdown?: {
+      oneStarCount?: number | null | null,
+      twoStarCount?: number | null | null,
+      threeStarCount?: number | null | null,
+      fourStarCount?: number | null | null,
+      fiveStarCount?: number | null | null
+    } | null | null
+  } | null,
+  currencyCode?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## hotelSearch
+
+`marketIntelligence.hotelSearch`
+
+Searches hotels and vacation rentals for a destination and returns matching properties with rates, ratings, and amenities. 2 credits per search.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.marketIntelligence.hotelSearch({ query: 'example', checkInDate: '2027-01-15', checkOutDate: '2027-01-16' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Destination or hotel search query (e.g. 'Hotels in Manhattan New York'). |
+| `checkInDate` | `string` | Yes | Check-in date for the stay. |
+| `checkOutDate` | `string` | Yes | Check-out date for the stay. |
+| `adults` | `number` | No | Number of adult guests (at least 1). Total guests (`adults` + `children`) must not exceed 6 for hotels or 10 for vacation rentals. Defaults to 2. |
+| `children` | `number` | No | Number of child guests. Total guests (`adults` + `children`) must not exceed 6 for hotels or 10 for vacation rentals. Defaults to 0. |
+| `childrenAges` | `number[]` | No | Ages of each child guest. Must contain exactly `children` entries when `children` is greater than zero. |
+| `sortBy` | `relevance \| lowestPrice \| highestRating \| mostReviewed \| null` | No | Sort criterion for results. 'relevance' ranks by overall match. 'lowestPrice' sorts cheapest first. 'highestRating' sorts by guest rating. 'mostReviewed' sorts by review count. Omit to sort by relevance. |
+| `minRating` | `3.5 \| 4.0 \| 4.5 \| null` | No | Minimum guest rating filter. Omit to include all ratings. |
+| `priceRange` | `object \| null` | No | Filter by nightly price range in whole currency units. |
+| `category` | `object` | No | Property category and its category-specific filters. 'hotel' accepts hotel filters (star class, property types, amenities, brands, and the free-cancellation/special-offers/eco-certified toggles); 'vacationRental' accepts bedroom/bathroom minimums. Defaults to a plain hotel search when omitted. |
+| `nextPageToken` | `string \| null` | No | Opaque pagination token from a prior search response's `nextPageToken`. Omit (or pass null) to fetch the first page. |
+| `currencyCode` | `string` | No | ISO 4217 currency code for prices in the response (e.g. 'EUR', 'GBP', 'CAD'). Case-insensitive. Defaults to USD. |
+| `searchMarketCountryCode` | `string` | No | ISO 3166-1 alpha-3 country code that sets the search market (e.g. 'GBR', 'BRA'). This affects regional pricing and availability. Case-insensitive. Defaults to "USA". |
+| `languageCode` | `string` | No | Language for results such as property names and amenity labels. Pass a BCP-47 language tag such as 'en', 'en-US', 'pt-BR', 'zh-CN', 'ja', 'ko', 'fr', 'de', or 'es'. Defaults to en. |
+
+<AccordionGroup>
+<Accordion title="priceRange full type">
+
+```text
+{
+  minPerNight?: number | null,
+  maxPerNight?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="category full type">
+
+```text
+{
+  propertyCategory: hotel,
+  hotelStarClasses?: number[] | null,
+  propertyTypes?: number[] | null,
+  amenities?: number[] | null,
+  brands?: number[] | null,
+  freeCancellation: boolean,
+  specialOffers: boolean,
+  ecoCertified: boolean
+} | {
+  propertyCategory: vacationRental,
+  minBedrooms?: number | null,
+  minBathrooms?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  properties?: {
+    type?: string | null | null,
+    propertyToken?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    url?: string | null | null,
+    coordinates?: {
+      latitude?: number | null,
+      longitude?: number | null
+    } | null | null,
+    city?: string | null | null,
+    countryCode?: string | null | null,
+    checkInTime?: string | null | null,
+    checkOutTime?: string | null | null,
+    ratePerNight?: {
+      currencyCode?: string | null,
+      allInCost?: number | null | null,
+      baseCost?: number | null | null
+    } | null | null,
+    totalRate?: {
+      currencyCode?: string | null,
+      allInCost?: number | null | null,
+      baseCost?: number | null | null
+    } | null | null,
+    rating?: number | null | null,
+    reviewCount?: number | null | null,
+    reviewsBreakdown?: {
+      name?: string | null | null,
+      description?: string | null | null,
+      totalCount?: number | null | null,
+      positiveCount?: number | null | null,
+      neutralCount?: number | null | null,
+      negativeCount?: number | null | null
+    }[] | null,
+    hotelStarClass?: number | null | null,
+    amenities?: string[] | null,
+    excludedAmenities?: string[] | null,
+    images?: {
+      thumbnailUrl?: string | null | null,
+      originalUrl?: string | null | null
+    }[] | null,
+    nearbyPlaces?: {
+      name?: string | null | null,
+      transportations?: {
+        type?: string | null | null,
+        durationMinutes?: number | null | null
+      }[] | null
+    }[] | null,
+    locationRating?: number | null | null,
+    deal?: string | null | null,
+    dealDescription?: string | null | null,
+    essentialInfo?: string[] | null
+  }[] | null,
+  brands?: {
+    id?: number | null,
+    name?: string | null,
+    children?: {
+      id?: number | null,
+      name?: string | null
+    }[] | null
+  }[] | null,
+  nextPageToken?: string | null | null,
+  currencyCode?: string | null | null,
+  searchInformation?: {
+    totalResultCount?: number | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,1197 @@
+---
+title: "Fiber AI API: X"
+sidebarTitle: "X"
+description: "Fiber AI API reference for X: 10 `fiberai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fiber AI API reference](/plugins/fiberai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## twitterProfile
+
+`x.twitterProfile`
+
+Fetches the public profile for a Twitter/X user by handle. Returns follower/following counts, bio, verification status, and account metadata. 2 credits per request.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.x.twitterProfile({ handle: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handle` | `string` | Yes | Twitter/X handle to look up. Accepts with or without a leading '@' (e.g. 'elonmusk' or '@elonmusk'). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  id?: string | null | null,
+  handle?: string | null | null,
+  displayName?: string | null | null,
+  bio?: string | null | null,
+  location?: string | null | null,
+  profileImageUrl?: string | null | null,
+  bannerImageUrl?: string | null | null,
+  followerCount?: number | null | null,
+  followingCount?: number | null | null,
+  tweetCount?: number | null | null,
+  isVerified?: boolean | null | null,
+  isBlueVerified?: boolean | null | null,
+  createdAt?: string | null | null,
+  externalUrl?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## twitterSearch
+
+`x.twitterSearch`
+
+Searches for tweets matching a query. Returns a paginated list of matching tweets. Use the `cursor` field from the response to retrieve subsequent pages.
+
+**Query behavior:**
+- The query is run as written and supports X search operators, e.g. `lang:en`, `from:handle`, `since:2026-01-01`, `-filter:retweets`.
+- A broad OR term matches any tweet that contains it, so prefer specific phrases.
+- Very long exact phrases rarely match.
+
+A page with no matching tweets is still charged. To narrow results, check each tweet's `lang`, `isRetweet`, `isReply`, `createdAt`, and engagement counts. 2 credits per page of results.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.x.twitterSearch({ query: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Tweet search query string (e.g. 'TypeScript from:elonmusk'). Supports standard Twitter/X search operators. |
+| `cursor` | `string \| null` | No | Pagination cursor from a previous response to retrieve the next page of results. Omit for the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  tweets?: {
+    id?: string | null | null,
+    text?: string | null | null,
+    authorId?: string | null | null,
+    handle?: string | null | null,
+    displayName?: string | null | null,
+    createdAt?: string | null | null,
+    likeCount?: number | null | null,
+    replyCount?: number | null | null,
+    retweetCount?: number | null | null,
+    quoteCount?: number | null | null,
+    viewCount?: number | null | null,
+    bookmarkCount?: number | null | null,
+    isRetweet?: boolean | null | null,
+    isReply?: boolean | null | null,
+    lang?: string | null | null
+  }[] | null,
+  nextCursor?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## twitterTweetDetails
+
+`x.twitterTweetDetails`
+
+Fetches details for a single tweet by its numeric ID. Returns full text, engagement metrics (likes, retweets, replies, views), and metadata. 2 credits per request.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.x.twitterTweetDetails({ tweetId: '1234567890123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tweetId` | `string` | Yes | Numeric tweet ID to fetch (e.g. '1234567890123456789'). Must contain only digits. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  id?: string | null | null,
+  text?: string | null | null,
+  authorId?: string | null | null,
+  handle?: string | null | null,
+  displayName?: string | null | null,
+  createdAt?: string | null | null,
+  likeCount?: number | null | null,
+  replyCount?: number | null | null,
+  retweetCount?: number | null | null,
+  quoteCount?: number | null | null,
+  viewCount?: number | null | null,
+  bookmarkCount?: number | null | null,
+  isRetweet?: boolean | null | null,
+  isReply?: boolean | null | null,
+  lang?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## twitterTweetQuotes
+
+`x.twitterTweetQuotes`
+
+Fetches a page of quote tweets for a tweet. Use the `cursor` field from the response to retrieve subsequent pages. 2 credits per page of results.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.x.twitterTweetQuotes({ tweetId: '1234567890123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tweetId` | `string` | Yes | Numeric tweet ID to fetch quote tweets for (e.g. '1234567890123456789'). Must contain only digits. |
+| `cursor` | `string \| null` | No | Pagination cursor from a previous response to retrieve the next page of quote tweets. Omit for the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  tweets?: {
+    id?: string | null | null,
+    text?: string | null | null,
+    authorId?: string | null | null,
+    handle?: string | null | null,
+    displayName?: string | null | null,
+    createdAt?: string | null | null,
+    likeCount?: number | null | null,
+    replyCount?: number | null | null,
+    retweetCount?: number | null | null,
+    quoteCount?: number | null | null,
+    viewCount?: number | null | null,
+    bookmarkCount?: number | null | null,
+    isRetweet?: boolean | null | null,
+    isReply?: boolean | null | null,
+    lang?: string | null | null
+  }[] | null,
+  nextCursor?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## twitterTweetReplies
+
+`x.twitterTweetReplies`
+
+Fetches a page of replies to a tweet. Use the `cursor` field from the response to retrieve subsequent pages. 2 credits per page of results.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.x.twitterTweetReplies({ tweetId: '1234567890123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tweetId` | `string` | Yes | Numeric tweet ID to fetch replies for (e.g. '1234567890123456789'). Must contain only digits. |
+| `cursor` | `string \| null` | No | Pagination cursor from a previous response to retrieve the next page of replies. Omit for the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  tweets?: {
+    id?: string | null | null,
+    text?: string | null | null,
+    authorId?: string | null | null,
+    handle?: string | null | null,
+    displayName?: string | null | null,
+    createdAt?: string | null | null,
+    likeCount?: number | null | null,
+    replyCount?: number | null | null,
+    retweetCount?: number | null | null,
+    quoteCount?: number | null | null,
+    viewCount?: number | null | null,
+    bookmarkCount?: number | null | null,
+    isRetweet?: boolean | null | null,
+    isReply?: boolean | null | null,
+    lang?: string | null | null
+  }[] | null,
+  nextCursor?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## twitterTweetRetweeters
+
+`x.twitterTweetRetweeters`
+
+Fetches a page of users who retweeted a tweet. Use the `cursor` field from the response to retrieve subsequent pages. 2 credits per page of results.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.x.twitterTweetRetweeters({ tweetId: '1234567890123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tweetId` | `string` | Yes | Numeric tweet ID to fetch retweeters for (e.g. '1234567890123456789'). Must contain only digits. |
+| `cursor` | `string \| null` | No | Pagination cursor from a previous response to retrieve the next page of retweeters. Omit for the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  users?: {
+    id?: string | null | null,
+    handle?: string | null | null,
+    displayName?: string | null | null,
+    bio?: string | null | null,
+    followerCount?: number | null | null,
+    isVerified?: boolean | null | null,
+    isBlueVerified?: boolean | null | null,
+    profileImageUrl?: string | null | null
+  }[] | null,
+  nextCursor?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## twitterUserFollowers
+
+`x.twitterUserFollowers`
+
+Fetches a page of followers for a Twitter/X user. Use the `cursor` field from the response to retrieve subsequent pages. 2 credits per page of results.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.x.twitterUserFollowers({ handle: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handle` | `string` | Yes | Twitter/X handle to fetch followers for. Accepts a bare handle with or without a leading '@' (e.g. 'elonmusk' or '@elonmusk') or a full profile URL (e.g. 'https://x.com/elonmusk' or 'https://twitter.com/elonmusk'). |
+| `cursor` | `string \| null` | No | Pagination cursor from a previous response to retrieve the next page of followers. Omit for the first page. Use each cursor promptly to fetch the next page — cursors may become invalid if reused after a long delay. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  users?: {
+    id?: string | null | null,
+    handle?: string | null | null,
+    displayName?: string | null | null,
+    bio?: string | null | null,
+    followerCount?: number | null | null,
+    isVerified?: boolean | null | null,
+    isBlueVerified?: boolean | null | null,
+    profileImageUrl?: string | null | null
+  }[] | null,
+  nextCursor?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## twitterUserFollowing
+
+`x.twitterUserFollowing`
+
+Fetches a page of accounts a Twitter/X user follows. Use the `cursor` field from the response to retrieve subsequent pages. 2 credits per page of results.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.x.twitterUserFollowing({ handle: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handle` | `string` | Yes | Twitter/X handle to fetch following accounts for. Accepts with or without a leading '@'. |
+| `cursor` | `string \| null` | No | Pagination cursor from a previous response to retrieve the next page. Omit for the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  users?: {
+    id?: string | null | null,
+    handle?: string | null | null,
+    displayName?: string | null | null,
+    bio?: string | null | null,
+    followerCount?: number | null | null,
+    isVerified?: boolean | null | null,
+    isBlueVerified?: boolean | null | null,
+    profileImageUrl?: string | null | null
+  }[] | null,
+  nextCursor?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## twitterUserMentions
+
+`x.twitterUserMentions`
+
+Fetches a page of tweets that mention a Twitter/X user. Use the `cursor` field from the response to retrieve subsequent pages. 2 credits per page of results.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.x.twitterUserMentions({ handle: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handle` | `string` | Yes | Twitter/X handle to fetch mentions for. Accepts with or without a leading '@'. |
+| `cursor` | `string \| null` | No | Pagination cursor from a previous response to retrieve the next page of mentions. Omit for the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  tweets?: {
+    id?: string | null | null,
+    text?: string | null | null,
+    authorId?: string | null | null,
+    handle?: string | null | null,
+    displayName?: string | null | null,
+    createdAt?: string | null | null,
+    likeCount?: number | null | null,
+    replyCount?: number | null | null,
+    retweetCount?: number | null | null,
+    quoteCount?: number | null | null,
+    viewCount?: number | null | null,
+    bookmarkCount?: number | null | null,
+    isRetweet?: boolean | null | null,
+    isReply?: boolean | null | null,
+    lang?: string | null | null
+  }[] | null,
+  nextCursor?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## twitterUserTweets
+
+`x.twitterUserTweets`
+
+Fetches the latest tweets for a Twitter/X user. Returns a paginated list of tweets with engagement metrics. Use the `cursor` field from the response to retrieve subsequent pages. 2 credits per page of results.
+
+**Risk:** `read`
+
+```ts
+await corsair.fiberai.api.x.twitterUserTweets({ handle: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `handle` | `string` | Yes | Twitter/X handle to fetch tweets for. Accepts with or without a leading '@' (e.g. 'elonmusk' or '@elonmusk'). |
+| `cursor` | `string \| null` | No | Pagination cursor from a previous response to retrieve the next page of tweets. Omit for the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `output` | `object \| null` | No | — |
+| `chargeInfo` | `object \| null` | No | — |
+| `warnings` | `object[] \| null` | No | Warnings about extraneous fields in request |
+| `advice` | `string[] \| null \| null` | No | Tips, recommendations, and suggestions for using this API effectively. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  tweets?: {
+    id?: string | null | null,
+    text?: string | null | null,
+    authorId?: string | null | null,
+    handle?: string | null | null,
+    displayName?: string | null | null,
+    createdAt?: string | null | null,
+    likeCount?: number | null | null,
+    replyCount?: number | null | null,
+    retweetCount?: number | null | null,
+    quoteCount?: number | null | null,
+    viewCount?: number | null | null,
+    bookmarkCount?: number | null | null,
+    isRetweet?: boolean | null | null,
+    isReply?: boolean | null | null,
+    lang?: string | null | null
+  }[] | null,
+  nextCursor?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeInfo full type">
+
+```text
+{
+  method?: string | null,
+  creditsCharged?: number | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsCharged?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | {
+  method?: string | null,
+  creditsRefunded?: number | null,
+  message?: string | null,
+  lowCreditAlert?: {
+    getMoreCreditsUrl?: string | null,
+    message?: string | null,
+    availableCredits?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  field?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -130,7 +130,7 @@ await corsair.fiberai.api.audiences.createAudience({ name: 'London SaaS prospect
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `name` | `string` | Yes | The name of the audience (e.g. 'Fintech VPs in NYC'). |
-| `creationMethod` | `NORMAL \| START_FROM_PROSPECTS \| null` | No | How the audience will be created. NORMAL: search companies then prospects. START_FROM_PROSPECTS: search prospects only. |
+| `creationMethod` | `NORMAL \| START_FROM_PROSPECTS \| null` | No | How the audience will be created. NORMAL: search companies then prospects. START_FROM_PROSPECTS: search prospects only. Defaults to "NORMAL". |
 
 
 
@@ -347,19 +347,19 @@ await corsair.fiberai.api.audiences.estimateEnrichmentCost({
 | `audienceId` | `string` | Yes | The unique ID of the audience. |
 | `maxProspectsToEnrich` | `number` | Yes | Maximum number of prospects to include when estimating enrichment cost (must be a positive integer; very large values may be rejected by internal safety limits). |
 | `enrichmentType` | `object` | Yes | Enrichment types to estimate costs for |
-| `runCompanyLiveEnrichment` | `boolean` | No | Whether to include company live enrichment in estimate |
-| `runProfileLiveEnrichment` | `boolean` | No | Whether to include profile live enrichment in estimate |
-| `runProfileSalesNav` | `boolean` | No | Whether to include Sales Navigator enrichment in estimate |
-| `runContactEnrichment` | `boolean` | No | Whether to include contact enrichment in estimate |
+| `runCompanyLiveEnrichment` | `boolean` | No | Whether to include company live enrichment in estimate. Defaults to true. |
+| `runProfileLiveEnrichment` | `boolean` | No | Whether to include profile live enrichment in estimate. Defaults to true. |
+| `runProfileSalesNav` | `boolean` | No | Whether to include Sales Navigator enrichment in estimate. Defaults to true. |
+| `runContactEnrichment` | `boolean` | No | Whether to include contact enrichment in estimate. Defaults to true. |
 
 <AccordionGroup>
 <Accordion title="enrichmentType full type">
 
 ```text
 {
-  getWorkEmails?: boolean,
-  getPersonalEmails?: boolean,
-  getPhoneNumbers?: boolean
+  getWorkEmails: boolean,
+  getPersonalEmails: boolean,
+  getPhoneNumbers: boolean
 }
 ```
 </Accordion>
@@ -611,7 +611,7 @@ await corsair.fiberai.api.audiences.exportProspects({ audienceId: 'aud_1a2b3c4d'
 | `format` | `PROSPECT_GENERIC_CSV \| PROSPECT_LI_ADS_CSV \| PROSPECT_GOOGLE_ADS_CSV \| PROSPECT_META_ADS_CSV \| COMPANY_GENERIC_CSV \| COMPANY_LI_ADS_CSV \| LI_PROFILE_URL_FIXUP \| LI_COMPANY_URL_FIXUP \| GOOGLE_MAPS_CSV \| DOMAIN_AGENT_CSV \| MOSAIC_CSV` | Yes | The format of the exported file. |
 | `maxRowsToExport` | `number \| null` | No | Maximum number of rows to export. Defaults to your remaining export quota for the usage period; an export never exceeds 1,000,000 rows. Large exports are split across several files. |
 | `excludeFields` | `(fiber_id \| first_name \| last_name \| full_name \| profile_url \| company \| company_domain \| company_description \| company_linkedin_url \| work_location \| employment_type \| job_title \| headline \| summary \| job_summary \| job_start_date \| months_in_current_job \| months_in_current_company \| city \| state \| country \| country_code \| timezone \| latitude \| longitude \| work_email_1 \| work_email_2 \| personal_email_1 \| personal_email_2 \| other_emails \| emails_verified \| phone_number_1 \| phone_number_2 \| other_phone_numbers \| profile_pic_url \| num_followers \| num_connections \| age \| education \| years_of_experience \| num_jobs \| past_jobs \| languages \| tags \| skills \| tenures \| industry \| past_jobs_raw \| job_academic_qualifications \| job_seniority \| job_function \| certifications \| certifications_raw \| patents \| patents_raw \| articles \| articles_raw \| num_recommendations_received \| volunteering \| volunteering_raw \| projects \| projects_raw \| tenures_raw \| courses \| courses_raw \| is_in_stealth \| publications \| publications_raw \| company_hq_city \| company_hq_state \| company_hq_country \| company_hq_country_code \| company_hq_latitude \| company_hq_longitude \| company_stock_ticker \| company_employee_trends \| company_founding_date \| company_employee_count_lower \| company_employee_count_upper \| company_industries \| company_num_followers \| company_naics_codes \| company_funding_rounds \| company_funding_stage \| company_total_funding_usd \| company_last_funded_at \| company_last_funding_usd \| company_revenue_usd \| company_investors \| company_tags \| company_market_cap_usd \| company_office_countries \| company_num_offices \| company_accelerators \| company_job_posting_stats \| custom)[]` | No | The fields to exclude from the export. |
-| `onlyWithContacts` | `boolean` | No | If true, only export prospects with verified emails or phones |
+| `onlyWithContacts` | `boolean` | No | If true, only export prospects with verified emails or phones. Defaults to false. |
 | `userEmail` | `string` | Yes | Email address where Fiber delivers the CSV export links. |
 
 
@@ -717,7 +717,7 @@ await corsair.fiberai.api.audiences.getAudienceCompanies({ audienceId: 'aud_1a2b
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `pageSize` | `number` | No | The number of companies to return per page (max 500). |
+| `pageSize` | `number` | No | The number of companies to return per page (max 500). Defaults to 100. |
 | `cursor` | `string \| null` | No | The pagination cursor from the previous page. |
 | `audienceId` | `string` | Yes | The unique ID of the audience. |
 
@@ -833,7 +833,7 @@ await corsair.fiberai.api.audiences.getAudienceProspects({ audienceId: 'aud_1a2b
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `pageSize` | `number` | No | The number of prospects to return per page (max 500). |
+| `pageSize` | `number` | No | The number of prospects to return per page (max 500). Defaults to 100. |
 | `cursor` | `string \| null` | No | The pagination cursor from the previous page. |
 | `audienceId` | `string` | Yes | The unique ID of the audience. |
 
@@ -1285,10 +1285,10 @@ await corsair.fiberai.api.audiences.triggerEnrichment({
 | `audienceId` | `string` | Yes | The unique ID of the audience. |
 | `maxProspectsToEnrich` | `number` | Yes | Maximum number of prospects to enrich for this run (must be a positive integer; very large values may be rejected by internal safety limits). |
 | `enrichmentType` | `object` | Yes | Enrichment types to request. Credits are charged only for selected types. |
-| `runCompanyLiveEnrichment` | `boolean` | No | Whether to run live enrichment for companies |
-| `runProfileLiveEnrichment` | `boolean` | No | Whether to run live enrichment for profiles |
-| `runProfileSalesNav` | `boolean` | No | Whether to run Sales Navigator profile enrichment |
-| `runContactEnrichment` | `boolean` | No | Whether to run contact enrichment (emails/phones) |
+| `runCompanyLiveEnrichment` | `boolean` | No | Whether to run live enrichment for companies. Defaults to true. |
+| `runProfileLiveEnrichment` | `boolean` | No | Whether to run live enrichment for profiles. Defaults to true. |
+| `runProfileSalesNav` | `boolean` | No | Whether to run Sales Navigator profile enrichment. Defaults to true. |
+| `runContactEnrichment` | `boolean` | No | Whether to run contact enrichment (emails/phones). Defaults to true. |
 | `userEmail` | `string \| null` | No | Optional email address to receive completion notifications. If not provided, no email will be sent. |
 
 <AccordionGroup>
@@ -1296,9 +1296,9 @@ await corsair.fiberai.api.audiences.triggerEnrichment({
 
 ```text
 {
-  getWorkEmails?: boolean,
-  getPersonalEmails?: boolean,
-  getPhoneNumbers?: boolean
+  getWorkEmails: boolean,
+  getPersonalEmails: boolean,
+  getPhoneNumbers: boolean
 }
 ```
 </Accordion>
@@ -2125,61 +2125,61 @@ await corsair.fiberai.api.audiences.updateAudienceSearchParams({
     containsNone?: string[] | null
   } | null,
   keywordsV2?: {
-    operator?: AND | OR,
+    operator: AND | OR,
     clauses: {
-      operator?: AND | OR,
+      operator: AND | OR,
       terms: string[],
-      negate?: boolean
+      negate: boolean
     }[],
     options?: {
-      fieldSelectionMode?: default | opt-in,
+      fieldSelectionMode: default | opt-in,
       fieldsToSearchOver?: {
-        summary?: boolean,
-        headline?: boolean,
-        pastJobTitles?: boolean,
-        pastJobSummaries?: boolean,
-        pastCompanyNames?: boolean,
-        currentJobTitles?: boolean,
-        currentJobSummaries?: boolean,
-        currentCompanyNames?: boolean,
-        interests?: boolean,
-        skills?: boolean,
-        industry?: boolean,
-        education?: boolean,
-        publications?: boolean,
-        certifications?: boolean,
-        articles?: boolean,
-        courses?: boolean,
-        projects?: boolean,
-        patents?: boolean,
-        volunteering?: boolean,
-        languages?: boolean
+        summary: boolean,
+        headline: boolean,
+        pastJobTitles: boolean,
+        pastJobSummaries: boolean,
+        pastCompanyNames: boolean,
+        currentJobTitles: boolean,
+        currentJobSummaries: boolean,
+        currentCompanyNames: boolean,
+        interests: boolean,
+        skills: boolean,
+        industry: boolean,
+        education: boolean,
+        publications: boolean,
+        certifications: boolean,
+        articles: boolean,
+        courses: boolean,
+        projects: boolean,
+        patents: boolean,
+        volunteering: boolean,
+        languages: boolean
       } | null
     } | null
   } | null,
   keywordSearchOptions?: {
-    fieldSelectionMode?: default | opt-in,
+    fieldSelectionMode: default | opt-in,
     fieldsToSearchOver?: {
-      summary?: boolean,
-      headline?: boolean,
-      pastJobTitles?: boolean,
-      pastJobSummaries?: boolean,
-      pastCompanyNames?: boolean,
-      currentJobTitles?: boolean,
-      currentJobSummaries?: boolean,
-      currentCompanyNames?: boolean,
-      interests?: boolean,
-      skills?: boolean,
-      industry?: boolean,
-      education?: boolean,
-      publications?: boolean,
-      certifications?: boolean,
-      articles?: boolean,
-      courses?: boolean,
-      projects?: boolean,
-      patents?: boolean,
-      volunteering?: boolean,
-      languages?: boolean
+      summary: boolean,
+      headline: boolean,
+      pastJobTitles: boolean,
+      pastJobSummaries: boolean,
+      pastCompanyNames: boolean,
+      currentJobTitles: boolean,
+      currentJobSummaries: boolean,
+      currentCompanyNames: boolean,
+      interests: boolean,
+      skills: boolean,
+      industry: boolean,
+      education: boolean,
+      publications: boolean,
+      certifications: boolean,
+      articles: boolean,
+      courses: boolean,
+      projects: boolean,
+      patents: boolean,
+      volunteering: boolean,
+      languages: boolean
     } | null
   } | null,
   jobTitleV2?: {

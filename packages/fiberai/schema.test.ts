@@ -9,11 +9,11 @@ import {
 	getFiberAiOutputSchema,
 } from './endpoints/openapi-schema';
 
-it('initializes the schemas of all 189 documented API operations', () => {
+it('initializes the schemas of all 277 documented API operations', () => {
 	expect(
 		FiberAiManifestSchema.safeParse(fiberaiManifest).error?.issues ?? [],
 	).toEqual([]);
-	expect(fiberaiOperations).toHaveLength(189);
+	expect(fiberaiOperations).toHaveLength(277);
 	for (const { id } of fiberaiOperations) {
 		expect(getFiberAiInputSchema(id)).toBeDefined();
 		expect(getFiberAiOutputSchema(id)).toBeDefined();

@@ -204,6 +204,94 @@ export const FIBERAI_OPERATION_IDS = [
 	'webhooks.listWebhookEventTypes',
 	'webhooks.sendTestWebhookEvent',
 	'webhooks.updateWebhookEndpoint',
+	'blueCollarJobs.blueCollarJobsSearch',
+	'blueCollarJobs.blueCollarResolveCompany',
+	'facebook.facebookCommentReplies',
+	'facebook.facebookGroupDetails',
+	'facebook.facebookGroupPosts',
+	'facebook.facebookPostComments',
+	'facebook.facebookPostDetails',
+	'facebook.facebookPostTranscript',
+	'facebook.facebookProfile',
+	'facebook.facebookProfileEvents',
+	'facebook.facebookProfilePhotos',
+	'facebook.facebookProfilePosts',
+	'facebook.facebookProfileReels',
+	'facebook.facebookVideoSearch',
+	'github.githubLookupPoll',
+	'github.githubLookupTrigger',
+	'github.githubOrgContributors',
+	'github.githubOrgContributorsPoll',
+	'github.githubRepoContributors',
+	'github.githubRepoForkers',
+	'github.githubRepoSearch',
+	'github.githubToLinkedInPolling',
+	'github.githubToLinkedInTrigger',
+	'github.githubToLinkedinSingle',
+	'github.githubUserProfile',
+	'github.githubUserRepoActivity',
+	'googleMaps.checkSearch',
+	'googleMaps.startSearch',
+	'googleMaps.googleMapsPlace',
+	'googleMaps.googleMapsReviews',
+	'googleMaps.googleMapsSearch',
+	'googleMaps.pollSearch',
+	'instagram.instagramPostComments',
+	'instagram.instagramPostDetails',
+	'instagram.instagramProfile',
+	'instagram.instagramUserPosts',
+	'instagram.instagramUserReels',
+	'marketIntelligence.bookingProperty',
+	'marketIntelligence.bookingSearch',
+	'marketIntelligence.fetchRealEstateListings',
+	'marketIntelligence.financialInstrumentLookup',
+	'marketIntelligence.flightBookingOptions',
+	'marketIntelligence.flightDeals',
+	'marketIntelligence.flightSearch',
+	'marketIntelligence.hotelProperty',
+	'marketIntelligence.hotelSearch',
+	'reddit.redditPostComments',
+	'reddit.redditSearch',
+	'reddit.redditSubredditPosts',
+	'reddit.redditSubredditSearch',
+	'repairData.standardizeCompany',
+	'repairData.standardizeCompanyBulk',
+	'repairData.standardizeProfile',
+	'tiktok.tiktokCommentReplies',
+	'tiktok.tiktokPopularSongs',
+	'tiktok.tiktokProfile',
+	'tiktok.tiktokSearchHashtag',
+	'tiktok.tiktokSearchKeyword',
+	'tiktok.tiktokSearchUsers',
+	'tiktok.tiktokSongDetails',
+	'tiktok.tiktokSongVideos',
+	'tiktok.tiktokTrendingFeed',
+	'tiktok.tiktokUnifiedSearch',
+	'tiktok.tiktokUserFollowers',
+	'tiktok.tiktokUserFollowing',
+	'tiktok.tiktokUserVideos',
+	'tiktok.tiktokVideoComments',
+	'tiktok.tiktokVideoDetails',
+	'tiktok.tiktokVideoTranscript',
+	'webResearch.webpageScreenshot',
+	'x.twitterProfile',
+	'x.twitterSearch',
+	'x.twitterTweetDetails',
+	'x.twitterTweetQuotes',
+	'x.twitterTweetReplies',
+	'x.twitterTweetRetweeters',
+	'x.twitterUserFollowers',
+	'x.twitterUserFollowing',
+	'x.twitterUserMentions',
+	'x.twitterUserTweets',
+	'yelp.yelpPlace',
+	'yelp.yelpReviews',
+	'yelp.yelpSearch',
+	'youtube.youtubeChannel',
+	'youtube.youtubeSearch',
+	'youtube.youtubeTranscript',
+	'youtube.youtubeVideoComments',
+	'youtube.youtubeVideoDetails',
 ] as const;
 
 export type FiberAiOperationId = (typeof FIBERAI_OPERATION_IDS)[number];
@@ -19410,6 +19498,441 @@ export type FiberAiYearsa5df82f4 = {
 	isCurrentlyStudent?: boolean | null;
 } | null;
 
+export type FiberAiSegmentsa729fb3bInput = {
+	/** Airport(s) to search. Accepts a 3-letter IATA airport code (e.g. 'JFK'), a comma-separated IATA list to search multiple airports (e.g. 'JFK,LGA,EWR'), an X- metro alias that covers every airport in a metro area (e.g. 'X-NYC' — call GET /v1/enums/flight-regions for the full list), or a Freebase… */
+	departureAirports: string;
+	/** Airport(s) to search. Accepts a 3-letter IATA airport code (e.g. 'JFK'), a comma-separated IATA list to search multiple airports (e.g. 'JFK,LGA,EWR'), an X- metro alias that covers every airport in a metro area (e.g. 'X-NYC' — call GET /v1/enums/flight-regions for the full list), or a Freebase… */
+	arrivalAirports: string;
+	/** ISO date in YYYY-MM-DD format (e.g. '2026-06-10'). */
+	outboundDate: string;
+};
+
+export type FiberAiTrip14358a35Input = (FiberAiTrip24830267Input | FiberAiTrip26028510Input | {
+	flightType: "multi_city";
+	/** Provide between 2 and 5 segments. */
+	segments: Array<FiberAiSegmentsa729fb3bInput>;
+});
+
+export type FiberAiTrip24830267Input = {
+	flightType: "one_way";
+	/** Airport(s) to search. Accepts a 3-letter IATA airport code (e.g. 'JFK'), a comma-separated IATA list to search multiple airports (e.g. 'JFK,LGA,EWR'), an X- metro alias that covers every airport in a metro area (e.g. 'X-NYC' — call GET /v1/enums/flight-regions for the full list), or a Freebase… */
+	departureAirports: string;
+	/** Airport(s) to search. Accepts a 3-letter IATA airport code (e.g. 'JFK'), a comma-separated IATA list to search multiple airports (e.g. 'JFK,LGA,EWR'), an X- metro alias that covers every airport in a metro area (e.g. 'X-NYC' — call GET /v1/enums/flight-regions for the full list), or a Freebase… */
+	arrivalAirports: string;
+	/** ISO date in YYYY-MM-DD format (e.g. '2026-06-10'). */
+	outboundDate: string;
+};
+
+export type FiberAiTrip26028510Input = {
+	flightType: "round_trip";
+	/** Airport(s) to search. Accepts a 3-letter IATA airport code (e.g. 'JFK'), a comma-separated IATA list to search multiple airports (e.g. 'JFK,LGA,EWR'), an X- metro alias that covers every airport in a metro area (e.g. 'X-NYC' — call GET /v1/enums/flight-regions for the full list), or a Freebase… */
+	departureAirports: string;
+	/** Airport(s) to search. Accepts a 3-letter IATA airport code (e.g. 'JFK'), a comma-separated IATA list to search multiple airports (e.g. 'JFK,LGA,EWR'), an X- metro alias that covers every airport in a metro area (e.g. 'X-NYC' — call GET /v1/enums/flight-regions for the full list), or a Freebase… */
+	arrivalAirports: string;
+	/** ISO date in YYYY-MM-DD format (e.g. '2026-06-10'). */
+	outboundDate: string;
+	/** ISO date in YYYY-MM-DD format (e.g. '2026-06-10'). */
+	returnDate: string;
+};
+
+export type FiberAiBestflightse151c08b = {
+	/** Flight segments for this itinerary. */
+	segments?: Array<FiberAiSegmentsf780dbc7> | null;
+	/** Layovers for this itinerary. */
+	layovers?: Array<{
+		/** 3-letter IATA code of the layover airport (e.g. 'DFW', 'ORD'). */
+		iataCode?: string | null;
+		/** Layover airport name. */
+		airportName?: string | null;
+		/** Layover duration in minutes. */
+		durationMinutes?: number | null;
+		/** True when layover spans overnight. */
+		isOvernight?: boolean | null;
+	}> | null;
+	/** Total itinerary duration in minutes. */
+	totalDurationMinutes?: number | null;
+	/** Total itinerary price in whole currency units. */
+	price?: number | null;
+	/** Opaque booking token. Pass as `bookingToken` in POST /v1/flights/booking-options to retrieve booking options for this itinerary. */
+	bookingToken?: string | null;
+	/** Trip type for this itinerary. */
+	flightType?: string | null;
+	/** Logo URL for the primary airline on this itinerary. For multi-airline itineraries this may be a generic multi-carrier logo. */
+	mainAirlineLogoUrl?: string | null;
+	/** Carbon emissions summary for this itinerary. */
+	carbonEmissions?: {
+		/** Estimated emissions for this itinerary in kilograms. */
+		thisFlightKg?: number | null;
+		/** Typical route emissions in kilograms. */
+		typicalForRouteKg?: number | null;
+		/** Percent difference versus typical route emissions. Negative means lower than typical, positive means higher. */
+		differencePercent?: number | null;
+	} | null;
+	/** Full names of other airlines that also sell this itinerary (e.g. 'United', 'Korean Air'). */
+	alsoSoldBy?: Array<string> | null;
+	/** Full name of the airline operating the aircraft and crew, when it differs from the marketing airline (e.g. 'Envoy Air' operating on behalf of American Airlines). */
+	operatingCarrier?: string | null;
+};
+
+export type FiberAiComments329a33d3 = {
+	/** Unique comment ID. */
+	id?: string | null;
+	/** Comment text. */
+	text?: string | null;
+	/** Author of the comment. */
+	author?: {
+		/** Author's Facebook ID. */
+		id?: string | null;
+		/** Author's display name. */
+		name?: string | null;
+		/** URL of the author's Facebook profile or page. */
+		url?: string | null;
+	} | null;
+	/** Number of reactions on the comment. */
+	reactionCount?: number | null;
+	/** Number of replies to the comment. */
+	replyCount?: number | null;
+	/** Feedback ID of the comment. Pass as `feedbackId` (with `expansionToken`) when fetching this comment's replies. */
+	feedbackId?: string | null;
+	/** Expansion token of the comment. Pass as `expansionToken` (with `feedbackId`) when fetching this comment's replies. */
+	expansionToken?: string | null;
+};
+
+export type FiberAiComments83df4711 = {
+	/** Unique comment identifier. */
+	id?: string | null;
+	/** Comment text. */
+	text?: string | null;
+	/** Number of likes on the comment. */
+	likeCount?: number | null;
+	/** Number of replies to the comment. */
+	replyCount?: number | null;
+	/** ISO 8601 timestamp of when the comment was posted. */
+	publishedAt?: string | null;
+	user?: FiberAiUsere4ff52c5 | null;
+};
+
+export type FiberAiDeparturee13c442e = {
+	/** IATA airport code (e.g. 'JFK'). When the search targeted a metro area via an X- alias or Freebase ID input, this will be a Freebase ID (e.g. '/m/02_286') representing the metro rather than a single airport. */
+	iataCode?: string | null;
+	/** Airport name. */
+	name?: string | null;
+	/** City name. */
+	city?: string | null;
+	/** ISO 3166-1 alpha-3 country code (e.g. 'USA', 'GBR'). */
+	countryCode?: string | null;
+};
+
+export type FiberAiPosts51e774f9 = {
+	/** Unique post identifier. */
+	id?: string | null;
+	/** Post shortcode — the unique identifier from the URL. For example, in 'https://www.instagram.com/p/DVoDVg5DkXM/', the shortcode is 'DVoDVg5DkXM'. */
+	shortcode?: string | null;
+	/** Post caption text. */
+	caption?: string | null;
+	/** Number of likes. */
+	likeCount?: number | null;
+	/** Number of comments. */
+	commentCount?: number | null;
+	/** Number of plays or views (video/reel only). */
+	playCount?: number | null;
+	/** True if the post is a video or reel. False if it is an image. */
+	isVideo?: boolean | null;
+	/** URL of the post image or video thumbnail. */
+	thumbnailUrl?: string | null;
+	/** ISO 8601 timestamp of when the post was published. */
+	publishedAt?: string | null;
+};
+
+export type FiberAiPosts5558f399 = {
+	/** Stable Reddit post identifier (e.g. `ablzuq`). Use this as the primary key when storing posts in a database. Pass as `t3_<id>` to `/reddit/post/comments` to fetch comments for this post. */
+	id?: string | null;
+	/** Post title. */
+	title?: string | null;
+	/** Author username. */
+	author?: string | null;
+	/** Subreddit name. */
+	subreddit?: string | null;
+	/** Post body text. */
+	bodyText?: string | null;
+	/** Content URL. For link posts this is the external URL the post points at; for text and media posts it is the post's permalink on Reddit. */
+	url?: string | null;
+	/** Reddit discussion URL. Always points at the post's comments page on reddit.com regardless of post type. */
+	permalink?: string | null;
+	/** Net vote score (upvotes minus downvotes, subject to Reddit vote fuzzing). */
+	score?: number | null;
+	/** Ratio of upvotes to total votes (0 to 1). */
+	upvoteRatio?: number | null;
+	/** Number of comments. */
+	commentCount?: number | null;
+	/** Thumbnail URL when available. */
+	thumbnailUrl?: string | null;
+	/** Publication timestamp in ISO 8601 format. */
+	publishedAt?: string | null;
+	/** True when the post contains video media. */
+	isVideo?: boolean | null;
+	/** True when the post is marked NSFW. */
+	isOver18?: boolean | null;
+	/** True when the post is marked as a spoiler. */
+	isSpoiler?: boolean | null;
+};
+
+export type FiberAiPosts7a44f9da = {
+	/** Unique post ID. */
+	id?: string | null;
+	/** URL of the post. */
+	url?: string | null;
+	/** Post text or caption. */
+	text?: string | null;
+	/** Author of the post. */
+	author?: {
+		/** Author's Facebook ID. */
+		id?: string | null;
+		/** Author's display name. */
+		name?: string | null;
+		/** URL of the author's Facebook profile or page. */
+		url?: string | null;
+	} | null;
+	/** ISO 8601 timestamp of when the post was published. */
+	publishedAt?: string | null;
+	/** Number of reactions on the post. */
+	reactionCount?: number | null;
+	/** Number of comments on the post. */
+	commentCount?: number | null;
+	/** Number of shares of the post. */
+	shareCount?: number | null;
+	/** Feedback ID of the post. Pass as `feedbackId` when fetching its comments to make that request faster. */
+	feedbackId?: string | null;
+};
+
+export type FiberAiPricechange96ea35ba = {
+	/** Percent change versus the prior session. */
+	percentage?: number | null;
+	/** Absolute price change versus the prior session. */
+	amount?: number | null;
+	/** Whether the price moved up or down. */
+	direction?: string | null;
+	/** Currency the price change amount and percentage are denominated in (e.g. 'USD', 'GBP'). */
+	currency?: string | null;
+} | null;
+
+export type FiberAiRatepernight5f23eedf = {
+	/** ISO 4217 currency code for the amounts in this rate. */
+	currencyCode?: string | null;
+	/** All-in cost in whole currency units, including taxes and fees. Null when only a pre-tax rate is available, in which case only `baseCost` is populated. */
+	allInCost?: number | null;
+	/** Base cost before taxes and fees in whole currency units; this is not the final amount charged. */
+	baseCost?: number | null;
+} | null;
+
+export type FiberAiReviews90ce15e2 = {
+	/** Reviewer's display name. */
+	authorName?: string | null;
+	/** True when the reviewer is a Google Local Guide. */
+	authorIsLocalGuide?: boolean | null;
+	/** Star rating given by the reviewer, from 1 to 5. */
+	rating?: number | null;
+	/** Review publication time in ISO 8601 format. */
+	publishedAt?: string | null;
+	/** Review text. */
+	text?: string | null;
+	/** Number of likes the review received. */
+	likeCount?: number | null;
+	/** Photo URLs attached to the review. */
+	photoUrls?: Array<string> | null;
+	/** Public URL for this review. */
+	reviewUrl?: string | null;
+};
+
+export type FiberAiReviewsbreakdown3a6038ec = {
+	/** Review category name. */
+	name?: string | null;
+	/** Review category description. */
+	description?: string | null;
+	/** Total reviews mentioning this category. */
+	totalCount?: number | null;
+	/** Positive mentions for this category. */
+	positiveCount?: number | null;
+	/** Neutral mentions for this category. */
+	neutralCount?: number | null;
+	/** Negative mentions for this category. */
+	negativeCount?: number | null;
+};
+
+export type FiberAiSegmentsf780dbc7 = {
+	/** Departure airport. */
+	departureAirport?: {
+		/** 3-letter IATA airport code (e.g. 'JFK', 'LAX', 'LHR'). */
+		iataCode?: string | null;
+		/** Airport display name. */
+		name?: string | null;
+		/** Local departure or arrival datetime without timezone offset (format: YYYY-MM-DDTHH:mm:ss). */
+		localDateTime?: string | null;
+	} | null;
+	/** Arrival airport. */
+	arrivalAirport?: {
+		/** 3-letter IATA airport code (e.g. 'JFK', 'LAX', 'LHR'). */
+		iataCode?: string | null;
+		/** Airport display name. */
+		name?: string | null;
+		/** Local departure or arrival datetime without timezone offset (format: YYYY-MM-DDTHH:mm:ss). */
+		localDateTime?: string | null;
+	} | null;
+	/** Segment duration in minutes. */
+	durationMinutes?: number | null;
+	/** Operating airline name. */
+	airlineName?: string | null;
+	/** Operating airline logo URL. */
+	airlineLogoUrl?: string | null;
+	/** Cabin class as labeled in the search results (e.g. 'Economy', 'Premium Economy', 'Business', 'First'). */
+	travelClass?: string | null;
+	/** Flight number including airline code (e.g. 'UA 2175', 'DL 1384'). */
+	flightNumber?: string | null;
+	/** Aircraft model. */
+	aircraftModel?: string | null;
+	/** Legroom distance as reported by the airline (e.g. '32 in'). */
+	legroom?: string | null;
+	/** True when this segment is overnight. */
+	isOvernight?: boolean | null;
+	/** True when this segment is frequently delayed. */
+	isOftenDelayed?: boolean | null;
+	/** Estimated carbon emissions in kilograms. */
+	carbonEmissionKg?: number | null;
+};
+
+export type FiberAiSongs73cdfd4f = {
+	/** Unique song identifier. */
+	id?: string | null;
+	/** Song title. */
+	title?: string | null;
+	/** Artist or creator name. */
+	artist?: string | null;
+	/** Song duration in seconds. */
+	durationSeconds?: number | null;
+	/** URL of the song cover image. */
+	coverImageUrl?: string | null;
+	/** Number of TikTok videos that use this song as audio. */
+	videoCount?: number | null;
+};
+
+export type FiberAiTotalrate4b98ef8c = {
+	/** ISO 4217 currency code for the amounts in this rate. */
+	currencyCode?: string | null;
+	/** All-in cost in whole currency units, including taxes and fees. Null when only a pre-tax rate is available, in which case only `baseCost` is populated. */
+	allInCost?: number | null;
+	/** Base cost before taxes and fees in whole currency units; this is not the final amount charged. */
+	baseCost?: number | null;
+} | null;
+
+export type FiberAiTweets780bd565 = {
+	/** Numeric tweet ID. */
+	id?: string | null;
+	/** Full tweet text. */
+	text?: string | null;
+	/** Numeric user ID of the tweet author. */
+	authorId?: string | null;
+	/** Twitter/X handle of the tweet author (without '@'). */
+	handle?: string | null;
+	/** Display name of the tweet author. */
+	displayName?: string | null;
+	/** When the tweet was created. */
+	createdAt?: string | null;
+	/** Number of likes. */
+	likeCount?: number | null;
+	/** Number of replies. */
+	replyCount?: number | null;
+	/** Number of retweets. */
+	retweetCount?: number | null;
+	/** Number of quote tweets. */
+	quoteCount?: number | null;
+	/** Number of views. */
+	viewCount?: number | null;
+	/** Number of bookmarks. */
+	bookmarkCount?: number | null;
+	/** Whether this tweet is a retweet. */
+	isRetweet?: boolean | null;
+	/** Whether this tweet is a reply to another tweet. */
+	isReply?: boolean | null;
+	/** BCP-47 language code detected for the tweet (e.g. 'en' for English, 'es' for Spanish). */
+	lang?: string | null;
+};
+
+export type FiberAiUsere4ff52c5 = {
+	/** Unique user identifier. */
+	id?: string | null;
+	/** TikTok handle (without '@'). */
+	handle?: string | null;
+	/** Display name. */
+	displayName?: string | null;
+	/** Profile bio. */
+	bio?: string | null;
+	/** Number of followers. */
+	followerCount?: number | null;
+	/** URL of the profile picture. */
+	profileImageUrl?: string | null;
+	/** Whether the account is verified. */
+	isVerified?: boolean | null;
+} | null;
+
+export type FiberAiUsers907c781b = {
+	/** Numeric user ID. */
+	id?: string | null;
+	/** Twitter/X handle (without '@'). */
+	handle?: string | null;
+	/** Display name. */
+	displayName?: string | null;
+	/** Profile bio / description. */
+	bio?: string | null;
+	/** Number of followers. */
+	followerCount?: number | null;
+	/** Legacy verified status. */
+	isVerified?: boolean | null;
+	/** Twitter Blue / X Premium verified status. */
+	isBlueVerified?: boolean | null;
+	/** URL of the profile picture. */
+	profileImageUrl?: string | null;
+};
+
+export type FiberAiUsersc3642260 = {
+	/** Unique user identifier. */
+	id?: string | null;
+	/** TikTok handle (without '@'). */
+	handle?: string | null;
+	/** Display name. */
+	displayName?: string | null;
+	/** Profile bio. */
+	bio?: string | null;
+	/** Number of followers. */
+	followerCount?: number | null;
+	/** URL of the profile picture. */
+	profileImageUrl?: string | null;
+	/** Whether the account is verified. */
+	isVerified?: boolean | null;
+};
+
+export type FiberAiVideos2d031d91 = {
+	/** Unique video identifier. */
+	id?: string | null;
+	/** Video caption or description. */
+	caption?: string | null;
+	/** Number of likes. */
+	likeCount?: number | null;
+	/** Number of comments. */
+	commentCount?: number | null;
+	/** Number of shares. */
+	shareCount?: number | null;
+	/** Number of views. */
+	viewCount?: number | null;
+	/** Video duration in seconds. */
+	durationSeconds?: number | null;
+	/** URL of the video thumbnail. */
+	thumbnailUrl?: string | null;
+	/** Direct URL to the TikTok video page. */
+	videoUrl?: string | null;
+	/** ISO 8601 timestamp of when the video was published. */
+	publishedAt?: string | null;
+};
+
 export type FiberAiOperationInputs = {
 	'account.buyCredits': {
 		/** The subscription to add credits to. Required when the organization has more than one subscription, or when charging a saved payment method. Must be omitted when paying with a one-time payment authorization; sending both is rejected. */
@@ -32312,6 +32835,917 @@ export type FiberAiOperationInputs = {
 		/** Set to true to pause delivery, or false to resume it. */
 		disabled?: boolean | null;
 	};
+	'blueCollarJobs.blueCollarJobsSearch': {
+		/** Company identifier on the job board. Use the resolve-company endpoint to find this from a domain or name. */
+		companySlug?: string | null;
+		/** Job title or keyword to search for (e.g. 'warehouse worker', 'forklift operator'). */
+		query?: string | null;
+		/** US city, state, or region to search within (e.g. 'Philadelphia, PA', 'Texas'). Only US locations are supported. */
+		location?: string | null;
+		/** Pagination token returned from a previous search. Pass to get the next page of results. */
+		nextPageToken?: string | null;
+	};
+	'blueCollarJobs.blueCollarResolveCompany': {
+		/** Company name to look up (e.g. 'Caterpillar', 'Amazon'). At least one of companyName or domain must be provided. */
+		companyName?: string | null;
+		/** Company website domain or URL (e.g. 'caterpillar.com', 'https://walmart.com'). At least one of companyName or domain must be provided. */
+		domain?: string | null;
+	};
+	'facebook.facebookCommentReplies': {
+		/** Feedback ID of the parent comment, from the post comments response. This is not the comment ID. */
+		feedbackId: string;
+		/** Expansion token of the parent comment, from the post comments response. */
+		expansionToken: string;
+		/** Pagination token from a previous response's `nextPageToken`. Omit for the first page. */
+		nextPageToken?: string | null;
+	};
+	'facebook.facebookGroupDetails': {
+		/** Public Facebook group URL, e.g. https://www.facebook.com/groups/homemakingtips. */
+		url: string;
+	};
+	'facebook.facebookGroupPosts': {
+		/** Public Facebook group URL. */
+		url: string;
+		/** Numeric group ID from the group details response. Optional; makes the request faster. */
+		groupId?: string | null;
+		/** How to order the group's posts. Omit for Facebook's default order. */
+		sort?: "top_posts" | "recent_activity" | "chronological" | null;
+		/** Pagination token from a previous response's `nextPageToken`. Omit for the first page. */
+		nextPageToken?: string | null;
+	};
+	'facebook.facebookPostComments': {
+		/** Facebook post, video, or Reel URL. */
+		url: string;
+		/** Feedback ID of the post, from the post details response. Optional; makes the request much faster. */
+		feedbackId?: string | null;
+		/** Which comments to return. `top` is Facebook's ranked view, which can hide some comments; `all` returns every comment, and reply tokens from an `all` page return unfiltered replies. Keep the same value across pages. */
+		sort?: "top" | "all" | null;
+		/** Pagination token from a previous response's `nextPageToken`. Omit for the first page. */
+		nextPageToken?: string | null;
+	};
+	'facebook.facebookPostDetails': {
+		/** Facebook post, video, or Reel URL. */
+		url: string;
+	};
+	'facebook.facebookPostTranscript': {
+		/** Facebook post, video, or Reel URL. */
+		url: string;
+	};
+	'facebook.facebookProfile': {
+		/** Facebook page or profile URL, e.g. https://www.facebook.com/nasa. Works for business and organization pages. */
+		url: string;
+	};
+	'facebook.facebookProfileEvents': {
+		/** Facebook page URL. */
+		url: string;
+		/** Pagination token from a previous response's `nextPageToken`. Omit for the first page. */
+		nextPageToken?: string | null;
+	};
+	'facebook.facebookProfilePhotos': {
+		/** Facebook page or profile URL. */
+		url: string;
+		/** Pagination token from a previous response's `nextPageToken`. Omit for the first page. */
+		nextPageToken?: string | null;
+	};
+	'facebook.facebookProfilePosts': {
+		/** Facebook page or profile URL. */
+		url: string;
+		/** Numeric page ID from the profile response. Optional; makes the request faster. */
+		pageId?: string | null;
+		/** Pagination token from a previous response's `nextPageToken`. Omit for the first page. */
+		nextPageToken?: string | null;
+	};
+	'facebook.facebookProfileReels': {
+		/** Facebook page or profile URL. */
+		url: string;
+		/** Pagination token from a previous response's `nextPageToken`. Omit for the first page. */
+		nextPageToken?: string | null;
+	};
+	'facebook.facebookVideoSearch': {
+		/** Keyword to search public Facebook videos and Reels for. */
+		query: string;
+		/** Pagination token from a previous response's `nextPageToken`. Omit for the first page. */
+		nextPageToken?: string | null;
+	};
+	'github.githubLookupPoll': {
+		/** The ID of the GitHub lookup agent run which you got back from the trigger endpoint. */
+		githubAgentRunId: string;
+	};
+	'github.githubLookupTrigger': {
+		/** A descriptor of what the people have in common (e.g. "Engineers at Fiber AI" or "YC founders 2021 batch"). Helps disambiguate people with similar names. */
+		overallContext: string;
+		/** List of people to look up. Maximum 1000 people can be provided at a time. */
+		people: Array<({
+			/** An external ID for joining results back to the original dataset. */
+			externalId?: string | null;
+			inputType: "linkedinUrl";
+			/** LinkedIn URL, slug, or entity URN */
+			linkedinUrl: string;
+		} | {
+			/** An external ID for joining results back to the original dataset. */
+			externalId?: string | null;
+			inputType: "linkedinUserId";
+			/** LinkedIn numeric user ID */
+			linkedinUserId: string;
+		} | {
+			/** An external ID for joining results back to the original dataset. */
+			externalId?: string | null;
+			inputType: "manual";
+			/** The full name of the person whose GitHub profile you want to find. */
+			fullName: string;
+			company?: string | null;
+			jobTitle?: string | null;
+			/** School or university name */
+			schoolName?: string | null;
+			workEmail?: string | null;
+			linkedinUrl?: string | null;
+		})>;
+	};
+	'github.githubOrgContributors': {
+		/** Organization to scan. Accepts a URL (for example 'https://github.com/tenstorrent' or 'https://github.com/orgs/tenstorrent') or a login. */
+		orgUrl: string;
+		/** How many public repositories to scan, most recently pushed first. Defaults to 100. Forks are skipped and do not count toward this limit. */
+		maxRepos?: number | null;
+	};
+	'github.githubOrgContributorsPoll': {
+		/** Identifier returned by the trigger. */
+		runId: string;
+		/** Pagination token from a prior response's `nextPageToken`. Omit (or pass null) to fetch the first page. */
+		nextPageToken?: string | null;
+	};
+	'github.githubRepoContributors': {
+		/** Repository to list contributors for. Accepts a URL (for example 'https://github.com/tenstorrent/tt-metal') or 'owner/repo'. */
+		repoUrl: string;
+		/** Pagination token from a prior response's `nextPageToken`. Omit (or pass null) to fetch the first page. At most the top 500 contributors are available. */
+		nextPageToken?: string | null;
+	};
+	'github.githubRepoForkers': {
+		/** Repository to list forks of. Accepts a URL (for example 'https://github.com/tenstorrent/tt-metal') or 'owner/repo'. */
+		repoUrl: string;
+		/** Pagination token from a prior response's `nextPageToken`. Omit (or pass null) to fetch the first page. */
+		nextPageToken?: string | null;
+	};
+	'github.githubRepoSearch': {
+		/** Repository search query, for example 'org:tenstorrent language:rust'. At most 1,000 results are available. */
+		query: string;
+		/** Pagination token from a prior response's `nextPageToken`. Omit (or pass null) to fetch the first page. */
+		nextPageToken?: string | null;
+	};
+	'github.githubToLinkedInPolling': {
+		/** The ID of the GitHub to LinkedIn lookup run which you got back from the trigger endpoint. */
+		githubAgentRunId: string;
+		/** The cursor from where to start fetching the next page of results. Provide `nextCursor` from the previous response to continue from there. */
+		cursor?: string | null;
+		/** The number of results to fetch per page. */
+		pageSize?: number;
+	};
+	'github.githubToLinkedInTrigger': {
+		/** A descriptor of what the people have in common (e.g. "Engineers at Fiber AI" or "YC founders 2021 batch"). Helps disambiguate people with similar names. */
+		overallContext?: string | null;
+		/** List of GitHub usernames to look up. Maximum 1000 people can be provided at a time. */
+		people: Array<{
+			githubUsername: string;
+			customerProvidedId?: string | null;
+		}>;
+		/** What to extract from GitHub profile. 'linkedin' finds LinkedIn profile, 'email' extracts work emails from commits, 'both' returns both. */
+		outputType?: "linkedin" | "email" | "both";
+	};
+	'github.githubToLinkedinSingle': {
+		/** The GitHub username to look up. */
+		githubUsername: string;
+		/** Optional descriptor of who this person is (e.g. "Engineer at Fiber AI" or "YC founder 2021 batch"). Improves disambiguation on common names. Max 1000 characters. */
+		context?: string | null;
+		/** What to extract from GitHub profile. 'linkedin' finds LinkedIn profile, 'email' extracts work emails from commits, 'both' returns both. */
+		outputType?: "linkedin" | "email" | "both";
+		/** Optional customer-provided ID to tie results back to original input. */
+		customerProvidedId?: string | null;
+	};
+	'github.githubUserProfile': {
+		/** User to look up. Accepts a profile URL (for example 'https://github.com/torvalds') or a username. Organization and bot accounts are not returned. */
+		profileUrl: string;
+	};
+	'github.githubUserRepoActivity': {
+		/** User whose activity to return. Accepts a profile URL or a username. */
+		profileUrl: string;
+		/** Repository to look in. Accepts a repository URL or 'owner/repo'. */
+		repoUrl: string;
+		/** How many commits, pull requests, and issues to return for each list. Defaults to 10. Maximum 30. */
+		limit?: number | null;
+	};
+	'googleMaps.checkSearch': {
+		/** The ID of the Google Maps search. You should get this from the start endpoint. */
+		searchID: string;
+	};
+	'googleMaps.startSearch': {
+		/** An optional name for the project for reference purposes. */
+		name?: string | null;
+		/** The search query to run on Google Maps. Do not include a location info here. Examples: 'dominos pizza', 'real estate agent'. Omit this when you pass a Google Maps URL instead. */
+		query?: string | null;
+		/** A link to a Google Maps search, taken from the address bar after searching. The search term and the area to search are read from the link. The term is used exactly as it appears in the link, so it may name a location even though you should leave locations out of 'query' — the area to search… */
+		googleMapsUrl?: string | null;
+		/** The maximum number of Google Maps results to return. */
+		maxResults?: number;
+		/** The strategy for searching places. Omit this when you pass a Google Maps URL instead. */
+		strategy?: ({
+			/** Does a broad search across all cities in the United States. Not as exhaustive as, for example, a city-specific search. */
+			strategy: "whole-usa";
+		} | {
+			/** Use 'specific-areas' to search for places in specific areas */
+			strategy: "specific-areas";
+			/** An array of region definitions (rectangles and/or circles). All regions in this array will be unioned together to form the total search area. */
+			unionAll: Array<({
+				/** Use 'circle' to search for places in a circle */
+				regionType: "circle";
+				center: {
+					/** The latitude of the point. */
+					latitude: number;
+					/** The longitude of the point. */
+					longitude: number;
+				};
+				/** The radius of the circle in miles. */
+				radiusMiles?: number;
+			} | {
+				/** Use 'rectangle' to search for places in a rectangle */
+				regionType: "rectangle";
+				/** The coordinates of the north west corner of the rectangle */
+				northwestCorner: {
+					/** The latitude of the point. */
+					latitude: number;
+					/** The longitude of the point. */
+					longitude: number;
+				};
+				/** The coordinates of the south east corner of the rectangle */
+				southeastCorner: {
+					/** The latitude of the point. */
+					latitude: number;
+					/** The longitude of the point. */
+					longitude: number;
+				};
+			})>;
+		} | {
+			strategy: "world-cities";
+			countriesAndRegions: {
+				unionAll?: Array<"USA" | "GBR" | "FRA" | "IND" | "BRA" | "DEU" | "ESP" | "CAN" | "AUS" | "NLD" | "ITA" | "ZAF" | "BEL" | "CHN" | "TUR" | "MEX" | "CHE" | "NOR" | "ARE" | "SWE" | "POL" | "IDN" | "ARG" | "PRT" | "COL" | "CHL" | "PAK" | "DNK" | "JPN" | "NGA" | "SGP" | "PER" | "NZL" | "AUT" | "IRL" | "MYS" | "BGD" | "EGY" | "ISR" | "SAU" | "PHL" | "FIN" | "IRN" | "ROU" | "CZE" | "GRC" | "HKG" | "HUN" | "KEN" | "MAR" | "VNM" | "RUS" | "UKR" | "ECU" | "THA" | "LKA" | "KOR" | "BGR" | "GHA" | "SRB" | "TWN" | "HRV" | "LTU" | "PRI" | "SVK" | "TUN" | "EST" | "VEN" | "CRI" | "PAN" | "URY" | "LBN" | "LUX" | "CYP" | "NPL" | "JOR" | "SVN" | "MTQ" | "QAT" | "GLP" | "UGA" | "DZA" | "GTM" | "CMR" | "LVA" | "DOM" | "AZE" | "GEO" | "SEN" | "TZA" | "ZWE" | "KWT" | "MLT" | "OMN" | "BOL" | "SLV" | "ARM" | "PRY" | "IRQ" | "KHM" | "BIH" | "AGO" | "BHR" | "ALB" | "KAZ" | "CIV" | "ETH" | "MUS" | "ZMB" | "MKD" | "COD" | "BLR" | "MOZ" | "REU" | "TTO" | "GUF" | "ISL" | "MMR" | "HND" | "RWA" | "MDG" | "BEN" | "UZB" | "NAM" | "BWA" | "MDA" | "JEY" | "NIC" | "SDN" | "JAM" | "IMN" | "BFA" | "MNG" | "MNE" | "MCO" | "TGO" | "AFG" | "LBY" | "XKX" | "CYM" | "MWI" | "SOM" | "PNG" | "MDV" | "MLI" | "GIN" | "PSE" | "GAB" | "LIE" | "HTI" | "SYR" | "BRB" | "YEM" | "GGY" | "NCL" | "AND" | "SUR" | "MYT" | "KGZ" | "BHS" | "GIB" | "COG" | "FJI" | "BLM" | "CUW" | "CUB" | "SLE" | "BLZ" | "NER" | "LBR" | "VIR" | "PYF" | "GUM" | "MRT" | "ABW" | "SYC" | "GUY" | "LSO" | "SWZ" | "SSD" | "LCA" | "MAC" | "SMR" | "LAO" | "BRN" | "TCD" | "BMU" | "VGB" | "PRK" | "BTN" | "BDI" | "FRO" | "TJK" | "GMB" | "STP" | "ANT" | "VCT" | "DJI" | "CPV" | "TKM" | "ATG" | "TCA" | "KNA" | "GRD" | "ASM" | "VUT" | "GNQ" | "GRL" | "SXM" | "MNP" | "COM" | "TLS" | "SJM" | "CAF" | "DMA" | "MAF" | "WSM" | "BES" | "MHL" | "AIA" | "TON" | "COK" | "SLB" | "SPM" | "GNB" | "ATA" | "TUV" | "ALA" | "IOT" | "ERI" | "PLW" | "FSM" | "NRU" | "PCN" | "FLK" | "MSR" | "VAT" | "KIR" | "SHN" | "NIU" | "WLF" | "HMD" | "CXR" | "NFK" | "ATF" | "CCK" | "SGS" | "BVT" | "UMI" | "ESH" | "TKL" | "X-SOUTH_ASIA" | "X-SOUTH_EAST_EUROPE" | "X-NORTHERN_AFRICA" | "X-PACIFIC" | "X-SOUTH_WEST_EUROPE" | "X-SOUTHERN_AFRICA" | "X-WEST_INDIES" | "X-SOUTH_AMERICA" | "X-SOUTH_WEST_ASIA" | "X-CENTRAL_EUROPE" | "X-EASTERN_EUROPE" | "X-WESTERN_EUROPE" | "X-CENTRAL_AMERICA" | "X-WESTERN_AFRICA" | "X-SOUTH_ATLANTIC_OCEAN" | "X-SOUTH_EAST_ASIA" | "X-CENTRAL_AFRICA" | "X-NORTH_AMERICA" | "X-EAST_ASIA" | "X-NORTHERN_EUROPE" | "X-EASTERN_AFRICA" | "X-SOUTHERN_INDIAN_OCEAN" | "X-SOUTHERN_EUROPE" | "X-CENTRAL_ASIA" | "X-NORTHERN_ASIA" | "X-ASIA" | "X-EUROPE" | "X-AFRICA" | "X-OCEANIA" | "X-AMERICAS" | "X-ANTARCTICA" | "X-ATLANTIC_OCEAN" | "X-INDIAN_OCEAN" | "X-MIDDLE_EAST" | "X-MENA" | "X-EMEA" | "X-EUROPEAN_UNION" | "X-EFTA" | "X-APAC" | "X-LATAM" | "X-ANGLOSPHERE" | "X-DACH" | "X-NORDICS" | "X-BENELUX" | "X-GCC" | "X-BRICS" | "X-G20" | "X-OECD" | "X-SANCTIONED"> | null;
+				subtractAll?: Array<"USA" | "GBR" | "FRA" | "IND" | "BRA" | "DEU" | "ESP" | "CAN" | "AUS" | "NLD" | "ITA" | "ZAF" | "BEL" | "CHN" | "TUR" | "MEX" | "CHE" | "NOR" | "ARE" | "SWE" | "POL" | "IDN" | "ARG" | "PRT" | "COL" | "CHL" | "PAK" | "DNK" | "JPN" | "NGA" | "SGP" | "PER" | "NZL" | "AUT" | "IRL" | "MYS" | "BGD" | "EGY" | "ISR" | "SAU" | "PHL" | "FIN" | "IRN" | "ROU" | "CZE" | "GRC" | "HKG" | "HUN" | "KEN" | "MAR" | "VNM" | "RUS" | "UKR" | "ECU" | "THA" | "LKA" | "KOR" | "BGR" | "GHA" | "SRB" | "TWN" | "HRV" | "LTU" | "PRI" | "SVK" | "TUN" | "EST" | "VEN" | "CRI" | "PAN" | "URY" | "LBN" | "LUX" | "CYP" | "NPL" | "JOR" | "SVN" | "MTQ" | "QAT" | "GLP" | "UGA" | "DZA" | "GTM" | "CMR" | "LVA" | "DOM" | "AZE" | "GEO" | "SEN" | "TZA" | "ZWE" | "KWT" | "MLT" | "OMN" | "BOL" | "SLV" | "ARM" | "PRY" | "IRQ" | "KHM" | "BIH" | "AGO" | "BHR" | "ALB" | "KAZ" | "CIV" | "ETH" | "MUS" | "ZMB" | "MKD" | "COD" | "BLR" | "MOZ" | "REU" | "TTO" | "GUF" | "ISL" | "MMR" | "HND" | "RWA" | "MDG" | "BEN" | "UZB" | "NAM" | "BWA" | "MDA" | "JEY" | "NIC" | "SDN" | "JAM" | "IMN" | "BFA" | "MNG" | "MNE" | "MCO" | "TGO" | "AFG" | "LBY" | "XKX" | "CYM" | "MWI" | "SOM" | "PNG" | "MDV" | "MLI" | "GIN" | "PSE" | "GAB" | "LIE" | "HTI" | "SYR" | "BRB" | "YEM" | "GGY" | "NCL" | "AND" | "SUR" | "MYT" | "KGZ" | "BHS" | "GIB" | "COG" | "FJI" | "BLM" | "CUW" | "CUB" | "SLE" | "BLZ" | "NER" | "LBR" | "VIR" | "PYF" | "GUM" | "MRT" | "ABW" | "SYC" | "GUY" | "LSO" | "SWZ" | "SSD" | "LCA" | "MAC" | "SMR" | "LAO" | "BRN" | "TCD" | "BMU" | "VGB" | "PRK" | "BTN" | "BDI" | "FRO" | "TJK" | "GMB" | "STP" | "ANT" | "VCT" | "DJI" | "CPV" | "TKM" | "ATG" | "TCA" | "KNA" | "GRD" | "ASM" | "VUT" | "GNQ" | "GRL" | "SXM" | "MNP" | "COM" | "TLS" | "SJM" | "CAF" | "DMA" | "MAF" | "WSM" | "BES" | "MHL" | "AIA" | "TON" | "COK" | "SLB" | "SPM" | "GNB" | "ATA" | "TUV" | "ALA" | "IOT" | "ERI" | "PLW" | "FSM" | "NRU" | "PCN" | "FLK" | "MSR" | "VAT" | "KIR" | "SHN" | "NIU" | "WLF" | "HMD" | "CXR" | "NFK" | "ATF" | "CCK" | "SGS" | "BVT" | "UMI" | "ESH" | "TKL" | "X-SOUTH_ASIA" | "X-SOUTH_EAST_EUROPE" | "X-NORTHERN_AFRICA" | "X-PACIFIC" | "X-SOUTH_WEST_EUROPE" | "X-SOUTHERN_AFRICA" | "X-WEST_INDIES" | "X-SOUTH_AMERICA" | "X-SOUTH_WEST_ASIA" | "X-CENTRAL_EUROPE" | "X-EASTERN_EUROPE" | "X-WESTERN_EUROPE" | "X-CENTRAL_AMERICA" | "X-WESTERN_AFRICA" | "X-SOUTH_ATLANTIC_OCEAN" | "X-SOUTH_EAST_ASIA" | "X-CENTRAL_AFRICA" | "X-NORTH_AMERICA" | "X-EAST_ASIA" | "X-NORTHERN_EUROPE" | "X-EASTERN_AFRICA" | "X-SOUTHERN_INDIAN_OCEAN" | "X-SOUTHERN_EUROPE" | "X-CENTRAL_ASIA" | "X-NORTHERN_ASIA" | "X-ASIA" | "X-EUROPE" | "X-AFRICA" | "X-OCEANIA" | "X-AMERICAS" | "X-ANTARCTICA" | "X-ATLANTIC_OCEAN" | "X-INDIAN_OCEAN" | "X-MIDDLE_EAST" | "X-MENA" | "X-EMEA" | "X-EUROPEAN_UNION" | "X-EFTA" | "X-APAC" | "X-LATAM" | "X-ANGLOSPHERE" | "X-DACH" | "X-NORDICS" | "X-BENELUX" | "X-GCC" | "X-BRICS" | "X-G20" | "X-OECD" | "X-SANCTIONED"> | null;
+			};
+			smallestCityTierID?: "mega" | "major" | "large" | "medium" | "minor" | "small" | "tiny" | null;
+			largestCityTierID?: "mega" | "major" | "large" | "medium" | "minor" | "small" | "tiny" | null;
+		}) | null;
+	};
+	'googleMaps.googleMapsPlace': {
+		/** Google Maps place ID (e.g. 'ChIJN1t_tDeuEmsRUsoyG83frY4'). Obtain it from the `placeId` of a result returned by the Google Maps search endpoint (`POST /v1/google-maps/search`). */
+		placeId: string;
+	};
+	'googleMaps.googleMapsReviews': {
+		/** Google Maps place ID (e.g. 'ChIJN1t_tDeuEmsRUsoyG83frY4'). Obtain it from the `placeId` of a result returned by the Google Maps search endpoint (`POST /v1/google-maps/search`). */
+		placeId: string;
+		/** Sort criterion for reviews. Applies to the first page only: later pages keep the sort the first page used, so changing it mid-pagination has no effect. */
+		sortBy?: "relevance" | "newest";
+		/** Pagination token from a prior response's `nextPageToken`. Omit (or pass null) to fetch the first page. */
+		nextPageToken?: string | null;
+	};
+	'googleMaps.googleMapsSearch': {
+		/** What to search for (e.g. 'coffee shop' or 'The Modern'). A business name also works. */
+		query: string;
+		/** Where to search. Accepts a city and state ('Brooklyn, NY'), a full address, or a ZIP code. Omit to search without a location bias. */
+		location?: string | null;
+		/** Pagination token from a prior response's `nextPageToken`. Omit (or pass null) to fetch the first page. */
+		nextPageToken?: string | null;
+	};
+	'googleMaps.pollSearch': {
+		/** The ID of the Google Maps search. You should get this from the start endpoint. */
+		searchID: string;
+		/** The number of results to return per page. */
+		pageSize?: number;
+		/** A pagination cursor returned from a previous search response. Use this to fetch the next page of results. If this is null, then the first page of results will be returned. */
+		cursor?: string | null;
+	};
+	'instagram.instagramPostComments': {
+		/** Full Instagram post URL (e.g. 'https://www.instagram.com/p/DVoDVg5DkXM/') or shortcode (e.g. 'DVoDVg5DkXM'). */
+		postUrl: string;
+		/** Pagination token from a previous response to retrieve the next page. Omit for the first page. */
+		nextPageToken?: string | null;
+	};
+	'instagram.instagramPostDetails': {
+		/** Full Instagram post URL (e.g. 'https://www.instagram.com/p/DVoDVg5DkXM/') or shortcode (e.g. 'DVoDVg5DkXM'). */
+		postUrl: string;
+	};
+	'instagram.instagramProfile': {
+		/** Instagram handle to look up. Accepts with or without a leading '@' (e.g. 'natgeo' or '@natgeo'). */
+		handle: string;
+	};
+	'instagram.instagramUserPosts': {
+		/** Instagram handle (with or without leading '@'). */
+		handle: string;
+		/** Pagination token from a previous response to retrieve the next page. Omit for the first page. */
+		nextPageToken?: string | null;
+	};
+	'instagram.instagramUserReels': {
+		/** Instagram handle (with or without leading '@'). */
+		handle: string;
+		/** Pagination token from a previous response to retrieve the next page. Omit for the first page. */
+		nextPageToken?: string | null;
+	};
+	'marketIntelligence.bookingProperty': {
+		/** Full Booking.com property URL (e.g. 'https://www.booking.com/hotel/hr/sumratin-dubrovnik.html'). Obtain it from a result returned by POST /v1/booking/search — pass the `propertyUrl`, not the `propertyId`. */
+		propertyUrl: string;
+		/** Language for property names, descriptions, and labels. Pass a BCP-47 language tag such as 'en', 'en-US', 'fr', 'de', or 'es'. Omit for English. */
+		languageCode?: string | null;
+	};
+	'marketIntelligence.bookingSearch': {
+		/** Destination to search (city, region, or landmark). For example, 'Dubrovnik' or 'Rome, Italy'. */
+		query: string;
+		/** Check-in date for the stay. */
+		checkInDate: string;
+		/** Check-out date for the stay. Must be at least one calendar day after `checkInDate`. */
+		checkOutDate: string;
+		/** Filter to specific hotel star classes. This is a list of exact classes, not a range: [3, 5] returns only 3- and 5-star properties and excludes 4-star, so list every class you want (e.g. [3, 4, 5]). */
+		hotelStarClasses?: Array<number> | null;
+		/** Sort criterion for results. 'relevance' ranks by overall match. 'lowestPrice' sorts cheapest first. 'highestRating' sorts by guest review score. 'mostReviewed' uses Booking.com's top-reviewed ranking, which weighs review score by review volume. Omit to sort by relevance. */
+		sortBy?: "relevance" | "lowestPrice" | "highestRating" | "mostReviewed" | null;
+		/** Opaque pagination token from a prior search response's `nextPageToken`. Send it with the same search parameters that produced it. Omit (or pass null) to fetch the first page. */
+		nextPageToken?: string | null;
+		/** Number of adult guests (at least 1). Total guests (`adults` + `children`) must not exceed 30. */
+		adults?: number;
+		/** Number of child guests. Total guests (`adults` + `children`) must not exceed 30. */
+		children?: number;
+		/** Ages of each child guest. Must contain exactly `children` entries when `children` is greater than zero. */
+		childrenAges?: Array<number>;
+		/** Number of rooms to search for. Defaults to 1. */
+		rooms?: number;
+		/** ISO 4217 currency code for prices in the response (e.g. 'EUR', 'GBP', 'CAD'). Case-insensitive. Defaults to USD. */
+		currencyCode?: string;
+		/** Language for property names, descriptions, and labels. Pass a BCP-47 language tag such as 'en', 'en-US', 'fr', 'de', or 'es'. Omit for English. */
+		languageCode?: string | null;
+	};
+	'marketIntelligence.fetchRealEstateListings': {
+		/** Location input for listing search. Use `raw` for user-provided text and `structured` for exact city/state precision. */
+		location: ({
+			type: "raw";
+			/** Free-form location text. Accepts city, city + state/province, ZIP/postal code, or full address (e.g., 'Toronto, ON', 'Brooklyn NY', '10001', 'Trois-Rivières, QC'). Resolved via geocoding to a city + state/province before searching. */
+			rawQuery: string;
+		} | {
+			type: "structured";
+			/** City name (e.g., 'Toronto', 'Trois-Rivières'). */
+			city: string;
+			/** Two-letter US state code or Canadian province code (e.g., 'NY', 'CA', 'QC', 'ON'). */
+			stateCode: string;
+		});
+		/** Pagination token from a previous response. Omit for the first page. */
+		nextPageToken?: string | null;
+		/** Sort order for search results. */
+		sortBy?: "relevance" | "newest" | "priceAscending" | "priceDescending" | "paymentAscending" | "paymentDescending" | "bedroomCountDescending" | "bathroomCountDescending" | "floorAreaSqFtDescending" | "lotAreaSqFtDescending" | "estimatedPriceDescending" | "estimatedPriceAscending" | null;
+		/** Listing category to search. */
+		listingStatus?: "forSale" | "forRent" | "sold" | null;
+		/** Property types to include. */
+		homeTypes?: Array<"house" | "condo" | "townhouse" | "multi_family" | "apartment" | "land" | "manufactured"> | null;
+		/** Price range filter for sale and sold listings. Values must use the local market currency for the location (for example, CAD for Canada and USD for the United States). */
+		price?: {
+			min?: number | null;
+			max?: number | null;
+		} | null;
+		/** Monthly rent range filter for rental listings. Values must use the local market currency for the location (for example, CAD for Canada and USD for the United States). */
+		rent?: {
+			min?: number | null;
+			max?: number | null;
+		} | null;
+		/** Bedroom count filter. Use `min` to set the lower bound. */
+		bedrooms?: {
+			min: number;
+		} | null;
+		/** Bathroom count filter. Use `min` to set the lower bound. */
+		bathrooms?: {
+			min: number;
+		} | null;
+		/** Interior living-area range in square feet. */
+		floorAreaSqFt?: {
+			min?: number | null;
+			max?: number | null;
+		} | null;
+		/** Lot-size range in square feet. */
+		lotAreaSqFt?: {
+			min?: number | null;
+			max?: number | null;
+		} | null;
+		/** Year-built range. */
+		yearBuilt?: {
+			min?: number | null;
+			max?: number | null;
+		} | null;
+		/** Parking spots filter. */
+		parkingSpots?: {
+			/** Minimum number of parking spots. */
+			min: number;
+		} | null;
+		/** Additional keyword terms to match in listing text. For broader matching, separate terms with commas (for example: 'pool,garage'). */
+		keywords?: string | null;
+		/** Optional property feature filters. */
+		features?: {
+			hasPool?: boolean | null;
+			hasGarage?: boolean | null;
+			hasAirConditioning?: boolean | null;
+			isWaterfront?: boolean | null;
+			isSingleStory?: boolean | null;
+			hasOpenHouse?: boolean | null;
+			includeUnderContract?: boolean | null;
+		} | null;
+	};
+	'marketIntelligence.financialInstrumentLookup': {
+		/** How to identify the instrument. Use `index` for a named market index, `mutualFund` for a mutual fund, `stockOrEtf` for a stock or ETF, `currencyPair` for a forex or crypto pair, or `customSymbol` for any other format. */
+		instrument: ({
+			type: "index";
+			/** Named market index preset. */
+			index: "SP_500" | "DOW_JONES" | "NASDAQ_100" | "NASDAQ_COMPOSITE" | "RUSSELL_1000" | "RUSSELL_2000" | "RUSSELL_3000" | "FTSE_100";
+		} | {
+			type: "mutualFund";
+			/** Mutual fund ticker (e.g. `VTSAX`, `FXAIX`). This is for index funds and other mutual funds — NOT ETFs. ETFs like `SPY` or `QQQM` should use `stockOrEtf` instead. */
+			ticker: string;
+		} | {
+			type: "stockOrEtf";
+			/** Ticker symbol for a stock or ETF (e.g. `AAPL`, `QQQM`, `BARC`). */
+			ticker: string;
+			/** Exchange code (e.g. `NASDAQ`, `NYSE`, `NYSEARCA`, `LON`, `TYO`). */
+			exchange: string;
+		} | {
+			type: "currencyPair";
+			/** Base currency code. Fiat currencies are 3 letters (e.g. `USD`, `GBP`, `JPY`); crypto codes may be longer (e.g. `BTC`, `MATIC`, `USDC`). */
+			base: string;
+			/** Quote currency code, using the same format as `base`. */
+			quote: string;
+		} | {
+			type: "customSymbol";
+			/** Fully-qualified symbol using Google Finance's format. You are responsible for the correct syntax. Examples: `AAPL:NASDAQ` (stock), `SPY:NYSEARCA` (ETF), `VTSAX:MUTF` (mutual fund), `EUR-USD` (currency pair), `BTC-USD` (crypto), `NIFTY_50:INDEXNSE` (index). */
+			symbol: string;
+		});
+		/** Time range for the price history graph. Omit for `1D` (default, recommended). Setting a non-default window may result in less information being available, so we suggest leaving this null unless you have a strong reason not to. */
+		window?: "1D" | "5D" | "1M" | "6M" | "YTD" | "1Y" | "5Y" | "MAX" | null;
+	};
+	'marketIntelligence.flightBookingOptions': {
+		/** Booking token from the `bookingToken` field of an itinerary returned by the flight search endpoint (`POST /v1/flights/search`). */
+		bookingToken: string;
+		trip: FiberAiTrip14358a35Input;
+		/** ISO 4217 currency code for prices in the response (e.g. 'EUR', 'GBP', 'CAD'). Case-insensitive. Defaults to USD. Match the value used in the original search so prices stay comparable. */
+		currencyCode?: string;
+		/** ISO 3166-1 alpha-3 country code that sets the search market. Match the value used in the original search for consistent pricing and availability. Case-insensitive. */
+		searchMarketCountryCode?: string;
+		/** Language for booking option labels (e.g. fare names). Pass a BCP-47 language tag such as 'en', 'en-US', 'pt-BR', 'zh-CN', 'ja', 'ko', 'fr', 'de', 'es'. */
+		languageCode?: string;
+	};
+	'marketIntelligence.flightDeals': {
+		/** Where to find deals from. Accepts a single 3-letter IATA airport code (e.g. 'JFK'), an X- metro alias that covers every airport in a metro area (e.g. 'X-NYC' — call GET /v1/enums/flight-regions for the full list), or a Freebase ID — a stable location identifier beginning with '/m/' or '/g/'… */
+		departureAirports: string;
+		/** ISO 4217 currency code for prices in the response (e.g. 'EUR', 'GBP', 'CAD'). Case-insensitive. Defaults to USD. */
+		currencyCode?: string;
+		/** Language for destination names and descriptions. Pass a BCP-47 language tag such as 'en', 'en-US', 'pt-BR', 'zh-CN', 'ja', 'ko', 'fr', 'de', 'es'. Does not change which deals are returned. Defaults to en. */
+		languageCode?: string;
+		/** How to narrow the deals. Omit to return the cheapest round-trip deals from the departure location. Use the `freeText` mode to describe the kind of destinations you want in plain language (e.g. 'beaches and islands'); use the `filters` mode for precise constraints on price, stops, cabin class, or… */
+		discovery?: ({
+			mode: "freeText";
+			/** Free-text description of the destinations to surface (e.g. 'beaches and islands', 'ski towns in the Alps'). */
+			freeText: string;
+		} | {
+			mode: "filters";
+			/** Maximum round-trip price in the requested currency. Omit for no cap. */
+			maxPrice?: number | null;
+			/** Maximum number of stops allowed. 0 = nonstop only, 1 = one stop or fewer, 2 = two stops or fewer. Omit to allow any number of stops. */
+			maxStops?: number | null;
+			/** Preferred cabin class. Omit to consider flights across all cabin classes. */
+			travelClass?: "economy" | "premiumEconomy" | "business" | "first" | null;
+			/** Filter by airline. By default all airlines are considered. If you pass 'include', only deals from those airlines are returned. */
+			airlines?: {
+				/** Only return deals operated or marketed by these airlines. Pass 2-letter IATA airline codes (e.g. 'UA' for United, 'AA' for American, 'DL' for Delta). Case-insensitive. */
+				include?: Array<string> | null;
+			} | null;
+		}) | null;
+	};
+	'marketIntelligence.flightSearch': {
+		/** Preferred cabin class. Omit to consider flights across all cabin classes. */
+		travelClass?: "economy" | "premiumEconomy" | "business" | "first" | null;
+		/** Number of adult passengers (ages 12+). */
+		adults?: number;
+		/** Number of child passengers (ages 2-11). */
+		children?: number;
+		/** Number of infants (under 2) with their own seat. */
+		infantsInSeat?: number;
+		/** Number of infants (under 2) on an adult's lap. */
+		infantsOnLap?: number;
+		/** Maximum number of stops allowed. 0 = nonstop only, 1 = one stop or fewer, 2 = two stops or fewer. Omit to allow any number of stops. */
+		maxStops?: number | null;
+		/** Sort criterion for results. 'top' ranks by overall value. 'price' sorts cheapest first. 'departureTime' and 'arrivalTime' sort earliest first. 'duration' sorts shortest first. 'emissions' sorts lowest carbon first. Direction is always ascending and cannot be changed. Omit to sort by 'top'. */
+		sortBy?: "top" | "price" | "departureTime" | "arrivalTime" | "duration" | "emissions" | null;
+		/** Filter by airline. By default all airlines are considered. If you pass 'include', only flights from those airlines are returned. If you pass 'exclude', flights from those airlines are removed. */
+		airlines?: {
+			/** Only return flights operated or marketed by these airlines. Pass 2-letter IATA airline codes (e.g. 'UA' for United, 'AA' for American, 'DL' for Delta, 'B6' for JetBlue). Case-insensitive. */
+			include?: Array<string> | null;
+			/** Exclude flights operated or marketed by these airlines. Pass 2-letter IATA airline codes (e.g. 'UA' for United, 'AA' for American, 'DL' for Delta, 'B6' for JetBlue). Case-insensitive. */
+			exclude?: Array<string> | null;
+		} | null;
+		/** Minimum carry-on bags the itinerary must include. Omit for no requirement. */
+		minCarryOnBags?: number | null;
+		/** Minimum checked bags the itinerary must include. Omit for no requirement. Honored on a best-effort basis: not every itinerary exposes checked-bag inclusion. */
+		minCheckedBags?: number | null;
+		/** Maximum total itinerary price in whole currency units. You may want to set `currencyCode` as well so the price cap is in the currency you expect (default currency is USD). Omit for no price cap. */
+		maxPrice?: number | null;
+		/** Time-of-day window for outbound flights. For multi-city trips this constrains the first segment. Both startHour and endHour must be provided together per sub-window. */
+		outboundTimeWindow?: {
+			/** Restrict departure times to this hour range. */
+			departure?: {
+				/** Start of the hour range (inclusive), in 24-hour format. */
+				startHour: number;
+				/** End of the hour range (inclusive), in 24-hour format. */
+				endHour: number;
+			} | null;
+			/** Restrict arrival times to this hour range. */
+			arrival?: {
+				/** Start of the hour range (inclusive), in 24-hour format. */
+				startHour: number;
+				/** End of the hour range (inclusive), in 24-hour format. */
+				endHour: number;
+			} | null;
+		} | null;
+		/** Time-of-day window for return flights (round-trip only). Both startHour and endHour must be provided together per sub-window. */
+		returnTimeWindow?: {
+			/** Restrict departure times to this hour range. */
+			departure?: {
+				/** Start of the hour range (inclusive), in 24-hour format. */
+				startHour: number;
+				/** End of the hour range (inclusive), in 24-hour format. */
+				endHour: number;
+			} | null;
+			/** Restrict arrival times to this hour range. */
+			arrival?: {
+				/** Start of the hour range (inclusive), in 24-hour format. */
+				startHour: number;
+				/** End of the hour range (inclusive), in 24-hour format. */
+				endHour: number;
+			} | null;
+		} | null;
+		/** Constrain layover duration. Omit to allow any layover length. */
+		layoverDuration?: {
+			/** Minimum layover duration in minutes. Omit for no minimum. */
+			minMinutes?: number | null;
+			/** Maximum layover duration in minutes. Omit for no maximum. */
+			maxMinutes?: number | null;
+		} | null;
+		/** Maximum total flight duration in minutes. Omit for no limit. */
+		maxFlightDurationMinutes?: number | null;
+		/** Filter by connecting airports. By default all connecting airports are allowed. We recommend not passing this unless you have a good reason — it significantly reduces the number of results returned. */
+		connectingAirports?: {
+			/** Only allow itineraries connecting through at least one of these IATA airports (e.g. 'DFW', 'SFO'). Nonstop flights and itineraries that don't match are filtered out. Narrow allowlists may return zero results. Case-insensitive. */
+			include?: Array<string> | null;
+			/** Drop itineraries connecting through any of these IATA airports (e.g. 'ORD', 'ATL'). Case-insensitive. */
+			exclude?: Array<string> | null;
+		} | null;
+		/** When true, only return flights with lower-than-typical carbon emissions. When false (default), return all flights. */
+		onlyShowLowEmissionFlights?: boolean;
+		/** When true, include itineraries that would normally be hidden (e.g. very late or undesirable schedules). */
+		showHidden?: boolean;
+		/** When true, drop itineraries that combine separately-issued tickets (which carry higher disruption risk). */
+		hideSeparateTickets?: boolean;
+		/** ISO 4217 currency code for prices in the response (e.g. 'EUR', 'GBP', 'CAD'). Case-insensitive. Defaults to USD. */
+		currencyCode?: string;
+		/** ISO 3166-1 alpha-3 country code that sets the search market (e.g. 'GBR', 'BRA'). This affects regional pricing and flight availability — the same route may show different prices and options depending on the market. Case-insensitive. */
+		searchMarketCountryCode?: string;
+		/** Language for search results (airport names, airline names, labels). Pass a BCP-47 language tag such as 'en', 'en-US', 'pt-BR', 'zh-CN', 'ja', 'ko', 'fr', 'de', 'es'. */
+		languageCode?: string;
+		/** Token to retrieve the next page. Pass as nextPageToken in the next request. Null if no more pages. */
+		nextPageToken?: string | null;
+		trip: FiberAiTrip14358a35Input;
+	};
+	'marketIntelligence.hotelProperty': {
+		/** Opaque identifier for a specific hotel or vacation rental. Obtain it from the `propertyToken` of a result returned by the hotel search endpoint (`POST /v1/hotels/search`). */
+		propertyToken: string;
+		/** Check-in date for the stay. */
+		checkInDate: string;
+		/** Check-out date for the stay. */
+		checkOutDate: string;
+		/** Number of adult guests (at least 1). Total guests (`adults` + `children`) must not exceed 6 for hotels or 10 for vacation rentals. */
+		adults?: number;
+		/** Number of child guests. Total guests (`adults` + `children`) must not exceed 6 for hotels or 10 for vacation rentals. */
+		children?: number;
+		/** Ages of each child guest. Must contain exactly `children` entries when `children` is greater than zero. */
+		childrenAges?: Array<number>;
+		/** ISO 4217 currency code for prices in the response (e.g. 'EUR', 'GBP', 'CAD'). Case-insensitive. Defaults to USD. */
+		currencyCode?: string;
+		/** ISO 3166-1 alpha-3 country code that sets the search market (e.g. 'GBR', 'BRA'). This affects regional pricing and availability. Case-insensitive. */
+		searchMarketCountryCode?: string;
+		/** Language for results such as property names and amenity labels. Pass a BCP-47 language tag such as 'en', 'en-US', 'pt-BR', 'zh-CN', 'ja', 'ko', 'fr', 'de', or 'es'. Defaults to en. */
+		languageCode?: string;
+	};
+	'marketIntelligence.hotelSearch': {
+		/** Destination or hotel search query (e.g. 'Hotels in Manhattan New York'). */
+		query: string;
+		/** Check-in date for the stay. */
+		checkInDate: string;
+		/** Check-out date for the stay. */
+		checkOutDate: string;
+		/** Number of adult guests (at least 1). Total guests (`adults` + `children`) must not exceed 6 for hotels or 10 for vacation rentals. */
+		adults?: number;
+		/** Number of child guests. Total guests (`adults` + `children`) must not exceed 6 for hotels or 10 for vacation rentals. */
+		children?: number;
+		/** Ages of each child guest. Must contain exactly `children` entries when `children` is greater than zero. */
+		childrenAges?: Array<number>;
+		/** Sort criterion for results. 'relevance' ranks by overall match. 'lowestPrice' sorts cheapest first. 'highestRating' sorts by guest rating. 'mostReviewed' sorts by review count. Omit to sort by relevance. */
+		sortBy?: "relevance" | "lowestPrice" | "highestRating" | "mostReviewed" | null;
+		/** Minimum guest rating filter. Omit to include all ratings. */
+		minRating?: "3.5" | "4.0" | "4.5" | null;
+		/** Filter by nightly price range in whole currency units. */
+		priceRange?: {
+			/** Minimum nightly rate in whole currency units. */
+			minPerNight?: number | null;
+			/** Maximum nightly rate in whole currency units. */
+			maxPerNight?: number | null;
+		} | null;
+		/** Property category and its category-specific filters. 'hotel' accepts hotel filters (star class, property types, amenities, brands, and the free-cancellation/special-offers/eco-certified toggles); 'vacationRental' accepts bedroom/bathroom minimums. Defaults to a plain hotel search when omitted. */
+		category?: ({
+			/** Search hotels (the default property category). */
+			propertyCategory: "hotel";
+			/** Filter to specific hotel star classes based on how upscale the property is (e.g. [4, 5] for 4- and 5-star hotels). This is not a guest review rating. */
+			hotelStarClasses?: Array<number> | null;
+			/** Filter to specific property types by ID. Call GET /v1/enums/hotels/property-types for valid values. */
+			propertyTypes?: Array<number> | null;
+			/** Require properties that offer all of these amenities by ID. Call GET /v1/enums/hotels/amenities for valid values. */
+			amenities?: Array<number> | null;
+			/** Filter to specific hotel brands by ID. Call GET /v1/enums/hotels/brands for valid values. */
+			brands?: Array<number> | null;
+			/** When true, only return properties with a booking option that can be cancelled without a cancellation fee. */
+			freeCancellation?: boolean;
+			/** When true, only return properties marked by the booking provider as having a special offer or promotion. */
+			specialOffers?: boolean;
+			/** When true, only return properties marked by the booking provider as having an environmental or sustainability certification. */
+			ecoCertified?: boolean;
+		} | {
+			/** Search vacation rentals instead of hotels. */
+			propertyCategory: "vacationRental";
+			/** Minimum number of bedrooms. */
+			minBedrooms?: number | null;
+			/** Minimum number of bathrooms. */
+			minBathrooms?: number | null;
+		});
+		/** Opaque pagination token from a prior search response's `nextPageToken`. Omit (or pass null) to fetch the first page. */
+		nextPageToken?: string | null;
+		/** ISO 4217 currency code for prices in the response (e.g. 'EUR', 'GBP', 'CAD'). Case-insensitive. Defaults to USD. */
+		currencyCode?: string;
+		/** ISO 3166-1 alpha-3 country code that sets the search market (e.g. 'GBR', 'BRA'). This affects regional pricing and availability. Case-insensitive. */
+		searchMarketCountryCode?: string;
+		/** Language for results such as property names and amenity labels. Pass a BCP-47 language tag such as 'en', 'en-US', 'pt-BR', 'zh-CN', 'ja', 'ko', 'fr', 'de', or 'es'. Defaults to en. */
+		languageCode?: string;
+	};
+	'reddit.redditPostComments': {
+		/** Full Reddit post URL/permalink or post ID (e.g. 't3_ablzuq'). */
+		postUrlOrId: string;
+		/** Pagination token from a previous response to retrieve the next page. Omit for the first page. */
+		nextPageToken?: string | null;
+	};
+	'reddit.redditSearch': {
+		/** Search query. */
+		query: string;
+		/** Sort order for global Reddit post search. Use `relevance` for research queries and `new` for monitoring a topic. `new` can include off-topic posts and posts outside `timeframe`, so check `publishedAt`. */
+		sort?: "relevance" | "new" | "top" | "comment_count";
+		/** Time window for global search filtering. */
+		timeframe?: "all" | "day" | "week" | "month" | "year";
+		/** Pagination token from a previous response to retrieve the next page. Omit for the first page. */
+		nextPageToken?: string | null;
+	};
+	'reddit.redditSubredditPosts': {
+		/** Subreddit name (e.g. 'AskReddit'), r/ prefix form (e.g. 'r/AskReddit'), or full subreddit URL. */
+		subreddit: string;
+		/** Sort order for subreddit posts. */
+		sort?: "best" | "hot" | "new" | "top" | "rising";
+		/** Time window for filtering. Only applies when `sort` is 'top'; ignored for other sort modes (which are inherently time-ordered). */
+		timeframe?: "all" | "day" | "week" | "month" | "year";
+		/** Pagination token from a previous response to retrieve the next page. Omit for the first page. */
+		nextPageToken?: string | null;
+	};
+	'reddit.redditSubredditSearch': {
+		/** Subreddit name (e.g. 'AskReddit'), r/ prefix form (e.g. 'r/AskReddit'), or full subreddit URL. */
+		subreddit: string;
+		/** Search query. */
+		query: string;
+		/** Sort order for subreddit search results. */
+		sort?: "relevance" | "hot" | "top" | "new" | "comment_count";
+		/** Time window for subreddit search filtering. */
+		timeframe?: "all" | "day" | "week" | "month" | "year";
+		/** Pagination token from a previous response to retrieve the next page. Omit for the first page. */
+		nextPageToken?: string | null;
+	};
+	'repairData.standardizeCompany': {
+		/** The company's LinkedIn slug (e.g., 'microsoft'), numeric LinkedIn organization ID (e.g., '1035'), or full LinkedIn URL (e.g., 'https://www.linkedin.com/company/microsoft'). */
+		identifier: string;
+	};
+	'repairData.standardizeCompanyBulk': {
+		/** Company identifiers to standardize. Max 50 per request. Duplicate identifiers — including the same company submitted as a slug, a full LinkedIn URL, or in different letter casing — are deduped and charged only once. */
+		identifiers: Array<string>;
+	};
+	'repairData.standardizeProfile': {
+		/** A LinkedIn entity URN (e.g., 'ACoAADVMtbkBbZIxJxJjGEQV7SrQCMml8ni7qyg') or a full LinkedIn profile URL containing an entity URN (e.g., 'https://www.linkedin.com/in/ACoAADVMtbkBbZIxJxJjGEQV7SrQCMml8ni7qyg'). Entity URNs typically start with 'ACo' or 'ACw'. */
+		identifier: string;
+	};
+	'tiktok.tiktokCommentReplies': {
+		/** Unique comment ID to fetch replies for. */
+		commentId: string;
+		/** Full TikTok video URL the comment belongs to (e.g. 'https://www.tiktok.com/@therock/video/1234567890'). */
+		videoUrl: string;
+		/** Pagination token from a previous response to retrieve the next page. Omit for the first page. */
+		nextPageToken?: string | null;
+	};
+	'tiktok.tiktokPopularSongs': Record<string, never>;
+	'tiktok.tiktokProfile': {
+		/** TikTok handle to look up. Accepts with or without a leading '@' (e.g. 'therock' or '@therock'). */
+		handle: string;
+	};
+	'tiktok.tiktokSearchHashtag': {
+		/** Hashtag to search for (with or without leading '#', e.g. 'fitness' or '#fitness'). The '#' is stripped automatically. */
+		query: string;
+		/** Pagination token from a previous response to retrieve the next page. Omit for the first page. */
+		nextPageToken?: string | null;
+	};
+	'tiktok.tiktokSearchKeyword': {
+		/** Keyword or phrase to search for TikTok videos (e.g. 'fitness motivation'). */
+		query: string;
+		/** Pagination token from a previous response to retrieve the next page. Omit for the first page. */
+		nextPageToken?: string | null;
+	};
+	'tiktok.tiktokSearchUsers': {
+		/** Search query to find TikTok users (e.g. 'Dwayne Johnson'). */
+		query: string;
+		/** Pagination token from a previous response to retrieve the next page. Omit for the first page. */
+		nextPageToken?: string | null;
+	};
+	'tiktok.tiktokSongDetails': {
+		/** Full TikTok music/song URL (e.g. 'https://www.tiktok.com/music/song-title-7439295283975702544'). */
+		songUrl: string;
+	};
+	'tiktok.tiktokSongVideos': {
+		/** Full TikTok music/song URL (e.g. 'https://www.tiktok.com/music/song-title-7439295283975702544'). */
+		songUrl: string;
+		/** Pagination token from a previous response to retrieve the next page. Omit for the first page. */
+		nextPageToken?: string | null;
+	};
+	'tiktok.tiktokTrendingFeed': {
+		/** Pagination token from a previous response to retrieve the next page. Omit for the first page. */
+		nextPageToken?: string | null;
+	};
+	'tiktok.tiktokUnifiedSearch': {
+		/** Query string for a unified search returning both videos and users (e.g. 'cooking'). */
+		query: string;
+		/** Pagination token from a previous response to retrieve the next page. Omit for the first page. */
+		nextPageToken?: string | null;
+	};
+	'tiktok.tiktokUserFollowers': {
+		/** TikTok handle (with or without leading '@'). */
+		handle: string;
+		/** Pagination token from a previous response to retrieve the next page. Omit for the first page. */
+		nextPageToken?: string | null;
+	};
+	'tiktok.tiktokUserFollowing': {
+		/** TikTok handle (with or without leading '@'). */
+		handle: string;
+		/** Pagination token from a previous response to retrieve the next page. Omit for the first page. */
+		nextPageToken?: string | null;
+	};
+	'tiktok.tiktokUserVideos': {
+		/** TikTok handle (with or without leading '@'). */
+		handle: string;
+		/** Pagination token from a previous response to retrieve the next page. Omit for the first page. */
+		nextPageToken?: string | null;
+	};
+	'tiktok.tiktokVideoComments': {
+		/** Full TikTok video URL (e.g. 'https://www.tiktok.com/@therock/video/1234567890'). */
+		videoUrl: string;
+		/** Pagination token from a previous response to retrieve the next page. Omit for the first page. */
+		nextPageToken?: string | null;
+	};
+	'tiktok.tiktokVideoDetails': {
+		/** Full TikTok video URL (e.g. 'https://www.tiktok.com/@therock/video/1234567890'). */
+		videoUrl: string;
+	};
+	'tiktok.tiktokVideoTranscript': {
+		/** Full TikTok video URL (e.g. 'https://www.tiktok.com/@therock/video/1234567890'). */
+		videoUrl: string;
+	};
+	'webResearch.webpageScreenshot': {
+		/** The URL of the webpage to capture (e.g. 'https://stripe.com/pricing'). Bare domains like 'stripe.com' are also accepted and will be treated as HTTPS. */
+		url: string;
+		/** If true, captures the entire scrollable page. Defaults to false (viewport only). */
+		fullPage?: boolean;
+		/** Device format for the capture. 'mobile' uses a phone-sized viewport, 'desktop' uses a standard widescreen viewport. Defaults to 'desktop'. */
+		format?: "mobile" | "desktop";
+		/** ISO 3166-1 alpha-3 country code for geo-located capture (e.g. 'USA', 'GBR', 'DEU'). If omitted, defaults to a US-based capture. */
+		country?: string | null;
+	};
+	'x.twitterProfile': {
+		/** Twitter/X handle to look up. Accepts with or without a leading '@' (e.g. 'elonmusk' or '@elonmusk'). */
+		handle: string;
+	};
+	'x.twitterSearch': {
+		/** Tweet search query string (e.g. 'TypeScript from:elonmusk'). Supports standard Twitter/X search operators. */
+		query: string;
+		/** Pagination cursor from a previous response to retrieve the next page of results. Omit for the first page. */
+		cursor?: string | null;
+	};
+	'x.twitterTweetDetails': {
+		/** Numeric tweet ID to fetch (e.g. '1234567890123456789'). Must contain only digits. */
+		tweetId: string;
+	};
+	'x.twitterTweetQuotes': {
+		/** Numeric tweet ID to fetch quote tweets for (e.g. '1234567890123456789'). Must contain only digits. */
+		tweetId: string;
+		/** Pagination cursor from a previous response to retrieve the next page of quote tweets. Omit for the first page. */
+		cursor?: string | null;
+	};
+	'x.twitterTweetReplies': {
+		/** Numeric tweet ID to fetch replies for (e.g. '1234567890123456789'). Must contain only digits. */
+		tweetId: string;
+		/** Pagination cursor from a previous response to retrieve the next page of replies. Omit for the first page. */
+		cursor?: string | null;
+	};
+	'x.twitterTweetRetweeters': {
+		/** Numeric tweet ID to fetch retweeters for (e.g. '1234567890123456789'). Must contain only digits. */
+		tweetId: string;
+		/** Pagination cursor from a previous response to retrieve the next page of retweeters. Omit for the first page. */
+		cursor?: string | null;
+	};
+	'x.twitterUserFollowers': {
+		/** Twitter/X handle to fetch followers for. Accepts a bare handle with or without a leading '@' (e.g. 'elonmusk' or '@elonmusk') or a full profile URL (e.g. 'https://x.com/elonmusk' or 'https://twitter.com/elonmusk'). */
+		handle: string;
+		/** Pagination cursor from a previous response to retrieve the next page of followers. Omit for the first page. Use each cursor promptly to fetch the next page — cursors may become invalid if reused after a long delay. */
+		cursor?: string | null;
+	};
+	'x.twitterUserFollowing': {
+		/** Twitter/X handle to fetch following accounts for. Accepts with or without a leading '@'. */
+		handle: string;
+		/** Pagination cursor from a previous response to retrieve the next page. Omit for the first page. */
+		cursor?: string | null;
+	};
+	'x.twitterUserMentions': {
+		/** Twitter/X handle to fetch mentions for. Accepts with or without a leading '@'. */
+		handle: string;
+		/** Pagination cursor from a previous response to retrieve the next page of mentions. Omit for the first page. */
+		cursor?: string | null;
+	};
+	'x.twitterUserTweets': {
+		/** Twitter/X handle to fetch tweets for. Accepts with or without a leading '@' (e.g. 'elonmusk' or '@elonmusk'). */
+		handle: string;
+		/** Pagination cursor from a previous response to retrieve the next page of tweets. Omit for the first page. */
+		cursor?: string | null;
+	};
+	'yelp.yelpPlace': {
+		/** Yelp business ID, or the business slug from its yelp.com page (e.g. 'juniors-restaurant-new-york-9'). */
+		placeId: string;
+	};
+	'yelp.yelpReviews': {
+		/** Yelp business ID (e.g. 'U5hCNNyJmb7f3dmC1HTzSQ'). Obtain it from the `placeId` of a result returned by the Yelp search endpoint (`POST /v1/yelp/search`). */
+		placeId: string;
+		/** Sort criterion for reviews. 'relevance' is the platform's default ranking. 'elitesFirst' puts reviews from elite reviewers first. Omit to sort by relevance. */
+		sortBy?: "relevance" | "newestFirst" | "oldestFirst" | "highestRated" | "lowestRated" | "elitesFirst" | null;
+		/** Only return reviews with these star ratings (e.g. [5] for five-star reviews only, [5, 4] for five- and four-star reviews). Omit (or pass []) to include all ratings. */
+		ratings?: Array<number> | null;
+		/** Only return reviews whose text matches these keywords (e.g. ['crust', 'delivery']). Omit (or pass []) to include all reviews. */
+		keywords?: Array<string> | null;
+		/** Language for review text (e.g. 'en', 'es', 'fr'). Omit for English. */
+		languageCode?: string | null;
+		/** Pagination token from a prior reviews response's `nextPageToken`. Omit (or pass null) to fetch the first page. */
+		nextPageToken?: string | null;
+	};
+	'yelp.yelpSearch': {
+		/** Categories or terms to search for (e.g. ['pizza', 'italian'] or ['coffee shop']). A business name ('Sushi Ran') also works as a term. Omit (or pass []) to browse all businesses in the location. */
+		categories?: Array<string> | null;
+		/** Where to search. Accepts a city and state ('Austin, TX'), a full address ('706 Mission St, San Francisco, CA'), or a ZIP code ('94103'). */
+		location: string;
+		/** Sort criterion for results. 'relevance' ranks by overall match. 'highestRated' sorts by rating. 'mostReviewed' sorts by review count. Omit to sort by relevance. */
+		sortBy?: "relevance" | "highestRated" | "mostReviewed" | null;
+		/** Pagination token from a prior search response's `nextPageToken`. Omit (or pass null) to fetch the first page. */
+		nextPageToken?: string | null;
+	};
+	'youtube.youtubeChannel': {
+		/** YouTube channel @handle, channel ID, or full channel URL. Accepts a @handle (e.g. '@veritasium'), a channel ID (e.g. 'UCBcRF18a7Qf58cCRy5xuWwQ'), or a URL (e.g. 'https://www.youtube.com/@veritasium'). */
+		channelIdentifier: string;
+		/** Pagination token from a previous response to retrieve the next page of channel videos. Omit for the first page. */
+		nextPageToken?: string | null;
+	};
+	'youtube.youtubeSearch': {
+		/** The search query string to find YouTube videos (e.g. 'React Hooks tutorial'). */
+		query: string;
+		/** Pagination token from a previous response to retrieve the next page of search results. Omit for the first page. */
+		nextPageToken?: string | null;
+	};
+	'youtube.youtubeTranscript': {
+		/** YouTube video ID or full URL. Accepts a bare 11-character ID (e.g. '094y1Z2wpJg') or a full YouTube URL (e.g. 'https://www.youtube.com/watch?v=094y1Z2wpJg'). */
+		videoId: string;
+		/** Transcript BCP-47 language code (e.g. 'en' for English, 'es' for Spanish, 'fr' for French, 'pt-BR' for Brazilian Portuguese). Omit to receive the default language transcript. */
+		languageCode?: string | null;
+	};
+	'youtube.youtubeVideoComments': {
+		/** YouTube video ID or full URL. Accepts a bare 11-character ID (e.g. '094y1Z2wpJg') or a full YouTube URL (e.g. 'https://www.youtube.com/watch?v=094y1Z2wpJg'). */
+		videoId: string;
+		/** Pagination token from a previous response to retrieve the next page of comments. Omit for the first page. */
+		nextPageToken?: string | null;
+	};
+	'youtube.youtubeVideoDetails': {
+		/** YouTube video ID or full URL. Accepts a bare 11-character ID (e.g. '094y1Z2wpJg') or a full YouTube URL (e.g. 'https://www.youtube.com/watch?v=094y1Z2wpJg'). */
+		videoId: string;
+	};
 };
 
 export type FiberAiOperationOutputs = {
@@ -39029,4 +40463,3312 @@ export type FiberAiOperationOutputs = {
 		advice?: Array<string> | null;
 	};
 	'webhooks.updateWebhookEndpoint': FiberAiGetwebhookendpointoutput2848a3b9;
+	'blueCollarJobs.blueCollarJobsSearch': {
+		output?: {
+			/** List of job listings matching the search. */
+			jobs?: Array<{
+				/** Unique job listing identifier. */
+				id?: string | null;
+				/** Job title. */
+				title?: string | null;
+				/** Name of the company that posted the job listing. */
+				companyName?: string | null;
+				/** Job location (city, state, or region). */
+				location?: string | null;
+				/** Direct URL to the full job listing. */
+				url?: string | null;
+				/** Brief description or snippet of the job posting. */
+				description?: string | null;
+				/** Compensation information. Covers various forms of pay (hourly, daily, monthly, yearly). Null when not listed. */
+				salary?: {
+					/** Human-readable salary string as shown on the listing (e.g. '$18 - $22 an hour', 'From $45,000 a year'). */
+					text?: string | null;
+					/** Parsed compensation in the listed currency. Null when the salary text uses an unrecognized format that could not be parsed into structured numbers. */
+					local?: {
+						/** ISO 4217 currency code (e.g. 'USD', 'CAD'). */
+						currency?: string | null;
+						/** Lower bound of compensation range. */
+						min?: number | null;
+						/** Upper bound of compensation range. */
+						max?: number | null;
+					} | null;
+					/** Compensation in USD. Null when the listing currency is not USD or could not be determined. */
+					usd?: {
+						/** Lower bound of compensation range in USD. */
+						min?: number | null;
+						/** Upper bound of compensation range in USD. */
+						max?: number | null;
+					} | null;
+					/** Pay period. Null when the listing does not specify a recognizable pay frequency. */
+					period?: string | null;
+				} | null;
+				/** Estimated date the job was posted in ISO 8601 format. Derived from approximate relative time. */
+				estimatedPostedAt?: string | null;
+			}> | null;
+			/** Estimated total number of matching jobs across all pages. */
+			estimatedJobCount?: number | null;
+			/** Pagination token. Pass in the next request to get more results. Null when no more pages are available. */
+			nextPageToken?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'blueCollarJobs.blueCollarResolveCompany': {
+		output?: {
+			/** Company identifier to use in the companySlug field of the search endpoint. */
+			slug?: string | null;
+			/** Resolved company display name. */
+			companyName?: string | null;
+			/** Approximate number of currently open job listings. */
+			jobCount?: number | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'facebook.facebookCommentReplies': {
+		output?: {
+			/** Replies for this page. */
+			replies?: Array<FiberAiComments329a33d3> | null;
+			/** Token to retrieve the next page. Pass as `nextPageToken` in the next request. Null if there are no more pages. */
+			nextPageToken?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'facebook.facebookGroupDetails': {
+		output?: {
+			/** Unique group ID. */
+			id?: string | null;
+			/** Group name. */
+			name?: string | null;
+			/** URL of the Facebook group. */
+			url?: string | null;
+			/** Group description. */
+			description?: string | null;
+			/** Group privacy (e.g. 'Public' or 'Private'). */
+			privacy?: string | null;
+			/** Number of members. */
+			memberCount?: number | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'facebook.facebookGroupPosts': {
+		output?: {
+			/** The group's posts for this page. */
+			posts?: Array<FiberAiPosts7a44f9da> | null;
+			/** Token to retrieve the next page. Pass as `nextPageToken` in the next request. Null if there are no more pages. */
+			nextPageToken?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'facebook.facebookPostComments': {
+		output?: {
+			/** Comments for this page. */
+			comments?: Array<FiberAiComments329a33d3> | null;
+			/** Token to retrieve the next page. Pass as `nextPageToken` in the next request. Null if there are no more pages. */
+			nextPageToken?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'facebook.facebookPostDetails': {
+		output?: FiberAiPosts7a44f9da | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'facebook.facebookPostTranscript': {
+		output?: {
+			/** Full transcript text of the video or Reel. */
+			transcript?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'facebook.facebookProfile': {
+		output?: {
+			/** Unique profile ID. */
+			id?: string | null;
+			/** Display name of the page or profile. */
+			name?: string | null;
+			/** Numeric page ID. Pass as `pageId` when fetching this page's posts to make that request faster. */
+			pageId?: string | null;
+			/** URL of the Facebook page or profile. */
+			url?: string | null;
+			/** Category the page lists itself under (e.g. 'Coffee shop'). */
+			category?: string | null;
+			/** Number of followers. */
+			followerCount?: number | null;
+			/** Number of page likes. */
+			likeCount?: number | null;
+			/** Short intro text from the page. */
+			intro?: string | null;
+			/** Public contact email listed on the page. */
+			email?: string | null;
+			/** Public contact phone number listed on the page. */
+			phone?: string | null;
+			/** Website URL listed on the page. */
+			website?: string | null;
+			/** Physical address listed on the page. */
+			address?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'facebook.facebookProfileEvents': {
+		output?: {
+			/** Events for this page. */
+			events?: Array<{
+				/** Unique event ID. */
+				id?: string | null;
+				/** Event name. */
+				name?: string | null;
+				/** URL of the event's Facebook page. */
+				url?: string | null;
+				/** ISO 8601 timestamp of when the event starts. */
+				startTime?: string | null;
+			}> | null;
+			/** Token to retrieve the next page. Pass as `nextPageToken` in the next request. Null if there are no more pages. */
+			nextPageToken?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'facebook.facebookProfilePhotos': {
+		output?: {
+			/** Photos for this page. */
+			photos?: Array<{
+				/** Unique photo ID. */
+				id?: string | null;
+				/** URL of the photo's Facebook page. */
+				url?: string | null;
+				/** Direct URL to the photo image. */
+				imageUrl?: string | null;
+			}> | null;
+			/** Token to retrieve the next page. Pass as `nextPageToken` in the next request. Null if there are no more pages. */
+			nextPageToken?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'facebook.facebookProfilePosts': {
+		output?: {
+			/** Posts for this page. */
+			posts?: Array<FiberAiPosts7a44f9da> | null;
+			/** Token to retrieve the next page. Pass as `nextPageToken` in the next request. Null if there are no more pages. */
+			nextPageToken?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'facebook.facebookProfileReels': {
+		output?: {
+			/** Reels for this page. */
+			reels?: Array<{
+				/** Unique Reel ID. */
+				id?: string | null;
+				/** URL of the Reel. */
+				url?: string | null;
+				/** Reel description or caption. */
+				text?: string | null;
+				/** Number of plays. */
+				playCount?: number | null;
+			}> | null;
+			/** Token to retrieve the next page. Pass as `nextPageToken` in the next request. Null if there are no more pages. */
+			nextPageToken?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'facebook.facebookVideoSearch': {
+		output?: {
+			/** Matching videos and Reels for this page. */
+			videos?: Array<{
+				/** Unique video ID. */
+				id?: string | null;
+				/** URL of the video or Reel. */
+				url?: string | null;
+				/** Video title. */
+				title?: string | null;
+				/** Author of the video. */
+				author?: {
+					/** Author's Facebook ID. */
+					id?: string | null;
+					/** Author's display name. */
+					name?: string | null;
+					/** URL of the author's Facebook profile or page. */
+					url?: string | null;
+				} | null;
+				/** Number of views. */
+				viewCount?: number | null;
+			}> | null;
+			/** Token to retrieve the next page. Pass as `nextPageToken` in the next request. Null if there are no more pages. */
+			nextPageToken?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'github.githubLookupPoll': {
+		output?: {
+			/** The ID of the GitHub lookup run these results belong to. */
+			githubAgentRunId?: string | null;
+			/** The overall status of the lookup run. */
+			overallStatus?: string | null;
+			/** Breakdown of lookup progress. All fields sum to the total number of people in the run. */
+			counts?: {
+				/** Total number of people submitted in this run. */
+				total?: number | null;
+				/** Number of people for whom a GitHub profile was found. */
+				found?: number | null;
+				/** Number of people for whom no GitHub profile could be found after searching. */
+				notFound?: number | null;
+				/** Number of people whose input could not be resolved (e.g. unresolvable LinkedIn URL, insufficient information). */
+				invalidInput?: number | null;
+				/** Number of people whose lookup failed due to a system error. */
+				failed?: number | null;
+				/** Number of people still waiting to be processed. */
+				pending?: number | null;
+			} | null;
+			/** All processed people sorted by outcome (found first). Pending people are not included. */
+			people?: Array<{
+				/** The original input person. */
+				person?: {
+					/** The full name of the person. */
+					fullName?: string | null;
+					/** Company provided in the original input. */
+					company?: string | null;
+					/** Job title provided in the original input. */
+					jobTitle?: string | null;
+					/** Work email provided in the original input. */
+					workEmail?: string | null;
+					/** LinkedIn URL provided or resolved from the original input. */
+					linkedInUrl?: string | null;
+					/** LinkedIn numeric user ID if provided in the original input. */
+					linkedinUserId?: string | null;
+					/** The external ID echoed back from the input for joining results to the original dataset. */
+					customerProvidedId?: string | null;
+				} | null;
+				/** The GitHub lookup result for this person. */
+				githubProfile?: ({
+					outcome?: string | null;
+					/** The GitHub username (login) for the matched profile. */
+					username?: string | null;
+					/** The GitHub profile URL. */
+					githubUrl?: string | null;
+					/** The user's display name on GitHub. */
+					displayName?: string | null;
+					/** URL to the user's GitHub profile picture. */
+					profilePictureUrl?: string | null;
+					/** One-line summary below the person's name on GitHub. */
+					bio?: string | null;
+					/** Location as displayed on the GitHub profile. */
+					location?: string | null;
+					/** Number of public repositories. */
+					numRepositories?: number | null;
+					/** Number of followers on GitHub. */
+					numFollowers?: number | null;
+					/** Confidence score between 1 and 10 denoting the match quality. */
+					confidenceOutOf10?: number | null;
+					/** Short explanation of why this GitHub profile was matched to the person, referencing details like name, company, or location. */
+					rationale?: string | null;
+				} | {
+					outcome?: string | null;
+					/** A user-facing explanation of why no profile was found. */
+					message?: string | null;
+				} | {
+					outcome?: string | null;
+					/** A user-facing explanation of why the lookup could not proceed. */
+					message?: string | null;
+				} | {
+					outcome?: string | null;
+					/** A user-facing explanation of the failure. */
+					message?: string | null;
+				}) | null;
+			}> | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'github.githubLookupTrigger': {
+		output?: {
+			/** The ID of the GitHub lookup agent run. Provide this to the polling endpoint to get the actual results back. */
+			githubAgentRunId?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'github.githubOrgContributors': {
+		output?: {
+			/** Identifier to pass when polling for this scan. */
+			runId?: string | null;
+			/** Public non-fork repositories selected for this scan. This is the billed quantity. */
+			reposSelected?: number | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'github.githubOrgContributorsPoll': {
+		output?: {
+			/** NOT_STARTED or STARTED while the scan is running. DONE when it finished. FAILED when it stopped before finishing. */
+			status?: string | null;
+			progress?: {
+				/** Public non-fork repositories selected for this scan. */
+				totalRepoCount?: number | null;
+				/** Repositories whose contributors were collected. */
+				scannedRepoCount?: number | null;
+				/** Repositories that could not be scanned. */
+				failedRepoCount?: number | null;
+			} | null;
+			/** People who contributed to the scanned repositories, highest contribution count first. Empty until the scan finishes. Up to 100 per page. Bot accounts are omitted. */
+			contributors?: Array<{
+				/** GitHub username. */
+				username?: string | null;
+				/** Profile URL, for example 'https://github.com/torvalds'. */
+				profileUrl?: string | null;
+				/** Contributions across the repositories that were scanned. */
+				contributionCount?: number | null;
+				/** How many scanned repositories this person contributed to. */
+				repoCount?: number | null;
+			}> | null;
+			/** Repositories that were selected but could not be scanned. */
+			skippedRepos?: Array<{
+				/** Repository URL. */
+				repoUrl?: string | null;
+				/** Why this repository was not included: too_large (too many contributors for GitHub to list), not_found (the repository is gone), or scan_failed (GitHub could not be reached). */
+				reason?: string | null;
+			}> | null;
+			/** Token to retrieve the next page. Pass as `nextPageToken` in the next request. Null if no more pages. */
+			nextPageToken?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'github.githubRepoContributors': {
+		output?: {
+			/** Contributors for this page, up to 100. Only the top 500 contributors of a repository are available. Bot accounts are omitted. */
+			contributors?: Array<{
+				/** GitHub username. */
+				username?: string | null;
+				/** Profile URL, for example 'https://github.com/torvalds'. */
+				profileUrl?: string | null;
+				/** Number of contributions counted for this repository. */
+				contributionCount?: number | null;
+			}> | null;
+			/** Token to retrieve the next page. Pass as `nextPageToken` in the next request. Null if no more pages. */
+			nextPageToken?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'github.githubRepoForkers': {
+		output?: {
+			/** People who forked this repository, newest first, up to 100 per page. Organization and bot accounts are omitted, so a page can be empty while `nextPageToken` is still set. Keep paging until it is null. */
+			forkers?: Array<{
+				/** GitHub username. */
+				username?: string | null;
+				/** Profile URL, for example 'https://github.com/torvalds'. */
+				profileUrl?: string | null;
+				/** URL of the fork. */
+				repoUrl?: string | null;
+				/** When this person forked the repository, as an ISO-8601 timestamp. */
+				forkedAt?: string | null;
+			}> | null;
+			/** Total forks of this repository, including forks owned by organizations and bots, which are not listed in `forkers`. */
+			forkCount?: number | null;
+			/** Token to retrieve the next page. Pass as `nextPageToken` in the next request. Null if no more pages. */
+			nextPageToken?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'github.githubRepoSearch': {
+		output?: {
+			/** Repositories for this page, up to 100. At most 1,000 results are available. */
+			repos?: Array<{
+				/** Repository name, including the owner. */
+				fullName?: string | null;
+				/** Repository URL. */
+				repoUrl?: string | null;
+				/** Repository description. */
+				description?: string | null;
+				/** Primary language. */
+				language?: string | null;
+				/** Number of stars. */
+				starCount?: number | null;
+				/** Number of forks. */
+				forkCount?: number | null;
+				/** Repository topics. */
+				topics?: Array<string> | null;
+				/** When the repository was last pushed, as an ISO-8601 timestamp. */
+				lastPushedAt?: string | null;
+			}> | null;
+			/** Total matches reported for the query. Only the first 1,000 can be paged through. */
+			totalCount?: number | null;
+			/** Token to retrieve the next page. Pass as `nextPageToken` in the next request. Null if no more pages. */
+			nextPageToken?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'github.githubToLinkedInPolling': {
+		output?: {
+			status?: string | null;
+			/** The list of GitHub to LinkedIn lookup results along with their rationale and confidence scores. */
+			data?: Array<{
+				githubUsername?: string | null;
+				customerProvidedId?: string | null;
+				status?: string | null;
+				linkedInUrl?: string | null;
+				linkedInSlug?: string | null;
+				confidenceOutOf10?: number | null;
+				rationale?: string | null;
+				extractedEmails?: Array<string> | null;
+				githubProfile?: {
+					name?: string | null;
+					company?: string | null;
+					location?: string | null;
+					bio?: string | null;
+					blog?: string | null;
+					avatarUrl?: string | null;
+					followers?: number | null;
+					publicRepos?: number | null;
+				} | null;
+				errorMessage?: string | null;
+				/** True when this person has opted out of data processing. No data is returned for them and you are not charged for this row. */
+				optedOut?: boolean | null;
+			}> | null;
+			/** The cursor from where to start fetching the next page of results. Provide `nextCursor` from the previous response to continue from there. */
+			nextCursor?: string | null;
+			/** Whether there are more results to fetch for this run. */
+			hasMore?: boolean | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'github.githubToLinkedInTrigger': {
+		output?: {
+			/** The ID of the GitHub to LinkedIn lookup run. Provide this to the polling endpoint to get actual results back. */
+			githubAgentRunId?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'github.githubToLinkedinSingle': {
+		output?: {
+			/** The GitHub username that was resolved. */
+			githubUsername?: string | null;
+			/** Echoes the optional customer-provided ID from the request. */
+			customerProvidedId?: string | null;
+			/** Resolved LinkedIn profile URL when available. */
+			linkedInUrl?: string | null;
+			/** Resolved LinkedIn profile slug when available. */
+			linkedInSlug?: string | null;
+			/** Confidence score (0-10) for this resolution. */
+			confidenceOutOf10?: number | null;
+			/** Optional explanation for the selected match. */
+			rationale?: string | null;
+			/** Extracted work email addresses from GitHub commits/cache. */
+			extractedEmails?: Array<string> | null;
+			/** Basic GitHub profile fields used by the resolver. */
+			githubProfile?: {
+				name?: string | null;
+				company?: string | null;
+				location?: string | null;
+				bio?: string | null;
+				blog?: string | null;
+				avatarUrl?: string | null;
+				followers?: number | null;
+				publicRepos?: number | null;
+			} | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'github.githubUserProfile': {
+		output?: {
+			/** GitHub username. */
+			username?: string | null;
+			/** Profile URL, for example 'https://github.com/torvalds'. */
+			profileUrl?: string | null;
+			/** Name on the profile. */
+			name?: string | null;
+			/** Company on the profile. */
+			company?: string | null;
+			/** Location on the profile. */
+			location?: string | null;
+			/** Profile bio. */
+			bio?: string | null;
+			/** Website linked from the profile. */
+			website?: string | null;
+			/** X profile URL linked from the GitHub profile. */
+			twitterUrl?: string | null;
+			/** Number of followers. */
+			numFollowers?: number | null;
+			/** Number of public repositories. */
+			numRepositories?: number | null;
+			/** When the account was created, as an ISO-8601 timestamp. */
+			accountCreatedAt?: string | null;
+			/** Languages across the user's own non-fork repositories, using the 100 most recently pushed. Repositories with no detected language are excluded. Ordered by `repoCount`, highest first. */
+			languages?: Array<{
+				/** Programming language name. */
+				language?: string | null;
+				/** How many of the user's own repositories use this language. */
+				repoCount?: number | null;
+				/** Fraction of the counted repositories that use this language, from 0 to 1. */
+				share?: number | null;
+			}> | null;
+			/** True when the language breakdown could not be loaded. The profile fields are still returned. */
+			languagesUnavailable?: boolean | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'github.githubUserRepoActivity': {
+		output?: {
+			/** Recent commits by this user in the repository. */
+			commits?: Array<{
+				/** Commit message. */
+				message?: string | null;
+				/** When the commit was authored, as an ISO-8601 timestamp. This is the author date, which can differ from when the commit was committed. */
+				authoredAt?: string | null;
+				/** URL of the commit. */
+				url?: string | null;
+			}> | null;
+			/** Recent pull requests opened by this user in the repository. */
+			pullRequests?: Array<{
+				/** Title of the pull request or issue. */
+				title?: string | null;
+				/** Whether the pull request or issue is open or closed. */
+				state?: string | null;
+				/** When it was opened, as an ISO-8601 timestamp. */
+				createdAt?: string | null;
+				/** URL of the pull request or issue. */
+				url?: string | null;
+			}> | null;
+			/** Recent issues opened by this user in the repository. */
+			issues?: Array<{
+				/** Title of the pull request or issue. */
+				title?: string | null;
+				/** Whether the pull request or issue is open or closed. */
+				state?: string | null;
+				/** When it was opened, as an ISO-8601 timestamp. */
+				createdAt?: string | null;
+				/** URL of the pull request or issue. */
+				url?: string | null;
+			}> | null;
+			/** Lists that could not be loaded. The other lists are still returned. */
+			unavailableSections?: Array<string> | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'googleMaps.checkSearch': {
+		output?: {
+			status?: string | null;
+			/** The total number of places found so far. */
+			totalPlacesFound?: number | null;
+			/** The total number of places requested. */
+			totalPlacesRequested?: number | null;
+			/** The percentage of the search that has been completed. */
+			percentageCompleted?: number | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'googleMaps.startSearch': {
+		output?: {
+			/** The ID of the Google Maps search. Use this to poll for the search results. */
+			searchID?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'googleMaps.googleMapsPlace': {
+		output?: {
+			/** Detailed information about the Google Maps place. */
+			place?: {
+				/** Google Maps place ID. Use with POST /v1/google-maps/place and POST /v1/google-maps/reviews. */
+				placeId?: string | null;
+				/** Place display name. */
+				name?: string | null;
+				/** Google Maps page for this place. */
+				url?: string | null;
+				/** Average star rating from 0 to 5. */
+				rating?: number | null;
+				/** Total review count. */
+				reviewCount?: number | null;
+				/** Contact phone number in E.164 format when the country can be determined, otherwise as listed on Google Maps. */
+				phoneNumber?: string | null;
+				/** Website URL for this place. */
+				websiteUrl?: string | null;
+				/** Street address of the place. */
+				address?: string | null;
+				/** Categories this place belongs to (e.g. 'Coffee shop', 'Park', 'Subway station'). */
+				categories?: Array<string> | null;
+				/** Opening hours by day of the week, when available. */
+				openingHours?: Array<{
+					/** Day of the week. */
+					dayOfWeek?: string | null;
+					/** Opening hours for the day, as displayed on the Google Maps page for the place (e.g. '12–2:30 PM, 5–9 PM'). */
+					hours?: string | null;
+				}> | null;
+				/** Geographic coordinates of the place. */
+				coordinates?: {
+					/** The latitude of the point. */
+					latitude?: number | null;
+					/** The longitude of the point. */
+					longitude?: number | null;
+				} | null;
+				/** Thumbnail image URL for this place. */
+				thumbnailUrl?: string | null;
+				/** Short description of the place. */
+				description?: string | null;
+				/** Count of reviews per star rating, when available. */
+				ratingBreakdown?: Array<{
+					/** Star rating this bucket represents, from 1 to 5. */
+					stars?: number | null;
+					/** Number of reviews with this star rating. */
+					count?: number | null;
+				}> | null;
+				/** Grouped attributes such as service options, highlights, offerings, and accessibility. */
+				attributes?: Array<{
+					/** Attribute group name (e.g. 'Service options', 'Highlights', 'Accessibility'). */
+					category?: string | null;
+					/** Attribute values in this group (e.g. 'Dine-in', 'Delivery'). */
+					values?: Array<string> | null;
+				}> | null;
+				/** A sample of recent reviews included with the place. Use POST /v1/google-maps/reviews for the full paginated list. */
+				reviews?: Array<FiberAiReviews90ce15e2> | null;
+			} | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'googleMaps.googleMapsReviews': {
+		output?: {
+			/** Reviews of the place. */
+			reviews?: Array<FiberAiReviews90ce15e2> | null;
+			/** Total number of reviews for the place. */
+			totalReviewCount?: number | null;
+			/** Token to retrieve the next page. Pass as `nextPageToken` in the next request. Null if no more pages. */
+			nextPageToken?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'googleMaps.googleMapsSearch': {
+		output?: {
+			/** Matching places. Google Maps indexes parks, transit stops and landmarks alongside businesses, so a result is not necessarily a business. */
+			places?: Array<{
+				/** Google Maps place ID. Use with POST /v1/google-maps/place and POST /v1/google-maps/reviews. */
+				placeId?: string | null;
+				/** Place display name. */
+				name?: string | null;
+				/** Google Maps page for this place. */
+				url?: string | null;
+				/** Average star rating from 0 to 5. */
+				rating?: number | null;
+				/** Total review count. */
+				reviewCount?: number | null;
+				/** Contact phone number in E.164 format when the country can be determined, otherwise as listed on Google Maps. */
+				phoneNumber?: string | null;
+				/** Website URL for this place. */
+				websiteUrl?: string | null;
+				/** Street address of the place. */
+				address?: string | null;
+				/** Categories this place belongs to (e.g. 'Coffee shop', 'Park', 'Subway station'). */
+				categories?: Array<string> | null;
+				/** Opening hours by day of the week, when available. */
+				openingHours?: Array<{
+					/** Day of the week. */
+					dayOfWeek?: string | null;
+					/** Opening hours for the day, as displayed on the Google Maps page for the place (e.g. '12–2:30 PM, 5–9 PM'). */
+					hours?: string | null;
+				}> | null;
+				/** Geographic coordinates of the place. */
+				coordinates?: {
+					/** The latitude of the point. */
+					latitude?: number | null;
+					/** The longitude of the point. */
+					longitude?: number | null;
+				} | null;
+				/** Thumbnail image URL for this place. */
+				thumbnailUrl?: string | null;
+			}> | null;
+			/** Token to retrieve the next page. Pass as `nextPageToken` in the next request. Null if no more pages. */
+			nextPageToken?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'googleMaps.pollSearch': {
+		output?: {
+			/** The results of the search. */
+			results?: Array<{
+				placeId?: string | null;
+				name?: string | null;
+				address?: string | null;
+				latitude?: number | null;
+				longitude?: number | null;
+				description?: string | null;
+				website?: string | null;
+				rating?: number | null;
+				numReviews?: number | null;
+				primaryType?: string | null;
+				allTypes?: Array<string> | null;
+				priceLevel?: string | null;
+				phoneNumber?: string | null;
+				countryIsoCode?: string | null;
+				/** The Google Maps URL of the place */
+				googleMapsURL?: string | null;
+			}> | null;
+			/** The cursor to use to get the next page of results. If this is null, then there are no more results to fetch. */
+			nextCursor?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'instagram.instagramPostComments': {
+		output?: {
+			/** List of comments for this page. */
+			comments?: Array<{
+				/** Unique comment identifier. */
+				id?: string | null;
+				/** Comment text. */
+				text?: string | null;
+				/** ISO 8601 timestamp of when the comment was posted. */
+				publishedAt?: string | null;
+				/** The user who posted the comment. */
+				user?: {
+					/** Unique user identifier. */
+					id?: string | null;
+					/** Instagram handle (without '@'). */
+					handle?: string | null;
+					/** Display name. */
+					displayName?: string | null;
+					/** URL of the profile picture. */
+					profileImageUrl?: string | null;
+					/** Whether the account is verified. */
+					isVerified?: boolean | null;
+				} | null;
+			}> | null;
+			/** Token to retrieve the next page. Pass as `nextPageToken` in the next request. Null if there are no more pages. */
+			nextPageToken?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'instagram.instagramPostDetails': {
+		output?: FiberAiPosts51e774f9 | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'instagram.instagramProfile': {
+		output?: {
+			/** Unique user identifier. */
+			id?: string | null;
+			/** Instagram handle (without '@'). */
+			handle?: string | null;
+			/** Display name. */
+			displayName?: string | null;
+			/** Profile bio. */
+			bio?: string | null;
+			/** Number of followers. */
+			followerCount?: number | null;
+			/** Number of accounts followed. */
+			followingCount?: number | null;
+			/** Total number of posts. */
+			postCount?: number | null;
+			/** Whether the account is verified. */
+			isVerified?: boolean | null;
+			/** Whether the account is private. */
+			isPrivate?: boolean | null;
+			/** Whether this is a business account. */
+			isBusinessAccount?: boolean | null;
+			/** Business category (e.g. 'Media/News Company'). Null for personal accounts. */
+			businessCategory?: string | null;
+			/** URL of the profile picture. */
+			profileImageUrl?: string | null;
+			/** Website URL from the profile (the 'link in bio'). */
+			externalUrl?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'instagram.instagramUserPosts': {
+		output?: {
+			/** List of posts for this page. */
+			posts?: Array<FiberAiPosts51e774f9> | null;
+			/** Token to retrieve the next page. Pass as `nextPageToken` in the next request. Null if there are no more pages. */
+			nextPageToken?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'instagram.instagramUserReels': {
+		output?: {
+			/** List of reels for this page. */
+			reels?: Array<FiberAiPosts51e774f9> | null;
+			/** Token to retrieve the next page. Pass as `nextPageToken` in the next request. Null if there are no more pages. */
+			nextPageToken?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'marketIntelligence.bookingProperty': {
+		output?: {
+			/** Full property details including amenities, photos, and house rules. */
+			property?: {
+				/** Booking.com property identifier. */
+				propertyId?: string | null;
+				/** Property display name. */
+				name?: string | null;
+				/** Full Booking.com property URL. Pass as `propertyUrl` in POST /v1/booking/property. */
+				propertyUrl?: string | null;
+				/** Street address. */
+				address?: string | null;
+				/** City name. */
+				city?: string | null;
+				/** District or neighborhood. */
+				district?: string | null;
+				/** ISO 3166-1 alpha-3 country code (e.g. 'USA'). */
+				countryCode?: string | null;
+				/** Geographic coordinates of the property in decimal degrees. */
+				coordinates?: {
+					/** Latitude in decimal degrees. */
+					latitude?: number | null;
+					/** Longitude in decimal degrees. */
+					longitude?: number | null;
+				} | null;
+				/** Hotel star class from 1 to 5, indicating how upscale the property is. This is a property classification, not a guest review score. */
+				hotelStarClass?: number | null;
+				/** Guest review score from 0 to 10. */
+				reviewScore?: number | null;
+				/** Total number of guest reviews. */
+				reviewCount?: number | null;
+				/** Thumbnail image URL. */
+				thumbnailUrl?: string | null;
+				/** True when the property belongs to Booking.com's Preferred Partner programme, which promotes it in Booking.com's own result ranking. */
+				isPreferred?: boolean | null;
+				/** Property description. */
+				description?: string | null;
+				/** Accommodation type (e.g. 'hotel', 'guestHouse'). */
+				accommodationType?: string | null;
+				/** Amenities offered by this property. */
+				amenities?: Array<string> | null;
+				/** Property photo URLs. */
+				photoUrls?: Array<string> | null;
+				/** BCP-47 language tags for the languages property staff speak (e.g. ['en', 'hr', 'pt-BR']). */
+				languagesSpoken?: Array<string> | null;
+				/** Check-in time in 24-hour `HH:mm` format, where `HH` is 00 through 23 (e.g. '15:00'). */
+				checkInTime?: string | null;
+				/** Check-out time in 24-hour `HH:mm` format, where `HH` is 00 through 23 (e.g. '11:00'). */
+				checkOutTime?: string | null;
+				/** Guest review scores by category, each from 0 to 10. */
+				scoreBreakdown?: {
+					/** Staff score from 0 to 10. */
+					staff?: number | null;
+					/** Facilities score from 0 to 10. */
+					facilities?: number | null;
+					/** Cleanliness score from 0 to 10. */
+					cleanliness?: number | null;
+					/** Comfort score from 0 to 10. */
+					comfort?: number | null;
+					/** Value-for-money score from 0 to 10. */
+					value?: number | null;
+					/** Location score from 0 to 10. */
+					location?: number | null;
+					/** Breakfast score from 0 to 10. */
+					breakfast?: number | null;
+					/** Wi-Fi score from 0 to 10. */
+					wifi?: number | null;
+				} | null;
+				/** Published house rules for the property. */
+				houseRules?: {
+					/** Age restriction policy, when published. */
+					ageRestriction?: string | null;
+					/** Children policy, when published. */
+					childrenPolicy?: string | null;
+					/** Pets policy, when published. */
+					petsPolicy?: string | null;
+					/** Smoking policy, when published. */
+					smokingPolicy?: string | null;
+					/** Parties and events policy, when published. */
+					partiesPolicy?: string | null;
+					/** Group booking policy, when published. */
+					groupPolicy?: string | null;
+					/** Accepted payment methods. */
+					paymentMethods?: Array<string> | null;
+					/** True when the property accepts cash. */
+					isCashAccepted?: boolean | null;
+				} | null;
+				/** True when the property is marked as a sustainable stay. */
+				isSustainable?: boolean | null;
+			} | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'marketIntelligence.bookingSearch': {
+		output?: {
+			/** Matching Booking.com properties. */
+			properties?: Array<{
+				/** Booking.com property identifier. */
+				propertyId?: string | null;
+				/** Property display name. */
+				name?: string | null;
+				/** Full Booking.com property URL. Pass as `propertyUrl` in POST /v1/booking/property. */
+				propertyUrl?: string | null;
+				/** Street address. */
+				address?: string | null;
+				/** City name. */
+				city?: string | null;
+				/** District or neighborhood. */
+				district?: string | null;
+				/** ISO 3166-1 alpha-3 country code (e.g. 'USA'). */
+				countryCode?: string | null;
+				/** Geographic coordinates of the property in decimal degrees. */
+				coordinates?: {
+					/** Latitude in decimal degrees. */
+					latitude?: number | null;
+					/** Longitude in decimal degrees. */
+					longitude?: number | null;
+				} | null;
+				/** Hotel star class from 1 to 5, indicating how upscale the property is. This is a property classification, not a guest review score. */
+				hotelStarClass?: number | null;
+				/** Guest review score from 0 to 10. */
+				reviewScore?: number | null;
+				/** Total number of guest reviews. */
+				reviewCount?: number | null;
+				/** Thumbnail image URL. */
+				thumbnailUrl?: string | null;
+				/** True when the property belongs to Booking.com's Preferred Partner programme, which promotes it in Booking.com's own result ranking. */
+				isPreferred?: boolean | null;
+				/** Total price for the requested stay. Null when Booking.com shows no rate for these dates, for example when the property is sold out. */
+				totalPrice?: {
+					/** ISO 4217 currency code for this amount (e.g. 'USD'). */
+					currencyCode?: string | null;
+					/** Price amount in the specified currency. */
+					amount?: number | null;
+				} | null;
+				/** Average nightly price for the requested stay. */
+				nightlyPrice?: {
+					/** ISO 4217 currency code for this amount (e.g. 'USD'). */
+					currencyCode?: string | null;
+					/** Price amount in the specified currency. */
+					amount?: number | null;
+				} | null;
+				/** List price before discounts, when a promotion applies. */
+				originalPrice?: {
+					/** ISO 4217 currency code for this amount (e.g. 'USD'). */
+					currencyCode?: string | null;
+					/** Price amount in the specified currency. */
+					amount?: number | null;
+				} | null;
+				/** True when the listed rate includes free cancellation. */
+				hasFreeCancellation?: boolean | null;
+				/** True when the property has no remaining availability for the requested dates. */
+				isSoldOut?: boolean | null;
+				/** Meal plan included with the listed rate, as Booking.com publishes it (e.g. 'Breakfast included'). */
+				mealPlan?: string | null;
+			}> | null;
+			/** Token to retrieve the next page. Pass as `nextPageToken` in the next request. Null if no more pages. */
+			nextPageToken?: string | null;
+			/** ISO 4217 currency code for prices in this response (e.g. 'USD', 'EUR', 'GBP'). */
+			currencyCode?: string | null;
+			/** Summary information about the search results. */
+			searchInformation?: {
+				/** Approximate total number of matching properties. */
+				totalResultCount?: number | null;
+			} | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'marketIntelligence.fetchRealEstateListings': {
+		output?: {
+			/** Unique identifier for this search request. */
+			runId?: string | null;
+			/** Total number of matching listings. */
+			totalResultCount?: number | null;
+			/** Region name interpreted for this search query. */
+			regionName?: string | null;
+			/** Token for retrieving the next page. Pass this exact value as `nextPageToken` in the next request. Null if no more pages. */
+			nextPageToken?: string | null;
+			/** Properties returned for this page. */
+			properties?: Array<{
+				/** Price represented in both USD and local listing currency. */
+				price?: {
+					/** Listing price converted to USD when conversion data is available. */
+					usd?: {
+						/** ISO 4217 currency code for the listing price. */
+						currency?: string | null;
+						/** Numeric listing price amount. */
+						amount?: number | null;
+					} | null;
+					/** Listing price in the local market currency. */
+					local?: {
+						/** ISO 4217 currency code for the listing price. */
+						currency?: string | null;
+						/** Numeric listing price amount. */
+						amount?: number | null;
+					} | null;
+				} | null;
+				/** Result position on this page. */
+				position?: number | null;
+				/** Unique listing identifier. */
+				listingId?: string | null;
+				/** Full property address. */
+				address?: string | null;
+				/** Street address. */
+				street?: string | null;
+				/** City name. */
+				city?: string | null;
+				/** State or province code. */
+				state?: string | null;
+				/** Postal or ZIP code. */
+				postalCode?: string | null;
+				/** Unit or apartment number, when the listing is part of a multi-unit building. */
+				unitNumber?: string | null;
+				/** Number of bedrooms. */
+				bedroomCount?: number | null;
+				/** Number of bathrooms. */
+				bathroomCount?: number | null;
+				/** Estimated property value in USD and local currency. */
+				estimatedPrice?: {
+					/** Listing price converted to USD when conversion data is available. */
+					usd?: {
+						/** ISO 4217 currency code for the listing price. */
+						currency?: string | null;
+						/** Numeric listing price amount. */
+						amount?: number | null;
+					} | null;
+					/** Listing price in the local market currency. */
+					local?: {
+						/** ISO 4217 currency code for the listing price. */
+						currency?: string | null;
+						/** Numeric listing price amount. */
+						amount?: number | null;
+					} | null;
+				} | null;
+				/** Estimated monthly rent in USD and local currency. */
+				estimatedMonthlyRent?: {
+					/** Listing price converted to USD when conversion data is available. */
+					usd?: {
+						/** ISO 4217 currency code for the listing price. */
+						currency?: string | null;
+						/** Numeric listing price amount. */
+						amount?: number | null;
+					} | null;
+					/** Listing price in the local market currency. */
+					local?: {
+						/** ISO 4217 currency code for the listing price. */
+						currency?: string | null;
+						/** Numeric listing price amount. */
+						amount?: number | null;
+					} | null;
+				} | null;
+				/** Latest absolute price change in USD and local currency. */
+				priceChangeAmount?: {
+					/** Listing price converted to USD when conversion data is available. */
+					usd?: {
+						/** ISO 4217 currency code for the listing price. */
+						currency?: string | null;
+						/** Numeric listing price amount. */
+						amount?: number | null;
+					} | null;
+					/** Listing price in the local market currency. */
+					local?: {
+						/** ISO 4217 currency code for the listing price. */
+						currency?: string | null;
+						/** Numeric listing price amount. */
+						amount?: number | null;
+					} | null;
+				} | null;
+				/** Formatted price-reduction note. */
+				priceReductionNote?: string | null;
+				/** Tax-assessed property value in USD and local currency. */
+				taxAssessedValue?: {
+					/** Listing price converted to USD when conversion data is available. */
+					usd?: {
+						/** ISO 4217 currency code for the listing price. */
+						currency?: string | null;
+						/** Numeric listing price amount. */
+						amount?: number | null;
+					} | null;
+					/** Listing price in the local market currency. */
+					local?: {
+						/** ISO 4217 currency code for the listing price. */
+						currency?: string | null;
+						/** Numeric listing price amount. */
+						amount?: number | null;
+					} | null;
+				} | null;
+				/** Living area in square feet. */
+				floorAreaSqFt?: number | null;
+				/** Lot size in square feet. */
+				lotAreaSqFt?: number | null;
+				/** Property type label. */
+				homeType?: string | null;
+				/** Listing lifecycle status. */
+				listingLifecycleStatus?: string | null;
+				/** Human-readable listing status label. */
+				listingStatusLabel?: string | null;
+				/** Listing type. */
+				listingType?: string | null;
+				/** Sold date. */
+				dateSold?: string | null;
+				/** Latest price-change date. */
+				datePriceChanged?: string | null;
+				/** New-construction type. */
+				newConstructionType?: string | null;
+				/** Number of days this listing has been on market. */
+				timeOnMarketDays?: number | null;
+				/** Listing URL. */
+				url?: string | null;
+				/** Listing thumbnail URL. */
+				thumbnailUrl?: string | null;
+				/** Listing image URLs. */
+				imageUrls?: Array<string> | null;
+				/** Street-view URL. */
+				streetViewUrl?: string | null;
+				/** Whether a 3D model is available. */
+				has3dModel?: boolean | null;
+				/** Listing broker name. */
+				brokerName?: string | null;
+				/** Builder name. */
+				builderName?: string | null;
+				/** Whether the listing is marked as showcase. */
+				isShowcaseListing?: boolean | null;
+				/** Whether the listing is marked as featured. */
+				isFeaturedListing?: boolean | null;
+				/** Primary listing tag. */
+				primaryTag?: {
+					type?: string | null;
+					text?: string | null;
+				} | null;
+				/** Additional listing tags. */
+				listingTags?: Array<{
+					type?: string | null;
+					text?: string | null;
+				}> | null;
+				/** Listing contact phone number. */
+				contactPhone?: string | null;
+				/** Open-house details. */
+				openHouse?: {
+					description?: string | null;
+					startDate?: string | null;
+					endDate?: string | null;
+				} | null;
+				/** Building name. */
+				buildingName?: string | null;
+				/** Individual rental units available in a multi-unit building. */
+				rentalUnits?: Array<{
+					/** Unit asking price in USD and local currency. */
+					price?: {
+						/** Listing price converted to USD when conversion data is available. */
+						usd?: {
+							/** ISO 4217 currency code for the listing price. */
+							currency?: string | null;
+							/** Numeric listing price amount. */
+							amount?: number | null;
+						} | null;
+						/** Listing price in the local market currency. */
+						local?: {
+							/** ISO 4217 currency code for the listing price. */
+							currency?: string | null;
+							/** Numeric listing price amount. */
+							amount?: number | null;
+						} | null;
+					} | null;
+					/** Number of bedrooms in the unit. 0 indicates a studio. */
+					bedroomCount?: number | null;
+					/** Whether the unit is a single room for rent. */
+					isRoomForRent?: boolean | null;
+				}> | null;
+				/** Count of available units. */
+				availabilityCount?: number | null;
+				/** Base-rent range in USD and local currency. */
+				baseRent?: {
+					/** Minimum base rent in USD and local currency. */
+					min?: {
+						/** Listing price converted to USD when conversion data is available. */
+						usd?: {
+							/** ISO 4217 currency code for the listing price. */
+							currency?: string | null;
+							/** Numeric listing price amount. */
+							amount?: number | null;
+						} | null;
+						/** Listing price in the local market currency. */
+						local?: {
+							/** ISO 4217 currency code for the listing price. */
+							currency?: string | null;
+							/** Numeric listing price amount. */
+							amount?: number | null;
+						} | null;
+					} | null;
+					/** Maximum base rent in USD and local currency. */
+					max?: {
+						/** Listing price converted to USD when conversion data is available. */
+						usd?: {
+							/** ISO 4217 currency code for the listing price. */
+							currency?: string | null;
+							/** Numeric listing price amount. */
+							amount?: number | null;
+						} | null;
+						/** Listing price in the local market currency. */
+						local?: {
+							/** ISO 4217 currency code for the listing price. */
+							currency?: string | null;
+							/** Numeric listing price amount. */
+							amount?: number | null;
+						} | null;
+					} | null;
+				} | null;
+				/** Availability date. */
+				availabilityDate?: string | null;
+				/** Whether instant tour is enabled. */
+				isInstantTourEnabled?: boolean | null;
+				/** Additional facts and features. */
+				factsAndFeatures?: Record<string, FiberAiJsonValue> | null;
+				/** ISO 3166-1 alpha-3 country code (for example: 'CAN'). */
+				countryCode?: string | null;
+				/** Latitude coordinate. */
+				latitude?: number | null;
+				/** Longitude coordinate. */
+				longitude?: number | null;
+			}> | null;
+			/** Non-fatal advisories about how this page was served. For example, 'Sort \'priceAscending\' is applied from page 2 onwards.' when the requested sort cannot be honored on page 1. Omitted or null when there's nothing to flag. */
+			warnings?: Array<string> | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'marketIntelligence.financialInstrumentLookup': {
+		output?: {
+			/** Core identity of the looked-up instrument. */
+			instrument?: {
+				/** Display name of the instrument (e.g. 'Alphabet Inc Class A'). */
+				name?: string | null;
+				/** Ticker symbol without the exchange (e.g. 'GOOGL'). */
+				ticker?: string | null;
+				/** Exchange code (e.g. 'NASDAQ'). */
+				exchange?: string | null;
+				/** Currency the quote is denominated in — fiat (e.g. 'USD', 'GBP') or crypto (e.g. 'BTC', 'USDC'). Minor-unit exchanges such as London in pence are converted to the major unit so every price matches this code. */
+				currency?: string | null;
+			} | null;
+			/** Latest regular-session quote. */
+			quote?: {
+				/** Latest traded price as a number. */
+				price?: number | null;
+				/** Currency the price is denominated in — fiat (e.g. 'USD', 'GBP') or crypto (e.g. 'BTC', 'USDC'). */
+				currency?: string | null;
+				priceChange?: FiberAiPricechange96ea35ba | null;
+				/** ISO 8601 timestamp of when the quote was observed. */
+				quotedAt?: string | null;
+			} | null;
+			/** Extended-hours (pre/post-market) quote when reported separately. */
+			extendedHoursQuote?: {
+				/** Latest traded price as a number. */
+				price?: number | null;
+				/** Currency the price is denominated in — fiat (e.g. 'USD', 'GBP') or crypto (e.g. 'BTC', 'USDC'). */
+				currency?: string | null;
+				priceChange?: FiberAiPricechange96ea35ba | null;
+				/** ISO 8601 timestamp of when the quote was observed. */
+				quotedAt?: string | null;
+			} | null;
+			/** Typed key statistics when available. */
+			keyStats?: {
+				/** Currency the price-denominated statistics are reported in (e.g. 'USD', 'BTC'). */
+				currency?: string | null;
+				/** Opening price for the current session. */
+				open?: number | null;
+				/** Session high. */
+				high?: number | null;
+				/** Session low. */
+				low?: number | null;
+				/** Market capitalization in the instrument's currency. Values from minor-unit exchanges are converted to major units. */
+				marketCap?: number | null;
+				/** Average trading volume. */
+				averageVolume?: number | null;
+				/** Current session volume. */
+				volume?: number | null;
+				/** Dividend yield as a percentage (e.g. 0.26 for 0.26%). */
+				dividendYieldPercentage?: number | null;
+				/** Price-to-earnings ratio. */
+				peRatio?: number | null;
+				/** 52-week high price. */
+				fiftyTwoWeekHigh?: number | null;
+				/** 52-week low price. */
+				fiftyTwoWeekLow?: number | null;
+				/** Trailing earnings per share (EPS), denominated in the instrument's currency. EPS is the portion of a company's profit allocated to each outstanding share — higher values generally indicate stronger profitability. */
+				earningsPerShare?: number | null;
+				/** Beta relative to the market: a measure of how volatile the instrument is compared to the overall market. Beta > 1 means it tends to amplify market moves; beta < 1 means it tends to be more stable. */
+				beta?: number | null;
+				/** Number of shares outstanding. */
+				sharesOutstanding?: number | null;
+			} | null;
+			/** Company information when available — description, leadership, sector, headquarters, etc. */
+			companyInfo?: {
+				/** Short company or fund description. */
+				description?: string | null;
+				/** URL for the full company description. */
+				descriptionUrl?: string | null;
+				/** Chief executive officer name. */
+				ceoName?: string | null;
+				/** Number of employees. */
+				employeeCount?: number | null;
+				/** ISO 8601 founding date: full 'YYYY-MM-DD' when the day is known, otherwise just 'YYYY'. */
+				foundedDate?: string | null;
+				/** Headquarters location. */
+				headquarters?: string | null;
+				/** Sector or industry classification. */
+				sector?: string | null;
+				/** Company website URL. */
+				websiteUrl?: string | null;
+			} | null;
+			/** Quarterly and annual financial statements when available. */
+			financials?: Array<{
+				/** Which financial statement this group represents. */
+				statement?: string | null;
+				/** Reporting periods included in this statement. */
+				periods?: Array<{
+					/** Calendar date the reporting period ended, as YYYY-MM-DD. Null when only a year or a quarter number is available, since the period's end depends on the company's fiscal calendar. */
+					periodEndDate?: string | null;
+					/** Period label such as 'Jun 2026', 'Q2 2026', or '2025'. Use periodEndDate to order or compare periods; a label may follow either the calendar year or the company's own fiscal year. */
+					periodLabel?: string | null;
+					/** Whether the period is quarterly or annual. */
+					periodType?: string | null;
+					/** Currency of the reported values. */
+					currency?: string | null;
+					/** Line items reported for this period. */
+					lineItems?: Array<{
+						/** Line-item name (e.g. 'Revenue'). */
+						name?: string | null;
+						/** Reported value for the period. */
+						value?: number | null;
+						/** Percent change versus the comparable prior period. */
+						changePercentage?: number | null;
+					}> | null;
+				}> | null;
+			}> | null;
+			/** Recent news articles related to the instrument. */
+			news?: Array<{
+				/** Article headline. */
+				title?: string | null;
+				/** URL of the article. */
+				url?: string | null;
+				/** Publisher name. */
+				source?: string | null;
+				/** ISO 8601 publication timestamp (e.g. '2026-07-28T14:30:00Z'). */
+				publishedAt?: string | null;
+				/** Whether the publishedAt value is an estimate (true) or the exact publication timestamp (false). An estimate means only an approximate time like a date or hour was available from the source. */
+				isPublishedAtEstimated?: boolean | null;
+				/** Thumbnail image URL. */
+				thumbnailUrl?: string | null;
+			}> | null;
+			/** Recent price history for the instrument. */
+			priceHistory?: Array<{
+				/** Price at this point. */
+				price?: number | null;
+				/** Currency of the price. */
+				currency?: string | null;
+				/** ISO 8601 timestamp of the price point. */
+				at?: string | null;
+				/** Trading volume at this point, when available. */
+				volume?: number | null;
+			}> | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'marketIntelligence.flightBookingOptions': {
+		output?: {
+			/** Purchasing options for the selected itinerary, each representing a specific provider × fare type combination (e.g. United Economy). Ordered best first. Empty when the itinerary is no longer bookable. */
+			bookingOptions?: Array<{
+				/** Name of the airline or booking site selling this ticket (e.g. 'United', 'American'). */
+				providerName?: string | null;
+				/** Logos for the airline(s) or booking site(s) on this option. Multiple entries indicate a split booking across providers. */
+				airlineLogoUrls?: Array<string> | null;
+				/** Flight numbers covered by this option (e.g. 'UA 2175'). */
+				flightNumbers?: Array<string> | null;
+				/** Total price in whole currency units. */
+				price?: number | null;
+				/** Fare class label (e.g. 'Basic Economy', 'Business'). */
+				fareType?: string | null;
+				/** True when this option consists of separately-issued tickets across different providers (e.g. booking two separate one-way tickets on different airlines rather than a single connection). Split bookings carry higher disruption risk. */
+				isSplitBooking?: boolean | null;
+				/** Link to book this option. When present, both `url` and optionally `postData` are available. */
+				bookingLink?: {
+					/** URL to begin booking this option. */
+					url?: string | null;
+					/** Form-encoded body to POST to `url` to start the booking flow, when a POST request is required. */
+					postData?: string | null;
+				} | null;
+				/** Phone number to book through this provider, in E.164 format (e.g. '+18005551212'). */
+				bookingPhone?: string | null;
+				/** Estimated phone booking service fee in whole currency units, when phone booking is offered. */
+				estimatedPhoneServiceFee?: number | null;
+				/** Amenities and fare rules included or excluded (e.g. seat selection policy, change rules). */
+				fareConditions?: Array<string> | null;
+				/** Baggage allowances and fees as display strings (e.g. '1st checked bag: 75', '1 free carry-on'). */
+				baggageDetails?: Array<string> | null;
+			}> | null;
+			/** ISO 4217 currency code for prices in this response (e.g. 'USD', 'EUR', 'GBP'). */
+			currencyCode?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'marketIntelligence.flightDeals': {
+		output?: {
+			/** Cheap round-trip deals from the departure location, ranked by savings versus the typical price. Empty when none match the request. */
+			deals?: Array<{
+				destination?: {
+					/** Destination city or place name. */
+					name?: string | null;
+					/** Stable location identifier (Freebase ID) for this destination, beginning with '/m/' or '/g/' (e.g. '/m/0_vn7'). Pass as `departureAirports` or `arrivalAirports` in POST /v1/flights/search. Always present on returned deals. */
+					freebaseId?: string | null;
+					/** ISO 3166-1 alpha-3 country code (e.g. 'USA', 'GBR'). */
+					countryCode?: string | null;
+					/** IATA code of the destination airport (e.g. 'TYS'). */
+					iataCode?: string | null;
+					/** Short highlight of the destination. */
+					tagline?: string | null;
+					/** Longer destination description. */
+					description?: string | null;
+					/** Thumbnail image URL for the destination. */
+					thumbnailUrl?: string | null;
+				} | null;
+				/** IATA code of the airport this deal departs from. When `departureAirports` covers a metro, this is the specific airport the deal uses. */
+				departureIataCode?: string | null;
+				/** Outbound date of the cheapest itinerary (YYYY-MM-DD). */
+				outboundDate?: string | null;
+				/** Return date of the cheapest itinerary (YYYY-MM-DD). */
+				returnDate?: string | null;
+				/** Length of the trip in whole days. */
+				tripLengthDays?: number | null;
+				/** Deal price in whole currency units. */
+				price?: number | null;
+				/** Typical price for a similar trip in whole currency units. */
+				typicalPrice?: number | null;
+				/** Amount cheaper than the typical price, in whole currency units. */
+				savingsAmount?: number | null;
+				/** Percent cheaper than the typical price, from 0 to 100. */
+				savingsPercentage?: number | null;
+				/** Number of stops on the outbound itinerary. */
+				stopCount?: number | null;
+				/** Total outbound flight duration in minutes. */
+				durationMinutes?: number | null;
+				/** Airline operating the itinerary. Null when the itinerary has no single operating airline. */
+				airlineName?: string | null;
+				/** IATA airline designator (e.g. 'UA'). */
+				airlineCode?: string | null;
+				/** URL to view and book this itinerary. */
+				bookingUrl?: string | null;
+			}> | null;
+			/** ISO 4217 currency code for prices in this response (e.g. 'USD', 'EUR', 'GBP'). */
+			currencyCode?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'marketIntelligence.flightSearch': {
+		output?: {
+			/** Best flight itineraries for this query. */
+			bestFlights?: Array<FiberAiBestflightse151c08b> | null;
+			/** Additional flight itineraries for this query. */
+			otherFlights?: Array<FiberAiBestflightse151c08b> | null;
+			/** Token to retrieve the next page. Pass as `nextPageToken` in the next request. Null if no more pages. */
+			nextPageToken?: string | null;
+			/** ISO 4217 currency code for prices in this response (e.g. 'USD', 'EUR', 'GBP'). */
+			currencyCode?: string | null;
+			/** Price-insight summary for this route query. */
+			priceInsights?: {
+				/** Lowest observed price for this query. */
+				lowestPrice?: number | null;
+				/** How the current price compares to historical prices for this route. */
+				priceLevel?: string | null;
+				/** Typical price range for this route in whole currency units. */
+				typicalPriceRange?: {
+					/** Lower bound of the typical price range. */
+					lowerBound?: number | null;
+					/** Upper bound of the typical price range. */
+					upperBound?: number | null;
+				} | null;
+				/** Historical prices for this route. */
+				history?: Array<{
+					/** Date this price was observed (e.g. '2024-09-19'). */
+					snapshotDate?: string | null;
+					/** Observed price in whole currency units. */
+					price?: number | null;
+				}> | null;
+			} | null;
+			/** Airports recognized for departure and arrival in this query. */
+			airports?: Array<{
+				/** Departure airport options matched for this query. */
+				departure?: Array<FiberAiDeparturee13c442e> | null;
+				/** Arrival airport options matched for this query. */
+				arrival?: Array<FiberAiDeparturee13c442e> | null;
+			}> | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'marketIntelligence.hotelProperty': {
+		output?: {
+			/** Full property details including offers and amenities. */
+			property?: {
+				/** Property category. */
+				type?: string | null;
+				/** Opaque token identifying this property. Pass as `propertyToken` in POST /v1/hotels/property to retrieve full details. Always present on returned properties. */
+				propertyToken?: string | null;
+				/** Property display name. */
+				name?: string | null;
+				/** Property description. */
+				description?: string | null;
+				/** Property website URL. */
+				url?: string | null;
+				/** Geographic coordinates of the property in decimal degrees. */
+				coordinates?: {
+					/** Latitude in decimal degrees. */
+					latitude?: number | null;
+					/** Longitude in decimal degrees. */
+					longitude?: number | null;
+				} | null;
+				/** City name. */
+				city?: string | null;
+				/** ISO 3166-1 alpha-3 country code (e.g. 'USA'). */
+				countryCode?: string | null;
+				/** Check-in time in 24-hour `HH:mm` format, where `HH` is 00 through 23 (e.g. '15:00'). Null when unavailable. */
+				checkInTime?: string | null;
+				/** Check-out time in 24-hour `HH:mm` format, where `HH` is 00 through 23 (e.g. '11:00'). Null when unavailable. */
+				checkOutTime?: string | null;
+				ratePerNight?: FiberAiRatepernight5f23eedf | null;
+				totalRate?: FiberAiTotalrate4b98ef8c | null;
+				/** Guest rating from 0 to 5. */
+				rating?: number | null;
+				/** Total number of guest reviews. */
+				reviewCount?: number | null;
+				/** Breakdown of reviews by category. */
+				reviewsBreakdown?: Array<FiberAiReviewsbreakdown3a6038ec> | null;
+				/** Observed hotel star class indicating how upscale the property is, from 1 to 5 whole stars. This is a property classification, not a guest review rating. */
+				hotelStarClass?: number | null;
+				/** Amenities offered by this property. */
+				amenities?: Array<string> | null;
+				/** Amenities explicitly not offered. */
+				excludedAmenities?: Array<string> | null;
+				/** Property images. */
+				images?: Array<{
+					/** Thumbnail image URL. */
+					thumbnailUrl?: string | null;
+					/** Full-size image URL. */
+					originalUrl?: string | null;
+				}> | null;
+				/** Notable nearby places and transit options. */
+				nearbyPlaces?: Array<{
+					/** Nearby place name. */
+					name?: string | null;
+					/** Transportation options to reach this place. */
+					transportations?: Array<{
+						/** Transportation mode (e.g. 'Walking'). */
+						type?: string | null;
+						/** Travel duration in minutes. */
+						durationMinutes?: number | null;
+					}> | null;
+				}> | null;
+				/** Location quality rating from 0 to 5. */
+				locationRating?: number | null;
+				/** Deal label when the booking provider marks a promotion; may be present without `dealDescription`. */
+				deal?: string | null;
+				/** Short deal description when supplied by the booking provider; may be absent even when `deal` is present. */
+				dealDescription?: string | null;
+				/** Key facts for vacation rentals (e.g. 'Entire apartment', 'Sleeps 4'). */
+				essentialInfo?: Array<string> | null;
+				/** Street address. */
+				address?: string | null;
+				/** Contact phone number normalized to E.164 format. */
+				phone?: string | null;
+				/** URL with directions to the property. */
+				directionsUrl?: string | null;
+				/** Detailed amenity list for the property. */
+				amenitiesDetailed?: Array<string> | null;
+				/** Booking offers from online travel agencies. */
+				offers?: Array<{
+					/** Booking source name. */
+					sourceName?: string | null;
+					/** Booking source logo URL. */
+					logoUrl?: string | null;
+					/** Booking URL. */
+					url?: string | null;
+					/** True when this is the property's official booking channel. */
+					isOfficial?: boolean | null;
+					/** Nightly rate from this source. */
+					ratePerNight?: {
+						/** ISO 4217 currency code for the amounts in this rate. */
+						currencyCode?: string | null;
+						/** All-in cost in whole currency units, including taxes and fees. Null when only a pre-tax rate is available, in which case only `baseCost` is populated. */
+						allInCost?: number | null;
+						/** Base cost before taxes and fees in whole currency units; this is not the final amount charged. */
+						baseCost?: number | null;
+					} | null;
+					/** Total rate for the entire requested stay from this source. The all-in amount includes taxes and fees when supplied; otherwise `baseCost` is provided. */
+					totalRate?: {
+						/** ISO 4217 currency code for the amounts in this rate. */
+						currencyCode?: string | null;
+						/** All-in cost in whole currency units, including taxes and fees. Null when only a pre-tax rate is available, in which case only `baseCost` is populated. */
+						allInCost?: number | null;
+						/** Base cost before taxes and fees in whole currency units; this is not the final amount charged. */
+						baseCost?: number | null;
+					} | null;
+				}> | null;
+				/** Typical price range for this property in whole currency units. */
+				typicalPriceRange?: {
+					/** ISO 4217 currency code for the amounts in this range. */
+					currencyCode?: string | null;
+					/** Lower bound of the typical price range in the specified currency. */
+					lowerBound?: number | null;
+					/** Upper bound of the typical price range in the specified currency. */
+					upperBound?: number | null;
+				} | null;
+				/** Guest review counts grouped by one- through five-star rating. */
+				ratingsBreakdown?: {
+					/** Count of 1-star reviews. */
+					oneStarCount?: number | null;
+					/** Count of 2-star reviews. */
+					twoStarCount?: number | null;
+					/** Count of 3-star reviews. */
+					threeStarCount?: number | null;
+					/** Count of 4-star reviews. */
+					fourStarCount?: number | null;
+					/** Count of 5-star reviews. */
+					fiveStarCount?: number | null;
+				} | null;
+			} | null;
+			/** ISO 4217 currency code for prices in this response (e.g. 'USD', 'EUR', 'GBP'). */
+			currencyCode?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'marketIntelligence.hotelSearch': {
+		output?: {
+			/** Matching hotel and vacation rental properties. */
+			properties?: Array<{
+				/** Property category. */
+				type?: string | null;
+				/** Opaque token identifying this property. Pass as `propertyToken` in POST /v1/hotels/property to retrieve full details. Always present on returned properties. */
+				propertyToken?: string | null;
+				/** Property display name. */
+				name?: string | null;
+				/** Property description. */
+				description?: string | null;
+				/** Property website URL. */
+				url?: string | null;
+				/** Geographic coordinates of the property in decimal degrees. */
+				coordinates?: {
+					/** Latitude in decimal degrees. */
+					latitude?: number | null;
+					/** Longitude in decimal degrees. */
+					longitude?: number | null;
+				} | null;
+				/** City name. */
+				city?: string | null;
+				/** ISO 3166-1 alpha-3 country code (e.g. 'USA'). */
+				countryCode?: string | null;
+				/** Check-in time in 24-hour `HH:mm` format, where `HH` is 00 through 23 (e.g. '15:00'). Null when unavailable. */
+				checkInTime?: string | null;
+				/** Check-out time in 24-hour `HH:mm` format, where `HH` is 00 through 23 (e.g. '11:00'). Null when unavailable. */
+				checkOutTime?: string | null;
+				ratePerNight?: FiberAiRatepernight5f23eedf | null;
+				totalRate?: FiberAiTotalrate4b98ef8c | null;
+				/** Guest rating from 0 to 5. */
+				rating?: number | null;
+				/** Total number of guest reviews. */
+				reviewCount?: number | null;
+				/** Breakdown of reviews by category. */
+				reviewsBreakdown?: Array<FiberAiReviewsbreakdown3a6038ec> | null;
+				/** Observed hotel star class indicating how upscale the property is, from 1 to 5 whole stars. This is a property classification, not a guest review rating. */
+				hotelStarClass?: number | null;
+				/** Amenities offered by this property. */
+				amenities?: Array<string> | null;
+				/** Amenities explicitly not offered. */
+				excludedAmenities?: Array<string> | null;
+				/** Property images. */
+				images?: Array<{
+					/** Thumbnail image URL. */
+					thumbnailUrl?: string | null;
+					/** Full-size image URL. */
+					originalUrl?: string | null;
+				}> | null;
+				/** Notable nearby places and transit options. */
+				nearbyPlaces?: Array<{
+					/** Nearby place name. */
+					name?: string | null;
+					/** Transportation options to reach this place. */
+					transportations?: Array<{
+						/** Transportation mode (e.g. 'Walking'). */
+						type?: string | null;
+						/** Travel duration in minutes. */
+						durationMinutes?: number | null;
+					}> | null;
+				}> | null;
+				/** Location quality rating from 0 to 5. */
+				locationRating?: number | null;
+				/** Deal label when the booking provider marks a promotion; may be present without `dealDescription`. */
+				deal?: string | null;
+				/** Short deal description when supplied by the booking provider; may be absent even when `deal` is present. */
+				dealDescription?: string | null;
+				/** Key facts for vacation rentals (e.g. 'Entire apartment', 'Sleeps 4'). */
+				essentialInfo?: Array<string> | null;
+			}> | null;
+			/** Hotel brand groups available for filtering in this market. Empty when searching vacation rentals only. */
+			brands?: Array<{
+				/** Brand group identifier. */
+				id?: number | null;
+				/** Brand group display name. */
+				name?: string | null;
+				/** Sub-brands within this group. */
+				children?: Array<{
+					/** Brand identifier. */
+					id?: number | null;
+					/** Brand display name. */
+					name?: string | null;
+				}> | null;
+			}> | null;
+			/** Token to retrieve the next page. Pass as `nextPageToken` in the next request. Null if no more pages. */
+			nextPageToken?: string | null;
+			/** ISO 4217 currency code for prices in this response (e.g. 'USD', 'EUR', 'GBP'). */
+			currencyCode?: string | null;
+			/** Summary information about the search results. */
+			searchInformation?: {
+				/** Approximate total number of matching properties. */
+				totalResultCount?: number | null;
+			} | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'reddit.redditPostComments': {
+		output?: {
+			/** Post metadata for the requested comment thread. */
+			post?: {
+				/** Stable Reddit post identifier (e.g. `ablzuq`). Use this as the primary key when storing posts in a database. Pass as `t3_<id>` to `/reddit/post/comments` to fetch comments for this post. */
+				id?: string | null;
+				/** Post title. */
+				title?: string | null;
+				/** Author username. */
+				author?: string | null;
+				/** Subreddit name. */
+				subreddit?: string | null;
+				/** Post body text. */
+				bodyText?: string | null;
+				/** Content URL. For link posts this is the external URL the post points at; for text and media posts it is the post's permalink on Reddit. */
+				url?: string | null;
+				/** Reddit discussion URL. Always points at the post's comments page on reddit.com regardless of post type. */
+				permalink?: string | null;
+				/** Net vote score (upvotes minus downvotes, subject to Reddit vote fuzzing). */
+				score?: number | null;
+				/** Ratio of upvotes to total votes (0 to 1). */
+				upvoteRatio?: number | null;
+				/** Number of comments. */
+				commentCount?: number | null;
+				/** Thumbnail URL when available. */
+				thumbnailUrl?: string | null;
+				/** Publication timestamp in ISO 8601 format. */
+				publishedAt?: string | null;
+				/** True when the post contains video media. */
+				isVideo?: boolean | null;
+				/** True when the post is marked NSFW. */
+				isOver18?: boolean | null;
+				/** True when the post is marked as a spoiler. */
+				isSpoiler?: boolean | null;
+			} | null;
+			/** Flat list of comments returned for the post, including replies. Each entry's `parentCommentId` is null for top-level comments and points at the parent comment's `id` for replies. The list is depth-first ordered (each top-level comment is followed by its descendants), so customers who want a tree… */
+			comments?: Array<{
+				/** Stable Reddit comment identifier (e.g. `ed1czme`). Use this as the primary key when storing comments in a database. */
+				id?: string | null;
+				/** Parent comment ID when this entry is a reply to another comment. Null for top-level comments (whose parent is the post). Use this field to rebuild the thread tree by grouping comments on `parentCommentId`. */
+				parentCommentId?: string | null;
+				/** Comment author username. */
+				author?: string | null;
+				/** Comment body text. */
+				bodyText?: string | null;
+				/** Net vote score (upvotes minus downvotes, subject to Reddit vote fuzzing). */
+				score?: number | null;
+				/** Comment timestamp in ISO 8601 format. */
+				publishedAt?: string | null;
+				/** Total number of direct replies on this comment. May exceed the number of reply entries actually present in `comments[]` when some replies are collapsed by Reddit and not included in the current page. */
+				replyCount?: number | null;
+				/** Canonical Reddit permalink for the comment. */
+				permalink?: string | null;
+			}> | null;
+			/** Token to retrieve the next page of top-level comments (their nested replies are included automatically). Pass as `nextPageToken` in the next request. Null if no more pages. */
+			nextPageToken?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'reddit.redditSearch': {
+		output?: {
+			/** Posts matching the global Reddit query. */
+			posts?: Array<FiberAiPosts5558f399> | null;
+			/** Token to retrieve the next page. Pass as `nextPageToken` in the next request. Null if no more pages. */
+			nextPageToken?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'reddit.redditSubredditPosts': {
+		output?: {
+			/** List of subreddit posts. */
+			posts?: Array<FiberAiPosts5558f399> | null;
+			/** Token to retrieve the next page. Pass as `nextPageToken` in the next request. Null if no more pages. */
+			nextPageToken?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'reddit.redditSubredditSearch': {
+		output?: {
+			/** List of posts matching the subreddit query. */
+			posts?: Array<FiberAiPosts5558f399> | null;
+			/** Token to retrieve the next page. Pass as `nextPageToken` in the next request. Null if no more pages. */
+			nextPageToken?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'repairData.standardizeCompany': {
+		output?: {
+			/** The standardized LinkedIn company URL (e.g., 'https://www.linkedin.com/company/microsoft') */
+			linkedinUrl?: string | null;
+			/** The company name, if available */
+			name?: string | null;
+			/** The company's website URL, if available */
+			websiteUrl?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'repairData.standardizeCompanyBulk': {
+		output?: {
+			/** Successfully resolved companies. Use the `identifier` field to match each result back to your input; ordering is not guaranteed. */
+			companiesFound?: Array<{
+				/** The standardized LinkedIn company URL (e.g., 'https://www.linkedin.com/company/microsoft') */
+				linkedinUrl?: string | null;
+				/** The company name, if available */
+				name?: string | null;
+				/** The company's website URL, if available */
+				websiteUrl?: string | null;
+				/** The input identifier this result was resolved from (slug, organization ID, or URL as provided in the request). */
+				identifier?: string | null;
+			}> | null;
+			/** Input identifiers that could not be resolved to a LinkedIn company. Reflects the deduplicated set — equivalent identifiers submitted more than once appear at most once. */
+			unresolvedIdentifiers?: Array<string> | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'repairData.standardizeProfile': {
+		output?: {
+			/** The resolved LinkedIn profile URL (e.g., 'https://www.linkedin.com/in/williamhgates') */
+			linkedinUrl?: string | null;
+			/** The person's full name, if available */
+			fullName?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'tiktok.tiktokCommentReplies': {
+		output?: {
+			/** List of replies for this page. */
+			comments?: Array<FiberAiComments83df4711> | null;
+			/** Token to retrieve the next page. Pass as `nextPageToken` in the next request. Null if there are no more pages. */
+			nextPageToken?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'tiktok.tiktokPopularSongs': {
+		output?: {
+			/** List of popular songs. */
+			songs?: Array<FiberAiSongs73cdfd4f> | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'tiktok.tiktokProfile': {
+		output?: {
+			/** Unique user identifier. */
+			id?: string | null;
+			/** TikTok handle (without '@'). */
+			handle?: string | null;
+			/** Display name. */
+			displayName?: string | null;
+			/** Profile bio. */
+			bio?: string | null;
+			/** Number of followers. */
+			followerCount?: number | null;
+			/** URL of the profile picture. */
+			profileImageUrl?: string | null;
+			/** Whether the account is verified. */
+			isVerified?: boolean | null;
+			/** Number of accounts followed. */
+			followingCount?: number | null;
+			/** Total number of videos posted. */
+			videoCount?: number | null;
+			/** Total number of likes received across all videos. */
+			totalLikeCount?: number | null;
+			/** Whether the account is private. */
+			isPrivate?: boolean | null;
+			/** Website URL from the profile (the 'link in bio'). */
+			externalUrl?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'tiktok.tiktokSearchHashtag': {
+		output?: {
+			/** List of videos for this hashtag, for this page. */
+			videos?: Array<FiberAiVideos2d031d91> | null;
+			/** Metadata about the hashtag. */
+			hashtag?: {
+				/** Unique hashtag identifier. */
+				id?: string | null;
+				/** Hashtag name (without '#'). */
+				name?: string | null;
+				/** Total number of views across all videos with this hashtag. */
+				totalViewCount?: number | null;
+				/** Total number of videos using this hashtag. */
+				videoCount?: number | null;
+			} | null;
+			/** Token to retrieve the next page. Pass as `nextPageToken` in the next request. Null if there are no more pages. */
+			nextPageToken?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'tiktok.tiktokSearchKeyword': {
+		output?: {
+			/** List of videos matching the keyword search, for this page. */
+			videos?: Array<FiberAiVideos2d031d91> | null;
+			/** Token to retrieve the next page. Pass as `nextPageToken` in the next request. Null if there are no more pages. */
+			nextPageToken?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'tiktok.tiktokSearchUsers': {
+		output?: {
+			/** List of users matching the search query, for this page. */
+			users?: Array<FiberAiUsersc3642260> | null;
+			/** Token to retrieve the next page. Pass as `nextPageToken` in the next request. Null if there are no more pages. */
+			nextPageToken?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'tiktok.tiktokSongDetails': {
+		output?: FiberAiSongs73cdfd4f | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'tiktok.tiktokSongVideos': {
+		output?: {
+			/** List of videos using this song, for this page. */
+			videos?: Array<FiberAiVideos2d031d91> | null;
+			/** Token to retrieve the next page. Pass as `nextPageToken` in the next request. Null if there are no more pages. */
+			nextPageToken?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'tiktok.tiktokTrendingFeed': {
+		output?: {
+			/** List of trending videos for this page. */
+			videos?: Array<FiberAiVideos2d031d91> | null;
+			/** Token to retrieve the next page. Pass as `nextPageToken` in the next request. Null if there are no more pages. */
+			nextPageToken?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'tiktok.tiktokUnifiedSearch': {
+		output?: {
+			/** List of videos from the unified search results, for this page. */
+			videos?: Array<FiberAiVideos2d031d91> | null;
+			/** List of users from the unified search results, for this page. */
+			users?: Array<FiberAiUsersc3642260> | null;
+			/** Token to retrieve the next page. Pass as `nextPageToken` in the next request. Null if there are no more pages. */
+			nextPageToken?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'tiktok.tiktokUserFollowers': {
+		output?: {
+			/** List of followers for this page. */
+			users?: Array<FiberAiUsersc3642260> | null;
+			/** Token to retrieve the next page. Pass as `nextPageToken` in the next request. Null if there are no more pages. */
+			nextPageToken?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'tiktok.tiktokUserFollowing': {
+		output?: {
+			/** List of accounts this user follows, for this page. */
+			users?: Array<FiberAiUsersc3642260> | null;
+			/** Token to retrieve the next page. Pass as `nextPageToken` in the next request. Null if there are no more pages. */
+			nextPageToken?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'tiktok.tiktokUserVideos': {
+		output?: {
+			/** List of videos for this page. */
+			videos?: Array<FiberAiVideos2d031d91> | null;
+			/** Token to retrieve the next page. Pass as `nextPageToken` in the next request. Null if there are no more pages. */
+			nextPageToken?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'tiktok.tiktokVideoComments': {
+		output?: {
+			/** List of comments for this page. */
+			comments?: Array<FiberAiComments83df4711> | null;
+			/** Token to retrieve the next page. Pass as `nextPageToken` in the next request. Null if there are no more pages. */
+			nextPageToken?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'tiktok.tiktokVideoDetails': {
+		output?: FiberAiVideos2d031d91 | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'tiktok.tiktokVideoTranscript': {
+		output?: {
+			/** Ordered list of transcript segments. */
+			segments?: Array<{
+				/** Transcript segment text. */
+				text?: string | null;
+				/** Start time of this segment in seconds from the beginning of the video. */
+				startSeconds?: number | null;
+				/** Duration of this segment in seconds. */
+				durationSeconds?: number | null;
+			}> | null;
+			/** Language of the transcript, if detected. */
+			language?: {
+				/** BCP-47 language code (e.g. 'en' or 'pt-BR'). */
+				code?: string | null;
+				/** Human-readable language name (e.g. 'English' or 'Portuguese (Brazil)'). */
+				name?: string | null;
+			} | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'webResearch.webpageScreenshot': {
+		output?: {
+			/** Hosted URL of the captured screenshot image in PNG format. */
+			screenshotUrl?: string | null;
+			/** The final URL of the page that was screenshotted, after following any redirects. May differ from the input URL if the page redirects. */
+			pageUrl?: string | null;
+			/** The HTML title of the screenshotted page, if available. */
+			pageTitle?: string | null;
+			/** MIME type of the screenshot image. */
+			imageMediaType?: string | null;
+			/** ISO 8601 timestamp of when the screenshot was captured. */
+			capturedAt?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'x.twitterProfile': {
+		output?: {
+			/** Numeric user ID. */
+			id?: string | null;
+			/** Twitter/X handle (without '@'). */
+			handle?: string | null;
+			/** Display name. */
+			displayName?: string | null;
+			/** Profile bio / description. */
+			bio?: string | null;
+			/** Location as entered on profile. */
+			location?: string | null;
+			/** URL of the profile picture. */
+			profileImageUrl?: string | null;
+			/** URL of the profile banner image. */
+			bannerImageUrl?: string | null;
+			/** Number of followers. */
+			followerCount?: number | null;
+			/** Number of accounts followed. */
+			followingCount?: number | null;
+			/** Total number of tweets / posts. */
+			tweetCount?: number | null;
+			/** Legacy verified status. */
+			isVerified?: boolean | null;
+			/** Twitter Blue / X Premium verified status. */
+			isBlueVerified?: boolean | null;
+			/** When the account was created. */
+			createdAt?: string | null;
+			/** External URL linked in the profile. */
+			externalUrl?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'x.twitterSearch': {
+		output?: {
+			/** List of tweets matching the search query, for this page. */
+			tweets?: Array<FiberAiTweets780bd565> | null;
+			/** Cursor to retrieve the next page of search results. Pass as `cursor` in the next request. Null if there are no more pages. */
+			nextCursor?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'x.twitterTweetDetails': {
+		output?: FiberAiTweets780bd565 | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'x.twitterTweetQuotes': {
+		output?: {
+			/** List of quote tweets for this page. */
+			tweets?: Array<FiberAiTweets780bd565> | null;
+			/** Cursor to retrieve the next page of quote tweets. Pass as `cursor` in the next request. Null if there are no more pages. */
+			nextCursor?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'x.twitterTweetReplies': {
+		output?: {
+			/** List of reply tweets for this page. */
+			tweets?: Array<FiberAiTweets780bd565> | null;
+			/** Cursor to retrieve the next page of replies. Pass as `cursor` in the next request. Null if there are no more pages. */
+			nextCursor?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'x.twitterTweetRetweeters': {
+		output?: {
+			/** List of users who retweeted this tweet, for this page. */
+			users?: Array<FiberAiUsers907c781b> | null;
+			/** Cursor to retrieve the next page of retweeters. Pass as `cursor` in the next request. Null if there are no more pages. */
+			nextCursor?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'x.twitterUserFollowers': {
+		output?: {
+			/** Followers for this page. Early pages may over-represent more recent followers; paginate further for broader coverage of the follower list. */
+			users?: Array<FiberAiUsers907c781b> | null;
+			/** Cursor to retrieve the next page of followers. Pass as `cursor` in the next request. Null when no more followers are available for this handle. */
+			nextCursor?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'x.twitterUserFollowing': {
+		output?: {
+			/** List of accounts this user follows, for this page. */
+			users?: Array<FiberAiUsers907c781b> | null;
+			/** Cursor to retrieve the next page. Pass as `cursor` in the next request. Null if there are no more pages. */
+			nextCursor?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'x.twitterUserMentions': {
+		output?: {
+			/** List of tweets that mention this user, for this page. */
+			tweets?: Array<FiberAiTweets780bd565> | null;
+			/** Cursor to retrieve the next page of mentions. Pass as `cursor` in the next request. Null if there are no more pages. */
+			nextCursor?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'x.twitterUserTweets': {
+		output?: {
+			/** List of tweets for this page. */
+			tweets?: Array<FiberAiTweets780bd565> | null;
+			/** Cursor to retrieve the next page of tweets. Pass as `cursor` in the next request. Null if there are no more pages. */
+			nextCursor?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'yelp.yelpPlace': {
+		output?: {
+			/** Detailed information about the Yelp business. */
+			place?: {
+				/** Yelp business ID. */
+				placeId?: string | null;
+				/** Business slug from its yelp.com page. */
+				slug?: string | null;
+				/** Business display name. */
+				name?: string | null;
+				/** yelp.com page for this business. */
+				url?: string | null;
+				/** Average star rating from 0 to 5. */
+				rating?: number | null;
+				/** Total review count. */
+				reviewCount?: number | null;
+				/** True when the business owner has claimed the business page. */
+				isClaimed?: boolean | null;
+				/** Price level from 1 (least expensive) to 4 (most expensive), as classified on Yelp. Null when no price is shown. */
+				priceLevel?: number | null;
+				/** Contact phone number normalized to E.164 format. */
+				phoneNumber?: string | null;
+				/** Street address of the business. */
+				address?: string | null;
+				/** Business's own website URL, when available. */
+				websiteUrl?: string | null;
+				/** URL with a map and directions to the business. */
+				directionsUrl?: string | null;
+				/** Business categories (e.g. 'Bakeries'). */
+				categories?: Array<string> | null;
+				/** Neighborhoods the business is located in. */
+				neighborhoods?: Array<string> | null;
+				/** ISO 3166-1 alpha-3 country code (e.g. 'USA'). */
+				countryCode?: string | null;
+				/** Opening hours by day of the week. */
+				openingHours?: Array<{
+					/** Day of the week. */
+					dayOfWeek?: string | null;
+					/** Opening hours for the day, as displayed on the business page (e.g. '7:00 AM - 12:00 AM (Next day)'). */
+					hours?: string | null;
+				}> | null;
+				/** Services and features the business offers. */
+				services?: Array<{
+					/** Service or feature name (e.g. 'Takes reservations'). */
+					name?: string | null;
+					/** True when the business currently offers this service. */
+					isActive?: boolean | null;
+				}> | null;
+				/** Photo URLs for this business. */
+				imageUrls?: Array<string> | null;
+			} | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'yelp.yelpReviews': {
+		output?: {
+			/** Reviews of the business. */
+			reviews?: Array<{
+				/** Reviewer's display name. */
+				authorName?: string | null;
+				/** Reviewer's location (e.g. 'Austin, TX'). */
+				authorLocation?: string | null;
+				/** True when the reviewer has elite status on Yelp. */
+				authorIsElite?: boolean | null;
+				/** Star rating given by the reviewer, from 1 to 5. */
+				rating?: number | null;
+				/** Review date in ISO 8601 format. */
+				date?: string | null;
+				/** Review text. */
+				text?: string | null;
+				/** Language of the review text (e.g. 'en'). */
+				languageCode?: string | null;
+				/** Photo URLs attached to the review. */
+				photoUrls?: Array<string> | null;
+				/** Number of 'useful' votes the review received. */
+				usefulCount?: number | null;
+				/** Number of 'funny' votes the review received. */
+				funnyCount?: number | null;
+				/** Number of 'cool' votes the review received. */
+				coolCount?: number | null;
+			}> | null;
+			/** Total number of reviews for the business. */
+			totalReviewCount?: number | null;
+			/** Token to retrieve the next page. Pass as `nextPageToken` in the next request. Null if no more pages. */
+			nextPageToken?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'yelp.yelpSearch': {
+		output?: {
+			/** Matching businesses. */
+			businesses?: Array<{
+				/** Yelp business ID. Use with POST /v1/yelp/place and POST /v1/yelp/reviews. */
+				placeId?: string | null;
+				/** Business display name. */
+				name?: string | null;
+				/** yelp.com page for this business. */
+				url?: string | null;
+				/** Average star rating from 0 to 5. */
+				rating?: number | null;
+				/** Total review count. */
+				reviewCount?: number | null;
+				/** Contact phone number normalized to E.164 format. */
+				phoneNumber?: string | null;
+				/** Price level from 1 (least expensive) to 4 (most expensive), as classified on Yelp. Null when no price is shown. */
+				priceLevel?: number | null;
+				/** Business categories (e.g. 'Coffee Roasteries'). */
+				categories?: Array<string> | null;
+				/** Neighborhood the business is located in. */
+				neighborhood?: string | null;
+				/** Thumbnail image URL for this business. */
+				thumbnailUrl?: string | null;
+			}> | null;
+			/** Token to retrieve the next page. Pass as `nextPageToken` in the next request. Null if no more pages. */
+			nextPageToken?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'youtube.youtubeChannel': {
+		output?: {
+			/** Channel metadata. */
+			channel?: {
+				/** YouTube channel ID. */
+				id?: string | null;
+				/** Channel display name. */
+				name?: string | null;
+				/** URL to the channel page. */
+				url?: string | null;
+				/** Number of subscribers. */
+				subscriberCount?: number | null;
+				/** Channel description. */
+				description?: string | null;
+				/** Country associated with the channel (may be a full name or an ISO code). */
+				countryCode?: string | null;
+				/** Total number of videos on the channel. */
+				videoCount?: number | null;
+				/** Total view count across all videos. */
+				viewCount?: number | null;
+			} | null;
+			/** Videos on this page. */
+			videos?: Array<{
+				/** YouTube video ID — the unique identifier found in the URL. For example, in 'https://www.youtube.com/watch?v=094y1Z2wpJg', the video ID is '094y1Z2wpJg'. */
+				id?: string | null;
+				/** Video title. */
+				title?: string | null;
+				/** URL to the video. */
+				url?: string | null;
+				/** Publication date. When YouTube only provides approximate time (e.g. '2 years ago'), we estimate the date and set `estimated: true`. */
+				publishedAt?: {
+					/** ISO 8601 date string (e.g. '2024-03-15T00:00:00.000Z'). */
+					date?: string | null;
+					/** True when the date was estimated from an approximate time string (e.g. '2 years ago'). False when an exact date was available. */
+					estimated?: boolean | null;
+				} | null;
+				/** Number of views. */
+				viewCount?: number | null;
+				/** Video duration in seconds. */
+				durationSeconds?: number | null;
+				/** URL of the video thumbnail. */
+				thumbnailUrl?: string | null;
+			}> | null;
+			/** Token to retrieve the next page of channel videos. Pass this as `nextPageToken` in the next request. Null if there are no more pages. */
+			nextPageToken?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'youtube.youtubeSearch': {
+		output?: {
+			/** List of video search results. */
+			videos?: Array<{
+				/** YouTube video ID — the unique identifier found in the URL. For example, in 'https://www.youtube.com/watch?v=094y1Z2wpJg', the video ID is '094y1Z2wpJg'. */
+				id?: string | null;
+				/** Video title. */
+				title?: string | null;
+				/** URL to the video. */
+				url?: string | null;
+				/** Number of views. */
+				viewCount?: number | null;
+				/** Video duration in seconds. */
+				durationSeconds?: number | null;
+				/** Publication date. When YouTube only provides approximate time (e.g. '2 years ago'), we estimate the date and set `estimated: true`. */
+				publishedAt?: {
+					/** ISO 8601 date string (e.g. '2024-03-15T00:00:00.000Z'). */
+					date?: string | null;
+					/** True when the date was estimated from an approximate time string (e.g. '2 years ago'). False when an exact date was available. */
+					estimated?: boolean | null;
+				} | null;
+				/** Channel information. */
+				channel?: {
+					/** YouTube channel ID. */
+					id?: string | null;
+					/** Channel display name. */
+					name?: string | null;
+					/** URL to the channel page. */
+					url?: string | null;
+					/** Whether the channel is verified. */
+					verified?: boolean | null;
+				} | null;
+				/** URL of the video thumbnail. */
+				thumbnailUrl?: string | null;
+			}> | null;
+			/** List of YouTube Shorts matching the query. */
+			shorts?: Array<{
+				/** YouTube video ID for this short — the unique identifier found in the URL. For example, in 'https://www.youtube.com/shorts/gGtuw7Rejtk', the video ID is 'gGtuw7Rejtk'. */
+				id?: string | null;
+				/** Short title. */
+				title?: string | null;
+				/** URL to the short. */
+				url?: string | null;
+				/** Number of views. */
+				viewCount?: number | null;
+				/** URL of the short thumbnail. */
+				thumbnailUrl?: string | null;
+			}> | null;
+			/** List of channel results matching the query. */
+			channels?: Array<{
+				/** YouTube channel ID. */
+				id?: string | null;
+				/** Channel display name. */
+				name?: string | null;
+				/** URL to the channel page. */
+				url?: string | null;
+				/** Channel handle (e.g. '@veritasium'). */
+				handle?: string | null;
+				/** Number of subscribers. */
+				subscriberCount?: number | null;
+				/** Channel description snippet. */
+				description?: string | null;
+				/** Whether the channel is verified. */
+				verified?: boolean | null;
+				/** URL of the channel thumbnail. */
+				thumbnailUrl?: string | null;
+			}> | null;
+			/** Token to retrieve the next page of search results. Pass this as `nextPageToken` in the next request. Null if there are no more pages. */
+			nextPageToken?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'youtube.youtubeTranscript': {
+		output?: {
+			/** Ordered list of transcript segments with timestamps. */
+			segments?: Array<{
+				/** The transcript text for this segment. */
+				text?: string | null;
+				/** Start time of the segment in seconds. */
+				startSeconds?: number | null;
+				/** Duration of the segment in seconds. */
+				durationSeconds?: number | null;
+			}> | null;
+			/** All languages for which a transcript is available for this video. */
+			availableLanguages?: Array<{
+				/** BCP-47 language code (e.g. 'en' or 'pt-BR'). */
+				code?: string | null;
+				/** Human-readable language name (e.g. 'English' or 'Portuguese (Brazil)'). */
+				name?: string | null;
+			}> | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'youtube.youtubeVideoComments': {
+		output?: {
+			/** List of comments for this page. */
+			comments?: Array<{
+				/** Unique identifier for this comment. */
+				id?: string | null;
+				/** Comment text. */
+				text?: string | null;
+				/** Number of likes on this comment. */
+				likeCount?: number | null;
+				/** Comment author display name. */
+				author?: string | null;
+				/** Publication date. When YouTube only provides approximate time (e.g. '2 years ago'), we estimate the date and set `estimated: true`. */
+				publishedAt?: {
+					/** ISO 8601 date string (e.g. '2024-03-15T00:00:00.000Z'). */
+					date?: string | null;
+					/** True when the date was estimated from an approximate time string (e.g. '2 years ago'). False when an exact date was available. */
+					estimated?: boolean | null;
+				} | null;
+				/** Number of replies to this comment. */
+				replyCount?: number | null;
+			}> | null;
+			/** Token to retrieve the next page of comments. Pass this as `nextPageToken` in the next request. Null if there are no more pages. */
+			nextPageToken?: string | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
+	'youtube.youtubeVideoDetails': {
+		output?: {
+			/** YouTube video ID — the unique identifier found in the URL. For example, in 'https://www.youtube.com/watch?v=094y1Z2wpJg', the video ID is '094y1Z2wpJg'. */
+			id?: string | null;
+			/** Video title. */
+			title?: string | null;
+			/** Number of views. */
+			viewCount?: number | null;
+			/** Number of likes. */
+			likeCount?: number | null;
+			/** Video uploader name. */
+			author?: string | null;
+			/** Video category. */
+			category?: string | null;
+			/** Publication date. When YouTube only provides approximate time (e.g. '2 years ago'), we estimate the date and set `estimated: true`. */
+			publishedAt?: {
+				/** ISO 8601 date string (e.g. '2024-03-15T00:00:00.000Z'). */
+				date?: string | null;
+				/** True when the date was estimated from an approximate time string (e.g. '2 years ago'). False when an exact date was available. */
+				estimated?: boolean | null;
+			} | null;
+			/** Video description. */
+			description?: string | null;
+			/** URL of the video thumbnail. */
+			thumbnailUrl?: string | null;
+			/** Video duration in seconds. */
+			durationSeconds?: number | null;
+			/** Channel information. */
+			channel?: {
+				/** YouTube channel ID. */
+				id?: string | null;
+				/** Channel display name. */
+				name?: string | null;
+				/** URL to the channel page. */
+				url?: string | null;
+				/** Number of subscribers. */
+				subscriberCount?: number | null;
+			} | null;
+			/** Total number of comments. */
+			commentCount?: number | null;
+			/** Author-defined chapters with timestamps. These are manually set by the video creator in the description. */
+			chapters?: Array<{
+				/** Chapter title. */
+				title?: string | null;
+				/** Start time of the chapter in seconds. */
+				startSeconds?: number | null;
+			}> | null;
+			/** Auto-generated key moments identified by YouTube's algorithms. These are distinct from author-defined chapters. */
+			keyMoments?: Array<{
+				/** Key moment title. */
+				title?: string | null;
+				/** Start time in seconds. */
+				startSeconds?: number | null;
+			}> | null;
+			/** Languages for which transcripts are available. */
+			availableTranscriptLanguages?: Array<{
+				/** BCP-47 language code (e.g. 'en' or 'pt-BR'). */
+				code?: string | null;
+				/** Human-readable language name (e.g. 'English' or 'Portuguese (Brazil)'). */
+				name?: string | null;
+			}> | null;
+		} | null;
+		chargeInfo?: FiberAiChargeinfo502431e3 | null;
+		/** Warnings about extraneous fields in request */
+		warnings?: Array<{
+			/** Full path to extraneous field (e.g., 'searchParams.ExtraField') */
+			field?: string | null;
+			/** Warning message */
+			message?: string | null;
+		}> | null;
+		/** Tips, recommendations, and suggestions for using this API effectively. */
+		advice?: Array<string> | null;
+	};
 };

@@ -85,7 +85,7 @@ it('starts a batch and polls with the same task ID', async () => {
 					output: { status: 'in_progress' },
 					chargeInfo: { method: 'charged-now', creditsCharged: 0 },
 				},
-				{ taskId },
+				{ taskId, take: 100 },
 			),
 		);
 	await expect(
@@ -137,6 +137,7 @@ it.each([
 			wire('POST', `/v1/audiences/aud_1a2b3c4d/export/${kind}`, output, {
 				format,
 				userEmail,
+				...(kind === 'prospects' ? { onlyWithContacts: false } : {}),
 			}),
 		);
 		await expect(sendExport({ ...input, userEmail })).resolves.toMatchObject(
@@ -188,7 +189,12 @@ it('uses the documented analysis window when fetching talent flow rivals', async
 		dateRange: {},
 	};
 	mock.mockImplementationOnce(
-		wire('POST', '/v1/talent-flow/rivals', { output: {} }, body),
+		wire(
+			'POST',
+			'/v1/talent-flow/rivals',
+			{ output: {} },
+			{ ...body, numCompaniesPerSide: 10 },
+		),
 	);
 	await api.companyInfo.getTalentFlowRivals(body);
 	expect(timeout).toHaveBeenCalledWith(270_000);
@@ -214,7 +220,20 @@ it('sends a school filter on a stealth founders search', async () => {
 		},
 	};
 	mock.mockImplementationOnce(
-		wire('POST', '/v1/stealth-founders/search', { output: { data: [] } }, body),
+		wire(
+			'POST',
+			'/v1/stealth-founders/search',
+			{ output: { data: [] } },
+			{
+				...body,
+				pageSize: 25,
+				searchParams: {
+					...body.searchParams,
+					getDetailedEducation: false,
+					getDetailedWorkExperience: false,
+				},
+			},
+		),
 	);
 	await expect(api.stealth.stealthFoundersSearch(body)).resolves.toHaveProperty(
 		'output.data',
@@ -346,4 +365,71 @@ it('masks the callback URL on webhook endpoint reads and updates, including HTTP
 		output: { url: 'https://hooks.example.com/redacted' },
 		retryAfterSeconds: 5,
 	});
+});
+
+it('sends a 100-member cap only for dynamic tracker lists', async () => {
+	const input = { name: 'SaaS company changes', refreshIntervalDays: 1 };
+	const response = { output: {} };
+	mock.mockImplementationOnce(
+		wire('POST', '/v1/tracker/company-lists', response, {
+			...input,
+			companySearchParams: {},
+			maxDynamicMembers: 100,
+		}),
+	);
+	mock.mockImplementationOnce(
+		wire('POST', '/v1/tracker/person-lists', response, input),
+	);
+	await api.tracker.createTrackerCompanyList({
+		...input,
+		companySearchParams: {},
+	});
+	await api.tracker.createTrackerPersonList(input);
+});
+
+it('sends the capped saved-search defaults on the wire', async () => {
+	const input = {
+		name: 'SaaS in London',
+		spawnFrequencyDays: 7,
+		searchParams: { type: 'combined' as const, companySearchParams: {} },
+	};
+	mock.mockImplementationOnce(
+		wire(
+			'POST',
+			'/v1/saved-search/create',
+			{ output: {} },
+			{
+				...input,
+				searchParams: {
+					...input.searchParams,
+					maxNewCompaniesPerRun: 100,
+					maxNewProfilesPerRun: 100,
+				},
+			},
+		),
+	);
+	await api.savedSearch.createSavedSearch(input);
+});
+
+it('uses the vendor’s four-minute work email timeout with a buffer', async () => {
+	const timeout = jest.spyOn(AbortSignal, 'timeout');
+	const input = {
+		name: { mode: 'firstLast' as const, firstName: 'Jane', lastName: 'Doe' },
+		company: { mode: 'domain' as const, domain: 'example.com' },
+	};
+	mock.mockResolvedValueOnce(Response.json({ output: {} }));
+	await api.contactDetails.basicWorkEmailReveal(input);
+	expect(timeout).toHaveBeenCalledWith(270_000);
+});
+
+it('preserves the wording of a vendor reason next to a named tracker list', async () => {
+	const message =
+		'This rule is not valid for a company list. Changes require a person list.';
+	mock.mockResolvedValueOnce(Response.json({ message }, { status: 400 }));
+	await expect(
+		api.tracker.createTrackerCompanyList({
+			name: 'SaaS company changes',
+			refreshIntervalDays: 1,
+		}),
+	).rejects.toThrow(message);
 });

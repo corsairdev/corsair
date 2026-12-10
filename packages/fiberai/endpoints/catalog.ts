@@ -56,6 +56,10 @@ export const fiberaiEndpointsNested = {
 		updateAudience: op('audiences.updateAudience'),
 		updateAudienceSearchParams: op('audiences.updateAudienceSearchParams'),
 	},
+	blueCollarJobs: {
+		blueCollarJobsSearch: op('blueCollarJobs.blueCollarJobsSearch'),
+		blueCollarResolveCompany: op('blueCollarJobs.blueCollarResolveCompany'),
+	},
 	companyInfo: {
 		bulkCompanyLogos: op('companyInfo.bulkCompanyLogos'),
 		companyLogo: op('companyInfo.companyLogo'),
@@ -132,6 +136,49 @@ export const fiberaiEndpointsNested = {
 			'exclusions.removeProspectFromExclusionList',
 		),
 	},
+	facebook: {
+		facebookCommentReplies: op('facebook.facebookCommentReplies'),
+		facebookGroupDetails: op('facebook.facebookGroupDetails'),
+		facebookGroupPosts: op('facebook.facebookGroupPosts'),
+		facebookPostComments: op('facebook.facebookPostComments'),
+		facebookPostDetails: op('facebook.facebookPostDetails'),
+		facebookPostTranscript: op('facebook.facebookPostTranscript'),
+		facebookProfile: op('facebook.facebookProfile'),
+		facebookProfileEvents: op('facebook.facebookProfileEvents'),
+		facebookProfilePhotos: op('facebook.facebookProfilePhotos'),
+		facebookProfilePosts: op('facebook.facebookProfilePosts'),
+		facebookProfileReels: op('facebook.facebookProfileReels'),
+		facebookVideoSearch: op('facebook.facebookVideoSearch'),
+	},
+	github: {
+		githubLookupPoll: op('github.githubLookupPoll'),
+		githubLookupTrigger: op('github.githubLookupTrigger'),
+		githubOrgContributors: op('github.githubOrgContributors'),
+		githubOrgContributorsPoll: op('github.githubOrgContributorsPoll'),
+		githubRepoContributors: op('github.githubRepoContributors'),
+		githubRepoForkers: op('github.githubRepoForkers'),
+		githubRepoSearch: op('github.githubRepoSearch'),
+		githubToLinkedInPolling: op('github.githubToLinkedInPolling'),
+		githubToLinkedInTrigger: op('github.githubToLinkedInTrigger'),
+		githubToLinkedinSingle: op('github.githubToLinkedinSingle'),
+		githubUserProfile: op('github.githubUserProfile'),
+		githubUserRepoActivity: op('github.githubUserRepoActivity'),
+	},
+	googleMaps: {
+		checkSearch: op('googleMaps.checkSearch'),
+		startSearch: op('googleMaps.startSearch'),
+		googleMapsPlace: op('googleMaps.googleMapsPlace'),
+		googleMapsReviews: op('googleMaps.googleMapsReviews'),
+		googleMapsSearch: op('googleMaps.googleMapsSearch'),
+		pollSearch: op('googleMaps.pollSearch'),
+	},
+	instagram: {
+		instagramPostComments: op('instagram.instagramPostComments'),
+		instagramPostDetails: op('instagram.instagramPostDetails'),
+		instagramProfile: op('instagram.instagramProfile'),
+		instagramUserPosts: op('instagram.instagramUserPosts'),
+		instagramUserReels: op('instagram.instagramUserReels'),
+	},
 	jobChanges: {
 		addProfilesToList: op('jobChanges.addProfilesToList'),
 		createJobChangeList: op('jobChanges.createJobChangeList'),
@@ -173,8 +220,32 @@ export const fiberaiEndpointsNested = {
 		lookalikesBulkStart: op('lookalikes.lookalikesBulkStart'),
 		lookalikesSingle: op('lookalikes.lookalikesSingle'),
 	},
+	marketIntelligence: {
+		bookingProperty: op('marketIntelligence.bookingProperty'),
+		bookingSearch: op('marketIntelligence.bookingSearch'),
+		fetchRealEstateListings: op('marketIntelligence.fetchRealEstateListings'),
+		financialInstrumentLookup: op(
+			'marketIntelligence.financialInstrumentLookup',
+		),
+		flightBookingOptions: op('marketIntelligence.flightBookingOptions'),
+		flightDeals: op('marketIntelligence.flightDeals'),
+		flightSearch: op('marketIntelligence.flightSearch'),
+		hotelProperty: op('marketIntelligence.hotelProperty'),
+		hotelSearch: op('marketIntelligence.hotelSearch'),
+	},
 	profileInfo: {
 		bulkProfilePic: op('profileInfo.bulkProfilePic'),
+	},
+	reddit: {
+		redditPostComments: op('reddit.redditPostComments'),
+		redditSearch: op('reddit.redditSearch'),
+		redditSubredditPosts: op('reddit.redditSubredditPosts'),
+		redditSubredditSearch: op('reddit.redditSubredditSearch'),
+	},
+	repairData: {
+		standardizeCompany: op('repairData.standardizeCompany'),
+		standardizeCompanyBulk: op('repairData.standardizeCompanyBulk'),
+		standardizeProfile: op('repairData.standardizeProfile'),
 	},
 	reverseLookup: {
 		hemLookup: op('reverseLookup.hemLookup'),
@@ -232,6 +303,24 @@ export const fiberaiEndpointsNested = {
 		stealthFoundersCount: op('stealth.stealthFoundersCount'),
 		stealthFoundersSearch: op('stealth.stealthFoundersSearch'),
 	},
+	tiktok: {
+		tiktokCommentReplies: op('tiktok.tiktokCommentReplies'),
+		tiktokPopularSongs: op('tiktok.tiktokPopularSongs'),
+		tiktokProfile: op('tiktok.tiktokProfile'),
+		tiktokSearchHashtag: op('tiktok.tiktokSearchHashtag'),
+		tiktokSearchKeyword: op('tiktok.tiktokSearchKeyword'),
+		tiktokSearchUsers: op('tiktok.tiktokSearchUsers'),
+		tiktokSongDetails: op('tiktok.tiktokSongDetails'),
+		tiktokSongVideos: op('tiktok.tiktokSongVideos'),
+		tiktokTrendingFeed: op('tiktok.tiktokTrendingFeed'),
+		tiktokUnifiedSearch: op('tiktok.tiktokUnifiedSearch'),
+		tiktokUserFollowers: op('tiktok.tiktokUserFollowers'),
+		tiktokUserFollowing: op('tiktok.tiktokUserFollowing'),
+		tiktokUserVideos: op('tiktok.tiktokUserVideos'),
+		tiktokVideoComments: op('tiktok.tiktokVideoComments'),
+		tiktokVideoDetails: op('tiktok.tiktokVideoDetails'),
+		tiktokVideoTranscript: op('tiktok.tiktokVideoTranscript'),
+	},
 	tracker: {
 		addTrackerCompanies: op('tracker.addTrackerCompanies'),
 		addTrackerPeople: op('tracker.addTrackerPeople'),
@@ -272,6 +361,9 @@ export const fiberaiEndpointsNested = {
 		emailBounceDetection: op('validation.emailBounceDetection'),
 		validatePhoneNumber: op('validation.validatePhoneNumber'),
 	},
+	webResearch: {
+		webpageScreenshot: op('webResearch.webpageScreenshot'),
+	},
 	webhooks: {
 		deleteWebhookEndpoint: op('webhooks.deleteWebhookEndpoint'),
 		getWebhookEndpoint: op('webhooks.getWebhookEndpoint'),
@@ -279,6 +371,30 @@ export const fiberaiEndpointsNested = {
 		listWebhookEventTypes: op('webhooks.listWebhookEventTypes'),
 		sendTestWebhookEvent: op('webhooks.sendTestWebhookEvent'),
 		updateWebhookEndpoint: op('webhooks.updateWebhookEndpoint'),
+	},
+	x: {
+		twitterProfile: op('x.twitterProfile'),
+		twitterSearch: op('x.twitterSearch'),
+		twitterTweetDetails: op('x.twitterTweetDetails'),
+		twitterTweetQuotes: op('x.twitterTweetQuotes'),
+		twitterTweetReplies: op('x.twitterTweetReplies'),
+		twitterTweetRetweeters: op('x.twitterTweetRetweeters'),
+		twitterUserFollowers: op('x.twitterUserFollowers'),
+		twitterUserFollowing: op('x.twitterUserFollowing'),
+		twitterUserMentions: op('x.twitterUserMentions'),
+		twitterUserTweets: op('x.twitterUserTweets'),
+	},
+	yelp: {
+		yelpPlace: op('yelp.yelpPlace'),
+		yelpReviews: op('yelp.yelpReviews'),
+		yelpSearch: op('yelp.yelpSearch'),
+	},
+	youtube: {
+		youtubeChannel: op('youtube.youtubeChannel'),
+		youtubeSearch: op('youtube.youtubeSearch'),
+		youtubeTranscript: op('youtube.youtubeTranscript'),
+		youtubeVideoComments: op('youtube.youtubeVideoComments'),
+		youtubeVideoDetails: op('youtube.youtubeVideoDetails'),
 	},
 } as const;
 
@@ -353,6 +469,12 @@ export const fiberaiEndpointSchemas = {
 	'audiences.updateAudience': fiberaiSchemaEntry('audiences.updateAudience'),
 	'audiences.updateAudienceSearchParams': fiberaiSchemaEntry(
 		'audiences.updateAudienceSearchParams',
+	),
+	'blueCollarJobs.blueCollarJobsSearch': fiberaiSchemaEntry(
+		'blueCollarJobs.blueCollarJobsSearch',
+	),
+	'blueCollarJobs.blueCollarResolveCompany': fiberaiSchemaEntry(
+		'blueCollarJobs.blueCollarResolveCompany',
 	),
 	'companyInfo.bulkCompanyLogos': fiberaiSchemaEntry(
 		'companyInfo.bulkCompanyLogos',
@@ -476,6 +598,95 @@ export const fiberaiEndpointSchemas = {
 	'exclusions.removeProspectFromExclusionList': fiberaiSchemaEntry(
 		'exclusions.removeProspectFromExclusionList',
 	),
+	'facebook.facebookCommentReplies': fiberaiSchemaEntry(
+		'facebook.facebookCommentReplies',
+	),
+	'facebook.facebookGroupDetails': fiberaiSchemaEntry(
+		'facebook.facebookGroupDetails',
+	),
+	'facebook.facebookGroupPosts': fiberaiSchemaEntry(
+		'facebook.facebookGroupPosts',
+	),
+	'facebook.facebookPostComments': fiberaiSchemaEntry(
+		'facebook.facebookPostComments',
+	),
+	'facebook.facebookPostDetails': fiberaiSchemaEntry(
+		'facebook.facebookPostDetails',
+	),
+	'facebook.facebookPostTranscript': fiberaiSchemaEntry(
+		'facebook.facebookPostTranscript',
+	),
+	'facebook.facebookProfile': fiberaiSchemaEntry('facebook.facebookProfile'),
+	'facebook.facebookProfileEvents': fiberaiSchemaEntry(
+		'facebook.facebookProfileEvents',
+	),
+	'facebook.facebookProfilePhotos': fiberaiSchemaEntry(
+		'facebook.facebookProfilePhotos',
+	),
+	'facebook.facebookProfilePosts': fiberaiSchemaEntry(
+		'facebook.facebookProfilePosts',
+	),
+	'facebook.facebookProfileReels': fiberaiSchemaEntry(
+		'facebook.facebookProfileReels',
+	),
+	'facebook.facebookVideoSearch': fiberaiSchemaEntry(
+		'facebook.facebookVideoSearch',
+	),
+	'github.githubLookupPoll': fiberaiSchemaEntry('github.githubLookupPoll'),
+	'github.githubLookupTrigger': fiberaiSchemaEntry(
+		'github.githubLookupTrigger',
+	),
+	'github.githubOrgContributors': fiberaiSchemaEntry(
+		'github.githubOrgContributors',
+	),
+	'github.githubOrgContributorsPoll': fiberaiSchemaEntry(
+		'github.githubOrgContributorsPoll',
+	),
+	'github.githubRepoContributors': fiberaiSchemaEntry(
+		'github.githubRepoContributors',
+	),
+	'github.githubRepoForkers': fiberaiSchemaEntry('github.githubRepoForkers'),
+	'github.githubRepoSearch': fiberaiSchemaEntry('github.githubRepoSearch'),
+	'github.githubToLinkedInPolling': fiberaiSchemaEntry(
+		'github.githubToLinkedInPolling',
+	),
+	'github.githubToLinkedInTrigger': fiberaiSchemaEntry(
+		'github.githubToLinkedInTrigger',
+	),
+	'github.githubToLinkedinSingle': fiberaiSchemaEntry(
+		'github.githubToLinkedinSingle',
+	),
+	'github.githubUserProfile': fiberaiSchemaEntry('github.githubUserProfile'),
+	'github.githubUserRepoActivity': fiberaiSchemaEntry(
+		'github.githubUserRepoActivity',
+	),
+	'googleMaps.checkSearch': fiberaiSchemaEntry('googleMaps.checkSearch'),
+	'googleMaps.startSearch': fiberaiSchemaEntry('googleMaps.startSearch'),
+	'googleMaps.googleMapsPlace': fiberaiSchemaEntry(
+		'googleMaps.googleMapsPlace',
+	),
+	'googleMaps.googleMapsReviews': fiberaiSchemaEntry(
+		'googleMaps.googleMapsReviews',
+	),
+	'googleMaps.googleMapsSearch': fiberaiSchemaEntry(
+		'googleMaps.googleMapsSearch',
+	),
+	'googleMaps.pollSearch': fiberaiSchemaEntry('googleMaps.pollSearch'),
+	'instagram.instagramPostComments': fiberaiSchemaEntry(
+		'instagram.instagramPostComments',
+	),
+	'instagram.instagramPostDetails': fiberaiSchemaEntry(
+		'instagram.instagramPostDetails',
+	),
+	'instagram.instagramProfile': fiberaiSchemaEntry(
+		'instagram.instagramProfile',
+	),
+	'instagram.instagramUserPosts': fiberaiSchemaEntry(
+		'instagram.instagramUserPosts',
+	),
+	'instagram.instagramUserReels': fiberaiSchemaEntry(
+		'instagram.instagramUserReels',
+	),
 	'jobChanges.addProfilesToList': fiberaiSchemaEntry(
 		'jobChanges.addProfilesToList',
 	),
@@ -557,8 +768,52 @@ export const fiberaiEndpointSchemas = {
 	'lookalikes.lookalikesSingle': fiberaiSchemaEntry(
 		'lookalikes.lookalikesSingle',
 	),
+	'marketIntelligence.bookingProperty': fiberaiSchemaEntry(
+		'marketIntelligence.bookingProperty',
+	),
+	'marketIntelligence.bookingSearch': fiberaiSchemaEntry(
+		'marketIntelligence.bookingSearch',
+	),
+	'marketIntelligence.fetchRealEstateListings': fiberaiSchemaEntry(
+		'marketIntelligence.fetchRealEstateListings',
+	),
+	'marketIntelligence.financialInstrumentLookup': fiberaiSchemaEntry(
+		'marketIntelligence.financialInstrumentLookup',
+	),
+	'marketIntelligence.flightBookingOptions': fiberaiSchemaEntry(
+		'marketIntelligence.flightBookingOptions',
+	),
+	'marketIntelligence.flightDeals': fiberaiSchemaEntry(
+		'marketIntelligence.flightDeals',
+	),
+	'marketIntelligence.flightSearch': fiberaiSchemaEntry(
+		'marketIntelligence.flightSearch',
+	),
+	'marketIntelligence.hotelProperty': fiberaiSchemaEntry(
+		'marketIntelligence.hotelProperty',
+	),
+	'marketIntelligence.hotelSearch': fiberaiSchemaEntry(
+		'marketIntelligence.hotelSearch',
+	),
 	'profileInfo.bulkProfilePic': fiberaiSchemaEntry(
 		'profileInfo.bulkProfilePic',
+	),
+	'reddit.redditPostComments': fiberaiSchemaEntry('reddit.redditPostComments'),
+	'reddit.redditSearch': fiberaiSchemaEntry('reddit.redditSearch'),
+	'reddit.redditSubredditPosts': fiberaiSchemaEntry(
+		'reddit.redditSubredditPosts',
+	),
+	'reddit.redditSubredditSearch': fiberaiSchemaEntry(
+		'reddit.redditSubredditSearch',
+	),
+	'repairData.standardizeCompany': fiberaiSchemaEntry(
+		'repairData.standardizeCompany',
+	),
+	'repairData.standardizeCompanyBulk': fiberaiSchemaEntry(
+		'repairData.standardizeCompanyBulk',
+	),
+	'repairData.standardizeProfile': fiberaiSchemaEntry(
+		'repairData.standardizeProfile',
 	),
 	'reverseLookup.hemLookup': fiberaiSchemaEntry('reverseLookup.hemLookup'),
 	'reverseLookup.liteReverseEmailLookup': fiberaiSchemaEntry(
@@ -654,6 +909,38 @@ export const fiberaiEndpointSchemas = {
 	'stealth.stealthFoundersSearch': fiberaiSchemaEntry(
 		'stealth.stealthFoundersSearch',
 	),
+	'tiktok.tiktokCommentReplies': fiberaiSchemaEntry(
+		'tiktok.tiktokCommentReplies',
+	),
+	'tiktok.tiktokPopularSongs': fiberaiSchemaEntry('tiktok.tiktokPopularSongs'),
+	'tiktok.tiktokProfile': fiberaiSchemaEntry('tiktok.tiktokProfile'),
+	'tiktok.tiktokSearchHashtag': fiberaiSchemaEntry(
+		'tiktok.tiktokSearchHashtag',
+	),
+	'tiktok.tiktokSearchKeyword': fiberaiSchemaEntry(
+		'tiktok.tiktokSearchKeyword',
+	),
+	'tiktok.tiktokSearchUsers': fiberaiSchemaEntry('tiktok.tiktokSearchUsers'),
+	'tiktok.tiktokSongDetails': fiberaiSchemaEntry('tiktok.tiktokSongDetails'),
+	'tiktok.tiktokSongVideos': fiberaiSchemaEntry('tiktok.tiktokSongVideos'),
+	'tiktok.tiktokTrendingFeed': fiberaiSchemaEntry('tiktok.tiktokTrendingFeed'),
+	'tiktok.tiktokUnifiedSearch': fiberaiSchemaEntry(
+		'tiktok.tiktokUnifiedSearch',
+	),
+	'tiktok.tiktokUserFollowers': fiberaiSchemaEntry(
+		'tiktok.tiktokUserFollowers',
+	),
+	'tiktok.tiktokUserFollowing': fiberaiSchemaEntry(
+		'tiktok.tiktokUserFollowing',
+	),
+	'tiktok.tiktokUserVideos': fiberaiSchemaEntry('tiktok.tiktokUserVideos'),
+	'tiktok.tiktokVideoComments': fiberaiSchemaEntry(
+		'tiktok.tiktokVideoComments',
+	),
+	'tiktok.tiktokVideoDetails': fiberaiSchemaEntry('tiktok.tiktokVideoDetails'),
+	'tiktok.tiktokVideoTranscript': fiberaiSchemaEntry(
+		'tiktok.tiktokVideoTranscript',
+	),
 	'tracker.addTrackerCompanies': fiberaiSchemaEntry(
 		'tracker.addTrackerCompanies',
 	),
@@ -746,6 +1033,9 @@ export const fiberaiEndpointSchemas = {
 	'validation.validatePhoneNumber': fiberaiSchemaEntry(
 		'validation.validatePhoneNumber',
 	),
+	'webResearch.webpageScreenshot': fiberaiSchemaEntry(
+		'webResearch.webpageScreenshot',
+	),
 	'webhooks.deleteWebhookEndpoint': fiberaiSchemaEntry(
 		'webhooks.deleteWebhookEndpoint',
 	),
@@ -763,6 +1053,28 @@ export const fiberaiEndpointSchemas = {
 	),
 	'webhooks.updateWebhookEndpoint': fiberaiSchemaEntry(
 		'webhooks.updateWebhookEndpoint',
+	),
+	'x.twitterProfile': fiberaiSchemaEntry('x.twitterProfile'),
+	'x.twitterSearch': fiberaiSchemaEntry('x.twitterSearch'),
+	'x.twitterTweetDetails': fiberaiSchemaEntry('x.twitterTweetDetails'),
+	'x.twitterTweetQuotes': fiberaiSchemaEntry('x.twitterTweetQuotes'),
+	'x.twitterTweetReplies': fiberaiSchemaEntry('x.twitterTweetReplies'),
+	'x.twitterTweetRetweeters': fiberaiSchemaEntry('x.twitterTweetRetweeters'),
+	'x.twitterUserFollowers': fiberaiSchemaEntry('x.twitterUserFollowers'),
+	'x.twitterUserFollowing': fiberaiSchemaEntry('x.twitterUserFollowing'),
+	'x.twitterUserMentions': fiberaiSchemaEntry('x.twitterUserMentions'),
+	'x.twitterUserTweets': fiberaiSchemaEntry('x.twitterUserTweets'),
+	'yelp.yelpPlace': fiberaiSchemaEntry('yelp.yelpPlace'),
+	'yelp.yelpReviews': fiberaiSchemaEntry('yelp.yelpReviews'),
+	'yelp.yelpSearch': fiberaiSchemaEntry('yelp.yelpSearch'),
+	'youtube.youtubeChannel': fiberaiSchemaEntry('youtube.youtubeChannel'),
+	'youtube.youtubeSearch': fiberaiSchemaEntry('youtube.youtubeSearch'),
+	'youtube.youtubeTranscript': fiberaiSchemaEntry('youtube.youtubeTranscript'),
+	'youtube.youtubeVideoComments': fiberaiSchemaEntry(
+		'youtube.youtubeVideoComments',
+	),
+	'youtube.youtubeVideoDetails': fiberaiSchemaEntry(
+		'youtube.youtubeVideoDetails',
 	),
 } satisfies RequiredPluginEndpointSchemas<typeof fiberaiEndpointsNested>;
 
@@ -869,7 +1181,7 @@ export const fiberaiEndpointMeta = {
 	'apiRequests.listApiRequests': {
 		riskLevel: 'read',
 		description:
-			"List the API requests your organization has made, newest first, with the parameters you sent and how each call turned out. Use it to answer 'what did my agent actually run?' — debugging a failed run, auditing usage, or quoting an `errorCode` in a support request. Each entry also carries the credits that call charged or refunded and the API key that made it, so you can reconcile individual requests against your credit balance. Filter by time range, route, method, status code, or error code, and page through results with `cursor`. History is retained for 14 days; anything older has been purged. Response bodies are not returned — only the request side of each call. No credits charged. Results can include logged request inputs such as contact details submitted in prior calls.",
+			"List the API requests your organization has made, newest first, with the parameters you sent and how each call turned out. Use it to answer 'what did my agent actually run?' — debugging a failed run, auditing usage, or quoting an `errorCode` in a support request. Each entry also carries the credits that call charged or refunded and the API key that made it, so you can reconcile individual requests against your credit balance. Filter by time range, route, method, status code, or error code, and page through results with `cursor`. History is retained for 14 days; anything older has been purged. Response bodies are not returned — only the request side of each call. No credits charged. Results can include logged request inputs such as contact details submitted in prior calls. Credits charged is null for requests without a billing record. API key information is null when a call was rejected before authentication.",
 	},
 	'audiences.buildAudience': {
 		riskLevel: 'destructive',
@@ -941,6 +1253,16 @@ export const fiberaiEndpointMeta = {
 		riskLevel: 'write',
 		description:
 			'Updates the search parameters (filters) for an audience. You can set company filters (e.g., industry, headcount) and prospect filters (e.g., job title, location). This endpoint converts the API-friendly search parameters into the internal format used by the search engine. The audience must be in DRAFT status. No credits charged.',
+	},
+	'blueCollarJobs.blueCollarJobsSearch': {
+		riskLevel: 'read',
+		description:
+			'Search blue collar and trade job postings. Ideal for finding service, manufacturing, trades, and other non-desk positions. Currently US-only. Supports search by company, job title/keyword, and location. Supports pagination via nextPageToken. 2 credits per search.',
+	},
+	'blueCollarJobs.blueCollarResolveCompany': {
+		riskLevel: 'read',
+		description:
+			'Resolve a company to the identifier used for searching their blue collar job listings on boards such as Indeed. Provide a company name, a website domain or URL, or both for best results. Use the returned slug in the companySlug field of the blue collar jobs search endpoint. 2 credits per resolution attempt.',
 	},
 	'companyInfo.bulkCompanyLogos': {
 		riskLevel: 'read',
@@ -1135,12 +1457,12 @@ export const fiberaiEndpointMeta = {
 	'exclusions.addCompaniesToExclusionList': {
 		riskLevel: 'write',
 		description:
-			'Add companies to a company exclusion list. No credits charged. The plugin caps each call at 25 entries. Cost: no credits for this request.',
+			'Add companies to a company exclusion list. No credits charged.',
 	},
 	'exclusions.addProspectsToExclusionList': {
 		riskLevel: 'write',
 		description:
-			'Add prospects to a prospect exclusion list. No credits charged. The plugin caps each call at 25 entries. Cost: no credits for this request.',
+			'Add prospects to a prospect exclusion list. No credits charged.',
 	},
 	'exclusions.createCompanyExclusionList': {
 		riskLevel: 'write',
@@ -1195,6 +1517,178 @@ export const fiberaiEndpointMeta = {
 		riskLevel: 'write',
 		description:
 			'Remove a prospect from a prospect exclusion list. No credits charged.',
+	},
+	'facebook.facebookCommentReplies': {
+		riskLevel: 'read',
+		description:
+			"Fetches a page of replies to a comment on a Facebook post. Use the feedback ID and expansion token from the post comments response. Use the response's `nextPageToken` to retrieve subsequent pages. 2 credits per page of results.",
+	},
+	'facebook.facebookGroupDetails': {
+		riskLevel: 'read',
+		description:
+			'Fetches the public About-page info for a Facebook group, such as its name, description, privacy, and member count. 2 credits per request.',
+	},
+	'facebook.facebookGroupPosts': {
+		riskLevel: 'read',
+		description:
+			"Fetches a page of posts from a public Facebook group. Returns a few posts per page; use the response's `nextPageToken` to retrieve subsequent pages. 2 credits per page of results.",
+	},
+	'facebook.facebookPostComments': {
+		riskLevel: 'read',
+		description:
+			"Fetches a page of comments on a public Facebook post or Reel. Each comment includes the feedback ID and expansion token needed to fetch its replies. Use the response's `nextPageToken` to retrieve subsequent pages. 2 credits per page of results.",
+	},
+	'facebook.facebookPostDetails': {
+		riskLevel: 'read',
+		description:
+			'Fetches a single public Facebook post or Reel, including its text, media, engagement counts, and the feedback ID used to fetch its comments quickly. 2 credits per request.',
+	},
+	'facebook.facebookPostTranscript': {
+		riskLevel: 'read',
+		description:
+			'Fetches the transcript of a public Facebook video or Reel. Videos longer than 2 minutes are not transcribed; those requests return 404 and are not charged. 2 credits per request.',
+	},
+	'facebook.facebookProfile': {
+		riskLevel: 'read',
+		description:
+			'Fetches public info for a Facebook page or profile, including business and organization pages: name, category, follower and like counts, intro text, and any public contact details (email, phone, website, address) the page lists. 2 credits per request.',
+	},
+	'facebook.facebookProfileEvents': {
+		riskLevel: 'read',
+		description:
+			"Fetches a page of the events listed on a public Facebook page. Use the response's `nextPageToken` to retrieve subsequent pages. 2 credits per page of results.",
+	},
+	'facebook.facebookProfilePhotos': {
+		riskLevel: 'read',
+		description:
+			"Fetches a page of photos from a public Facebook page or profile. Use the response's `nextPageToken` to retrieve subsequent pages. 2 credits per page of results.",
+	},
+	'facebook.facebookProfilePosts': {
+		riskLevel: 'read',
+		description:
+			"Fetches a page of public posts from a Facebook page or profile, with link previews and video details. Returns a few posts per page; use the response's `nextPageToken` to retrieve subsequent pages. 2 credits per page of results.",
+	},
+	'facebook.facebookProfileReels': {
+		riskLevel: 'read',
+		description:
+			"Fetches a page of Reels from a public Facebook page or profile. Use the response's `nextPageToken` to retrieve subsequent pages. 2 credits per page of results.",
+	},
+	'facebook.facebookVideoSearch': {
+		riskLevel: 'read',
+		description:
+			"Searches public Facebook videos and Reels by keyword (text and photo posts are not included). Use the response's `nextPageToken` to retrieve subsequent pages. 2 credits per page of results.",
+	},
+	'github.githubLookupPoll': {
+		riskLevel: 'read',
+		description:
+			'Poll for the results of a GitHub lookup task. Returns progress breakdown and all completed results in a single response (no pagination).',
+	},
+	'github.githubLookupTrigger': {
+		riskLevel: 'destructive',
+		description:
+			'Use our AI agent to find GitHub profiles for a list of people using name and optional context like LinkedIn URL, work email, company, and job title. 3 credits per person. This plugin accepts up to 25 people, for at most 75 credits.',
+	},
+	'github.githubOrgContributors': {
+		riskLevel: 'destructive',
+		description:
+			"Scans an organization's public repositories and collects their contributors. Forks are skipped. At most 500 repositories are scanned, and at most the top 500 contributors of each repository are kept. Poll with the returned run id. 1 credit per repository scanned. This plugin scans at most 25 repositories per call, for at most 25 credits.",
+	},
+	'github.githubOrgContributorsPoll': {
+		riskLevel: 'read',
+		description:
+			'Returns the status of an organization contributor scan, the contributors found so far, and repositories that could not be scanned. No credits charged.',
+	},
+	'github.githubRepoContributors': {
+		riskLevel: 'read',
+		description:
+			'Returns one page of contributors for a repository, up to 100 per page. Only the top 500 contributors are available. Bot accounts are omitted. A repository whose contributor list cannot be retrieved responds with 422. 2 credits per page of contributors.',
+	},
+	'github.githubRepoForkers': {
+		riskLevel: 'read',
+		description:
+			'Returns one page of people who forked a repository, up to 100 per page, newest first. Organization and bot accounts are omitted. Pass nextPageToken until it is null to continue. Paging is not capped; a large repository can run to hundreds of pages. 2 credits per page of forkers.',
+	},
+	'github.githubRepoSearch': {
+		riskLevel: 'read',
+		description:
+			'Returns one page of repositories matching a search query, up to 100 per page. At most 1,000 results can be paged through. 2 credits per page of results.',
+	},
+	'github.githubToLinkedInPolling': {
+		riskLevel: 'read',
+		description: 'Poll for the results of a GitHub to LinkedIn lookup task.',
+	},
+	'github.githubToLinkedInTrigger': {
+		riskLevel: 'destructive',
+		description:
+			"Convert GitHub usernames to LinkedIn profiles or get emailIds. Use outputType flag to specify what to retrieve. Charged per person, based on outputType:\n• 5 credits for outputType='linkedin'\n• 3 credits for outputType='email'\n• 8 credits for outputType='both'. This plugin caps the batch at 25 people, for at most 200 credits when both outputs are requested.",
+	},
+	'github.githubToLinkedinSingle': {
+		riskLevel: 'read',
+		description:
+			"Given a GitHub username, find the person's LinkedIn profile and extract work emails.\nUse `outputType` to control what data is returned and charged for.\nFor outputType=linkedin we only return LinkedIn fields, for outputType=email we only return emails, for outputType=both we return both.\nTo avoid 429 errors, spread requests evenly instead of sending a burst. 5 credits per person (LinkedIn lookup) + 3 credits per person (email extraction).",
+	},
+	'github.githubUserProfile': {
+		riskLevel: 'read',
+		description:
+			"Returns a user's public profile plus the languages used in their own non-fork repositories (the 100 most recently pushed). Organization and bot accounts are not returned. 2 credits per request.",
+	},
+	'github.githubUserRepoActivity': {
+		riskLevel: 'read',
+		description:
+			'Returns recent commits, pull requests, and issues by one user in one repository. A list that cannot be loaded is named in unavailableSections; the other lists are still returned. 2 credits per request.',
+	},
+	'googleMaps.checkSearch': {
+		riskLevel: 'read',
+		description: 'Check progress for Google Maps results.',
+	},
+	'googleMaps.startSearch': {
+		riskLevel: 'read',
+		description:
+			"Start a background search for local businesses or other places of interest on Google Maps, polled for results and able to collect far more than one page. Describe the search either with 'query' plus 'strategy', or with a 'googleMapsUrl' copied from the address bar of a Google Maps search. For a single page of results returned immediately, use POST /v1/google-maps/search instead. 3 credits per business found. This plugin returns up to 100 businesses, for at most 300 credits.",
+	},
+	'googleMaps.googleMapsPlace': {
+		riskLevel: 'read',
+		description:
+			'Get detailed information about a Google Maps place, including hours, contact details, ratings, and attributes. Search for places via `POST /v1/google-maps/search`. 2 credits per place lookup.',
+	},
+	'googleMaps.googleMapsReviews': {
+		riskLevel: 'read',
+		description:
+			'Get reviews of a Google Maps place, paginated, with reviewer details, ratings, and full review text. Obtain the place ID via `POST /v1/google-maps/search`. 2 credits per reviews page.',
+	},
+	'googleMaps.googleMapsSearch': {
+		riskLevel: 'read',
+		description:
+			'Searches Google Maps for places matching a query, and returns them with ratings, review counts, and contact details. Responds synchronously with one page of up to 20 results. For bulk collection across a region, use POST /v1/google-maps-search/start instead, which runs in the background and is polled for results. 2 credits per search.',
+	},
+	'googleMaps.pollSearch': {
+		riskLevel: 'read',
+		description: 'Poll for Google Maps results.',
+	},
+	'instagram.instagramPostComments': {
+		riskLevel: 'read',
+		description:
+			"Fetches comments for an Instagram post. Returns a paginated list. Use the `nextPageToken` field from the response to retrieve subsequent pages. Accepts a full post URL (e.g. 'https://www.instagram.com/p/DVoDVg5DkXM/') or a bare shortcode (e.g. 'DVoDVg5DkXM'). 2 credits per page of results.",
+	},
+	'instagram.instagramPostDetails': {
+		riskLevel: 'read',
+		description:
+			"Fetches details for a single Instagram post including caption, like count, and media URL. Accepts a full post URL (e.g. 'https://www.instagram.com/p/DVoDVg5DkXM/') or a bare shortcode (e.g. 'DVoDVg5DkXM'). 2 credits per request.",
+	},
+	'instagram.instagramProfile': {
+		riskLevel: 'read',
+		description:
+			'Fetches profile information for an Instagram user including follower counts, bio, and account type. 2 credits per request.',
+	},
+	'instagram.instagramUserPosts': {
+		riskLevel: 'read',
+		description:
+			'Fetches the latest posts for an Instagram user. Returns a paginated list of posts with engagement metrics. Use the `nextPageToken` field from the response to retrieve subsequent pages. 2 credits per page of results.',
+	},
+	'instagram.instagramUserReels': {
+		riskLevel: 'read',
+		description:
+			'Fetches the latest reels for an Instagram user. Returns a paginated list of reels with engagement metrics. Use the `nextPageToken` field from the response to retrieve subsequent pages. 2 credits per page of results.',
 	},
 	'jobChanges.addProfilesToList': {
 		riskLevel: 'destructive',
@@ -1330,10 +1824,90 @@ export const fiberaiEndpointMeta = {
 		description:
 			'Find companies similar to one company, in a single request: give it a domain and get back similar companies, best first. Built for per-row use, such as an enrichment column in a spreadsheet tool: send `{"domain": "example.com"}` and read `output.results`, or pass `limit` for fewer companies. The best matches come first, with scores and a reason. You are charged only for the companies returned. For a whole list of companies, grouped by the patterns in it, start a lookalike run instead. 0.2 credits per lookalike found.',
 	},
+	'marketIntelligence.bookingProperty': {
+		riskLevel: 'read',
+		description:
+			'Retrieves full details for a single Booking.com property, including amenities, photos, scores, and house rules. 2 credits per property lookup.',
+	},
+	'marketIntelligence.bookingSearch': {
+		riskLevel: 'read',
+		description:
+			'Searches Booking.com stays for a destination and returns matching properties with rates, ratings, and availability. 2 credits per search.',
+	},
+	'marketIntelligence.fetchRealEstateListings': {
+		riskLevel: 'read',
+		description:
+			'Fetches real estate listings by location and optional filters such as listing status, price ranges, home types, and property features. Data is available for all 50 US states, D.C., Puerto Rico, and all 13 Canadian provinces and territories. 2 credits per page of results.',
+	},
+	'marketIntelligence.financialInstrumentLookup': {
+		riskLevel: 'read',
+		description:
+			'Returns live market data for a stock, index, currency pair, or fund, including the headline quote, price movement, company facts, financial statements, related news, and a price history series. 2 credits per financial instrument lookup.',
+	},
+	'marketIntelligence.flightBookingOptions': {
+		riskLevel: 'read',
+		description:
+			'Retrieves booking options (providers, fares, booking links, and available cabin classes) for a single itinerary selected from a flight search. Pass the `bookingToken` returned on an itinerary from `POST /v1/flights/search` along with the same trip configuration. 2 credits per lookup.',
+	},
+	'marketIntelligence.flightDeals': {
+		riskLevel: 'read',
+		description:
+			'Returns cheap round-trip flight deals from a given departure location, ranked by how much cheaper they are than usual. Dates and destinations are chosen per deal; use flight search when you already know the route and dates. 2 credits per request.',
+	},
+	'marketIntelligence.flightSearch': {
+		riskLevel: 'read',
+		description:
+			'Searches flight itineraries between cities of interest and returns trips, fares, timing, etc. 2 credits per search.',
+	},
+	'marketIntelligence.hotelProperty': {
+		riskLevel: 'read',
+		description:
+			'Retrieves full details for a single hotel or vacation rental, including amenities, images, and booking offers. 2 credits per property lookup.',
+	},
+	'marketIntelligence.hotelSearch': {
+		riskLevel: 'read',
+		description:
+			'Searches hotels and vacation rentals for a destination and returns matching properties with rates, ratings, and amenities. 2 credits per search.',
+	},
 	'profileInfo.bulkProfilePic': {
 		riskLevel: 'read',
 		description:
 			'Get profile pics for a list of profiles. You are charged only for profile pics found. 0.33 credits per profile pic found. The plugin caps each call at 25 entries. Cost: up to 8.25 credits for 25 matches.',
+	},
+	'reddit.redditPostComments': {
+		riskLevel: 'read',
+		description:
+			"Fetch comments for a Reddit post by URL or `t3_<id>` identifier. Returns the parent post (when available) and a paginated, depth-first flat list of comments that includes nested replies. Each entry's `parentCommentId` is null for top-level comments or points at the parent comment for replies; group on `parentCommentId` to rebuild the thread tree. Use the `nextPageToken` field from the response to retrieve subsequent pages of top-level comments (their nested replies come along automatically). 2 credits per page of results.",
+	},
+	'reddit.redditSearch': {
+		riskLevel: 'read',
+		description:
+			'Search Reddit posts across all subreddits by query, optionally filtered by sort order and timeframe. Returns a paginated list of posts. Use the `nextPageToken` field from the response to retrieve subsequent pages. A query with no matching posts returns an empty list and is still charged. 2 credits per page of results.',
+	},
+	'reddit.redditSubredditPosts': {
+		riskLevel: 'read',
+		description:
+			'List posts from a subreddit, optionally filtered by sort order and timeframe. Returns a paginated list of posts. Use the `nextPageToken` field from the response to retrieve subsequent pages. 2 credits per page of results.',
+	},
+	'reddit.redditSubredditSearch': {
+		riskLevel: 'read',
+		description:
+			'Search posts within a subreddit by query, optionally filtered by sort order and timeframe. Returns a paginated list of posts. Use the `nextPageToken` field from the response to retrieve subsequent pages. 2 credits per page of results.',
+	},
+	'repairData.standardizeCompany': {
+		riskLevel: 'read',
+		description:
+			'Resolves a company LinkedIn identifier (slug, organization ID, or URL) to a standardized LinkedIn company URL with metadata. Useful for normalizing company identifiers from different sources. 1 credit per company standardized.',
+	},
+	'repairData.standardizeCompanyBulk': {
+		riskLevel: 'read',
+		description:
+			'Resolves many company LinkedIn identifiers (slug, organization ID, or URL) to standardized LinkedIn company URLs with metadata. Unresolved identifiers are listed separately and are not charged. If you have company names or domains instead of LinkedIn identifiers, use the bulk kitchen sink endpoint (POST /v1/kitchen-sink/bulk/company) instead. 1 credit per company standardized.',
+	},
+	'repairData.standardizeProfile': {
+		riskLevel: 'read',
+		description:
+			"Resolves a LinkedIn entity URN to a proper LinkedIn profile URL. Supports a variety of URN formats from different LinkedIn sources (including ACoAA... and ACwAA... prefixes). Accepts either a raw entity URN or a full LinkedIn URL containing an entity URN in the slug position (e.g., 'https://www.linkedin.com/in/ACoAADVMtbkB...'). 1 credit per profile standardization.",
 	},
 	'reverseLookup.hemLookup': {
 		riskLevel: 'read',
@@ -1497,7 +2071,7 @@ export const fiberaiEndpointMeta = {
 			'Find social media profiles (Twitter, Instagram) for a person using name and optional context like LinkedIn URL, work email, company, and job title. 3 credits per platform searched.',
 	},
 	'socialMediaLookup.twitterHandleToLinkedinUrl': {
-		riskLevel: 'write',
+		riskLevel: 'read',
 		description:
 			"Given an X (Twitter) handle, find the person's LinkedIn profile URL. Accepts bare handles (with or without '@') and full X / Twitter profile URLs. 3 credits per X→LinkedIn lookup.",
 	},
@@ -1511,25 +2085,105 @@ export const fiberaiEndpointMeta = {
 		description:
 			'Find stealth founders — people currently at stealth-mode companies, or who recently left stealth (launched). Supports profile search filters to narrow results by location, keywords, job history, education, and more. 1 credit per profile found.',
 	},
+	'tiktok.tiktokCommentReplies': {
+		riskLevel: 'read',
+		description:
+			'Fetches replies to a TikTok comment. Returns a paginated list of replies. Use the `nextPageToken` field from the response to retrieve subsequent pages. 2 credits per page of results.',
+	},
+	'tiktok.tiktokPopularSongs': {
+		riskLevel: 'read',
+		description:
+			'Fetches a list of currently popular songs/sounds on TikTok. 2 credits per request.',
+	},
+	'tiktok.tiktokProfile': {
+		riskLevel: 'read',
+		description:
+			'Fetches profile information for a TikTok user including follower counts, bio, and account type. 2 credits per request.',
+	},
+	'tiktok.tiktokSearchHashtag': {
+		riskLevel: 'read',
+		description:
+			'Fetches videos for a TikTok hashtag along with hashtag metadata. Returns a paginated list of videos. Use the `nextPageToken` field from the response to retrieve subsequent pages. 2 credits per page of results.',
+	},
+	'tiktok.tiktokSearchKeyword': {
+		riskLevel: 'read',
+		description:
+			'Searches for TikTok videos by keyword or phrase. Returns a paginated list of matching videos. Use the `nextPageToken` field from the response to retrieve subsequent pages. 2 credits per page of results.',
+	},
+	'tiktok.tiktokSearchUsers': {
+		riskLevel: 'read',
+		description:
+			'Searches for TikTok users by name or keyword. Returns a paginated list of matching accounts. Use the `nextPageToken` field from the response to retrieve subsequent pages. 2 credits per page of results.',
+	},
+	'tiktok.tiktokSongDetails': {
+		riskLevel: 'read',
+		description:
+			'Fetches details about a TikTok song/sound including title, artist, and usage statistics. 2 credits per request.',
+	},
+	'tiktok.tiktokSongVideos': {
+		riskLevel: 'read',
+		description:
+			'Fetches TikTok videos that use a specific song/sound. Returns a paginated list. Use the `nextPageToken` field from the response to retrieve subsequent pages. 2 credits per page of results.',
+	},
+	'tiktok.tiktokTrendingFeed': {
+		riskLevel: 'read',
+		description:
+			'Fetches the current TikTok trending feed. Returns a paginated list of trending videos. Use the `nextPageToken` field from the response to retrieve subsequent pages. 2 credits per request.',
+	},
+	'tiktok.tiktokUnifiedSearch': {
+		riskLevel: 'read',
+		description:
+			'Searches TikTok and returns both matching videos and user accounts for a query in a single response. Use the `nextPageToken` field from the response to retrieve subsequent pages. 2 credits per page of results.',
+	},
+	'tiktok.tiktokUserFollowers': {
+		riskLevel: 'read',
+		description:
+			'Fetches the followers of a TikTok user. Returns a paginated list. Use the `nextPageToken` field from the response to retrieve subsequent pages. 2 credits per page of results.',
+	},
+	'tiktok.tiktokUserFollowing': {
+		riskLevel: 'read',
+		description:
+			'Fetches the accounts that a TikTok user follows. Returns a paginated list. Use the `nextPageToken` field from the response to retrieve subsequent pages. 2 credits per page of results.',
+	},
+	'tiktok.tiktokUserVideos': {
+		riskLevel: 'read',
+		description:
+			'Fetches the latest videos for a TikTok user. Returns a paginated list of videos with engagement metrics. Use the `nextPageToken` field from the response to retrieve subsequent pages. 2 credits per page of results.',
+	},
+	'tiktok.tiktokVideoComments': {
+		riskLevel: 'read',
+		description:
+			'Fetches comments for a TikTok video. Returns a paginated list of comments. Use the `nextPageToken` field from the response to retrieve subsequent pages. 2 credits per page of results.',
+	},
+	'tiktok.tiktokVideoDetails': {
+		riskLevel: 'read',
+		description:
+			'Fetches detailed information about a TikTok video including engagement metrics and video metadata. 2 credits per request.',
+	},
+	'tiktok.tiktokVideoTranscript': {
+		riskLevel: 'read',
+		description:
+			'Fetches the spoken word transcript for a TikTok video, broken into timed segments. 2 credits per request.',
+	},
 	'tracker.addTrackerCompanies': {
 		riskLevel: 'destructive',
 		description:
-			'Add companies to a company tracker list. Identify companies by LinkedIn URL, organization ID, slug, or website domain. At least one identifier is required per company. No credits charged. The plugin caps each call at 25 entries. Cost: no credits for this request.',
+			'Add companies to a company tracker list. Identify companies by LinkedIn URL, organization ID, slug, or website domain. At least one identifier is required per company. No credits charged.',
 	},
 	'tracker.addTrackerPeople': {
 		riskLevel: 'destructive',
 		description:
-			'Add people to a person tracker list. Identify each person by LinkedIn URL, user ID or slug, or by Crunchbase person slug. At least one identifier is required per person. No credits charged. The plugin caps each call at 25 entries. Cost: no credits for this request.',
+			'Add people to a person tracker list. Identify each person by LinkedIn URL, user ID or slug, or by Crunchbase person slug. At least one identifier is required per person. No credits charged.',
 	},
 	'tracker.createTrackerCompanyList': {
 		riskLevel: 'destructive',
 		description:
-			"Create a new company tracker list. By default you add companies manually and we periodically check them for changes matching your tracking rules. Provide `companySearchParams` to instead create a DYNAMIC list that auto-populates with companies matching a query and refreshes over time. Credits are charged per entity per refresh cycle; lists containing premium rules (marked `isPremium` in GET /tracker/rules) bill at a minimum per-entity rate (see your plan's pricing for exact rates). Creating the list itself is free. No credits charged. The plugin caps each call at 25 entries. Cost: no credits for this request.",
+			"Create a new company tracker list. By default you add companies manually and we periodically check them for changes matching your tracking rules. Provide `companySearchParams` to instead create a DYNAMIC list that auto-populates with companies matching a query and refreshes over time. Credits are charged per entity per refresh cycle; lists containing premium rules (marked `isPremium` in GET /tracker/rules) bill at a minimum per-entity rate (see your plan's pricing for exact rates). Creating the list itself is free. A dynamic list holds at most 100 members in this plugin. Fiber charges each member per refresh, so a full list bills 100 times the account’s per-member refresh rate.",
 	},
 	'tracker.createTrackerPersonList': {
 		riskLevel: 'destructive',
 		description:
-			"Create a new person tracker list. By default you add people manually and we periodically check them for changes matching your tracking rules. Provide `prospectSearchParams` to instead create a DYNAMIC list that auto-populates with people matching a query and refreshes over time. Credits are charged per entity per refresh cycle; lists containing premium rules (marked `isPremium` in GET /tracker/rules) bill at a minimum per-entity rate (see your plan's pricing for exact rates). Creating the list itself is free. No credits charged. The plugin caps each call at 25 entries. Cost: no credits for this request.",
+			"Create a new person tracker list. By default you add people manually and we periodically check them for changes matching your tracking rules. Provide `prospectSearchParams` to instead create a DYNAMIC list that auto-populates with people matching a query and refreshes over time. Credits are charged per entity per refresh cycle; lists containing premium rules (marked `isPremium` in GET /tracker/rules) bill at a minimum per-entity rate (see your plan's pricing for exact rates). Creating the list itself is free. A dynamic list holds at most 100 members in this plugin. Fiber charges each member per refresh, so a full list bills 100 times the account’s per-member refresh rate.",
 	},
 	'tracker.deleteTrackerCompanyList': {
 		riskLevel: 'destructive',
@@ -1609,12 +2263,12 @@ export const fiberaiEndpointMeta = {
 	'tracker.removeTrackerCompanies': {
 		riskLevel: 'write',
 		description:
-			'Remove companies from a company tracker list. Deactivates them so they are no longer monitored, but preserves their signal history. Uses the same identifier format as add-companies. No credits charged. The plugin caps each call at 25 entries. Cost: no credits for this request.',
+			'Remove companies from a company tracker list. Deactivates them so they are no longer monitored, but preserves their signal history. Uses the same identifier format as add-companies. No credits charged.',
 	},
 	'tracker.removeTrackerPeople': {
 		riskLevel: 'write',
 		description:
-			'Remove people from a person tracker list. Deactivates them so they are no longer monitored, but preserves their signal history. Uses the same identifier format as add-people. No credits charged. The plugin caps each call at 25 entries. Cost: no credits for this request.',
+			'Remove people from a person tracker list. Deactivates them so they are no longer monitored, but preserves their signal history. Uses the same identifier format as add-people. No credits charged.',
 	},
 	'tracker.rescheduleTrackerCompanyList': {
 		riskLevel: 'destructive',
@@ -1629,7 +2283,7 @@ export const fiberaiEndpointMeta = {
 	'tracker.updateTrackerCompanyList': {
 		riskLevel: 'destructive',
 		description:
-			"Update a company tracker list. Supports replace-all (`trackingRules`) or granular (`addRules`/`removeRuleIds`) rule management — but not both in one request. Adding a premium rule (marked `isPremium` in GET /tracker/rules) makes the list bill at a minimum per-entity rate — see your plan's pricing for rates. No credits charged. The plugin caps each call at 25 entries. Cost: no credits for this request.",
+			"Update a company tracker list. Supports replace-all (`trackingRules`) or granular (`addRules`/`removeRuleIds`) rule management — but not both in one request. Adding a premium rule (marked `isPremium` in GET /tracker/rules) makes the list bill at a minimum per-entity rate — see your plan's pricing for rates. No credits charged.",
 	},
 	'tracker.updateTrackerEntityLimit': {
 		riskLevel: 'destructive',
@@ -1639,7 +2293,7 @@ export const fiberaiEndpointMeta = {
 	'tracker.updateTrackerPersonList': {
 		riskLevel: 'destructive',
 		description:
-			"Update a person tracker list. Supports replace-all (`trackingRules`) or granular (`addRules`/`removeRuleIds`) rule management — but not both in one request. Adding a premium rule (marked `isPremium` in GET /tracker/rules) makes the list bill at a minimum per-entity rate — see your plan's pricing for rates. No credits charged. The plugin caps each call at 25 entries. Cost: no credits for this request.",
+			"Update a person tracker list. Supports replace-all (`trackingRules`) or granular (`addRules`/`removeRuleIds`) rule management — but not both in one request. Adding a premium rule (marked `isPremium` in GET /tracker/rules) makes the list bill at a minimum per-entity rate — see your plan's pricing for rates. No credits charged.",
 	},
 	'typeaheads.companyTypeahead': {
 		riskLevel: 'read',
@@ -1671,6 +2325,11 @@ export const fiberaiEndpointMeta = {
 		description:
 			"Validates a phone number and returns detailed information including whether it's valid, reachable (active/alive), carrier information, and the caller ID name associated with the number. 3 credits per phone validation.",
 	},
+	'webResearch.webpageScreenshot': {
+		riskLevel: 'read',
+		description:
+			'Captures a screenshot of a public webpage and returns a hosted image URL. Supports both viewport-only and full-page captures. The returned URL is permanent and does not expire. 2 credits per screenshot.',
+	},
 	'webhooks.deleteWebhookEndpoint': {
 		riskLevel: 'destructive',
 		irreversible: true,
@@ -1701,5 +2360,95 @@ export const fiberaiEndpointMeta = {
 		riskLevel: 'destructive',
 		description:
 			'Update a webhook endpoint. Change its URL, replace the event types it is subscribed to, update its description, or pause and resume delivery. Only the fields you provide are changed. Updating webhooks is free. No credits charged.',
+	},
+	'x.twitterProfile': {
+		riskLevel: 'read',
+		description:
+			'Fetches the public profile for a Twitter/X user by handle. Returns follower/following counts, bio, verification status, and account metadata. 2 credits per request.',
+	},
+	'x.twitterSearch': {
+		riskLevel: 'read',
+		description:
+			"Searches for tweets matching a query. Returns a paginated list of matching tweets. Use the `cursor` field from the response to retrieve subsequent pages.\n\n**Query behavior:**\n- The query is run as written and supports X search operators, e.g. `lang:en`, `from:handle`, `since:2026-01-01`, `-filter:retweets`.\n- A broad OR term matches any tweet that contains it, so prefer specific phrases.\n- Very long exact phrases rarely match.\n\nA page with no matching tweets is still charged. To narrow results, check each tweet's `lang`, `isRetweet`, `isReply`, `createdAt`, and engagement counts. 2 credits per page of results.",
+	},
+	'x.twitterTweetDetails': {
+		riskLevel: 'read',
+		description:
+			'Fetches details for a single tweet by its numeric ID. Returns full text, engagement metrics (likes, retweets, replies, views), and metadata. 2 credits per request.',
+	},
+	'x.twitterTweetQuotes': {
+		riskLevel: 'read',
+		description:
+			'Fetches a page of quote tweets for a tweet. Use the `cursor` field from the response to retrieve subsequent pages. 2 credits per page of results.',
+	},
+	'x.twitterTweetReplies': {
+		riskLevel: 'read',
+		description:
+			'Fetches a page of replies to a tweet. Use the `cursor` field from the response to retrieve subsequent pages. 2 credits per page of results.',
+	},
+	'x.twitterTweetRetweeters': {
+		riskLevel: 'read',
+		description:
+			'Fetches a page of users who retweeted a tweet. Use the `cursor` field from the response to retrieve subsequent pages. 2 credits per page of results.',
+	},
+	'x.twitterUserFollowers': {
+		riskLevel: 'read',
+		description:
+			'Fetches a page of followers for a Twitter/X user. Use the `cursor` field from the response to retrieve subsequent pages. 2 credits per page of results.',
+	},
+	'x.twitterUserFollowing': {
+		riskLevel: 'read',
+		description:
+			'Fetches a page of accounts a Twitter/X user follows. Use the `cursor` field from the response to retrieve subsequent pages. 2 credits per page of results.',
+	},
+	'x.twitterUserMentions': {
+		riskLevel: 'read',
+		description:
+			'Fetches a page of tweets that mention a Twitter/X user. Use the `cursor` field from the response to retrieve subsequent pages. 2 credits per page of results.',
+	},
+	'x.twitterUserTweets': {
+		riskLevel: 'read',
+		description:
+			'Fetches the latest tweets for a Twitter/X user. Returns a paginated list of tweets with engagement metrics. Use the `cursor` field from the response to retrieve subsequent pages. 2 credits per page of results.',
+	},
+	'yelp.yelpPlace': {
+		riskLevel: 'read',
+		description:
+			'Get detailed information about a Yelp Place. Search for Yelp places via /yelp/search endpoint. Business details can be up to 7 days old. 2 credits per business page.',
+	},
+	'yelp.yelpReviews': {
+		riskLevel: 'read',
+		description:
+			'Get reviews of a Yelp business, paginated, with reviewer details, ratings, and full review text. Obtain the business ID via the /yelp/search endpoint. Reviews can be up to 7 days old. 2 credits per reviews page.',
+	},
+	'yelp.yelpSearch': {
+		riskLevel: 'read',
+		description:
+			'Searches Yelp for businesses matching a query in a location, and returns matching businesses with ratings, review counts, and contact details. 2 credits per search.',
+	},
+	'youtube.youtubeChannel': {
+		riskLevel: 'read',
+		description:
+			'Fetches metadata and videos for a YouTube channel. Returns subscriber count, description, video count, total views, and a paginated list of videos. Use `nextPageToken` from the response to paginate through additional video pages. 2 credits per page of results.',
+	},
+	'youtube.youtubeSearch': {
+		riskLevel: 'read',
+		description:
+			'Searches YouTube for videos matching a query. Returns video titles, links, channel information, view counts, and durations. 2 credits per page of results.',
+	},
+	'youtube.youtubeTranscript': {
+		riskLevel: 'read',
+		description:
+			'Fetches the timestamped transcript for a YouTube video. Returns all transcript segments and the list of languages available. Provide a full YouTube URL or a bare 11-character video ID. 2 credits per request.',
+	},
+	'youtube.youtubeVideoComments': {
+		riskLevel: 'read',
+		description:
+			'Fetches a page of comments for a YouTube video. Returns comment text, author, like count, and reply count. Use `nextPageToken` from the response to paginate through additional pages. 2 credits per page of results.',
+	},
+	'youtube.youtubeVideoDetails': {
+		riskLevel: 'read',
+		description:
+			'Fetches detailed metadata for a YouTube video including title, view count, like count, channel information, chapters, key moments, and available transcript languages. 2 credits per request.',
 	},
 } as const satisfies RequiredPluginEndpointMeta<typeof fiberaiEndpointsNested>;

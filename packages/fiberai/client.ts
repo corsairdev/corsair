@@ -60,9 +60,13 @@ export function sanitizeResponse(
 
 function maskEndpointUrl(value: string): string {
 	const parsed = URL.parse(value);
-	return parsed && ['http:', 'https:'].includes(parsed.protocol)
-		? `${parsed.origin}/redacted`
-		: '[REDACTED]';
+	if (!parsed || !['http:', 'https:'].includes(parsed.protocol))
+		return '[REDACTED]';
+	const routingId = parsed.searchParams.get('fiber_webhook_id');
+	const visible = new URL('/redacted', parsed.origin);
+	if (routingId && /^[A-Za-z0-9_-]{1,128}$/.test(routingId))
+		visible.searchParams.set('fiber_webhook_id', routingId);
+	return visible.href;
 }
 
 function errorDetails(
@@ -72,7 +76,7 @@ function errorDetails(
 ) {
 	const provider = asErrorRecord(data);
 	const nested = asErrorRecord(provider.error);
-	const scrub = redactProviderText(key, input);
+	const scrub = redactProviderText(key, input, 'fiber.ai');
 	const redact = (value: unknown) =>
 		typeof value === 'string' ? scrub(value) : undefined;
 	const detail = Array.isArray(provider.detail)
@@ -100,7 +104,11 @@ function errorDetails(
 					provider.error,
 			);
 	const type = redact(
-		provider.type ?? provider.code ?? nested.code ?? provider.error,
+		provider.declineCode ??
+			provider.type ??
+			provider.code ??
+			nested.code ??
+			provider.error,
 	);
 	const billingReason = redact(provider.reason ?? nested.reason);
 	const advice = Array.isArray(provider.advice)
@@ -144,13 +152,14 @@ function errorDetails(
 	};
 }
 
-function timeoutFor(route: string, input: Record<string, unknown>): number {
+function timeoutFor(
+	route: string,
+	input: Record<string, unknown>,
+	recommendedTimeoutSeconds?: number,
+): number {
 	switch (route) {
 		case '/v1/scouting-report':
-		case '/v1/talent-flow':
 			return 150_000;
-		case '/v1/talent-flow/rivals':
-			return 270_000;
 		case '/v1/contact-details/premium-phone/sync':
 			return input.patience === 'MAXIMUM' ? 630_000 : 150_000;
 		case '/v1/contact-details/reveal':
@@ -160,7 +169,7 @@ function timeoutFor(route: string, input: Record<string, unknown>): number {
 					: 600_000) + 30_000
 			);
 		default:
-			return 90_000;
+			return Math.max(90_000, ((recommendedTimeoutSeconds ?? 60) + 30) * 1000);
 	}
 }
 
@@ -174,6 +183,7 @@ export async function sendFiberAi(
 	input: Record<string, unknown>,
 	echoInput: Record<string, unknown>,
 	retryTimedOut: boolean,
+	recommendedTimeoutSeconds?: number,
 ): Promise<unknown> {
 	if (!key) throw new AuthMissingError('fiberai', 'api_key');
 	if (!/^[\x21-\x7e]+$/.test(key))
@@ -186,8 +196,11 @@ export async function sendFiberAi(
 		'x-api-key': key,
 	});
 	if (body) headers.set('Content-Type', 'application/json');
+	let retryWaitRemaining = 60_000;
 	for (let attempt = 0; ; attempt++) {
-		const signal = AbortSignal.timeout(timeoutFor(route, input));
+		const signal = AbortSignal.timeout(
+			timeoutFor(route, input, recommendedTimeoutSeconds),
+		);
 		const response = await fetch(url, {
 			method,
 			headers,
@@ -200,9 +213,10 @@ export async function sendFiberAi(
 		if (
 			(response.status === 429 || (response.status === 503 && retryTimedOut)) &&
 			attempt < 2 &&
-			wait <= 60_000
+			wait <= retryWaitRemaining
 		) {
 			await response.body?.cancel().catch(() => undefined);
+			retryWaitRemaining -= wait;
 			await delay(wait);
 			continue;
 		}
