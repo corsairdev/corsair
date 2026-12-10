@@ -43359,7 +43359,7 @@
                     "exclusiveMinimum": 0,
                     "maximum": 100,
                     "default": 100,
-                    "description": "Maximum number of new companies to charge for per run."
+                    "description": "Maximum number of new companies to charge for per run. Corsair defaults to and caps this field at 100. Fiber defaults to 1,000."
                   },
                   "profileSearchParams": {
                     "$ref": "Profilesearchparams6d2396fe"
@@ -43369,7 +43369,7 @@
                     "exclusiveMinimum": 0,
                     "maximum": 100,
                     "default": 100,
-                    "description": "Maximum number of new profiles to charge for per run."
+                    "description": "Maximum number of new profiles to charge for per run. Corsair defaults to and caps this field at 100. Fiber defaults to 1,000."
                   }
                 },
                 "required": [
@@ -43397,7 +43397,7 @@
                     "exclusiveMinimum": 0,
                     "maximum": 100,
                     "default": 100,
-                    "description": "Maximum number of new companies to charge for per run."
+                    "description": "Maximum number of new companies to charge for per run. Corsair defaults to and caps this field at 100. Fiber defaults to 1,000."
                   }
                 },
                 "required": [
@@ -43425,7 +43425,7 @@
                     "exclusiveMinimum": 0,
                     "maximum": 100,
                     "default": 100,
-                    "description": "Maximum number of new profiles to charge for per run."
+                    "description": "Maximum number of new profiles to charge for per run. Corsair defaults to and caps this field at 100. Fiber defaults to 1,000."
                   }
                 },
                 "required": [
@@ -45024,7 +45024,6 @@
                 "items": {
                   "type": "string"
                 },
-                "maxItems": 25,
                 "description": "This plugin accepts at most 25 entries per call."
               },
               "headquartersCountryCode": {
@@ -46004,7 +46003,6 @@
                           "items": {
                             "type": "string"
                           },
-                          "maxItems": 25,
                           "description": "This plugin accepts at most 25 entries per call."
                         },
                         "logo_url": {
@@ -46076,7 +46074,6 @@
                           "items": {
                             "type": "string"
                           },
-                          "maxItems": 25,
                           "description": "This plugin accepts at most 25 entries per call."
                         },
                         "logo_url": {
@@ -75008,6 +75005,858 @@
         ],
         "additionalProperties": false
       }
+    },
+    {
+      "id": "repairData.startMosaic",
+      "method": "POST",
+      "path": "/v1/mosaic/start",
+      "tag": "Repair Data",
+      "summary": "startMosaic",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "sourceUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "HTTPS URL of the input file. Supported formats: CSV, TXT (one LinkedIn profile URL per line), XLSX, or a public Google Sheet. You may also pass a public Google Drive file link, Dropbox share link, or OneDrive / SharePoint share link. The link must be publicly accessible (e.g. Google Sheets / Drive: \"Anyone with the link can view\"; Dropbox / OneDrive: link allows direct download) or the fetch will fail. Google Sheets export the first tab only. For XLSX workbooks we auto-detect the most likely worksheet and header row; if detection is unavailable we use the sheet with the most rows and treat row 1 as the header. Maximum file size is 50 MiB. The file is securely fetched and stored before processing.",
+            "x-corsair-in": "body"
+          },
+          "customInstructions": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Optional additional instructions for the AI on top of our system prompt — not a replacement for it. Use this to steer enrichment when your file needs extra context. Examples: \"I really want personal emails but I don't care about phones\"; \"These are all doctors — make sure you get office phones, not home phones\".",
+            "x-corsair-in": "body"
+          },
+          "options": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "contactInfo": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "getWorkEmails": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "getPersonalEmails": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "getPhoneNumbers": {
+                    "type": "boolean",
+                    "default": true
+                  }
+                },
+                "description": "Which kinds of contact info to reveal per row — work email, personal email, and/or phone — independently selectable. Omit to skip contact reveal entirely. When enabled, adds the matching contact-reveal operation(s) per billable row."
+              },
+              "includeCompanyDetails": {
+                "type": "boolean",
+                "default": false,
+                "description": "When true, enriches each person's current employer with funding, offices, headcount, and related company fields. Adds the company lookup operation per billable row."
+              },
+              "liveFetch": {
+                "type": "boolean",
+                "default": true,
+                "description": "When true, runs live profile fetch and web-search slug recovery when the enrichment plan calls for it. Bundled into the base Mosaic row charge — no separate operation. When false, the engine skips gated live-fetch steps only."
+              },
+              "runRedline": {
+                "type": "boolean",
+                "default": false,
+                "description": "When true, compares enriched output against your input columns to flag staleness or mismatches. No separate billing operation."
+              },
+              "maxRows": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "exclusiveMinimum": 0,
+                "maximum": 25,
+                "description": "Maximum billable rows. Corsair sends 25 unless you choose a lower cap.",
+                "default": 25
+              }
+            },
+            "description": "Feature toggles that control billing and enrichment (contact info, company details, live fetch, redline, max rows).",
+            "x-corsair-in": "body",
+            "default": {
+              "maxRows": 25
+            }
+          }
+        },
+        "required": [
+          "sourceUrl"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "output": {
+            "type": "object",
+            "properties": {
+              "runId": {
+                "type": "string",
+                "description": "Unique Mosaic run ID. Poll /mosaic/poll with this ID to check status and retrieve results."
+              },
+              "isFreeTrialRun": {
+                "type": "boolean",
+                "description": "True when this run used the organization's one-time free Mosaic trial. The first 1,000 rows are free; rows beyond that are billed against normal credits."
+              }
+            },
+            "required": [
+              "runId",
+              "isFreeTrialRun"
+            ]
+          },
+          "chargeInfo": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "charged-now"
+                    ]
+                  },
+                  "creditsCharged": {
+                    "type": "number"
+                  },
+                  "lowCreditAlert": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "getMoreCreditsUrl": {
+                        "type": "string",
+                        "format": "uri",
+                        "description": "URL to top up credits or restart billing cycle to get fresh credits."
+                      },
+                      "message": {
+                        "type": "string",
+                        "description": "Human-readable credits warning."
+                      },
+                      "availableCredits": {
+                        "type": "number",
+                        "description": "Number of credits remaining in the current billing period."
+                      }
+                    },
+                    "required": [
+                      "getMoreCreditsUrl",
+                      "message",
+                      "availableCredits"
+                    ],
+                    "description": "Contains a link to get more credits, a warning message, and the remaining credit count."
+                  }
+                },
+                "required": [
+                  "method",
+                  "creditsCharged"
+                ],
+                "description": "Credits were charged immediately for this operation"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "charging-later"
+                    ]
+                  },
+                  "message": {
+                    "type": "string"
+                  },
+                  "lowCreditAlert": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "getMoreCreditsUrl": {
+                        "type": "string",
+                        "format": "uri",
+                        "description": "URL to top up credits or restart billing cycle to get fresh credits."
+                      },
+                      "message": {
+                        "type": "string",
+                        "description": "Human-readable credits warning."
+                      },
+                      "availableCredits": {
+                        "type": "number",
+                        "description": "Number of credits remaining in the current billing period."
+                      }
+                    },
+                    "required": [
+                      "getMoreCreditsUrl",
+                      "message",
+                      "availableCredits"
+                    ],
+                    "description": "Contains a link to get more credits, a warning message, and the remaining credit count."
+                  }
+                },
+                "required": [
+                  "method",
+                  "message"
+                ],
+                "description": "Credits will be charged after the operation completes"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "charged-for-async-process"
+                    ]
+                  },
+                  "creditsCharged": {
+                    "type": "number"
+                  },
+                  "message": {
+                    "type": "string"
+                  },
+                  "lowCreditAlert": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "getMoreCreditsUrl": {
+                        "type": "string",
+                        "format": "uri",
+                        "description": "URL to top up credits or restart billing cycle to get fresh credits."
+                      },
+                      "message": {
+                        "type": "string",
+                        "description": "Human-readable credits warning."
+                      },
+                      "availableCredits": {
+                        "type": "number",
+                        "description": "Number of credits remaining in the current billing period."
+                      }
+                    },
+                    "required": [
+                      "getMoreCreditsUrl",
+                      "message",
+                      "availableCredits"
+                    ],
+                    "description": "Contains a link to get more credits, a warning message, and the remaining credit count."
+                  }
+                },
+                "required": [
+                  "method",
+                  "creditsCharged",
+                  "message"
+                ],
+                "description": "Credits that were charged for an asynchronous operation"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "free"
+                    ]
+                  },
+                  "message": {
+                    "type": "string"
+                  },
+                  "lowCreditAlert": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "getMoreCreditsUrl": {
+                        "type": "string",
+                        "format": "uri",
+                        "description": "URL to top up credits or restart billing cycle to get fresh credits."
+                      },
+                      "message": {
+                        "type": "string",
+                        "description": "Human-readable credits warning."
+                      },
+                      "availableCredits": {
+                        "type": "number",
+                        "description": "Number of credits remaining in the current billing period."
+                      }
+                    },
+                    "required": [
+                      "getMoreCreditsUrl",
+                      "message",
+                      "availableCredits"
+                    ],
+                    "description": "Contains a link to get more credits, a warning message, and the remaining credit count."
+                  }
+                },
+                "required": [
+                  "method",
+                  "message"
+                ],
+                "description": "No credits were charged for this operation"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "credits-refunded"
+                    ]
+                  },
+                  "creditsRefunded": {
+                    "type": "number"
+                  },
+                  "message": {
+                    "type": "string"
+                  },
+                  "lowCreditAlert": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "getMoreCreditsUrl": {
+                        "type": "string",
+                        "format": "uri",
+                        "description": "URL to top up credits or restart billing cycle to get fresh credits."
+                      },
+                      "message": {
+                        "type": "string",
+                        "description": "Human-readable credits warning."
+                      },
+                      "availableCredits": {
+                        "type": "number",
+                        "description": "Number of credits remaining in the current billing period."
+                      }
+                    },
+                    "required": [
+                      "getMoreCreditsUrl",
+                      "message",
+                      "availableCredits"
+                    ],
+                    "description": "Contains a link to get more credits, a warning message, and the remaining credit count."
+                  }
+                },
+                "required": [
+                  "method",
+                  "creditsRefunded",
+                  "message"
+                ],
+                "description": "Credits were refunded for this operation"
+              }
+            ]
+          },
+          "warnings": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "description": "Full path to extraneous field (e.g., 'searchParams.ExtraField')"
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Warning message"
+                }
+              },
+              "required": [
+                "field",
+                "message"
+              ]
+            },
+            "description": "Warnings about extraneous fields in request"
+          },
+          "advice": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "Tips, recommendations, and suggestions for using this API effectively."
+          }
+        },
+        "required": [
+          "output",
+          "chargeInfo"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "repairData.pollMosaic",
+      "method": "POST",
+      "path": "/v1/mosaic/poll",
+      "tag": "Repair Data",
+      "summary": "pollMosaic",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "runId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Run ID returned by the /mosaic/start endpoint",
+            "x-corsair-in": "body"
+          }
+        },
+        "required": [
+          "runId"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "output": {
+            "type": "object",
+            "properties": {
+              "run": {
+                "type": "object",
+                "properties": {
+                  "runId": {
+                    "type": "string",
+                    "description": "Unique Mosaic run ID. Pass this to /mosaic/poll."
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "pending",
+                      "running",
+                      "done",
+                      "failed"
+                    ],
+                    "description": "Run lifecycle status. `pending` = queued, `running` = in progress, `done` = finished successfully, `failed` = terminal error. Download links are present only when status is `done`."
+                  },
+                  "rowCount": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "description": "Rows detected in the input file."
+                  },
+                  "processedRowCount": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "description": "Rows enriched and written to the output CSV (<= rowCount when maxRows or the free-trial cap applies)."
+                  },
+                  "isFreeTrialRun": {
+                    "type": "boolean",
+                    "description": "True when this run used the organization's one-time free Mosaic trial (first 1,000 rows free)."
+                  },
+                  "stats": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "inputRows": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "outputRows": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "rowsWhereProfileFound": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "rowsWithContactDetails": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "rowsWithErrors": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    },
+                    "required": [
+                      "inputRows",
+                      "outputRows",
+                      "rowsWhereProfileFound",
+                      "rowsWithContactDetails",
+                      "rowsWithErrors"
+                    ],
+                    "description": "Aggregate enrichment statistics. Present when the run has finished processing rows."
+                  }
+                },
+                "required": [
+                  "runId",
+                  "status",
+                  "rowCount",
+                  "processedRowCount",
+                  "isFreeTrialRun",
+                  "stats"
+                ],
+                "description": "Current Mosaic run state. Use repairData.downloadMosaic to retrieve a completed file."
+              }
+            },
+            "required": [
+              "run"
+            ]
+          },
+          "chargeInfo": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "charged-now"
+                    ]
+                  },
+                  "creditsCharged": {
+                    "type": "number"
+                  },
+                  "lowCreditAlert": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "getMoreCreditsUrl": {
+                        "type": "string",
+                        "format": "uri",
+                        "description": "URL to top up credits or restart billing cycle to get fresh credits."
+                      },
+                      "message": {
+                        "type": "string",
+                        "description": "Human-readable credits warning."
+                      },
+                      "availableCredits": {
+                        "type": "number",
+                        "description": "Number of credits remaining in the current billing period."
+                      }
+                    },
+                    "required": [
+                      "getMoreCreditsUrl",
+                      "message",
+                      "availableCredits"
+                    ],
+                    "description": "Contains a link to get more credits, a warning message, and the remaining credit count."
+                  }
+                },
+                "required": [
+                  "method",
+                  "creditsCharged"
+                ],
+                "description": "Credits were charged immediately for this operation"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "charging-later"
+                    ]
+                  },
+                  "message": {
+                    "type": "string"
+                  },
+                  "lowCreditAlert": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "getMoreCreditsUrl": {
+                        "type": "string",
+                        "format": "uri",
+                        "description": "URL to top up credits or restart billing cycle to get fresh credits."
+                      },
+                      "message": {
+                        "type": "string",
+                        "description": "Human-readable credits warning."
+                      },
+                      "availableCredits": {
+                        "type": "number",
+                        "description": "Number of credits remaining in the current billing period."
+                      }
+                    },
+                    "required": [
+                      "getMoreCreditsUrl",
+                      "message",
+                      "availableCredits"
+                    ],
+                    "description": "Contains a link to get more credits, a warning message, and the remaining credit count."
+                  }
+                },
+                "required": [
+                  "method",
+                  "message"
+                ],
+                "description": "Credits will be charged after the operation completes"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "charged-for-async-process"
+                    ]
+                  },
+                  "creditsCharged": {
+                    "type": "number"
+                  },
+                  "message": {
+                    "type": "string"
+                  },
+                  "lowCreditAlert": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "getMoreCreditsUrl": {
+                        "type": "string",
+                        "format": "uri",
+                        "description": "URL to top up credits or restart billing cycle to get fresh credits."
+                      },
+                      "message": {
+                        "type": "string",
+                        "description": "Human-readable credits warning."
+                      },
+                      "availableCredits": {
+                        "type": "number",
+                        "description": "Number of credits remaining in the current billing period."
+                      }
+                    },
+                    "required": [
+                      "getMoreCreditsUrl",
+                      "message",
+                      "availableCredits"
+                    ],
+                    "description": "Contains a link to get more credits, a warning message, and the remaining credit count."
+                  }
+                },
+                "required": [
+                  "method",
+                  "creditsCharged",
+                  "message"
+                ],
+                "description": "Credits that were charged for an asynchronous operation"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "free"
+                    ]
+                  },
+                  "message": {
+                    "type": "string"
+                  },
+                  "lowCreditAlert": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "getMoreCreditsUrl": {
+                        "type": "string",
+                        "format": "uri",
+                        "description": "URL to top up credits or restart billing cycle to get fresh credits."
+                      },
+                      "message": {
+                        "type": "string",
+                        "description": "Human-readable credits warning."
+                      },
+                      "availableCredits": {
+                        "type": "number",
+                        "description": "Number of credits remaining in the current billing period."
+                      }
+                    },
+                    "required": [
+                      "getMoreCreditsUrl",
+                      "message",
+                      "availableCredits"
+                    ],
+                    "description": "Contains a link to get more credits, a warning message, and the remaining credit count."
+                  }
+                },
+                "required": [
+                  "method",
+                  "message"
+                ],
+                "description": "No credits were charged for this operation"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "credits-refunded"
+                    ]
+                  },
+                  "creditsRefunded": {
+                    "type": "number"
+                  },
+                  "message": {
+                    "type": "string"
+                  },
+                  "lowCreditAlert": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "getMoreCreditsUrl": {
+                        "type": "string",
+                        "format": "uri",
+                        "description": "URL to top up credits or restart billing cycle to get fresh credits."
+                      },
+                      "message": {
+                        "type": "string",
+                        "description": "Human-readable credits warning."
+                      },
+                      "availableCredits": {
+                        "type": "number",
+                        "description": "Number of credits remaining in the current billing period."
+                      }
+                    },
+                    "required": [
+                      "getMoreCreditsUrl",
+                      "message",
+                      "availableCredits"
+                    ],
+                    "description": "Contains a link to get more credits, a warning message, and the remaining credit count."
+                  }
+                },
+                "required": [
+                  "method",
+                  "creditsRefunded",
+                  "message"
+                ],
+                "description": "Credits were refunded for this operation"
+              }
+            ]
+          },
+          "warnings": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "description": "Full path to extraneous field (e.g., 'searchParams.ExtraField')"
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Warning message"
+                }
+              },
+              "required": [
+                "field",
+                "message"
+              ]
+            },
+            "description": "Warnings about extraneous fields in request"
+          },
+          "advice": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "Tips, recommendations, and suggestions for using this API effectively."
+          }
+        },
+        "required": [
+          "output",
+          "chargeInfo"
+        ],
+        "additionalProperties": false
+      },
+      "retryOnServerError": true
+    },
+    {
+      "id": "repairData.downloadMosaic",
+      "method": "POST",
+      "path": "/v1/mosaic/poll",
+      "tag": "Repair Data",
+      "summary": "downloadMosaic",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "runId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Run ID returned by the /mosaic/start endpoint",
+            "x-corsair-in": "body"
+          },
+          "file": {
+            "type": "string",
+            "enum": [
+              "csv",
+              "report"
+            ],
+            "x-corsair-in": "body",
+            "description": "Which result file to retrieve."
+          }
+        },
+        "required": [
+          "runId",
+          "file"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "filename": {
+            "type": "string"
+          },
+          "contentType": {
+            "type": "string"
+          },
+          "byteLength": {
+            "type": "integer"
+          },
+          "text": {
+            "type": "string"
+          },
+          "contentBase64": {
+            "type": "string"
+          }
+        }
+      },
+      "retryOnServerError": true
     }
   ],
   "definitions": {
@@ -81025,8 +81874,7 @@
           ],
           "items": {
             "type": "string"
-          },
-          "maxItems": 25
+          }
         },
         "headquartersCountryCode": {
           "type": [
@@ -82004,8 +82852,7 @@
                     ],
                     "items": {
                       "type": "string"
-                    },
-                    "maxItems": 25
+                    }
                   },
                   "logo_url": {
                     "type": [
@@ -82075,8 +82922,7 @@
                     ],
                     "items": {
                       "type": "string"
-                    },
-                    "maxItems": 25
+                    }
                   },
                   "logo_url": {
                     "type": [
@@ -130119,8 +130965,7 @@
           ],
           "items": {
             "type": "string"
-          },
-          "maxItems": 25
+          }
         },
         "headquartersCountryCode": {
           "type": [
@@ -131098,8 +131943,7 @@
                     ],
                     "items": {
                       "type": "string"
-                    },
-                    "maxItems": 25
+                    }
                   },
                   "logo_url": {
                     "type": [
@@ -131169,8 +132013,7 @@
                     ],
                     "items": {
                       "type": "string"
-                    },
-                    "maxItems": 25
+                    }
                   },
                   "logo_url": {
                     "type": [
@@ -131815,8 +132658,7 @@
           ],
           "items": {
             "type": "string"
-          },
-          "maxItems": 25
+          }
         },
         "headquartersCountryCode": {
           "type": [
@@ -132794,8 +133636,7 @@
                     ],
                     "items": {
                       "type": "string"
-                    },
-                    "maxItems": 25
+                    }
                   },
                   "logo_url": {
                     "type": [
@@ -132865,8 +133706,7 @@
                     ],
                     "items": {
                       "type": "string"
-                    },
-                    "maxItems": 25
+                    }
                   },
                   "logo_url": {
                     "type": [

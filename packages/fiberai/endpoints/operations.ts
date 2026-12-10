@@ -1,6 +1,7 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import { logEventFromContext } from 'corsair/core';
 import { sendFiberAi } from '../client';
+import { asErrorRecord } from '../error-detail';
 import type { FiberAiContext } from '../index';
 import { errorEchoInput, inputFieldsAt } from './error-echo-input';
 import {
@@ -28,16 +29,20 @@ function mostSpecificIssues(issues: readonly InputIssue[]): InputIssue[] {
 	return issues.flatMap((issue) => {
 		if (issue.code !== 'invalid_union' || !issue.errors?.length) return [issue];
 		const ranked = issue.errors.map(mostSpecificIssues).sort((a, b) => {
-			const score = (branch: InputIssue[]) =>
-				branch.reduce(
-					(sum, child) =>
-						sum +
-						(child.message.includes('received undefined')
-							? -10
-							: child.path.length + 1),
-					0,
-				);
-			return score(b) - score(a);
+			const mismatches = (branch: readonly InputIssue[]) =>
+				branch.filter(
+					(child) =>
+						child.code === 'invalid_value' &&
+						child.path.length === 1 &&
+						['type', 'kind', 'mode', 'identifier', 'inputType'].includes(
+							String(child.path[0]),
+						),
+				).length;
+			const tagDifference = mismatches(a) - mismatches(b);
+			const missing = (branch: readonly InputIssue[]) =>
+				branch.filter((child) => child.message.includes('received undefined'))
+					.length;
+			return tagDifference || a.length - b.length || missing(a) - missing(b);
 		});
 		return (ranked[0] ?? [issue]).map((child) => ({
 			...child,
@@ -115,6 +120,26 @@ export function createFiberAiOperation<Id extends FiberAiOperationId>(
 		) {
 			body.maxDynamicMembers ??= 100;
 		}
+		if (id === 'repairData.startMosaic') {
+			const source =
+				typeof body.sourceUrl === 'string' ? URL.parse(body.sourceUrl) : null;
+			if (
+				!source ||
+				source.protocol !== 'https:' ||
+				source.username ||
+				source.password
+			)
+				throw new Error(
+					'Mosaic requires a public HTTPS source URL without embedded credentials.',
+				);
+			body.options = {
+				...asErrorRecord(body.options),
+				maxRows: asErrorRecord(body.options).maxRows ?? 25,
+			};
+		}
+		const mosaicFile =
+			id === 'repairData.downloadMosaic' ? body.file : undefined;
+		if (mosaicFile !== undefined) body.file = undefined;
 		const output = await sendFiberAi(
 			ctx.key,
 			operation.method,
@@ -123,9 +148,10 @@ export function createFiberAiOperation<Id extends FiberAiOperationId>(
 			query,
 			operation.request === 'json' ? body : undefined,
 			values,
-			errorEchoInput(values, operation.input),
+			errorEchoInput(args, operation.input),
 			operation.retryOnServerError ?? false,
 			operation.recommendedTimeoutSeconds,
+			mosaicFile === 'csv' || mosaicFile === 'report' ? mosaicFile : undefined,
 		);
 		const result = getFiberAiOutputSchema(id).safeParse(output);
 		if (!result.success) {

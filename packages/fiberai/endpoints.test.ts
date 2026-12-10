@@ -1,10 +1,16 @@
 import { createCorsair } from 'corsair/core';
+import { downloadPublicFile } from 'corsair/http';
 import { errorHandlers } from './error-handlers';
 import { fiberai } from './index';
 
 jest.mock('corsair/core', () => ({
 	...jest.requireActual<typeof import('corsair/core')>('corsair/core'),
 	logEventFromContext: jest.fn().mockResolvedValue(null),
+}));
+
+jest.mock('corsair/http', () => ({
+	...jest.requireActual<typeof import('corsair/http')>('corsair/http'),
+	downloadPublicFile: jest.fn(),
 }));
 
 const key = 'mock-fiber-key';
@@ -270,7 +276,7 @@ it('rejects a tracker rule typo locally', async () => {
 				minAmount: 'abc',
 			},
 		} as never),
-	).rejects.toThrow('Invalid FiberAi input');
+	).rejects.toThrow(/config: 1 unknown field; config takes .*minAmountUsd/);
 	expect(mock).not.toHaveBeenCalled();
 });
 
@@ -424,7 +430,7 @@ it('uses the vendor’s four-minute work email timeout with a buffer', async () 
 
 it('preserves the wording of a vendor reason next to a named tracker list', async () => {
 	const message =
-		'This rule is not valid for a company list. Changes require a person list.';
+		'This rule is not valid for a company list. changes require a person list.';
 	mock.mockResolvedValueOnce(Response.json({ message }, { status: 400 }));
 	await expect(
 		api.tracker.createTrackerCompanyList({
@@ -432,4 +438,85 @@ it('preserves the wording of a vendor reason next to a named tracker list', asyn
 			refreshIntervalDays: 1,
 		}),
 	).rejects.toThrow(message);
+});
+
+it('preserves the selected company search variant when its cap is exceeded', async () => {
+	await expect(
+		api.savedSearch.createSavedSearch({
+			name: 'Company updates',
+			spawnFrequencyDays: 7,
+			searchParams: {
+				type: 'companies',
+				companySearchParams: {},
+				maxNewCompaniesPerRun: 1000,
+			},
+		} as never),
+	).rejects.toThrow(
+		/^Invalid FiberAi input for savedSearch.createSavedSearch: searchParams\.maxNewCompaniesPerRun: .*100/,
+	);
+	expect(mock).not.toHaveBeenCalled();
+});
+
+it('keeps airport and currency codes in a flight search error', async () => {
+	const message =
+		'No flights from JFK to LHR. Prices are in USD for market USA.';
+	mock.mockResolvedValueOnce(Response.json({ message }, { status: 400 }));
+	await expect(
+		api.marketIntelligence.flightSearch({
+			trip: {
+				flightType: 'one_way',
+				departureAirports: 'JFK',
+				arrivalAirports: 'LHR',
+				outboundDate: '2027-03-01',
+			},
+		}),
+	).rejects.toThrow('FiberAi HTTP 400: ' + message);
+});
+
+it('includes the documented card decline code in the reason', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json(
+			{ message: 'Your card was declined.', declineCode: 'insufficient_funds' },
+			{ status: 402 },
+		),
+	);
+	await expect(
+		api.account.buyCredits({ creditsToBuy: 1000 } as never),
+	).rejects.toThrow(
+		'FiberAi HTTP 402: Your card was declined. (insufficient_funds)',
+	);
+});
+
+it('sends a Mosaic row cap and keeps temporary result links server-side', async () => {
+	const sourceUrl = 'https://example.com/contacts.csv';
+	const runId = 'run_12345';
+	const link = 'https://example.com/fiber-export.csv?signature=synthetic';
+	const pollResult = {
+		output: {
+			run: { runId, status: 'done', outputCsvUrl: link, reportUrl: link },
+		},
+	};
+	mock
+		.mockResolvedValueOnce(Response.json({ output: { runId } }))
+		.mockResolvedValueOnce(Response.json(pollResult))
+		.mockResolvedValueOnce(Response.json(pollResult));
+	jest.mocked(downloadPublicFile).mockResolvedValueOnce({
+		url: link,
+		bytes: Buffer.from('a,b'),
+		filename: 'fiber-export.csv',
+		contentType: 'text/csv',
+	});
+	await api.repairData.startMosaic({ sourceUrl });
+	expect(JSON.parse(String(mock.mock.calls[0]?.[1]?.body))).toMatchObject({
+		sourceUrl,
+		options: { maxRows: 25 },
+	});
+	await expect(api.repairData.pollMosaic({ runId })).resolves.toEqual({
+		output: { run: { runId, status: 'done' } },
+	});
+	await expect(
+		api.repairData.downloadMosaic({ runId, file: 'csv' }),
+	).resolves.toMatchObject({ text: 'a,b', filename: 'fiber-export.csv' });
+	expect(JSON.parse(String(mock.mock.calls[2]?.[1]?.body))).toEqual({ runId });
+	expect(downloadPublicFile).toHaveBeenCalledWith(link);
 });

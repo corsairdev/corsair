@@ -243,6 +243,10 @@ export const fiberaiEndpointsNested = {
 		redditSubredditSearch: op('reddit.redditSubredditSearch'),
 	},
 	repairData: {
+		startMosaic: op('repairData.startMosaic'),
+		pollMosaic: op('repairData.pollMosaic'),
+		downloadMosaic: op('repairData.downloadMosaic'),
+
 		standardizeCompany: op('repairData.standardizeCompany'),
 		standardizeCompanyBulk: op('repairData.standardizeCompanyBulk'),
 		standardizeProfile: op('repairData.standardizeProfile'),
@@ -399,6 +403,9 @@ export const fiberaiEndpointsNested = {
 } as const;
 
 export const fiberaiEndpointSchemas = {
+	'repairData.startMosaic': fiberaiSchemaEntry('repairData.startMosaic'),
+	'repairData.pollMosaic': fiberaiSchemaEntry('repairData.pollMosaic'),
+	'repairData.downloadMosaic': fiberaiSchemaEntry('repairData.downloadMosaic'),
 	'account.buyCredits': fiberaiSchemaEntry('account.buyCredits'),
 	'account.getAutoTopupSettings': fiberaiSchemaEntry(
 		'account.getAutoTopupSettings',
@@ -1079,6 +1086,21 @@ export const fiberaiEndpointSchemas = {
 } satisfies RequiredPluginEndpointSchemas<typeof fiberaiEndpointsNested>;
 
 export const fiberaiEndpointMeta = {
+	'repairData.downloadMosaic': {
+		riskLevel: 'read',
+		description:
+			'Download a completed Mosaic run\u2019s CSV or summary report by run ID. Free. The temporary URL stays server-side. Returns at most 25 MiB.',
+	},
+	'repairData.pollMosaic': {
+		riskLevel: 'read',
+		description:
+			'Read a Mosaic run\u2019s status and counts by run ID. Free. Retrieve a completed file via repairData.downloadMosaic.',
+	},
+	'repairData.startMosaic': {
+		riskLevel: 'destructive',
+		description:
+			'Start file repair with a public HTTPS source of at most 50 MiB. Corsair sends a maximum of 25 billable rows. At published rates each row costs 10 credits plus up to 5 for contact channels and 1 for company details, up to 400 credits. Poll repairData.pollMosaic.',
+	},
 	'account.buyCredits': {
 		riskLevel: 'destructive',
 		description:
@@ -1197,7 +1219,7 @@ export const fiberaiEndpointMeta = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Archives an audience by hiding it from the user. The audience and its data are preserved for audit trail and enrichment history. Audiences that are currently BUILDING cannot be archived. Pass your apiKey in the query string. No credits charged.',
+			'Archives an audience by hiding it from the user. The audience and its data are preserved for audit trail and enrichment history. Audiences that are currently BUILDING cannot be archived. No credits charged.',
 	},
 	'audiences.estimateEnrichmentCost': {
 		riskLevel: 'read',
@@ -1217,27 +1239,27 @@ export const fiberaiEndpointMeta = {
 	'audiences.getAudienceCompanies': {
 		riskLevel: 'read',
 		description:
-			'Gets the companies in an audience with pagination. Use the nextCursor from the response to fetch the next page. Pass your apiKey in the query string. No credits charged.',
+			'Gets the companies in an audience with pagination. Use the nextCursor from the response to fetch the next page. No credits charged.',
 	},
 	'audiences.getAudienceProspects': {
 		riskLevel: 'read',
 		description:
-			'Gets the prospects (people) in an audience with pagination. Use the nextCursor from the response to fetch the next page. Pass your apiKey in the query string. No credits charged.',
+			'Gets the prospects (people) in an audience with pagination. Use the nextCursor from the response to fetch the next page. No credits charged.',
 	},
 	'audiences.getAudienceStatus': {
 		riskLevel: 'read',
 		description:
-			'Gets the status and basic statistics of an audience. Use this to poll for build completion after triggering a build. Status values: DRAFT (waiting for configuration), BUILDING (search in progress), NORMAL (ready to use), FAILED (build failed). Pass your apiKey in the query string. No credits charged.',
+			'Gets the status and basic statistics of an audience. Use this to poll for build completion after triggering a build. Status values: DRAFT (waiting for configuration), BUILDING (search in progress), NORMAL (ready to use), FAILED (build failed). No credits charged.',
 	},
 	'audiences.getEnrichmentStatus': {
 		riskLevel: 'read',
 		description:
-			'Gets the current status of an audience enrichment run. Returns progress information including current stage, progress percentage, completed steps, and remaining steps. Use this endpoint to poll for enrichment completion. Pass your apiKey in the query string. No credits charged.',
+			'Gets the current status of an audience enrichment run. Returns progress information including current stage, progress percentage, completed steps, and remaining steps. Use this endpoint to poll for enrichment completion. No credits charged.',
 	},
 	'audiences.listAudiences': {
 		riskLevel: 'read',
 		description:
-			'Lists all audiences for your organization. Returns basic info and counts for each audience. Only visible audiences are returned (hidden system audiences are excluded). Pass your apiKey in the query string. No credits charged.',
+			'Lists all audiences for your organization. Returns basic info and counts for each audience. Only visible audiences are returned (hidden system audiences are excluded). No credits charged.',
 	},
 	'audiences.triggerEnrichment': {
 		riskLevel: 'destructive',
@@ -1382,7 +1404,7 @@ export const fiberaiEndpointMeta = {
 	'enums.getFlightRegions': {
 		riskLevel: 'read',
 		description:
-			'List every supported `X-` flight region alias along with its metro name and the IATA airport codes it covers. Pass `apiCode` as `departureAirports` / `arrivalAirports` in `POST /v1/flights/search` to search across an entire metro area in one call. No credits charged.',
+			'List every supported `X-` flight region alias along with its metro name and the IATA airport codes it covers. Pass `apiCode` as `departureAirports` / `arrivalAirports` in `marketIntelligence.flightSearch` to search across an entire metro area in one call. No credits charged.',
 	},
 	'enums.getHotelAmenities': {
 		riskLevel: 'read',
@@ -1586,7 +1608,7 @@ export const fiberaiEndpointMeta = {
 	'github.githubLookupTrigger': {
 		riskLevel: 'destructive',
 		description:
-			'Use our AI agent to find GitHub profiles for a list of people using name and optional context like LinkedIn URL, work email, company, and job title. 3 credits per person. This plugin accepts up to 25 people, for at most 75 credits.',
+			'Use Fiber’s AI agent to find GitHub profiles for a list of people using name and optional context like LinkedIn URL, work email, company, and job title. 3 credits per person. This plugin accepts up to 25 people, for at most 75 credits.',
 	},
 	'github.githubOrgContributors': {
 		riskLevel: 'destructive',
@@ -1644,17 +1666,17 @@ export const fiberaiEndpointMeta = {
 	'googleMaps.startSearch': {
 		riskLevel: 'destructive',
 		description:
-			"Start a background search for local businesses or other places of interest on Google Maps, polled for results and able to collect far more than one page. Describe the search either with 'query' plus 'strategy', or with a 'googleMapsUrl' copied from the address bar of a Google Maps search. For a single page of results returned immediately, use POST /v1/google-maps/search instead. 3 credits per business found. Corsair caps the paid search at 100 businesses, for at most 300 credits. Poll googleMaps.checkSearch and googleMaps.pollSearch.",
+			"Start a background search for local businesses or other places of interest on Google Maps, polled for results and able to collect far more than one page. Describe the search either with 'query' plus 'strategy', or with a 'googleMapsUrl' copied from the address bar of a Google Maps search. For a single page of results returned immediately, use googleMaps.googleMapsSearch instead. 3 credits per business found. Corsair caps the paid search at 100 businesses, for at most 300 credits. Poll googleMaps.checkSearch and googleMaps.pollSearch.",
 	},
 	'googleMaps.googleMapsPlace': {
 		riskLevel: 'read',
 		description:
-			'Get detailed information about a Google Maps place, including hours, contact details, ratings, and attributes. Search for places via `POST /v1/google-maps/search`. 2 credits per place lookup.',
+			'Get detailed information about a Google Maps place, including hours, contact details, ratings, and attributes. Search for places via `googleMaps.googleMapsSearch`. 2 credits per place lookup.',
 	},
 	'googleMaps.googleMapsReviews': {
 		riskLevel: 'read',
 		description:
-			'Get reviews of a Google Maps place, paginated, with reviewer details, ratings, and full review text. Obtain the place ID via `POST /v1/google-maps/search`. 2 credits per reviews page.',
+			'Get reviews of a Google Maps place, paginated, with reviewer details, ratings, and full review text. Obtain the place ID via `googleMaps.googleMapsSearch`. 2 credits per reviews page.',
 	},
 	'googleMaps.googleMapsSearch': {
 		riskLevel: 'read',
@@ -1693,7 +1715,7 @@ export const fiberaiEndpointMeta = {
 	'jobChanges.addProfilesToList': {
 		riskLevel: 'destructive',
 		description:
-			'Add profiles to the job change list whose job changes you want to track. Note: we automatically remove 404 profiles from the list. Once the upload starts, you can use /job-changes/get-list to track the upload progress. 1 credit per profile tracked. A call accepts up to 25 profiles and can charge up to 25 credits at the published rate. The plugin caps each call at 25 entries. Cost: up to 25 credits at one credit per tracked profile.',
+			'Add up to 25 profiles to a job-change list for one credit per tracked profile, up to 25 credits per call. Fiber removes missing profiles. Poll jobChanges.getList for the upload status.',
 	},
 	'jobChanges.createJobChangeList': {
 		riskLevel: 'write',
@@ -1847,7 +1869,7 @@ export const fiberaiEndpointMeta = {
 	'marketIntelligence.flightBookingOptions': {
 		riskLevel: 'read',
 		description:
-			'Retrieves booking options (providers, fares, booking links, and available cabin classes) for a single itinerary selected from a flight search. Pass the `bookingToken` returned on an itinerary from `POST /v1/flights/search` along with the same trip configuration. 2 credits per lookup.',
+			'Retrieves booking options (providers, fares, booking links, and available cabin classes) for a single itinerary selected from a flight search. Pass the `bookingToken` returned on an itinerary from `marketIntelligence.flightSearch` along with the same trip configuration. 2 credits per lookup.',
 	},
 	'marketIntelligence.flightDeals': {
 		riskLevel: 'read',
@@ -1902,7 +1924,7 @@ export const fiberaiEndpointMeta = {
 	'repairData.standardizeCompanyBulk': {
 		riskLevel: 'read',
 		description:
-			'Resolves many company LinkedIn identifiers (slug, organization ID, or URL) to standardized LinkedIn company URLs with metadata. Unresolved identifiers are listed separately and are not charged. If you have company names or domains instead of LinkedIn identifiers, use the bulk kitchen sink endpoint (POST /v1/kitchen-sink/bulk/company) instead. 1 credit per company standardized.',
+			'Resolves many company LinkedIn identifiers (slug, organization ID, or URL) to standardized LinkedIn company URLs with metadata. Unresolved identifiers are listed separately and are not charged. If you have company names or domains instead of LinkedIn identifiers, use the bulk kitchen sink endpoint (kitchenSink.kitchenSinkBulkCompany) instead. 1 credit per company standardized.',
 	},
 	'repairData.standardizeProfile': {
 		riskLevel: 'read',
@@ -1932,7 +1954,7 @@ export const fiberaiEndpointMeta = {
 	'savedSearch.createSavedSearch': {
 		riskLevel: 'destructive',
 		description:
-			"Create a new saved search. Given search params, it automatically re-runs it periodically and tells you which new people and/or companies fit your parameters over time (and also who drops out or returns). You are charged for each new prospect or company we find, depending on your desired type. You can also manually run the saved search if you don't want to wait for the next auto-run. 2 credits per prospect/company found in search.",
+			'Create a recurring search. Fiber charges two credits per new company or prospect. Each run can charge up to twice the sum of maxNewCompaniesPerRun and maxNewProfilesPerRun, up to 400 credits for a combined search created here. Runs repeat every spawnFrequencyDays.',
 	},
 	'savedSearch.getCurrentCompaniesInSavedSearch': {
 		riskLevel: 'read',
@@ -1985,7 +2007,7 @@ export const fiberaiEndpointMeta = {
 	'savedSearch.manuallySpawnSavedSearchRun': {
 		riskLevel: 'destructive',
 		description:
-			'Manually spawn a new saved search run. 2 credits per prospect/company found in search.',
+			'Start one run of a saved search. It costs two credits per new company or prospect, up to 400 credits with the caps set by Corsair. Vendor searches created elsewhere can allow up to 10,000 new results per entity type.',
 	},
 	'savedSearch.skipNextSavedSearchRun': {
 		riskLevel: 'destructive',
@@ -2178,12 +2200,12 @@ export const fiberaiEndpointMeta = {
 	'tracker.createTrackerCompanyList': {
 		riskLevel: 'destructive',
 		description:
-			"Create a new company tracker list. By default you add companies manually and we periodically check them for changes matching your tracking rules. Provide `companySearchParams` to instead create a DYNAMIC list that auto-populates with companies matching a query and refreshes over time. Credits are charged per entity per refresh cycle; lists containing premium rules (marked `isPremium` in GET /tracker/rules) bill at a minimum per-entity rate (see your plan's pricing for exact rates). Creating the list itself is free. A dynamic list holds at most 100 members in this plugin. Fiber charges each member per refresh, so a full list bills 100 times the account’s per-member refresh rate.",
+			"Create a new company tracker list. By default you add companies manually and Fiber periodically checks them for changes matching your tracking rules. Provide `companySearchParams` to instead create a DYNAMIC list that auto-populates with companies matching a query and refreshes over time. Credits are charged per entity per refresh cycle; lists containing premium rules (marked `isPremium` in GET /tracker/rules) bill at a minimum per-entity rate (see your plan's pricing for exact rates). Creating the list itself is free. A dynamic list holds at most 100 members in this plugin. Fiber charges each member per refresh, so a full list bills 100 times the account’s per-member refresh rate.",
 	},
 	'tracker.createTrackerPersonList': {
 		riskLevel: 'destructive',
 		description:
-			"Create a new person tracker list. By default you add people manually and we periodically check them for changes matching your tracking rules. Provide `prospectSearchParams` to instead create a DYNAMIC list that auto-populates with people matching a query and refreshes over time. Credits are charged per entity per refresh cycle; lists containing premium rules (marked `isPremium` in GET /tracker/rules) bill at a minimum per-entity rate (see your plan's pricing for exact rates). Creating the list itself is free. A dynamic list holds at most 100 members in this plugin. Fiber charges each member per refresh, so a full list bills 100 times the account’s per-member refresh rate.",
+			"Create a new person tracker list. By default you add people manually and Fiber periodically checks them for changes matching your tracking rules. Provide `prospectSearchParams` to instead create a DYNAMIC list that auto-populates with people matching a query and refreshes over time. Credits are charged per entity per refresh cycle; lists containing premium rules (marked `isPremium` in GET /tracker/rules) bill at a minimum per-entity rate (see your plan's pricing for exact rates). Creating the list itself is free. A dynamic list holds at most 100 members in this plugin. Fiber charges each member per refresh, so a full list bills 100 times the account’s per-member refresh rate.",
 	},
 	'tracker.deleteTrackerCompanyList': {
 		riskLevel: 'destructive',

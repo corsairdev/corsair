@@ -1,6 +1,6 @@
 import { setTimeout as delay } from 'node:timers/promises';
 import { AuthMissingError } from 'corsair/core';
-import { ApiError } from 'corsair/http';
+import { ApiError, downloadPublicFile, toFileOutput } from 'corsair/http';
 import { asErrorRecord, redactProviderText } from './error-detail';
 
 const BASE_URL = 'https://api.fiber.ai';
@@ -25,6 +25,17 @@ function retryAfterMs(header: string | null) {
 		: undefined;
 }
 
+function sanitizeLoggedRequest(value: string): string {
+	try {
+		const decoded: unknown = JSON.parse(value);
+		if (decoded !== null && typeof decoded === 'object')
+			return JSON.stringify(sanitizeResponse(decoded));
+	} catch {
+		// Request history may store a plain-text request body.
+	}
+	return String(sanitizeResponse(value));
+}
+
 export function sanitizeResponse(
 	value: unknown,
 	endpointUrls = false,
@@ -45,7 +56,7 @@ export function sanitizeResponse(
 		Object.entries(value)
 			.filter(
 				([key]) =>
-					!/^(?:api.?key|token|access.?token|refresh.?token|secret|signing.?secret|client.?secret|authorization|password|headers|download.?url|upload.?url|webhook.?url)$/i.test(
+					!/^(?:api.?key|token|access.?token|refresh.?token|secret|signing.?secret|client.?secret|authorization|password|headers|outputCsvUrl|reportUrl|download.?url|upload.?url|webhook.?url)$/i.test(
 						key,
 					),
 			)
@@ -53,7 +64,9 @@ export function sanitizeResponse(
 				key,
 				endpointUrls && key === 'url' && typeof item === 'string'
 					? maskEndpointUrl(item)
-					: sanitizeResponse(item, endpointUrls),
+					: key === 'request' && typeof item === 'string'
+						? sanitizeLoggedRequest(item)
+						: sanitizeResponse(item, endpointUrls),
 			]),
 	);
 }
@@ -184,6 +197,7 @@ export async function sendFiberAi(
 	echoInput: Record<string, unknown>,
 	retryTimedOut: boolean,
 	recommendedTimeoutSeconds?: number,
+	mosaicFile?: 'csv' | 'report',
 ): Promise<unknown> {
 	if (!key) throw new AuthMissingError('fiberai', 'api_key');
 	if (!/^[\x21-\x7e]+$/.test(key))
@@ -232,6 +246,31 @@ export async function sendFiberAi(
 				);
 		}
 		if (response.ok) {
+			if (mosaicFile) {
+				const run = asErrorRecord(
+					asErrorRecord(asErrorRecord(data).output).run,
+				);
+				const link = mosaicFile === 'csv' ? run.outputCsvUrl : run.reportUrl;
+				if (run.status !== 'done' || typeof link !== 'string')
+					throw new Error(
+						'The Mosaic result file is unavailable. Check the job status first.',
+					);
+				const url = URL.parse(link);
+				if (!url || url.protocol !== 'https:' || url.username || url.password)
+					throw new Error('Fiber AI returned an invalid Mosaic file URL.');
+				const file = await downloadPublicFile(url.href).catch(
+					(error: unknown) => {
+						const reason =
+							error instanceof Error
+								? error.message.replace(/https?:\/\/[^\s"'<>]+/gi, '[REDACTED]')
+								: 'Could not download the Mosaic file.';
+						throw new Error(reason);
+					},
+				);
+				return toFileOutput(file.bytes, file.contentType, {
+					filename: file.filename,
+				});
+			}
 			if (response.status === 202 && retryAfter !== undefined) {
 				return {
 					...asErrorRecord(

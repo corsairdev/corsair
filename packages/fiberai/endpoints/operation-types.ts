@@ -292,6 +292,9 @@ export const FIBERAI_OPERATION_IDS = [
 	'youtube.youtubeTranscript',
 	'youtube.youtubeVideoComments',
 	'youtube.youtubeVideoDetails',
+	'repairData.startMosaic',
+	'repairData.pollMosaic',
+	'repairData.downloadMosaic',
 ] as const;
 
 export type FiberAiOperationId = (typeof FIBERAI_OPERATION_IDS)[number];
@@ -19934,6 +19937,23 @@ export type FiberAiVideos2d031d91 = {
 };
 
 export type FiberAiOperationInputs = {
+	'repairData.startMosaic': {
+		sourceUrl: string;
+		customInstructions?: string | null;
+		options?: {
+			maxRows?: number | null;
+			contactInfo?: {
+				getWorkEmails?: boolean;
+				getPersonalEmails?: boolean;
+				getPhoneNumbers?: boolean;
+			} | null;
+			includeCompanyDetails?: boolean;
+			liveFetch?: boolean;
+			runRedline?: boolean;
+		} | null;
+	};
+	'repairData.pollMosaic': { runId: string };
+	'repairData.downloadMosaic': { runId: string; file: 'csv' | 'report' };
 	'account.buyCredits': {
 		/** The subscription to add credits to. Required when the organization has more than one subscription, or when charging a saved payment method. Must be omitted when paying with a one-time payment authorization; sending both is rejected. */
 		subscriptionId?: string | null;
@@ -33749,6 +33769,24 @@ export type FiberAiOperationInputs = {
 };
 
 export type FiberAiOperationOutputs = {
+	'repairData.startMosaic': {
+		output?: { runId?: string | null; isFreeTrialRun?: boolean | null } | null;
+		chargeInfo?: Record<string, FiberAiJsonValue> | null;
+	};
+	'repairData.pollMosaic': {
+		output?: {
+			run?: {
+				runId?: string | null;
+				status?: 'pending' | 'running' | 'done' | 'failed' | null;
+				rowCount?: number | null;
+				processedRowCount?: number | null;
+				isFreeTrialRun?: boolean | null;
+				stats?: Record<string, number> | null;
+			} | null;
+		} | null;
+		chargeInfo?: Record<string, FiberAiJsonValue> | null;
+	};
+	'repairData.downloadMosaic': FileOutput;
 	'account.buyCredits': {
 		output?: {
 			message?: string | null;
