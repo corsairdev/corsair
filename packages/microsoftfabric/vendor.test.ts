@@ -790,6 +790,7 @@ describe('input checks', () => {
 describe('risk levels', () => {
 	it('rates access, credential, run and overwrite operations destructive and plain reads read', () => {
 		for (const id of [
+			'environments.removeStagingExternalLibrary',
 			'workspaces.addRoleAssignment',
 			'connections.create',
 			'connections.update',
@@ -986,6 +987,41 @@ describe('review 5', () => {
 			{ key: 'Authorization', value: '[REDACTED]' },
 			{ key: 'x-api-key', value: '[REDACTED]' },
 		]);
+	});
+
+	it('masks the key-carrying request parameters of an HTTP source and keeps the others (review 7)', async () => {
+		respond([
+			[
+				200,
+				{
+					id: '0d61c91a-6b1d-4f4f-8e9a-1a7ef0f4d4f1',
+					name: 'HttpSource',
+					type: 'Http',
+					properties: {
+						dataConnectionId: '9dfcf6c1-0b38-4d53-9a2f-7b7f7d3f1a4b',
+						method: 'GET',
+						requestParameters: [
+							{ key: 'format', value: 'json' },
+							{ key: 'api_key', value: 'k-7d1c9e2a0b4f' },
+							{ key: 'token', value: 'Xk29fQpL7mZ0aWv3' },
+						],
+					},
+				},
+			],
+		]);
+		const source = (await run('eventstreams.getTopologySource', {
+			workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+			eventstreamId: '8c500070-073f-4a88-b478-8fabe1941c52',
+			sourceId: '0d61c91a-6b1d-4f4f-8e9a-1a7ef0f4d4f1',
+		})) as { properties: { requestParameters: unknown[] } };
+		expect(source.properties.requestParameters).toEqual([
+			{ key: 'format', value: 'json' },
+			{ key: 'api_key', value: '[REDACTED]' },
+			{ key: 'token', value: '[REDACTED]' },
+		]);
+		expect(JSON.stringify(source)).not.toMatch(
+			/k-7d1c9e2a0b4f|Xk29fQpL7mZ0aWv3/,
+		);
 	});
 
 	it('returns the operation id a long-running definition update answers with, not a job instance (Y85)', async () => {

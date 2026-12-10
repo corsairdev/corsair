@@ -2589,7 +2589,7 @@ export const microsoftfabricEndpointMeta = {
 		description: 'Trigger an environment publish operation.',
 	},
 	'environments.removeStagingExternalLibrary': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Delete a spark external library from an environment. This API allows one library deletion at a time.',
 	},

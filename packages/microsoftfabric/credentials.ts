@@ -190,8 +190,9 @@ export function isSignedQueryName(name: string): boolean {
 
 /** A key holding a map of request headers (`headers`, `requestHeaders`, `apiEndpointHeaders`). */
 const HEADER_MAP = /(?:^|[a-z_])headers$/i;
-/** A key holding a map of query parameters (`queryParameters`, `queryParams`). */
-const QUERY_MAP = /(?:^|[a-z_])(?:queryParameters|queryParams)$/i;
+/** A key holding a map of query parameters (`queryParameters`, `queryParams`, an HTTP source's `requestParameters`). */
+const QUERY_MAP =
+	/(?:^|[a-z_])(?:queryParameters|queryParams|requestParameters)$/i;
 
 /** `[REDACTED]` in place of each signed parameter's value; the rest of the URL stays (Y50). */
 export function withoutSignedParams(text: string): string {
