@@ -159,7 +159,7 @@ export type SumbleJobsFilterInput = {
 export type SumbleJobsSearchInput = {
 	/** What the hiring company is doing and the role it is hiring, in one or two plain sentences, the way a job post would say it. Name the initiative, problem or change of vendor, the role, and the systems or titles a matching post would mention. For example: 'Platform engineers hired to roll out and… */
 	query: string;
-	/** Location codes from POST /locations/find, such as 'US', 'US:Texas' or 'US:Texas:Austin'. Only posts placed in one of them are searched, and a state or country code covers every city in it. Region codes are not accepted. */
+	/** Location codes from locations.find, such as 'US', 'US:Texas' or 'US:Texas:Austin'. Only posts placed in one of them are searched, and a state or country code covers every city in it. Region codes are not accepted. */
 	locations?: Array<string> | null;
 	/** Only search posts that were still listed on or after this date (YYYY-MM-DD, UTC). Set it for current or recent hiring. Without dates every post Sumble has seen is searched, going back years, and newer posts rank higher among close matches. */
 	last_seen_from?: string | null;
@@ -222,7 +222,7 @@ export type SumblePeopleFilterInput = {
 	search?: string | null;
 	/** When true, the organizations in scope also match people who used to work there. Requires `search`. */
 	include_past_employers?: boolean;
-	/** Location codes from POST /locations/find, such as 'US', 'US:Texas' or 'US:Texas:Austin'. Only people whose profile location is in one of them are searched. Region codes are not accepted. Requires `search`. */
+	/** Location codes from locations.find, such as 'US', 'US:Texas' or 'US:Texas:Austin'. Only people whose profile location is in one of them are searched. Region codes are not accepted. Requires `search`. */
 	locations?: Array<string> | null;
 };
 
@@ -296,7 +296,7 @@ export type SumbleSearchEventsFilterInput = {
 	crm?: Array<'champion' | 'new_lead' | 'yours'> | null;
 	/** `upcoming`, `previous` or `all` events. */
 	period?: 'upcoming' | 'previous' | 'all';
-	/** Location codes, such as `US`, `US:Texas` or `US:Texas:Austin`, or `VIRTUAL`. An event in any of them matches. Resolve place names to codes with `POST /locations/find`, or `SearchLocations` over MCP. */
+	/** Location codes, such as `US`, `US:Texas` or `US:Texas:Austin`, or `VIRTUAL`. An event in any of them matches. Resolve place names to codes with `locations.find`, or `SearchLocations` over MCP. */
 	locations?: Array<string> | null;
 	/** Event sizes: `small`, `medium` or `large`, from how many speakers, sessions and sponsors the event's Sumble page shows, as a stand-in for attendance. An event of any of them matches. An event that shows none of the three has no size and matches none. */
 	sizes?: Array<'small' | 'medium' | 'large'> | null;
@@ -1987,7 +1987,7 @@ export type SumbleOperationInputs = {
 	};
 	'organizations.listSignals': {
 		organization_id: number;
-		/** Technology slugs to filter signals by. Repeat this query parameter to filter by multiple technologies. Use POST /technologies/lookup to resolve technology names, slugs, or aliases to canonical slugs; use POST /technologies/find to search for matching technologies. */
+		/** Technology slugs to filter signals by. Repeat this query parameter to filter by multiple technologies. Use technologies.lookup to resolve technology names, slugs, or aliases to canonical slugs; use technologies.find to search for matching technologies. */
 		technology_slugs?: Array<string> | null;
 	};
 	'organizations.query': {

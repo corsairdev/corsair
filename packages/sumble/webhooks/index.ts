@@ -21,6 +21,18 @@ export function matchSumbleTenantWebhook(
 		: null;
 }
 
+export function sumbleSignatureMac(
+	key: Uint8Array,
+	id: string,
+	timestamp: string,
+	rawBody: string | Uint8Array,
+): Buffer {
+	return createHmac('sha256', key)
+		.update(`${id}.${timestamp}.`)
+		.update(rawBody)
+		.digest();
+}
+
 export function verifySumbleSignature(
 	request: WebhookRequest,
 	secret: string,
@@ -46,10 +58,7 @@ export function verifySumbleSignature(
 	if (Math.abs(Math.floor(now / 1000) - Number(timestamp)) > 300) return false;
 	const key = Buffer.from(encoded, 'base64');
 	if (key.length === 0) return false;
-	const expected = createHmac('sha256', key)
-		.update(`${id}.${timestamp}.`)
-		.update(request.rawBody)
-		.digest();
+	const expected = sumbleSignatureMac(key, id, timestamp, request.rawBody);
 	return signatures.split(/\s+/).some((entry) => {
 		const signature = entry.match(/^v1,([A-Za-z0-9+/]{43}=)$/)?.[1];
 		return Boolean(

@@ -346,6 +346,7 @@ it('rejects mixed structured and plain-language job queries locally', async () =
 	expect(fetchMock).not.toHaveBeenCalled();
 });
 
+// The vendor does not publish a support 400 example. This fixture tests redaction.
 it('does not expose the JSON-escaped content of a support message', async () => {
 	const message = 'The contact "Jane Doe" is duplicated';
 	fetchMock.mockImplementationOnce(
@@ -371,7 +372,7 @@ it('lists conversation summaries with a next page', async () => {
 	await expect(api.conversations.list({ page: 1 })).resolves.toEqual(response);
 });
 
-it('reads an event with its selected people', async () => {
+it('reads an event with the default 50-person spend cap', async () => {
 	const body = {
 		filter: { job_functions: ['Engineering'], job_levels: ['VP', 'Director'] },
 	};
@@ -386,7 +387,7 @@ it('reads an event with its selected people', async () => {
 				credits_used: 0,
 				credits_remaining: 50,
 			},
-			body,
+			{ ...body, limit: 50 },
 		),
 	);
 	await expect(
@@ -426,24 +427,24 @@ it('sends a data correction to the documented support endpoint', async () => {
 		wire(
 			'POST',
 			'/v9/support/data-quality',
-			{ message: 'Request received' },
+			{ message: 'Email sent successfully' },
 			body,
 		),
 	);
 	await expect(api.support.reportDataQuality(body)).resolves.toHaveProperty(
 		'message',
-		'Request received',
+		'Email sent successfully',
 	);
 });
 
 it('sends a support request to the documented route', async () => {
 	const body = { message: 'Where can I review my API credit usage?' };
 	fetchMock.mockImplementationOnce(
-		wire('POST', '/v9/support', { message: 'Request received' }, body),
+		wire('POST', '/v9/support', { message: 'Email sent successfully' }, body),
 	);
 	await expect(api.support.submitRequest(body)).resolves.toHaveProperty(
 		'message',
-		'Request received',
+		'Email sent successfully',
 	);
 });
 
@@ -471,4 +472,207 @@ it('queries teams using organization and attribute filters', async () => {
 		'credits_remaining',
 		50,
 	);
+});
+
+it('sends the 50-result default when searching signals without a limit', async () => {
+	const response = example('signals.search');
+	fetchMock.mockImplementationOnce(
+		wire('POST', '/v9/signals', response, { limit: 50 }),
+	);
+	await expect(api.signals.search({})).resolves.toEqual(response);
+});
+
+it('shows local limit and allowed field reasons without echoing the unknown key', async () => {
+	await expect(api.signals.search({ limit: 100 })).rejects.toThrow(
+		'expected number to be <=50',
+	);
+	const error = await api.signals
+		.search({ wrongKey: true } as never)
+		.catch((reason: Error) => reason);
+	expect(error).toBeInstanceOf(Error);
+	expect((error as Error).message).toContain('this operation takes');
+	expect((error as Error).message).toContain('limit');
+	expect((error as Error).message).not.toContain('wrongKey');
+	expect(fetchMock).not.toHaveBeenCalled();
+});
+
+it('preserves allowed attribute names and validation paths in provider errors', async () => {
+	const body = {
+		select: { attributes: ['name', 'url'] as ('name' | 'url')[] },
+		organizations: [{ id: 1 }],
+	};
+	const message = "Input should be 'name', 'url' or 'industry'";
+	fetchMock.mockImplementationOnce(
+		wire(
+			'POST',
+			'/v9/organizations',
+			{
+				detail: [
+					{
+						loc: ['organizations', 0, 'url'],
+						msg: message,
+						type: 'value_error',
+					},
+				],
+			},
+			body,
+			{ status: 422 },
+		),
+	);
+	await expect(api.organizations.query(body)).rejects.toThrow(
+		`organizations.0.url: ${message}`,
+	);
+});
+
+it('retains the vendor authentication reason', async () => {
+	const body = { detail: 'Missing API key' };
+	fetchMock.mockImplementationOnce(
+		wire('GET', '/v9/conversations?page=1', body, undefined, { status: 401 }),
+	);
+	await expect(api.conversations.list({ page: 1 })).rejects.toMatchObject({
+		status: 401,
+		body,
+	});
+});
+
+it('keeps an excessive Retry-After without sleeping or retrying', async () => {
+	fetchMock.mockImplementationOnce(
+		wire(
+			'GET',
+			'/v9/conversations?page=1',
+			{ detail: 'Rate limited' },
+			undefined,
+			{ status: 429, headers: { 'Retry-After': '120' } },
+		),
+	);
+	await expect(api.conversations.list({ page: 1 })).rejects.toMatchObject({
+		status: 429,
+		retryAfter: 120000,
+	});
+	expect(fetchMock).toHaveBeenCalledTimes(1);
+});
+
+it('retries a 429 with a bounded Retry-After', async () => {
+	const response = { conversations: [] };
+	fetchMock
+		.mockImplementationOnce(
+			wire(
+				'GET',
+				'/v9/conversations?page=1',
+				{ detail: 'Rate limited' },
+				undefined,
+				{ status: 429, headers: { 'Retry-After': '0' } },
+			),
+		)
+		.mockImplementationOnce(wire('GET', '/v9/conversations?page=1', response));
+	await expect(api.conversations.list({ page: 1 })).resolves.toEqual(response);
+	expect(fetchMock).toHaveBeenCalledTimes(2);
+});
+
+it('uses repeated query fields on organization reads', async () => {
+	const signal = example('organizations.listSignals');
+	const stack = example('organizations.getTechStack');
+	fetchMock
+		.mockImplementationOnce(
+			wire(
+				'GET',
+				'/v9/organizations/1726684/signals?technology_slugs=bigquery&technology_slugs=windows-azure',
+				signal,
+			),
+		)
+		.mockImplementationOnce(
+			wire(
+				'GET',
+				'/v9/organizations/1726684/techs?custom_technology_categories=custom%3Acloud&custom_technology_categories=custom%3Astorage',
+				stack,
+			),
+		);
+	await expect(
+		api.organizations.listSignals({
+			organization_id: 1726684,
+			technology_slugs: ['bigquery', 'windows-azure'],
+		}),
+	).resolves.toEqual(signal);
+	await expect(
+		api.organizations.getTechStack({
+			organization_id: 1726684,
+			custom_technology_categories: ['custom:cloud', 'custom:storage'],
+		}),
+	).resolves.toEqual(stack);
+});
+
+it('uses the documented organization-list mutation bodies and include_deleted query', async () => {
+	const body = { organization_ids: [1], organization_slugs: ['sumble'] };
+	fetchMock
+		.mockImplementationOnce(
+			wire(
+				'POST',
+				'/v9/organization-lists/14/organizations',
+				example('organizationLists.addOrganizations'),
+				body,
+			),
+		)
+		.mockImplementationOnce(
+			wire(
+				'POST',
+				'/v9/organization-lists/14/name',
+				example('organizationLists.rename'),
+				{ name: 'Enterprise Targets' },
+			),
+		)
+		.mockImplementationOnce(
+			wire(
+				'POST',
+				'/v9/organization-lists/14/signals',
+				example('organizationLists.setSignals'),
+				{ include_in_signals: false },
+			),
+		)
+		.mockImplementationOnce(
+			wire(
+				'GET',
+				'/v9/organization-lists?include_deleted=true',
+				example('organizationLists.list'),
+			),
+		);
+	await expect(
+		api.organizationLists.addOrganizations({ list_id: 14, ...body }),
+	).resolves.toEqual(example('organizationLists.addOrganizations'));
+	await expect(
+		api.organizationLists.rename({ list_id: 14, name: 'Enterprise Targets' }),
+	).resolves.toEqual(example('organizationLists.rename'));
+	await expect(
+		api.organizationLists.setSignals({
+			list_id: 14,
+			include_in_signals: false,
+		}),
+	).resolves.toEqual(example('organizationLists.setSignals'));
+	await expect(
+		api.organizationLists.list({ include_deleted: true }),
+	).resolves.toEqual(example('organizationLists.list'));
+});
+
+it('sends the conversation message offset', async () => {
+	const conversation_id = '019980d2-bc85-7571-9d60-7bc1d3084249';
+	fetchMock.mockImplementationOnce(
+		wire('GET', `/v9/conversations/${conversation_id}?message_offset=10`, {
+			messages: [],
+		}),
+	);
+	await expect(
+		api.conversations.get({ conversation_id, message_offset: 10 }),
+	).resolves.toHaveProperty('messages', []);
+});
+
+it('preserves the 402 reason and does not retry', async () => {
+	// The vendor documents the status and its meaning, without a body example.
+	const body = { detail: 'Insufficient credits' };
+	fetchMock.mockImplementationOnce(
+		wire('POST', '/v9/signals', body, { limit: 50 }, { status: 402 }),
+	);
+	await expect(api.signals.search({})).rejects.toMatchObject({
+		status: 402,
+		body,
+	});
+	expect(fetchMock).toHaveBeenCalledTimes(1);
 });

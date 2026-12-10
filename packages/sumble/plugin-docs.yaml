@@ -9,19 +9,23 @@ recommendedAuth: api_key
 readmeAuthLine: "Store the API key for the tenant or pass it to `sumble({ key })` for the default tenant. First-use credential prompts require a configured Corsair connect link."
 overviewNote: |
   Create an API key under Account → API Keys. List and search responses report any credit spend in credits_used. To poll person enrichment, pass the request_id returned by the initial request by itself. To poll intelligence briefs, repeat the same organization lookup after retryAfterSeconds.
-  For direct webhook delivery, copy the signing secret from the Sumble webhook configuration. Store it on the corresponding tenant with `await corsair.withTenant('acme').sumble.keys.set_webhook_signature(secret)`. For automatic routing, link the Sumble webhook configuration ID as `webhook_routing_id`.
+  Webhooks are available on the Enterprise plan. Corsair supports one Sumble webhook configuration per tenant. For direct webhook delivery, copy the signing secret from the Sumble webhook configuration. Store it on the corresponding tenant with `await corsair.withTenant('acme').sumble.keys.set_webhook_signature(secret)`. For automatic routing, link the Sumble webhook configuration ID as `webhook_routing_id`.
 examples:
   read:
     path: documentation.search
     title: Find organization filters in the vendor reference
     args: {"query": "organization filters"}
+  write:
+    path: contactLists.create
+    title: Create a target contact list
+    args: {"name": "Target contacts"}
 apiExamples:
   contactLists.addPeople:
-    args: {"list_id": 14, "people_ids": [177409621, 254399875]}
+    args: {"list_id": 1, "people_ids": [177409621, 254399875]}
   contactLists.create:
     args: {"name": "Target contacts"}
   contactLists.get:
-    args: {"list_id": 14}
+    args: {"list_id": 1}
   contactLists.list:
     args: {}
   conversations.get:
@@ -75,13 +79,13 @@ apiExamples:
   signals.searchPriority:
     args: {}
   signals.setFeedback:
-    args: {"item_id": 14, "feedback": "Already a customer, so expansion signals matter more than new hiring."}
+    args: {"item_id": 1, "feedback": "Already a customer, so expansion signals matter more than new hiring."}
   signals.setRelevance:
-    args: {"item_id": 14, "is_relevant": true}
+    args: {"item_id": 1, "is_relevant": true}
   support.reportDataQuality:
-    args: {"url": "https://sumble.com/orgs/vanta", "message": "The company name on this page is outdated."}
+    args: {"url": "https://sumble.com/org/acme", "message": "The employee count for Acme looks stale", "page_title": "Acme | Sumble"}
   support.submitRequest:
-    args: {"message": "Where can I review my API credit usage?"}
+    args: {"message": "How do I update my billing details?", "url": "https://sumble.com/account/billing"}
   teams.query:
     args: {"filter": {"organization_ids": [1726684]}, "select": {"attributes": ["jobs_count"]}, "limit": 10}
   technologies.find:

@@ -15,10 +15,8 @@ function isRecord(value: unknown): value is OpenApiDocument {
 
 /**
  * `request` keeps the published contract for what a caller sends: required
- * fields, closed enums, patterns, and length and number limits. Objects keep
- * keys the spec doesn't list, so a field Sumble adds before this plugin is
- * regenerated still reaches it; Sumble ignores or refuses a key it doesn't know.
- * Objects the spec closes (`additionalProperties: false`) refuse extra keys.
+ * fields, closed enums, patterns, and length and number limits. Request
+ * objects refuse keys absent from their schema.
  *
  * `response` parses what Sumble sends: every field is optional and nullable,
  * enums are open and unknown fields pass through, so a field the provider adds

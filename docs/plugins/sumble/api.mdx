@@ -14,13 +14,13 @@ description: "API reference for the Sumble plugin in Corsair: every `sumble.api.
 
 `contactLists.addPeople`
 
-Add people to a contact list.
+Add up to 100 people per call. Existing contacts are skipped. Free and Pro lists return 403 contact_list_full when the addition would exceed 10,000 contacts.
 
 **Risk:** `write`
 
 ```ts
 await corsair.sumble.api.contactLists.addPeople({
-	list_id: 14,
+	list_id: 1,
 	people_ids: [177409621, 254399875],
 });
 ```
@@ -82,12 +82,12 @@ await corsair.sumble.api.contactLists.create({ name: 'Target contacts' });
 
 `contactLists.get`
 
-Get contact list details. Costs 1 credit for each contact returned.
+Get the entire contact list at 1 credit per contact. Free and Pro lists hold up to 10,000 contacts and Enterprise lists have no published maximum. Read people_count from contactLists.list before requesting a large list.
 
 **Risk:** `read`
 
 ```ts
-await corsair.sumble.api.contactLists.get({ list_id: 14 });
+await corsair.sumble.api.contactLists.get({ list_id: 1 });
 ```
 
 **Input**
@@ -354,7 +354,7 @@ await corsair.sumble.api.documentation.search({ query: 'organization filters' })
 
 `events.get`
 
-One event with every person Sumble matched to it, best fit to your ICP first, and every company its site lists as a sponsor. The filters narrow the people and sponsors as they do on `POST /events`, except `person_ids`, which only search takes. People are paginated with `limit` (default and maximum 100) and `offset`; `total_people` counts them across pages. Every page carries all the matching sponsors.
+Read one event, its matching sponsors and a page of attendees. Use events.search to find event IDs. The plugin defaults to 50 people and allows up to 50 per page at 1 credit each. Set limit to 0 to return event and sponsors for free. total_people counts attendees across pages.
 
 **Risk:** `read`
 
@@ -494,7 +494,7 @@ await corsair.sumble.api.events.get({
 
 `events.search`
 
-Conferences and other industry events, with the people Sumble matched as their speakers, and the companies their sites list as sponsors. Filter by the event (`period`, `locations`, `sizes`, `keywords`), by its sponsors, and by its people (person IDs, employer, organization list, job function, job level, CRM status); an event matches when any of its people do. `organization_ids` and `account_list_ids` match an event those organizations speak at or sponsor; `speaker_organization_ids` and `sponsor_organization_ids` match one side only. Each event carries up to 2 matching people, best fit to your ICP first, and up to 2 matching sponsors; `matching_people_count` and `matching_sponsor_count` count every match, and `people_count` and `sponsor_count` everyone at the event. `POST /events/{event_id}` returns the rest. Your ICP ranks events and people but doesn't filter them; without one, `has_icp` is false. Results are paginated with `limit` (default 20, maximum 100) and `offset`.
+Conferences and other industry events, with the people Sumble matched as their speakers, and the companies their sites list as sponsors. Filter by the event (`period`, `locations`, `sizes`, `keywords`), by its sponsors, and by its people (person IDs, employer, organization list, job function, job level, CRM status); an event matches when any of its people do. `organization_ids` and `account_list_ids` match an event those organizations speak at or sponsor; `speaker_organization_ids` and `sponsor_organization_ids` match one side only. Each event carries up to 2 matching people, best fit to your ICP first, and up to 2 matching sponsors; `matching_people_count` and `matching_sponsor_count` count every match, and `people_count` and `sponsor_count` everyone at the event. Use events.get to read the rest. Your ICP ranks events and people but doesn't filter them; without one, `has_icp` is false. The plugin defaults to 20 events and caps pages at 50. Each event returned costs 1 credit.
 
 **Risk:** `read`
 
@@ -641,7 +641,7 @@ await corsair.sumble.api.events.search({
 
 `jobs.lookupTitles`
 
-Look up the function and level for job titles. One credit per 100 matched titles. At most 100 titles per call.
+Look up the function and level for job titles. One credit per 100 matched titles. The plugin caps each call at 100 titles to bound the lookup.
 
 **Risk:** `read`
 
@@ -698,7 +698,7 @@ await corsair.sumble.api.jobs.lookupTitles({
 
 `jobs.query`
 
-Unified jobs endpoint. At most 50 jobs per call. Each match costs 1 credit plus 1 per paid attribute and up to 10 credits for related people returned. The conservative maximum is 1,050 credits.
+Search by filters or match jobs by ID or URL. At most 50 jobs per call. Each match costs 1 credit plus 1 per paid attribute and up to 10 credits for related people returned. The conservative maximum is 1,050 credits.
 
 **Risk:** `read`
 
@@ -971,9 +971,9 @@ await corsair.sumble.api.locations.find({ query: 'San Francisco' });
 
 `organizationLists.addOrganizations`
 
-Add organizations to a list.
+Add up to 100 organization IDs and slugs combined per call. Added accounts can start charged deliveries when an Enterprise webhook includes the list.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.sumble.api.organizationLists.addOrganizations({
@@ -1009,9 +1009,9 @@ await corsair.sumble.api.organizationLists.addOrganizations({
 
 `organizationLists.create`
 
-Create an organization list.
+Create an organization list included in signals by default. Accounts added to it can start charged deliveries on an enabled Enterprise webhook.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.sumble.api.organizationLists.create({ name: 'Enterprise Targets' });
@@ -1041,7 +1041,7 @@ await corsair.sumble.api.organizationLists.create({ name: 'Enterprise Targets' }
 
 `organizationLists.get`
 
-Get organization list details. Costs 1 credit for each organization returned.
+Get the full organization list at 1 credit per organization. Check organizations_count in organizationLists.list before requesting a large list. This endpoint has no paging.
 
 **Risk:** `read`
 
@@ -1393,7 +1393,7 @@ await corsair.sumble.api.organizations.listSignals({ organization_id: 1726684 })
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `organization_id` | `number` | Yes | — |
-| `technology_slugs` | `string[] \| null` | No | Technology slugs to filter signals by. Repeat this query parameter to filter by multiple technologies. Use POST /technologies/lookup to resolve technology names, slugs, or aliases to canonical slugs; use POST /technologies/find to search for matching technologies. |
+| `technology_slugs` | `string[] \| null` | No | Technology slugs to filter signals by. Repeat this query parameter to filter by multiple technologies. Use technologies.lookup to resolve technology names, slugs, or aliases to canonical slugs; use technologies.find to search for matching technologies. |
 
 
 
@@ -1461,7 +1461,7 @@ await corsair.sumble.api.organizations.listSignals({ organization_id: 1726684 })
 
 `organizations.query`
 
-Unified organizations endpoint. At most 50 organizations per request. Each match costs 1 credit plus 1 per paid attribute and up to 50 requested entity metrics. The conservative maximum is 6,250 credits per call. Unmatched entries are free.
+Search by filters or match organizations by ID, URL or name. At most 50 organizations per request. Each match costs 1 credit plus 1 per paid attribute and up to 50 requested entity metrics. The conservative maximum is 6,250 credits per call. Unmatched entries are free.
 
 **Risk:** `read`
 
@@ -1745,7 +1745,7 @@ await corsair.sumble.api.organizations.query({
 
 `people.enrich`
 
-Match people by ID, profile, or email, or start a filtered search. Starts a job or polls one with request_id alone. At most 25 people across all pages. A match costs 1 credit plus 1 per paid attribute, up to 20 for an email identifier and up to 90 for first contact reveals. The conservative maximum is 3,150 credits per job, charged once on the first successful poll. Failed jobs and unmatched inputs are free.
+Match people by ID, profile, or email, or start a filtered search. Starts a job or polls one with request_id alone. At most 25 people per job. Email and phone reveals and filter.search require Pro or Enterprise. The job is gated because it can reveal contact details. A match costs 1 credit plus 1 per paid attribute, up to 20 for an email identifier and up to 90 for first contact reveals. The conservative maximum is 3,150 credits per job, charged once on the first successful poll. Failed jobs and unmatched inputs are free.
 
 **Risk:** `destructive`
 
@@ -2064,7 +2064,7 @@ await corsair.sumble.api.people.enrich({
 
 `projects.lookup`
 
-Look up projects by name. One credit per 100 matched projects. At most 100 lookups per call.
+Look up projects by name. One credit per 100 matched projects. The plugin caps each call at 100 inputs to bound the lookup.
 
 **Risk:** `read`
 
@@ -2272,7 +2272,7 @@ await corsair.sumble.api.signals.listConfigs({});
 
 `signals.search`
 
-Signals are sales-relevant events such as champion job changes, recent hires and promotions, technology and product mentions, projects and initiatives, and technology and job-function trends. Job-post signals (technology and product mentions, projects, and first mentions) also include `suggested_contacts`: the top few people to consider reaching out to at the account, plus a link to view all of them. Each signal also carries `account_status`: the CRM relationship between the signal's organization and the calling account ('customer', 'prospect', or 'not_in_crm'). Only populated when the calling account has a linked CRM seat (Salesforce or HubSpot). Results are paginated with `limit` (default and maximum 100) and `offset` (default 0, maximum 10,000). Costs 1 credit per returned signal, up to 50 per call. Empty results are free.
+Signals are sales-relevant events such as champion job changes, recent hires and promotions, technology and product mentions, projects and initiatives, and technology and job-function trends. Job-post signals (technology and product mentions, projects, and first mentions) also include `suggested_contacts`: the top few people to consider reaching out to at the account, plus a link to view all of them. Each signal also carries `account_status`: the CRM relationship between the signal's organization and the calling account ('customer', 'prospect', or 'not_in_crm'). Only populated when the calling account has a linked CRM seat (Salesforce or HubSpot). Results are paginated with `limit` (plugin default and maximum 50) and `offset` (default 0, maximum 10,000). Costs 1 credit per returned signal, up to 50 per call. Empty results are free.
 
 **Risk:** `read`
 
@@ -2372,7 +2372,7 @@ await corsair.sumble.api.signals.search({});
 
 `signals.searchPriority`
 
-Priority signals are AI-generated digest items summarizing the most important signals in a user's account feed. They optionally can be searched by signal, organization, person, or job post IDs attached to their source signals. Returns the most recent priority signals based on the specified filters, or omit filters to simply return the latest. Results are paginated with `limit` (default 20, maximum 100) and `offset` (default 0, maximum 10,000). Costs 1 credit per returned signal, up to 50 per call. Empty results are free.
+Priority signals are AI-generated digest items summarizing the most important signals in a user's account feed. They optionally can be searched by signal, organization, person, or job post IDs attached to their source signals. Returns the most recent priority signals based on the specified filters, or omit filters to simply return the latest. Results are paginated with `limit` (default 20, plugin maximum 50) and `offset` (default 0, maximum 10,000). Costs 1 credit per returned signal, up to 50 per call. Empty results are free.
 
 **Risk:** `read`
 
@@ -2449,7 +2449,7 @@ Record why a priority signal (identified by its `id` from Search Priority Signal
 **Risk:** `write`
 
 ```ts
-await corsair.sumble.api.signals.setFeedback({ item_id: 14, feedback: 'Already a customer, so expansion signals matter more than new hiring.' });
+await corsair.sumble.api.signals.setFeedback({ item_id: 1, feedback: 'Already a customer, so expansion signals matter more than new hiring.' });
 ```
 
 **Input**
@@ -2481,7 +2481,7 @@ Mark a priority signal (identified by its `id` from Search Priority Signals) as 
 **Risk:** `write`
 
 ```ts
-await corsair.sumble.api.signals.setRelevance({ item_id: 14, is_relevant: true });
+await corsair.sumble.api.signals.setRelevance({ item_id: 1, is_relevant: true });
 ```
 
 **Input**
@@ -2515,7 +2515,7 @@ Report a data quality issue. Routed to the data team for triage.
 **Risk:** `destructive`
 
 ```ts
-await corsair.sumble.api.support.reportDataQuality({ url: 'https://sumble.com/orgs/vanta', message: 'The company name on this page is outdated.' });
+await corsair.sumble.api.support.reportDataQuality({ url: 'https://sumble.com/org/acme', message: 'The employee count for Acme looks stale', page_title: 'Acme | Sumble' });
 ```
 
 **Input**
@@ -2547,7 +2547,7 @@ Submit a general support request.
 **Risk:** `destructive`
 
 ```ts
-await corsair.sumble.api.support.submitRequest({ message: 'Where can I review my API credit usage?' });
+await corsair.sumble.api.support.submitRequest({ message: 'How do I update my billing details?', url: 'https://sumble.com/account/billing' });
 ```
 
 **Input**
@@ -2575,7 +2575,7 @@ await corsair.sumble.api.support.submitRequest({ message: 'Where can I review my
 
 `teams.query`
 
-Unified teams endpoint. At most 50 teams per call. Each match costs 1 credit plus 1 per paid attribute, up to 10 related people and up to 10 job posts. The conservative maximum is 1,500 credits.
+Search by filters or match teams by ID. At most 50 teams per call. Each match costs 1 credit plus 1 per paid attribute, up to 10 related people and up to 10 job posts. The conservative maximum is 1,500 credits.
 
 **Risk:** `read`
 
@@ -2868,7 +2868,7 @@ await corsair.sumble.api.technologies.find({ query: 's3' });
 
 `technologies.lookup`
 
-Look up technologies by name, slug, or alias. One credit per 100 matched technologies. At most 100 lookups per call.
+Look up technologies by name, slug, or alias. One credit per 100 matched technologies. The plugin caps each call at 100 inputs to bound the lookup.
 
 **Risk:** `read`
 
@@ -2925,7 +2925,7 @@ await corsair.sumble.api.technologies.lookup({
 
 `technologies.lookupCategories`
 
-Look up technology categories by slug or name. One credit per 100 matched categories. At most 100 lookups per call.
+Look up technology categories by slug or name. One credit per 100 matched categories. The plugin caps each call at 100 inputs to bound the lookup.
 
 **Risk:** `read`
 

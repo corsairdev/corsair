@@ -3,6 +3,7 @@ import { logEventFromContext } from 'corsair/core';
 import { sendSumble } from '../client';
 import type { SumbleContext } from '../index';
 import { sumbleEndpointMeta } from './catalog';
+import { errorEchoInput } from './error-echo-input';
 import {
 	getSumbleInputSchema,
 	getSumbleOutputSchema,
@@ -23,6 +24,41 @@ const queryModes: Partial<Record<SumbleOperationId, readonly string[]>> = {
 	'teams.query': ['teams', 'filter'],
 };
 
+type InputIssue = {
+	code: string;
+	path: readonly PropertyKey[];
+	message: string;
+	keys?: readonly string[];
+};
+
+function describeInputIssues(
+	id: string,
+	issues: readonly InputIssue[],
+): string {
+	return issues
+		.slice(0, 3)
+		.map((issue) => {
+			const where = maskedIssuePath(id, issue.path, 'input') || 'input';
+			const unknown = issue.keys?.length ?? 0;
+			const message =
+				issue.code === 'unrecognized_keys'
+					? `${unknown} unknown field${unknown === 1 ? '' : 's'}${
+							issue.path.length === 0
+								? `; this operation takes ${
+										sumbleInputFields(id)
+											.map((field) => field.name)
+											.join(', ') || 'no fields'
+									}`
+								: ''
+						}`
+					: issue.message.length > 400
+						? `${issue.message.slice(0, 400)}… (see the input schema for details)`
+						: issue.message;
+			return `${where}: ${message}`;
+		})
+		.join('; ');
+}
+
 export function createSumbleOperation<Id extends SumbleOperationId>(
 	id: Id,
 ): CorsairEndpoint<
@@ -34,16 +70,12 @@ export function createSumbleOperation<Id extends SumbleOperationId>(
 		const operation = sumbleOperationFor(id);
 		const parsed = getSumbleInputSchema(id).safeParse(args ?? {});
 		if (!parsed.success) {
-			const field = maskedIssuePath(
-				id,
-				parsed.error.issues[0]?.path ?? [],
-				'input',
-			);
 			throw new Error(
-				`Invalid Sumble input for ${id}${field ? ` at ${field}` : ''}`,
+				`Invalid Sumble input for ${id}: ${describeInputIssues(id, parsed.error.issues)}`,
 			);
 		}
 		const values = parsed.data;
+		if (id === 'signals.search' || id === 'events.get') values.limit ??= 50;
 		const modes = queryModes[id];
 		if (modes && modes.filter((field) => values[field] != null).length !== 1) {
 			throw new Error(`Sumble requires exactly one of ${modes.join(', ')}`);
@@ -90,7 +122,7 @@ export function createSumbleOperation<Id extends SumbleOperationId>(
 			path,
 			query,
 			operation.request === 'json' ? body : undefined,
-			values,
+			errorEchoInput(values, operation.input),
 			sumbleEndpointMeta[id].riskLevel === 'read',
 		);
 		const result = getSumbleOutputSchema(id, status).safeParse(data);

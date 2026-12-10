@@ -51,7 +51,7 @@ function errorDetails(
 					loc: Array.isArray(error.loc)
 						? error.loc.flatMap<string | number>((part: unknown) =>
 								typeof part === 'string'
-									? [scrub(part)]
+									? [part]
 									: typeof part === 'number'
 										? [part]
 										: [],

@@ -129,7 +129,8 @@ export const sumbleEndpointSchemas = {
 export const sumbleEndpointMeta = {
 	'contactLists.addPeople': {
 		riskLevel: 'write',
-		description: 'Add people to a contact list.',
+		description:
+			'Add up to 100 people per call. Existing contacts are skipped. Free and Pro lists return 403 contact_list_full when the addition would exceed 10,000 contacts.',
 	},
 	'contactLists.create': {
 		riskLevel: 'write',
@@ -138,7 +139,7 @@ export const sumbleEndpointMeta = {
 	'contactLists.get': {
 		riskLevel: 'read',
 		description:
-			'Get contact list details. Costs 1 credit for each contact returned.',
+			'Get the entire contact list at 1 credit per contact. Free and Pro lists hold up to 10,000 contacts and Enterprise lists have no published maximum. Read people_count from contactLists.list before requesting a large list.',
 	},
 	'contactLists.list': {
 		riskLevel: 'read',
@@ -163,22 +164,22 @@ export const sumbleEndpointMeta = {
 	'events.get': {
 		riskLevel: 'read',
 		description:
-			'One event with every person Sumble matched to it, best fit to your ICP first, and every company its site lists as a sponsor. The filters narrow the people and sponsors as they do on `POST /events`, except `person_ids`, which only search takes. People are paginated with `limit` (default and maximum 100) and `offset`; `total_people` counts them across pages. Every page carries all the matching sponsors.',
+			'Read one event, its matching sponsors and a page of attendees. Use events.search to find event IDs. The plugin defaults to 50 people and allows up to 50 per page at 1 credit each. Set limit to 0 to return event and sponsors for free. total_people counts attendees across pages.',
 	},
 	'events.search': {
 		riskLevel: 'read',
 		description:
-			"Conferences and other industry events, with the people Sumble matched as their speakers, and the companies their sites list as sponsors. Filter by the event (`period`, `locations`, `sizes`, `keywords`), by its sponsors, and by its people (person IDs, employer, organization list, job function, job level, CRM status); an event matches when any of its people do. `organization_ids` and `account_list_ids` match an event those organizations speak at or sponsor; `speaker_organization_ids` and `sponsor_organization_ids` match one side only. Each event carries up to 2 matching people, best fit to your ICP first, and up to 2 matching sponsors; `matching_people_count` and `matching_sponsor_count` count every match, and `people_count` and `sponsor_count` everyone at the event. `POST /events/{event_id}` returns the rest. Your ICP ranks events and people but doesn't filter them; without one, `has_icp` is false. Results are paginated with `limit` (default 20, maximum 100) and `offset`.",
+			"Conferences and other industry events, with the people Sumble matched as their speakers, and the companies their sites list as sponsors. Filter by the event (`period`, `locations`, `sizes`, `keywords`), by its sponsors, and by its people (person IDs, employer, organization list, job function, job level, CRM status); an event matches when any of its people do. `organization_ids` and `account_list_ids` match an event those organizations speak at or sponsor; `speaker_organization_ids` and `sponsor_organization_ids` match one side only. Each event carries up to 2 matching people, best fit to your ICP first, and up to 2 matching sponsors; `matching_people_count` and `matching_sponsor_count` count every match, and `people_count` and `sponsor_count` everyone at the event. Use events.get to read the rest. Your ICP ranks events and people but doesn't filter them; without one, `has_icp` is false. The plugin defaults to 20 events and caps pages at 50. Each event returned costs 1 credit.",
 	},
 	'jobs.lookupTitles': {
 		riskLevel: 'read',
 		description:
-			'Look up the function and level for job titles. One credit per 100 matched titles. At most 100 titles per call.',
+			'Look up the function and level for job titles. One credit per 100 matched titles. The plugin caps each call at 100 titles to bound the lookup.',
 	},
 	'jobs.query': {
 		riskLevel: 'read',
 		description:
-			'Unified jobs endpoint. At most 50 jobs per call. Each match costs 1 credit plus 1 per paid attribute and up to 10 credits for related people returned. The conservative maximum is 1,050 credits.',
+			'Search by filters or match jobs by ID or URL. At most 50 jobs per call. Each match costs 1 credit plus 1 per paid attribute and up to 10 credits for related people returned. The conservative maximum is 1,050 credits.',
 	},
 	'locations.find': {
 		riskLevel: 'read',
@@ -186,17 +187,19 @@ export const sumbleEndpointMeta = {
 			"Find codes for hq_location and country filters. Search names with query, list a location's children with parent, or omit both fields to list top-level regions and countries. Passing both fields or a blank value returns a 422 error. Name searches return up to 100 results. City listings return up to 500. A request with results costs 1 credit. A request with no matches costs no credits.",
 	},
 	'organizationLists.addOrganizations': {
-		riskLevel: 'write',
-		description: 'Add organizations to a list.',
+		riskLevel: 'destructive',
+		description:
+			'Add up to 100 organization IDs and slugs combined per call. Added accounts can start charged deliveries when an Enterprise webhook includes the list.',
 	},
 	'organizationLists.create': {
-		riskLevel: 'write',
-		description: 'Create an organization list.',
+		riskLevel: 'destructive',
+		description:
+			'Create an organization list included in signals by default. Accounts added to it can start charged deliveries on an enabled Enterprise webhook.',
 	},
 	'organizationLists.get': {
 		riskLevel: 'read',
 		description:
-			'Get organization list details. Costs 1 credit for each organization returned.',
+			'Get the full organization list at 1 credit per organization. Check organizations_count in organizationLists.list before requesting a large list. This endpoint has no paging.',
 	},
 	'organizationLists.list': {
 		riskLevel: 'read',
@@ -236,17 +239,17 @@ export const sumbleEndpointMeta = {
 	'organizations.query': {
 		riskLevel: 'read',
 		description:
-			'Unified organizations endpoint. At most 50 organizations per request. Each match costs 1 credit plus 1 per paid attribute and up to 50 requested entity metrics. The conservative maximum is 6,250 credits per call. Unmatched entries are free.',
+			'Search by filters or match organizations by ID, URL or name. At most 50 organizations per request. Each match costs 1 credit plus 1 per paid attribute and up to 50 requested entity metrics. The conservative maximum is 6,250 credits per call. Unmatched entries are free.',
 	},
 	'people.enrich': {
 		riskLevel: 'destructive',
 		description:
-			'Match people by ID, profile, or email, or start a filtered search. Starts a job or polls one with request_id alone. At most 25 people across all pages. A match costs 1 credit plus 1 per paid attribute, up to 20 for an email identifier and up to 90 for first contact reveals. The conservative maximum is 3,150 credits per job, charged once on the first successful poll. Failed jobs and unmatched inputs are free.',
+			'Match people by ID, profile, or email, or start a filtered search. Starts a job or polls one with request_id alone. At most 25 people per job. Email and phone reveals and filter.search require Pro or Enterprise. The job is gated because it can reveal contact details. A match costs 1 credit plus 1 per paid attribute, up to 20 for an email identifier and up to 90 for first contact reveals. The conservative maximum is 3,150 credits per job, charged once on the first successful poll. Failed jobs and unmatched inputs are free.',
 	},
 	'projects.lookup': {
 		riskLevel: 'read',
 		description:
-			'Look up projects by name. One credit per 100 matched projects. At most 100 lookups per call.',
+			'Look up projects by name. One credit per 100 matched projects. The plugin caps each call at 100 inputs to bound the lookup.',
 	},
 	'signals.getConfigHealth': {
 		riskLevel: 'read',
@@ -261,12 +264,12 @@ export const sumbleEndpointMeta = {
 	'signals.search': {
 		riskLevel: 'read',
 		description:
-			"Signals are sales-relevant events such as champion job changes, recent hires and promotions, technology and product mentions, projects and initiatives, and technology and job-function trends. Job-post signals (technology and product mentions, projects, and first mentions) also include `suggested_contacts`: the top few people to consider reaching out to at the account, plus a link to view all of them. Each signal also carries `account_status`: the CRM relationship between the signal's organization and the calling account ('customer', 'prospect', or 'not_in_crm'). Only populated when the calling account has a linked CRM seat (Salesforce or HubSpot). Results are paginated with `limit` (default and maximum 100) and `offset` (default 0, maximum 10,000). Costs 1 credit per returned signal, up to 50 per call. Empty results are free.",
+			"Signals are sales-relevant events such as champion job changes, recent hires and promotions, technology and product mentions, projects and initiatives, and technology and job-function trends. Job-post signals (technology and product mentions, projects, and first mentions) also include `suggested_contacts`: the top few people to consider reaching out to at the account, plus a link to view all of them. Each signal also carries `account_status`: the CRM relationship between the signal's organization and the calling account ('customer', 'prospect', or 'not_in_crm'). Only populated when the calling account has a linked CRM seat (Salesforce or HubSpot). Results are paginated with `limit` (plugin default and maximum 50) and `offset` (default 0, maximum 10,000). Costs 1 credit per returned signal, up to 50 per call. Empty results are free.",
 	},
 	'signals.searchPriority': {
 		riskLevel: 'read',
 		description:
-			"Priority signals are AI-generated digest items summarizing the most important signals in a user's account feed. They optionally can be searched by signal, organization, person, or job post IDs attached to their source signals. Returns the most recent priority signals based on the specified filters, or omit filters to simply return the latest. Results are paginated with `limit` (default 20, maximum 100) and `offset` (default 0, maximum 10,000). Costs 1 credit per returned signal, up to 50 per call. Empty results are free.",
+			"Priority signals are AI-generated digest items summarizing the most important signals in a user's account feed. They optionally can be searched by signal, organization, person, or job post IDs attached to their source signals. Returns the most recent priority signals based on the specified filters, or omit filters to simply return the latest. Results are paginated with `limit` (default 20, plugin maximum 50) and `offset` (default 0, maximum 10,000). Costs 1 credit per returned signal, up to 50 per call. Empty results are free.",
 	},
 	'signals.setFeedback': {
 		riskLevel: 'write',
@@ -290,7 +293,7 @@ export const sumbleEndpointMeta = {
 	'teams.query': {
 		riskLevel: 'read',
 		description:
-			'Unified teams endpoint. At most 50 teams per call. Each match costs 1 credit plus 1 per paid attribute, up to 10 related people and up to 10 job posts. The conservative maximum is 1,500 credits.',
+			'Search by filters or match teams by ID. At most 50 teams per call. Each match costs 1 credit plus 1 per paid attribute, up to 10 related people and up to 10 job posts. The conservative maximum is 1,500 credits.',
 	},
 	'technologies.find': {
 		riskLevel: 'read',
@@ -300,11 +303,11 @@ export const sumbleEndpointMeta = {
 	'technologies.lookup': {
 		riskLevel: 'read',
 		description:
-			'Look up technologies by name, slug, or alias. One credit per 100 matched technologies. At most 100 lookups per call.',
+			'Look up technologies by name, slug, or alias. One credit per 100 matched technologies. The plugin caps each call at 100 inputs to bound the lookup.',
 	},
 	'technologies.lookupCategories': {
 		riskLevel: 'read',
 		description:
-			'Look up technology categories by slug or name. One credit per 100 matched categories. At most 100 lookups per call.',
+			'Look up technology categories by slug or name. One credit per 100 matched categories. The plugin caps each call at 100 inputs to bound the lookup.',
 	},
 } as const satisfies RequiredPluginEndpointMeta<typeof sumbleEndpointsNested>;
