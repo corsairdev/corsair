@@ -1118,12 +1118,12 @@ export const outreachEndpointMeta = {
 	'events.get': {
 		riskLevel: 'read',
 		description:
-			"Get an Event by ID. Application events, capturing details around the initiator, recipient, etc. Each event's type is in `name` (e.g. `login`, `user_created`, `sequence_updated`); Outreach's API reference lists every event type.",
+			"Get an Event by ID. Application events, capturing details around the initiator, recipient, etc. Each event's type is in `name` (e.g. `mailbox_created`, `account_created`, `prospect_stage_changed`); Outreach's API reference lists every event type.",
 	},
 	'events.list': {
 		riskLevel: 'read',
 		description:
-			"Get a Collection of Events. Application events, capturing details around the initiator, recipient, etc. Each event's type is in `name` (e.g. `login`, `user_created`, `sequence_updated`); Outreach's API reference lists every event type.",
+			"Get a Collection of Events. Application events, capturing details around the initiator, recipient, etc. Each event's type is in `name` (e.g. `mailbox_created`, `account_created`, `prospect_stage_changed`); Outreach's API reference lists every event type.",
 	},
 	'favorites.create': {
 		riskLevel: 'write',

@@ -93,8 +93,8 @@ pnpm add @corsair-dev/outreach
 | `emailAddresses.get` | `outreach.api.emailAddresses.get` | `read` | Get an Email Address by ID. A prospect's email address. |
 | `emailAddresses.list` | `outreach.api.emailAddresses.list` | `read` | Get a Collection of Email Addresses. A prospect's email address. |
 | `emailAddresses.update` | `outreach.api.emailAddresses.update` | `write` | Update an Email Address. A prospect's email address. |
-| `events.get` | `outreach.api.events.get` | `read` | Get an Event by ID. Application events, capturing details around the initiator, recipient, etc. Each event's type is in `name` (e.g. `login`, `user_created`, `sequence_updated`); Outreach's API reference lists every event type. |
-| `events.list` | `outreach.api.events.list` | `read` | Get a Collection of Events. Application events, capturing details around the initiator, recipient, etc. Each event's type is in `name` (e.g. `login`, `user_created`, `sequence_updated`); Outreach's API reference lists every event type. |
+| `events.get` | `outreach.api.events.get` | `read` | Get an Event by ID. Application events, capturing details around the initiator, recipient, etc. Each event's type is in `name` (e.g. `mailbox_created`, `account_created`, `prospect_stage_changed`); Outreach's API reference lists every event type. |
+| `events.list` | `outreach.api.events.list` | `read` | Get a Collection of Events. Application events, capturing details around the initiator, recipient, etc. Each event's type is in `name` (e.g. `mailbox_created`, `account_created`, `prospect_stage_changed`); Outreach's API reference lists every event type. |
 | `favorites.create` | `outreach.api.favorites.create` | `write` | Create a New Favorite. A record (Prospect, Account, Sequence, etc.) favorited by a particular user. |
 | `favorites.delete` | `outreach.api.favorites.delete` | `destructive` | Delete an Existing Favorite by ID. |
 | `favorites.get` | `outreach.api.favorites.get` | `read` | Get a Favorite by ID. A record (Prospect, Account, Sequence, etc.) favorited by a particular user. |
