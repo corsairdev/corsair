@@ -171,7 +171,7 @@ export function buildHomeMarkdown(): string {
 		`- Agent skill: ${SKILL_URL}`,
 		`- Agent signup: ${AGENT_SIGNUP_URL}`,
 		`- Agent index: ${SITE}/llms.txt`,
-		`- MCP gateway: ${SITE}/mcp-gateway`,
+		`- MCP gateway: ${SITE}/#mcp-gateway`,
 		`- Connect a client: ${SITE}/connect`,
 		`- Skills: ${SITE}/skills`,
 		`- Pricing: ${SITE}/pricing`,
