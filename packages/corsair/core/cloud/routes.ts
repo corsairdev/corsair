@@ -12,6 +12,7 @@ export const CLOUD_ROUTES = {
 	tenant: '/tenants/:id',
 	connectionStatus: '/connection-status',
 	disconnect: '/disconnect',
+	accountUpdate: '/accounts/update',
 	permission: '/permissions/:id',
 	permissionLookup: '/permissions/lookup-by-token',
 } as const;
